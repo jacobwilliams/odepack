@@ -230,18 +230,18 @@ end subroutine adjlr
 !-----------------------------------------------------------------------
 recursive subroutine cdrv(N,R,C,Ic,Ia,Ja,A,B,Z,Nsp,Isp,Rsp,Esp,Path,Flag)
     !
-    integer               :: N
-    integer               :: R(*)
-    integer               :: C(*)
-    integer               :: Ic(*)
-    integer               :: Ia(*)
-    integer               :: Ja(*)
-    real(wp)         :: A(*)
-    real(wp)         :: B(*)
-    real(wp)         :: Z(*)
+    integer, intent(in) :: N
+    integer, intent(inout) :: R(*)
+    integer, intent(in) :: C(*)
+    integer, intent(in) :: Ic(*)
+    integer, intent(in) :: Ia(*)
+    integer, intent(inout) :: Ja(*)
+    real(wp), intent(inout) :: A(*)
+    real(wp), intent(in) :: B(*)
+    real(wp), intent(inout) :: Z(*)
     integer,intent(inout) :: Isp(*)
     integer,intent(in)    :: Nsp
-    real(wp)         :: Rsp(*)
+    real(wp), intent(inout) :: Rsp(*)
     integer,intent(out)   :: Esp
     integer,intent(in)    :: Path
     integer,intent(inout) :: Flag
@@ -504,17 +504,17 @@ end subroutine cntnzu
 !-----------------------------------------------------------------------
 recursive subroutine md(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Flag)
 
-    integer               :: N
-    integer               :: Ia(*)
-    integer               :: Ja(*)
-    integer               :: Max
-    integer               :: V(*)
-    integer               :: L(*)
+    integer, intent(in) :: N
+    integer, intent(in) :: Ia(*)
+    integer, intent(in) :: Ja(*)
+    integer, intent(in) :: Max
+    integer, intent(inout) :: V(*)
+    integer, intent(inout) :: L(*)
     integer,intent(inout) :: Head(*)
     integer,intent(inout) :: Last(*)
     integer,intent(inout) :: Next(*)
-    integer               :: Mark(*)
-    integer               :: Flag
+    integer, intent(inout) :: Mark(*)
+    integer, intent(inout) :: Flag
 
     integer :: dmin, k, tag, tail
     integer :: vk   !! vertex k, which becomes element k (formerly EK, an EQUIVALENCE alias)
@@ -588,7 +588,7 @@ recursive subroutine mdi(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Tag,Flag)
     integer,intent(inout) :: Next(*)
     integer,intent(inout) :: Mark(*)
     integer,intent(in)    :: Tag
-    integer               :: Flag
+    integer, intent(inout) :: Flag
     !
     integer :: dvi, j, jmax, jmin, k, kmax, lvk, nextvi, sfs, vi, vj
        !
@@ -2180,14 +2180,14 @@ end subroutine nsfc
 !-----------------------------------------------------------------------
 recursive subroutine odrv(N,Ia,Ja,A,P,Ip,Nsp,Isp,Path,Flag)
 
-    integer                        :: N
-    integer,        dimension(*)   :: Ia
-    integer,        dimension(*)   :: Ja
-    real(wp),  dimension(*)   :: A
-    integer,        dimension(*)   :: P
-    integer,        dimension(*)   :: Ip
+    integer, intent(in) :: N
+    integer,        dimension(*), intent(inout) :: Ia
+    integer,        dimension(*), intent(inout) :: Ja
+    real(wp),  dimension(*), intent(inout) :: A
+    integer,        dimension(*), intent(inout) :: P
+    integer,        dimension(*), intent(inout) :: Ip
     integer,        intent(in)     :: Nsp
-    integer,        dimension(*)   :: Isp
+    integer,        dimension(*), intent(inout) :: Isp
     integer,        intent(in)     :: Path
     integer,        intent(inout)  :: Flag
 

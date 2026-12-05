@@ -58,7 +58,7 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 | 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 672) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
 | 4 | Real modules instead of `include` files; explicit interfaces for every procedure argument that the library calls; no `-std=legacy`, no implicit typing (Phase 1). | done |
 | 5 | All state in a derived type: `odepack_class`, with `odepack_solver` binding the drivers; all routines `recursive`; tested with interleaved, nested, copied and parallel (OpenMP) solvers (Phase 2). | done |
-| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; no GO TO (nor any statement label) in the library. | in progress |
+| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; no GO TO (nor any statement label) in the library; intents. To do: the shared real/integer storage in `RWORK` (with Phase 4). | in progress |
 | 7 | Object-oriented API (Phase 4). | |
 | 8 | Thread-safe error reporting (Phase 5). | |
 
@@ -348,6 +348,22 @@ that, so that problem data can be carried by extending the solver type.
     with `ITASK = 1, 2, 5`), and case 58 now prints the method switches.
   - With that, there is no GO TO, computed GO TO or statement label left
     in the library.
+- **Intents.** Every dummy argument has an `intent`, except those that the
+  library passes on to a user routine (directly, or through other library
+  routines): ODEPACK allows F, JAC, RES, ... to define some of their
+  arguments (and users pass `NEQ` as an array constructor), so these are
+  left without one. The intents were found with the compiler: every other
+  argument without one got `intent(in)`, and those that gfortran reported
+  as defined (assigned, or passed on to an argument that is defined)
+  became `intent(inout)`, until the library compiled (no `intent(out)` was
+  added, as it makes an argument undefined on entry). Then:
+  - The routines passed as one step routine's PJAC or SLVS have the same
+    intents, and their interfaces have them too.
+  - `TOUT` of the drivers was `intent(inout)` (from the earlier
+    conversion), which rejected a constant or an expression; it is
+    `intent(in)`, as ODEPACK never changes it.
+  289 arguments got an intent (205 `in`, 84 `inout`); 214 reach a user
+  routine.
 - **Formatting.** The library, the tests and `compat/difftest.F90` are
   formatted with fformat (in the
   pixi environment), with its defaults (4-space indentation, procedure

@@ -64,139 +64,226 @@ contains
 !> DLSODE with the original calling sequence, on the built-in solver.
 subroutine dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
     external :: f, jac
-    integer :: itol, itask, istate, iopt, lrw, liw, mf
+    integer, intent(in) :: itol
+    integer, intent(in) :: itask
+    integer, intent(inout) :: istate
+    integer, intent(in) :: iopt
+    integer, intent(in) :: lrw
+    integer, intent(in) :: liw
+    integer, intent(in) :: mf
     integer :: neq(*), iwork(liw)
-    real(wp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
+    real(wp) :: y(*), t, rwork(lrw)
+    real(wp), intent(in) :: tout
+    real(wp), intent(in) :: rtol(*)
+    real(wp), intent(in) :: atol(*)
     call legacy%dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
 end subroutine dlsode
 
 !> DLSODA with the original calling sequence, on the built-in solver.
 subroutine dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
     external :: f, jac
-    integer :: itol, itask, istate, iopt, lrw, liw, jt
+    integer, intent(in) :: itol
+    integer, intent(in) :: itask
+    integer, intent(inout) :: istate
+    integer, intent(in) :: iopt
+    integer, intent(in) :: lrw
+    integer, intent(in) :: liw
+    integer, intent(in) :: jt
     integer :: neq(*), iwork(liw)
-    real(wp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
+    real(wp) :: y(*), t, rwork(lrw)
+    real(wp), intent(in) :: tout
+    real(wp), intent(in) :: rtol(*)
+    real(wp), intent(in) :: atol(*)
     call legacy%dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
 end subroutine dlsoda
 
 !> DLSODAR with the original calling sequence, on the built-in solver.
 subroutine dlsodar(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt,g,ng,jroot)
     external :: f, jac, g
-    integer :: itol, itask, istate, iopt, lrw, liw, jt, ng
-    integer :: neq(*), iwork(liw), jroot(*)
-    real(wp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
+    integer, intent(in) :: itol
+    integer, intent(in) :: itask
+    integer, intent(inout) :: istate
+    integer, intent(in) :: iopt
+    integer, intent(in) :: lrw
+    integer, intent(in) :: liw
+    integer, intent(in) :: jt
+    integer, intent(in) :: ng
+    integer :: neq(*), iwork(liw)
+    integer, intent(inout) :: jroot(*)
+    real(wp) :: y(*), t, rwork(lrw)
+    real(wp), intent(in) :: tout
+    real(wp), intent(in) :: rtol(*)
+    real(wp), intent(in) :: atol(*)
     call legacy%dlsodar(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt,g,ng,jroot)
 end subroutine dlsodar
 
 !> DLSODES with the original calling sequence, on the built-in solver.
 subroutine dlsodes(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
     external :: f, jac
-    integer :: itol, itask, istate, iopt, lrw, liw, mf
-    integer :: neq(*), iwork(liw)
-    real(wp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
+    integer, intent(in) :: itol
+    integer, intent(in) :: itask
+    integer, intent(inout) :: istate
+    integer, intent(in) :: iopt
+    integer, intent(in) :: lrw
+    integer, intent(in) :: liw
+    integer, intent(in) :: mf
+    integer :: neq(*)
+    integer, intent(inout) :: iwork(liw)
+    real(wp) :: y(*), t, rwork(lrw)
+    real(wp), intent(in) :: tout
+    real(wp), intent(in) :: rtol(*)
+    real(wp), intent(in) :: atol(*)
     call legacy%dlsodes(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
 end subroutine dlsodes
 
 !> DLSODI with the original calling sequence, on the built-in solver.
 subroutine dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
     external :: res, adda, jac
-    integer :: itol, itask, istate, iopt, lrw, liw, mf
+    integer, intent(in) :: itol
+    integer, intent(in) :: itask
+    integer, intent(inout) :: istate
+    integer, intent(in) :: iopt
+    integer, intent(in) :: lrw
+    integer, intent(in) :: liw
+    integer, intent(in) :: mf
     integer :: neq(*), iwork(liw)
-    real(wp) :: y(*), ydoti(*), t, tout, rtol(*), atol(*), rwork(lrw)
+    real(wp) :: y(*), ydoti(*), t, rwork(lrw)
+    real(wp), intent(in) :: tout
+    real(wp), intent(in) :: rtol(*)
+    real(wp), intent(in) :: atol(*)
     call legacy%dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine dlsodi
 
 !> DLSOIBT with the original calling sequence, on the built-in solver.
 subroutine dlsoibt(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
     external :: res, adda, jac
-    integer :: itol, itask, istate, iopt, lrw, liw, mf
+    integer, intent(in) :: itol
+    integer, intent(in) :: itask
+    integer, intent(inout) :: istate
+    integer, intent(in) :: iopt
+    integer, intent(in) :: lrw
+    integer, intent(in) :: liw
+    integer, intent(in) :: mf
     integer :: neq(*), iwork(liw)
-    real(wp) :: y(*), ydoti(*), t, tout, rtol(*), atol(*), rwork(lrw)
+    real(wp) :: y(*), ydoti(*), t, rwork(lrw)
+    real(wp), intent(in) :: tout
+    real(wp), intent(in) :: rtol(*)
+    real(wp), intent(in) :: atol(*)
     call legacy%dlsoibt(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine dlsoibt
 
 !> DLSODIS with the original calling sequence, on the built-in solver.
 subroutine dlsodis(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
     external :: res, adda, jac
-    integer :: itol, itask, istate, iopt, lrw, liw, mf
-    integer :: neq(*), iwork(liw)
-    real(wp) :: y(*), ydoti(*), t, tout, rtol(*), atol(*), rwork(lrw)
+    integer, intent(in) :: itol
+    integer, intent(in) :: itask
+    integer, intent(inout) :: istate
+    integer, intent(in) :: iopt
+    integer, intent(in) :: lrw
+    integer, intent(in) :: liw
+    integer, intent(in) :: mf
+    integer :: neq(*)
+    integer, intent(inout) :: iwork(liw)
+    real(wp) :: y(*), ydoti(*), t, rwork(lrw)
+    real(wp), intent(in) :: tout
+    real(wp), intent(in) :: rtol(*)
+    real(wp), intent(in) :: atol(*)
     call legacy%dlsodis(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine dlsodis
 
 !> DLSODPK with the original calling sequence, on the built-in solver.
 subroutine dlsodpk(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf)
     external :: f, jac, psol
-    integer :: itol, itask, istate, iopt, lrw, liw, mf
+    integer, intent(in) :: itol
+    integer, intent(in) :: itask
+    integer, intent(inout) :: istate
+    integer, intent(in) :: iopt
+    integer, intent(in) :: lrw
+    integer, intent(in) :: liw
+    integer, intent(in) :: mf
     integer :: neq(*), iwork(liw)
-    real(wp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
+    real(wp) :: y(*), t, rwork(lrw)
+    real(wp), intent(in) :: tout
+    real(wp), intent(in) :: rtol(*)
+    real(wp), intent(in) :: atol(*)
     call legacy%dlsodpk(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf)
 end subroutine dlsodpk
 
 !> DLSODKR with the original calling sequence, on the built-in solver.
 subroutine dlsodkr(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf,g,ng,jroot)
     external :: f, jac, psol, g
-    integer :: itol, itask, istate, iopt, lrw, liw, mf, ng
-    integer :: neq(*), iwork(liw), jroot(*)
-    real(wp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
+    integer, intent(in) :: itol
+    integer, intent(in) :: itask
+    integer, intent(inout) :: istate
+    integer, intent(in) :: iopt
+    integer, intent(in) :: lrw
+    integer, intent(in) :: liw
+    integer, intent(in) :: mf
+    integer, intent(in) :: ng
+    integer :: neq(*), iwork(liw)
+    integer, intent(inout) :: jroot(*)
+    real(wp) :: y(*), t, rwork(lrw)
+    real(wp), intent(in) :: tout
+    real(wp), intent(in) :: rtol(*)
+    real(wp), intent(in) :: atol(*)
     call legacy%dlsodkr(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf,g,ng,jroot)
 end subroutine dlsodkr
 
 !> DINTDY on the built-in solver: derivatives of order K at T from YH.
 subroutine dintdy(t,k,yh,nyh,dky,iflag)
-    real(wp) :: t
-    integer :: k
+    real(wp), intent(in) :: t
+    integer, intent(in) :: k
     integer, intent(in) :: nyh
     real(wp), intent(in) :: yh(nyh,*)
     real(wp), intent(inout) :: dky(*)
-    integer :: iflag
+    integer, intent(inout) :: iflag
     call core_dintdy(legacy,t,k,yh,nyh,dky,iflag)
 end subroutine dintdy
 
 !> DSRCOM: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcom(rsav,isav,job)
-    real(wp) :: rsav(*)
-    integer :: isav(*)
+    real(wp), intent(inout) :: rsav(*)
+    integer, intent(inout) :: isav(*)
     integer, intent(in) :: job
     call state_dsrcom(legacy,rsav,isav,job)
 end subroutine dsrcom
 
 !> DSRCMA: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcma(rsav,isav,job)
-    real(wp) :: rsav(*)
-    integer :: isav(*)
+    real(wp), intent(inout) :: rsav(*)
+    integer, intent(inout) :: isav(*)
     integer, intent(in) :: job
     call state_dsrcma(legacy,rsav,isav,job)
 end subroutine dsrcma
 
 !> DSRCAR: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcar(rsav,isav,job)
-    real(wp) :: rsav(*)
-    integer :: isav(*)
+    real(wp), intent(inout) :: rsav(*)
+    integer, intent(inout) :: isav(*)
     integer, intent(in) :: job
     call state_dsrcar(legacy,rsav,isav,job)
 end subroutine dsrcar
 
 !> DSRCMS: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcms(rsav,isav,job)
-    real(wp) :: rsav(*)
-    integer :: isav(*)
+    real(wp), intent(inout) :: rsav(*)
+    integer, intent(inout) :: isav(*)
     integer, intent(in) :: job
     call state_dsrcms(legacy,rsav,isav,job)
 end subroutine dsrcms
 
 !> DSRCPK: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcpk(rsav,isav,job)
-    real(wp) :: rsav(*)
-    integer :: isav(*)
+    real(wp), intent(inout) :: rsav(*)
+    integer, intent(inout) :: isav(*)
     integer, intent(in) :: job
     call state_dsrcpk(legacy,rsav,isav,job)
 end subroutine dsrcpk
 
 !> DSRCKR: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrckr(rsav,isav,job)
-    real(wp) :: rsav(*)
-    integer :: isav(*)
+    real(wp), intent(inout) :: rsav(*)
+    integer, intent(inout) :: isav(*)
     integer, intent(in) :: job
     call state_dsrckr(legacy,rsav,isav,job)
 end subroutine dsrckr

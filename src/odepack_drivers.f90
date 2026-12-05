@@ -25,12 +25,12 @@ contains
 !! from the history array YH (see dintdy).
 recursive subroutine solver_dintdy(me, t, k, yh, nyh, dky, iflag)
     class(odepack_solver), intent(inout) :: me   !! the solver state
-    real(wp) :: t
-    integer :: k
+    real(wp), intent(in) :: t
+    integer, intent(in) :: k
     integer, intent(in) :: nyh
     real(wp), intent(in) :: yh(nyh,*)
     real(wp), intent(inout) :: dky(*)
-    integer :: iflag
+    integer, intent(inout) :: iflag
     call dintdy(me, t, k, yh, nyh, dky, iflag)
 end subroutine solver_dintdy
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -1387,21 +1387,30 @@ end subroutine solver_dintdy
 recursive subroutine dlsode(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Mf)
     !
     class(odepack_solver), intent(inout) :: me   !! the solver state
-    real(wp), dimension(*) :: Atol, Rtol, Y
+    real(wp), dimension(*) :: Y
+    real(wp), dimension(*), intent(in) :: Atol
+    real(wp), dimension(*), intent(in) :: Rtol
     external f
     external jac
     real(wp) :: atoli, ayi, ewti, h0, hmax, hmx, rh, rtoli, sum, tcrit, tdist, tnext, tol, tolsf, tp, w0
     integer :: i, i1, i2, iflag, imxer, kgo, leniw, lenrw, lenwm, lf0, ml, mu
     logical :: ihit
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
-    integer :: Iopt, Istate, Itask, Itol, Liw, Lrw, Mf
+    integer, intent(in) :: Iopt
+    integer, intent(inout) :: Istate
+    integer, intent(in) :: Itask
+    integer, intent(in) :: Itol
+    integer, intent(in) :: Liw
+    integer, intent(in) :: Lrw
+    integer, intent(in) :: Mf
     integer, intent(inout), dimension(Liw) :: Iwork
     integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
     character(80) :: msg
     integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
     integer, dimension(*) :: Neq
     real(wp), intent(inout), dimension(Lrw) :: Rwork
-    real(wp), intent(inout) :: T, Tout
+    real(wp), intent(inout) :: T
+    real(wp), intent(in) :: Tout
     !
     !   Declare all other variables.
     ! -----------------------------------------------------------------------
@@ -3339,19 +3348,19 @@ recursive subroutine dlsoda(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,R
     integer                     :: Neq(*)
     real(wp)               :: Y(*)
     real(wp),intent(inout) :: T
-    real(wp),intent(inout) :: Tout
-    integer                     :: Itol
-    real(wp)               :: Rtol(*)
-    real(wp)               :: Atol(*)
-    integer                     :: Itask
-    integer                     :: Istate
-    integer                     :: Iopt
-    integer                     :: Lrw
+    real(wp),intent(in) :: Tout
+    integer, intent(in) :: Itol
+    real(wp), intent(in) :: Rtol(*)
+    real(wp), intent(in) :: Atol(*)
+    integer, intent(in) :: Itask
+    integer, intent(inout) :: Istate
+    integer, intent(in) :: Iopt
+    integer, intent(in) :: Lrw
     real(wp),intent(inout) :: Rwork(Lrw)
-    integer                     :: Liw
+    integer, intent(in) :: Liw
     integer,intent(inout)       :: Iwork(Liw)
     external                    :: jac
-    integer                     :: Jt
+    integer, intent(in) :: Jt
 
     real(wp) :: atoli, ayi, big, ewti, h0, hmax, hmx, rh, rtoli, &
               & size, sum, tcrit, tdist, tnext, tol, tolsf, tp, w0
@@ -5567,20 +5576,30 @@ recursive subroutine dlsodar(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
     external f
     external g
     external jac
-    real(wp), dimension(*) :: Atol, Rtol, Y
+    real(wp), dimension(*) :: Y
+    real(wp), dimension(*), intent(in) :: Atol
+    real(wp), dimension(*), intent(in) :: Rtol
     real(wp) :: atoli, ayi, big, ewti, h0, hmax, hmx, rh, rtoli, size, sum, tcrit, tdist, tnext, tol, tolsf, tp, w0
     integer :: i, i1, i2, iflag, imxer, irfp, irt, kgo, len1, len1c, len1n, len1s, len2, leniw, leniwc, lenrw, lenrwc, &
              & lenwm, lenyh, lf0, lyhnew, ml, mu
     logical :: ihit
-    integer :: Iopt, Istate, Itask, Itol, Jt, Liw, Lrw, Ng
+    integer, intent(in) :: Iopt
+    integer, intent(inout) :: Istate
+    integer, intent(in) :: Itask
+    integer, intent(in) :: Itol
+    integer, intent(in) :: Jt
+    integer, intent(in) :: Liw
+    integer, intent(in) :: Lrw
+    integer, intent(in) :: Ng
     integer, intent(inout), dimension(Liw) :: Iwork
-    integer, dimension(Ng) :: Jroot
+    integer, dimension(Ng), intent(inout) :: Jroot
     integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
     character(60) :: msg
     integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
     integer, dimension(*) :: Neq
     real(wp), intent(inout), dimension(Lrw) :: Rwork
-    real(wp), intent(inout) :: T, Tout
+    real(wp), intent(inout) :: T
+    real(wp), intent(in) :: Tout
     !
     ! -----------------------------------------------------------------------
     !  The following three internal Common blocks contain
@@ -7990,12 +8009,20 @@ recursive subroutine dlsodes(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
     !
     external f
     external jac
-    real(wp), dimension(*) :: Atol, Rtol, Y
+    real(wp), dimension(*) :: Y
+    real(wp), dimension(*), intent(in) :: Atol
+    real(wp), dimension(*), intent(in) :: Rtol
     real(wp) :: atoli, ayi, big, ewti, h0, hmax, hmx, rh, rtoli, size, sum, tcrit, tdist, tnext, tol, tolsf, tp, w0
     integer :: i, i1, i2, iflag, imax, imul, imxer, ipflag, ipgo, irem, j, kgo, leniw, lenrw, lenyht, lf0, lia, lja,  &
              & lrtem, lwtem, lyhd, lyhn, mf1, ncolm
     logical :: ihit
-    integer :: Iopt, Istate, Itask, Itol, Liw, Lrw, Mf
+    integer, intent(in) :: Iopt
+    integer, intent(inout) :: Istate
+    integer, intent(in) :: Itask
+    integer, intent(in) :: Itol
+    integer, intent(in) :: Liw
+    integer, intent(in) :: Lrw
+    integer, intent(in) :: Mf
     integer, intent(inout), dimension(Liw) :: Iwork
     integer, parameter :: lenrat = 2   !! number of integers per real (storage units)
     integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
@@ -8005,7 +8032,8 @@ recursive subroutine dlsodes(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
     real(wp), intent(inout), dimension(Lrw), target :: Rwork
     integer, pointer :: iwm(:)   !! the integer view of RWORK(LWM:), where the sparse
                                  !! solver keeps its integer data (LRAT integers per real)
-    real(wp), intent(inout) :: T, Tout
+    real(wp), intent(inout) :: T
+    real(wp), intent(in) :: Tout
     !
     ! -----------------------------------------------------------------------
     !  The following two internal Common blocks contain
@@ -10438,21 +10466,28 @@ recursive subroutine dlsodi(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,It
     external adda
     external jac
     external res
-    real(wp) :: Atol(*)
-    real(wp) :: Rtol(*)
+    real(wp), intent(in) :: Atol(*)
+    real(wp), intent(in) :: Rtol(*)
     real(wp) :: Y(*)
     real(wp) :: Ydoti(*)
     real(wp) :: atoli, ayi, big, ewti, h0, hmax, hmx, rh, rtoli, size, sum, tcrit, tdist, tnext, tol, tolsf, tp, w0
     integer :: i, i1, i2, ier, iflag, imxer, ires, kgo, leniw, lenrw, lenwm, lp, lyd0, ml, mu
     logical :: ihit
-    integer :: Iopt, Istate, Itask, Itol, Liw, Lrw, Mf
+    integer, intent(in) :: Iopt
+    integer, intent(inout) :: Istate
+    integer, intent(in) :: Itask
+    integer, intent(in) :: Itol
+    integer, intent(in) :: Liw
+    integer, intent(in) :: Lrw
+    integer, intent(in) :: Mf
     integer,intent(inout) :: Iwork(Liw)
     integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
     character(60) :: msg
     integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
     integer :: Neq(*)
     real(wp), intent(inout) :: Rwork(Lrw)
-    real(wp), intent(inout) :: T, Tout
+    real(wp), intent(inout) :: T
+    real(wp), intent(in) :: Tout
     !
     ! -----------------------------------------------------------------------
     !  The following internal Common block contains
@@ -12949,20 +12984,20 @@ recursive subroutine dlsodis(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,I
     real(wp)                :: Y(*)
     real(wp)                :: Ydoti(*)
     real(wp), intent(inout) :: T
-    real(wp), intent(inout) :: Tout
-    integer                      :: Itol
-    real(wp)                :: Rtol(*)
-    real(wp)                :: Atol(*)
-    integer                      :: Itask
-    integer                      :: Istate
-    integer                      :: Iopt
-    integer                      :: Lrw
+    real(wp), intent(in) :: Tout
+    integer, intent(in) :: Itol
+    real(wp), intent(in) :: Rtol(*)
+    real(wp), intent(in) :: Atol(*)
+    integer, intent(in) :: Itask
+    integer, intent(inout) :: Istate
+    integer, intent(in) :: Iopt
+    integer, intent(in) :: Lrw
     real(wp),intent(inout),target :: Rwork(Lrw)
     integer, pointer :: iwm(:)   !! the integer view of RWORK(LWM:), where the sparse
                                  !! solver keeps its integer data (LRAT integers per real)
-    integer                      :: Liw
+    integer, intent(in) :: Liw
     integer,intent(inout)        :: Iwork(Liw)
-    integer                      :: Mf
+    integer, intent(in) :: Mf
 
     real(wp) :: atoli, ayi, big, ewti, h0, hmax, hmx, rh, rtoli, size, sum, tcrit, tdist, tnext, tol, tolsf, tp, w0
     integer :: i, i1, i2, ier, iflag, igo, imax, imul, imxer, ipflag, ipgo, irem, ires, j, kgo, leniw, lenrw, lenyht, &
@@ -15540,18 +15575,27 @@ recursive subroutine dlsoibt(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,I
     external adda
     external jac
     external res
-    real(wp), dimension(*) :: Atol, Rtol, Y, Ydoti
+    real(wp), dimension(*) :: Y, Ydoti
+    real(wp), dimension(*), intent(in) :: Atol
+    real(wp), dimension(*), intent(in) :: Rtol
     real(wp) :: atoli, ayi, big, ewti, h0, hmax, hmx, rh, rtoli, size, sum, tcrit, tdist, tnext, tol, tolsf, tp, w0
     integer :: i, i1, i2, ier, iflag, imxer, ires, kgo, leniw, lenrw, lenwm, lp, lyd0, mb, nb
     logical :: ihit
-    integer :: Iopt, Istate, Itask, Itol, Liw, Lrw, Mf
+    integer, intent(in) :: Iopt
+    integer, intent(inout) :: Istate
+    integer, intent(in) :: Itask
+    integer, intent(in) :: Itol
+    integer, intent(in) :: Liw
+    integer, intent(in) :: Lrw
+    integer, intent(in) :: Mf
     integer, intent(inout), dimension(Liw) :: Iwork
     integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
     character(60) :: msg
     integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
     integer, dimension(*) :: Neq
     real(wp), intent(inout), dimension(Lrw) :: Rwork
-    real(wp), intent(inout) :: T, Tout
+    real(wp), intent(inout) :: T
+    real(wp), intent(in) :: Tout
     !
     ! -----------------------------------------------------------------------
     !  The following internal Common block contains
@@ -17781,20 +17825,30 @@ recursive subroutine dlsodkr(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
     external g
     external jac
     external psol
-    real(wp), dimension(*) :: Atol, Rtol, Y
+    real(wp), dimension(*) :: Y
+    real(wp), dimension(*), intent(in) :: Atol
+    real(wp), dimension(*), intent(in) :: Rtol
     real(wp) :: atoli, avdim, big, ewti, h0, hmax, hmx, rcfl, rcfn, rh, rtoli, size, tcrit, tnext, tolsf, tp
     integer :: i, i1, i2, ier, iflag, imxer, irfp, irt, kgo, leniw, leniwk, lenrw, lenwk, lenwm, lenyh, lf0, liwp,     &
              & lwp, lyhnew, ncfl0, ncfn0, niter, nli0, nni0, nnid, nstd, nwarn
     logical :: ihit, lavd, lcfl, lcfn, lwarn
-    integer :: Iopt, Istate, Itask, Itol, Liw, Lrw, Mf, Ng
+    integer, intent(in) :: Iopt
+    integer, intent(inout) :: Istate
+    integer, intent(in) :: Itask
+    integer, intent(in) :: Itol
+    integer, intent(in) :: Liw
+    integer, intent(in) :: Lrw
+    integer, intent(in) :: Mf
+    integer, intent(in) :: Ng
     integer, intent(inout), dimension(Liw) :: Iwork
     integer, dimension(*) :: Neq
-    integer :: Jroot(*)
+    integer, intent(inout) :: Jroot(*)
     integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
     character(60) :: msg
     integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
     real(wp), intent(inout), dimension(Lrw) :: Rwork
-    real(wp), intent(inout) :: T, Tout
+    real(wp), intent(inout) :: T
+    real(wp), intent(in) :: Tout
     !
     ! -----------------------------------------------------------------------
     !  The following four internal Common blocks contain
@@ -19990,20 +20044,29 @@ recursive subroutine dlsodpk(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
     external f
     external jac
     external psol
-    real(wp), dimension(*) :: Atol, Rtol, Y
+    real(wp), dimension(*) :: Y
+    real(wp), dimension(*), intent(in) :: Atol
+    real(wp), dimension(*), intent(in) :: Rtol
     real(wp) :: atoli, avdim, ayi, big, ewti, h0, hmax, hmx, rcfl, rcfn, rh, rtoli, size, sum, tcrit, tdist, tnext ,&
               & tol, tolsf, tp, w0
     integer :: i, i1, i2, iflag, imxer, kgo, leniw, leniwk, lenrw, lenwk, lenwm, lf0, liwp, lwp, ncfl0, ncfn0, nli0,   &
              & nni0, nnid, nstd, nwarn
     logical :: ihit, lavd, lcfl, lcfn, lwarn
-    integer :: Iopt, Istate, Itask, Itol, Liw, Lrw, Mf
+    integer, intent(in) :: Iopt
+    integer, intent(inout) :: Istate
+    integer, intent(in) :: Itask
+    integer, intent(in) :: Itol
+    integer, intent(in) :: Liw
+    integer, intent(in) :: Lrw
+    integer, intent(in) :: Mf
     integer, intent(inout), dimension(Liw) :: Iwork
     integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
     character(60) :: msg
     integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
     integer, dimension(*) :: Neq
     real(wp), intent(inout), dimension(Lrw) :: Rwork
-    real(wp), intent(inout) :: T, Tout
+    real(wp), intent(inout) :: T
+    real(wp), intent(in) :: Tout
     !
     ! -----------------------------------------------------------------------
     !  The following two internal Common blocks contain

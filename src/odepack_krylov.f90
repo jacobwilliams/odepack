@@ -67,8 +67,8 @@ recursive subroutine datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
     integer                     :: Neq(*)
     real(wp)               :: Y(*)
     real(wp),intent(in)    :: Savf(*)
-    real(wp)               :: P(*)
-    real(wp)               :: Wght(*)
+    real(wp), intent(in) :: P(*)
+    real(wp), intent(in) :: Wght(*)
     real(wp),intent(in)    :: Hl0
     real(wp)               :: Wk(*)
     procedure(ode_f) :: f
@@ -341,9 +341,9 @@ end subroutine datv
 !-----------------------------------------------------------------------
 recursive subroutine dorthog(Vnew,V,Hes,N,Ll,Ldhes,Kmp,Snormw)
 
-    real(wp)               :: Vnew(*)
-    integer                     :: N
-    real(wp)               :: V(N,*)
+    real(wp), intent(inout) :: Vnew(*)
+    integer, intent(in) :: N
+    real(wp), intent(in) :: V(N,*)
     integer,intent(in)          :: Ldhes
     real(wp),intent(inout) :: Hes(Ldhes,*)
     integer,intent(in)          :: Ll
@@ -629,7 +629,7 @@ end subroutine dhefa
 recursive subroutine dhesl(A,Lda,N,Ipvt,B)
     !
     integer,intent(in)           :: Lda
-    real(wp)                :: A(Lda,*)
+    real(wp), intent(in) :: A(Lda,*)
     integer,intent(in)           :: N
     integer,intent(in)           :: Ipvt(*)
     real(wp),intent(inout)  :: B(*)
@@ -874,7 +874,7 @@ end subroutine dheqr
 recursive subroutine dhels(A,Lda,N,Q,B)
     !
     integer,intent(in)          :: Lda
-    real(wp)               :: A(Lda,*)
+    real(wp), intent(in) :: A(Lda,*)
     integer,intent(in)          :: N
     real(wp),intent(in)    :: Q(*)
     real(wp),intent(inout) :: B(*)
@@ -1043,13 +1043,13 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
     real(wp) , dimension(*) :: Y
     real(wp) , dimension(*) :: Savf
     real(wp) , intent(inout) , dimension(*) :: B
-    real(wp) , dimension(*) :: Wght
-    integer :: N
-    integer :: Maxl
-    integer :: Kmp
+    real(wp) , dimension(*), intent(in) :: Wght
+    integer, intent(in) :: N
+    integer, intent(in) :: Maxl
+    integer, intent(in) :: Kmp
     real(wp) , intent(inout) :: Delta
     real(wp) :: Hl0
-    integer :: Jpre
+    integer, intent(inout) :: Jpre
     integer , intent(in) :: Mnewt
     external :: f
     !
@@ -1057,7 +1057,8 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
     real(wp) , intent(inout) , dimension(Maxl,Maxl) :: Hes
     integer :: i , ier , info , j , k , ll , lm1
     integer , intent(out) :: Iflag , Liom , Npsl
-    integer , dimension(*) :: Ipvt , Iwp
+    integer , dimension(*) :: Iwp
+    integer , dimension(*), intent(inout) :: Ipvt
     real(wp) , dimension(N,*) :: V
     real(wp) , dimension(*) :: Wk , wpre , X
     procedure(krylov_psol) :: psol
@@ -1372,21 +1373,21 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
     real(wp)               :: Y(*)
     real(wp)               :: Savf(*)
     real(wp),intent(inout) :: B(*)
-    real(wp)               :: Wght(*)
-    integer                     :: N
+    real(wp), intent(in) :: Wght(*)
+    integer, intent(in) :: N
     integer,intent(in)          :: Maxl
-    integer                     :: Maxlp1
-    integer                     :: Kmp
+    integer, intent(in) :: Maxlp1
+    integer, intent(in) :: Kmp
     real(wp),intent(inout) :: Delta
     real(wp)               :: Hl0
-    integer                     :: Jpre
+    integer, intent(inout) :: Jpre
     integer,intent(in)          :: Mnewt
     external :: f
     procedure(krylov_psol) :: psol
     integer,intent(out)         :: Npsl
     real(wp),intent(inout) :: X(*)
     real(wp),intent(inout) :: V(N,*)
-    real(wp)               :: Hes(Maxlp1,*)
+    real(wp), intent(inout) :: Hes(Maxlp1,*)
     real(wp),intent(inout) :: Q(*)
     integer,intent(out)         :: Lgmr
     real(wp),intent(inout) :: wpre(*)
@@ -1694,9 +1695,9 @@ recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,
     real(wp)                :: Tn
     real(wp)                :: Y(*)
     real(wp)                :: Savf(*)
-    real(wp)                :: R(*)
-    real(wp)                :: Wght(*)
-    integer                      :: N
+    real(wp), intent(inout) :: R(*)
+    real(wp), intent(in) :: Wght(*)
+    integer, intent(in) :: N
     integer,intent(in)           :: Maxl
     real(wp),intent(in)     :: Delta
     real(wp)                :: Hl0
@@ -1913,9 +1914,9 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f
     real(wp) :: Tn
     real(wp) , dimension(*) :: Y
     real(wp) , dimension(*) :: Savf
-    real(wp) , dimension(*) :: R
-    real(wp) , dimension(*) :: Wght
-    integer :: N
+    real(wp) , dimension(*), intent(inout) :: R
+    real(wp) , dimension(*), intent(in) :: Wght
+    integer, intent(in) :: N
     integer , intent(in) :: Maxl
     real(wp) , intent(in) :: Delta
     real(wp) :: Hl0
@@ -2112,8 +2113,8 @@ recursive subroutine dusol(Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,psol,Npsl,X,wp
     real(wp) , dimension(*) :: Y
     real(wp) , dimension(*) :: Savf
     real(wp) , dimension(*) :: B
-    real(wp) , dimension(*) :: Wght
-    integer :: N
+    real(wp) , dimension(*), intent(in) :: Wght
+    integer, intent(in) :: N
     real(wp) , intent(in) :: Delta
     real(wp) :: Hl0
     integer , intent(in) :: Mnewt
@@ -2123,7 +2124,8 @@ recursive subroutine dusol(Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,psol,Npsl,X,wp
     integer :: i , ier
     integer , intent(out) :: Iflag , Npsl
     integer , dimension(*) :: Iwp
-    real(wp) , dimension(*) :: Wk , wpre , X
+    real(wp) , dimension(*) :: Wk, wpre
+    real(wp) , dimension(*), intent(inout) :: X
        !
     Iflag = 0
     Npsl = 0

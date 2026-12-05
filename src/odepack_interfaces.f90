@@ -142,9 +142,9 @@ abstract interface
         real(wp), intent(inout) :: y(*)
         integer, intent(in) :: nyh
         real(wp), intent(in) :: yh(nyh,*)
-        real(wp) :: ewt(*)
+        real(wp), intent(in) :: ewt(*)
         real(wp), intent(inout) :: ftem(*)
-        real(wp) :: savf(*)
+        real(wp), intent(in) :: savf(*)
         real(wp), intent(inout) :: wm(*)
         integer :: iwm(*)
         external :: f, jac
@@ -174,9 +174,9 @@ abstract interface
         implicit none
         class(odepack_class), intent(inout) :: me
         real(wp), intent(inout) :: wm(*)
-        integer :: iwm(*)
+        integer, intent(inout) :: iwm(*)
         real(wp), intent(inout) :: x(*)
-        real(wp) :: tem(*)
+        real(wp), intent(in) :: tem(*)
     end subroutine slvs_any
 
 end interface

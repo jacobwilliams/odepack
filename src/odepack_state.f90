@@ -721,8 +721,8 @@ end subroutine dsrcms
 !-----------------------------------------------------------------------
 recursive subroutine dsrcom (me,rsav, isav, job)
     class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp)      :: Rsav(*)
-    integer            :: Isav(*)
+    real(wp), intent(inout) :: Rsav(*)
+    integer, intent(inout) :: Isav(*)
     integer,intent(in) :: Job
 
     integer,parameter :: lenils = 37, lenrls = 218
@@ -775,8 +775,8 @@ end subroutine dsrcom
 recursive subroutine dsrcpk (me,rsav, isav, job)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp)      :: Rsav(*)
-    integer            :: Isav(*)
+    real(wp), intent(inout) :: Rsav(*)
+    integer, intent(inout) :: Isav(*)
     integer,intent(in) :: Job
 
     integer,parameter :: lenils = 37, lenrls = 218

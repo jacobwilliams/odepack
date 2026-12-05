@@ -753,7 +753,7 @@ end subroutine dgbfa
 recursive subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
     !
     integer,intent(in)          :: Lda
-    real(wp)               :: Abd(Lda,*)
+    real(wp), intent(in) :: Abd(Lda,*)
     integer,intent(in)          :: N
     integer,intent(in)          :: Ml
     integer,intent(in)          :: Mu
@@ -1071,7 +1071,7 @@ end subroutine dgefa
 recursive subroutine dgesl(A,Lda,N,Ipvt,B,Job)
     !
     integer,intent(in)          :: Lda
-    real(wp)               :: A(Lda,*)
+    real(wp), intent(in) :: A(Lda,*)
     integer,intent(in)          :: N
     integer,intent(in)          :: Ipvt(*)
     real(wp),intent(inout) :: B(*)

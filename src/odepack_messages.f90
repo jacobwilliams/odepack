@@ -217,8 +217,8 @@ end function ixsav
 recursive subroutine xerrwd(Msg,Nmes,Nerr,Level,Ni,I1,I2,Nr,R1,R2)
 
     character(len=*),intent(in) :: Msg
-    integer                     :: Nmes
-    integer                     :: Nerr
+    integer, intent(in) :: Nmes
+    integer, intent(in) :: Nerr
     integer,intent(in)          :: Level
     integer,intent(in)          :: Ni
     integer,intent(in)          :: I1

@@ -68,7 +68,7 @@ recursive subroutine daigbt(res,adda,Neq,T,Y,Ydot,Mb,Nb,Pw,Ipvt,Ier)
     integer,intent(inout) :: Mb
     integer,intent(inout) :: Nb
     real(wp)         :: Pw(*)
-    integer               :: Ipvt(*)
+    integer, intent(inout) :: Ipvt(*)
     integer,intent(inout) :: Ier
 
     integer :: i , lblox , lenpw , lpb , lpc
@@ -126,7 +126,7 @@ recursive subroutine dainvg(res,adda,Neq,T,Y,Ydot,Miter,Ml,Mu,Pw,Ipvt,Ier)
     integer,intent(inout) :: Ml
     integer,intent(inout) :: Mu
     real(wp) :: Pw(*)
-    integer :: Ipvt(*)
+    integer, intent(inout) :: Ipvt(*)
     integer , intent(inout) :: Ier
 
     integer :: i , lenpw , mlp1 , nrowpw
@@ -552,12 +552,12 @@ end subroutine dcfode
 !-----------------------------------------------------------------------
 recursive subroutine ddecbt(M,N,A,B,C,Ip,Ier)
     !
-    integer                     :: M
+    integer, intent(in) :: M
     integer,intent(in)          :: N
     real(wp),intent(inout) :: A(M,M,N)
     real(wp),intent(inout) :: B(M,M,N)
     real(wp),intent(inout) :: C(M,M,N)
-    integer                     :: Ip(M,N)
+    integer, intent(inout) :: Ip(M,N)
     integer, intent(inout)      :: Ier
     !
     real(wp) :: dpp
@@ -673,8 +673,8 @@ end subroutine ddecbt
 recursive subroutine dintdy(me,T,K,Yh,Nyh,Dky,Iflag)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp)               :: T
-    integer                     :: K
+    real(wp), intent(in) :: T
+    integer, intent(in) :: K
     integer,intent(in)          :: Nyh
     real(wp),intent(in)    :: Yh(Nyh,*)
     real(wp),intent(inout) :: Dky(*)
@@ -774,8 +774,8 @@ recursive subroutine diprep(me,Neq,Y,Rwork,Lrw,Ia,Ja,Ipflag,f,jac)
     real(wp),intent(inout),target :: Rwork(Lrw)
     integer, pointer :: iwm(:)   !! the integer view of RWORK(LWM:), where the sparse
                                  !! solver keeps its integer data (LRAT integers per real)
-    integer                     :: Ia(*)
-    integer                     :: Ja(*)
+    integer, intent(in) :: Ia(*)
+    integer, intent(in) :: Ja(*)
     integer,intent(inout)       :: Ipflag
     external                    :: f
     external                    :: jac
@@ -867,10 +867,10 @@ recursive subroutine diprepi(me,Neq,Y,S,Rwork,Lrw,Ia,Ja,Ic,Jc,Ipflag,res,jac,add
     real(wp), intent(inout), target :: Rwork(Lrw)
     integer, pointer :: iwm(:)   !! the integer view of RWORK(LWM:), where the sparse
                                  !! solver keeps its integer data (LRAT integers per real)
-    integer                        :: Ia(*)
-    integer                        :: Ja(*)
-    integer                        :: Ic(*)
-    integer                        :: Jc(*)
+    integer, intent(in) :: Ia(*)
+    integer, intent(in) :: Ja(*)
+    integer, intent(in) :: Ic(*)
+    integer, intent(in) :: Jc(*)
     integer,intent(inout)          :: Ipflag
     external :: res
     external :: jac
@@ -1033,14 +1033,14 @@ recursive subroutine dlhin(Neq,N,T0,Y0,Ydot,f,Tout,Uround,Ewt,Itol,Atol,Y,Temp,H
     real(wp),parameter :: HALF = 0.50_wp , TWO = 2.0_wp , HUN = 100.0_wp , PT1 = 0.1_wp
     !
     integer                     :: Neq(*)
-    integer                     :: N
+    integer, intent(in) :: N
     real(wp),intent(in)    :: T0
-    real(wp)               :: Y0(*)
+    real(wp), intent(in) :: Y0(*)
     real(wp),intent(in)    :: Ydot(*)
     procedure(ode_f) :: f
     real(wp),intent(in)    :: Tout
     real(wp),intent(in)    :: Uround
-    real(wp)               :: Ewt(*)
+    real(wp), intent(in) :: Ewt(*)
     integer,intent(in)          :: Itol
     real(wp),intent(in)    :: Atol(*)
     real(wp)               :: Y(*)
@@ -1511,7 +1511,7 @@ recursive subroutine dprep(me,Neq,Y,Yh,Savf,Ewt,Ftem,Ia,Ja,Wk,Iwk,Ipper,f,jac)
     real(wp)                :: Ftem(*)
     integer,intent(in)           :: Ia(*)
     integer,intent(in)           :: Ja(*)
-    real(wp)                :: Wk(*)
+    real(wp), intent(inout) :: Wk(*)
     integer,intent(inout)        :: Iwk(*)
     integer,intent(out)          :: Ipper
     procedure(ode_f) :: f
@@ -2407,11 +2407,11 @@ recursive subroutine dprepj(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
     real(wp),intent(inout) :: Y(*)
     integer, intent(in)         :: Nyh
     real(wp),intent(in)    :: Yh(Nyh,*)
-    real(wp)               :: Ewt(*)
+    real(wp), intent(in) :: Ewt(*)
     real(wp),intent(inout) :: Ftem(*)
-    real(wp)               :: Savf(*)
+    real(wp), intent(in) :: Savf(*)
     real(wp),intent(inout) :: Wm(*)
-    integer                     :: Iwm(*)
+    integer :: Iwm(*)
     procedure(ode_f) :: f
     procedure(ode_jac) :: jac
     !
@@ -2646,7 +2646,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda
     real(wp)               :: Savr(*)
     real(wp)               :: S(*)
     real(wp),intent(inout) :: Wm(*)
-    integer                     :: Iwm(*)
+    integer :: Iwm(*)
 
     procedure(lsodi_adda) :: adda
     procedure(lsodi_jac) :: jac
@@ -2897,9 +2897,9 @@ recursive subroutine dprja(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
     real(wp), intent(inout), dimension(*) :: Y
     integer, intent(in) :: Nyh
     real(wp), intent(in), dimension(Nyh,*) :: Yh
-    real(wp), dimension(*) :: Ewt
+    real(wp), dimension(*), intent(in) :: Ewt
     real(wp), intent(inout), dimension(*) :: Ftem
-    real(wp), dimension(*) :: Savf
+    real(wp), dimension(*), intent(in) :: Savf
     real(wp), intent(inout), dimension(*) :: Wm
     integer, dimension(*) :: Iwm
     procedure(ode_f) :: f
@@ -3317,9 +3317,9 @@ recursive subroutine dprjs(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wk,Iwk,f,jac)
     real(wp),intent(inout)   :: Y(*)
     integer,intent(in)            :: Nyh
     real(wp),intent(in)      :: Yh(Nyh,*)
-    real(wp)                 :: Ewt(*)
+    real(wp), intent(in) :: Ewt(*)
     real(wp),intent(inout)   :: Ftem(*)
-    real(wp)                 :: Savf(*)
+    real(wp), intent(in) :: Savf(*)
     real(wp),intent(inout)   :: Wk(*)
     integer                       :: Iwk(*)
     procedure(ode_f) :: f
@@ -3569,11 +3569,11 @@ recursive subroutine drchek(me,Job,g_sub,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
     integer             :: Neq(*)
     real(wp)       :: Y(*)
     integer,intent(in)  :: Nyh
-    real(wp)       :: Yh(Nyh,*)
+    real(wp), intent(in) :: Yh(Nyh,*)
     real(wp)       :: G0(*)
     real(wp)       :: G1(*)
     real(wp)       :: Gx(*)
-    integer             :: Jroot(*)
+    integer, intent(inout) :: Jroot(*)
     integer,intent(out) :: Irt
 
     real(wp)       :: hming, t1, temp1, temp2, x
@@ -3806,14 +3806,14 @@ end subroutine drchek
 recursive subroutine droots(me,Ng,Hmin,Jflag,X0,X1,G0,G1,Gx,X,Jroot)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer                      :: Ng
+    integer, intent(in) :: Ng
     real(wp),intent(in)     :: Hmin
     integer,intent(inout)        :: Jflag
     real(wp),intent(inout)  :: X0
     real(wp),intent(inout)  :: X1
-    real(wp)                :: G0(Ng)
-    real(wp)                :: G1(Ng)
-    real(wp)                :: Gx(Ng)
+    real(wp), intent(inout) :: G0(Ng)
+    real(wp), intent(inout) :: G1(Ng)
+    real(wp), intent(inout) :: Gx(Ng)
     real(wp),intent(out)    :: X
     integer,intent(out)          :: Jroot(Ng)
     !
@@ -4091,9 +4091,9 @@ recursive subroutine dslsbt(me,Wm,Iwm,X,Tem)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
     real(wp),intent(inout) :: Wm(*)
-    integer       :: Iwm(*)
+    integer, intent(inout) :: Iwm(*)
     real(wp),intent(inout) :: X(*)
-    real(wp) :: Tem(*)
+    real(wp), intent(in) :: Tem(*)
     !
     integer :: lblox, lpb, lpc, mb, nb
     !
@@ -4149,13 +4149,13 @@ end subroutine dslsbt
 !-----------------------------------------------------------------------
 recursive subroutine dsolbt(M,N,A,B,C,Y,Ip)
     !
-    integer                     :: M
+    integer, intent(in) :: M
     integer,intent(in)          :: N
-    real(wp)               :: A(M,M,N)
-    real(wp)               :: B(M,M,N)
-    real(wp)               :: C(M,M,N)
+    real(wp), intent(in) :: A(M,M,N)
+    real(wp), intent(in) :: B(M,M,N)
+    real(wp), intent(in) :: C(M,M,N)
     real(wp),intent(inout) :: Y(M,N)
-    integer                     :: Ip(M,N)
+    integer, intent(in) :: Ip(M,N)
     !
     real(wp) :: dpr
     integer :: i , k , kb , km1 , kp1 , nm1 , nm2
@@ -4245,7 +4245,7 @@ recursive subroutine dsolpk(me,Neq,Y,Savf,X,Ewt,Wm,Iwm,f,psol)
     real(wp)  :: Y(*)
     real(wp)  :: Savf(*)
     real(wp)  :: X(*)
-    real(wp)  :: Ewt(*)
+    real(wp), intent(inout) :: Ewt(*)
     real(wp)  :: Wm(*)
     integer        :: Iwm(*)
     external       :: f
@@ -4419,9 +4419,9 @@ recursive subroutine dsolss(me,Wk,Iwk,X,Tem)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
     real(wp),intent(inout) :: Wk(*)
-    integer                     :: Iwk(*)
+    integer, intent(inout) :: Iwk(*)
     real(wp),intent(inout) :: X(*)
-    real(wp)               :: Tem(*)
+    real(wp), intent(in) :: Tem(*)
     !
     real(wp) :: di, hl0, phl0, r
     integer :: i
@@ -4539,9 +4539,9 @@ recursive subroutine dsolsy(me,Wm,Iwm,X,Tem)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
     real(wp),intent(inout) :: Wm(*)
-    integer                     :: Iwm(*)
+    integer, intent(inout) :: Iwm(*)
     real(wp),intent(inout) :: X(*)
-    real(wp)               :: Tem(*)
+    real(wp), intent(in) :: Tem(*)
 
     real(wp) :: di, hl0, phl0, r
     integer :: i, meband, ml, mu
