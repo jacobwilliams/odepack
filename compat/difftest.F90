@@ -18,6 +18,7 @@
 !   30-51  illegal input
 !   52-56  ISTATE = 3 with a new method, or with a new H and order;
 !          repeated convergence and error test failures
+!   57     RES returning IRES = 2 or 3 at each kind of call (implicit drivers)
 !   71-    standard runs with further method flags (per driver)
 !
 ! Problems: 1 Robertson chemical kinetics (stiff, 3 equations)
@@ -81,6 +82,7 @@ module difftest_mod
     real(wp) :: amass(nmax) = 0.0_wp   !! diagonal of A for the implicit drivers
     real(wp) :: groff = 0.0_wp         !! offset of the first root function
     integer :: fail_after = -1         !! if > 0, RES, JAC or PSOL fail after so many calls
+    integer :: fail_ires = 3           !! the IRES that RES returns then
 
 #ifndef NEWLIB
     external :: dlsode, dlsoda, dlsodar, dlsodes, dlsodi, dlsoibt, dlsodis, dlsodpk, dlsodkr
@@ -252,7 +254,7 @@ contains
         nf = nf + 1
         n = neq(1)
         if (fail_after > 0 .and. nf > fail_after) then
-            ires = 3
+            ires = fail_ires
             return
         end if
         call rhs(n, t, y, r)
@@ -619,6 +621,7 @@ contains
         end do
         groff = 0.0_wp
         fail_after = -1
+        fail_ires = 3
         if (s%drv == 'lsodar') s%ng = 2
         if (s%drv == 'lsodkr') s%ng = 1
         select case (s%drv)
@@ -1074,6 +1077,23 @@ contains
             s%rwork(5) = tt(size(tt))
             call run_to(tt)
 
+        case (57)  ! implicit drivers: RES returns IRES = 2 (stop), then
+                   ! IRES = 3 (try a smaller step), after 1 to 15 calls: in
+                   ! the first call of a step, in PJAC, or in the iteration
+            if (.not. is_implicit()) then
+                write (*, '(A)') 'NA'
+                return
+            end if
+            do kv = 2, 3
+                do k = 1, 15
+                    call setup(d, 1)
+                    fail_after = k
+                    fail_ires = kv
+                    write (*, '(A2,1X,2I4)') 'FA', kv, k
+                    call run_to(tt(1:2))
+                end do
+            end do
+
         case (55, 56)  ! repeated error test failures (problem 5); with
                        ! HMIN (56), until the step size is HMIN
             call base_config(d, 1, iprob, mf, kv)
@@ -1162,7 +1182,7 @@ program difftest
             do c = 1, 29
                 write (*, '(I0)') 100*d + c
             end do
-            do c = 30, 56
+            do c = 30, 57
                 write (*, '(I0)') 100*d + c
             end do
             do c = 71, 64 + nconfigs(d)

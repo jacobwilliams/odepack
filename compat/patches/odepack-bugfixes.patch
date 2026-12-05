@@ -44,3 +44,14 @@
        LAVD = AVDIM .GT. (MAXL - 0.05D0)
        LCFN = RCFN .GT. 0.9D0
        LCFL = RCFL .GT. 0.9D0
+--- a/opkda1.f
++++ b/opkda1.f
+@@ -8524,6 +8524,8 @@
+       JCUR = 0
+       ICF = 0
+       DELP = 0.0D0
++C IRES is set here, as it is tested after 445 also when RES was not called.
++      IRES = 1
+       IF (JSTART .GT. 0) GO TO 200
+       IF (JSTART .EQ. -1) GO TO 100
+       IF (JSTART .EQ. -2) GO TO 160

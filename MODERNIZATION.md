@@ -55,10 +55,10 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 |---|---|---|
 | 1 | Builds with fpm and gfortran 16 (pixi), debug and release profiles, with `implicit-typing` and `implicit-external` allowed for now. | done |
 | 2 | Compatibility harness: netlib sources in `compat/odepack`, the nine demos at full precision, `pixi run compat` in CI. | done |
-| 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 564) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
+| 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 573) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
 | 4 | Real modules instead of `include` files; explicit interfaces for every procedure argument that the library calls; no `-std=legacy`, no implicit typing (Phase 1). | done |
 | 5 | All state in a derived type: `odepack_class`, with `odepack_solver` binding the drivers; all routines `recursive`; tested with interleaved, nested, copied and parallel (OpenMP) solvers (Phase 2). | done |
-| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; structured DSTODE. | in progress |
+| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; structured DSTODE, DSTODI. | in progress |
 | 7 | Object-oriented API (Phase 4). | |
 | 8 | Thread-safe error reporting (Phase 5). | |
 
@@ -75,7 +75,7 @@ Done.
 - The demos alone covered the numerical core well, but only about 35% of
   each driver. For example, a change to DSTODE's handling of new parameters
   on an `ISTATE = 3` call went unnoticed.
-- So `compat/difftest.F90`, like divalib's, runs 519 scenarios (564 since
+- So `compat/difftest.F90`, like divalib's, runs 519 scenarios (573 since
   Phase 3c): for each of
   the nine drivers, 6 base configurations plus 3 to 14 more method flags,
   and the same 49 cases:
@@ -267,6 +267,16 @@ that, so that problem data can be carried by extending the solver type.
     with an absolute tolerance: no step size passes the error test).
   - Not covered: the two exits for an unrecoverable error in PJAC or SLVS
     (`KFLAG = -3`); the dense and banded solvers never report one.
+  - **DSTODI** (30 GO TOs): the same structure, with the outcome of a
+    corrector attempt (`converged`, `fail_700`: a convergence failure, or
+    `fail_800`: an error in RES, PJAC or SLVS) and an internal `residual`
+    for the RES calls. Bug 2 below was found in it.
+    New scenarios (case 57, 27 for the implicit drivers): RES returns
+    IRES = 2, then IRES = 3, after 1 to 15 calls, so at each kind of call
+    (the first of a step, inside PJAC, in the iteration). Not covered: a
+    negative IERPJ or IERSL, which the solvers report only when the sparse
+    factorization runs out of storage or fails, which cannot happen after
+    the preprocessing has sized it.
 
 ### Phase 4 -- object-oriented API
 
@@ -314,6 +324,20 @@ against the original), and has a regression test in
    - **Tests:** the Krylov demos and 61 scenarios now differ from the
      unpatched code (in the last digits); `test/test_regressions.f90`
      checks `SQRTN` and `RSQRTN` exactly.
+
+2. **DSTODI could read IRES before setting it** (latent).
+   - **Code:** after a failure, DSTODI tests `IRES .EQ. 2` (after label
+     445) to see whether RES asked to stop. But the failure can also come
+     from PJAC (`IERPJ < 0`) or SLVS (`IERSL < 0`) before RES was called in
+     that step, and `IRES` is a local variable, not saved: its value is then
+     undefined (in practice whatever an earlier call left in static
+     storage). A stray 2 would report "RES asked to stop" instead of the
+     solver failure.
+   - **Fix:** `IRES = 1` at the start of DSTODI.
+   - **Tests:** none possible: those PJAC/SLVS failures happen only when the
+     sparse factorization runs out of storage, which the preprocessing
+     prevents. Found while restructuring DSTODI (in the recursive code the
+     value would be stack garbage, not even the previous call's).
 
 ### In the earlier f90 conversion in this repository
 
