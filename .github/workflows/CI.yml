@@ -21,11 +21,13 @@ jobs:
       with:
         cache: true
 
+    # the tests and the compatibility harness run once each, built for
+    # coverage; the Coverage step below only collects the data
     - name: Test
-      run: pixi run fpm test --compiler gfortran --profile release
+      run: pixi run test-coverage
 
     - name: Compatibility tests (against the original ODEPACK code)
-      run: pixi run compat
+      run: pixi run compat-coverage
 
     - name: Thread safety test (OpenMP)
       run: pixi run test-threads
@@ -33,9 +35,9 @@ jobs:
     - name: Formatting (fformat)
       run: pixi run format-check
 
-    # line coverage of the library by the tests (scripts/coverage.sh)
+    # line coverage of src/ by the two steps above (scripts/coverage.sh)
     - name: Coverage
-      run: pixi run coverage
+      run: pixi run coverage-report
 
     - name: Upload coverage report
       uses: codecov/codecov-action@v5
