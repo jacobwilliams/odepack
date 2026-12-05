@@ -425,7 +425,7 @@ solver object.
 |---|---|---|
 | 4a | All calls of user routines in the core go through `odepack_class`'s type-bound procedures; the user routine interfaces move to a module of their own (`odepack_callbacks`). | done |
 | 4b | `ode_solver` and `lsode_solver`, the `odepack` module; tests against the original calling sequence (same results). | done |
-| 4c | The other eight families. Done: `lsoda_solver`, `lsodar_solver`. | in progress |
+| 4c | The other eight families. Done: `lsoda_solver`, `lsodar_solver`, `lsodpk_solver`, `lsodkr_solver`. | in progress |
 | 4d | `example/` and `test/` rewritten for the new API; `implicit-external = false`. | |
 | 4e | The solver's own work space; the shared real/integer storage of DLSODES and DLSODIS replaced by separate arrays (the end of the `c_f_pointer` views). | |
 | 4f | The user routines become procedure pointers in the solver state, called directly by the core (`me%f(me, t, y, ydot)`); the procedure arguments (`F`, `JAC`, `RES`, ...) threaded through the drivers, step routines and Jacobian routines, and the `call_<interface>` wrappers of 4a, are removed. The original calling sequences (`M_odepack`, for the compatibility harness) store the user's routines through adapters. | |
@@ -512,6 +512,30 @@ Step 4c, so far:
   methods; the maximum orders; TCRIT; one step at a time; roots, also one
   step at a time) give bit-identical results, statistics and JROOT with
   DLSODA and DLSODAR.
+- `lsodpk_solver` (DLSODPK) extends `explicit_solver`:
+  `initialize(n, f, psetup, psol, method, krylov, preconditioning, lwp,
+  liwp)`, where `krylov` is MITER (`ODE_SPIOM`, `ODE_SPIGMR` (default),
+  `ODE_PCG`, `ODE_PCGS`, `ODE_PRECONDITIONER_ONLY` or
+  `ODE_FUNCTIONAL_ITERATION`) and `preconditioning` is JPRE; JACFLG is 1
+  when `psetup` is given. The user routines are
+  `psetup(me, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)` (JAC; one
+  interface for both families, with `jok = -1` from DLSODPK) and
+  `psol(me, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)`, with the
+  preconditioner data `wpre(lwp)` and `iwp(liwp)` held in the solver's work
+  arrays. `set_krylov_options(maxl, kmp, delt)`. `stats()` also gives the
+  Krylov counters (NNI, NLI, NPS, NCFN, NCFL).
+- `lsodkr_solver` (DLSODKR) extends it with roots, as `lsodar_solver`
+  (`set_roots`, `roots()`, both from a shared `root_set` component), and
+  also gives `functional_steps` (NSFI), `jacobian_data_evaluations` (NJEV)
+  and `g_evaluations`.
+- The drivers pass `IWORK(31)` as IWM even when LENIW is 30, which is out of
+  bounds with `-fcheck=bounds` (harmless otherwise: it is not used then); the
+  solvers allocate at least 31.
+- `test/test_krylov_solver.f90`: 33 configurations (the thirteen MF/JPRE
+  combinations of `dlsodpk_test` for both families; no preconditioner
+  routines; the Krylov options and MAXORD; one step at a time; a root, also
+  one step at a time) give bit-identical results and statistics with DLSODPK
+  and DLSODKR.
 
 ### Phase 5 -- error reporting
 

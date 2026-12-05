@@ -8,6 +8,10 @@
 !! * [[lsoda_solver]]: the same, switching automatically between the nonstiff
 !!   and the stiff method (DLSODA).
 !! * [[lsodar_solver]]: DLSODA with root finding (DLSODAR).
+!! * [[lsodpk_solver]]: dy/dt = f(t,y) with preconditioned Krylov methods for
+!!   the linear systems (DLSODPK).
+!! * [[lsodkr_solver]]: the same with root finding, and switching between
+!!   functional and Newton iteration (DLSODKR).
 !!
 !! The user routines receive the solver object: to give them problem data,
 !! extend the solver type, and use `select type` in the routines.
@@ -22,9 +26,9 @@
 module odepack
 use odepack_kinds, only: wp
 use odepack_state, only: odepack_class
-use odepack_callbacks, only: ode_f, ode_jac, ode_g
+use odepack_callbacks, only: ode_f, ode_jac, ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
 use odepack_core, only: dintdy
-use odepack_drivers, only: dlsode, dlsoda, dlsodar
+use odepack_drivers, only: dlsode, dlsoda, dlsodar, dlsodpk, dlsodkr
 implicit none
 private
 
@@ -51,6 +55,19 @@ integer, parameter, public :: ODE_USER_JACOBIAN = 1         !! the user's JAC, f
 integer, parameter, public :: ODE_INTERNAL_JACOBIAN = 2     !! difference quotients, full (or banded with ml, mu)
 integer, parameter, public :: ODE_DIAGONAL_JACOBIAN = 3     !! an internal diagonal approximation
 
+! the Krylov methods (and ODE_FUNCTIONAL_ITERATION)
+integer, parameter, public :: ODE_SPIOM = 1             !! scaled preconditioned incomplete orthogonalization
+integer, parameter, public :: ODE_SPIGMR = 2            !! scaled preconditioned GMRES
+integer, parameter, public :: ODE_PCG = 3               !! preconditioned conjugate gradient
+integer, parameter, public :: ODE_PCGS = 4              !! scaled preconditioned conjugate gradient
+integer, parameter, public :: ODE_PRECONDITIONER_ONLY = 9  !! no Krylov iteration: psol solves the linear systems
+
+! preconditioning
+integer, parameter, public :: ODE_NO_PRECONDITIONING = 0
+integer, parameter, public :: ODE_LEFT_PRECONDITIONING = 1
+integer, parameter, public :: ODE_RIGHT_PRECONDITIONING = 2
+integer, parameter, public :: ODE_BOTH_PRECONDITIONING = 3   !! (also: with PCG and PCGS)
+
 !> Statistics and the other optional outputs of an integration.
 type, public :: ode_stats
     integer :: steps = 0                 !! number of steps taken
@@ -70,6 +87,14 @@ type, public :: ode_stats
     integer :: method_used = 0           !! the method of the last step (DLSODA(R): ODE_ADAMS or ODE_BDF)
     integer :: next_method = 0           !! the method for the next step (DLSODA(R))
     real(wp) :: t_switch = 0.0_wp        !! where the last method switch was made (DLSODA(R))
+    integer :: nonlinear_iterations = 0  !! Krylov solvers: nonlinear (Newton) iterations
+    integer :: linear_iterations = 0     !! Krylov solvers: linear (Krylov) iterations
+    integer :: psol_calls = 0            !! Krylov solvers: calls of psol
+    integer :: nonlinear_failures = 0    !! Krylov solvers: nonlinear convergence failures
+    integer :: linear_failures = 0       !! Krylov solvers: linear convergence failures
+    integer :: functional_steps = 0      !! DLSODKR: steps with functional iteration
+    integer :: jacobian_data_evaluations = 0  !! DLSODKR: evaluations of the preconditioner data
+                                              !! (jacobian_evaluations: of the preconditioners)
 end type ode_stats
 
 !> What all the solvers have in common.
@@ -177,8 +202,54 @@ abstract interface
         real(wp), intent(in) :: y(:)
         real(wp), intent(out) :: gout(:)
     end subroutine ode_roots
+    subroutine ode_preconditioner_setup(me, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
+        !! Krylov solvers: compute and preprocess the data for the
+        !! preconditioners, approximating I - hl0*df/dy, in wp and iwp.
+        import :: ode_solver, wp
+        implicit none
+        class(ode_solver), intent(inout) :: me
+        real(wp), intent(in) :: t
+        real(wp), intent(inout) :: y(:)    !! y (may be changed)
+        real(wp), intent(in) :: ysv(:)     !! y (not to be changed)
+        real(wp), intent(in) :: rewt(:)    !! the reciprocals of the error weights
+        real(wp), intent(in) :: fty(:)     !! f(t,y)
+        real(wp), intent(inout) :: v(:)    !! work space
+        real(wp), intent(in) :: hl0        !! the scalar in I - hl0*df/dy
+        integer, intent(in) :: jok          !! 1: saved Jacobian data may be used
+                                            !! (DLSODKR); -1: it must be evaluated
+        real(wp), intent(inout) :: wpre(:)   !! the preconditioner data (lwp)
+        integer, intent(inout) :: iwp(:)    !! the preconditioner data (liwp)
+        integer, intent(out) :: ier         !! 0, or not 0 to have a smaller step tried
+    end subroutine ode_preconditioner_setup
+    subroutine ode_preconditioner_solve(me, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+        !! Krylov solvers: solve P x = b, with P the left (lr = 1) or right
+        !! (lr = 2) preconditioner, the preconditioner P (lr = 3, PCG and
+        !! PCGS), or an approximation of I - hl0*df/dy (lr = 0,
+        !! ODE_PRECONDITIONER_ONLY); x is returned in b.
+        import :: ode_solver, wp
+        implicit none
+        class(ode_solver), intent(inout) :: me
+        real(wp), intent(in) :: t
+        real(wp), intent(in) :: y(:)
+        real(wp), intent(in) :: fty(:)     !! f(t,y)
+        real(wp), intent(inout) :: wk(:)   !! work space
+        real(wp), intent(in) :: hl0
+        real(wp), intent(inout) :: wpre(:)   !! the preconditioner data (lwp)
+        integer, intent(inout) :: iwp(:)    !! the preconditioner data (liwp)
+        real(wp), intent(inout) :: b(:)    !! the right-hand side, then the solution
+        integer, intent(in) :: lr
+        integer, intent(out) :: ier         !! 0, > 0 (a recoverable error: a smaller step
+                                            !! is tried) or < 0 (stop)
+    end subroutine ode_preconditioner_solve
 end interface
-public :: ode_rhs, ode_jacobian, ode_roots
+public :: ode_rhs, ode_jacobian, ode_roots, ode_preconditioner_setup, ode_preconditioner_solve
+
+!> The root functions of a solver (DLSODAR, DLSODKR).
+type :: root_set
+    procedure(ode_roots), pointer, nopass :: g => null()  !! the functions
+    integer :: ng = 0                    !! their number
+    integer, allocatable :: jroot(:)     !! JROOT: which have a root
+end type root_set
 
 !> The solvers for dy/dt = f(t,y): the derivatives f, and a full or banded
 !! Jacobian.
@@ -230,12 +301,50 @@ contains
     procedure :: add_stats => lsoda_add_stats
 end type lsoda_solver
 
+!> DLSODPK: dy/dt = f(t,y), with the Adams or BDF method, and Newton
+!! iteration with a preconditioned Krylov method for the linear systems
+!! (or functional iteration).
+type, extends(explicit_solver), public :: lsodpk_solver
+    private
+    procedure(ode_preconditioner_setup), pointer, nopass :: psetup => null()  !! (optional)
+    procedure(ode_preconditioner_solve), pointer, nopass :: psol => null()
+    integer :: mf = 0                  !! MF = 10*METH + MITER
+    integer :: jpre = 0                !! JPRE: the preconditioning
+    integer :: lwp = 0, liwp = 0       !! the lengths of the preconditioner data
+    integer :: maxl = 0, kmp = 0       !! the Krylov subspace dimension, and the orthogonalization
+    real(wp) :: delt = 0.0_wp          !! the linear convergence test constant
+contains
+    private
+    procedure, public :: initialize => lsodpk_initialize
+    procedure, public :: set_krylov_options
+    procedure :: call_driver => lsodpk_call_driver
+    procedure :: work_sizes => lsodpk_work_sizes
+    procedure :: set_inputs => lsodpk_set_inputs
+    procedure :: add_stats => lsodpk_add_stats
+    procedure, public :: call_lsodpk_jac => lsodpk_call_lsodpk_jac   ! (internal)
+    procedure, public :: call_lsodkr_jac => lsodpk_call_lsodkr_jac   ! (internal)
+    procedure, public :: call_krylov_psol => lsodpk_call_krylov_psol ! (internal)
+end type lsodpk_solver
+
+!> DLSODKR: DLSODPK with root finding, which also switches automatically
+!! between functional iteration and Newton iteration.
+type, extends(lsodpk_solver), public :: lsodkr_solver
+    private
+    type(root_set) :: r                  !! the root functions
+contains
+    private
+    procedure, public :: set_roots => lsodkr_set_roots
+    procedure, public :: roots => lsodkr_roots
+    procedure :: call_driver => lsodkr_call_driver
+    procedure :: work_sizes => lsodkr_work_sizes
+    procedure :: add_stats => lsodkr_add_stats
+    procedure, public :: call_ode_g => lsodkr_call_ode_g   ! (internal)
+end type lsodkr_solver
+
 !> DLSODAR: DLSODA, also finding the roots of functions g(t,y).
 type, extends(lsoda_solver), public :: lsodar_solver
     private
-    procedure(ode_roots), pointer, nopass :: g => null()  !! the root functions
-    integer :: ng = 0                    !! the number of root functions
-    integer, allocatable :: jroot(:)     !! JROOT: which have a root
+    type(root_set) :: r                  !! the root functions
 contains
     private
     procedure, public :: set_roots
@@ -846,11 +955,7 @@ subroutine set_roots(me, ng, g)
     class(lsodar_solver), intent(inout) :: me
     integer, intent(in) :: ng                     !! the number of functions
     procedure(ode_roots), optional :: g           !! the functions (needed if ng > 0)
-    me%ng = max(ng, 0)
-    me%g => null()
-    if (present(g)) me%g => g
-    if (allocated(me%jroot)) deallocate (me%jroot)
-    allocate (me%jroot(me%ng), source=0)
+    call root_set_init(me%r, ng, g)
     me%changed = .true.
 end subroutine set_roots
 
@@ -859,17 +964,34 @@ end subroutine set_roots
 pure function roots(me) result(jroot)
     class(lsodar_solver), intent(in) :: me
     integer, allocatable :: jroot(:)
-    if (allocated(me%jroot)) then
-        jroot = me%jroot
+    jroot = root_set_roots(me%r)
+end function roots
+
+subroutine root_set_init(r, ng, g)
+    type(root_set), intent(inout) :: r
+    integer, intent(in) :: ng
+    procedure(ode_roots), optional :: g
+    r%ng = max(ng, 0)
+    r%g => null()
+    if (present(g)) r%g => g
+    if (allocated(r%jroot)) deallocate (r%jroot)
+    allocate (r%jroot(r%ng), source=0)
+end subroutine root_set_init
+
+pure function root_set_roots(r) result(jroot)
+    type(root_set), intent(in) :: r
+    integer, allocatable :: jroot(:)
+    if (allocated(r%jroot)) then
+        jroot = r%jroot
     else
         allocate (jroot(0))
     end if
-end function roots
+end function root_set_roots
 
 subroutine lsodar_work_sizes(me, lrw, liw)
     class(lsodar_solver), intent(in) :: me
     integer, intent(out) :: lrw, liw
-    call lsoda_sizes(me, me%ng, lrw, liw)
+    call lsoda_sizes(me, me%r%ng, lrw, liw)
 end subroutine lsodar_work_sizes
 
 !> Call DLSODAR.
@@ -880,11 +1002,11 @@ subroutine lsodar_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     real(wp), intent(inout) :: y(:), t, rwork(:)
     integer, intent(inout) :: iwork(:), istate
     integer, allocatable :: jroot(:)
-    if (.not. allocated(me%jroot)) allocate (me%jroot(0))
-    call move_alloc(me%jroot, jroot)
+    if (.not. allocated(me%r%jroot)) allocate (me%r%jroot(0))
+    call move_alloc(me%r%jroot, jroot)
     call dlsodar(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
-                 rwork, size(rwork), iwork, size(iwork), no_jac, me%jt, no_g, me%ng, jroot)
-    call move_alloc(jroot, me%jroot)
+                 rwork, size(rwork), iwork, size(iwork), no_jac, me%jt, no_g, me%r%ng, jroot)
+    call move_alloc(jroot, me%r%jroot)
 end subroutine lsodar_call_driver
 
 !> DLSODAR's own outputs: also the number of evaluations of g.
@@ -901,8 +1023,263 @@ recursive subroutine lsodar_call_ode_g(me, g, neq, t, y, ng, gout)
     procedure(ode_g) :: g
     integer :: neq(*), ng
     real(wp) :: t, y(*), gout(*)
-    call me%g(me, t, y(1:me%n), gout(1:ng))
+    call me%r%g(me, t, y(1:me%n), gout(1:ng))
 end subroutine lsodar_call_ode_g
+
+
+!*****************************************************************************
+! lsodpk_solver
+
+!> Set up the problem (DLSODPK).
+subroutine lsodpk_initialize(me, n, f, psetup, psol, method, krylov, preconditioning, lwp, liwp, status)
+    class(lsodpk_solver), intent(inout) :: me
+    integer, intent(in) :: n                                   !! the number of equations
+    procedure(ode_rhs) :: f                                    !! the derivatives
+    procedure(ode_preconditioner_setup), optional :: psetup    !! computes the preconditioner data
+                                                               !! (if there is any)
+    procedure(ode_preconditioner_solve), optional :: psol      !! solves with the preconditioners
+    integer, intent(in), optional :: method                    !! ODE_BDF (default) or ODE_ADAMS
+    integer, intent(in), optional :: krylov                    !! ODE_SPIGMR (default), ODE_SPIOM,
+                                                               !! ODE_PCG, ODE_PCGS,
+                                                               !! ODE_PRECONDITIONER_ONLY, or
+                                                               !! ODE_FUNCTIONAL_ITERATION
+    integer, intent(in), optional :: preconditioning           !! ODE_LEFT_PRECONDITIONING (default
+                                                               !! if psol is given), ..._RIGHT_...,
+                                                               !! ..._BOTH_..., or ..._NO_...
+    integer, intent(in), optional :: lwp, liwp                 !! the lengths of the real and integer
+                                                               !! preconditioner data (default 0)
+    integer, intent(out), optional :: status
+    integer :: meth, miter, jpre
+    call me%setup_check()
+    meth = ODE_BDF
+    if (present(method)) meth = method
+    miter = ODE_SPIGMR
+    if (present(krylov)) miter = krylov
+    jpre = merge(ODE_LEFT_PRECONDITIONING, ODE_NO_PRECONDITIONING, present(psol))
+    if (present(preconditioning)) jpre = preconditioning
+    if (n < 1) then
+        call me%set_error('initialize: n must be at least 1')
+    else if (meth /= ODE_ADAMS .and. meth /= ODE_BDF) then
+        call me%set_error('initialize: method must be ODE_ADAMS or ODE_BDF')
+    else if (.not. any(miter == [0, 1, 2, 3, 4, 9])) then
+        call me%set_error('initialize: illegal krylov')
+    else if (jpre < 0 .or. jpre > 3) then
+        call me%set_error('initialize: illegal preconditioning')
+    else if ((jpre /= 0 .or. miter == 9) .and. miter /= 0 .and. .not. present(psol)) then
+        call me%set_error('initialize: psol is needed for preconditioning')
+    end if
+    if (present(status)) status = me%istat
+    if (me%istat /= ODE_SUCCESS) return
+    me%mf = 10*meth + miter
+    me%jpre = jpre
+    me%psetup => null()
+    if (present(psetup)) me%psetup => psetup
+    me%psol => null()
+    if (present(psol)) me%psol => psol
+    me%lwp = 0
+    if (present(lwp)) me%lwp = lwp
+    me%liwp = 0
+    if (present(liwp)) me%liwp = liwp
+    me%maxl = 0
+    me%kmp = 0
+    me%delt = 0.0_wp
+    call me%setup(n, f)
+end subroutine lsodpk_initialize
+
+!> Options of the Krylov methods (0 for the defaults).
+subroutine set_krylov_options(me, maxl, kmp, delt)
+    class(lsodpk_solver), intent(inout) :: me
+    integer, intent(in), optional :: maxl    !! the maximum Krylov subspace dimension (default 5)
+    integer, intent(in), optional :: kmp     !! the number of vectors each is orthogonalized
+                                             !! against (SPIOM, SPIGMR; default maxl)
+    real(wp), intent(in), optional :: delt   !! the convergence test constant of the linear
+                                             !! iteration (default 0.05)
+    if (present(maxl)) me%maxl = maxl
+    if (present(kmp)) me%kmp = kmp
+    if (present(delt)) me%delt = delt
+    me%changed = .true.
+end subroutine set_krylov_options
+
+!> The lengths of the work arrays (as DLSODPK computes them; ng root functions).
+subroutine krylov_sizes(me, ng, lrw, liw)
+    class(lsodpk_solver), intent(in) :: me
+    integer, intent(in) :: ng
+    integer, intent(out) :: lrw, liw
+    integer :: meth, miter, maxord, maxl, kmp, lenwk
+    integer, parameter :: mord(2) = [12, 5]
+    meth = me%mf/10
+    miter = me%mf - 10*meth
+    maxord = mord(meth)
+    if (me%max_order > 0) maxord = min(me%max_order, maxord)
+    maxl = 5
+    if (me%maxl > 0) maxl = me%maxl
+    maxl = min(maxl, me%n)
+    kmp = me%kmp
+    if (kmp == 0 .or. kmp > maxl) kmp = maxl
+    select case (miter)
+    case (1)
+        lenwk = me%n*(maxl + 2) + maxl*maxl
+    case (2)
+        lenwk = me%n*(maxl + 2 + min(1, maxl - kmp)) + (maxl + 3)*maxl + 1
+    case (3, 4)
+        lenwk = 5*me%n
+    case (9)
+        lenwk = 2*me%n
+    case default
+        lenwk = 0
+    end select
+    lrw = 20 + 3*ng + (maxord + 1)*me%n + lenwk + 4*me%n
+    if (miter >= 1) lrw = lrw + me%lwp
+    if (miter == 0) lrw = lrw - me%n   ! (no SAVX)
+    liw = 30
+    if (miter == 1) liw = liw + maxl
+    if (miter >= 1) liw = liw + me%liwp
+    ! (the drivers pass IWORK(31) as IWM even when LENIW = 30)
+    liw = max(liw, 31)
+end subroutine krylov_sizes
+
+subroutine lsodpk_work_sizes(me, lrw, liw)
+    class(lsodpk_solver), intent(in) :: me
+    integer, intent(out) :: lrw, liw
+    call krylov_sizes(me, 0, lrw, liw)
+end subroutine lsodpk_work_sizes
+
+!> DLSODPK's conditional and optional inputs.
+subroutine lsodpk_set_inputs(me)
+    class(lsodpk_solver), intent(inout) :: me
+    me%iwork(5) = me%max_order
+    if (mod(me%mf, 10) >= 1) then
+        me%iwork(1) = me%lwp
+        me%iwork(2) = me%liwp
+        me%iwork(3) = me%jpre
+        me%iwork(4) = merge(1, 0, associated(me%psetup))   ! JACFLG
+    end if
+    me%iwork(8) = me%maxl
+    me%iwork(9) = me%kmp
+    me%rwork(8) = me%delt
+end subroutine lsodpk_set_inputs
+
+!> Call DLSODPK.
+subroutine lsodpk_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+    class(lsodpk_solver), intent(inout) :: me
+    real(wp), intent(in) :: tout
+    integer, intent(in) :: itask
+    real(wp), intent(inout) :: y(:), t, rwork(:)
+    integer, intent(inout) :: iwork(:), istate
+    call dlsodpk(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
+                 rwork, size(rwork), iwork, size(iwork), no_pk_jac, no_psol, me%mf)
+end subroutine lsodpk_call_driver
+
+!> The Krylov solvers' own outputs.
+subroutine lsodpk_add_stats(me, st)
+    class(lsodpk_solver), intent(in) :: me
+    type(ode_stats), intent(inout) :: st
+    st%nonlinear_iterations = me%iwork(19)
+    st%linear_iterations = me%iwork(20)
+    st%psol_calls = me%iwork(21)
+    st%nonlinear_failures = me%iwork(22)
+    st%linear_failures = me%iwork(23)
+end subroutine lsodpk_add_stats
+
+!> JAC for the core (DLSODPK): the user's psetup, with the solver (JOK = -1:
+!! evaluate).
+recursive subroutine lsodpk_call_lsodpk_jac(me, jac, f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
+    class(lsodpk_solver), intent(inout) :: me
+    procedure(lsodpk_jac) :: jac
+    external :: f
+    integer :: neq(*), iwp(*), ier
+    real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
+    integer :: n
+    n = me%n
+    call me%psetup(me, t, y(1:n), ysv(1:n), rewt(1:n), fty(1:n), v(1:n), hl0, -1, wpre(1:me%lwp), &
+                   iwp(1:me%liwp), ier)
+end subroutine lsodpk_call_lsodpk_jac
+
+!> JAC for the core (DLSODKR): the user's psetup, with the solver.
+recursive subroutine lsodpk_call_lsodkr_jac(me, jac, f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
+    class(lsodpk_solver), intent(inout) :: me
+    procedure(lsodkr_jac) :: jac
+    external :: f
+    integer :: neq(*), jok, iwp(*), ier
+    real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
+    integer :: n
+    n = me%n
+    call me%psetup(me, t, y(1:n), ysv(1:n), rewt(1:n), fty(1:n), v(1:n), hl0, jok, wpre(1:me%lwp), &
+                   iwp(1:me%liwp), ier)
+end subroutine lsodpk_call_lsodkr_jac
+
+!> PSOL for the core: the user's psol, with the solver.
+recursive subroutine lsodpk_call_krylov_psol(me, psol, neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+    class(lsodpk_solver), intent(inout) :: me
+    procedure(krylov_psol) :: psol
+    integer :: neq(*), iwp(*), lr, ier
+    real(wp) :: t, y(*), fty(*), wk(*), hl0, wpre(*), b(*)
+    integer :: n
+    n = me%n
+    call me%psol(me, t, y(1:n), fty(1:n), wk(1:n), hl0, wpre(1:me%lwp), iwp(1:me%liwp), b(1:n), lr, ier)
+end subroutine lsodpk_call_krylov_psol
+
+!*****************************************************************************
+! lsodkr_solver
+
+!> The root functions: g(t,y), with ng components. A change of these after
+!! start applies from the next call.
+subroutine lsodkr_set_roots(me, ng, g)
+    class(lsodkr_solver), intent(inout) :: me
+    integer, intent(in) :: ng                     !! the number of functions
+    procedure(ode_roots), optional :: g           !! the functions (needed if ng > 0)
+    call root_set_init(me%r, ng, g)
+    me%changed = .true.
+end subroutine lsodkr_set_roots
+
+!> After a return with status ODE_ROOT: roots(i) is 1 if g_i has a root
+!! there, else 0.
+pure function lsodkr_roots(me) result(jroot)
+    class(lsodkr_solver), intent(in) :: me
+    integer, allocatable :: jroot(:)
+    jroot = root_set_roots(me%r)
+end function lsodkr_roots
+
+subroutine lsodkr_work_sizes(me, lrw, liw)
+    class(lsodkr_solver), intent(in) :: me
+    integer, intent(out) :: lrw, liw
+    call krylov_sizes(me, me%r%ng, lrw, liw)
+end subroutine lsodkr_work_sizes
+
+!> Call DLSODKR.
+subroutine lsodkr_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+    class(lsodkr_solver), intent(inout) :: me
+    real(wp), intent(in) :: tout
+    integer, intent(in) :: itask
+    real(wp), intent(inout) :: y(:), t, rwork(:)
+    integer, intent(inout) :: iwork(:), istate
+    integer, allocatable :: jroot(:)
+    if (.not. allocated(me%r%jroot)) allocate (me%r%jroot(0))
+    call move_alloc(me%r%jroot, jroot)
+    call dlsodkr(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
+                 rwork, size(rwork), iwork, size(iwork), no_kr_jac, no_psol, me%mf, no_g, me%r%ng, jroot)
+    call move_alloc(jroot, me%r%jroot)
+end subroutine lsodkr_call_driver
+
+!> DLSODKR's own outputs: also the evaluations of g, the functional
+!! iteration steps, and the evaluations of the preconditioner data.
+subroutine lsodkr_add_stats(me, st)
+    class(lsodkr_solver), intent(in) :: me
+    type(ode_stats), intent(inout) :: st
+    call lsodpk_add_stats(me, st)
+    st%g_evaluations = me%iwork(10)
+    st%functional_steps = me%iwork(24)
+    st%jacobian_data_evaluations = me%iwork(25)
+end subroutine lsodkr_add_stats
+
+!> G for the core: the user's g, with the solver.
+recursive subroutine lsodkr_call_ode_g(me, g, neq, t, y, ng, gout)
+    class(lsodkr_solver), intent(inout) :: me
+    procedure(ode_g) :: g
+    integer :: neq(*), ng
+    real(wp) :: t, y(*), gout(*)
+    call me%r%g(me, t, y(1:me%n), gout(1:ng))
+end subroutine lsodkr_call_ode_g
 
 !*****************************************************************************
 ! the user routines passed to the drivers: never called (the solver types
@@ -919,6 +1296,26 @@ subroutine no_g(neq, t, y, ng, gout)
     real(wp) :: t, y(*), gout(*)
     error stop 'odepack: internal error (no_g called)'
 end subroutine no_g
+
+subroutine no_pk_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
+    external :: f
+    integer :: neq(*), iwp(*), ier
+    real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
+    error stop 'odepack: internal error (no_pk_jac called)'
+end subroutine no_pk_jac
+
+subroutine no_kr_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
+    external :: f
+    integer :: neq(*), jok, iwp(*), ier
+    real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
+    error stop 'odepack: internal error (no_kr_jac called)'
+end subroutine no_kr_jac
+
+subroutine no_psol(neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+    integer :: neq(*), iwp(*), lr, ier
+    real(wp) :: t, y(*), fty(*), wk(*), hl0, wpre(*), b(*)
+    error stop 'odepack: internal error (no_psol called)'
+end subroutine no_psol
 
 subroutine no_jac(neq, t, y, ml, mu, pd, nrowpd)
     integer :: neq(*), ml, mu, nrowpd
