@@ -31,4 +31,6 @@ lcov --add-tracefile "$out/coverage.base" --add-tracefile "$out/coverage.capture
 # only the library: the files in src/
 lcov --extract "$out/coverage.all" "$root/src/*" \
      --output-file "$out/coverage.info" --ignore-errors inconsistent
+# (the intermediate files, which also cover the tests and examples, go)
+rm -f "$out/coverage.base" "$out/coverage.capture" "$out/coverage.all"
 lcov --summary "$out/coverage.info" --ignore-errors inconsistent

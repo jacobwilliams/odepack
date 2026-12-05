@@ -1,0 +1,5 @@
+# Codecov: only the library (src/) is covered
+ignore:
+  - "test"
+  - "example"
+  - "compat"

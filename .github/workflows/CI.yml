@@ -41,6 +41,7 @@ jobs:
       uses: codecov/codecov-action@v5
       with:
         files: build/coverage/coverage.info
+        disable_search: true      # (only that file: it covers src/ only)
         token: ${{ secrets.CODECOV_TOKEN }}
         fail_ci_if_error: true
 
