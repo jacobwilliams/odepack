@@ -1,5 +1,6 @@
 !> The Krylov linear solvers used by DLSODPK and DLSODKR.
 module odepack_krylov
+use odepack_interfaces
 use odepack_state
 use odepack_norms
 use odepack_linalg
@@ -69,7 +70,7 @@ real(kind=dp)               :: P(*)
 real(kind=dp)               :: Wght(*)
 real(kind=dp),intent(in)    :: Hl0
 real(kind=dp)               :: Wk(*)
-external                    :: f
+procedure(ode_f) :: f
 real(kind=dp),intent(inout) :: W(*)
 
 real(kind=dp) :: fac, pnrm, rpnrm
@@ -186,8 +187,8 @@ real(kind=dp)               :: Savf(*)
 real(kind=dp),intent(in)    :: V(*)
 real(kind=dp),intent(in)    :: Wght(*)
 real(kind=dp)               :: Ftem(*)
-external                    :: f
-external                    :: psol
+procedure(ode_f) :: f
+procedure(krylov_psol) :: psol
 real(kind=dp),intent(inout) :: Z(*)
 real(kind=dp),intent(inout) :: Vtem(*)
 real(kind=dp),intent(inout) :: Wp(*)
@@ -1056,7 +1057,7 @@ integer , intent(out) :: Iflag , Liom , Npsl
 integer , dimension(*) :: Ipvt , Iwp
 real(kind=dp) , dimension(N,*) :: V
 real(kind=dp) , dimension(*) :: Wk , Wp , X
-external psol
+procedure(krylov_psol) :: psol
    !
    Iflag = 0
    Liom = 0
@@ -1375,8 +1376,8 @@ real(kind=dp),intent(inout) :: Delta
 real(kind=dp)               :: Hl0
 integer                     :: Jpre
 integer,intent(in)          :: Mnewt
-external                    :: f
-external                    :: psol
+external :: f
+procedure(krylov_psol) :: psol
 integer,intent(out)         :: Npsl
 real(kind=dp),intent(inout) :: X(*)
 real(kind=dp),intent(inout) :: V(N,*)
@@ -1695,8 +1696,8 @@ real(kind=dp),intent(in)     :: Delta
 real(kind=dp)                :: Hl0
 integer,intent(in)           :: Jpre
 integer,intent(in)           :: Mnewt
-external                     :: f
-external                     :: psol
+external :: f
+procedure(krylov_psol) :: psol
 integer,intent(out)          :: Npsl
 real(kind=dp),intent(inout)  :: X(*)
 real(kind=dp),intent(inout)  :: P(*)
@@ -1921,7 +1922,7 @@ integer , intent(out) :: Iflag , Lpcg , Npsl
 integer , dimension(*) :: Iwp
 real(kind=dp) , intent(inout) , dimension(*) :: P , W , Wk , Wp , X , Z
 !
-external psol
+procedure(krylov_psol) :: psol
    !
    Iflag = 0
    Npsl = 0
@@ -2109,7 +2110,7 @@ integer :: N
 real(kind=dp) , intent(in) :: Delta
 real(kind=dp) :: Hl0
 integer , intent(in) :: Mnewt
-external :: psol
+procedure(krylov_psol) :: psol
 !
 real(kind=dp) :: bnrm
 integer :: i , ier

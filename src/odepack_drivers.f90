@@ -1,5 +1,6 @@
 !> The nine ODEPACK drivers, with their original calling sequences.
 module odepack_drivers
+use odepack_interfaces
 use odepack_linalg
 use odepack_messages
 use odepack_sparse
@@ -1626,7 +1627,7 @@ else
                   dls1%mxncf = 10
 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                   lf0 = dls1%lyh + dls1%nyh
-                  call f(Neq,T,Y,Rwork(lf0))
+                  call call_f(f,Neq,T,Y,Rwork(lf0))
                   dls1%nfe = 1
 !  Load the initial value vector in YH. ---------------------------------
                   do i = 1, dls1%n
@@ -3579,7 +3580,7 @@ if ( Istate==1 ) then
    dls1%mxncf = 10
    !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
    lf0 = dls1%lyh + dls1%nyh
-   call f(Neq,T,Y,Rwork(lf0))
+   call call_f(f,Neq,T,Y,Rwork(lf0))
    dls1%nfe = 1
    !  Load the initial value vector in YH. ---------------------------------
    do i = 1, dls1%n
@@ -5774,7 +5775,7 @@ else
                      dls1%mxncf = 10
 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                      lf0 = dls1%lyh + dls1%nyh
-                     call f(Neq,T,Y,Rwork(lf0))
+                     call call_f(f,Neq,T,Y,Rwork(lf0))
                      dls1%nfe = 1
 !  Load the initial value vector in YH. ---------------------------------
                      do i = 1, dls1%n
@@ -8008,7 +8009,7 @@ else
                enddo
 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                lf0 = dls1%lyh + dls1%nyh
-               call f(Neq,T,Y,Rwork(lf0))
+               call call_f(f,Neq,T,Y,Rwork(lf0))
                dls1%nfe = 1
 !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
                call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
@@ -10290,7 +10291,7 @@ else
                   else
 !  DLSODI must compute initial dy/dt (LYD0 points to YH(*,2)). ----------
 
-                     call dainvg(res,adda,Neq(1),T,Y,Rwork(lyd0),dls1%miter,ml,mu,Rwork(lp),Iwork(21),ier)
+                     call dainvg(res,adda,Neq,T,Y,Rwork(lyd0),dls1%miter,ml,mu,Rwork(lp),Iwork(21),ier)
                      dls1%nfe = dls1%nfe + 1
                      if ( ier<0 ) then
 !  DAINVG failed because matrix A was singular. -------------------------
@@ -10674,7 +10675,7 @@ do i = 1, dls1%n
    Y(i) = Rwork(i+dls1%lyh-1)
 enddo
 ires = 1
-call res(Neq,dls1%tn,Y,Rwork(dls1%lsavf),Ydoti,ires)
+call call_res(res,Neq,dls1%tn,Y,Rwork(dls1%lsavf),Ydoti,ires)
 dls1%nfe = dls1%nfe + 1
 if ( ires>1 ) then
    msg = 'DLSODI-  Residual routine set its flag IRES       '
@@ -12766,7 +12767,7 @@ else
                   lyd0 = dls1%lyh + dls1%n
                   if ( Istate==0 ) then
                      call c_f_pointer(c_loc(Rwork(dls1%lwm)), iwm, [dlss%lrat*(Lrw-dls1%lwm+1)])
-                     call dainvgs(Neq(1),T,Y,Rwork(dls1%lwm),iwm,Rwork(dls1%lacor),Rwork(lyd0),ier,res,adda)
+                     call dainvgs(Neq,T,Y,Rwork(dls1%lwm),iwm,Rwork(dls1%lacor),Rwork(lyd0),ier,res,adda)
                      dls1%nfe = dls1%nfe + 1
                      igo = ier + 1
                      select case (igo)
@@ -13234,7 +13235,7 @@ do i = 1, dls1%n
    Y(i) = Rwork(i+dls1%lyh-1)
 enddo
 ires = 1
-call res(Neq,dls1%tn,Y,Rwork(dls1%lsavf),Ydoti,ires)
+call call_res(res,Neq,dls1%tn,Y,Rwork(dls1%lsavf),Ydoti,ires)
 dls1%nfe = dls1%nfe + 1
 if ( ires>1 ) then
    msg = 'DLSODIS- Residual routine set its flag IRES       '
@@ -15497,7 +15498,7 @@ do i = 1, dls1%n
    Y(i) = Rwork(i+dls1%lyh-1)
 enddo
 ires = 1
-call res(Neq,dls1%tn,Y,Rwork(dls1%lsavf),Ydoti,ires)
+call call_res(res,Neq,dls1%tn,Y,Rwork(dls1%lsavf),Ydoti,ires)
 dls1%nfe = dls1%nfe + 1
 if ( ires>1 ) then
    msg = 'DLSOIBT- Residual routine set its flag IRES       '
@@ -17309,7 +17310,7 @@ else
                      dls%njev = 0
 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                      lf0 = dls1%lyh + dls1%nyh
-                     call f(Neq,T,Y,Rwork(lf0))
+                     call call_f(f,Neq,T,Y,Rwork(lf0))
                      dls1%nfe = 1
 !  Load the initial value vector in YH. ---------------------------------
                      do i = 1, dls1%n
@@ -19366,7 +19367,7 @@ else
                   dlpk%ncfl = 0
 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                   lf0 = dls1%lyh + dls1%nyh
-                  call f(Neq,T,Y,Rwork(lf0))
+                  call call_f(f,Neq,T,Y,Rwork(lf0))
                   dls1%nfe = 1
 !  Load the initial value vector in YH. ---------------------------------
                   do i = 1, dls1%n

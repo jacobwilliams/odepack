@@ -56,7 +56,7 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 | 1 | Builds with fpm and gfortran 16 (pixi), debug and release profiles, with `implicit-typing` and `implicit-external` allowed for now. | done |
 | 2 | Compatibility harness: netlib sources in `compat/odepack`, the nine demos at full precision, `pixi run compat` in CI. | done |
 | 3 | Scenario harness `compat/difftest.F90` (519 scenarios) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
-| 4 | Real modules instead of `include` files (Phase 1). Done: the modules, `implicit-typing = false`, no `-std=legacy`. To do: explicit interfaces for the user routines (`implicit-external = false`). | in progress |
+| 4 | Real modules instead of `include` files; explicit interfaces for every procedure argument that the library calls; no `-std=legacy`, no implicit typing (Phase 1). | done |
 | 5 | All state in a derived type; routines type-bound and `recursive` (Phase 2). | |
 | 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). | |
 | 7 | Object-oriented API (Phase 4). | |
@@ -127,7 +127,7 @@ explicit public list:
 - Abstract interfaces for every user routine (`f`, `jac`, `res`, `adda`,
   `g`, `psol`, `jacp`, ...), so `implicit-external = false` works again.
 
-**Done so far:**
+**Done:**
 
 - The 93 include files are now in 8 modules (the routine bodies unchanged),
   layered as in the table above; there is no `odepack_kinds` yet (each
@@ -147,6 +147,28 @@ explicit public list:
 - With that, the library, tests and examples build with
   `implicit-typing = false` and without `-std=legacy`, in the debug
   profile (with bounds checking) as well as the release profile.
+- `odepack_interfaces` has abstract interfaces for the user routines of
+  every driver (`ode_f`, `ode_jac`, `lsodes_jac`, `ode_res`, the three
+  `ADDA`/`JAC` pairs of DLSODI, DLSOIBT and DLSODIS, `ode_g`, the two Krylov
+  `JAC`s and `krylov_psol`) and for the internal `PJAC`/`SLVS` arguments of
+  the step routines.
+  - Every routine that calls a procedure argument declares it with
+    `procedure(...)`; routines that only pass it on keep `external`.
+  - The drivers keep `external` too, so the legacy calling sequences
+    accept user routines exactly as before (for example a scalar `NEQ`).
+    Their own calls of `F` and `RES` go through `call_f`/`call_res`.
+  - The routines passed as `PJAC` (or `SLVS`) to one step routine now have
+    the same characteristics: `FTEM` in DPREPJ and DPRJA, `RTEM` in DPREPJI,
+    `WM` and `X` in DSLSBT are now `intent(inout)` (they are written).
+  - DAINVG and DAINVGS (initial dy/dt for DLSODI, DLSODIS) took `NEQ` as a
+    scalar and passed it to `RES` and `ADDA`, as in the F77 code (where
+    only the address matters). They now take `NEQ(*)` and use `NEQ(1)`,
+    so `RES` gets the user's `NEQ` array, as everywhere else.
+- `compat/run.sh` builds the library with `-fimplicit-none
+  -Werror=implicit-interface`. `fpm.toml` still has
+  `implicit-external = true`, only for the examples and tests, whose F77
+  style programs call their own helper routines as externals (30 calls in
+  15 files); they are rewritten in Phase 4.
 
 ### Phase 2 -- state in a derived type
 

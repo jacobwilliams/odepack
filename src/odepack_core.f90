@@ -1,6 +1,7 @@
 !> The integrator core: step routines, Jacobian and linear-system routines,
 !! interpolation, root finding, sparse preprocessing.
 module odepack_core
+use odepack_interfaces
 use odepack_linalg
 use odepack_messages
 use odepack_sparse
@@ -58,7 +59,8 @@ contains
 !-----------------------------------------------------------------------
 subroutine daigbt(res,adda,Neq,T,Y,Ydot,Mb,Nb,Pw,Ipvt,Ier)
 !
-external res, adda
+procedure(ode_res) :: res
+procedure(lsoibt_adda) :: adda
 integer               :: Neq(*)
 real(kind=dp)         :: T
 real(kind=dp)         :: Y(*)
@@ -114,8 +116,9 @@ end subroutine daigbt
 !-----------------------------------------------------------------------
 subroutine dainvg(res,adda,Neq,T,Y,Ydot,Miter,Ml,Mu,Pw,Ipvt,Ier)
 !
-external res, adda
-integer , intent(inout) :: Neq
+procedure(ode_res) :: res
+procedure(lsodi_adda) :: adda
+integer , intent(inout) :: Neq(*)   !! (NEQ(1) is the number of equations)
 real(kind=dp) :: T
 real(kind=dp) :: Y(*)
 real(kind=dp) :: Ydot(*)
@@ -133,7 +136,7 @@ integer :: i , lenpw , mlp1 , nrowpw
    !  Band matrix case -----------------------------------------------------
    !
       nrowpw = 2*Ml + Mu + 1
-      lenpw = Neq*nrowpw
+      lenpw = Neq(1)*nrowpw
       do i = 1 , lenpw
          Pw(i) = 0.0D0
       enddo
@@ -144,16 +147,16 @@ integer :: i , lenpw , mlp1 , nrowpw
    !
       mlp1 = Ml + 1
       call adda(Neq,T,Y,Ml,Mu,Pw(mlp1),nrowpw)
-      call dgbfa(Pw,nrowpw,Neq,Ml,Mu,Ipvt,Ier)
+      call dgbfa(Pw,nrowpw,Neq(1),Ml,Mu,Ipvt,Ier)
       if ( Ier==0 ) then
-         call dgbsl(Pw,nrowpw,Neq,Ml,Mu,Ipvt,Ydot,0)
+         call dgbsl(Pw,nrowpw,Neq(1),Ml,Mu,Ipvt,Ydot,0)
          return
       endif
    else
    !
    !  Full matrix case -----------------------------------------------------
    !
-      lenpw = Neq*Neq
+      lenpw = Neq(1)*Neq(1)
       do i = 1 , lenpw
          Pw(i) = 0.0D0
       enddo
@@ -162,10 +165,10 @@ integer :: i , lenpw , mlp1 , nrowpw
       call res(Neq,T,Y,Pw,Ydot,Ier)
       if ( Ier>1 ) return
    !
-      call adda(Neq,T,Y,0,0,Pw,Neq)
-      call dgefa(Pw,Neq,Neq,Ipvt,Ier)
+      call adda(Neq,T,Y,0,0,Pw,Neq(1))
+      call dgefa(Pw,Neq(1),Neq(1),Ipvt,Ier)
       if ( Ier==0 ) then
-         call dgesl(Pw,Neq,Neq,Ipvt,Ydot,0)
+         call dgesl(Pw,Neq(1),Neq(1),Ipvt,Ydot,0)
          return
       else
          Ier = -Ier
@@ -235,7 +238,7 @@ subroutine dainvgs(Neq,T,Y,Wk,Iwk,Tem,Ydot,Ier,res,adda)
 implicit none
 integer,parameter :: dp=kind(0.0d0)
 
-integer                     :: Neq
+integer                     :: Neq(*)   !! (NEQ(1) is the number of equations)
 real(kind=dp)               :: T
 real(kind=dp)               :: Y(*)
 real(kind=dp)               :: Wk(*)
@@ -243,8 +246,8 @@ integer                     :: Iwk(*)
 real(kind=dp),intent(inout) :: Tem(*)
 real(kind=dp)               :: Ydot(*)
 integer, intent(inout)     :: Ier
-external                    :: res
-external                    :: adda
+procedure(ode_res) :: res
+procedure(lsodis_adda) :: adda
 
 integer :: i, imul, j, k, kmax, kmin
 
@@ -260,7 +263,7 @@ integer :: i, imul, j, k, kmax, kmin
 
    kmin = Iwk(dlss%ipian)
 
-   do j = 1, Neq
+   do j = 1, Neq(1)
       kmax = Iwk(dlss%ipian+j) - 1
 
       do k = kmin, kmax
@@ -281,25 +284,25 @@ integer :: i, imul, j, k, kmax, kmin
    dlss%nlu = dlss%nlu + 1
    Ier = 0
 
-   do i = 1, Neq
+   do i = 1, Neq(1)
       Tem(i) = 0.0D0
    enddo
 
    ! Numerical factorization of matrix A. ---------------------------------
-   call cdrv(Neq,Iwk(dlss%ipr),Iwk(dlss%ipc),Iwk(dlss%ipic),Iwk(dlss%ipian), &
+   call cdrv(Neq(1),Iwk(dlss%ipr),Iwk(dlss%ipc),Iwk(dlss%ipic),Iwk(dlss%ipian), &
     & Iwk(dlss%ipjan),Wk(dlss%ipa),Tem,Tem,dlss%nsp, &
     & Iwk(dlss%ipisp),Wk(dlss%iprsp),dlss%iesp,2,dlss%iys)
 
    if ( dlss%iys==0 ) then
       !
       ! Solution of the linear system. ---------------------------------------
-      call cdrv(Neq,Iwk(dlss%ipr),Iwk(dlss%ipc),Iwk(dlss%ipic),Iwk(dlss%ipian), &
+      call cdrv(Neq(1),Iwk(dlss%ipr),Iwk(dlss%ipc),Iwk(dlss%ipic),Iwk(dlss%ipian), &
        & Iwk(dlss%ipjan),Wk(dlss%ipa),Ydot,Ydot,dlss%nsp,        &
        & Iwk(dlss%ipisp),Wk(dlss%iprsp),dlss%iesp,4,dlss%iys)
       if ( dlss%iys/=0 ) Ier = 5
 
    else
-      imul = (dlss%iys-1)/Neq
+      imul = (dlss%iys-1)/Neq(1)
       Ier = 5
       if ( imul==8 ) Ier = 1
       if ( imul==10 ) Ier = 4
@@ -1031,7 +1034,7 @@ integer                     :: N
 real(kind=dp),intent(in)    :: T0
 real(kind=dp)               :: Y0(*)
 real(kind=dp),intent(in)    :: Ydot(*)
-external                    :: f
+procedure(ode_f) :: f
 real(kind=dp),intent(in)    :: Tout
 real(kind=dp),intent(in)    :: Uround
 real(kind=dp)               :: Ewt(*)
@@ -1205,9 +1208,9 @@ real(kind=dp),dimension(*) :: Savr
 real(kind=dp),dimension(*) :: S
 real(kind=dp),intent(inout), dimension(*) :: Wm
 integer, dimension(*) :: Iwm
-external :: res
-external :: jac
-external :: adda
+procedure(ode_res) :: res
+procedure(lsoibt_jac) :: jac
+procedure(lsoibt_adda) :: adda
 !
 real(kind=dp) :: con, fac, hl0, r, srur
 integer :: i, ier, iia, iib, iic, ipa, ipb, ipc, ires, j, j1, j2, k, k1, lblox, lenp, lpb, lpc, mb, mbsq, mwid, nb
@@ -1401,8 +1404,8 @@ real(kind=dp) :: Ftem(*)
 real(kind=dp) :: Savf(*)
 real(kind=dp) :: Wm(*)
 integer       :: Iwm(*)
-external      :: f
-external      :: jac
+external :: f
+procedure(lsodpk_jac) :: jac
 
 real(kind=dp) :: hl0
 integer       :: ier
@@ -1506,8 +1509,8 @@ integer,intent(in)           :: Ja(*)
 real(kind=dp)                :: Wk(*)
 integer,intent(inout)        :: Iwk(*)
 integer,intent(out)          :: Ipper
-external                     :: f
-external                     :: jac
+procedure(ode_f) :: f
+procedure(lsodes_jac) :: jac
 
 real(kind=dp) :: dq, dyj, erwt, fac, yj
 integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, jfound, k, kmax, kmin, knew, ldif, lenigp, liwk, maxg, np1, nzsut
@@ -1871,9 +1874,9 @@ integer,intent(in)          :: Jc(*)
 real(kind=dp),intent(inout) :: Wk(*)
 integer,intent(inout)       :: Iwk(*)
 integer,intent(out)         :: Ipper
-external res
-external jac
-external adda
+procedure(ode_res) :: res
+procedure(lsodis_jac) :: jac
+procedure(lsodis_adda) :: adda
 
 real(kind=dp) :: erwt, fac, yj
 integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcmin, knew, ldif, lenigp, lenwk1, &
@@ -2317,12 +2320,12 @@ real(kind=dp),intent(inout) :: Y(*)
 integer, intent(in)         :: Nyh
 real(kind=dp),intent(in)    :: Yh(Nyh,*)
 real(kind=dp)               :: Ewt(*)
-real(kind=dp)               :: Ftem(*)
+real(kind=dp),intent(inout) :: Ftem(*)
 real(kind=dp)               :: Savf(*)
 real(kind=dp),intent(inout) :: Wm(*)
 integer                     :: Iwm(*)
-external                    :: f
-external                    :: jac
+procedure(ode_f) :: f
+procedure(ode_jac) :: jac
 !
 real(kind=dp) :: con, di, fac, hl0, r, r0, srur, yi, yj, yjj
 integer :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml3, mu, np1
@@ -2550,15 +2553,15 @@ real(kind=dp),intent(inout) :: Y(*)
 integer,intent(in)          :: Nyh
 real(kind=dp),intent(in)    :: Yh(Nyh,*)
 real(kind=dp),intent(in)    :: Ewt(*)
-real(kind=dp)               :: Rtem(*)
+real(kind=dp),intent(inout) :: Rtem(*)
 real(kind=dp)               :: Savr(*)
 real(kind=dp)               :: S(*)
 real(kind=dp),intent(inout) :: Wm(*)
 integer                     :: Iwm(*)
 
-external adda
-external jac
-external res
+procedure(lsodi_adda) :: adda
+procedure(lsodi_jac) :: jac
+procedure(ode_res) :: res
 !
 real(kind=dp) :: con, fac, hl0, r, srur, yi, yj, yjj
 integer :: i, i1, i2, ier, ii, ires, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml3, mu
@@ -2805,12 +2808,12 @@ real(kind=dp), intent(inout), dimension(*) :: Y
 integer, intent(in) :: Nyh
 real(kind=dp), intent(in), dimension(Nyh,*) :: Yh
 real(kind=dp), dimension(*) :: Ewt
-real(kind=dp), dimension(*) :: Ftem
+real(kind=dp), intent(inout), dimension(*) :: Ftem
 real(kind=dp), dimension(*) :: Savf
 real(kind=dp), intent(inout), dimension(*) :: Wm
 integer, dimension(*) :: Iwm
-external :: f
-external :: jac
+procedure(ode_f) :: f
+procedure(ode_jac) :: jac
 !
 real(kind=dp) :: con, fac, hl0, r, r0, srur, yi, yj, yjj
 integer :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml3, mu, np1
@@ -3031,9 +3034,9 @@ real(kind=dp), dimension(*) :: Savr
 real(kind=dp), dimension(*) :: S
 real(kind=dp), intent(inout), dimension(*) :: Wk
 integer, dimension(*) :: Iwk
-external :: res
-external :: jac
-external :: adda
+procedure(ode_res) :: res
+procedure(lsodis_jac) :: jac
+procedure(lsodis_adda) :: adda
 !
 real(kind=dp) :: con, fac, hl0, r, srur
 
@@ -3227,8 +3230,8 @@ real(kind=dp),intent(inout)   :: Ftem(*)
 real(kind=dp)                 :: Savf(*)
 real(kind=dp),intent(inout)   :: Wk(*)
 integer                       :: Iwk(*)
-external                      :: f
-external                      :: jac
+procedure(ode_f) :: f
+procedure(lsodes_jac) :: jac
 
 real(kind=dp) :: con, di, fac, hl0, pij, r, r0, rcon, rcont, srur
 integer :: i, imul, j, jj, jmax, jmin, jok, k, kmax, kmin, ng
@@ -3469,7 +3472,7 @@ end subroutine dprjs
 subroutine drchek(Job,g_sub,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
 !
 integer, intent(in) :: Job
-external g_sub
+procedure(ode_g) :: g_sub
 integer             :: Neq(*)
 real(kind=dp)       :: Y(*)
 integer,intent(in)  :: Nyh
@@ -3938,8 +3941,8 @@ real(kind=dp) :: Savf(*)
 integer       :: Jok
 real(kind=dp) :: Wm(*)
 integer       :: Iwm(*)
-external      :: f
-external      :: jac
+external :: f
+procedure(lsodkr_jac) :: jac
 
 real(kind=dp) :: hl0
 integer       :: ier
@@ -3991,9 +3994,9 @@ end subroutine dsetpk
 !-----------------------------------------------------------------------
 subroutine dslsbt(Wm,Iwm,X,Tem)
 !
-real(kind=dp) :: Wm(*)
+real(kind=dp),intent(inout) :: Wm(*)
 integer       :: Iwm(*)
-real(kind=dp) :: X(*)
+real(kind=dp),intent(inout) :: X(*)
 real(kind=dp) :: Tem(*)
 !
 integer :: lblox, lpb, lpc, mb, nb
@@ -4646,10 +4649,10 @@ real(kind=dp),intent(inout)  :: Savf(*)
 real(kind=dp),intent(inout)  :: Acor(*)
 real(kind=dp)                :: Wm(*)
 integer                      :: Iwm(*)
-external f
-external jac
-external pjac
-external slvs
+procedure(ode_f) :: f
+external :: jac
+procedure(pjac_explicit) :: pjac
+procedure(slvs_any) :: slvs
 
 real(kind=dp) :: alpha, dcon, ddn, del, delp, dm1, dm2, dsm, dup, exdn, exm1, exm2, exsm, exup, pdh, pnorm, r,      &
               & rate, rh, rh1, rh1it, rh2, rhdn, rhsm, rhup, rm, told
@@ -5468,10 +5471,10 @@ real(kind=dp),intent(inout) :: Savf(*)
 real(kind=dp),intent(inout) :: Acor(*)
 real(kind=dp)               :: Wm(*)
 integer                     :: Iwm(*)
-external f
-external jac
-external pjac
-external slvs
+procedure(ode_f) :: f
+external :: jac
+procedure(pjac_explicit) :: pjac
+procedure(slvs_any) :: slvs
 
 real(kind=dp) :: dcon, ddn, del, delp, dsm, dup, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, told
 integer       :: i, i1, iredo, iret, j, jb, m, ncf, newq
@@ -6122,11 +6125,11 @@ real(kind=dp), dimension(*) :: Savr
 real(kind=dp), intent(inout), dimension(*) :: Acor
 real(kind=dp), dimension(*) :: Wm
 integer, dimension(*) :: Iwm
-external res
-external adda
-external jac
-external pjac
-external slvs
+procedure(ode_res) :: res
+external :: adda
+external :: jac
+procedure(pjac_implicit) :: pjac
+procedure(slvs_any) :: slvs
 
 real(kind=dp) :: dcon, ddn, del, delp, dsm, dup, el1h, eljh, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, told
 integer :: i, i1, iredo, ires, iret, j, jb, kgo, m, ncf, newq
@@ -6758,9 +6761,9 @@ real(kind=dp), intent(inout), dimension(*) :: Savx
 real(kind=dp), intent(inout), dimension(*) :: Acor
 real(kind=dp), dimension(*) :: Wm
 integer, dimension(*) :: Iwm
-external f
-external jac
-external psol
+procedure(ode_f) :: f
+external :: jac
+external :: psol
 
 real(kind=dp) :: dcon, ddn, del, delp, dsm, dup, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, told
 integer :: i, i1, iredo, iret, j, jb, m, ncf, newq
@@ -7405,9 +7408,9 @@ real(kind=dp), intent(inout), dimension(*) :: Savx
 real(kind=dp), intent(inout), dimension(*) :: Acor
 real(kind=dp), dimension(*) :: Wm
 integer, dimension(*) :: Iwm
-external f
-external jac
-external psol
+procedure(ode_f) :: f
+external :: jac
+external :: psol
 
 real(kind=dp) :: dcon, ddn, del, delp, dfnrm, drc, dsm, dup, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, roc, stiff, told
 integer :: i, i1, iredo, iret, j, jb, jok, m, ncf, newq, nslow
