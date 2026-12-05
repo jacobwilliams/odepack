@@ -1,6 +1,6 @@
 !> The Yale sparse matrix package (ODRV, CDRV and their routines), and JGROUP.
 module odepack_sparse
-use odepack_kinds, only: wp
+use odepack_kinds, only: wp, lenrat
 implicit none
 private
 public :: adjlr
@@ -241,7 +241,7 @@ recursive subroutine cdrv(N,R,C,Ic,Ia,Ja,A,B,Z,Nsp,Isp,Rsp,Esp,Path,Flag)
     !
     integer :: ar, d, i, ijl, iju, il, ira, irac, irl, iru, iu, j, jl, jlmax, jra, jrl, jru, ju, jumax, jutmp, l,  &
              & lmax, max, q, row, tmp, u, umax
-    integer, parameter :: lratio = 2   !! integers per real
+    integer, parameter :: lratio = lenrat   !! integers per real
     !
     !   set lratio equal to the ratio between the length of floating point
     !   and integer array data.  e. g., lratio = 1 for (real, integer),

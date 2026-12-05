@@ -37,7 +37,7 @@ subroutine level1()
     call check('dcopy, strides 3 and 2', all(y(1:8:2) == x(1:12:3)) .and. all(y(2:8:2) == y0(2:8:2)))
     ! ddot
     d = ddot(4, x, 2, y0, 3)
-    call check('ddot, strides 2 and 3', abs(d - sum(x(1:8:2)*y0(1:12:3))) <= 1.0e-13_wp*abs(d))
+    call check('ddot, strides 2 and 3', abs(d - sum(x(1:8:2)*y0(1:12:3))) <= 100*epsilon(1.0_wp)*abs(d))
     ! dscal
     y = y0
     call dscal(6, -3.0_wp, y, 2)
@@ -51,7 +51,8 @@ subroutine norms()
     !! dnrm2: values that need scaling (very large, very small), mixed with
     !! ordinary ones, and with a stride
     real(wp) :: x(4)
-    real(wp), parameter :: big = 1.0e200_wp, small = 1.0e-200_wp
+    ! (beyond DNRM2's thresholds for scaling, in any real kind)
+    real(wp), parameter :: big = huge(1.0_wp)**0.9_wp, small = tiny(1.0_wp)**0.9_wp
     x = [3.0_wp*big, 4.0_wp*big, 0.0_wp, 0.0_wp]
     call check('dnrm2, large values', close(dnrm2(2, x, 1), 5.0_wp*big))
     x = [3.0_wp*small, 4.0_wp*small, 0.0_wp, 0.0_wp]
@@ -62,6 +63,12 @@ subroutine norms()
     call check('dnrm2, small and ordinary values', close(dnrm2(2, x, 1), 1.0_wp))
     x = [3.0_wp, 7.0_wp, 4.0_wp, 7.0_wp]
     call check('dnrm2, stride 2', close(dnrm2(2, x, 2), 5.0_wp))
+    ! values near the overflow threshold, with a representable norm (bug 2 of
+    ! the earlier conversion: the scaling constants overflowed)
+    x = [0.3_wp*huge(1.0_wp), 0.4_wp*huge(1.0_wp), 0.0_wp, 0.0_wp]
+    call check('dnrm2, values near huge', close(dnrm2(2, x, 1), 0.5_wp*huge(1.0_wp)))
+    x = [3.0_wp*tiny(1.0_wp), 4.0_wp*tiny(1.0_wp), 0.0_wp, 0.0_wp]
+    call check('dnrm2, values near tiny', close(dnrm2(2, x, 1), 5.0_wp*tiny(1.0_wp)))
 end subroutine norms
 
 subroutine full_lu()
@@ -132,12 +139,12 @@ end subroutine band
 
 logical function residual(ax, b)
     real(wp), intent(in) :: ax(:), b(:)
-    residual = maxval(abs(ax - b)) <= 1.0e-12_wp*maxval(abs(b))
+    residual = maxval(abs(ax - b)) <= 1000*epsilon(1.0_wp)*maxval(abs(b))
 end function residual
 
 logical function close(a, b)
     real(wp), intent(in) :: a, b
-    close = abs(a - b) <= 1.0e-14_wp*abs(b)
+    close = abs(a - b) <= 100*epsilon(1.0_wp)*abs(b)
 end function close
 
 subroutine check(what, ok)

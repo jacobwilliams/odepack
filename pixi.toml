@@ -9,6 +9,9 @@ version = "0.1.0"
 test = "fpm test --profile release"
 compat = "bash compat/run.sh"
 test-threads = "fpm test test_threads --flag -fopenmp"
+# the real kind: real64 by default, -DREAL32 or -DREAL128 (src/odepack_kinds.F90)
+build-real32 = { cmd = "fpm build --profile release --flag -DREAL32", description = "Build everything in single precision (real32)" }
+test-real128 = { cmd = "fpm test --profile release --flag -DREAL128", description = "Run the tests in quadruple precision (real128)" }
 format = "fformat src test example compat/difftest.F90"
 format-check = "fformat --check src test example compat/difftest.F90"
 coverage = { cmd = "bash scripts/coverage.sh", description = "Line coverage of src/ by the tests and the compatibility harness (all three stages), in build/coverage/coverage.info" }

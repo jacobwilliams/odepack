@@ -821,6 +821,21 @@ the F77 code is needed.
    - **Tests:** scenarios 303, 308, 309, 311, 316, 325, 372, 909, 925 of the
      harness; `test/test_regressions.f90`.
 
+2. **DNRM2 overflowed for large values.**
+   - **Code:** the DNRM2 here is LAPACK 3.10's algorithm (not the original
+     BLAS one), which scales very large and very small values before
+     squaring them. Two of its scaling constants were transcribed wrong:
+     `sbig` used `(maxexponent - digits + 1)` and `ssml` used
+     `(minexponent - 1)`, where LAPACK's `la_constants` has
+     `(maxexponent + digits - 1)` and `(minexponent - digits)`.
+   - **Effect:** large values were not scaled down enough, and their squares
+     overflowed: the norm of (0.3, 0.4)*huge was Infinity in double
+     precision, and in single precision already for values near 1e35.
+     ODEPACK never passes such values, so no result of the solvers changes.
+   - **Fix:** LAPACK's constants.
+   - **Tests:** `test/test_linalg.f90` (values near `huge` and `tiny`; it
+     fails with the unfixed code). Found when building in single precision.
+
 Possible issues to check:
 
 - DLSODKR did not initialize `JROOT`, and neither did the `lsodkr` example

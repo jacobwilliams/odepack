@@ -206,6 +206,12 @@ pixi run doc                # the API documentation (fdoc), in docs/fpm-ford
 pixi run fpm run --example robertson
 ```
 
+The real kind is double precision (`real64`) by default; `-DREAL32` or
+`-DREAL128` selects single or quadruple precision (`fpm build --flag
+-DREAL128`; see `src/odepack_kinds.F90`). `pixi run test-real128` runs the
+tests in quadruple precision, and `pixi run build-real32` builds in single
+precision (the tests' tolerances are set for double precision).
+
 Or with fpm alone: `fpm build`, `fpm test`, `fpm run --example '*'`. To use
 it in another fpm project:
 

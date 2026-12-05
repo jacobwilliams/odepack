@@ -1218,9 +1218,9 @@ pure recursive function DNRM2( n, x, incx )
     real(wp), parameter :: tbig = real(radix(0.0_wp), wp)**floor( &
         (maxexponent(0.0_wp) - digits(0.0_wp) + 1) * 0.5_wp)
     real(wp), parameter :: ssml = real(radix(0.0_wp), wp)**( - floor( &
-        (minexponent(0.0_wp) - 1) * 0.5_wp))
+        (minexponent(0.0_wp) - digits(0.0_wp)) * 0.5_wp))
     real(wp), parameter :: sbig = real(radix(0.0_wp), wp)**( - ceiling( &
-        (maxexponent(0.0_wp) - digits(0.0_wp) + 1) * 0.5_wp))
+        (maxexponent(0.0_wp) + digits(0.0_wp) - 1) * 0.5_wp))
     !  ..
     !  .. Scalar Arguments ..
     integer,intent(in) :: incx, n

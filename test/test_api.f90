@@ -363,7 +363,7 @@ subroutine runtime_errors()
     call s%set_tolerances(1.0e-4_wp, 1.0e-8_wp)
     call s%start(0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp])
     call s%integrate(1.0_wp, y3, istat)
-    call s%set_tolerances(1.0e-20_wp, 1.0e-30_wp)
+    call s%set_tolerances(1.0e-3_wp*epsilon(1.0_wp), 1.0e-13_wp*epsilon(1.0_wp))   ! (beyond any real kind)
     call s%integrate(2.0_wp, y3, istat)
     call check('too much accuracy', istat == ODE_TOO_MUCH_ACCURACY .and. len(s%message()) > 0 .and. &
                len(s%messages()) > 0)

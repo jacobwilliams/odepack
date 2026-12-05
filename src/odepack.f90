@@ -29,7 +29,7 @@
 !! call s%integrate(0.4_wp, y, status)
 !!```
 module odepack
-use odepack_kinds, only: wp
+use odepack_kinds, only: wp, lenrat
 use odepack_state, only: odepack_class
 use odepack_callbacks, only: ode_f, ode_jac, lsodes_jac, ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, lsoibt_jac, &
                              lsodis_adda, lsodis_jac, ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
@@ -1560,7 +1560,6 @@ end subroutine sparse_structure
 !! fill-in).
 pure integer function sparse_lrw(n, maxord, miter, nnz) result(lrw)
     integer, intent(in) :: n, maxord, miter, nnz
-    integer, parameter :: lenrat = 2   ! (as in the drivers)
     integer :: lwm, nz
     nz = nnz
     if (nz <= 0) nz = min(n, 10)*n   ! (a guess)

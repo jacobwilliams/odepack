@@ -43,7 +43,7 @@ orig_objs=(opkdmain.o opkda1.o opkda2.o)
 
 # --- modern library ----------------------------------------------------------
 # The library sources, in compilation order.
-new_srcs=(odepack_kinds.f90 odepack_linalg.f90 odepack_sparse.f90 odepack_callbacks.f90 odepack_state.f90 odepack_interfaces.f90
+new_srcs=(odepack_kinds.F90 odepack_linalg.f90 odepack_sparse.f90 odepack_callbacks.f90 odepack_state.f90 odepack_interfaces.f90
           odepack_norms.f90 odepack_krylov.f90 odepack_core.f90 odepack_dlsode.f90 odepack_dlsoda.f90
           odepack_dlsodar.f90 odepack_dlsodes.f90 odepack_dlsodi.f90 odepack_dlsodis.f90 odepack_dlsoibt.f90
           odepack_dlsodkr.f90 odepack_dlsodpk.f90 odepack_drivers.f90
@@ -55,7 +55,7 @@ new_objs=()
     # (strict: no implicit typing, no calls through implicit interfaces)
     "$FC" "${NFL[@]}" -fimplicit-none -Werror=implicit-interface -c "$src/$f" || exit 1
 done) || exit 1
-for f in "${new_srcs[@]}"; do new_objs+=("${f%.f90}.o"); done
+for f in "${new_srcs[@]}"; do f=${f%.f90}; new_objs+=("${f%.F90}.o"); done
 
 link() {  # compile and link a demo; hide the macOS linker's duplicate -rpath noise
     "$FC" "$@" 2> >(grep -v "duplicate -rpath" >&2)

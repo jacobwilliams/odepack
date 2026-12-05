@@ -2,7 +2,7 @@
 !! (the driver, with its original calling sequence; the solver state is its
 !! first argument).
 module odepack_dlsodes
-use odepack_kinds, only: wp
+use odepack_kinds, only: wp, lenrat
 use odepack_interfaces
 use odepack_linalg
 use odepack_sparse
@@ -1503,7 +1503,6 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
     integer, intent(in) :: Lrw
     integer, intent(in) :: Mf
     integer, intent(inout), dimension(Liw) :: Iwork
-    integer, parameter :: lenrat = 2   !! number of integers per real (storage units)
     integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
     integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
     character(60) :: msg
@@ -1527,10 +1526,9 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
     ! -----------------------------------------------------------------------
 
     ! -----------------------------------------------------------------------
-    !  In the Data statement below, set LENRAT equal to the ratio of
-    !  the wordlength for a real number to that for an integer.  Usually,
-    !  LENRAT = 1 for single precision and 2 for double precision.  If the
-    !  true ratio is not an integer, use the next smaller integer (.ge. 1).
+    !  LENRAT, the ratio of the wordlength for a real number to that for an
+    !  integer (1 for single precision, 2 for double, 4 for quadruple), is
+    !  set in odepack_kinds from the real kind.
     ! -----------------------------------------------------------------------
     ! -----------------------------------------------------------------------
     !  Block A.

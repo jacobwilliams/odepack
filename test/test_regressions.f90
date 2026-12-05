@@ -22,9 +22,10 @@
 !!    problem with MF = 222 and MAXORD changed (ISTATE = 3) gives the same
 !!    results with LRW = 5000 and LRW = 120.
 module regressions_problem
+use odepack_kinds, only: wp
 implicit none
 private
-integer, parameter, public :: wp = kind(1.0d0)
+public :: wp
 real(wp), parameter, public :: troot = log(2.0_wp)
 public :: fdecay, gdecay, jac_dummy, jac_kr_dummy, psol_dummy, fdecay_n
 public :: res_count, adda_unit, jac_is_dummy, frob, jac_es_dummy

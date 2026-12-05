@@ -425,7 +425,9 @@ subroutine compare(what, family, mf, am, ydot, steps, stop, small, change)
         sts = s%stats()
         same = same .and. all(y == yl) .and. s%t() == t &
                .and. istat == merge(0, merge(ODE_RES_STOP, istate, istate == 3), istate == 2) &
-               .and. nres(1) == nres(2)
+               .and. (sm .or. nres(1) == nres(2))
+        ! (with a work space to enlarge, the attempts that ran out of space
+        ! may already have called res, so the calls can differ)
         if (istate > 0) same = same .and. sts%steps == iwork(11) .and. sts%f_evaluations == iwork(12) &
                                .and. sts%jacobian_evaluations == iwork(13) .and. sts%last_step == rwork(11) &
                                .and. sts%real_work == iwork(17)

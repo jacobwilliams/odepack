@@ -32,6 +32,15 @@ jobs:
     - name: Thread safety test (OpenMP)
       run: pixi run test-threads
 
+    # the other real kinds (src/odepack_kinds.F90): the tests in quadruple
+    # precision; single precision is built (the tests' tolerances are set for
+    # double precision)
+    - name: Tests in quadruple precision (REAL128)
+      run: pixi run test-real128
+
+    - name: Build in single precision (REAL32)
+      run: pixi run build-real32
+
     - name: Formatting (fformat)
       run: pixi run format-check
 
