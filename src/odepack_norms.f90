@@ -36,7 +36,7 @@ contains
 !     19890503  Minor cosmetic changes.  (FNF)
 !     19930809  Renamed to allow single/real(kind=dp) versions. (ACH)
 !-----------------------------------------------------------------------
-pure function dvnorm (n, v, w)
+pure recursive function dvnorm (n, v, w)
 integer,intent(in)       :: n
 real(kind=dp),intent(in) :: v(n)
 real(kind=dp),intent(in) :: w(n)
@@ -63,7 +63,7 @@ end function dvnorm
 !! contained in the array w of length N:
 !!   DMNORM = MAX(i=1,...,N) ABS(V(i))*W(i)
 !-----------------------------------------------------------------------
-pure function dmnorm (n, v, w)
+pure recursive function dmnorm (n, v, w)
 integer,intent(in)       :: n
 real(kind=dp),intent(in) :: v(n)
 real(kind=dp),intent(in) :: w(n)
@@ -92,7 +92,7 @@ end function dmnorm
 !!
 !!     DFNORM = MAX(i=1,...,N) ( W(i) * Sum(j=1,...,N) ABS(a(i,j))/W(j) )
 !-----------------------------------------------------------------------
-pure function dfnorm (n, a, w)
+pure recursive function dfnorm (n, a, w)
 integer,intent(in)       :: n
 real(kind=dp),intent(in) :: a(n,n)
 real(kind=dp),intent(in) :: w(n)
@@ -127,7 +127,7 @@ end function dfnorm
 !!     DBNORM = MAX(i=1,...,N) ( W(i) * Sum(j=1,...,N) ABS(a(i,j))/W(j) )
 !!
 !-----------------------------------------------------------------------
-pure function dbnorm (n, a, nra, ml, mu, w)
+pure recursive function dbnorm (n, a, nra, ml, mu, w)
 integer,intent(in)       :: n
 integer,intent(in)       :: nra
 real(kind=dp),intent(in) :: a(nra,n)
@@ -196,7 +196,7 @@ end function dbnorm
 !     19890503  Minor cosmetic changes.  (FNF)
 !     19930809  Renamed to allow single/double precision versions. (ACH)
 !-----------------------------------------------------------------------
-subroutine dewset(N,Itol,Rtol,Atol,Ycur,Ewt)
+recursive subroutine dewset(N,Itol,Rtol,Atol,Ycur,Ewt)
 !
 integer,intent(in)        :: N
 integer,intent(in)        :: Itol

@@ -84,7 +84,7 @@ contains
 !  Subroutines called by IXSAV.. None
 !  Function routine called by IXSAV.. None
 ! -----------------------------------------------------------------------
-function ixsav(Ipar,Ivalue,Iset)
+recursive function ixsav(Ipar,Ivalue,Iset)
 use,intrinsic :: iso_fortran_env, only : stdin=>input_unit, &
                                          stdout=>output_unit, &
                                          stderr=>error_unit
@@ -214,7 +214,7 @@ end function ixsav
 !  Function routine called by XERRWD.. IXSAV
 ! -----------------------------------------------------------------------
 !
-subroutine xerrwd(Msg,Nmes,Nerr,Level,Ni,I1,I2,Nr,R1,R2)
+recursive subroutine xerrwd(Msg,Nmes,Nerr,Level,Ni,I1,I2,Nr,R1,R2)
 
 character(len=*),intent(in) :: Msg
 integer                     :: Nmes
@@ -287,7 +287,7 @@ end subroutine xerrwd
 !  Subroutines called by XSETF.. None
 !  Function routine called by XSETF.. IXSAV
 
-subroutine xsetf (mflag)
+recursive subroutine xsetf (mflag)
 integer mflag, junk
 !!
    if (mflag .eq. 0 .or. mflag .eq. 1) junk = ixsav (2,mflag,.true.)
@@ -333,7 +333,7 @@ end subroutine xsetf
 !  Function routine called by XSETUN ... IXSAV
 !-------------------------------------------------------------------------
 
-subroutine xsetun (lun)
+recursive subroutine xsetun (lun)
 
 integer,intent(in) :: lun
 

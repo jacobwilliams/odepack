@@ -10,16 +10,29 @@ use odepack_core
 implicit none
 integer,parameter :: dp=kind(0.0d0)
 private
-public :: dlsoda
-public :: dlsodar
-public :: dlsode
-public :: dlsodes
-public :: dlsodi
-public :: dlsodis
-public :: dlsodkr
-public :: dlsodpk
-public :: dlsoibt
+!> A solver: its own state, and the nine drivers (with the original calling
+!! sequences) and DINTDY as type-bound procedures. Any number of solvers can
+!! be used at the same time.
+type, extends(odepack_class), public :: odepack_solver
 contains
+   procedure :: dlsode, dlsoda, dlsodar, dlsodes, dlsodi, dlsodis, dlsoibt, dlsodpk, dlsodkr
+   procedure :: dintdy => solver_dintdy
+end type odepack_solver
+
+contains
+
+!> DINTDY for this solver: derivatives of order K of the solution at T,
+!! from the history array YH (see dintdy).
+recursive subroutine solver_dintdy(me, t, k, yh, nyh, dky, iflag)
+class(odepack_solver), intent(inout) :: me   !! the solver state
+real(kind=dp) :: t
+integer :: k
+integer, intent(in) :: nyh
+real(kind=dp), intent(in) :: yh(nyh,*)
+real(kind=dp), intent(inout) :: dky(*)
+integer :: iflag
+   call dintdy(me, t, k, yh, nyh, dky, iflag)
+end subroutine solver_dintdy
 !----------------------------------------------------------------------------------------------------------------------------------!
 !==================================================================================================================================!
 !()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
@@ -1371,8 +1384,9 @@ contains
 !
 ! **End
 !
-subroutine dlsode(f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Mf)
+recursive subroutine dlsode(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Mf)
 !
+class(odepack_solver), intent(inout) :: me   !! the solver state
 real(kind=dp), dimension(*) :: Atol, Rtol, Y
 external f
 external jac
@@ -1381,9 +1395,9 @@ integer :: i, i1, i2, iflag, imxer, kgo, leniw, lenrw, lenwm, lf0, ml, mu
 logical :: ihit
 integer :: Iopt, Istate, Itask, Itol, Liw, Lrw, Mf
 integer, intent(inout), dimension(Liw) :: Iwork
-integer, dimension(2), save :: mord
+integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
 character(80) :: msg
-integer, save :: mxhnl0, mxstp0
+integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
 integer, dimension(*) :: Neq
 real(kind=dp), intent(inout), dimension(Lrw) :: Rwork
 real(kind=dp), intent(inout) :: T, Tout
@@ -1400,7 +1414,6 @@ real(kind=dp), intent(inout) :: T, Tout
 !  declarations in routines where those variables are not used.
 ! -----------------------------------------------------------------------
 !
-data mord(1), mord(2)/12, 5/, mxstp0/500/, mxhnl0/10/
 ihit=.false.
 ! -----------------------------------------------------------------------
 !  Block A.
@@ -1434,9 +1447,9 @@ else
       goto 1100
    else
       if ( Istate==1 ) then
-         dls1%init = 0
+         me%dls1%init = 0
          if ( Tout==T ) return
-      elseif ( dls1%init==0 ) then
+      elseif ( me%dls1%init==0 ) then
          msg = 'DLSODE-  ISTATE .GT. 1 but DLSODE not initialized '
          call xerrwd(msg,50,3,0,0,0,0,0,0.0D0,0.0D0)
          goto 1100
@@ -1458,13 +1471,13 @@ else
          goto 1100
       else
          if ( Istate/=1 ) then
-            if ( Neq(1)>dls1%n ) then
+            if ( Neq(1)>me%dls1%n ) then
                msg = 'DLSODE-  ISTATE = 3 and NEQ increased (I1 to I2)  '
-               call xerrwd(msg,50,5,0,2,dls1%n,Neq(1),0,0.0D0,0.0D0)
+               call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0D0,0.0D0)
                goto 1100
             endif
          endif
-         dls1%n = Neq(1)
+         me%dls1%n = Neq(1)
          if ( Itol<1 .or. Itol>4 ) then
             msg = 'DLSODE-  ITOL (=I1) illegal   '
             call xerrwd(msg,30,6,0,1,Itol,0,0,0.0D0,0.0D0)
@@ -1474,18 +1487,18 @@ else
             call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0D0,0.0D0)
             goto 1100
          else
-            dls1%meth = Mf/10
-            dls1%miter = Mf - 10*dls1%meth
-            if ( dls1%meth<1 .or. dls1%meth>2 ) goto 700
-            if ( dls1%miter<0 .or. dls1%miter>5 ) goto 700
-            if ( dls1%miter>3 ) then
+            me%dls1%meth = Mf/10
+            me%dls1%miter = Mf - 10*me%dls1%meth
+            if ( me%dls1%meth<1 .or. me%dls1%meth>2 ) goto 700
+            if ( me%dls1%miter<0 .or. me%dls1%miter>5 ) goto 700
+            if ( me%dls1%miter>3 ) then
                ml = Iwork(1)
                mu = Iwork(2)
-               if ( ml<0 .or. ml>=dls1%n ) then
+               if ( ml<0 .or. ml>=me%dls1%n ) then
                   msg = 'DLSODE-  ML (=I1) illegal.. .LT.0 or .GE.NEQ (=I2)'
                   call xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0D0,0.0D0)
                   goto 1100
-               elseif ( mu<0 .or. mu>=dls1%n ) then
+               elseif ( mu<0 .or. mu>=me%dls1%n ) then
                   msg = 'DLSODE-  MU (=I1) illegal.. .LT.0 or .GE.NEQ (=I2)'
                   call xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0D0,0.0D0)
                   goto 1100
@@ -1493,28 +1506,28 @@ else
             endif
 !  Next process and check the optional inputs. --------------------------
             if ( Iopt==1 ) then
-               dls1%maxord = Iwork(5)
-               if ( dls1%maxord<0 ) then
+               me%dls1%maxord = Iwork(5)
+               if ( me%dls1%maxord<0 ) then
                   msg = 'DLSODE-  MAXORD (=I1) .LT. 0  '
-                  call xerrwd(msg,30,11,0,1,dls1%maxord,0,0,0.0D0,0.0D0)
+                  call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0D0,0.0D0)
                   goto 1100
                else
-                  if ( dls1%maxord==0 ) dls1%maxord = 100
-                  dls1%maxord = min(dls1%maxord,mord(dls1%meth))
-                  dls1%mxstep = Iwork(6)
-                  if ( dls1%mxstep<0 ) then
+                  if ( me%dls1%maxord==0 ) me%dls1%maxord = 100
+                  me%dls1%maxord = min(me%dls1%maxord,mord(me%dls1%meth))
+                  me%dls1%mxstep = Iwork(6)
+                  if ( me%dls1%mxstep<0 ) then
                      msg = 'DLSODE-  MXSTEP (=I1) .LT. 0  '
-                     call xerrwd(msg,30,12,0,1,dls1%mxstep,0,0,0.0D0,0.0D0)
+                     call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0D0,0.0D0)
                      goto 1100
                   else
-                     if ( dls1%mxstep==0 ) dls1%mxstep = mxstp0
-                     dls1%mxhnil = Iwork(7)
-                     if ( dls1%mxhnil<0 ) then
+                     if ( me%dls1%mxstep==0 ) me%dls1%mxstep = mxstp0
+                     me%dls1%mxhnil = Iwork(7)
+                     if ( me%dls1%mxhnil<0 ) then
                         msg = 'DLSODE-  MXHNIL (=I1) .LT. 0  '
-                        call xerrwd(msg,30,13,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+                        call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
                         goto 1100
                      else
-                        if ( dls1%mxhnil==0 ) dls1%mxhnil = mxhnl0
+                        if ( me%dls1%mxhnil==0 ) me%dls1%mxhnil = mxhnl0
                         if ( Istate==1 ) then
                            h0 = Rwork(5)
                            if ( (Tout-T)*h0<0.0D0 ) then
@@ -1531,12 +1544,12 @@ else
                            call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0D0)
                            goto 1100
                         else
-                           dls1%hmxi = 0.0D0
-                           if ( hmax>0.0D0 ) dls1%hmxi = 1.0D0/hmax
-                           dls1%hmin = Rwork(7)
-                           if ( dls1%hmin<0.0D0 ) then
+                           me%dls1%hmxi = 0.0D0
+                           if ( hmax>0.0D0 ) me%dls1%hmxi = 1.0D0/hmax
+                           me%dls1%hmin = Rwork(7)
+                           if ( me%dls1%hmin<0.0D0 ) then
                               msg = 'DLSODE-  HMIN (=R1) .LT. 0.0  '
-                              call xerrwd(msg,30,16,0,0,0,0,1,dls1%hmin,0.0D0)
+                              call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0D0)
                               goto 1100
                            endif
                         endif
@@ -1544,12 +1557,12 @@ else
                   endif
                endif
             else
-               dls1%maxord = mord(dls1%meth)
-               dls1%mxstep = mxstp0
-               dls1%mxhnil = mxhnl0
+               me%dls1%maxord = mord(me%dls1%meth)
+               me%dls1%mxstep = mxstp0
+               me%dls1%mxhnil = mxhnl0
                if ( Istate==1 ) h0 = 0.0D0
-               dls1%hmxi = 0.0D0
-               dls1%hmin = 0.0D0
+               me%dls1%hmxi = 0.0D0
+               me%dls1%hmin = 0.0D0
             endif
 ! -----------------------------------------------------------------------
 !  Set work array pointers and check lengths LRW and LIW.
@@ -1557,21 +1570,21 @@ else
 !  the name of the segment.  E.g., the segment YH starts at RWORK(LYH).
 !  Segments of RWORK (in order) are denoted  YH, WM, EWT, SAVF, ACOR.
 ! -----------------------------------------------------------------------
-            dls1%lyh = 21
-            if ( Istate==1 ) dls1%nyh = dls1%n
-            dls1%lwm = dls1%lyh + (dls1%maxord+1)*dls1%nyh
-            if ( dls1%miter==0 ) lenwm = 0
-            if ( dls1%miter==1 .or. dls1%miter==2 ) lenwm = dls1%n*dls1%n + 2
-            if ( dls1%miter==3 ) lenwm = dls1%n + 2
-            if ( dls1%miter>=4 ) lenwm = (2*ml+mu+1)*dls1%n + 2
-            dls1%lewt = dls1%lwm + lenwm
-            dls1%lsavf = dls1%lewt + dls1%n
-            dls1%lacor = dls1%lsavf + dls1%n
-            lenrw = dls1%lacor + dls1%n - 1
+            me%dls1%lyh = 21
+            if ( Istate==1 ) me%dls1%nyh = me%dls1%n
+            me%dls1%lwm = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh
+            if ( me%dls1%miter==0 ) lenwm = 0
+            if ( me%dls1%miter==1 .or. me%dls1%miter==2 ) lenwm = me%dls1%n*me%dls1%n + 2
+            if ( me%dls1%miter==3 ) lenwm = me%dls1%n + 2
+            if ( me%dls1%miter>=4 ) lenwm = (2*ml+mu+1)*me%dls1%n + 2
+            me%dls1%lewt = me%dls1%lwm + lenwm
+            me%dls1%lsavf = me%dls1%lewt + me%dls1%n
+            me%dls1%lacor = me%dls1%lsavf + me%dls1%n
+            lenrw = me%dls1%lacor + me%dls1%n - 1
             Iwork(17) = lenrw
-            dls1%liwm = 1
-            leniw = 20 + dls1%n
-            if ( dls1%miter==0 .or. dls1%miter==3 ) leniw = 20
+            me%dls1%liwm = 1
+            leniw = 20 + me%dls1%n
+            if ( me%dls1%miter==0 .or. me%dls1%miter==3 ) leniw = 20
             Iwork(18) = leniw
             if ( lenrw>Lrw ) then
                msg = 'DLSODE-  RWORK length needed, LENRW (=I1), exceeds LRW (=I2)'
@@ -1585,7 +1598,7 @@ else
 !  Check RTOL and ATOL for legality. ------------------------------------
                rtoli = Rtol(1)
                atoli = Atol(1)
-               do i = 1, dls1%n
+               do i = 1, me%dls1%n
                   if ( Itol>=3 ) rtoli = Rtol(i)
                   if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                   if ( rtoli<0.0D0 ) then
@@ -1606,45 +1619,45 @@ else
 !  and the calculation of the initial step size.
 !  The error weights in EWT are inverted after being loaded.
 ! -----------------------------------------------------------------------
-                  dls1%uround = epsilon(0.0d0)
-                  dls1%tn = T
+                  me%dls1%uround = epsilon(0.0d0)
+                  me%dls1%tn = T
                   if ( Itask==4 .or. Itask==5 ) then
                      tcrit = Rwork(1)
                      if ( (tcrit-Tout)*(Tout-T)<0.0D0 ) goto 900
                      if ( h0/=0.0D0 .and. (T+h0-tcrit)*h0>0.0D0 ) h0 = tcrit - T
                   endif
-                  dls1%jstart = 0
-                  if ( dls1%miter>0 ) Rwork(dls1%lwm) = sqrt(dls1%uround)
-                  dls1%nhnil = 0
-                  dls1%nst = 0
-                  dls1%nje = 0
-                  dls1%nslast = 0
-                  dls1%hu = 0.0D0
-                  dls1%nqu = 0
-                  dls1%ccmax = 0.3D0
-                  dls1%maxcor = 3
-                  dls1%msbp = 20
-                  dls1%mxncf = 10
+                  me%dls1%jstart = 0
+                  if ( me%dls1%miter>0 ) Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
+                  me%dls1%nhnil = 0
+                  me%dls1%nst = 0
+                  me%dls1%nje = 0
+                  me%dls1%nslast = 0
+                  me%dls1%hu = 0.0D0
+                  me%dls1%nqu = 0
+                  me%dls1%ccmax = 0.3D0
+                  me%dls1%maxcor = 3
+                  me%dls1%msbp = 20
+                  me%dls1%mxncf = 10
 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
-                  lf0 = dls1%lyh + dls1%nyh
+                  lf0 = me%dls1%lyh + me%dls1%nyh
                   call call_f(f,Neq,T,Y,Rwork(lf0))
-                  dls1%nfe = 1
+                  me%dls1%nfe = 1
 !  Load the initial value vector in YH. ---------------------------------
-                  do i = 1, dls1%n
-                     Rwork(i+dls1%lyh-1) = Y(i)
+                  do i = 1, me%dls1%n
+                     Rwork(i+me%dls1%lyh-1) = Y(i)
                   enddo
 !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
-                  dls1%nq = 1
-                  dls1%h = 1.0D0
-                  call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-                  do i = 1, dls1%n
-                     if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
-                        ewti = Rwork(dls1%lewt+i-1)
+                  me%dls1%nq = 1
+                  me%dls1%h = 1.0D0
+                  call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+                  do i = 1, me%dls1%n
+                     if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
+                        ewti = Rwork(me%dls1%lewt+i-1)
                         msg = 'DLSODE-  EWT(I1) is R1 .LE. 0.0         '
                         call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0D0)
                         goto 1100
                      else
-                        Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+                        Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
                      endif
                   enddo
 ! -----------------------------------------------------------------------
@@ -1666,28 +1679,28 @@ else
                   if ( h0==0.0D0 ) then
                      tdist = abs(Tout-T)
                      w0 = max(abs(T),abs(Tout))
-                     if ( tdist<2.0D0*dls1%uround*w0 ) then
+                     if ( tdist<2.0D0*me%dls1%uround*w0 ) then
                         msg = 'DLSODE-  TOUT (=R1) too close to T(=R2) to start integration'
                         call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                         goto 1100
                      else
                         tol = Rtol(1)
                         if ( Itol>2 ) then
-                           do i = 1, dls1%n
+                           do i = 1, me%dls1%n
                               tol = max(tol,Rtol(i))
                            enddo
                         endif
                         if ( tol<=0.0D0 ) then
                            atoli = Atol(1)
-                           do i = 1, dls1%n
+                           do i = 1, me%dls1%n
                               if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                               ayi = abs(Y(i))
                               if ( ayi/=0.0D0 ) tol = max(tol,atoli/ayi)
                            enddo
                         endif
-                        tol = max(tol,100.0D0*dls1%uround)
+                        tol = max(tol,100.0D0*me%dls1%uround)
                         tol = min(tol,0.001D0)
-                        sum = dvnorm(dls1%n,Rwork(lf0),Rwork(dls1%lewt))
+                        sum = dvnorm(me%dls1%n,Rwork(lf0),Rwork(me%dls1%lewt))
                         sum = 1.0D0/(tol*w0*w0) + tol*sum**2
                         h0 = 1.0D0/sqrt(sum)
                         h0 = min(h0,tdist)
@@ -1695,29 +1708,29 @@ else
                      endif
                   endif
 !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-                  rh = abs(h0)*dls1%hmxi
+                  rh = abs(h0)*me%dls1%hmxi
                   if ( rh>1.0D0 ) h0 = h0/rh
 !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-                  dls1%h = h0
-                  do i = 1, dls1%n
+                  me%dls1%h = h0
+                  do i = 1, me%dls1%n
                      Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
                   enddo
                   goto 200
                else
 !  If ISTATE = 3, set flag to signal parameter changes to DSTODE. -------
-                  dls1%jstart = -1
-                  if ( dls1%nq>dls1%maxord ) then
+                  me%dls1%jstart = -1
+                  if ( me%dls1%nq>me%dls1%maxord ) then
 !  MAXORD was reduced below NQ.  Copy YH(*,MAXORD+2) into SAVF. ---------
-                     do i = 1, dls1%n
-                        Rwork(i+dls1%lsavf-1) = Rwork(i+dls1%lwm-1)
+                     do i = 1, me%dls1%n
+                        Rwork(i+me%dls1%lsavf-1) = Rwork(i+me%dls1%lwm-1)
                      enddo
                   endif
 !  Reload WM(1) = RWORK(LWM), since LWM may have changed. ---------------
-                  if ( dls1%miter>0 ) Rwork(dls1%lwm) = sqrt(dls1%uround)
-                  if ( dls1%n/=dls1%nyh ) then
+                  if ( me%dls1%miter>0 ) Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
+                  if ( me%dls1%n/=me%dls1%nyh ) then
 !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
-                     i1 = dls1%lyh + dls1%l*dls1%nyh
-                     i2 = dls1%lyh + (dls1%maxord+1)*dls1%nyh - 1
+                     i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
+                     i2 = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh - 1
                      if ( i1<=i2 ) then
                         do i = i1, i2
                            Rwork(i) = 0.0D0
@@ -1735,47 +1748,47 @@ else
 !  and is to check stop conditions before taking a step.
 ! -----------------------------------------------------------------------
  50   continue
-   dls1%nslast = dls1%nst
+   me%dls1%nslast = me%dls1%nst
    select case (Itask)
    case (2)
       goto 100
    case (3)
-      tp = dls1%tn - dls1%hu*(1.0D0+100.0D0*dls1%uround)
-      if ( (tp-Tout)*dls1%h>0.0D0 ) then
+      tp = me%dls1%tn - me%dls1%hu*(1.0D0+100.0D0*me%dls1%uround)
+      if ( (tp-Tout)*me%dls1%h>0.0D0 ) then
          msg = 'DLSODE-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
          call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
          goto 1100
       else
-         if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) goto 300
+         if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) goto 300
          goto 100
       endif
    case (4)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 800
-      if ( (tcrit-Tout)*dls1%h<0.0D0 ) goto 900
-      if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) then
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 800
+      if ( (tcrit-Tout)*me%dls1%h<0.0D0 ) goto 900
+      if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) then
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          if ( iflag/=0 ) goto 1000
          T = Tout
          goto 400
       endif
    case (5)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 800
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 800
    case default
-      if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-      call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+      call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
       if ( iflag/=0 ) goto 1000
       T = Tout
       goto 400
    endselect
-   hmx = abs(dls1%tn) + abs(dls1%h)
-   ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+   hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+   ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
    if ( ihit ) goto 300
-   tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-   if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-      dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-      if ( Istate==2 ) dls1%jstart = -2
+   tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+   if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+      me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+      if ( Istate==2 ) me%dls1%jstart = -2
    endif
 endif
 ! -----------------------------------------------------------------------
@@ -1790,7 +1803,7 @@ endif
 !  check for H below the roundoff level in T.
 ! -----------------------------------------------------------------------
  100  continue
-if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
+if ( (me%dls1%nst-me%dls1%nslast)>=me%dls1%mxstep ) then
 ! -----------------------------------------------------------------------
 !  Block H.
 !  The following block handles all unsuccessful returns other than
@@ -1803,58 +1816,58 @@ if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
    msg = 'DLSODE-  At current T (=R1), MXSTEP (=I1) steps   '
    call xerrwd(msg,50,201,0,0,0,0,0,0.0D0,0.0D0)
    msg = '      taken on this call before reaching TOUT     '
-   call xerrwd(msg,50,201,0,1,dls1%mxstep,0,1,dls1%tn,0.0D0)
+   call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0D0)
    Istate = -1
    goto 600
 else
-   call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-   do i = 1, dls1%n
-      if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
+   call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+   do i = 1, me%dls1%n
+      if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
 !  EWT(I) .LE. 0.0 for some I (not at start of problem). ----------------
-         ewti = Rwork(dls1%lewt+i-1)
+         ewti = Rwork(me%dls1%lewt+i-1)
          msg = 'DLSODE-  At T (=R1), EWT(I1) has become R2 .LE. 0.'
-         call xerrwd(msg,50,202,0,1,i,0,2,dls1%tn,ewti)
+         call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
          Istate = -6
          goto 600
       else
-         Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+         Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
       endif
    enddo
 endif
  200  continue
-tolsf = dls1%uround*dvnorm(dls1%n,Rwork(dls1%lyh),Rwork(dls1%lewt))
+tolsf = me%dls1%uround*dvnorm(me%dls1%n,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
 if ( tolsf<=1.0D0 ) then
-   if ( (dls1%tn+dls1%h)==dls1%tn ) then
-      dls1%nhnil = dls1%nhnil + 1
-      if ( dls1%nhnil<=dls1%mxhnil ) then
+   if ( (me%dls1%tn+me%dls1%h)==me%dls1%tn ) then
+      me%dls1%nhnil = me%dls1%nhnil + 1
+      if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
          msg = 'DLSODE-  Warning..internal T (=R1) and H (=R2) are'
          call xerrwd(msg,50,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '      such that in the machine, T + H = T on the next step  '
          call xerrwd(msg,60,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '      (H = step size). Solver will continue anyway'
-         call xerrwd(msg,50,101,0,0,0,0,2,dls1%tn,dls1%h)
-         if ( dls1%nhnil>=dls1%mxhnil ) then
+         call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+         if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
             msg = 'DLSODE-  Above warning has been issued I1 times.  '
             call xerrwd(msg,50,102,0,0,0,0,0,0.0D0,0.0D0)
             msg = '      It will not be issued again for this problem'
-            call xerrwd(msg,50,102,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+            call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
          endif
       endif
    endif
 ! -----------------------------------------------------------------------
 !   CALL DSTODE(NEQ,Y,YH,NYH,YH,EWT,SAVF,ACOR,WM,IWM,f,JAC,DPREPJ,DSOLSY)
 ! -----------------------------------------------------------------------
-   call dstode(Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dls1%lyh),Rwork(dls1%lewt), &
-    & Rwork(dls1%lsavf),Rwork(dls1%lacor),Rwork(dls1%lwm), &
-             & Iwork(dls1%liwm),f,jac,dprepj,dsolsy)
-   kgo = 1 - dls1%kflag
+   call dstode(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
+    & Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),Rwork(me%dls1%lwm), &
+             & Iwork(me%dls1%liwm),f,jac,dprepj,dsolsy)
+   kgo = 1 - me%dls1%kflag
    select case (kgo)
    case (2)
 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
       msg = 'DLSODE-  At T(=R1) and step size H(=R2), the error'
       call xerrwd(msg,50,204,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      test failed repeatedly or with ABS(H) = HMIN'
-      call xerrwd(msg,50,204,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -4
       goto 500
    case (3)
@@ -1864,7 +1877,7 @@ if ( tolsf<=1.0D0 ) then
       msg = '      corrector convergence failed repeatedly     '
       call xerrwd(msg,50,205,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      or with ABS(H) = HMIN   '
-      call xerrwd(msg,30,205,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -5
       goto 500
    case default
@@ -1873,45 +1886,45 @@ if ( tolsf<=1.0D0 ) then
 !  The following block handles the case of a successful return from the
 !  core integrator (KFLAG = 0).  Test for stop conditions.
 ! -----------------------------------------------------------------------
-      dls1%init = 1
+      me%dls1%init = 1
       select case (Itask)
       case (2)
       case (3)
 !  ITASK = 3.  Jump to exit if TOUT was reached. ------------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
       case (4)
 !  ITASK = 4.  See if TOUT or TCRIT was reached.  Adjust H if necessary.
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) then
-            hmx = abs(dls1%tn) + abs(dls1%h)
-            ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) then
+            hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+            ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
             if ( .not.(ihit) ) then
-               tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-               if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-                  dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-                  dls1%jstart = -2
+               tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+               if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+                  me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+                  me%dls1%jstart = -2
                endif
                goto 100
             endif
          else
-            call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+            call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
             T = Tout
             goto 400
          endif
       case (5)
 !  ITASK = 5.  See if TCRIT was reached and jump to exit. ---------------
-         hmx = abs(dls1%tn) + abs(dls1%h)
-         ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+         ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
       case default
 !  ITASK = 1.  If TOUT has been reached, interpolate. -------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          T = Tout
          goto 400
       endselect
    endselect
 else
    tolsf = tolsf*2.0D0
-   if ( dls1%nst==0 ) then
+   if ( me%dls1%nst==0 ) then
       msg = 'DLSODE-  At start of problem, too much accuracy   '
       call xerrwd(msg,50,26,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      requested for precision of machine..  See TOLSF (=R1) '
@@ -1923,7 +1936,7 @@ else
       msg = 'DLSODE-  At T (=R1), too much accuracy requested  '
       call xerrwd(msg,50,203,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      for precision of machine..  see TOLSF (=R2) '
-      call xerrwd(msg,50,203,0,0,0,0,2,dls1%tn,tolsf)
+      call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
       Rwork(14) = tolsf
       Istate = -2
       goto 600
@@ -1937,30 +1950,30 @@ endif
 !  work arrays before returning.
 ! -----------------------------------------------------------------------
  300  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
+T = me%dls1%tn
 if ( Itask==4 .or. Itask==5 ) then
    if ( ihit ) T = tcrit
 endif
  400  continue
 Istate = 2
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
 return
 !  Compute IMXER if relevant. -------------------------------------------
  500  continue
 big = 0.0D0
 imxer = 1
-do i = 1, dls1%n
-   size = abs(Rwork(i+dls1%lacor-1)*Rwork(i+dls1%lewt-1))
+do i = 1, me%dls1%n
+   size = abs(Rwork(i+me%dls1%lacor-1)*Rwork(i+me%dls1%lewt-1))
    if ( big<size ) then
       big = size
       imxer = i
@@ -1969,18 +1982,18 @@ enddo
 Iwork(16) = imxer
 !  Set Y vector, T, and optional outputs. -------------------------------
  600  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
+T = me%dls1%tn
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
 return
  700  continue
 msg = 'DLSODE-  MF (=I1) illegal     '
@@ -1988,7 +2001,7 @@ call xerrwd(msg,30,8,0,1,Mf,0,0,0.0D0,0.0D0)
 goto 1100
  800  continue
 msg = 'DLSODE-  ITASK = 4 OR 5 and TCRIT (=R1) behind TCUR (=R2)   '
-call xerrwd(msg,60,24,0,0,0,0,2,tcrit,dls1%tn)
+call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
 goto 1100
  900  continue
 msg = 'DLSODE-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
@@ -3228,8 +3241,9 @@ end subroutine dlsode
 !            interrupt/restart feature.
 !  20031112  Added SAVE statements for data-loaded constants.
 ! -----------------------------------------------------------------------
-subroutine dlsoda(f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Jt)
+recursive subroutine dlsoda(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Jt)
 !
+class(odepack_solver), intent(inout) :: me   !! the solver state
 external                    :: f
 integer                     :: Neq(*)
 real(kind=dp)               :: Y(*)
@@ -3253,9 +3267,9 @@ real(kind=dp) :: atoli, ayi, big, ewti, h0, hmax, hmx, rh, rtoli, &
 integer :: i, i1, i2, iflag, imxer, kgo, len1, len1c, len1n, len1s, &
                & len2, leniw, leniwc, lenrw, lenrwc, lenwm, lf0 , ml, mu
 logical :: ihit
-integer,dimension(2),save :: mord
+integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
 character(60) :: msg
-integer,save :: mxhnl0, mxstp0
+integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
 !
 ! -----------------------------------------------------------------------
 !  The following two internal Common blocks contain
@@ -3269,7 +3283,6 @@ integer,save :: mxhnl0, mxstp0
 !  declarations in routines where those variables are not used.
 ! -----------------------------------------------------------------------
 !
-data mord(1), mord(2)/12, 5/, mxstp0/500/, mxhnl0/10/
 ihit=.false.
 ! -----------------------------------------------------------------------
 !  Block A.
@@ -3297,10 +3310,10 @@ if ( Itask<1 .or. Itask>5 ) then
    return
 endif
 if ( Istate==1 ) then
-   dls1%init = 0
+   me%dls1%init = 0
    if ( Tout==T ) return
 else
-   if ( dls1%init==0 ) then
+   if ( me%dls1%init==0 ) then
       msg = 'DLSODA-  ISTATE .gt. 1 but DLSODA not initialized.'
       call xerrwd(msg,50,3,0,0,0,0,0,0.0D0,0.0D0)
       Istate = -3
@@ -3324,14 +3337,14 @@ if ( Neq(1)<=0 ) then
    return
 endif
 if ( Istate/=1 ) then
-   if ( Neq(1)>dls1%n ) then
+   if ( Neq(1)>me%dls1%n ) then
       msg = 'DLSODA-  ISTATE = 3 and NEQ increased (I1 to I2). '
-      call xerrwd(msg,50,5,0,2,dls1%n,Neq(1),0,0.0D0,0.0D0)
+      call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0D0,0.0D0)
       Istate = -3
       return
    endif
 endif
-dls1%n = Neq(1)
+me%dls1%n = Neq(1)
 if ( Itol<1 .or. Itol>4 ) then
    msg = 'DLSODA-  ITOL (=I1) illegal.  '
    call xerrwd(msg,30,6,0,1,Itol,0,0,0.0D0,0.0D0)
@@ -3350,17 +3363,17 @@ if ( Jt==3 .or. Jt<1 .or. Jt>5 ) then
    Istate = -3
    return
 endif
-dlsa%jtyp = Jt
+me%dlsa%jtyp = Jt
 if ( Jt>2 ) then
    ml = Iwork(1)
    mu = Iwork(2)
-   if ( ml<0 .or. ml>=dls1%n ) then
+   if ( ml<0 .or. ml>=me%dls1%n ) then
       msg = 'DLSODA-  ML (=I1) illegal: .lt.0 or .ge.NEQ (=I2) '
       call xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0D0,0.0D0)
       Istate = -3
       return
    endif
-   if ( mu<0 .or. mu>=dls1%n ) then
+   if ( mu<0 .or. mu>=me%dls1%n ) then
       msg = 'DLSODA-  MU (=I1) illegal: .lt.0 or .ge.NEQ (=I2) '
       call xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0D0,0.0D0)
       Istate = -3
@@ -3369,49 +3382,49 @@ if ( Jt>2 ) then
 endif
 !  Next process and check the optional inputs. --------------------------
 if ( Iopt==1 ) then
-   dlsa%ixpr = Iwork(5)
-   if ( dlsa%ixpr<0 .or. dlsa%ixpr>1 ) then
+   me%dlsa%ixpr = Iwork(5)
+   if ( me%dlsa%ixpr<0 .or. me%dlsa%ixpr>1 ) then
       msg = 'DLSODA-  IXPR (=I1) illegal.  '
-      call xerrwd(msg,30,11,0,1,dlsa%ixpr,0,0,0.0D0,0.0D0)
+      call xerrwd(msg,30,11,0,1,me%dlsa%ixpr,0,0,0.0D0,0.0D0)
       Istate = -3
       return
    endif
-   dls1%mxstep = Iwork(6)
-   if ( dls1%mxstep<0 ) then
+   me%dls1%mxstep = Iwork(6)
+   if ( me%dls1%mxstep<0 ) then
       msg = 'DLSODA-  MXSTEP (=I1) .lt. 0  '
-      call xerrwd(msg,30,12,0,1,dls1%mxstep,0,0,0.0D0,0.0D0)
+      call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0D0,0.0D0)
       Istate = -3
       return
    endif
-   if ( dls1%mxstep==0 ) dls1%mxstep = mxstp0
-   dls1%mxhnil = Iwork(7)
-   if ( dls1%mxhnil<0 ) then
+   if ( me%dls1%mxstep==0 ) me%dls1%mxstep = mxstp0
+   me%dls1%mxhnil = Iwork(7)
+   if ( me%dls1%mxhnil<0 ) then
       msg = 'DLSODA-  MXHNIL (=I1) .lt. 0  '
-      call xerrwd(msg,30,13,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+      call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
       Istate = -3
       return
    endif
-   if ( dls1%mxhnil==0 ) dls1%mxhnil = mxhnl0
+   if ( me%dls1%mxhnil==0 ) me%dls1%mxhnil = mxhnl0
    if ( Istate==1 ) then
       h0 = Rwork(5)
-      dlsa%mxordn = Iwork(8)
-      if ( dlsa%mxordn<0 ) then
+      me%dlsa%mxordn = Iwork(8)
+      if ( me%dlsa%mxordn<0 ) then
          msg = 'DLSODA-  MXORDN (=I1) .lt. 0  '
-         call xerrwd(msg,30,28,0,1,dlsa%mxordn,0,0,0.0D0,0.0D0)
+         call xerrwd(msg,30,28,0,1,me%dlsa%mxordn,0,0,0.0D0,0.0D0)
          Istate = -3
          return
       endif
-      if ( dlsa%mxordn==0 ) dlsa%mxordn = 100
-      dlsa%mxordn = min(dlsa%mxordn,mord(1))
-      dlsa%mxords = Iwork(9)
-      if ( dlsa%mxords<0 ) then
+      if ( me%dlsa%mxordn==0 ) me%dlsa%mxordn = 100
+      me%dlsa%mxordn = min(me%dlsa%mxordn,mord(1))
+      me%dlsa%mxords = Iwork(9)
+      if ( me%dlsa%mxords<0 ) then
          msg = 'DLSODA-  MXORDS (=I1) .lt. 0  '
-         call xerrwd(msg,30,29,0,1,dlsa%mxords,0,0,0.0D0,0.0D0)
+         call xerrwd(msg,30,29,0,1,me%dlsa%mxords,0,0,0.0D0,0.0D0)
          Istate = -3
          return
       endif
-      if ( dlsa%mxords==0 ) dlsa%mxords = 100
-      dlsa%mxords = min(dlsa%mxords,mord(2))
+      if ( me%dlsa%mxords==0 ) me%dlsa%mxords = 100
+      me%dlsa%mxords = min(me%dlsa%mxords,mord(2))
       if ( (Tout-T)*h0<0.0D0 ) then
          msg = 'DLSODA-  TOUT (=R1) behind T (=R2)      '
          call xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
@@ -3428,25 +3441,25 @@ if ( Iopt==1 ) then
       Istate = -3
       return
    endif
-   dls1%hmxi = 0.0D0
-   if ( hmax>0.0D0 ) dls1%hmxi = 1.0D0/hmax
-   dls1%hmin = Rwork(7)
-   if ( dls1%hmin<0.0D0 ) then
+   me%dls1%hmxi = 0.0D0
+   if ( hmax>0.0D0 ) me%dls1%hmxi = 1.0D0/hmax
+   me%dls1%hmin = Rwork(7)
+   if ( me%dls1%hmin<0.0D0 ) then
       msg = 'DLSODA-  HMIN (=R1) .lt. 0.0  '
-      call xerrwd(msg,30,16,0,0,0,0,1,dls1%hmin,0.0D0)
+      call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0D0)
       Istate = -3
       return
    endif
 else
-   dlsa%ixpr = 0
-   dls1%mxstep = mxstp0
-   dls1%mxhnil = mxhnl0
-   dls1%hmxi = 0.0D0
-   dls1%hmin = 0.0D0
+   me%dlsa%ixpr = 0
+   me%dls1%mxstep = mxstp0
+   me%dls1%mxhnil = mxhnl0
+   me%dls1%hmxi = 0.0D0
+   me%dls1%hmin = 0.0D0
    if ( Istate==1 ) then
       h0 = 0.0D0
-      dlsa%mxordn = mord(1)
-      dlsa%mxords = mord(2)
+      me%dlsa%mxordn = mord(1)
+      me%dlsa%mxords = mord(2)
    endif
 endif
 ! -----------------------------------------------------------------------
@@ -3462,29 +3475,29 @@ endif
 !  continuation call.  If the lengths are sufficient for the current
 !  method but not for both methods, a warning message is sent.
 ! -----------------------------------------------------------------------
-if ( Istate==1 ) dls1%meth = 1
-if ( Istate==1 ) dls1%nyh = dls1%n
-dls1%lyh = 21
-len1n = 20 + (dlsa%mxordn+1)*dls1%nyh
-len1s = 20 + (dlsa%mxords+1)*dls1%nyh
-dls1%lwm = len1s + 1
+if ( Istate==1 ) me%dls1%meth = 1
+if ( Istate==1 ) me%dls1%nyh = me%dls1%n
+me%dls1%lyh = 21
+len1n = 20 + (me%dlsa%mxordn+1)*me%dls1%nyh
+len1s = 20 + (me%dlsa%mxords+1)*me%dls1%nyh
+me%dls1%lwm = len1s + 1
 
 lenwm=0
-if ( Jt<=2 ) lenwm = dls1%n*dls1%n + 2
-if ( Jt>=4 ) lenwm = (2*ml+mu+1)*dls1%n + 2
+if ( Jt<=2 ) lenwm = me%dls1%n*me%dls1%n + 2
+if ( Jt>=4 ) lenwm = (2*ml+mu+1)*me%dls1%n + 2
 
 len1s = len1s + lenwm
 len1c = len1n
-if ( dls1%meth==2 ) len1c = len1s
+if ( me%dls1%meth==2 ) len1c = len1s
 len1 = max(len1n,len1s)
-len2 = 3*dls1%n
+len2 = 3*me%dls1%n
 lenrw = len1 + len2
 lenrwc = len1c + len2
 Iwork(17) = lenrw
-dls1%liwm = 1
-leniw = 20 + dls1%n
+me%dls1%liwm = 1
+leniw = 20 + me%dls1%n
 leniwc = 20
-if ( dls1%meth==2 ) leniwc = leniw
+if ( me%dls1%meth==2 ) leniwc = leniw
 Iwork(18) = leniw
 if ( Istate==1 .and. Lrw<lenrwc ) then
    msg = 'DLSODA-  RWORK length needed, LENRW (=I1), exceeds LRW (=I2)'
@@ -3500,11 +3513,11 @@ if ( Istate==1 .and. Liw<leniwc ) then
 endif
 if ( Istate==3 .and. Lrw<lenrwc ) goto 600
 if ( Istate==3 .and. Liw<leniwc ) goto 700
-dls1%lewt = len1 + 1
-dlsa%insufr = 0
+me%dls1%lewt = len1 + 1
+me%dlsa%insufr = 0
 if ( Lrw<lenrw ) then
-   dlsa%insufr = 2
-   dls1%lewt = len1c + 1
+   me%dlsa%insufr = 2
+   me%dls1%lewt = len1c + 1
    msg = 'DLSODA-  Warning.. RWORK length is sufficient for now, but  '
    call xerrwd(msg,60,103,0,0,0,0,0,0.0D0,0.0D0)
    msg = '      may not be later.  Integration will proceed anyway.   '
@@ -3512,11 +3525,11 @@ if ( Lrw<lenrw ) then
    msg = '      Length needed is LENRW = I1, while LRW = I2.'
    call xerrwd(msg,50,103,0,2,lenrw,Lrw,0,0.0D0,0.0D0)
 endif
-dls1%lsavf = dls1%lewt + dls1%n
-dls1%lacor = dls1%lsavf + dls1%n
-dlsa%insufi = 0
+me%dls1%lsavf = me%dls1%lewt + me%dls1%n
+me%dls1%lacor = me%dls1%lsavf + me%dls1%n
+me%dlsa%insufi = 0
 if ( Liw<leniw ) then
-   dlsa%insufi = 2
+   me%dlsa%insufi = 2
    msg = 'DLSODA-  Warning.. IWORK length is sufficient for now, but  '
    call xerrwd(msg,60,104,0,0,0,0,0,0.0D0,0.0D0)
    msg = '      may not be later.  Integration will proceed anyway.   '
@@ -3527,7 +3540,7 @@ endif
 !  Check RTOL and ATOL for legality. ------------------------------------
 rtoli = Rtol(1)
 atoli = Atol(1)
-do i = 1, dls1%n
+do i = 1, me%dls1%n
    if ( Itol>=3 ) rtoli = Rtol(i)
    if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
    if ( rtoli<0.0D0 ) then
@@ -3551,10 +3564,10 @@ if ( Istate==1 ) then
    !  and the calculation of the initial step size.
    !  The error weights in EWT are inverted after being loaded.
    ! -----------------------------------------------------------------------
-   dls1%uround = epsilon(0.0d0)
-   dls1%tn = T
-   dlsa%tsw = T
-   dls1%maxord = dlsa%mxordn
+   me%dls1%uround = epsilon(0.0d0)
+   me%dls1%tn = T
+   me%dlsa%tsw = T
+   me%dls1%maxord = me%dlsa%mxordn
    if ( Itask==4 .or. Itask==5 ) then
       tcrit = Rwork(1)
       if ( (tcrit-Tout)*(Tout-T)<0.0D0 ) then
@@ -3565,40 +3578,40 @@ if ( Istate==1 ) then
       endif
       if ( h0/=0.0D0 .and. (T+h0-tcrit)*h0>0.0D0 ) h0 = tcrit - T
    endif
-   dls1%jstart = 0
-   dls1%nhnil = 0
-   dls1%nst = 0
-   dls1%nje = 0
-   dls1%nslast = 0
-   dls1%hu = 0.0D0
-   dls1%nqu = 0
-   dlsa%mused = 0
-   dls1%miter = 0
-   dls1%ccmax = 0.3D0
-   dls1%maxcor = 3
-   dls1%msbp = 20
-   dls1%mxncf = 10
+   me%dls1%jstart = 0
+   me%dls1%nhnil = 0
+   me%dls1%nst = 0
+   me%dls1%nje = 0
+   me%dls1%nslast = 0
+   me%dls1%hu = 0.0D0
+   me%dls1%nqu = 0
+   me%dlsa%mused = 0
+   me%dls1%miter = 0
+   me%dls1%ccmax = 0.3D0
+   me%dls1%maxcor = 3
+   me%dls1%msbp = 20
+   me%dls1%mxncf = 10
    !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
-   lf0 = dls1%lyh + dls1%nyh
+   lf0 = me%dls1%lyh + me%dls1%nyh
    call call_f(f,Neq,T,Y,Rwork(lf0))
-   dls1%nfe = 1
+   me%dls1%nfe = 1
    !  Load the initial value vector in YH. ---------------------------------
-   do i = 1, dls1%n
-      Rwork(i+dls1%lyh-1) = Y(i)
+   do i = 1, me%dls1%n
+      Rwork(i+me%dls1%lyh-1) = Y(i)
    enddo
    !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
-   dls1%nq = 1
-   dls1%h = 1.0D0
-   call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-   do i = 1, dls1%n
-      if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
-         ewti = Rwork(dls1%lewt+i-1)
+   me%dls1%nq = 1
+   me%dls1%h = 1.0D0
+   call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+   do i = 1, me%dls1%n
+      if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
+         ewti = Rwork(me%dls1%lewt+i-1)
          msg = 'DLSODA-  EWT(I1) is R1 .le. 0.0         '
          call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0D0)
          Istate = -3
          return
       endif
-      Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+      Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
    enddo
    ! -----------------------------------------------------------------------
    !  The coding below computes the step size, H0, to be attempted on the
@@ -3622,7 +3635,7 @@ if ( Istate==1 ) then
    if ( h0==0.0D0 ) then
       tdist = abs(Tout-T)
       w0 = max(abs(T),abs(Tout))
-      if ( tdist<2.0D0*dls1%uround*w0 ) then
+      if ( tdist<2.0D0*me%dls1%uround*w0 ) then
          msg = 'DLSODA-  TOUT(=R1) too close to T(=R2) to start integration.'
          call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
          Istate = -3
@@ -3630,42 +3643,42 @@ if ( Istate==1 ) then
       endif
       tol = Rtol(1)
       if ( Itol>2 ) then
-         do i = 1, dls1%n
+         do i = 1, me%dls1%n
             tol = max(tol,Rtol(i))
          enddo
       endif
       if ( tol<=0.0D0 ) then
          atoli = Atol(1)
-         do i = 1, dls1%n
+         do i = 1, me%dls1%n
             if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
             ayi = abs(Y(i))
             if ( ayi/=0.0D0 ) tol = max(tol,atoli/ayi)
          enddo
       endif
-      tol = max(tol,100.0D0*dls1%uround)
+      tol = max(tol,100.0D0*me%dls1%uround)
       tol = min(tol,0.001D0)
-      sum = dmnorm(dls1%n,Rwork(lf0),Rwork(dls1%lewt))
+      sum = dmnorm(me%dls1%n,Rwork(lf0),Rwork(me%dls1%lewt))
       sum = 1.0D0/(tol*w0*w0) + tol*sum**2
       h0 = 1.0D0/sqrt(sum)
       h0 = min(h0,tdist)
       h0 = sign(h0,Tout-T)
    endif
    !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-   rh = abs(h0)*dls1%hmxi
+   rh = abs(h0)*me%dls1%hmxi
    if ( rh>1.0D0 ) h0 = h0/rh
    !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-   dls1%h = h0
-   do i = 1, dls1%n
+   me%dls1%h = h0
+   do i = 1, me%dls1%n
       Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
    enddo
    goto 300
 else
    !  If ISTATE = 3, set flag to signal parameter changes to DSTODA. -------
-   dls1%jstart = -1
-   if ( dls1%n/=dls1%nyh ) then
+   me%dls1%jstart = -1
+   if ( me%dls1%n/=me%dls1%nyh ) then
       !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
-      i1 = dls1%lyh + dls1%l*dls1%nyh
-      i2 = dls1%lyh + (dls1%maxord+1)*dls1%nyh - 1
+      i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
+      i2 = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh - 1
       if ( i1<=i2 ) then
          do i = i1, i2
             Rwork(i) = 0.0D0
@@ -3679,37 +3692,37 @@ endif
 !  and is to check stop conditions before taking a step.
 ! -----------------------------------------------------------------------
  100  continue
-dls1%nslast = dls1%nst
+me%dls1%nslast = me%dls1%nst
 select case (Itask)
 case (2)
    goto 200
 case (3)
-   tp = dls1%tn - dls1%hu*(1.0D0+100.0D0*dls1%uround)
-   if ( (tp-Tout)*dls1%h>0.0D0 ) then
+   tp = me%dls1%tn - me%dls1%hu*(1.0D0+100.0D0*me%dls1%uround)
+   if ( (tp-Tout)*me%dls1%h>0.0D0 ) then
       msg = 'DLSODA-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
       call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
       Istate = -3
       return
    endif
-   if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 200
-   T = dls1%tn
+   if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 200
+   T = me%dls1%tn
    goto 400
 case (4)
    tcrit = Rwork(1)
-   if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) then
+   if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) then
       msg = 'DLSODA-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
-      call xerrwd(msg,60,24,0,0,0,0,2,tcrit,dls1%tn)
+      call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
       Istate = -3
       return
    endif
-   if ( (tcrit-Tout)*dls1%h<0.0D0 ) then
+   if ( (tcrit-Tout)*me%dls1%h<0.0D0 ) then
       msg = 'DLSODA-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
       call xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
       Istate = -3
       return
    endif
-   if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) then
-      call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+   if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) then
+      call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
       if ( iflag/=0 ) then
          msg = 'DLSODA-  Trouble in DINTDY.  ITASK = I1, TOUT = R1'
          call xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0D0)
@@ -3721,15 +3734,15 @@ case (4)
    endif
 case (5)
    tcrit = Rwork(1)
-   if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) then
+   if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) then
       msg = 'DLSODA-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
-      call xerrwd(msg,60,24,0,0,0,0,2,tcrit,dls1%tn)
+      call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
       Istate = -3
       return
    endif
 case default
-   if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 200
-   call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+   if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 200
+   call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
    if ( iflag/=0 ) then
       msg = 'DLSODA-  Trouble in DINTDY.  ITASK = I1, TOUT = R1'
       call xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0D0)
@@ -3739,14 +3752,14 @@ case default
    T = Tout
    goto 500
 endselect
-hmx = abs(dls1%tn) + abs(dls1%h)
-ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
 if ( ihit ) T = tcrit
 if ( ihit ) goto 400
-tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-   dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-   if ( Istate==2 .and. dls1%jstart>=0 ) dls1%jstart = -2
+tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+   me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+   if ( Istate==2 .and. me%dls1%jstart>=0 ) me%dls1%jstart = -2
 endif
 ! -----------------------------------------------------------------------
 !  Block E.
@@ -3760,11 +3773,11 @@ endif
 !  check for H below the roundoff level in T.
 ! -----------------------------------------------------------------------
  200  continue
-if ( dls1%meth/=dlsa%mused ) then
-   if ( dlsa%insufr==1 ) goto 600
-   if ( dlsa%insufi==1 ) goto 700
+if ( me%dls1%meth/=me%dlsa%mused ) then
+   if ( me%dlsa%insufr==1 ) goto 600
+   if ( me%dlsa%insufi==1 ) goto 700
 endif
-if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
+if ( (me%dls1%nst-me%dls1%nslast)>=me%dls1%mxstep ) then
 !===================================================================================================================================
    ! -----------------------------------------------------------------------
    !  Block H.
@@ -3779,52 +3792,52 @@ if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
    msg = 'DLSODA-  At current T (=R1), MXSTEP (=I1) steps   '
    call xerrwd(msg,50,201,0,0,0,0,0,0.0D0,0.0D0)
    msg = '      taken on this call before reaching TOUT     '
-   call xerrwd(msg,50,201,0,1,dls1%mxstep,0,1,dls1%tn,0.0D0)
+   call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0D0)
    Istate = -1
    goto 900
 else
-   call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-   do i = 1, dls1%n
-      if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
+   call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+   do i = 1, me%dls1%n
+      if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
          !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
          !  Block H.
-         ewti = Rwork(dls1%lewt+i-1)
+         ewti = Rwork(me%dls1%lewt+i-1)
          msg = 'DLSODA-  At T (=R1), EWT(I1) has become R2 .le. 0.'
-         call xerrwd(msg,50,202,0,1,i,0,2,dls1%tn,ewti)
+         call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
          Istate = -6
          goto 900
       else
-         Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+         Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
       endif
    enddo
 endif
  300  continue
-tolsf = dls1%uround*dmnorm(dls1%n,Rwork(dls1%lyh),Rwork(dls1%lewt))
+tolsf = me%dls1%uround*dmnorm(me%dls1%n,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
 if ( tolsf<=1.0D0 ) then
-   if ( (dls1%tn+dls1%h)==dls1%tn ) then
-      dls1%nhnil = dls1%nhnil + 1
-      if ( dls1%nhnil<=dls1%mxhnil ) then
+   if ( (me%dls1%tn+me%dls1%h)==me%dls1%tn ) then
+      me%dls1%nhnil = me%dls1%nhnil + 1
+      if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
          msg = 'DLSODA-  Warning..Internal T (=R1) and H (=R2) are'
          call xerrwd(msg,50,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '      such that in the machine, T + H = T on the next step  '
          call xerrwd(msg,60,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '     (H = step size). Solver will continue anyway.'
-         call xerrwd(msg,50,101,0,0,0,0,2,dls1%tn,dls1%h)
-         if ( dls1%nhnil>=dls1%mxhnil ) then
+         call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+         if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
             msg = 'DLSODA-  Above warning has been issued I1 times.  '
             call xerrwd(msg,50,102,0,0,0,0,0,0.0D0,0.0D0)
             msg = '     It will not be issued again for this problem.'
-            call xerrwd(msg,50,102,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+            call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
          endif
       endif
    endif
    ! -----------------------------------------------------------------------
    !    CALL DSTODA(NEQ,Y,YH,NYH,YH,EWT,SAVF,ACOR,WM,IWM,f,JAC,DPRJA,DSOLSY)
    ! -----------------------------------------------------------------------
-   call dstoda(Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dls1%lyh),Rwork(dls1%lewt), &
-   & Rwork(dls1%lsavf),Rwork(dls1%lacor),Rwork(dls1%lwm), &
-             & Iwork(dls1%liwm),f,jac,dprja,dsolsy)
-   kgo = 1 - dls1%kflag
+   call dstoda(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
+   & Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),Rwork(me%dls1%lwm), &
+             & Iwork(me%dls1%liwm),f,jac,dprja,dsolsy)
+   kgo = 1 - me%dls1%kflag
    select case (kgo)
    case (2)
       !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
@@ -3832,7 +3845,7 @@ if ( tolsf<=1.0D0 ) then
       msg = 'DLSODA-  At T(=R1) and step size H(=R2), the error'
       call xerrwd(msg,50,204,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      test failed repeatedly or with ABS(H) = HMIN'
-      call xerrwd(msg,50,204,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -4
       goto 800
    case (3)
@@ -3843,7 +3856,7 @@ if ( tolsf<=1.0D0 ) then
       msg = '      corrector convergence failed repeatedly     '
       call xerrwd(msg,50,205,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      or with ABS(H) = HMIN   '
-      call xerrwd(msg,30,205,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -5
       goto 800
    case default
@@ -3856,66 +3869,66 @@ if ( tolsf<=1.0D0 ) then
    !  and do extra printing of data if IXPR = 1.
    !  Then, in any case, check for stop conditions.
    ! -----------------------------------------------------------------------
-      dls1%init = 1
-      if ( dls1%meth/=dlsa%mused ) then
-         dlsa%tsw = dls1%tn
-         dls1%maxord = dlsa%mxordn
-         if ( dls1%meth==2 ) dls1%maxord = dlsa%mxords
-         if ( dls1%meth==2 ) Rwork(dls1%lwm) = sqrt(dls1%uround)
-         dlsa%insufr = min(dlsa%insufr,1)
-         dlsa%insufi = min(dlsa%insufi,1)
-         dls1%jstart = -1
-         if ( dlsa%ixpr/=0 ) then
-            if ( dls1%meth==2 ) then
+      me%dls1%init = 1
+      if ( me%dls1%meth/=me%dlsa%mused ) then
+         me%dlsa%tsw = me%dls1%tn
+         me%dls1%maxord = me%dlsa%mxordn
+         if ( me%dls1%meth==2 ) me%dls1%maxord = me%dlsa%mxords
+         if ( me%dls1%meth==2 ) Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
+         me%dlsa%insufr = min(me%dlsa%insufr,1)
+         me%dlsa%insufi = min(me%dlsa%insufi,1)
+         me%dls1%jstart = -1
+         if ( me%dlsa%ixpr/=0 ) then
+            if ( me%dls1%meth==2 ) then
                msg = 'DLSODA- A switch to the BDF (stiff) method has occurred     '
                call xerrwd(msg,60,105,0,0,0,0,0,0.0D0,0.0D0)
             endif
-            if ( dls1%meth==1 ) then
+            if ( me%dls1%meth==1 ) then
                msg = 'DLSODA- A switch to the Adams (nonstiff) method has occurred'
                call xerrwd(msg,60,106,0,0,0,0,0,0.0D0,0.0D0)
             endif
             msg = '     at T = R1,  tentative step size H = R2,  step NST = I1 '
-            call xerrwd(msg,60,107,0,1,dls1%nst,0,2,dls1%tn,dls1%h)
+            call xerrwd(msg,60,107,0,1,me%dls1%nst,0,2,me%dls1%tn,me%dls1%h)
          endif
       endif
       select case (Itask)
       case (2)
       case (3)
          !  ITASK = 3.  Jump to exit if TOUT was reached. ------------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 200
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 200
       case (4)
          !  ITASK = 4.  See if TOUT or TCRIT was reached.  Adjust H if necessary.
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) then
-            hmx = abs(dls1%tn) + abs(dls1%h)
-            ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) then
+            hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+            ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
             if ( .not.(ihit) ) then
-               tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-               if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-                  dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-                  if ( dls1%jstart>=0 ) dls1%jstart = -2
+               tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+               if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+                  me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+                  if ( me%dls1%jstart>=0 ) me%dls1%jstart = -2
                endif
                goto 200
             endif
          else
-            call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+            call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
             T = Tout
             goto 500
          endif
       case (5)
          !  ITASK = 5.  See if TCRIT was reached and jump to exit. ---------------
-         hmx = abs(dls1%tn) + abs(dls1%h)
-         ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+         ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
       case default
          !  ITASK = 1.  If TOUT has been reached, interpolate. -------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 200
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 200
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          T = Tout
          goto 500
       endselect
    endselect
 else
    tolsf = tolsf*2.0D0
-   if ( dls1%nst==0 ) then
+   if ( me%dls1%nst==0 ) then
       msg = 'DLSODA-  At start of problem, too much accuracy   '
       call xerrwd(msg,50,26,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      requested for precision of machine..  See TOLSF (=R1) '
@@ -3929,7 +3942,7 @@ else
    msg = 'DLSODA-  At T (=R1), too much accuracy requested  '
    call xerrwd(msg,50,203,0,0,0,0,0,0.0D0,0.0D0)
    msg = '      for precision of machine..  See TOLSF (=R2) '
-   call xerrwd(msg,50,203,0,0,0,0,2,dls1%tn,tolsf)
+   call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
    Rwork(14) = tolsf
    Istate = -2
    goto 900
@@ -3942,26 +3955,26 @@ endif
 !  work arrays before returning.
 ! -----------------------------------------------------------------------
  400  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
+T = me%dls1%tn
 if ( Itask==4 .or. Itask==5 ) then
    if ( ihit ) T = tcrit
 endif
  500  continue
 Istate = 2
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Rwork(15) = dlsa%tsw
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
-Iwork(19) = dlsa%mused
-Iwork(20) = dls1%meth
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Rwork(15) = me%dlsa%tsw
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
+Iwork(19) = me%dlsa%mused
+Iwork(20) = me%dls1%meth
 return
 !  RWORK length too small to proceed. -----------------------------------
 !  Block H.
@@ -3969,7 +3982,7 @@ return
 msg = 'DLSODA-  At current T(=R1), RWORK length too small'
 call xerrwd(msg,50,206,0,0,0,0,0,0.0D0,0.0D0)
 msg = '      to proceed.  The integration was otherwise successful.'
-call xerrwd(msg,60,206,0,0,0,0,1,dls1%tn,0.0D0)
+call xerrwd(msg,60,206,0,0,0,0,1,me%dls1%tn,0.0D0)
 Istate = -7
 goto 900
 !  IWORK length too small to proceed. -----------------------------------
@@ -3978,7 +3991,7 @@ goto 900
 msg = 'DLSODA-  At current T(=R1), IWORK length too small'
 call xerrwd(msg,50,207,0,0,0,0,0,0.0D0,0.0D0)
 msg = '      to proceed.  The integration was otherwise successful.'
-call xerrwd(msg,60,207,0,0,0,0,1,dls1%tn,0.0D0)
+call xerrwd(msg,60,207,0,0,0,0,1,me%dls1%tn,0.0D0)
 Istate = -7
 goto 900
 !===================================================================================================================================
@@ -3987,8 +4000,8 @@ goto 900
  800  continue
 big = 0.0D0
 imxer = 1
-do i = 1, dls1%n
-   size = abs(Rwork(i+dls1%lacor-1)*Rwork(i+dls1%lewt-1))
+do i = 1, me%dls1%n
+   size = abs(Rwork(i+me%dls1%lacor-1)*Rwork(i+me%dls1%lewt-1))
    if ( big<size ) then
       big = size
       imxer = i
@@ -3997,21 +4010,21 @@ enddo
 Iwork(16) = imxer
 !  Set Y vector, T, and optional outputs. -------------------------------
  900  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Rwork(15) = dlsa%tsw
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
-Iwork(19) = dlsa%mused
-Iwork(20) = dls1%meth
+T = me%dls1%tn
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Rwork(15) = me%dlsa%tsw
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
+Iwork(19) = me%dlsa%mused
+Iwork(20) = me%dls1%meth
 ! -----------------------------------------------------------------------
 !  Block I.  Many returns with ISTATE=-3
 !  The following block handles all error returns due to illegal input
@@ -5418,8 +5431,9 @@ end subroutine dlsoda
 !  20031112  Added SAVE statements for data-loaded constants.
 !
 !!-----------------------------------------------------------------------
-subroutine dlsodar(f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Jt,g,Ng,Jroot)
+recursive subroutine dlsodar(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Jt,g,Ng,Jroot)
 !
+class(odepack_solver), intent(inout) :: me   !! the solver state
 external f
 external g
 external jac
@@ -5431,9 +5445,9 @@ logical :: ihit
 integer :: Iopt, Istate, Itask, Itol, Jt, Liw, Lrw, Ng
 integer, intent(inout), dimension(Liw) :: Iwork
 integer, dimension(Ng) :: Jroot
-integer, dimension(2), save :: mord
+integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
 character(60) :: msg
-integer, save :: mxhnl0, mxstp0
+integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
 integer, dimension(*) :: Neq
 real(kind=dp), intent(inout), dimension(Lrw) :: Rwork
 real(kind=dp), intent(inout) :: T, Tout
@@ -5451,7 +5465,6 @@ real(kind=dp), intent(inout) :: T, Tout
 !  declarations in routines where those variables are not used.
 ! -----------------------------------------------------------------------
 !
-data mord(1), mord(2)/12, 5/, mxstp0/500/, mxhnl0/10/
 ihit=.false.
 ! -----------------------------------------------------------------------
 !  Block A.
@@ -5484,11 +5497,11 @@ else
       call xerrwd(msg,30,2,0,1,Itask,0,0,0.0D0,0.0D0)
       goto 1200
    else
-      dlsr%itaskc = Itask
+      me%dlsr%itaskc = Itask
       if ( Istate==1 ) then
-         dls1%init = 0
+         me%dls1%init = 0
          if ( Tout==T ) return
-      elseif ( dls1%init==0 ) then
+      elseif ( me%dls1%init==0 ) then
          msg = 'DLSODAR-  ISTATE.gt.1 but DLSODAR not initialized.'
          call xerrwd(msg,50,3,0,0,0,0,0,0.0D0,0.0D0)
          goto 1200
@@ -5510,13 +5523,13 @@ else
          goto 1200
       else
          if ( Istate/=1 ) then
-            if ( Neq(1)>dls1%n ) then
+            if ( Neq(1)>me%dls1%n ) then
                msg = 'DLSODAR-  ISTATE = 3 and NEQ increased (I1 to I2).'
-               call xerrwd(msg,50,5,0,2,dls1%n,Neq(1),0,0.0D0,0.0D0)
+               call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0D0,0.0D0)
                goto 1200
             endif
          endif
-         dls1%n = Neq(1)
+         me%dls1%n = Neq(1)
          if ( Itol<1 .or. Itol>4 ) then
             msg = 'DLSODAR-  ITOL (=I1) illegal. '
             call xerrwd(msg,30,6,0,1,Itol,0,0,0.0D0,0.0D0)
@@ -5530,15 +5543,15 @@ else
             call xerrwd(msg,30,8,0,1,Jt,0,0,0.0D0,0.0D0)
             goto 1200
          else
-            dlsa%jtyp = Jt
+            me%dlsa%jtyp = Jt
             if ( Jt>2 ) then
                ml = Iwork(1)
                mu = Iwork(2)
-               if ( ml<0 .or. ml>=dls1%n ) then
+               if ( ml<0 .or. ml>=me%dls1%n ) then
                   msg = 'DLSODAR-  ML (=I1) illegal: .lt.0 or .ge.NEQ (=I2)'
                   call xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0D0,0.0D0)
                   goto 1200
-               elseif ( mu<0 .or. mu>=dls1%n ) then
+               elseif ( mu<0 .or. mu>=me%dls1%n ) then
                   msg = 'DLSODAR-  MU (=I1) illegal: .lt.0 or .ge.NEQ (=I2)'
                   call xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0D0,0.0D0)
                   goto 1200
@@ -5550,55 +5563,55 @@ else
                goto 1200
             else
                if ( Istate/=1 ) then
-                  if ( dlsr%irfnd==0 .and. Ng/=dlsr%ngc ) then
+                  if ( me%dlsr%irfnd==0 .and. Ng/=me%dlsr%ngc ) then
                      msg = 'DLSODAR-  NG changed (from I1 to I2) illegally,   '
                      call xerrwd(msg,50,31,0,0,0,0,0,0.0D0,0.0D0)
                      msg = '      i.e. not immediately after a root was found.'
-                     call xerrwd(msg,50,31,0,2,dlsr%ngc,Ng,0,0.0D0,0.0D0)
+                     call xerrwd(msg,50,31,0,2,me%dlsr%ngc,Ng,0,0.0D0,0.0D0)
                      goto 1200
                   endif
                endif
-               dlsr%ngc = Ng
+               me%dlsr%ngc = Ng
 !  Next process and check the optional inputs. --------------------------
                if ( Iopt==1 ) then
-                  dlsa%ixpr = Iwork(5)
-                  if ( dlsa%ixpr<0 .or. dlsa%ixpr>1 ) then
+                  me%dlsa%ixpr = Iwork(5)
+                  if ( me%dlsa%ixpr<0 .or. me%dlsa%ixpr>1 ) then
                      msg = 'DLSODAR-  IXPR (=I1) illegal. '
-                     call xerrwd(msg,30,11,0,1,dlsa%ixpr,0,0,0.0D0,0.0D0)
+                     call xerrwd(msg,30,11,0,1,me%dlsa%ixpr,0,0,0.0D0,0.0D0)
                      goto 1200
                   else
-                     dls1%mxstep = Iwork(6)
-                     if ( dls1%mxstep<0 ) then
+                     me%dls1%mxstep = Iwork(6)
+                     if ( me%dls1%mxstep<0 ) then
                         msg = 'DLSODAR-  MXSTEP (=I1) .lt. 0 '
-                        call xerrwd(msg,30,12,0,1,dls1%mxstep,0,0,0.0D0,0.0D0)
+                        call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0D0,0.0D0)
                         goto 1200
                      else
-                        if ( dls1%mxstep==0 ) dls1%mxstep = mxstp0
-                        dls1%mxhnil = Iwork(7)
-                        if ( dls1%mxhnil<0 ) then
+                        if ( me%dls1%mxstep==0 ) me%dls1%mxstep = mxstp0
+                        me%dls1%mxhnil = Iwork(7)
+                        if ( me%dls1%mxhnil<0 ) then
                            msg = 'DLSODAR-  MXHNIL (=I1) .lt. 0 '
-                           call xerrwd(msg,30,13,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+                           call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
                            goto 1200
                         else
-                           if ( dls1%mxhnil==0 ) dls1%mxhnil = mxhnl0
+                           if ( me%dls1%mxhnil==0 ) me%dls1%mxhnil = mxhnl0
                            if ( Istate==1 ) then
                               h0 = Rwork(5)
-                              dlsa%mxordn = Iwork(8)
-                              if ( dlsa%mxordn<0 ) then
+                              me%dlsa%mxordn = Iwork(8)
+                              if ( me%dlsa%mxordn<0 ) then
                                  msg = 'DLSODAR-  MXORDN (=I1) .lt. 0 '
-                                 call xerrwd(msg,30,28,0,1,dlsa%mxordn,0,0,0.0D0,0.0D0)
+                                 call xerrwd(msg,30,28,0,1,me%dlsa%mxordn,0,0,0.0D0,0.0D0)
                                  goto 1200
                               else
-                                 if ( dlsa%mxordn==0 ) dlsa%mxordn = 100
-                                 dlsa%mxordn = min(dlsa%mxordn,mord(1))
-                                 dlsa%mxords = Iwork(9)
-                                 if ( dlsa%mxords<0 ) then
+                                 if ( me%dlsa%mxordn==0 ) me%dlsa%mxordn = 100
+                                 me%dlsa%mxordn = min(me%dlsa%mxordn,mord(1))
+                                 me%dlsa%mxords = Iwork(9)
+                                 if ( me%dlsa%mxords<0 ) then
                                     msg = 'DLSODAR-  MXORDS (=I1) .lt. 0 '
-                                    call xerrwd(msg,30,29,0,1,dlsa%mxords,0,0,0.0D0,0.0D0)
+                                    call xerrwd(msg,30,29,0,1,me%dlsa%mxords,0,0,0.0D0,0.0D0)
                                     goto 1200
                                  else
-                                    if ( dlsa%mxords==0 ) dlsa%mxords = 100
-                                    dlsa%mxords = min(dlsa%mxords,mord(2))
+                                    if ( me%dlsa%mxords==0 ) me%dlsa%mxords = 100
+                                    me%dlsa%mxords = min(me%dlsa%mxords,mord(2))
                                     if ( (Tout-T)*h0<0.0D0 ) then
                                        msg = 'DLSODAR-  TOUT (=R1) behind T (=R2)     '
                                        call xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
@@ -5615,12 +5628,12 @@ else
                               call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0D0)
                               goto 1200
                            else
-                              dls1%hmxi = 0.0D0
-                              if ( hmax>0.0D0 ) dls1%hmxi = 1.0D0/hmax
-                              dls1%hmin = Rwork(7)
-                              if ( dls1%hmin<0.0D0 ) then
+                              me%dls1%hmxi = 0.0D0
+                              if ( hmax>0.0D0 ) me%dls1%hmxi = 1.0D0/hmax
+                              me%dls1%hmin = Rwork(7)
+                              if ( me%dls1%hmin<0.0D0 ) then
                                  msg = 'DLSODAR-  HMIN (=R1) .lt. 0.0 '
-                                 call xerrwd(msg,30,16,0,0,0,0,1,dls1%hmin,0.0D0)
+                                 call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0D0)
                                  goto 1200
                               endif
                            endif
@@ -5628,15 +5641,15 @@ else
                      endif
                   endif
                else
-                  dlsa%ixpr = 0
-                  dls1%mxstep = mxstp0
-                  dls1%mxhnil = mxhnl0
-                  dls1%hmxi = 0.0D0
-                  dls1%hmin = 0.0D0
+                  me%dlsa%ixpr = 0
+                  me%dls1%mxstep = mxstp0
+                  me%dls1%mxhnil = mxhnl0
+                  me%dls1%hmxi = 0.0D0
+                  me%dls1%hmin = 0.0D0
                   if ( Istate==1 ) then
                      h0 = 0.0D0
-                     dlsa%mxordn = mord(1)
-                     dlsa%mxords = mord(2)
+                     me%dlsa%mxordn = mord(1)
+                     me%dlsa%mxords = mord(2)
                   endif
                endif
 ! -----------------------------------------------------------------------
@@ -5653,44 +5666,44 @@ else
 !  continuation call.  If the lengths are sufficient for the current
 !  method but not for both methods, a warning message is sent.
 ! -----------------------------------------------------------------------
-               if ( Istate==1 ) dls1%meth = 1
-               if ( Istate==1 ) dls1%nyh = dls1%n
-               dlsr%lg0 = 21
-               dlsr%lg1 = dlsr%lg0 + Ng
-               dlsr%lgx = dlsr%lg1 + Ng
-               lyhnew = dlsr%lgx + Ng
-               if ( Istate==1 ) dls1%lyh = lyhnew
-               if ( lyhnew/=dls1%lyh ) then
+               if ( Istate==1 ) me%dls1%meth = 1
+               if ( Istate==1 ) me%dls1%nyh = me%dls1%n
+               me%dlsr%lg0 = 21
+               me%dlsr%lg1 = me%dlsr%lg0 + Ng
+               me%dlsr%lgx = me%dlsr%lg1 + Ng
+               lyhnew = me%dlsr%lgx + Ng
+               if ( Istate==1 ) me%dls1%lyh = lyhnew
+               if ( lyhnew/=me%dls1%lyh ) then
 !  If ISTATE = 3 and NG was changed, shift YH to its new location. ------
-                  lenyh = dls1%l*dls1%nyh
+                  lenyh = me%dls1%l*me%dls1%nyh
                   if ( Lrw>=lyhnew-1+lenyh ) then
                      i1 = 1
-                     if ( lyhnew>dls1%lyh ) i1 = -1
+                     if ( lyhnew>me%dls1%lyh ) i1 = -1
                      !X!call dcopy(lenyh,Rwork(dls1%lyh),i1,Rwork(lyhnew),i1)
-                     Rwork(lyhnew:lyhnew+lenyh-1:i1)=Rwork(dls1%lyh:dls1%lyh+lenyh-1:i1) !X!
-                     dls1%lyh = lyhnew
+                     Rwork(lyhnew:lyhnew+lenyh-1:i1)=Rwork(me%dls1%lyh:me%dls1%lyh+lenyh-1:i1) !X!
+                     me%dls1%lyh = lyhnew
                   endif
                endif
-               len1n = lyhnew - 1 + (dlsa%mxordn+1)*dls1%nyh
-               len1s = lyhnew - 1 + (dlsa%mxords+1)*dls1%nyh
-               dls1%lwm = len1s + 1
+               len1n = lyhnew - 1 + (me%dlsa%mxordn+1)*me%dls1%nyh
+               len1s = lyhnew - 1 + (me%dlsa%mxords+1)*me%dls1%nyh
+               me%dls1%lwm = len1s + 1
 
                lenwm=0
-               if ( Jt<=2 ) lenwm = dls1%n*dls1%n + 2
-               if ( Jt>=4 ) lenwm = (2*ml+mu+1)*dls1%n + 2
+               if ( Jt<=2 ) lenwm = me%dls1%n*me%dls1%n + 2
+               if ( Jt>=4 ) lenwm = (2*ml+mu+1)*me%dls1%n + 2
 
                len1s = len1s + lenwm
                len1c = len1n
-               if ( dls1%meth==2 ) len1c = len1s
+               if ( me%dls1%meth==2 ) len1c = len1s
                len1 = max(len1n,len1s)
-               len2 = 3*dls1%n
+               len2 = 3*me%dls1%n
                lenrw = len1 + len2
                lenrwc = len1c + len2
                Iwork(17) = lenrw
-               dls1%liwm = 1
-               leniw = 20 + dls1%n
+               me%dls1%liwm = 1
+               leniw = 20 + me%dls1%n
                leniwc = 20
-               if ( dls1%meth==2 ) leniwc = leniw
+               if ( me%dls1%meth==2 ) leniwc = leniw
                Iwork(18) = leniw
                if ( Istate==1 .and. Lrw<lenrwc ) then
                   msg = 'DLSODAR-  RWORK length needed, LENRW(=I1), exceeds LRW(=I2) '
@@ -5703,11 +5716,11 @@ else
                else
                   if ( Istate==3 .and. Lrw<lenrwc ) goto 500
                   if ( Istate==3 .and. Liw<leniwc ) goto 600
-                  dls1%lewt = len1 + 1
-                  dlsa%insufr = 0
+                  me%dls1%lewt = len1 + 1
+                  me%dlsa%insufr = 0
                   if ( Lrw<lenrw ) then
-                     dlsa%insufr = 2
-                     dls1%lewt = len1c + 1
+                     me%dlsa%insufr = 2
+                     me%dls1%lewt = len1c + 1
                      msg = 'DLSODAR-  Warning.. RWORK length is sufficient for now, but '
                      call xerrwd(msg,60,103,0,0,0,0,0,0.0D0,0.0D0)
                      msg = '      may not be later.  Integration will proceed anyway.   '
@@ -5715,11 +5728,11 @@ else
                      msg = '      Length needed is LENRW = I1, while LRW = I2.'
                      call xerrwd(msg,50,103,0,2,lenrw,Lrw,0,0.0D0,0.0D0)
                   endif
-                  dls1%lsavf = dls1%lewt + dls1%n
-                  dls1%lacor = dls1%lsavf + dls1%n
-                  dlsa%insufi = 0
+                  me%dls1%lsavf = me%dls1%lewt + me%dls1%n
+                  me%dls1%lacor = me%dls1%lsavf + me%dls1%n
+                  me%dlsa%insufi = 0
                   if ( Liw<leniw ) then
-                     dlsa%insufi = 2
+                     me%dlsa%insufi = 2
                      msg = 'DLSODAR-  Warning.. IWORK length is sufficient for now, but '
                      call xerrwd(msg,60,104,0,0,0,0,0,0.0D0,0.0D0)
                      msg = '      may not be later.  Integration will proceed anyway.   '
@@ -5730,7 +5743,7 @@ else
 !  Check RTOL and ATOL for legality. ------------------------------------
                   rtoli = Rtol(1)
                   atoli = Atol(1)
-                  do i = 1, dls1%n
+                  do i = 1, me%dls1%n
                      if ( Itol>=3 ) rtoli = Rtol(i)
                      if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                      if ( rtoli<0.0D0 ) then
@@ -5751,48 +5764,48 @@ else
 !  and the calculation of the initial step size.
 !  The error weights in EWT are inverted after being loaded.
 ! -----------------------------------------------------------------------
-                     dls1%uround = epsilon(0.0d0)
-                     dls1%tn = T
-                     dlsa%tsw = T
-                     dls1%maxord = dlsa%mxordn
+                     me%dls1%uround = epsilon(0.0d0)
+                     me%dls1%tn = T
+                     me%dlsa%tsw = T
+                     me%dls1%maxord = me%dlsa%mxordn
                      if ( Itask==4 .or. Itask==5 ) then
                         tcrit = Rwork(1)
                         if ( (tcrit-Tout)*(Tout-T)<0.0D0 ) goto 1000
                         if ( h0/=0.0D0 .and. (T+h0-tcrit)*h0>0.0D0 ) h0 = tcrit - T
                      endif
-                     dls1%jstart = 0
-                     dls1%nhnil = 0
-                     dls1%nst = 0
-                     dls1%nje = 0
-                     dls1%nslast = 0
-                     dls1%hu = 0.0D0
-                     dls1%nqu = 0
-                     dlsa%mused = 0
-                     dls1%miter = 0
-                     dls1%ccmax = 0.3D0
-                     dls1%maxcor = 3
-                     dls1%msbp = 20
-                     dls1%mxncf = 10
+                     me%dls1%jstart = 0
+                     me%dls1%nhnil = 0
+                     me%dls1%nst = 0
+                     me%dls1%nje = 0
+                     me%dls1%nslast = 0
+                     me%dls1%hu = 0.0D0
+                     me%dls1%nqu = 0
+                     me%dlsa%mused = 0
+                     me%dls1%miter = 0
+                     me%dls1%ccmax = 0.3D0
+                     me%dls1%maxcor = 3
+                     me%dls1%msbp = 20
+                     me%dls1%mxncf = 10
 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
-                     lf0 = dls1%lyh + dls1%nyh
+                     lf0 = me%dls1%lyh + me%dls1%nyh
                      call call_f(f,Neq,T,Y,Rwork(lf0))
-                     dls1%nfe = 1
+                     me%dls1%nfe = 1
 !  Load the initial value vector in YH. ---------------------------------
-                     do i = 1, dls1%n
-                        Rwork(i+dls1%lyh-1) = Y(i)
+                     do i = 1, me%dls1%n
+                        Rwork(i+me%dls1%lyh-1) = Y(i)
                      enddo
 !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
-                     dls1%nq = 1
-                     dls1%h = 1.0D0
-                     call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-                     do i = 1, dls1%n
-                        if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
-                           ewti = Rwork(dls1%lewt+i-1)
+                     me%dls1%nq = 1
+                     me%dls1%h = 1.0D0
+                     call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+                     do i = 1, me%dls1%n
+                        if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
+                           ewti = Rwork(me%dls1%lewt+i-1)
                            msg = 'DLSODAR-  EWT(I1) is R1 .le. 0.0        '
                            call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0D0)
                            goto 1200
                         else
-                           Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+                           Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
                         endif
                      enddo
 ! -----------------------------------------------------------------------
@@ -5817,28 +5830,28 @@ else
                      if ( h0==0.0D0 ) then
                         tdist = abs(Tout-T)
                         w0 = max(abs(T),abs(Tout))
-                        if ( tdist<2.0D0*dls1%uround*w0 ) then
+                        if ( tdist<2.0D0*me%dls1%uround*w0 ) then
                            msg = 'DLSODAR- TOUT(=R1) too close to T(=R2) to start integration.'
                            call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                            goto 1200
                         else
                            tol = Rtol(1)
                            if ( Itol>2 ) then
-                              do i = 1, dls1%n
+                              do i = 1, me%dls1%n
                                  tol = max(tol,Rtol(i))
                               enddo
                            endif
                            if ( tol<=0.0D0 ) then
                               atoli = Atol(1)
-                              do i = 1, dls1%n
+                              do i = 1, me%dls1%n
                                  if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                  ayi = abs(Y(i))
                                  if ( ayi/=0.0D0 ) tol = max(tol,atoli/ayi)
                               enddo
                            endif
-                           tol = max(tol,100.0D0*dls1%uround)
+                           tol = max(tol,100.0D0*me%dls1%uround)
                            tol = min(tol,0.001D0)
-                           sum = dmnorm(dls1%n,Rwork(lf0),Rwork(dls1%lewt))
+                           sum = dmnorm(me%dls1%n,Rwork(lf0),Rwork(me%dls1%lewt))
                            sum = 1.0D0/(tol*w0*w0) + tol*sum**2
                            h0 = 1.0D0/sqrt(sum)
                            h0 = min(h0,tdist)
@@ -5846,19 +5859,19 @@ else
                         endif
                      endif
 !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-                     rh = abs(h0)*dls1%hmxi
+                     rh = abs(h0)*me%dls1%hmxi
                      if ( rh>1.0D0 ) h0 = h0/rh
 !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-                     dls1%h = h0
-                     do i = 1, dls1%n
+                     me%dls1%h = h0
+                     do i = 1, me%dls1%n
                         Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
                      enddo
 !
 !  Check for a zero of g at T. ------------------------------------------
-                     dlsr%irfnd = 0
-                     dlsr%toutc = Tout
-                     if ( dlsr%ngc==0 ) goto 200
-                     call drchek(1,g,Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dlsr%lg0),Rwork(dlsr%lg1),Rwork(dlsr%lgx),Jroot,irt)
+                     me%dlsr%irfnd = 0
+                     me%dlsr%toutc = Tout
+                     if ( me%dlsr%ngc==0 ) goto 200
+                     call drchek(me,1,g,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1),Rwork(me%dlsr%lgx),Jroot,irt)
                      if ( irt==0 ) goto 200
                      msg = 'DLSODAR-  One or more components of g has a root  '
                      call xerrwd(msg,50,32,0,0,0,0,0,0.0D0,0.0D0)
@@ -5867,11 +5880,11 @@ else
                      goto 1200
                   else
 !  if ISTATE = 3, set flag to signal parameter changes to DSTODA. -------
-                     dls1%jstart = -1
-                     if ( dls1%n/=dls1%nyh ) then
+                     me%dls1%jstart = -1
+                     if ( me%dls1%n/=me%dls1%nyh ) then
 !  NEQ was reduced.  zero part of yh to avoid undefined references. -----
-                        i1 = dls1%lyh + dls1%l*dls1%nyh
-                        i2 = dls1%lyh + (dls1%maxord+1)*dls1%nyh - 1
+                        i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
+                        i2 = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh - 1
                         if ( i1<=i2 ) then
                            do i = i1, i2
                               Rwork(i) = 0.0D0
@@ -5894,42 +5907,42 @@ else
 !  because of an intervening root, return through Block G.
 ! -----------------------------------------------------------------------
  50   continue
-   dls1%nslast = dls1%nst
+   me%dls1%nslast = me%dls1%nst
 !
-   irfp = dlsr%irfnd
-   if ( dlsr%ngc/=0 ) then
-      if ( Itask==1 .or. Itask==4 ) dlsr%toutc = Tout
-      call drchek(2,g,Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dlsr%lg0),Rwork(dlsr%lg1),Rwork(dlsr%lgx),Jroot,irt)
+   irfp = me%dlsr%irfnd
+   if ( me%dlsr%ngc/=0 ) then
+      if ( Itask==1 .or. Itask==4 ) me%dlsr%toutc = Tout
+      call drchek(me,2,g,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1),Rwork(me%dlsr%lgx),Jroot,irt)
       if ( irt==1 ) then
-         dlsr%irfnd = 1
+         me%dlsr%irfnd = 1
          Istate = 3
-         T = dlsr%t0
+         T = me%dlsr%t0
          goto 400
       endif
    endif
-   dlsr%irfnd = 0
-   if ( irfp==1 .and. dlsr%tlast/=dls1%tn .and. Itask==2 ) goto 300
+   me%dlsr%irfnd = 0
+   if ( irfp==1 .and. me%dlsr%tlast/=me%dls1%tn .and. Itask==2 ) goto 300
 !
    select case (Itask)
    case (2)
       goto 100
    case (3)
-      tp = dls1%tn - dls1%hu*(1.0D0+100.0D0*dls1%uround)
-      if ( (tp-Tout)*dls1%h>0.0D0 ) then
+      tp = me%dls1%tn - me%dls1%hu*(1.0D0+100.0D0*me%dls1%uround)
+      if ( (tp-Tout)*me%dls1%h>0.0D0 ) then
          msg = 'DLSODAR-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2) '
          call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
          goto 1200
       else
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-         T = dls1%tn
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+         T = me%dls1%tn
          goto 300
       endif
    case (4)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 900
-      if ( (tcrit-Tout)*dls1%h<0.0D0 ) goto 1000
-      if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) then
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 900
+      if ( (tcrit-Tout)*me%dls1%h<0.0D0 ) goto 1000
+      if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) then
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          if ( iflag/=0 ) goto 1100
          T = Tout
          Istate = 2
@@ -5937,24 +5950,24 @@ else
       endif
    case (5)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 900
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 900
    case default
-      if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-      call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+      call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
       if ( iflag/=0 ) goto 1100
       T = Tout
       Istate = 2
       goto 400
    endselect
-   hmx = abs(dls1%tn) + abs(dls1%h)
-   ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+   hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+   ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
    if ( ihit ) T = tcrit
-   if ( irfp==1 .and. dlsr%tlast/=dls1%tn .and. Itask==5 ) goto 300
+   if ( irfp==1 .and. me%dlsr%tlast/=me%dls1%tn .and. Itask==5 ) goto 300
    if ( ihit ) goto 300
-   tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-   if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-      dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-      if ( Istate==2 .and. dls1%jstart>=0 ) dls1%jstart = -2
+   tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+   if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+      me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+      if ( Istate==2 .and. me%dls1%jstart>=0 ) me%dls1%jstart = -2
    endif
 endif
 ! -----------------------------------------------------------------------
@@ -5969,11 +5982,11 @@ endif
 !  check for H below the roundoff level in T.
 ! -----------------------------------------------------------------------
  100  continue
-if ( dls1%meth/=dlsa%mused ) then
-   if ( dlsa%insufr==1 ) goto 500
-   if ( dlsa%insufi==1 ) goto 600
+if ( me%dls1%meth/=me%dlsa%mused ) then
+   if ( me%dlsa%insufr==1 ) goto 500
+   if ( me%dlsa%insufi==1 ) goto 600
 endif
-if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
+if ( (me%dls1%nst-me%dls1%nslast)>=me%dls1%mxstep ) then
 ! -----------------------------------------------------------------------
 !  Block H.
 !  The following block handles all unsuccessful returns other than
@@ -5986,58 +5999,58 @@ if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
    msg = 'DLSODAR-  At current T (=R1), MXSTEP (=I1) steps  '
    call xerrwd(msg,50,201,0,0,0,0,0,0.0D0,0.0D0)
    msg = '      taken on this call before reaching TOUT     '
-   call xerrwd(msg,50,201,0,1,dls1%mxstep,0,1,dls1%tn,0.0D0)
+   call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0D0)
    Istate = -1
    goto 800
 else
-   call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-   do i = 1, dls1%n
-      if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
+   call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+   do i = 1, me%dls1%n
+      if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
 !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
-         ewti = Rwork(dls1%lewt+i-1)
+         ewti = Rwork(me%dls1%lewt+i-1)
          msg = 'DLSODAR-  At T(=R1), EWT(I1) has become R2 .le. 0.'
-         call xerrwd(msg,50,202,0,1,i,0,2,dls1%tn,ewti)
+         call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
          Istate = -6
          goto 800
       else
-         Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+         Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
       endif
    enddo
 endif
  200  continue
-tolsf = dls1%uround*dmnorm(dls1%n,Rwork(dls1%lyh),Rwork(dls1%lewt))
+tolsf = me%dls1%uround*dmnorm(me%dls1%n,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
 if ( tolsf<=1.0D0 ) then
-   if ( (dls1%tn+dls1%h)==dls1%tn ) then
-      dls1%nhnil = dls1%nhnil + 1
-      if ( dls1%nhnil<=dls1%mxhnil ) then
+   if ( (me%dls1%tn+me%dls1%h)==me%dls1%tn ) then
+      me%dls1%nhnil = me%dls1%nhnil + 1
+      if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
          msg = 'DLSODAR-  Warning..Internal T(=R1) and H(=R2) are '
          call xerrwd(msg,50,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '      such that in the machine, T + H = T on the next step  '
          call xerrwd(msg,60,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '     (H = step size). Solver will continue anyway.'
-         call xerrwd(msg,50,101,0,0,0,0,2,dls1%tn,dls1%h)
-         if ( dls1%nhnil>=dls1%mxhnil ) then
+         call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+         if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
             msg = 'DLSODAR-  Above warning has been issued I1 times. '
             call xerrwd(msg,50,102,0,0,0,0,0,0.0D0,0.0D0)
             msg = '     It will not be issued again for this problem.'
-            call xerrwd(msg,50,102,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+            call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
          endif
       endif
    endif
 ! -----------------------------------------------------------------------
 !    CALL DSTODA(NEQ,Y,YH,NYH,YH,EWT,SAVF,ACOR,WM,IWM,f,JAC,DPRJA,DSOLSY)
 ! -----------------------------------------------------------------------
-   call dstoda(Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dls1%lyh),Rwork(dls1%lewt), &
-    & Rwork(dls1%lsavf),Rwork(dls1%lacor),Rwork(dls1%lwm), &
-             & Iwork(dls1%liwm),f,jac,dprja,dsolsy)
-   kgo = 1 - dls1%kflag
+   call dstoda(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
+    & Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),Rwork(me%dls1%lwm), &
+             & Iwork(me%dls1%liwm),f,jac,dprja,dsolsy)
+   kgo = 1 - me%dls1%kflag
    select case (kgo)
    case (2)
 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
       msg = 'DLSODAR-  At T(=R1), step size H(=R2), the error  '
       call xerrwd(msg,50,204,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      test failed repeatedly or with ABS(H) = HMIN'
-      call xerrwd(msg,50,204,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -4
       goto 700
    case (3)
@@ -6047,7 +6060,7 @@ if ( tolsf<=1.0D0 ) then
       msg = '      corrector convergence failed repeatedly     '
       call xerrwd(msg,50,205,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      or with ABS(H) = HMIN   '
-      call xerrwd(msg,30,205,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -5
       goto 700
    case default
@@ -6061,35 +6074,35 @@ if ( tolsf<=1.0D0 ) then
 !  Then call DRCHEK to check for a root within the dlsr%last step.
 !  Then, if no root was found, check for stop conditions.
 ! -----------------------------------------------------------------------
-      dls1%init = 1
-      if ( dls1%meth/=dlsa%mused ) then
-         dlsa%tsw = dls1%tn
-         dls1%maxord = dlsa%mxordn
-         if ( dls1%meth==2 ) dls1%maxord = dlsa%mxords
-         if ( dls1%meth==2 ) Rwork(dls1%lwm) = sqrt(dls1%uround)
-         dlsa%insufr = min(dlsa%insufr,1)
-         dlsa%insufi = min(dlsa%insufi,1)
-         dls1%jstart = -1
-         if ( dlsa%ixpr/=0 ) then
-            if ( dls1%meth==2 ) then
+      me%dls1%init = 1
+      if ( me%dls1%meth/=me%dlsa%mused ) then
+         me%dlsa%tsw = me%dls1%tn
+         me%dls1%maxord = me%dlsa%mxordn
+         if ( me%dls1%meth==2 ) me%dls1%maxord = me%dlsa%mxords
+         if ( me%dls1%meth==2 ) Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
+         me%dlsa%insufr = min(me%dlsa%insufr,1)
+         me%dlsa%insufi = min(me%dlsa%insufi,1)
+         me%dls1%jstart = -1
+         if ( me%dlsa%ixpr/=0 ) then
+            if ( me%dls1%meth==2 ) then
                msg = 'DLSODAR- A switch to the BDF (stiff) method has occurred    '
                call xerrwd(msg,60,105,0,0,0,0,0,0.0D0,0.0D0)
             endif
-            if ( dls1%meth==1 ) then
+            if ( me%dls1%meth==1 ) then
                msg = 'DLSODAR- A switch to the Adams (nonstiff) method occurred   '
                call xerrwd(msg,60,106,0,0,0,0,0,0.0D0,0.0D0)
             endif
             msg = '     at T = R1,  tentative step size H = R2,  step NST = I1 '
-            call xerrwd(msg,60,107,0,1,dls1%nst,0,2,dls1%tn,dls1%h)
+            call xerrwd(msg,60,107,0,1,me%dls1%nst,0,2,me%dls1%tn,me%dls1%h)
          endif
       endif
 !
-      if ( dlsr%ngc/=0 ) then
-         call drchek(3,g,Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dlsr%lg0),Rwork(dlsr%lg1),Rwork(dlsr%lgx),Jroot,irt)
+      if ( me%dlsr%ngc/=0 ) then
+         call drchek(me,3,g,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1),Rwork(me%dlsr%lgx),Jroot,irt)
          if ( irt==1 ) then
-            dlsr%irfnd = 1
+            me%dlsr%irfnd = 1
             Istate = 3
-            T = dlsr%t0
+            T = me%dlsr%t0
             goto 400
          endif
       endif
@@ -6098,34 +6111,34 @@ if ( tolsf<=1.0D0 ) then
       case (2)
       case (3)
 !  ITASK = 3.  Jump to exit if TOUT was reached. ------------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
       case (4)
 !  ITASK = 4.  See if TOUT or TCRIT was reached.  Adjust H if necessary.
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) then
-            hmx = abs(dls1%tn) + abs(dls1%h)
-            ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) then
+            hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+            ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
             if ( .not.(ihit) ) then
-               tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-               if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-                  dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-                  if ( dls1%jstart>=0 ) dls1%jstart = -2
+               tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+               if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+                  me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+                  if ( me%dls1%jstart>=0 ) me%dls1%jstart = -2
                endif
                goto 100
             endif
          else
-            call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+            call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
             T = Tout
             Istate = 2
             goto 400
          endif
       case (5)
 !  ITASK = 5.  See if TCRIT was reached and jump to exit. ---------------
-         hmx = abs(dls1%tn) + abs(dls1%h)
-         ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+         ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
       case default
 !  ITASK = 1.  If TOUT has been reached, interpolate. -------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          T = Tout
          Istate = 2
          goto 400
@@ -6133,7 +6146,7 @@ if ( tolsf<=1.0D0 ) then
    endselect
 else
    tolsf = tolsf*2.0D0
-   if ( dls1%nst==0 ) then
+   if ( me%dls1%nst==0 ) then
       msg = 'DLSODAR-  At start of problem, too much accuracy  '
       call xerrwd(msg,50,26,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      requested for precision of machine..  See TOLSF (=R1) '
@@ -6145,7 +6158,7 @@ else
       msg = 'DLSODAR-  At T (=R1), too much accuracy requested '
       call xerrwd(msg,50,203,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      for precision of machine..  See TOLSF (=R2) '
-      call xerrwd(msg,50,203,0,0,0,0,2,dls1%tn,tolsf)
+      call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
       Rwork(14) = tolsf
       Istate = -2
       goto 800
@@ -6159,35 +6172,35 @@ endif
 !  work arrays before returning.
 ! -----------------------------------------------------------------------
  300  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
+T = me%dls1%tn
 if ( Itask==4 .or. Itask==5 ) then
    if ( ihit ) T = tcrit
 endif
 Istate = 2
  400  continue
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Rwork(15) = dlsa%tsw
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
-Iwork(19) = dlsa%mused
-Iwork(20) = dls1%meth
-Iwork(10) = dlsr%nge
-dlsr%tlast = T
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Rwork(15) = me%dlsa%tsw
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
+Iwork(19) = me%dlsa%mused
+Iwork(20) = me%dls1%meth
+Iwork(10) = me%dlsr%nge
+me%dlsr%tlast = T
 return
 !  RWORK length too small to proceed. -----------------------------------
  500  continue
 msg = 'DLSODAR- At current T(=R1), RWORK length too small'
 call xerrwd(msg,50,206,0,0,0,0,0,0.0D0,0.0D0)
 msg = '      to proceed.  The integration was otherwise successful.'
-call xerrwd(msg,60,206,0,0,0,0,1,dls1%tn,0.0D0)
+call xerrwd(msg,60,206,0,0,0,0,1,me%dls1%tn,0.0D0)
 Istate = -7
 goto 800
 !  IWORK length too small to proceed. -----------------------------------
@@ -6195,15 +6208,15 @@ goto 800
 msg = 'DLSODAR- At current T(=R1), IWORK length too small'
 call xerrwd(msg,50,207,0,0,0,0,0,0.0D0,0.0D0)
 msg = '      to proceed.  The integration was otherwise successful.'
-call xerrwd(msg,60,207,0,0,0,0,1,dls1%tn,0.0D0)
+call xerrwd(msg,60,207,0,0,0,0,1,me%dls1%tn,0.0D0)
 Istate = -7
 goto 800
 !  Compute IMXER if relevant. -------------------------------------------
  700  continue
 big = 0.0D0
 imxer = 1
-do i = 1, dls1%n
-   size = abs(Rwork(i+dls1%lacor-1)*Rwork(i+dls1%lewt-1))
+do i = 1, me%dls1%n
+   size = abs(Rwork(i+me%dls1%lacor-1)*Rwork(i+me%dls1%lewt-1))
    if ( big<size ) then
       big = size
       imxer = i
@@ -6212,27 +6225,27 @@ enddo
 Iwork(16) = imxer
 !  Set Y vector, T, and optional outputs. -------------------------------
  800  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Rwork(15) = dlsa%tsw
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
-Iwork(19) = dlsa%mused
-Iwork(20) = dls1%meth
-Iwork(10) = dlsr%nge
-dlsr%tlast = T
+T = me%dls1%tn
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Rwork(15) = me%dlsa%tsw
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
+Iwork(19) = me%dlsa%mused
+Iwork(20) = me%dls1%meth
+Iwork(10) = me%dlsr%nge
+me%dlsr%tlast = T
 return
  900  continue
 msg = 'DLSODAR-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)  '
-call xerrwd(msg,60,24,0,0,0,0,2,tcrit,dls1%tn)
+call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
 goto 1200
  1000 continue
 msg = 'DLSODAR-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)  '
@@ -7721,8 +7734,9 @@ end subroutine dlsodar
 !  All the others are subroutines.
 !
 !!-----------------------------------------------------------------------
-subroutine dlsodes(f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Mf)
+recursive subroutine dlsodes(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Mf)
    use, intrinsic :: iso_c_binding, only: c_loc, c_f_pointer
+class(odepack_solver), intent(inout) :: me   !! the solver state
 integer,parameter :: dp=kind(0.0d0)
 !
 external f
@@ -7734,8 +7748,9 @@ integer :: i, i1, i2, iflag, imax, imul, imxer, ipflag, ipgo, irem, j, kgo, leni
 logical :: ihit
 integer :: Iopt, Istate, Itask, Itol, Liw, Lrw, Mf
 integer, intent(inout), dimension(Liw) :: Iwork
-integer, save :: lenrat, mxhnl0, mxstp0
-integer, dimension(2), save :: mord
+integer, parameter :: lenrat = 2   !! number of integers per real (storage units)
+integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
+integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
 character(60) :: msg
 integer, dimension(*) :: Neq
 real(kind=dp), intent(inout), dimension(Lrw), target :: Rwork
@@ -7756,14 +7771,12 @@ real(kind=dp), intent(inout) :: T, Tout
 !  declarations in routines where those variables are not used.
 ! -----------------------------------------------------------------------
 
-data mord(1), mord(2)/12, 5/, mxstp0/500/, mxhnl0/10/
 ! -----------------------------------------------------------------------
 !  In the Data statement below, set LENRAT equal to the ratio of
 !  the wordlength for a real number to that for an integer.  Usually,
 !  LENRAT = 1 for single precision and 2 for double precision.  If the
 !  true ratio is not an integer, use the next smaller integer (.ge. 1).
 ! -----------------------------------------------------------------------
-data lenrat/2/
 ! -----------------------------------------------------------------------
 !  Block A.
 !  This code block is executed on every call.
@@ -7795,9 +7808,9 @@ else
       goto 2000
    else
       if ( Istate==1 ) then
-         dls1%init = 0
+         me%dls1%init = 0
          if ( Tout==T ) return
-      elseif ( dls1%init==0 ) then
+      elseif ( me%dls1%init==0 ) then
          msg = 'DLSODES- ISTATE.gt.1 but DLSODES not initialized. '
          call xerrwd(msg,50,3,0,0,0,0,0,0.0D0,0.0D0)
          goto 2000
@@ -7821,13 +7834,13 @@ else
          goto 2000
       else
          if ( Istate/=1 ) then
-            if ( Neq(1)>dls1%n ) then
+            if ( Neq(1)>me%dls1%n ) then
                msg = 'DLSODES- ISTATE = 3 and NEQ increased (I1 to I2). '
-               call xerrwd(msg,50,5,0,2,dls1%n,Neq(1),0,0.0D0,0.0D0)
+               call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0D0,0.0D0)
                goto 2000
             endif
          endif
-         dls1%n = Neq(1)
+         me%dls1%n = Neq(1)
          if ( Itol<1 .or. Itol>4 ) then
             msg = 'DLSODES- ITOL (=I1) illegal.  '
             call xerrwd(msg,30,6,0,1,Itol,0,0,0.0D0,0.0D0)
@@ -7837,38 +7850,38 @@ else
             call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0D0,0.0D0)
             goto 2000
          else
-            dlss%moss = Mf/100
-            mf1 = Mf - 100*dlss%moss
-            dls1%meth = mf1/10
-            dls1%miter = mf1 - 10*dls1%meth
-            if ( dlss%moss<0 .or. dlss%moss>2 ) goto 700
-            if ( dls1%meth<1 .or. dls1%meth>2 ) goto 700
-            if ( dls1%miter<0 .or. dls1%miter>3 ) goto 700
-            if ( dls1%miter==0 .or. dls1%miter==3 ) dlss%moss = 0
+            me%dlss%moss = Mf/100
+            mf1 = Mf - 100*me%dlss%moss
+            me%dls1%meth = mf1/10
+            me%dls1%miter = mf1 - 10*me%dls1%meth
+            if ( me%dlss%moss<0 .or. me%dlss%moss>2 ) goto 700
+            if ( me%dls1%meth<1 .or. me%dls1%meth>2 ) goto 700
+            if ( me%dls1%miter<0 .or. me%dls1%miter>3 ) goto 700
+            if ( me%dls1%miter==0 .or. me%dls1%miter==3 ) me%dlss%moss = 0
 !  Next process and check the optional inputs. --------------------------
             if ( Iopt==1 ) then
-               dls1%maxord = Iwork(5)
-               if ( dls1%maxord<0 ) then
+               me%dls1%maxord = Iwork(5)
+               if ( me%dls1%maxord<0 ) then
                   msg = 'DLSODES- MAXORD (=I1) .lt. 0  '
-                  call xerrwd(msg,30,11,0,1,dls1%maxord,0,0,0.0D0,0.0D0)
+                  call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0D0,0.0D0)
                   goto 2000
                else
-                  if ( dls1%maxord==0 ) dls1%maxord = 100
-                  dls1%maxord = min(dls1%maxord,mord(dls1%meth))
-                  dls1%mxstep = Iwork(6)
-                  if ( dls1%mxstep<0 ) then
+                  if ( me%dls1%maxord==0 ) me%dls1%maxord = 100
+                  me%dls1%maxord = min(me%dls1%maxord,mord(me%dls1%meth))
+                  me%dls1%mxstep = Iwork(6)
+                  if ( me%dls1%mxstep<0 ) then
                      msg = 'DLSODES- MXSTEP (=I1) .lt. 0  '
-                     call xerrwd(msg,30,12,0,1,dls1%mxstep,0,0,0.0D0,0.0D0)
+                     call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0D0,0.0D0)
                      goto 2000
                   else
-                     if ( dls1%mxstep==0 ) dls1%mxstep = mxstp0
-                     dls1%mxhnil = Iwork(7)
-                     if ( dls1%mxhnil<0 ) then
+                     if ( me%dls1%mxstep==0 ) me%dls1%mxstep = mxstp0
+                     me%dls1%mxhnil = Iwork(7)
+                     if ( me%dls1%mxhnil<0 ) then
                         msg = 'DLSODES- MXHNIL (=I1) .lt. 0  '
-                        call xerrwd(msg,30,13,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+                        call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
                         goto 2000
                      else
-                        if ( dls1%mxhnil==0 ) dls1%mxhnil = mxhnl0
+                        if ( me%dls1%mxhnil==0 ) me%dls1%mxhnil = mxhnl0
                         if ( Istate==1 ) then
                            h0 = Rwork(5)
                            if ( (Tout-T)*h0<0.0D0 ) then
@@ -7885,18 +7898,18 @@ else
                            call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0D0)
                            goto 2000
                         else
-                           dls1%hmxi = 0.0D0
-                           if ( hmax>0.0D0 ) dls1%hmxi = 1.0D0/hmax
-                           dls1%hmin = Rwork(7)
-                           if ( dls1%hmin<0.0D0 ) then
+                           me%dls1%hmxi = 0.0D0
+                           if ( hmax>0.0D0 ) me%dls1%hmxi = 1.0D0/hmax
+                           me%dls1%hmin = Rwork(7)
+                           if ( me%dls1%hmin<0.0D0 ) then
                               msg = 'DLSODES- HMIN (=R1) .lt. 0.0  '
-                              call xerrwd(msg,30,16,0,0,0,0,1,dls1%hmin,0.0D0)
+                              call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0D0)
                               goto 2000
                            else
-                              dlss%seth = Rwork(8)
-                              if ( dlss%seth<0.0D0 ) then
+                              me%dlss%seth = Rwork(8)
+                              if ( me%dlss%seth<0.0D0 ) then
                                  msg = 'DLSODES- SETH (=R1) .lt. 0.0  '
-                                 call xerrwd(msg,30,9,0,0,0,0,1,dlss%seth,0.0D0)
+                                 call xerrwd(msg,30,9,0,0,0,0,1,me%dlss%seth,0.0D0)
                                  goto 2000
                               endif
                            endif
@@ -7905,18 +7918,18 @@ else
                   endif
                endif
             else
-               dls1%maxord = mord(dls1%meth)
-               dls1%mxstep = mxstp0
-               dls1%mxhnil = mxhnl0
+               me%dls1%maxord = mord(me%dls1%meth)
+               me%dls1%mxstep = mxstp0
+               me%dls1%mxhnil = mxhnl0
                if ( Istate==1 ) h0 = 0.0D0
-               dls1%hmxi = 0.0D0
-               dls1%hmin = 0.0D0
-               dlss%seth = 0.0D0
+               me%dls1%hmxi = 0.0D0
+               me%dls1%hmin = 0.0D0
+               me%dlss%seth = 0.0D0
             endif
 !  Check RTOL and ATOL for legality. ------------------------------------
             rtoli = Rtol(1)
             atoli = Atol(1)
-            do i = 1, dls1%n
+            do i = 1, me%dls1%n
                if ( Itol>=3 ) rtoli = Rtol(i)
                if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                if ( rtoli<0.0D0 ) then
@@ -7945,46 +7958,46 @@ else
 !  omitted segments are: ACOR if ISTATE = 1, EWT and ACOR if ISTATE = 3
 !  and MOSS = 1, and SAVF, EWT, and ACOR if ISTATE = 3 and MOSS = 0.
 ! -----------------------------------------------------------------------
-            dlss%lrat = lenrat
-            if ( Istate==1 ) dls1%nyh = dls1%n
-            dlss%lwmin = 0
-            if ( dls1%miter==1 ) dlss%lwmin = 4*dls1%n + 10*dls1%n/dlss%lrat
-            if ( dls1%miter==2 ) dlss%lwmin = 4*dls1%n + 11*dls1%n/dlss%lrat
-            if ( dls1%miter==3 ) dlss%lwmin = dls1%n + 2
-            dlss%lenyh = (dls1%maxord+1)*dls1%nyh
-            dlss%lrest = dlss%lenyh + 3*dls1%n
-            lenrw = 20 + dlss%lwmin + dlss%lrest
+            me%dlss%lrat = lenrat
+            if ( Istate==1 ) me%dls1%nyh = me%dls1%n
+            me%dlss%lwmin = 0
+            if ( me%dls1%miter==1 ) me%dlss%lwmin = 4*me%dls1%n + 10*me%dls1%n/me%dlss%lrat
+            if ( me%dls1%miter==2 ) me%dlss%lwmin = 4*me%dls1%n + 11*me%dls1%n/me%dlss%lrat
+            if ( me%dls1%miter==3 ) me%dlss%lwmin = me%dls1%n + 2
+            me%dlss%lenyh = (me%dls1%maxord+1)*me%dls1%nyh
+            me%dlss%lrest = me%dlss%lenyh + 3*me%dls1%n
+            lenrw = 20 + me%dlss%lwmin + me%dlss%lrest
             Iwork(17) = lenrw
             leniw = 30
-            if ( dlss%moss==0 .and. dls1%miter/=0 .and. dls1%miter/=3 ) leniw = leniw + dls1%n + 1
+            if ( me%dlss%moss==0 .and. me%dls1%miter/=0 .and. me%dls1%miter/=3 ) leniw = leniw + me%dls1%n + 1
             Iwork(18) = leniw
             if ( lenrw>Lrw ) goto 800
             if ( leniw>Liw ) goto 900
             lia = 31
-            if ( dlss%moss==0 .and. dls1%miter/=0 .and. dls1%miter/=3 ) leniw = leniw + Iwork(lia+dls1%n) - 1
+            if ( me%dlss%moss==0 .and. me%dls1%miter/=0 .and. me%dls1%miter/=3 ) leniw = leniw + Iwork(lia+me%dls1%n) - 1
             Iwork(18) = leniw
             if ( leniw>Liw ) goto 900
-            lja = lia + dls1%n + 1
+            lja = lia + me%dls1%n + 1
             lia = min(lia,Liw)
             lja = min(lja,Liw)
-            dls1%lwm = 21
-            if ( Istate==1 ) dls1%nq = 1
-            ncolm = min(dls1%nq+1,dls1%maxord+2)
-            dlss%lenyhm = ncolm*dls1%nyh
-            lenyht = dlss%lenyh
-            if ( dls1%miter==1 .or. dls1%miter==2 ) lenyht = dlss%lenyhm
+            me%dls1%lwm = 21
+            if ( Istate==1 ) me%dls1%nq = 1
+            ncolm = min(me%dls1%nq+1,me%dls1%maxord+2)
+            me%dlss%lenyhm = ncolm*me%dls1%nyh
+            lenyht = me%dlss%lenyh
+            if ( me%dls1%miter==1 .or. me%dls1%miter==2 ) lenyht = me%dlss%lenyhm
             imul = 2
-            if ( Istate==3 ) imul = dlss%moss
-            if ( dlss%moss==2 ) imul = 3
-            lrtem = lenyht + imul*dls1%n
-            lwtem = dlss%lwmin
-            if ( dls1%miter==1 .or. dls1%miter==2 ) lwtem = Lrw - 20 - lrtem
-            dlss%lenwk = lwtem
-            lyhn = dls1%lwm + lwtem
-            dls1%lsavf = lyhn + lenyht
-            dls1%lewt = dls1%lsavf + dls1%n
-            dls1%lacor = dls1%lewt + dls1%n
-            dlss%istatc = Istate
+            if ( Istate==3 ) imul = me%dlss%moss
+            if ( me%dlss%moss==2 ) imul = 3
+            lrtem = lenyht + imul*me%dls1%n
+            lwtem = me%dlss%lwmin
+            if ( me%dls1%miter==1 .or. me%dls1%miter==2 ) lwtem = Lrw - 20 - lrtem
+            me%dlss%lenwk = lwtem
+            lyhn = me%dls1%lwm + lwtem
+            me%dls1%lsavf = lyhn + lenyht
+            me%dls1%lewt = me%dls1%lsavf + me%dls1%n
+            me%dls1%lacor = me%dls1%lewt + me%dls1%n
+            me%dlss%istatc = Istate
             if ( Istate==1 ) then
 ! -----------------------------------------------------------------------
 !  Block C.
@@ -7994,37 +8007,37 @@ else
 !  calculation of the initial step size.
 !  The error weights in EWT are inverted after being loaded.
 ! -----------------------------------------------------------------------
-               dls1%lyh = lyhn
-               Iwork(22) = dls1%lyh
-               dls1%tn = T
-               dls1%nst = 0
-               dls1%h = 1.0D0
-               dlss%nnz = 0
-               dlss%ngp = 0
-               dlss%nzl = 0
-               dlss%nzu = 0
+               me%dls1%lyh = lyhn
+               Iwork(22) = me%dls1%lyh
+               me%dls1%tn = T
+               me%dls1%nst = 0
+               me%dls1%h = 1.0D0
+               me%dlss%nnz = 0
+               me%dlss%ngp = 0
+               me%dlss%nzl = 0
+               me%dlss%nzu = 0
 !  Load the initial value vector in YH. ---------------------------------
-               do i = 1, dls1%n
-                  Rwork(i+dls1%lyh-1) = Y(i)
+               do i = 1, me%dls1%n
+                  Rwork(i+me%dls1%lyh-1) = Y(i)
                enddo
 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
-               lf0 = dls1%lyh + dls1%nyh
+               lf0 = me%dls1%lyh + me%dls1%nyh
                call call_f(f,Neq,T,Y,Rwork(lf0))
-               dls1%nfe = 1
+               me%dls1%nfe = 1
 !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
-               call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-               do i = 1, dls1%n
-                  if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) goto 1000
-                  Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+               call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+               do i = 1, me%dls1%n
+                  if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) goto 1000
+                  Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
                enddo
-               if ( dls1%miter/=0 .and. dls1%miter/=3 ) then
+               if ( me%dls1%miter/=0 .and. me%dls1%miter/=3 ) then
 !  DIPREP and DPREP do sparse matrix preprocessing if MITER = 1 or 2. ---
-                  dls1%lacor = min(dls1%lacor,Lrw)
-                  call diprep(Neq,Y,Rwork,Lrw,Iwork(lia),Iwork(lja),ipflag,f,jac)
-                  lenrw = dls1%lwm - 1 + dlss%lenwk + dlss%lrest
+                  me%dls1%lacor = min(me%dls1%lacor,Lrw)
+                  call diprep(me,Neq,Y,Rwork,Lrw,Iwork(lia),Iwork(lja),ipflag,f,jac)
+                  lenrw = me%dls1%lwm - 1 + me%dlss%lenwk + me%dlss%lrest
                   Iwork(17) = lenrw
-                  if ( ipflag/=-1 ) Iwork(23) = dlss%ipian
-                  if ( ipflag/=-1 ) Iwork(24) = dlss%ipjan
+                  if ( ipflag/=-1 ) Iwork(23) = me%dlss%ipian
+                  if ( ipflag/=-1 ) Iwork(24) = me%dlss%ipjan
                   ipgo = -ipflag + 1
                   select case (ipgo)
                   case (2)
@@ -8040,7 +8053,7 @@ else
                   case (7)
                      goto 1900
                   case default
-                     Iwork(22) = dls1%lyh
+                     Iwork(22) = me%dls1%lyh
                      if ( lenrw>Lrw ) goto 800
                   endselect
                endif
@@ -8051,24 +8064,24 @@ else
                   if ( h0/=0.0D0 .and. (T+h0-tcrit)*h0>0.0D0 ) h0 = tcrit - T
                endif
 !  Initialize all remaining parameters. ---------------------------------
-               dls1%uround = epsilon(0.0d0)
-               dls1%jstart = 0
-               if ( dls1%miter/=0 ) Rwork(dls1%lwm) = sqrt(dls1%uround)
-               dlss%msbj = 50
-               dlss%nslj = 0
-               dlss%ccmxj = 0.2D0
-               dlss%psmall = 1000.0D0*dls1%uround
-               dlss%rbig = 0.01D0/dlss%psmall
-               dls1%nhnil = 0
-               dls1%nje = 0
-               dlss%nlu = 0
-               dls1%nslast = 0
-               dls1%hu = 0.0D0
-               dls1%nqu = 0
-               dls1%ccmax = 0.3D0
-               dls1%maxcor = 3
-               dls1%msbp = 20
-               dls1%mxncf = 10
+               me%dls1%uround = epsilon(0.0d0)
+               me%dls1%jstart = 0
+               if ( me%dls1%miter/=0 ) Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
+               me%dlss%msbj = 50
+               me%dlss%nslj = 0
+               me%dlss%ccmxj = 0.2D0
+               me%dlss%psmall = 1000.0D0*me%dls1%uround
+               me%dlss%rbig = 0.01D0/me%dlss%psmall
+               me%dls1%nhnil = 0
+               me%dls1%nje = 0
+               me%dlss%nlu = 0
+               me%dls1%nslast = 0
+               me%dls1%hu = 0.0D0
+               me%dls1%nqu = 0
+               me%dls1%ccmax = 0.3D0
+               me%dls1%maxcor = 3
+               me%dls1%msbp = 20
+               me%dls1%mxncf = 10
 ! -----------------------------------------------------------------------
 !  The coding below computes the step size, H0, to be attempted on the
 !  first step, unless the user has supplied a value for this.
@@ -8086,32 +8099,32 @@ else
 !  The sign of H0 is inferred from the initial values of TOUT and T.
 !  ABS(H0) is made .le. ABS(TOUT-T) in any case.
 ! -----------------------------------------------------------------------
-               lf0 = dls1%lyh + dls1%nyh
+               lf0 = me%dls1%lyh + me%dls1%nyh
                if ( h0==0.0D0 ) then
                   tdist = abs(Tout-T)
                   w0 = max(abs(T),abs(Tout))
-                  if ( tdist<2.0D0*dls1%uround*w0 ) then
+                  if ( tdist<2.0D0*me%dls1%uround*w0 ) then
                      msg = 'DLSODES- TOUT(=R1) too close to T(=R2) to start integration.'
                      call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                      goto 2000
                   else
                      tol = Rtol(1)
                      if ( Itol>2 ) then
-                        do i = 1, dls1%n
+                        do i = 1, me%dls1%n
                            tol = max(tol,Rtol(i))
                         enddo
                      endif
                      if ( tol<=0.0D0 ) then
                         atoli = Atol(1)
-                        do i = 1, dls1%n
+                        do i = 1, me%dls1%n
                            if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                            ayi = abs(Y(i))
                            if ( ayi/=0.0D0 ) tol = max(tol,atoli/ayi)
                         enddo
                      endif
-                     tol = max(tol,100.0D0*dls1%uround)
+                     tol = max(tol,100.0D0*me%dls1%uround)
                      tol = min(tol,0.001D0)
-                     sum = dvnorm(dls1%n,Rwork(lf0),Rwork(dls1%lewt))
+                     sum = dvnorm(me%dls1%n,Rwork(lf0),Rwork(me%dls1%lewt))
                      sum = 1.0D0/(tol*w0*w0) + tol*sum**2
                      h0 = 1.0D0/sqrt(sum)
                      h0 = min(h0,tdist)
@@ -8119,11 +8132,11 @@ else
                   endif
                endif
 !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-               rh = abs(h0)*dls1%hmxi
+               rh = abs(h0)*me%dls1%hmxi
                if ( rh>1.0D0 ) h0 = h0/rh
 !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-               dls1%h = h0
-               do i = 1, dls1%n
+               me%dls1%h = h0
+               do i = 1, me%dls1%n
                   Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
                enddo
                goto 200
@@ -8137,8 +8150,8 @@ else
 !  If MAXORD was reduced below NQ, then the pointers are finally set
 !  so that SAVF is identical to YH(*,MAXORD+2).
 ! -----------------------------------------------------------------------
-               lyhd = dls1%lyh - lyhn
-               imax = lyhn - 1 + dlss%lenyhm
+               lyhd = me%dls1%lyh - lyhn
+               imax = lyhn - 1 + me%dlss%lenyhm
 !  Move YH.  Move right if LYHD < 0; move left if LYHD > 0. -------------
                if ( lyhd<0 ) then
                   do i = lyhn, imax
@@ -8151,26 +8164,26 @@ else
                      Rwork(i) = Rwork(i+lyhd)
                   enddo
                endif
-               dls1%lyh = lyhn
-               Iwork(22) = dls1%lyh
-               if ( dls1%miter/=0 .and. dls1%miter/=3 ) then
-                  if ( dlss%moss==2 ) then
+               me%dls1%lyh = lyhn
+               Iwork(22) = me%dls1%lyh
+               if ( me%dls1%miter/=0 .and. me%dls1%miter/=3 ) then
+                  if ( me%dlss%moss==2 ) then
 !  Temporarily load EWT if MITER = 1 or 2 and MOSS = 2. -----------------
-                     call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-                     do i = 1, dls1%n
-                        if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) goto 1000
-                        Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+                     call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+                     do i = 1, me%dls1%n
+                        if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) goto 1000
+                        Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
                      enddo
                   endif
 !  DIPREP and DPREP do sparse matrix preprocessing if MITER = 1 or 2. ---
-                  dls1%lsavf = min(dls1%lsavf,Lrw)
-                  dls1%lewt = min(dls1%lewt,Lrw)
-                  dls1%lacor = min(dls1%lacor,Lrw)
-                  call diprep(Neq,Y,Rwork,Lrw,Iwork(lia),Iwork(lja),ipflag,f,jac)
-                  lenrw = dls1%lwm - 1 + dlss%lenwk + dlss%lrest
+                  me%dls1%lsavf = min(me%dls1%lsavf,Lrw)
+                  me%dls1%lewt = min(me%dls1%lewt,Lrw)
+                  me%dls1%lacor = min(me%dls1%lacor,Lrw)
+                  call diprep(me,Neq,Y,Rwork,Lrw,Iwork(lia),Iwork(lja),ipflag,f,jac)
+                  lenrw = me%dls1%lwm - 1 + me%dlss%lenwk + me%dlss%lrest
                   Iwork(17) = lenrw
-                  if ( ipflag/=-1 ) Iwork(23) = dlss%ipian
-                  if ( ipflag/=-1 ) Iwork(24) = dlss%ipjan
+                  if ( ipflag/=-1 ) Iwork(23) = me%dlss%ipian
+                  if ( ipflag/=-1 ) Iwork(24) = me%dlss%ipjan
                   ipgo = -ipflag + 1
                   select case (ipgo)
                   case (2)
@@ -8186,16 +8199,16 @@ else
                   case (7)
                      goto 1900
                   case default
-                     Iwork(22) = dls1%lyh
+                     Iwork(22) = me%dls1%lyh
                      if ( lenrw>Lrw ) goto 800
                   endselect
                endif
 !  Set flag to signal parameter changes to DSTODE. ----------------------
-               dls1%jstart = -1
-               if ( dls1%n/=dls1%nyh ) then
+               me%dls1%jstart = -1
+               if ( me%dls1%n/=me%dls1%nyh ) then
 !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
-                  i1 = dls1%lyh + dls1%l*dls1%nyh
-                  i2 = dls1%lyh + (dls1%maxord+1)*dls1%nyh - 1
+                  i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
+                  i2 = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh - 1
                   if ( i1<=i2 ) then
                      do i = i1, i2
                         Rwork(i) = 0.0D0
@@ -8212,47 +8225,47 @@ else
 !  and is to check stop conditions before taking a step.
 ! -----------------------------------------------------------------------
  50   continue
-   dls1%nslast = dls1%nst
+   me%dls1%nslast = me%dls1%nst
    select case (Itask)
    case (2)
       goto 100
    case (3)
-      tp = dls1%tn - dls1%hu*(1.0D0+100.0D0*dls1%uround)
-      if ( (tp-Tout)*dls1%h>0.0D0 ) then
+      tp = me%dls1%tn - me%dls1%hu*(1.0D0+100.0D0*me%dls1%uround)
+      if ( (tp-Tout)*me%dls1%h>0.0D0 ) then
          msg = 'DLSODES- ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
          call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
          goto 2000
       else
-         if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) goto 300
+         if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) goto 300
          goto 100
       endif
    case (4)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 1100
-      if ( (tcrit-Tout)*dls1%h<0.0D0 ) goto 1200
-      if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) then
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 1100
+      if ( (tcrit-Tout)*me%dls1%h<0.0D0 ) goto 1200
+      if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) then
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          if ( iflag/=0 ) goto 1300
          T = Tout
          goto 400
       endif
    case (5)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 1100
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 1100
    case default
-      if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-      call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+      call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
       if ( iflag/=0 ) goto 1300
       T = Tout
       goto 400
    endselect
-   hmx = abs(dls1%tn) + abs(dls1%h)
-   ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+   hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+   ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
    if ( ihit ) goto 300
-   tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-   if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-      dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-      if ( Istate==2 ) dls1%jstart = -2
+   tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+   if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+      me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+      if ( Istate==2 ) me%dls1%jstart = -2
    endif
 endif
 ! -----------------------------------------------------------------------
@@ -8267,7 +8280,7 @@ endif
 !  check for H below the roundoff level in T.
 ! -----------------------------------------------------------------------
  100  continue
-if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
+if ( (me%dls1%nst-me%dls1%nslast)>=me%dls1%mxstep ) then
 ! -----------------------------------------------------------------------
 !  Block H.
 !  The following block handles all unsuccessful returns other than
@@ -8280,62 +8293,62 @@ if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
    msg = 'DLSODES- At current T (=R1), MXSTEP (=I1) steps   '
    call xerrwd(msg,50,201,0,0,0,0,0,0.0D0,0.0D0)
    msg = '      taken on this call before reaching TOUT     '
-   call xerrwd(msg,50,201,0,1,dls1%mxstep,0,1,dls1%tn,0.0D0)
+   call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0D0)
    Istate = -1
    goto 600
 else
-   call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-   do i = 1, dls1%n
-      if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
+   call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+   do i = 1, me%dls1%n
+      if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
 !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
-         ewti = Rwork(dls1%lewt+i-1)
+         ewti = Rwork(me%dls1%lewt+i-1)
          msg = 'DLSODES- At T (=R1), EWT(I1) has become R2 .le. 0.'
-         call xerrwd(msg,50,202,0,1,i,0,2,dls1%tn,ewti)
+         call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
          Istate = -6
          goto 600
       else
-         Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+         Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
       endif
    enddo
 endif
  200  continue
-tolsf = dls1%uround*dvnorm(dls1%n,Rwork(dls1%lyh),Rwork(dls1%lewt))
+tolsf = me%dls1%uround*dvnorm(me%dls1%n,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
 if ( tolsf<=1.0D0 ) then
-   if ( (dls1%tn+dls1%h)==dls1%tn ) then
-      dls1%nhnil = dls1%nhnil + 1
-      if ( dls1%nhnil<=dls1%mxhnil ) then
+   if ( (me%dls1%tn+me%dls1%h)==me%dls1%tn ) then
+      me%dls1%nhnil = me%dls1%nhnil + 1
+      if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
          msg = 'DLSODES- Warning..Internal T (=R1) and H (=R2) are'
          call xerrwd(msg,50,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '      such that in the machine, T + H = T on the next step  '
          call xerrwd(msg,60,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '     (H = step size). Solver will continue anyway.'
-         call xerrwd(msg,50,101,0,0,0,0,2,dls1%tn,dls1%h)
-         if ( dls1%nhnil>=dls1%mxhnil ) then
+         call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+         if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
             msg = 'DLSODES- Above warning has been issued I1 times.  '
             call xerrwd(msg,50,102,0,0,0,0,0,0.0D0,0.0D0)
             msg = '     It will not be issued again for this problem.'
-            call xerrwd(msg,50,102,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+            call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
          endif
       endif
    endif
 ! -----------------------------------------------------------------------
 !     CALL DSTODE(NEQ,Y,YH,NYH,YH,EWT,SAVF,ACOR,WM,WM,f,JAC,DPRJS,DSOLSS)
 ! -----------------------------------------------------------------------
-   call c_f_pointer(c_loc(Rwork(dls1%lwm)), iwm, [dlss%lrat*(Lrw-dls1%lwm+1)])
-   call dstode(Neq,Y, &
-    & Rwork(dls1%lyh), &
-    & dls1%nyh, &
-    & Rwork(dls1%lyh),Rwork(dls1%lewt), Rwork(dls1%lsavf),Rwork(dls1%lacor), &
-    & Rwork(dls1%lwm), iwm, &
+   call c_f_pointer(c_loc(Rwork(me%dls1%lwm)), iwm, [me%dlss%lrat*(Lrw-me%dls1%lwm+1)])
+   call dstode(me,Neq,Y, &
+    & Rwork(me%dls1%lyh), &
+    & me%dls1%nyh, &
+    & Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor), &
+    & Rwork(me%dls1%lwm), iwm, &
     & f,jac,dprjs,dsolss)
-   kgo = 1 - dls1%kflag
+   kgo = 1 - me%dls1%kflag
    select case (kgo)
    case (2)
 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
       msg = 'DLSODES- At T(=R1) and step size H(=R2), the error'
       call xerrwd(msg,50,204,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      test failed repeatedly or with ABS(H) = HMIN'
-      call xerrwd(msg,50,204,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -4
       goto 500
    case (3)
@@ -8345,7 +8358,7 @@ if ( tolsf<=1.0D0 ) then
       msg = '      corrector convergence failed repeatedly     '
       call xerrwd(msg,50,205,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      or with ABS(H) = HMIN   '
-      call xerrwd(msg,30,205,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -5
       goto 500
    case (4)
@@ -8355,7 +8368,7 @@ if ( tolsf<=1.0D0 ) then
       msg = '      error flag was returned by CDRV (by way of  '
       call xerrwd(msg,50,207,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      Subroutine DPRJS or DSOLSS)       '
-      call xerrwd(msg,40,207,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,40,207,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -7
       goto 600
    case default
@@ -8364,45 +8377,45 @@ if ( tolsf<=1.0D0 ) then
 !  The following block handles the case of a successful return from the
 !  core integrator (KFLAG = 0).  Test for stop conditions.
 ! -----------------------------------------------------------------------
-      dls1%init = 1
+      me%dls1%init = 1
       select case (Itask)
       case (2)
       case (3)
 !  ITASK = 3.  Jump to exit if TOUT was reached. ------------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
       case (4)
 !  ITASK = 4.  See if TOUT or TCRIT was reached.  Adjust H if necessary.
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) then
-            hmx = abs(dls1%tn) + abs(dls1%h)
-            ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) then
+            hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+            ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
             if ( .not.(ihit) ) then
-               tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-               if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-                  dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-                  dls1%jstart = -2
+               tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+               if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+                  me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+                  me%dls1%jstart = -2
                endif
                goto 100
             endif
          else
-            call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+            call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
             T = Tout
             goto 400
          endif
       case (5)
 !  ITASK = 5.  See if TCRIT was reached and jump to exit. ---------------
-         hmx = abs(dls1%tn) + abs(dls1%h)
-         ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+         ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
       case default
 !  ITASK = 1.  if TOUT has been reached, interpolate. -------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          T = Tout
          goto 400
       endselect
    endselect
 else
    tolsf = tolsf*2.0D0
-   if ( dls1%nst==0 ) then
+   if ( me%dls1%nst==0 ) then
       msg = 'DLSODES- At start of problem, too much accuracy   '
       call xerrwd(msg,50,26,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      requested for precision of machine..  See TOLSF (=R1) '
@@ -8414,7 +8427,7 @@ else
       msg = 'DLSODES- At T (=R1), too much accuracy requested  '
       call xerrwd(msg,50,203,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      for precision of machine..  See TOLSF (=R2) '
-      call xerrwd(msg,50,203,0,0,0,0,2,dls1%tn,tolsf)
+      call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
       Rwork(14) = tolsf
       Istate = -2
       goto 600
@@ -8428,35 +8441,35 @@ endif
 !  work arrays before returning.
 ! -----------------------------------------------------------------------
  300  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
+T = me%dls1%tn
 if ( Itask==4 .or. Itask==5 ) then
    if ( ihit ) T = tcrit
 endif
  400  continue
 Istate = 2
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
-Iwork(19) = dlss%nnz
-Iwork(20) = dlss%ngp
-Iwork(21) = dlss%nlu
-Iwork(25) = dlss%nzl
-Iwork(26) = dlss%nzu
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
+Iwork(19) = me%dlss%nnz
+Iwork(20) = me%dlss%ngp
+Iwork(21) = me%dlss%nlu
+Iwork(25) = me%dlss%nzl
+Iwork(26) = me%dlss%nzu
 return
 !  Compute IMXER if relevant. -------------------------------------------
  500  continue
 big = 0.0D0
 imxer = 1
-do i = 1, dls1%n
-   size = abs(Rwork(i+dls1%lacor-1)*Rwork(i+dls1%lewt-1))
+do i = 1, me%dls1%n
+   size = abs(Rwork(i+me%dls1%lacor-1)*Rwork(i+me%dls1%lewt-1))
    if ( big<size ) then
       big = size
       imxer = i
@@ -8465,23 +8478,23 @@ enddo
 Iwork(16) = imxer
 !  Set Y vector, T, and optional outputs. -------------------------------
  600  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
-Iwork(19) = dlss%nnz
-Iwork(20) = dlss%ngp
-Iwork(21) = dlss%nlu
-Iwork(25) = dlss%nzl
-Iwork(26) = dlss%nzu
+T = me%dls1%tn
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
+Iwork(19) = me%dlss%nnz
+Iwork(20) = me%dlss%ngp
+Iwork(21) = me%dlss%nlu
+Iwork(25) = me%dlss%nzl
+Iwork(26) = me%dlss%nzu
 return
  700  continue
 msg = 'DLSODES- MF (=I1) illegal.    '
@@ -8500,13 +8513,13 @@ msg = '        Length needed is .ge. LENIW (=I1), exceeds LIW (=I2)'
 call xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0D0,0.0D0)
 goto 2000
  1000 continue
-ewti = Rwork(dls1%lewt+i-1)
+ewti = Rwork(me%dls1%lewt+i-1)
 msg = 'DLSODES- EWT(I1) is R1 .le. 0.0         '
 call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0D0)
 goto 2000
  1100 continue
 msg = 'DLSODES- ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
-call xerrwd(msg,60,24,0,0,0,0,2,tcrit,dls1%tn)
+call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
 goto 2000
  1200 continue
 msg = 'DLSODES- ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
@@ -8537,10 +8550,10 @@ goto 2000
  1700 continue
 msg = 'DLSODES- Error from ODRV in Yale Sparse Matrix Package.     '
 call xerrwd(msg,60,31,0,0,0,0,0,0.0D0,0.0D0)
-imul = (dlss%iys-1)/dls1%n
-irem = dlss%iys - imul*dls1%n
+imul = (me%dlss%iys-1)/me%dls1%n
+irem = me%dlss%iys - imul*me%dls1%n
 msg = '      At T (=R1), ODRV returned error flag = I1*NEQ + I2.   '
-call xerrwd(msg,60,31,0,2,imul,irem,1,dls1%tn,0.0D0)
+call xerrwd(msg,60,31,0,2,imul,irem,1,me%dls1%tn,0.0D0)
 goto 2000
  1800 continue
 msg = 'DLSODES- RWORK length insufficient (for Subroutine CDRV).   '
@@ -8551,10 +8564,10 @@ goto 2000
  1900 continue
 msg = 'DLSODES- Error from CDRV in Yale Sparse Matrix Package.     '
 call xerrwd(msg,60,33,0,0,0,0,0,0.0D0,0.0D0)
-imul = (dlss%iys-1)/dls1%n
-irem = dlss%iys - imul*dls1%n
+imul = (me%dlss%iys-1)/me%dls1%n
+irem = me%dlss%iys - imul*me%dls1%n
 msg = '      At T (=R1), CDRV returned error flag = I1*NEQ + I2.   '
-call xerrwd(msg,60,33,0,2,imul,irem,1,dls1%tn,0.0D0)
+call xerrwd(msg,60,33,0,2,imul,irem,1,me%dls1%tn,0.0D0)
 if ( imul==2 ) then
    msg = '        Duplicate entry in sparsity structure descriptors.  '
    call xerrwd(msg,60,33,0,0,0,0,0,0.0D0,0.0D0)
@@ -10023,7 +10036,8 @@ end subroutine dlsodes
 !  All the others are subroutines.
 !
 !!-----------------------------------------------------------------------
-subroutine dlsodi(res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
+recursive subroutine dlsodi(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
+class(odepack_solver), intent(inout) :: me   !! the solver state
 external adda
 external jac
 external res
@@ -10036,9 +10050,9 @@ integer :: i, i1, i2, ier, iflag, imxer, ires, kgo, leniw, lenrw, lenwm, lp, lyd
 logical :: ihit
 integer :: Iopt, Istate, Itask, Itol, Liw, Lrw, Mf
 integer,intent(inout) :: Iwork(Liw)
-integer,save  :: mord(2)
+integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
 character(60) :: msg
-integer, save :: mxhnl0, mxstp0
+integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
 integer :: Neq(*)
 real(kind=dp), intent(inout) :: Rwork(Lrw)
 real(kind=dp), intent(inout) :: T, Tout
@@ -10054,7 +10068,6 @@ real(kind=dp), intent(inout) :: T, Tout
 !  declarations in routines where those variables are not used.
 ! -----------------------------------------------------------------------
 !
-data mord(1), mord(2)/12, 5/, mxstp0/500/, mxhnl0/10/
 ihit=.false.
 ! -----------------------------------------------------------------------
 !  Block A.
@@ -10086,9 +10099,9 @@ else
       goto 1300
    else
       if ( Istate<=1 ) then
-         dls1%init = 0
+         me%dls1%init = 0
          if ( Tout==T ) return
-      elseif ( dls1%init==0 ) then
+      elseif ( me%dls1%init==0 ) then
          msg = 'DLSODI-  ISTATE .gt. 1 but DLSODI not initialized.'
          call xerrwd(msg,50,3,0,0,0,0,0,0.0D0,0.0D0)
          goto 1300
@@ -10110,13 +10123,13 @@ else
          goto 1300
       else
          if ( Istate>1 ) then
-            if ( Neq(1)>dls1%n ) then
+            if ( Neq(1)>me%dls1%n ) then
                msg = 'DLSODI-  ISTATE = 3 and NEQ increased (I1 to I2). '
-               call xerrwd(msg,50,5,0,2,dls1%n,Neq(1),0,0.0D0,0.0D0)
+               call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0D0,0.0D0)
                goto 1300
             endif
          endif
-         dls1%n = Neq(1)
+         me%dls1%n = Neq(1)
          if ( Itol<1 .or. Itol>4 ) then
             msg = 'DLSODI-  ITOL (=I1) illegal.  '
             call xerrwd(msg,30,6,0,1,Itol,0,0,0.0D0,0.0D0)
@@ -10126,19 +10139,19 @@ else
             call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0D0,0.0D0)
             goto 1300
          else
-            dls1%meth = Mf/10
-            dls1%miter = Mf - 10*dls1%meth
-            if ( dls1%meth<1 .or. dls1%meth>2 ) goto 900
-            if ( dls1%miter<=0 .or. dls1%miter>5 ) goto 900
-            if ( dls1%miter==3 ) goto 900
-            if ( dls1%miter>=3 ) then
+            me%dls1%meth = Mf/10
+            me%dls1%miter = Mf - 10*me%dls1%meth
+            if ( me%dls1%meth<1 .or. me%dls1%meth>2 ) goto 900
+            if ( me%dls1%miter<=0 .or. me%dls1%miter>5 ) goto 900
+            if ( me%dls1%miter==3 ) goto 900
+            if ( me%dls1%miter>=3 ) then
                ml = Iwork(1)
                mu = Iwork(2)
-               if ( ml<0 .or. ml>=dls1%n ) then
+               if ( ml<0 .or. ml>=me%dls1%n ) then
                   msg = 'DLSODI-  ML(=I1) illegal: .lt. 0 or .ge. NEQ(=I2) '
                   call xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0D0,0.0D0)
                   goto 1300
-               elseif ( mu<0 .or. mu>=dls1%n ) then
+               elseif ( mu<0 .or. mu>=me%dls1%n ) then
                   msg = 'DLSODI-  MU(=I1) illegal: .lt. 0 or .ge. NEQ(=I2) '
                   call xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0D0,0.0D0)
                   goto 1300
@@ -10146,28 +10159,28 @@ else
             endif
 !  Next process and check the optional inputs. --------------------------
             if ( Iopt==1 ) then
-               dls1%maxord = Iwork(5)
-               if ( dls1%maxord<0 ) then
+               me%dls1%maxord = Iwork(5)
+               if ( me%dls1%maxord<0 ) then
                   msg = 'DLSODI-  MAXORD (=I1) .lt. 0  '
-                  call xerrwd(msg,30,11,0,1,dls1%maxord,0,0,0.0D0,0.0D0)
+                  call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0D0,0.0D0)
                   goto 1300
                else
-                  if ( dls1%maxord==0 ) dls1%maxord = 100
-                  dls1%maxord = min(dls1%maxord,mord(dls1%meth))
-                  dls1%mxstep = Iwork(6)
-                  if ( dls1%mxstep<0 ) then
+                  if ( me%dls1%maxord==0 ) me%dls1%maxord = 100
+                  me%dls1%maxord = min(me%dls1%maxord,mord(me%dls1%meth))
+                  me%dls1%mxstep = Iwork(6)
+                  if ( me%dls1%mxstep<0 ) then
                      msg = 'DLSODI-  MXSTEP (=I1) .lt. 0  '
-                     call xerrwd(msg,30,12,0,1,dls1%mxstep,0,0,0.0D0,0.0D0)
+                     call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0D0,0.0D0)
                      goto 1300
                   else
-                     if ( dls1%mxstep==0 ) dls1%mxstep = mxstp0
-                     dls1%mxhnil = Iwork(7)
-                     if ( dls1%mxhnil<0 ) then
+                     if ( me%dls1%mxstep==0 ) me%dls1%mxstep = mxstp0
+                     me%dls1%mxhnil = Iwork(7)
+                     if ( me%dls1%mxhnil<0 ) then
                         msg = 'DLSODI-  MXHNIL (=I1) .lt. 0  '
-                        call xerrwd(msg,30,13,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+                        call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
                         goto 1300
                      else
-                        if ( dls1%mxhnil==0 ) dls1%mxhnil = mxhnl0
+                        if ( me%dls1%mxhnil==0 ) me%dls1%mxhnil = mxhnl0
                         if ( Istate<=1 ) then
                            h0 = Rwork(5)
                            if ( (Tout-T)*h0<0.0D0 ) then
@@ -10184,12 +10197,12 @@ else
                            call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0D0)
                            goto 1300
                         else
-                           dls1%hmxi = 0.0D0
-                           if ( hmax>0.0D0 ) dls1%hmxi = 1.0D0/hmax
-                           dls1%hmin = Rwork(7)
-                           if ( dls1%hmin<0.0D0 ) then
+                           me%dls1%hmxi = 0.0D0
+                           if ( hmax>0.0D0 ) me%dls1%hmxi = 1.0D0/hmax
+                           me%dls1%hmin = Rwork(7)
+                           if ( me%dls1%hmin<0.0D0 ) then
                               msg = 'DLSODI-  HMIN (=R1) .lt. 0.0  '
-                              call xerrwd(msg,30,16,0,0,0,0,1,dls1%hmin,0.0D0)
+                              call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0D0)
                               goto 1300
                            endif
                         endif
@@ -10197,12 +10210,12 @@ else
                   endif
                endif
             else
-               dls1%maxord = mord(dls1%meth)
-               dls1%mxstep = mxstp0
-               dls1%mxhnil = mxhnl0
+               me%dls1%maxord = mord(me%dls1%meth)
+               me%dls1%mxstep = mxstp0
+               me%dls1%mxhnil = mxhnl0
                if ( Istate<=1 ) h0 = 0.0D0
-               dls1%hmxi = 0.0D0
-               dls1%hmin = 0.0D0
+               me%dls1%hmxi = 0.0D0
+               me%dls1%hmin = 0.0D0
             endif
 ! -----------------------------------------------------------------------
 !  Set work array pointers and check lengths LRW and LIW.
@@ -10210,21 +10223,21 @@ else
 !  the name of the segment.  E.g., the segment YH starts at RWORK(LYH).
 !  Segments of RWORK (in order) are denoted YH, WM, EWT, SAVR, ACOR.
 ! -----------------------------------------------------------------------
-            dls1%lyh = 21
-            if ( Istate<=1 ) dls1%nyh = dls1%n
-            dls1%lwm = dls1%lyh + (dls1%maxord+1)*dls1%nyh
+            me%dls1%lyh = 21
+            if ( Istate<=1 ) me%dls1%nyh = me%dls1%n
+            me%dls1%lwm = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh
 
             lenwm=0
-            if ( dls1%miter<=2 ) lenwm = dls1%n*dls1%n + 2
-            if ( dls1%miter>=4 ) lenwm = (2*ml+mu+1)*dls1%n + 2
+            if ( me%dls1%miter<=2 ) lenwm = me%dls1%n*me%dls1%n + 2
+            if ( me%dls1%miter>=4 ) lenwm = (2*ml+mu+1)*me%dls1%n + 2
 
-            dls1%lewt = dls1%lwm + lenwm
-            dls1%lsavf = dls1%lewt + dls1%n
-            dls1%lacor = dls1%lsavf + dls1%n
-            lenrw = dls1%lacor + dls1%n - 1
+            me%dls1%lewt = me%dls1%lwm + lenwm
+            me%dls1%lsavf = me%dls1%lewt + me%dls1%n
+            me%dls1%lacor = me%dls1%lsavf + me%dls1%n
+            lenrw = me%dls1%lacor + me%dls1%n - 1
             Iwork(17) = lenrw
-            dls1%liwm = 1
-            leniw = 20 + dls1%n
+            me%dls1%liwm = 1
+            leniw = 20 + me%dls1%n
             Iwork(18) = leniw
             if ( lenrw>Lrw ) then
                msg = 'DLSODI-  RWORK length needed, LENRW (=I1), exceeds LRW (=I2)'
@@ -10238,7 +10251,7 @@ else
 !  Check RTOL and ATOL for legality. ------------------------------------
                rtoli = Rtol(1)
                atoli = Atol(1)
-               do i = 1, dls1%n
+               do i = 1, me%dls1%n
                   if ( Itol>=3 ) rtoli = Rtol(i)
                   if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                   if ( rtoli<0.0D0 ) then
@@ -10259,40 +10272,40 @@ else
 !  (if ISTATE = 1), and the calculation of the initial step size.
 !  The error weights in EWT are inverted after being loaded.
 ! -----------------------------------------------------------------------
-                  dls1%uround = epsilon(0.0d0)
-                  dls1%tn = T
+                  me%dls1%uround = epsilon(0.0d0)
+                  me%dls1%tn = T
                   if ( Itask==4 .or. Itask==5 ) then
                      tcrit = Rwork(1)
                      if ( (tcrit-Tout)*(Tout-T)<0.0D0 ) goto 1100
                      if ( h0/=0.0D0 .and. (T+h0-tcrit)*h0>0.0D0 ) h0 = tcrit - T
                   endif
-                  dls1%jstart = 0
-                  Rwork(dls1%lwm) = sqrt(dls1%uround)
-                  dls1%nhnil = 0
-                  dls1%nst = 0
-                  dls1%nfe = 0
-                  dls1%nje = 0
-                  dls1%nslast = 0
-                  dls1%hu = 0.0D0
-                  dls1%nqu = 0
-                  dls1%ccmax = 0.3D0
-                  dls1%maxcor = 3
-                  dls1%msbp = 20
-                  dls1%mxncf = 10
+                  me%dls1%jstart = 0
+                  Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
+                  me%dls1%nhnil = 0
+                  me%dls1%nst = 0
+                  me%dls1%nfe = 0
+                  me%dls1%nje = 0
+                  me%dls1%nslast = 0
+                  me%dls1%hu = 0.0D0
+                  me%dls1%nqu = 0
+                  me%dls1%ccmax = 0.3D0
+                  me%dls1%maxcor = 3
+                  me%dls1%msbp = 20
+                  me%dls1%mxncf = 10
 !  Compute initial dy/dt, if necessary, and load it and initial Y into YH
-                  lyd0 = dls1%lyh + dls1%nyh
-                  lp = dls1%lwm + 1
+                  lyd0 = me%dls1%lyh + me%dls1%nyh
+                  lp = me%dls1%lwm + 1
                   if ( Istate==1 ) then
 !  Initial dy/dt was supplied.  Load into YH (LYD0 points to YH(*,2).). -
-                     do i = 1, dls1%n
-                        Rwork(i+dls1%lyh-1) = Y(i)
+                     do i = 1, me%dls1%n
+                        Rwork(i+me%dls1%lyh-1) = Y(i)
                         Rwork(i+lyd0-1) = Ydoti(i)
                      enddo
                   else
 !  DLSODI must compute initial dy/dt (LYD0 points to YH(*,2)). ----------
 
-                     call dainvg(res,adda,Neq,T,Y,Rwork(lyd0),dls1%miter,ml,mu,Rwork(lp),Iwork(21),ier)
-                     dls1%nfe = dls1%nfe + 1
+                     call dainvg(res,adda,Neq,T,Y,Rwork(lyd0),me%dls1%miter,ml,mu,Rwork(lp),Iwork(21),ier)
+                     me%dls1%nfe = me%dls1%nfe + 1
                      if ( ier<0 ) then
 !  DAINVG failed because matrix A was singular. -------------------------
                         ier = -ier
@@ -10313,23 +10326,23 @@ else
                         Istate = -8
                         return
                      else
-                        do i = 1, dls1%n
-                           Rwork(i+dls1%lyh-1) = Y(i)
+                        do i = 1, me%dls1%n
+                           Rwork(i+me%dls1%lyh-1) = Y(i)
                         enddo
                      endif
                   endif
 !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
-                  dls1%nq = 1
-                  dls1%h = 1.0D0
-                  call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-                  do i = 1, dls1%n
-                     if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
-                        ewti = Rwork(dls1%lewt+i-1)
+                  me%dls1%nq = 1
+                  me%dls1%h = 1.0D0
+                  call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+                  do i = 1, me%dls1%n
+                     if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
+                        ewti = Rwork(me%dls1%lewt+i-1)
                         msg = 'DLSODI-  EWT(I1) is R1 .le. 0.0         '
                         call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0D0)
                         goto 1300
                      else
-                        Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+                        Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
                      endif
                   enddo
 ! -----------------------------------------------------------------------
@@ -10351,28 +10364,28 @@ else
                   if ( h0==0.0D0 ) then
                      tdist = abs(Tout-T)
                      w0 = max(abs(T),abs(Tout))
-                     if ( tdist<2.0D0*dls1%uround*w0 ) then
+                     if ( tdist<2.0D0*me%dls1%uround*w0 ) then
                         msg = 'DLSODI-  TOUT(=R1) too close to T(=R2) to start integration.'
                         call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                         goto 1300
                      else
                         tol = Rtol(1)
                         if ( Itol>2 ) then
-                           do i = 1, dls1%n
+                           do i = 1, me%dls1%n
                               tol = max(tol,Rtol(i))
                            enddo
                         endif
                         if ( tol<=0.0D0 ) then
                            atoli = Atol(1)
-                           do i = 1, dls1%n
+                           do i = 1, me%dls1%n
                               if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                               ayi = abs(Y(i))
                               if ( ayi/=0.0D0 ) tol = max(tol,atoli/ayi)
                            enddo
                         endif
-                        tol = max(tol,100.0D0*dls1%uround)
+                        tol = max(tol,100.0D0*me%dls1%uround)
                         tol = min(tol,0.001D0)
-                        sum = dvnorm(dls1%n,Rwork(lyd0),Rwork(dls1%lewt))
+                        sum = dvnorm(me%dls1%n,Rwork(lyd0),Rwork(me%dls1%lewt))
                         sum = 1.0D0/(tol*w0*w0) + tol*sum**2
                         h0 = 1.0D0/sqrt(sum)
                         h0 = min(h0,tdist)
@@ -10380,29 +10393,29 @@ else
                      endif
                   endif
 !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-                  rh = abs(h0)*dls1%hmxi
+                  rh = abs(h0)*me%dls1%hmxi
                   if ( rh>1.0D0 ) h0 = h0/rh
 !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-                  dls1%h = h0
-                  do i = 1, dls1%n
+                  me%dls1%h = h0
+                  do i = 1, me%dls1%n
                      Rwork(i+lyd0-1) = h0*Rwork(i+lyd0-1)
                   enddo
                   goto 200
                else
 !  If ISTATE = 3, set flag to signal parameter changes to DSTODI. -------
-                  dls1%jstart = -1
-                  if ( dls1%nq>dls1%maxord ) then
+                  me%dls1%jstart = -1
+                  if ( me%dls1%nq>me%dls1%maxord ) then
 !  MAXORD was reduced below NQ.  Copy YH(*,MAXORD+2) into YDOTI.---------
-                     do i = 1, dls1%n
-                        Ydoti(i) = Rwork(i+dls1%lwm-1)
+                     do i = 1, me%dls1%n
+                        Ydoti(i) = Rwork(i+me%dls1%lwm-1)
                      enddo
                   endif
 !  Reload WM(1) = RWORK(lWM), since lWM may have changed. ---------------
-                  Rwork(dls1%lwm) = sqrt(dls1%uround)
-                  if ( dls1%n/=dls1%nyh ) then
+                  Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
+                  if ( me%dls1%n/=me%dls1%nyh ) then
 !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
-                     i1 = dls1%lyh + dls1%l*dls1%nyh
-                     i2 = dls1%lyh + (dls1%maxord+1)*dls1%nyh - 1
+                     i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
+                     i2 = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh - 1
                      if ( i1<=i2 ) then
                         do i = i1, i2
                            Rwork(i) = 0.0D0
@@ -10420,47 +10433,47 @@ else
 !  and is to check stop conditions before taking a step.
 ! -----------------------------------------------------------------------
  50   continue
-   dls1%nslast = dls1%nst
+   me%dls1%nslast = me%dls1%nst
    select case (Itask)
    case (2)
       goto 100
    case (3)
-      tp = dls1%tn - dls1%hu*(1.0D0+100.0D0*dls1%uround)
-      if ( (tp-Tout)*dls1%h>0.0D0 ) then
+      tp = me%dls1%tn - me%dls1%hu*(1.0D0+100.0D0*me%dls1%uround)
+      if ( (tp-Tout)*me%dls1%h>0.0D0 ) then
          msg = 'DLSODI-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
          call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
          goto 1300
       else
-         if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) goto 300
+         if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) goto 300
          goto 100
       endif
    case (4)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 1000
-      if ( (tcrit-Tout)*dls1%h<0.0D0 ) goto 1100
-      if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) then
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 1000
+      if ( (tcrit-Tout)*me%dls1%h<0.0D0 ) goto 1100
+      if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) then
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          if ( iflag/=0 ) goto 1200
          T = Tout
          goto 400
       endif
    case (5)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 1000
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 1000
    case default
-      if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-      call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+      call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
       if ( iflag/=0 ) goto 1200
       T = Tout
       goto 400
    endselect
-   hmx = abs(dls1%tn) + abs(dls1%h)
-   ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+   hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+   ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
    if ( ihit ) goto 300
-   tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-   if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-      dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-      if ( Istate==2 ) dls1%jstart = -2
+   tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+   if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+      me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+      if ( Istate==2 ) me%dls1%jstart = -2
    endif
 endif
 ! -----------------------------------------------------------------------
@@ -10475,7 +10488,7 @@ endif
 !  check for H below the roundoff level in T.
 ! -----------------------------------------------------------------------
  100  continue
-if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
+if ( (me%dls1%nst-me%dls1%nslast)>=me%dls1%mxstep ) then
 ! -----------------------------------------------------------------------
 !  Block H.
 !  The following block handles all unsuccessful returns other than
@@ -10488,41 +10501,41 @@ if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
    msg = 'DLSODI-  At current T (=R1), MXSTEP (=I1) steps   '
    call xerrwd(msg,50,201,0,0,0,0,0,0.0D0,0.0D0)
    msg = '      taken on this call before reaching TOUT     '
-   call xerrwd(msg,50,201,0,1,dls1%mxstep,0,1,dls1%tn,0.0D0)
+   call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0D0)
    Istate = -1
    goto 600
 else
-   call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-   do i = 1, dls1%n
-      if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
+   call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+   do i = 1, me%dls1%n
+      if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
 !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
-         ewti = Rwork(dls1%lewt+i-1)
+         ewti = Rwork(me%dls1%lewt+i-1)
          msg = 'DLSODI-  At T (=R1), EWT(I1) has become R2 .le. 0.'
-         call xerrwd(msg,50,202,0,1,i,0,2,dls1%tn,ewti)
+         call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
          Istate = -6
          goto 700
       else
-         Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+         Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
       endif
    enddo
 endif
  200  continue
-tolsf = dls1%uround*dvnorm(dls1%n,Rwork(dls1%lyh),Rwork(dls1%lewt))
+tolsf = me%dls1%uround*dvnorm(me%dls1%n,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
 if ( tolsf<=1.0D0 ) then
-   if ( (dls1%tn+dls1%h)==dls1%tn ) then
-      dls1%nhnil = dls1%nhnil + 1
-      if ( dls1%nhnil<=dls1%mxhnil ) then
+   if ( (me%dls1%tn+me%dls1%h)==me%dls1%tn ) then
+      me%dls1%nhnil = me%dls1%nhnil + 1
+      if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
          msg = 'DLSODI-  Warning..Internal T (=R1) and H (=R2) are'
          call xerrwd(msg,50,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '      such that in the machine, T + H = T on the next step  '
          call xerrwd(msg,60,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '     (H = step size). Solver will continue anyway.'
-         call xerrwd(msg,50,101,0,0,0,0,2,dls1%tn,dls1%h)
-         if ( dls1%nhnil>=dls1%mxhnil ) then
+         call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+         if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
             msg = 'DLSODI-  Above warning has been issued I1 times.  '
             call xerrwd(msg,50,102,0,0,0,0,0,0.0D0,0.0D0)
             msg = '     It will not be issued again for this problem.'
-            call xerrwd(msg,50,102,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+            call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
          endif
       endif
    endif
@@ -10531,17 +10544,17 @@ if ( tolsf<=1.0D0 ) then
 !                  ADDA,JAC,DPREPJI,DSOLSY)
 !  Note: SAVF in DSTODI occupies the same space as YDOTI in DLSODI.
 ! -----------------------------------------------------------------------
-   call dstodi(Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dls1%lyh),Rwork(dls1%lewt), &
-    & Ydoti,Rwork(dls1%lsavf),Rwork(dls1%lacor),           &
-             & Rwork(dls1%lwm),Iwork(dls1%liwm),res,adda,jac,dprepji,dsolsy)
-   kgo = 1 - dls1%kflag
+   call dstodi(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
+    & Ydoti,Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),           &
+             & Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),res,adda,jac,dprepji,dsolsy)
+   kgo = 1 - me%dls1%kflag
    select case (kgo)
    case (2)
 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
       msg = 'DLSODI-  At T(=R1) and step size H(=R2), the error'
       call xerrwd(msg,50,204,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      test failed repeatedly or with ABS(H) = HMIN'
-      call xerrwd(msg,50,204,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -4
       goto 500
    case (3)
@@ -10551,7 +10564,7 @@ if ( tolsf<=1.0D0 ) then
       msg = '      corrector convergence failed repeatedly     '
       call xerrwd(msg,50,205,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      or with ABS(H) = HMIN   '
-      call xerrwd(msg,30,205,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -5
       goto 500
    case (4)
@@ -10560,7 +10573,7 @@ if ( tolsf<=1.0D0 ) then
       msg = 'DLSODI-  At T (=R1) residual routine returned     '
       call xerrwd(msg,50,206,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      error IRES = 3 repeatedly.        '
-      call xerrwd(msg,40,206,0,0,0,0,1,dls1%tn,0.0D0)
+      call xerrwd(msg,40,206,0,0,0,0,1,me%dls1%tn,0.0D0)
       Istate = -7
       goto 700
    case default
@@ -10572,45 +10585,45 @@ if ( tolsf<=1.0D0 ) then
 !  The following block handles the case of a successful return from the
 !  core integrator (KFLAG = 0).  Test for stop conditions.
 ! -----------------------------------------------------------------------
-      dls1%init = 1
+      me%dls1%init = 1
       select case (Itask)
       case (2)
       case (3)
 !  ITASK = 3.  Jump to exit if TOUT was reached. ------------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
       case (4)
 !  ITASK = 4.  see if TOUT or TCRIT was reached.  adjust dls1%h if necessary.
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) then
-            hmx = abs(dls1%tn) + abs(dls1%h)
-            ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) then
+            hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+            ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
             if ( .not.(ihit) ) then
-               tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-               if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-                  dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-                  dls1%jstart = -2
+               tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+               if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+                  me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+                  me%dls1%jstart = -2
                endif
                goto 100
             endif
          else
-            call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+            call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
             T = Tout
             goto 400
          endif
       case (5)
 !  ITASK = 5.  See if TCRIT was reached and jump to exit. ---------------
-         hmx = abs(dls1%tn) + abs(dls1%h)
-         ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+         ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
       case default
 !  ITASK = 1.  If TOUT has been reached, interpolate. -------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          T = Tout
          goto 400
       endselect
    endselect
 else
    tolsf = tolsf*2.0D0
-   if ( dls1%nst==0 ) then
+   if ( me%dls1%nst==0 ) then
       msg = 'DLSODI-  At start of problem, too much accuracy   '
       call xerrwd(msg,50,26,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      requested for precision of machine..  See TOLSF (=R1) '
@@ -10622,7 +10635,7 @@ else
       msg = 'DLSODI-  At T (=R1), too much accuracy requested  '
       call xerrwd(msg,50,203,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      for precision of machine..  See TOLSF (=R2) '
-      call xerrwd(msg,50,203,0,0,0,0,2,dls1%tn,tolsf)
+      call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
       Rwork(14) = tolsf
       Istate = -2
       goto 700
@@ -10636,31 +10649,31 @@ endif
 !  work arrays before returning.
 ! -----------------------------------------------------------------------
  300  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
+T = me%dls1%tn
 if ( Itask==4 .or. Itask==5 ) then
    if ( ihit ) T = tcrit
 endif
  400  continue
 Istate = 2
-if ( dls1%kflag==-3 ) Istate = 3
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
+if ( me%dls1%kflag==-3 ) Istate = 3
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
 return
 !  Compute IMXER if relevant. -------------------------------------------
  500  continue
 big = 0.0D0
 imxer = 1
-do i = 1, dls1%n
-   size = abs(Rwork(i+dls1%lacor-1)*Rwork(i+dls1%lewt-1))
+do i = 1, me%dls1%n
+   size = abs(Rwork(i+me%dls1%lacor-1)*Rwork(i+me%dls1%lewt-1))
    if ( big<size ) then
       big = size
       imxer = i
@@ -10669,14 +10682,14 @@ enddo
 Iwork(16) = imxer
 ! Compute residual if relevant. ----------------------------------------
  600  continue
-lyd0 = dls1%lyh + dls1%nyh
-do i = 1, dls1%n
-   Rwork(i+dls1%lsavf-1) = Rwork(i+lyd0-1)/dls1%h
-   Y(i) = Rwork(i+dls1%lyh-1)
+lyd0 = me%dls1%lyh + me%dls1%nyh
+do i = 1, me%dls1%n
+   Rwork(i+me%dls1%lsavf-1) = Rwork(i+lyd0-1)/me%dls1%h
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
 ires = 1
-call call_res(res,Neq,dls1%tn,Y,Rwork(dls1%lsavf),Ydoti,ires)
-dls1%nfe = dls1%nfe + 1
+call call_res(res,Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
+me%dls1%nfe = me%dls1%nfe + 1
 if ( ires>1 ) then
    msg = 'DLSODI-  Residual routine set its flag IRES       '
    call xerrwd(msg,50,210,0,0,0,0,0,0.0D0,0.0D0)
@@ -10686,19 +10699,19 @@ endif
 goto 800
 ! Set Y vector, T, and optional outputs. -------------------------------
  700  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
  800  continue
-T = dls1%tn
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
+T = me%dls1%tn
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
 return
  900  continue
 msg = 'DLSODI-  MF (=I1) illegal.    '
@@ -10706,7 +10719,7 @@ call xerrwd(msg,30,8,0,1,Mf,0,0,0.0D0,0.0D0)
 goto 1300
  1000 continue
 msg = 'DLSODI-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
-call xerrwd(msg,60,24,0,0,0,0,2,tcrit,dls1%tn)
+call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
 goto 1300
  1100 continue
 msg = 'DLSODI-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
@@ -12423,9 +12436,10 @@ end subroutine dlsodi
 !==================================================================================================================================!
 !()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
 !==================================================================================================================================!
-subroutine dlsodis(res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
+recursive subroutine dlsodis(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
    use, intrinsic :: iso_c_binding, only: c_loc, c_f_pointer
 
+class(odepack_solver), intent(inout) :: me   !! the solver state
 external res
 external adda
 external jac
@@ -12452,8 +12466,9 @@ real(kind=dp) :: atoli, ayi, big, ewti, h0, hmax, hmx, rh, rtoli, size, sum, tcr
 integer :: i, i1, i2, ier, iflag, igo, imax, imul, imxer, ipflag, ipgo, irem, ires, j, kgo, leniw, lenrw, lenyht, &
          & lia, lic, lja, ljc, lrtem, lwtem, lyd0, lyhd, lyhn, mf1, ncolm
 logical       :: ihit
-integer,save  :: lenrat, mxhnl0, mxstp0
-integer,save  :: mord(2)
+integer, parameter :: lenrat = 2   !! number of integers per real (storage units)
+integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
+integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
 character(60) :: msg
 !
 
@@ -12470,14 +12485,12 @@ character(60) :: msg
 !  Groups of variables are replaced by dummy arrays in the Common
 !  declarations in routines where those variables are not used.
 ! -----------------------------------------------------------------------
-data mord(1), mord(2)/12, 5/, mxstp0/500/, mxhnl0/10/
 ! -----------------------------------------------------------------------
 !  In the Data statement below, set LENRAT equal to the ratio of
 !  the wordlength for a real number to that for an integer.  Usually,
 !  LENRAT = 1 for single precision and 2 for double precision.  If the
 !  true ratio is not an integer, use the next smaller integer (.ge. 1),
 ! -----------------------------------------------------------------------
-data lenrat/2/
 ! -----------------------------------------------------------------------
 !  Block A.
 !  This code block is executed on every call.
@@ -12509,9 +12522,9 @@ else
       goto 2300
    else
       if ( Istate<=1 ) then
-         dls1%init = 0
+         me%dls1%init = 0
          if ( Tout==T ) return
-      elseif ( dls1%init==0 ) then
+      elseif ( me%dls1%init==0 ) then
          msg = 'DLSODIS-ISTATE .gt. 1 but DLSODIS not initialized.'
          call xerrwd(msg,50,3,0,0,0,0,0,0.0D0,0.0D0)
          goto 2300
@@ -12535,13 +12548,13 @@ else
          goto 2300
       else
          if ( Istate>1 ) then
-            if ( Neq(1)>dls1%n ) then
+            if ( Neq(1)>me%dls1%n ) then
                msg = 'DLSODIS- ISTATE = 3 and NEQ increased (I1 to I2). '
-               call xerrwd(msg,50,5,0,2,dls1%n,Neq(1),0,0.0D0,0.0D0)
+               call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0D0,0.0D0)
                goto 2300
             endif
          endif
-         dls1%n = Neq(1)
+         me%dls1%n = Neq(1)
          if ( Itol<1 .or. Itol>4 ) then
             msg = 'DLSODIS- ITOL (=I1) illegal.  '
             call xerrwd(msg,30,6,0,1,Itol,0,0,0.0D0,0.0D0)
@@ -12551,41 +12564,41 @@ else
             call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0D0,0.0D0)
             goto 2300
          else
-            dlss%moss = Mf/100
-            mf1 = Mf - 100*dlss%moss
-            dls1%meth = mf1/10
-            dls1%miter = mf1 - 10*dls1%meth
-            if ( dlss%moss<0 .or. dlss%moss>4 ) goto 900
-            if ( dls1%miter==2 .and. dlss%moss==1 ) dlss%moss = dlss%moss + 1
-            if ( dls1%miter==2 .and. dlss%moss==3 ) dlss%moss = dlss%moss + 1
-            if ( dls1%miter==1 .and. dlss%moss==2 ) dlss%moss = dlss%moss - 1
-            if ( dls1%miter==1 .and. dlss%moss==4 ) dlss%moss = dlss%moss - 1
-            if ( dls1%meth<1 .or. dls1%meth>2 ) goto 900
-            if ( dls1%miter<1 .or. dls1%miter>2 ) goto 900
+            me%dlss%moss = Mf/100
+            mf1 = Mf - 100*me%dlss%moss
+            me%dls1%meth = mf1/10
+            me%dls1%miter = mf1 - 10*me%dls1%meth
+            if ( me%dlss%moss<0 .or. me%dlss%moss>4 ) goto 900
+            if ( me%dls1%miter==2 .and. me%dlss%moss==1 ) me%dlss%moss = me%dlss%moss + 1
+            if ( me%dls1%miter==2 .and. me%dlss%moss==3 ) me%dlss%moss = me%dlss%moss + 1
+            if ( me%dls1%miter==1 .and. me%dlss%moss==2 ) me%dlss%moss = me%dlss%moss - 1
+            if ( me%dls1%miter==1 .and. me%dlss%moss==4 ) me%dlss%moss = me%dlss%moss - 1
+            if ( me%dls1%meth<1 .or. me%dls1%meth>2 ) goto 900
+            if ( me%dls1%miter<1 .or. me%dls1%miter>2 ) goto 900
 !  Next process and check the optional inputs. --------------------------
             if ( Iopt==1 ) then
-               dls1%maxord = Iwork(5)
-               if ( dls1%maxord<0 ) then
+               me%dls1%maxord = Iwork(5)
+               if ( me%dls1%maxord<0 ) then
                   msg = 'DLSODIS- MAXORD (=I1) .lt. 0  '
-                  call xerrwd(msg,30,11,0,1,dls1%maxord,0,0,0.0D0,0.0D0)
+                  call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0D0,0.0D0)
                   goto 2300
                else
-                  if ( dls1%maxord==0 ) dls1%maxord = 100
-                  dls1%maxord = min(dls1%maxord,mord(dls1%meth))
-                  dls1%mxstep = Iwork(6)
-                  if ( dls1%mxstep<0 ) then
+                  if ( me%dls1%maxord==0 ) me%dls1%maxord = 100
+                  me%dls1%maxord = min(me%dls1%maxord,mord(me%dls1%meth))
+                  me%dls1%mxstep = Iwork(6)
+                  if ( me%dls1%mxstep<0 ) then
                      msg = 'DLSODIS- MXSTEP (=I1) .lt. 0  '
-                     call xerrwd(msg,30,12,0,1,dls1%mxstep,0,0,0.0D0,0.0D0)
+                     call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0D0,0.0D0)
                      goto 2300
                   else
-                     if ( dls1%mxstep==0 ) dls1%mxstep = mxstp0
-                     dls1%mxhnil = Iwork(7)
-                     if ( dls1%mxhnil<0 ) then
+                     if ( me%dls1%mxstep==0 ) me%dls1%mxstep = mxstp0
+                     me%dls1%mxhnil = Iwork(7)
+                     if ( me%dls1%mxhnil<0 ) then
                         msg = 'DLSODIS- MXHNIL (=I1) .lt. 0  '
-                        call xerrwd(msg,30,13,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+                        call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
                         goto 2300
                      else
-                        if ( dls1%mxhnil==0 ) dls1%mxhnil = mxhnl0
+                        if ( me%dls1%mxhnil==0 ) me%dls1%mxhnil = mxhnl0
                         if ( Istate<=1 ) then
                            h0 = Rwork(5)
                            if ( (Tout-T)*h0<0.0D0 ) then
@@ -12602,12 +12615,12 @@ else
                            call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0D0)
                            goto 2300
                         else
-                           dls1%hmxi = 0.0D0
-                           if ( hmax>0.0D0 ) dls1%hmxi = 1.0D0/hmax
-                           dls1%hmin = Rwork(7)
-                           if ( dls1%hmin<0.0D0 ) then
+                           me%dls1%hmxi = 0.0D0
+                           if ( hmax>0.0D0 ) me%dls1%hmxi = 1.0D0/hmax
+                           me%dls1%hmin = Rwork(7)
+                           if ( me%dls1%hmin<0.0D0 ) then
                               msg = 'DLSODIS- HMIN (=R1) .lt. 0.0  '
-                              call xerrwd(msg,30,16,0,0,0,0,1,dls1%hmin,0.0D0)
+                              call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0D0)
                               goto 2300
                            endif
                         endif
@@ -12615,17 +12628,17 @@ else
                   endif
                endif
             else
-               dls1%maxord = mord(dls1%meth)
-               dls1%mxstep = mxstp0
-               dls1%mxhnil = mxhnl0
+               me%dls1%maxord = mord(me%dls1%meth)
+               me%dls1%mxstep = mxstp0
+               me%dls1%mxhnil = mxhnl0
                if ( Istate<=1 ) h0 = 0.0D0
-               dls1%hmxi = 0.0D0
-               dls1%hmin = 0.0D0
+               me%dls1%hmxi = 0.0D0
+               me%dls1%hmin = 0.0D0
             endif
 !  Check RTOL and ATOL for legality. ------------------------------------
             rtoli = Rtol(1)
             atoli = Atol(1)
-            do i = 1, dls1%n
+            do i = 1, me%dls1%n
                if ( Itol>=3 ) rtoli = Rtol(i)
                if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                if ( rtoli<0.0D0 ) then
@@ -12654,53 +12667,53 @@ else
 !  EWT and ACOR if ISTATE = 3 and MOSS = 1, and SAVR, EWT, and ACOR if
 !  ISTATE = 3 and MOSS = 0.
 ! -----------------------------------------------------------------------
-            dlss%lrat = lenrat
-            if ( Istate<=1 ) dls1%nyh = dls1%n
-            if ( dls1%miter==1 ) dlss%lwmin = 4*dls1%n + 10*dls1%n/dlss%lrat
-            if ( dls1%miter==2 ) dlss%lwmin = 4*dls1%n + 11*dls1%n/dlss%lrat
-            dlss%lenyh = (dls1%maxord+1)*dls1%nyh
-            dlss%lrest = dlss%lenyh + 3*dls1%n
-            lenrw = 20 + dlss%lwmin + dlss%lrest
+            me%dlss%lrat = lenrat
+            if ( Istate<=1 ) me%dls1%nyh = me%dls1%n
+            if ( me%dls1%miter==1 ) me%dlss%lwmin = 4*me%dls1%n + 10*me%dls1%n/me%dlss%lrat
+            if ( me%dls1%miter==2 ) me%dlss%lwmin = 4*me%dls1%n + 11*me%dls1%n/me%dlss%lrat
+            me%dlss%lenyh = (me%dls1%maxord+1)*me%dls1%nyh
+            me%dlss%lrest = me%dlss%lenyh + 3*me%dls1%n
+            lenrw = 20 + me%dlss%lwmin + me%dlss%lrest
             Iwork(17) = lenrw
             leniw = 30
-            if ( dlss%moss/=1 .and. dlss%moss/=2 ) leniw = leniw + dls1%n + 1
+            if ( me%dlss%moss/=1 .and. me%dlss%moss/=2 ) leniw = leniw + me%dls1%n + 1
             Iwork(18) = leniw
             if ( lenrw>Lrw ) goto 1000
             if ( leniw>Liw ) goto 1100
             lia = 31
-            if ( dlss%moss/=1 .and. dlss%moss/=2 ) leniw = leniw + Iwork(lia+dls1%n) - 1
+            if ( me%dlss%moss/=1 .and. me%dlss%moss/=2 ) leniw = leniw + Iwork(lia+me%dls1%n) - 1
             Iwork(18) = leniw
             if ( leniw>Liw ) goto 1100
-            lja = lia + dls1%n + 1
+            lja = lia + me%dls1%n + 1
             lia = min(lia,Liw)
             lja = min(lja,Liw)
             lic = leniw + 1
-            if ( dlss%moss==0 ) leniw = leniw + dls1%n + 1
+            if ( me%dlss%moss==0 ) leniw = leniw + me%dls1%n + 1
             Iwork(18) = leniw
             if ( leniw>Liw ) goto 1100
-            if ( dlss%moss==0 ) leniw = leniw + Iwork(lic+dls1%n) - 1
+            if ( me%dlss%moss==0 ) leniw = leniw + Iwork(lic+me%dls1%n) - 1
             Iwork(18) = leniw
             if ( leniw>Liw ) goto 1100
-            ljc = lic + dls1%n + 1
+            ljc = lic + me%dls1%n + 1
             lic = min(lic,Liw)
             ljc = min(ljc,Liw)
-            dls1%lwm = 21
-            if ( Istate<=1 ) dls1%nq = Istate
-            ncolm = min(dls1%nq+1,dls1%maxord+2)
-            dlss%lenyhm = ncolm*dls1%nyh
-            lenyht = dlss%lenyhm
+            me%dls1%lwm = 21
+            if ( Istate<=1 ) me%dls1%nq = Istate
+            ncolm = min(me%dls1%nq+1,me%dls1%maxord+2)
+            me%dlss%lenyhm = ncolm*me%dls1%nyh
+            lenyht = me%dlss%lenyhm
             imul = 2
-            if ( Istate==3 ) imul = dlss%moss
-            if ( Istate==3 .and. dlss%moss==3 ) imul = 1
-            if ( dlss%moss==2 .or. dlss%moss==4 ) imul = 3
-            lrtem = lenyht + imul*dls1%n
+            if ( Istate==3 ) imul = me%dlss%moss
+            if ( Istate==3 .and. me%dlss%moss==3 ) imul = 1
+            if ( me%dlss%moss==2 .or. me%dlss%moss==4 ) imul = 3
+            lrtem = lenyht + imul*me%dls1%n
             lwtem = Lrw - 20 - lrtem
-            dlss%lenwk = lwtem
-            lyhn = dls1%lwm + lwtem
-            dls1%lsavf = lyhn + lenyht
-            dls1%lewt = dls1%lsavf + dls1%n
-            dls1%lacor = dls1%lewt + dls1%n
-            dlss%istatc = Istate
+            me%dlss%lenwk = lwtem
+            lyhn = me%dls1%lwm + lwtem
+            me%dls1%lsavf = lyhn + lenyht
+            me%dls1%lewt = me%dls1%lsavf + me%dls1%n
+            me%dls1%lacor = me%dls1%lewt + me%dls1%n
+            me%dlss%istatc = Istate
             if ( Istate<=1 ) then
 ! -----------------------------------------------------------------------
 !  Block C.
@@ -12710,40 +12723,40 @@ else
 !  calculation if the initial step size.
 !  The error weights in EWT are inverted after being loaded.
 ! -----------------------------------------------------------------------
-               dls1%lyh = lyhn
-               Iwork(22) = dls1%lyh
-               dls1%tn = T
-               dls1%nst = 0
-               dls1%nfe = 0
-               dls1%h = 1.0D0
-               dlss%nnz = 0
-               dlss%ngp = 0
-               dlss%nzl = 0
-               dlss%nzu = 0
+               me%dls1%lyh = lyhn
+               Iwork(22) = me%dls1%lyh
+               me%dls1%tn = T
+               me%dls1%nst = 0
+               me%dls1%nfe = 0
+               me%dls1%h = 1.0D0
+               me%dlss%nnz = 0
+               me%dlss%ngp = 0
+               me%dlss%nzl = 0
+               me%dlss%nzu = 0
 !  Load the initial value vector in YH.----------------------------------
-               do i = 1, dls1%n
-                  Rwork(i+dls1%lyh-1) = Y(i)
+               do i = 1, me%dls1%n
+                  Rwork(i+me%dls1%lyh-1) = Y(i)
                enddo
                if ( Istate==1 ) then
 !  Initial dy/dt was supplied.  Load it into YH (LYD0 points to YH(*,2).)
-                  lyd0 = dls1%lyh + dls1%nyh
-                  do i = 1, dls1%n
+                  lyd0 = me%dls1%lyh + me%dls1%nyh
+                  do i = 1, me%dls1%n
                      Rwork(i+lyd0-1) = Ydoti(i)
                   enddo
                endif
 !  Load and invert the EWT array.  (H is temporarily set to 1.0.)--------
-               call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-               do i = 1, dls1%n
-                  if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) goto 1200
-                  Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+               call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+               do i = 1, me%dls1%n
+                  if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) goto 1200
+                  Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
                enddo
 !  Call DIPREPI and DPREPI to do sparse matrix preprocessing.------------
-               dls1%lacor = min(dls1%lacor,Lrw)
-               call diprepi(Neq,Y,Ydoti,Rwork,Lrw,Iwork(lia),Iwork(lja),Iwork(lic),Iwork(ljc),ipflag,res,jac,adda)
-               lenrw = dls1%lwm - 1 + dlss%lenwk + dlss%lrest
+               me%dls1%lacor = min(me%dls1%lacor,Lrw)
+               call diprepi(me,Neq,Y,Ydoti,Rwork,Lrw,Iwork(lia),Iwork(lja),Iwork(lic),Iwork(ljc),ipflag,res,jac,adda)
+               lenrw = me%dls1%lwm - 1 + me%dlss%lenwk + me%dlss%lrest
                Iwork(17) = lenrw
-               if ( ipflag/=-1 ) Iwork(23) = dlss%ipian
-               if ( ipflag/=-1 ) Iwork(24) = dlss%ipjan
+               if ( ipflag/=-1 ) Iwork(23) = me%dlss%ipian
+               if ( ipflag/=-1 ) Iwork(24) = me%dlss%ipjan
                ipgo = -ipflag + 1
                select case (ipgo)
                case (2)
@@ -12761,14 +12774,14 @@ else
                case (8,9)
                   goto 2200
                case default
-                  Iwork(22) = dls1%lyh
+                  Iwork(22) = me%dls1%lyh
                   if ( lenrw>Lrw ) goto 1000
 !  Compute initial dy/dt, if necessary, and load it into YH.-------------
-                  lyd0 = dls1%lyh + dls1%n
+                  lyd0 = me%dls1%lyh + me%dls1%n
                   if ( Istate==0 ) then
-                     call c_f_pointer(c_loc(Rwork(dls1%lwm)), iwm, [dlss%lrat*(Lrw-dls1%lwm+1)])
-                     call dainvgs(Neq,T,Y,Rwork(dls1%lwm),iwm,Rwork(dls1%lacor),Rwork(lyd0),ier,res,adda)
-                     dls1%nfe = dls1%nfe + 1
+                     call c_f_pointer(c_loc(Rwork(me%dls1%lwm)), iwm, [me%dlss%lrat*(Lrw-me%dls1%lwm+1)])
+                     call dainvgs(me,Neq,T,Y,Rwork(me%dls1%lwm),iwm,Rwork(me%dls1%lacor),Rwork(lyd0),ier,res,adda)
+                     me%dls1%nfe = me%dls1%nfe + 1
                      igo = ier + 1
                      select case (igo)
                      case (2)
@@ -12801,19 +12814,19 @@ else
                      if ( h0/=0.0D0 .and. (T+h0-tcrit)*h0>0.0D0 ) h0 = tcrit - T
                   endif
 !  Initialize all remaining parameters. ---------------------------------
-                  dls1%uround = epsilon(0.0d0)
-                  dls1%jstart = 0
-                  Rwork(dls1%lwm) = sqrt(dls1%uround)
-                  dls1%nhnil = 0
-                  dls1%nje = 0
-                  dlss%nlu = 0
-                  dls1%nslast = 0
-                  dls1%hu = 0.0D0
-                  dls1%nqu = 0
-                  dls1%ccmax = 0.3D0
-                  dls1%maxcor = 3
-                  dls1%msbp = 20
-                  dls1%mxncf = 10
+                  me%dls1%uround = epsilon(0.0d0)
+                  me%dls1%jstart = 0
+                  Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
+                  me%dls1%nhnil = 0
+                  me%dls1%nje = 0
+                  me%dlss%nlu = 0
+                  me%dls1%nslast = 0
+                  me%dls1%hu = 0.0D0
+                  me%dls1%nqu = 0
+                  me%dls1%ccmax = 0.3D0
+                  me%dls1%maxcor = 3
+                  me%dls1%msbp = 20
+                  me%dls1%mxncf = 10
 ! -----------------------------------------------------------------------
 !  The coding below computes the step size, H0, to be attempted on the
 !  first step, unless the user has supplied a value for this.
@@ -12833,28 +12846,28 @@ else
                   if ( h0==0.0D0 ) then
                      tdist = abs(Tout-T)
                      w0 = max(abs(T),abs(Tout))
-                     if ( tdist<2.0D0*dls1%uround*w0 ) then
+                     if ( tdist<2.0D0*me%dls1%uround*w0 ) then
                         msg = 'DLSODIS- TOUT(=R1) too close to T(=R2) to start integration.'
                         call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                         goto 2300
                      else
                         tol = Rtol(1)
                         if ( Itol>2 ) then
-                           do i = 1, dls1%n
+                           do i = 1, me%dls1%n
                               tol = max(tol,Rtol(i))
                            enddo
                         endif
                         if ( tol<=0.0D0 ) then
                            atoli = Atol(1)
-                           do i = 1, dls1%n
+                           do i = 1, me%dls1%n
                               if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                               ayi = abs(Y(i))
                               if ( ayi/=0.0D0 ) tol = max(tol,atoli/ayi)
                            enddo
                         endif
-                        tol = max(tol,100.0D0*dls1%uround)
+                        tol = max(tol,100.0D0*me%dls1%uround)
                         tol = min(tol,0.001D0)
-                        sum = dvnorm(dls1%n,Rwork(lyd0),Rwork(dls1%lewt))
+                        sum = dvnorm(me%dls1%n,Rwork(lyd0),Rwork(me%dls1%lewt))
                         sum = 1.0D0/(tol*w0*w0) + tol*sum**2
                         h0 = 1.0D0/sqrt(sum)
                         h0 = min(h0,tdist)
@@ -12862,11 +12875,11 @@ else
                      endif
                   endif
 !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-                  rh = abs(h0)*dls1%hmxi
+                  rh = abs(h0)*me%dls1%hmxi
                   if ( rh>1.0D0 ) h0 = h0/rh
 !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-                  dls1%h = h0
-                  do i = 1, dls1%n
+                  me%dls1%h = h0
+                  do i = 1, me%dls1%n
                      Rwork(i+lyd0-1) = h0*Rwork(i+lyd0-1)
                   enddo
                   goto 200
@@ -12881,8 +12894,8 @@ else
 !  If MAXORD was reduced below NQ, then the pointers are finally set
 !  so that SAVR is identical to (YH*,MAXORD+2)
 ! -----------------------------------------------------------------------
-               lyhd = dls1%lyh - lyhn
-               imax = lyhn - 1 + dlss%lenyhm
+               lyhd = me%dls1%lyh - lyhn
+               imax = lyhn - 1 + me%dlss%lenyhm
 !  Move YH.  Move right if LYHD < 0; move left if LYHD > 0. -------------
                if ( lyhd<0 ) then
                   do i = lyhn, imax
@@ -12895,25 +12908,25 @@ else
                      Rwork(i) = Rwork(i+lyhd)
                   enddo
                endif
-               dls1%lyh = lyhn
-               Iwork(22) = dls1%lyh
-               if ( dlss%moss==2 .or. dlss%moss==4 ) then
+               me%dls1%lyh = lyhn
+               Iwork(22) = me%dls1%lyh
+               if ( me%dlss%moss==2 .or. me%dlss%moss==4 ) then
 !  Temporarily load EWT if MOSS = 2 or 4.
-                  call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-                  do i = 1, dls1%n
-                     if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) goto 1200
-                     Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+                  call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+                  do i = 1, me%dls1%n
+                     if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) goto 1200
+                     Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
                   enddo
                endif
 !  DIPREPI and DPREPI do sparse matrix preprocessing. -------------------
-               dls1%lsavf = min(dls1%lsavf,Lrw)
-               dls1%lewt = min(dls1%lewt,Lrw)
-               dls1%lacor = min(dls1%lacor,Lrw)
-               call diprepi(Neq,Y,Ydoti,Rwork,Lrw,Iwork(lia),Iwork(lja),Iwork(lic),Iwork(ljc),ipflag,res,jac,adda)
-               lenrw = dls1%lwm - 1 + dlss%lenwk + dlss%lrest
+               me%dls1%lsavf = min(me%dls1%lsavf,Lrw)
+               me%dls1%lewt = min(me%dls1%lewt,Lrw)
+               me%dls1%lacor = min(me%dls1%lacor,Lrw)
+               call diprepi(me,Neq,Y,Ydoti,Rwork,Lrw,Iwork(lia),Iwork(lja),Iwork(lic),Iwork(ljc),ipflag,res,jac,adda)
+               lenrw = me%dls1%lwm - 1 + me%dlss%lenwk + me%dlss%lrest
                Iwork(17) = lenrw
-               if ( ipflag/=-1 ) Iwork(23) = dlss%ipian
-               if ( ipflag/=-1 ) Iwork(24) = dlss%ipjan
+               if ( ipflag/=-1 ) Iwork(23) = me%dlss%ipian
+               if ( ipflag/=-1 ) Iwork(24) = me%dlss%ipjan
                ipgo = -ipflag + 1
                select case (ipgo)
                case (2)
@@ -12931,21 +12944,21 @@ else
                case (8,9)
                   goto 2200
                case default
-                  Iwork(22) = dls1%lyh
-                  lyd0 = dls1%lyh + dls1%n
+                  Iwork(22) = me%dls1%lyh
+                  lyd0 = me%dls1%lyh + me%dls1%n
                   if ( lenrw>Lrw ) goto 1000
 !  Set flag to signal changes to DSTODI.---------------------------------
-                  dls1%jstart = -1
-                  if ( dls1%nq>dls1%maxord ) then
+                  me%dls1%jstart = -1
+                  if ( me%dls1%nq>me%dls1%maxord ) then
 !  MAXORD was reduced below NQ.  Copy YH(*,MAXORD+2) into YDOTI. --------
-                     do i = 1, dls1%n
-                        Ydoti(i) = Rwork(i+dls1%lsavf-1)
+                     do i = 1, me%dls1%n
+                        Ydoti(i) = Rwork(i+me%dls1%lsavf-1)
                      enddo
                   endif
-                  if ( dls1%n/=dls1%nyh ) then
+                  if ( me%dls1%n/=me%dls1%nyh ) then
 !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
-                     i1 = dls1%lyh + dls1%l*dls1%nyh
-                     i2 = dls1%lyh + (dls1%maxord+1)*dls1%nyh - 1
+                     i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
+                     i2 = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh - 1
                      if ( i1<=i2 ) then
                         do i = i1, i2
                            Rwork(i) = 0.0D0
@@ -12963,47 +12976,47 @@ else
 !  and is to check stop conditions before taking a step.
 ! -----------------------------------------------------------------------
  50   continue
-   dls1%nslast = dls1%nst
+   me%dls1%nslast = me%dls1%nst
    select case (Itask)
    case (2)
       goto 100
    case (3)
-      tp = dls1%tn - dls1%hu*(1.0D0+100.0D0*dls1%uround)
-      if ( (tp-Tout)*dls1%h>0.0D0 ) then
+      tp = me%dls1%tn - me%dls1%hu*(1.0D0+100.0D0*me%dls1%uround)
+      if ( (tp-Tout)*me%dls1%h>0.0D0 ) then
          msg = 'DLSODIS- ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
          call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
          goto 2300
       else
-         if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) goto 300
+         if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) goto 300
          goto 100
       endif
    case (4)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 1300
-      if ( (tcrit-Tout)*dls1%h<0.0D0 ) goto 1400
-      if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) then
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 1300
+      if ( (tcrit-Tout)*me%dls1%h<0.0D0 ) goto 1400
+      if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) then
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          if ( iflag/=0 ) goto 1500
          T = Tout
          goto 400
       endif
    case (5)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 1300
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 1300
    case default
-      if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-      call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+      call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
       if ( iflag/=0 ) goto 1500
       T = Tout
       goto 400
    endselect
-   hmx = abs(dls1%tn) + abs(dls1%h)
-   ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+   hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+   ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
    if ( ihit ) goto 300
-   tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-   if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-      dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-      if ( Istate==2 ) dls1%jstart = -2
+   tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+   if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+      me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+      if ( Istate==2 ) me%dls1%jstart = -2
    endif
 endif
 ! -----------------------------------------------------------------------
@@ -13018,7 +13031,7 @@ endif
 !  check for H below the roundoff level in T.
 ! -----------------------------------------------------------------------
  100  continue
-if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
+if ( (me%dls1%nst-me%dls1%nslast)>=me%dls1%mxstep ) then
 ! -----------------------------------------------------------------------
 !  Block H.
 !  The following block handles all unsuccessful returns other than
@@ -13031,41 +13044,41 @@ if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
    msg = 'DLSODIS- At current T (=R1), MXSTEP (=I1) steps   '
    call xerrwd(msg,50,201,0,0,0,0,0,0.0D0,0.0D0)
    msg = '      taken on this call before reaching TOUT     '
-   call xerrwd(msg,50,201,0,1,dls1%mxstep,0,1,dls1%tn,0.0D0)
+   call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0D0)
    Istate = -1
    goto 600
 else
-   call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-   do i = 1, dls1%n
-      if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
+   call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+   do i = 1, me%dls1%n
+      if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
 !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
-         ewti = Rwork(dls1%lewt+i-1)
+         ewti = Rwork(me%dls1%lewt+i-1)
          msg = 'DLSODIS- At T (=R1), EWT(I1) has become R2 .le. 0.'
-         call xerrwd(msg,50,202,0,1,i,0,2,dls1%tn,ewti)
+         call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
          Istate = -6
          goto 700
       else
-         Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+         Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
       endif
    enddo
 endif
  200  continue
-tolsf = dls1%uround*dvnorm(dls1%n,Rwork(dls1%lyh),Rwork(dls1%lewt))
+tolsf = me%dls1%uround*dvnorm(me%dls1%n,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
 if ( tolsf<=1.0D0 ) then
-   if ( (dls1%tn+dls1%h)==dls1%tn ) then
-      dls1%nhnil = dls1%nhnil + 1
-      if ( dls1%nhnil<=dls1%mxhnil ) then
+   if ( (me%dls1%tn+me%dls1%h)==me%dls1%tn ) then
+      me%dls1%nhnil = me%dls1%nhnil + 1
+      if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
          msg = 'DLSODIS- Warning..Internal T (=R1) and H (=R2) are'
          call xerrwd(msg,50,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '      such that in the machine, T + H = T on the next step  '
          call xerrwd(msg,60,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '     (H = step size). Solver will continue anyway.'
-         call xerrwd(msg,50,101,0,0,0,0,2,dls1%tn,dls1%h)
-         if ( dls1%nhnil>=dls1%mxhnil ) then
+         call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+         if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
             msg = 'DLSODIS- Above warning has been issued I1 times.  '
             call xerrwd(msg,50,102,0,0,0,0,0,0.0D0,0.0D0)
             msg = '     It will not be issued again for this problem.'
-            call xerrwd(msg,50,102,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+            call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
          endif
       endif
    endif
@@ -13074,18 +13087,18 @@ if ( tolsf<=1.0D0 ) then
 !                  ADDA,JAC,DPRJIS,DSOLSS)
 !  Note: SAVF in DSTODI occupies the same space as YDOTI in DLSODIS.
 ! -----------------------------------------------------------------------
-   call c_f_pointer(c_loc(Rwork(dls1%lwm)), iwm, [dlss%lrat*(Lrw-dls1%lwm+1)])
-   call dstodi(Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dls1%lyh),Rwork(dls1%lewt), &
-    & Ydoti,Rwork(dls1%lsavf),Rwork(dls1%lacor),           &
-    & Rwork(dls1%lwm),iwm,res,adda,jac,dprjis,dsolss)
-   kgo = 1 - dls1%kflag
+   call c_f_pointer(c_loc(Rwork(me%dls1%lwm)), iwm, [me%dlss%lrat*(Lrw-me%dls1%lwm+1)])
+   call dstodi(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
+    & Ydoti,Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),           &
+    & Rwork(me%dls1%lwm),iwm,res,adda,jac,dprjis,dsolss)
+   kgo = 1 - me%dls1%kflag
    select case (kgo)
    case (2)
 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
       msg = 'DLSODIS- At T (=R1) and step size H (=R2), the    '
       call xerrwd(msg,50,204,0,0,0,0,0,0.0D0,0.0D0)
       msg = '     error test failed repeatedly or with ABS(H) = HMIN     '
-      call xerrwd(msg,60,204,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,60,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -4
       goto 500
    case (3)
@@ -13095,7 +13108,7 @@ if ( tolsf<=1.0D0 ) then
       msg = '      corrector convergence failed repeatedly     '
       call xerrwd(msg,50,205,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      or with ABS(H) = HMIN   '
-      call xerrwd(msg,30,205,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -5
       goto 500
    case (4)
@@ -13104,7 +13117,7 @@ if ( tolsf<=1.0D0 ) then
       msg = 'DLSODIS- At T (=R1) residual routine returned     '
       call xerrwd(msg,50,206,0,0,0,0,0,0.0D0,0.0D0)
       msg = '    error IRES = 3 repeatedly.'
-      call xerrwd(msg,30,206,1,0,0,0,0,dls1%tn,0.0D0)
+      call xerrwd(msg,30,206,1,0,0,0,0,me%dls1%tn,0.0D0)
       Istate = -7
       goto 700
    case (6)
@@ -13114,7 +13127,7 @@ if ( tolsf<=1.0D0 ) then
       msg = '      error flag was returned by CDRV (by way of  '
       call xerrwd(msg,50,207,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      Subroutine DPRJIS or DSOLSS)      '
-      call xerrwd(msg,40,207,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,40,207,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -9
       goto 600
    case default
@@ -13127,45 +13140,45 @@ if ( tolsf<=1.0D0 ) then
 !  The following block handles the case of a successful return from the
 !  core integrator (KFLAG = 0).  Test for stop conditions.
 ! -----------------------------------------------------------------------
-      dls1%init = 1
+      me%dls1%init = 1
       select case (Itask)
       case (2)
       case (3)
 !  ITASK = 3.  Jump to exit if TOUT was reached. ------------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
       case (4)
 !  ITASK = 4.  See if TOUT or TCRIT was reached.  Adjust H if necessary.
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) then
-            hmx = abs(dls1%tn) + abs(dls1%h)
-            ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) then
+            hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+            ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
             if ( .not.(ihit) ) then
-               tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-               if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-                  dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-                  dls1%jstart = -2
+               tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+               if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+                  me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+                  me%dls1%jstart = -2
                endif
                goto 100
             endif
          else
-            call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+            call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
             T = Tout
             goto 400
          endif
       case (5)
 !  ITASK = 5.  See if TCRIT was reached and jump to exit. ---------------
-         hmx = abs(dls1%tn) + abs(dls1%h)
-         ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+         ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
       case default
 !  ITASK = 1.  If TOUT has been reached, interpolate. -------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          T = Tout
          goto 400
       endselect
    endselect
 else
    tolsf = tolsf*2.0D0
-   if ( dls1%nst==0 ) then
+   if ( me%dls1%nst==0 ) then
       msg = 'DLSODIS- At start of problem, too much accuracy   '
       call xerrwd(msg,50,26,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      requested for precision of machine..  See TOLSF (=R1) '
@@ -13177,7 +13190,7 @@ else
       msg = 'DLSODIS- At T (=R1), too much accuracy requested  '
       call xerrwd(msg,50,203,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      for precision of machine..  See TOLSF (=R2) '
-      call xerrwd(msg,50,203,0,0,0,0,2,dls1%tn,tolsf)
+      call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
       Rwork(14) = tolsf
       Istate = -2
       goto 700
@@ -13191,36 +13204,36 @@ endif
 !  work arrays before returning.
 ! -----------------------------------------------------------------------
  300  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
+T = me%dls1%tn
 if ( Itask==4 .or. Itask==5 ) then
    if ( ihit ) T = tcrit
 endif
  400  continue
 Istate = 2
-if ( dls1%kflag==-3 ) Istate = 3
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
-Iwork(19) = dlss%nnz
-Iwork(20) = dlss%ngp
-Iwork(21) = dlss%nlu
-Iwork(25) = dlss%nzl
-Iwork(26) = dlss%nzu
+if ( me%dls1%kflag==-3 ) Istate = 3
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
+Iwork(19) = me%dlss%nnz
+Iwork(20) = me%dlss%ngp
+Iwork(21) = me%dlss%nlu
+Iwork(25) = me%dlss%nzl
+Iwork(26) = me%dlss%nzu
 return
 !  Compute IMXER if relevant. -------------------------------------------
  500  continue
 big = 0.0D0
 imxer = 1
-do i = 1, dls1%n
-   size = abs(Rwork(i+dls1%lacor-1)*Rwork(i+dls1%lewt-1))
+do i = 1, me%dls1%n
+   size = abs(Rwork(i+me%dls1%lacor-1)*Rwork(i+me%dls1%lewt-1))
    if ( big<size ) then
       big = size
       imxer = i
@@ -13229,14 +13242,14 @@ enddo
 Iwork(16) = imxer
 !  Compute residual if relevant. ----------------------------------------
  600  continue
-lyd0 = dls1%lyh + dls1%nyh
-do i = 1, dls1%n
-   Rwork(i+dls1%lsavf-1) = Rwork(i+lyd0-1)/dls1%h
-   Y(i) = Rwork(i+dls1%lyh-1)
+lyd0 = me%dls1%lyh + me%dls1%nyh
+do i = 1, me%dls1%n
+   Rwork(i+me%dls1%lsavf-1) = Rwork(i+lyd0-1)/me%dls1%h
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
 ires = 1
-call call_res(res,Neq,dls1%tn,Y,Rwork(dls1%lsavf),Ydoti,ires)
-dls1%nfe = dls1%nfe + 1
+call call_res(res,Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
+me%dls1%nfe = me%dls1%nfe + 1
 if ( ires>1 ) then
    msg = 'DLSODIS- Residual routine set its flag IRES       '
    call xerrwd(msg,50,210,0,0,0,0,0,0.0D0,0.0D0)
@@ -13246,24 +13259,24 @@ endif
 goto 800
 !  set y vector, t, and optional outputs. -------------------------------
  700  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
  800  continue
-T = dls1%tn
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
-Iwork(19) = dlss%nnz
-Iwork(20) = dlss%ngp
-Iwork(21) = dlss%nlu
-Iwork(25) = dlss%nzl
-Iwork(26) = dlss%nzu
+T = me%dls1%tn
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
+Iwork(19) = me%dlss%nnz
+Iwork(20) = me%dlss%ngp
+Iwork(21) = me%dlss%nlu
+Iwork(25) = me%dlss%nzl
+Iwork(26) = me%dlss%nzu
 return
  900  continue
 msg = 'DLSODIS- MF (=I1) illegal.    '
@@ -13282,13 +13295,13 @@ msg = '        Length needed is .ge. LENIW (=I1), exceeds LIW (=I2)'
 call xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0D0,0.0D0)
 goto 2300
  1200 continue
-ewti = Rwork(dls1%lewt+i-1)
+ewti = Rwork(me%dls1%lewt+i-1)
 msg = 'DLSODIS- EWT(I1) is R1 .le. 0.0         '
 call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0D0)
 goto 2300
  1300 continue
 msg = 'DLSODIS- ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
-call xerrwd(msg,60,24,0,0,0,0,2,tcrit,dls1%tn)
+call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
 goto 2300
  1400 continue
 msg = 'DLSODIS- ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
@@ -13319,10 +13332,10 @@ goto 2300
  1900 continue
 msg = 'DLSODIS- Error from ODRV in Yale Sparse Matrix Package.     '
 call xerrwd(msg,60,31,0,0,0,0,0,0.0D0,0.0D0)
-imul = (dlss%iys-1)/dls1%n
-irem = dlss%iys - imul*dls1%n
+imul = (me%dlss%iys-1)/me%dls1%n
+irem = me%dlss%iys - imul*me%dls1%n
 msg = '      At T (=R1), ODRV returned error flag = I1*NEQ + I2.   '
-call xerrwd(msg,60,31,0,2,imul,irem,1,dls1%tn,0.0D0)
+call xerrwd(msg,60,31,0,2,imul,irem,1,me%dls1%tn,0.0D0)
 goto 2300
  2000 continue
 msg = 'DLSODIS- RWORK length insufficient (for Subroutine CDRV).   '
@@ -13333,10 +13346,10 @@ goto 2300
  2100 continue
 msg = 'DLSODIS- Error from CDRV in Yale Sparse Matrix Package.     '
 call xerrwd(msg,60,33,0,0,0,0,0,0.0D0,0.0D0)
-imul = (dlss%iys-1)/dls1%n
-irem = dlss%iys - imul*dls1%n
+imul = (me%dlss%iys-1)/me%dls1%n
+irem = me%dlss%iys - imul*me%dls1%n
 msg = '      At T (=R1), CDRV returned error flag = I1*NEQ + I2.   '
-call xerrwd(msg,60,33,0,2,imul,irem,1,dls1%tn,0.0D0)
+call xerrwd(msg,60,33,0,2,imul,irem,1,me%dls1%tn,0.0D0)
 if ( imul==2 ) then
    msg = '        Duplicate entry in sparsity structure descriptors.  '
    call xerrwd(msg,60,33,0,0,0,0,0,0.0D0,0.0D0)
@@ -13351,7 +13364,7 @@ msg = 'DLSODIS- At T (=R1) residual routine (called by DPREPI)     '
 call xerrwd(msg,60,34,0,0,0,0,0,0.0D0,0.0D0)
 ier = -ipflag - 5
 msg = '     returned error IRES (=I1)'
-call xerrwd(msg,30,34,0,1,ier,0,1,dls1%tn,0.0D0)
+call xerrwd(msg,30,34,0,1,ier,0,1,me%dls1%tn,0.0D0)
 !
  2300 continue
 Istate = -3
@@ -14857,8 +14870,9 @@ end subroutine dlsodis
 !  All the others are subroutines.
 !
 !!-----------------------------------------------------------------------
-subroutine dlsoibt(res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
+recursive subroutine dlsoibt(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
 
+class(odepack_solver), intent(inout) :: me   !! the solver state
 external adda
 external jac
 external res
@@ -14868,9 +14882,9 @@ integer :: i, i1, i2, ier, iflag, imxer, ires, kgo, leniw, lenrw, lenwm, lp, lyd
 logical :: ihit
 integer :: Iopt, Istate, Itask, Itol, Liw, Lrw, Mf
 integer, intent(inout), dimension(Liw) :: Iwork
-integer, dimension(2), save :: mord
+integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
 character(60) :: msg
-integer, save :: mxhnl0, mxstp0
+integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
 integer, dimension(*) :: Neq
 real(kind=dp), intent(inout), dimension(Lrw) :: Rwork
 real(kind=dp), intent(inout) :: T, Tout
@@ -14886,7 +14900,6 @@ real(kind=dp), intent(inout) :: T, Tout
 !  declarations in routines where those variables are not used.
 ! -----------------------------------------------------------------------
 !
-data mord(1), mord(2)/12, 5/, mxstp0/500/, mxhnl0/10/
 ihit=.false.
 ! -----------------------------------------------------------------------
 !  Block A.
@@ -14918,9 +14931,9 @@ else
       goto 1400
    else
       if ( Istate<=1 ) then
-         dls1%init = 0
+         me%dls1%init = 0
          if ( Tout==T ) return
-      elseif ( dls1%init==0 ) then
+      elseif ( me%dls1%init==0 ) then
          msg = 'DLSOIBT- ISTATE.gt.1 but DLSOIBT not initialized. '
          call xerrwd(msg,50,3,0,0,0,0,0,0.0D0,0.0D0)
          goto 1400
@@ -14942,13 +14955,13 @@ else
          goto 1400
       else
          if ( Istate>1 ) then
-            if ( Neq(1)>dls1%n ) then
+            if ( Neq(1)>me%dls1%n ) then
                msg = 'DLSOIBT- ISTATE = 3 and NEQ increased (I1 to I2). '
-               call xerrwd(msg,50,5,0,2,dls1%n,Neq(1),0,0.0D0,0.0D0)
+               call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0D0,0.0D0)
                goto 1400
             endif
          endif
-         dls1%n = Neq(1)
+         me%dls1%n = Neq(1)
          if ( Itol<1 .or. Itol>4 ) then
             msg = 'DLSOIBT- ITOL (=I1) illegal.  '
             call xerrwd(msg,30,6,0,1,Itol,0,0,0.0D0,0.0D0)
@@ -14958,43 +14971,43 @@ else
             call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0D0,0.0D0)
             goto 1400
          else
-            dls1%meth = Mf/10
-            dls1%miter = Mf - 10*dls1%meth
-            if ( dls1%meth<1 .or. dls1%meth>2 ) goto 900
-            if ( dls1%miter<1 .or. dls1%miter>2 ) goto 900
+            me%dls1%meth = Mf/10
+            me%dls1%miter = Mf - 10*me%dls1%meth
+            if ( me%dls1%meth<1 .or. me%dls1%meth>2 ) goto 900
+            if ( me%dls1%miter<1 .or. me%dls1%miter>2 ) goto 900
             mb = Iwork(1)
             nb = Iwork(2)
-            if ( mb<1 .or. mb>dls1%n ) goto 1000
+            if ( mb<1 .or. mb>me%dls1%n ) goto 1000
             if ( nb<4 ) then
                msg = 'DLSOIBT- NB (=I1) .lt. 4 illegal.       '
                call xerrwd(msg,40,10,0,1,nb,0,0,0.0D0,0.0D0)
                goto 1400
             else
-               if ( mb*nb/=dls1%n ) goto 1000
+               if ( mb*nb/=me%dls1%n ) goto 1000
 !  Next process and check the optional inputs. --------------------------
                if ( Iopt==1 ) then
-                  dls1%maxord = Iwork(5)
-                  if ( dls1%maxord<0 ) then
+                  me%dls1%maxord = Iwork(5)
+                  if ( me%dls1%maxord<0 ) then
                      msg = 'DLSOIBT- MAXORD (=I1) .lt. 0  '
-                     call xerrwd(msg,30,11,0,1,dls1%maxord,0,0,0.0D0,0.0D0)
+                     call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0D0,0.0D0)
                      goto 1400
                   else
-                     if ( dls1%maxord==0 ) dls1%maxord = 100
-                     dls1%maxord = min(dls1%maxord,mord(dls1%meth))
-                     dls1%mxstep = Iwork(6)
-                     if ( dls1%mxstep<0 ) then
+                     if ( me%dls1%maxord==0 ) me%dls1%maxord = 100
+                     me%dls1%maxord = min(me%dls1%maxord,mord(me%dls1%meth))
+                     me%dls1%mxstep = Iwork(6)
+                     if ( me%dls1%mxstep<0 ) then
                         msg = 'DLSOIBT- MXSTEP (=I1) .lt. 0  '
-                        call xerrwd(msg,30,12,0,1,dls1%mxstep,0,0,0.0D0,0.0D0)
+                        call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0D0,0.0D0)
                         goto 1400
                      else
-                        if ( dls1%mxstep==0 ) dls1%mxstep = mxstp0
-                        dls1%mxhnil = Iwork(7)
-                        if ( dls1%mxhnil<0 ) then
+                        if ( me%dls1%mxstep==0 ) me%dls1%mxstep = mxstp0
+                        me%dls1%mxhnil = Iwork(7)
+                        if ( me%dls1%mxhnil<0 ) then
                            msg = 'DLSOIBT- MXHNIL (=I1) .lt. 0  '
-                           call xerrwd(msg,30,13,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+                           call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
                            goto 1400
                         else
-                           if ( dls1%mxhnil==0 ) dls1%mxhnil = mxhnl0
+                           if ( me%dls1%mxhnil==0 ) me%dls1%mxhnil = mxhnl0
                            if ( Istate<=1 ) then
                               h0 = Rwork(5)
                               if ( (Tout-T)*h0<0.0D0 ) then
@@ -15011,12 +15024,12 @@ else
                               call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0D0)
                               goto 1400
                            else
-                              dls1%hmxi = 0.0D0
-                              if ( hmax>0.0D0 ) dls1%hmxi = 1.0D0/hmax
-                              dls1%hmin = Rwork(7)
-                              if ( dls1%hmin<0.0D0 ) then
+                              me%dls1%hmxi = 0.0D0
+                              if ( hmax>0.0D0 ) me%dls1%hmxi = 1.0D0/hmax
+                              me%dls1%hmin = Rwork(7)
+                              if ( me%dls1%hmin<0.0D0 ) then
                                  msg = 'DLSOIBT- HMIN (=R1) .lt. 0.0  '
-                                 call xerrwd(msg,30,16,0,0,0,0,1,dls1%hmin,0.0D0)
+                                 call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0D0)
                                  goto 1400
                               endif
                            endif
@@ -15024,12 +15037,12 @@ else
                      endif
                   endif
                else
-                  dls1%maxord = mord(dls1%meth)
-                  dls1%mxstep = mxstp0
-                  dls1%mxhnil = mxhnl0
+                  me%dls1%maxord = mord(me%dls1%meth)
+                  me%dls1%mxstep = mxstp0
+                  me%dls1%mxhnil = mxhnl0
                   if ( Istate<=1 ) h0 = 0.0D0
-                  dls1%hmxi = 0.0D0
-                  dls1%hmin = 0.0D0
+                  me%dls1%hmxi = 0.0D0
+                  me%dls1%hmin = 0.0D0
                endif
 ! -----------------------------------------------------------------------
 !  Set work array pointers and check lengths LRW and LIW.
@@ -15037,17 +15050,17 @@ else
 !  the name of the segment.  E.g., the segment YH starts at RWORK(LYH).
 !  Segments of RWORK (in order) are denoted YH, WM, EWT, SAVR, ACOR.
 ! -----------------------------------------------------------------------
-               dls1%lyh = 21
-               if ( Istate<=1 ) dls1%nyh = dls1%n
-               dls1%lwm = dls1%lyh + (dls1%maxord+1)*dls1%nyh
+               me%dls1%lyh = 21
+               if ( Istate<=1 ) me%dls1%nyh = me%dls1%n
+               me%dls1%lwm = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh
                lenwm = 3*mb*mb*nb + 2
-               dls1%lewt = dls1%lwm + lenwm
-               dls1%lsavf = dls1%lewt + dls1%n
-               dls1%lacor = dls1%lsavf + dls1%n
-               lenrw = dls1%lacor + dls1%n - 1
+               me%dls1%lewt = me%dls1%lwm + lenwm
+               me%dls1%lsavf = me%dls1%lewt + me%dls1%n
+               me%dls1%lacor = me%dls1%lsavf + me%dls1%n
+               lenrw = me%dls1%lacor + me%dls1%n - 1
                Iwork(17) = lenrw
-               dls1%liwm = 1
-               leniw = 20 + dls1%n
+               me%dls1%liwm = 1
+               leniw = 20 + me%dls1%n
                Iwork(18) = leniw
                if ( lenrw>Lrw ) then
                   msg = 'DLSOIBT- RWORK length needed, LENRW (=I1), exceeds LRW (=I2)'
@@ -15061,7 +15074,7 @@ else
 !  Check RTOL and ATOL for legality. ------------------------------------
                   rtoli = Rtol(1)
                   atoli = Atol(1)
-                  do i = 1, dls1%n
+                  do i = 1, me%dls1%n
                      if ( Itol>=3 ) rtoli = Rtol(i)
                      if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                      if ( rtoli<0.0D0 ) then
@@ -15082,39 +15095,39 @@ else
 !  (if ISTATE = 1), and the calculation of the initial step size.
 !  The error weights in EWT are inverted after being loaded.
 ! -----------------------------------------------------------------------
-                     dls1%uround = epsilon(0.0d0)
-                     dls1%tn = T
+                     me%dls1%uround = epsilon(0.0d0)
+                     me%dls1%tn = T
                      if ( Itask==4 .or. Itask==5 ) then
                         tcrit = Rwork(1)
                         if ( (tcrit-Tout)*(Tout-T)<0.0D0 ) goto 1200
                         if ( h0/=0.0D0 .and. (T+h0-tcrit)*h0>0.0D0 ) h0 = tcrit - T
                      endif
-                     dls1%jstart = 0
-                     Rwork(dls1%lwm) = sqrt(dls1%uround)
-                     dls1%nhnil = 0
-                     dls1%nst = 0
-                     dls1%nfe = 0
-                     dls1%nje = 0
-                     dls1%nslast = 0
-                     dls1%hu = 0.0D0
-                     dls1%nqu = 0
-                     dls1%ccmax = 0.3D0
-                     dls1%maxcor = 3
-                     dls1%msbp = 20
-                     dls1%mxncf = 10
+                     me%dls1%jstart = 0
+                     Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
+                     me%dls1%nhnil = 0
+                     me%dls1%nst = 0
+                     me%dls1%nfe = 0
+                     me%dls1%nje = 0
+                     me%dls1%nslast = 0
+                     me%dls1%hu = 0.0D0
+                     me%dls1%nqu = 0
+                     me%dls1%ccmax = 0.3D0
+                     me%dls1%maxcor = 3
+                     me%dls1%msbp = 20
+                     me%dls1%mxncf = 10
 !  Compute initial dy/dt, if necessary, and load it and initial Y into YH
-                     lyd0 = dls1%lyh + dls1%nyh
-                     lp = dls1%lwm + 1
+                     lyd0 = me%dls1%lyh + me%dls1%nyh
+                     lp = me%dls1%lwm + 1
                      if ( Istate==1 ) then
 !  Initial dy/dt was supplied.  Load into YH (LYD0 points to YH(*,2).). -
-                        do i = 1, dls1%n
-                           Rwork(i+dls1%lyh-1) = Y(i)
+                        do i = 1, me%dls1%n
+                           Rwork(i+me%dls1%lyh-1) = Y(i)
                            Rwork(i+lyd0-1) = Ydoti(i)
                         enddo
                      else
 !  DLSOIBT must compute initial dy/dt (LYD0 points to YH(*,2)). ---------
                         call daigbt(res,adda,Neq,T,Y,Rwork(lyd0),mb,nb,Rwork(lp),Iwork(21),ier)
-                        dls1%nfe = dls1%nfe + 1
+                        me%dls1%nfe = me%dls1%nfe + 1
                         if ( ier<0 ) then
 !  DAIGBT failed because a diagonal block of A matrix was singular. -----
                            ier = -ier
@@ -15135,23 +15148,23 @@ else
                            Istate = -8
                            return
                         else
-                           do i = 1, dls1%n
-                              Rwork(i+dls1%lyh-1) = Y(i)
+                           do i = 1, me%dls1%n
+                              Rwork(i+me%dls1%lyh-1) = Y(i)
                            enddo
                         endif
                      endif
 !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
-                     dls1%nq = 1
-                     dls1%h = 1.0D0
-                     call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-                     do i = 1, dls1%n
-                        if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
-                           ewti = Rwork(dls1%lewt+i-1)
+                     me%dls1%nq = 1
+                     me%dls1%h = 1.0D0
+                     call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+                     do i = 1, me%dls1%n
+                        if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
+                           ewti = Rwork(me%dls1%lewt+i-1)
                            msg = 'DLSOIBT- EWT(I1) is R1 .le. 0.0         '
                            call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0D0)
                            goto 1400
                         else
-                           Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+                           Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
                         endif
                      enddo
 ! -----------------------------------------------------------------------
@@ -15173,28 +15186,28 @@ else
                      if ( h0==0.0D0 ) then
                         tdist = abs(Tout-T)
                         w0 = max(abs(T),abs(Tout))
-                        if ( tdist<2.0D0*dls1%uround*w0 ) then
+                        if ( tdist<2.0D0*me%dls1%uround*w0 ) then
                            msg = 'DLSOIBT- TOUT(=R1) too close to T(=R2) to start integration.'
                            call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                            goto 1400
                         else
                            tol = Rtol(1)
                            if ( Itol>2 ) then
-                              do i = 1, dls1%n
+                              do i = 1, me%dls1%n
                                  tol = max(tol,Rtol(i))
                               enddo
                            endif
                            if ( tol<=0.0D0 ) then
                               atoli = Atol(1)
-                              do i = 1, dls1%n
+                              do i = 1, me%dls1%n
                                  if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                  ayi = abs(Y(i))
                                  if ( ayi/=0.0D0 ) tol = max(tol,atoli/ayi)
                               enddo
                            endif
-                           tol = max(tol,100.0D0*dls1%uround)
+                           tol = max(tol,100.0D0*me%dls1%uround)
                            tol = min(tol,0.001D0)
-                           sum = dvnorm(dls1%n,Rwork(lyd0),Rwork(dls1%lewt))
+                           sum = dvnorm(me%dls1%n,Rwork(lyd0),Rwork(me%dls1%lewt))
                            sum = 1.0D0/(tol*w0*w0) + tol*sum**2
                            h0 = 1.0D0/sqrt(sum)
                            h0 = min(h0,tdist)
@@ -15202,29 +15215,29 @@ else
                         endif
                      endif
 !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-                     rh = abs(h0)*dls1%hmxi
+                     rh = abs(h0)*me%dls1%hmxi
                      if ( rh>1.0D0 ) h0 = h0/rh
 !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-                     dls1%h = h0
-                     do i = 1, dls1%n
+                     me%dls1%h = h0
+                     do i = 1, me%dls1%n
                         Rwork(i+lyd0-1) = h0*Rwork(i+lyd0-1)
                      enddo
                      goto 200
                   else
 !  If ISTATE = 3, set flag to signal parameter changes to DSTODI. -------
-                     dls1%jstart = -1
-                     if ( dls1%nq>dls1%maxord ) then
+                     me%dls1%jstart = -1
+                     if ( me%dls1%nq>me%dls1%maxord ) then
 !  MAXORD was reduced below NQ.  Copy YH(*,MAXORD+2) into YDOTI.---------
-                        do i = 1, dls1%n
-                           Ydoti(i) = Rwork(i+dls1%lwm-1)
+                        do i = 1, me%dls1%n
+                           Ydoti(i) = Rwork(i+me%dls1%lwm-1)
                         enddo
                      endif
 !  Reload WM(1) = RWORK(lWM), since lWM may have changed. ---------------
-                     Rwork(dls1%lwm) = sqrt(dls1%uround)
-                     if ( dls1%n/=dls1%nyh ) then
+                     Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
+                     if ( me%dls1%n/=me%dls1%nyh ) then
 !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
-                        i1 = dls1%lyh + dls1%l*dls1%nyh
-                        i2 = dls1%lyh + (dls1%maxord+1)*dls1%nyh - 1
+                        i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
+                        i2 = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh - 1
                         if ( i1<=i2 ) then
                            do i = i1, i2
                               Rwork(i) = 0.0D0
@@ -15243,47 +15256,47 @@ else
 !  and is to check stop conditions before taking a step.
 ! -----------------------------------------------------------------------
  50   continue
-   dls1%nslast = dls1%nst
+   me%dls1%nslast = me%dls1%nst
    select case (Itask)
    case (2)
       goto 100
    case (3)
-      tp = dls1%tn - dls1%hu*(1.0D0+100.0D0*dls1%uround)
-      if ( (tp-Tout)*dls1%h>0.0D0 ) then
+      tp = me%dls1%tn - me%dls1%hu*(1.0D0+100.0D0*me%dls1%uround)
+      if ( (tp-Tout)*me%dls1%h>0.0D0 ) then
          msg = 'DLSOIBT- ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
          call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
          goto 1400
       else
-         if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) goto 300
+         if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) goto 300
          goto 100
       endif
    case (4)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 1100
-      if ( (tcrit-Tout)*dls1%h<0.0D0 ) goto 1200
-      if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) then
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 1100
+      if ( (tcrit-Tout)*me%dls1%h<0.0D0 ) goto 1200
+      if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) then
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          if ( iflag/=0 ) goto 1300
          T = Tout
          goto 400
       endif
    case (5)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 1100
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 1100
    case default
-      if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-      call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+      call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
       if ( iflag/=0 ) goto 1300
       T = Tout
       goto 400
    endselect
-   hmx = abs(dls1%tn) + abs(dls1%h)
-   ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+   hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+   ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
    if ( ihit ) goto 300
-   tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-   if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-      dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-      if ( Istate==2 ) dls1%jstart = -2
+   tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+   if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+      me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+      if ( Istate==2 ) me%dls1%jstart = -2
    endif
 endif
 ! -----------------------------------------------------------------------
@@ -15298,7 +15311,7 @@ endif
 !  check for H below the roundoff level in T.
 ! -----------------------------------------------------------------------
  100  continue
-if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
+if ( (me%dls1%nst-me%dls1%nslast)>=me%dls1%mxstep ) then
 ! -----------------------------------------------------------------------
 !  Block H.
 !  The following block handles all unsuccessful returns other than
@@ -15311,41 +15324,41 @@ if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
    msg = 'DLSOIBT- At current T (=R1), MXSTEP (=I1) steps   '
    call xerrwd(msg,50,201,0,0,0,0,0,0.0D0,0.0D0)
    msg = '      taken on this call before reaching TOUT     '
-   call xerrwd(msg,50,201,0,1,dls1%mxstep,0,1,dls1%tn,0.0D0)
+   call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0D0)
    Istate = -1
    goto 600
 else
-   call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-   do i = 1, dls1%n
-      if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
+   call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+   do i = 1, me%dls1%n
+      if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
 !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
-         ewti = Rwork(dls1%lewt+i-1)
+         ewti = Rwork(me%dls1%lewt+i-1)
          msg = 'DLSOIBT- At T (=R1), EWT(I1) has become R2 .le. 0.'
-         call xerrwd(msg,50,202,0,1,i,0,2,dls1%tn,ewti)
+         call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
          Istate = -6
          goto 700
       else
-         Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+         Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
       endif
    enddo
 endif
  200  continue
-tolsf = dls1%uround*dvnorm(dls1%n,Rwork(dls1%lyh),Rwork(dls1%lewt))
+tolsf = me%dls1%uround*dvnorm(me%dls1%n,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
 if ( tolsf<=1.0D0 ) then
-   if ( (dls1%tn+dls1%h)==dls1%tn ) then
-      dls1%nhnil = dls1%nhnil + 1
-      if ( dls1%nhnil<=dls1%mxhnil ) then
+   if ( (me%dls1%tn+me%dls1%h)==me%dls1%tn ) then
+      me%dls1%nhnil = me%dls1%nhnil + 1
+      if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
          msg = 'DLSOIBT- Warning..Internal T (=R1) and H (=R2) are'
          call xerrwd(msg,50,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '      such that in the machine, T + H = T on the next step  '
          call xerrwd(msg,60,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '     (H = step size). Solver will continue anyway.'
-         call xerrwd(msg,50,101,0,0,0,0,2,dls1%tn,dls1%h)
-         if ( dls1%nhnil>=dls1%mxhnil ) then
+         call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+         if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
             msg = 'DLSOIBT- Above warning has been issued I1 times.  '
             call xerrwd(msg,50,102,0,0,0,0,0,0.0D0,0.0D0)
             msg = '     It will not be issued again for this problem.'
-            call xerrwd(msg,50,102,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+            call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
          endif
       endif
    endif
@@ -15354,17 +15367,17 @@ if ( tolsf<=1.0D0 ) then
 !                  ADDA,JAC,DPJIBT,DSLSBT)
 !  Note: SAVF in DSTODI occupies the same space as YDOTI in DLSOIBT.
 ! -----------------------------------------------------------------------
-   call dstodi(Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dls1%lyh),Rwork(dls1%lewt), &
-   & Ydoti,Rwork(dls1%lsavf),Rwork(dls1%lacor),           &
-             & Rwork(dls1%lwm),Iwork(dls1%liwm),res,adda,jac,dpjibt,dslsbt)
-   kgo = 1 - dls1%kflag
+   call dstodi(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
+   & Ydoti,Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),           &
+             & Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),res,adda,jac,dpjibt,dslsbt)
+   kgo = 1 - me%dls1%kflag
    select case (kgo)
    case (2)
 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
       msg = 'DLSOIBT- At T (=R1) and step size H (=R2), the    '
       call xerrwd(msg,50,204,0,0,0,0,0,0.0D0,0.0D0)
       msg = 'error test failed repeatedly or with ABS(H) = HMIN'
-      call xerrwd(msg,50,204,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -4
       goto 500
    case (3)
@@ -15374,7 +15387,7 @@ if ( tolsf<=1.0D0 ) then
       msg = '      corrector convergence failed repeatedly     '
       call xerrwd(msg,50,205,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      or with ABS(H) = HMIN   '
-      call xerrwd(msg,30,205,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -5
       goto 500
    case (4)
@@ -15383,7 +15396,7 @@ if ( tolsf<=1.0D0 ) then
       msg = 'DLSOIBT- At T (=R1) residual routine returned     '
       call xerrwd(msg,50,206,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      error IRES = 3 repeatedly.        '
-      call xerrwd(msg,40,206,0,0,0,0,1,dls1%tn,0.0D0)
+      call xerrwd(msg,40,206,0,0,0,0,1,me%dls1%tn,0.0D0)
       Istate = -7
       goto 700
    case default
@@ -15395,45 +15408,45 @@ if ( tolsf<=1.0D0 ) then
 !  The following block handles the case of a successful return from the
 !  core integrator (KFLAG = 0).  Test for stop conditions.
 ! -----------------------------------------------------------------------
-      dls1%init = 1
+      me%dls1%init = 1
       select case (Itask)
       case (2)
       case (3)
 !  ITASK = 3.  Jump to exit if TOUT was reached. ------------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
       case (4)
 !  ITASK = 4.  See if TOUT or TCRIT was reached.  Adjust H if necessary.
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) then
-            hmx = abs(dls1%tn) + abs(dls1%h)
-            ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) then
+            hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+            ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
             if ( .not.(ihit) ) then
-               tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-               if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-                  dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-                  dls1%jstart = -2
+               tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+               if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+                  me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+                  me%dls1%jstart = -2
                endif
                goto 100
             endif
          else
-            call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+            call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
             T = Tout
             goto 400
          endif
       case (5)
 !  ITASK = 5.  see if TCRIT was reached and jump to exit. ---------------
-         hmx = abs(dls1%tn) + abs(dls1%h)
-         ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+         ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
       case default
 !  ITASK = 1.  If TOUT has been reached, interpolate. -------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          T = Tout
          goto 400
       endselect
    endselect
 else
    tolsf = tolsf*2.0D0
-   if ( dls1%nst==0 ) then
+   if ( me%dls1%nst==0 ) then
       msg = 'DLSOIBT- At start of problem, too much accuracy   '
       call xerrwd(msg,50,26,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      requested for precision of machine..  See TOLSF (=R1) '
@@ -15445,7 +15458,7 @@ else
       msg = 'DLSOIBT- At T (=R1), too much accuracy requested  '
       call xerrwd(msg,50,203,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      for precision of machine..  See TOLSF (=R2) '
-      call xerrwd(msg,50,203,0,0,0,0,2,dls1%tn,tolsf)
+      call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
       Rwork(14) = tolsf
       Istate = -2
       goto 700
@@ -15459,31 +15472,31 @@ endif
 !  work arrays before returning.
 ! -----------------------------------------------------------------------
  300  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
+T = me%dls1%tn
 if ( Itask==4 .or. Itask==5 ) then
    if ( ihit ) T = tcrit
 endif
  400  continue
 Istate = 2
-if ( dls1%kflag==-3 ) Istate = 3
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
+if ( me%dls1%kflag==-3 ) Istate = 3
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
 return
 !  Compute IMXER if relevant. -------------------------------------------
  500  continue
 big = 0.0D0
 imxer = 1
-do i = 1, dls1%n
-   size = abs(Rwork(i+dls1%lacor-1)*Rwork(i+dls1%lewt-1))
+do i = 1, me%dls1%n
+   size = abs(Rwork(i+me%dls1%lacor-1)*Rwork(i+me%dls1%lewt-1))
    if ( big<size ) then
       big = size
       imxer = i
@@ -15492,14 +15505,14 @@ enddo
 Iwork(16) = imxer
 !  Compute residual if relevant. ----------------------------------------
  600  continue
-lyd0 = dls1%lyh + dls1%nyh
-do i = 1, dls1%n
-   Rwork(i+dls1%lsavf-1) = Rwork(i+lyd0-1)/dls1%h
-   Y(i) = Rwork(i+dls1%lyh-1)
+lyd0 = me%dls1%lyh + me%dls1%nyh
+do i = 1, me%dls1%n
+   Rwork(i+me%dls1%lsavf-1) = Rwork(i+lyd0-1)/me%dls1%h
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
 ires = 1
-call call_res(res,Neq,dls1%tn,Y,Rwork(dls1%lsavf),Ydoti,ires)
-dls1%nfe = dls1%nfe + 1
+call call_res(res,Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
+me%dls1%nfe = me%dls1%nfe + 1
 if ( ires>1 ) then
    msg = 'DLSOIBT- Residual routine set its flag IRES       '
    call xerrwd(msg,50,210,0,0,0,0,0,0.0D0,0.0D0)
@@ -15509,19 +15522,19 @@ endif
 goto 800
 !  Set Y vector, T, and optional outputs. -------------------------------
  700  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
  800  continue
-T = dls1%tn
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
+T = me%dls1%tn
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
 return
  900  continue
 msg = 'DLSOIBT- MF (=I1) illegal.    '
@@ -15533,7 +15546,7 @@ call xerrwd(msg,40,9,0,2,mb,nb,0,0.0D0,0.0D0)
 goto 1400
  1100 continue
 msg = 'DLSOIBT- ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
-call xerrwd(msg,60,24,0,0,0,0,2,tcrit,dls1%tn)
+call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
 goto 1400
  1200 continue
 msg = 'DLSOIBT- ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
@@ -16988,8 +17001,9 @@ end subroutine dlsoibt
 !  routines.  All the others are subroutines.
 !
 !------------------------------------------------------------------------
-subroutine dlsodkr(f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,psol,Mf,g,Ng,Jroot)
+recursive subroutine dlsodkr(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,psol,Mf,g,Ng,Jroot)
 
+class(odepack_solver), intent(inout) :: me   !! the solver state
 external f
 external g
 external jac
@@ -17003,9 +17017,9 @@ integer :: Iopt, Istate, Itask, Itol, Liw, Lrw, Mf, Ng
 integer, intent(inout), dimension(Liw) :: Iwork
 integer, dimension(*) :: Neq
 integer :: Jroot(*)
-integer, dimension(2), save :: mord
+integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
 character(60) :: msg
-integer, save :: mxhnl0, mxstp0
+integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
 real(kind=dp), intent(inout), dimension(Lrw) :: Rwork
 real(kind=dp), intent(inout) :: T, Tout
 !
@@ -17024,7 +17038,6 @@ real(kind=dp), intent(inout) :: T, Tout
 !  declarations in routines where those variables are not used.
 ! -----------------------------------------------------------------------
 !
-data mord(1), mord(2)/12, 5/, mxstp0/500/, mxhnl0/10/
 ihit=.false.
 ! -----------------------------------------------------------------------
 !  Block A.
@@ -17057,11 +17070,11 @@ else
       call xerrwd(msg,30,2,0,1,Itask,0,0,0.0D0,0.0D0)
       goto 1000
    else
-      dlsr%itaskc = Itask
+      me%dlsr%itaskc = Itask
       if ( Istate==1 ) then
-         dls1%init = 0
+         me%dls1%init = 0
          if ( Tout==T ) return
-      elseif ( dls1%init==0 ) then
+      elseif ( me%dls1%init==0 ) then
          msg = 'DLSODKR- ISTATE.gt.1 but DLSODKR not initialized. '
          call xerrwd(msg,50,3,0,0,0,0,0,0.0D0,0.0D0)
          goto 1000
@@ -17083,13 +17096,13 @@ else
          goto 1000
       else
          if ( Istate/=1 ) then
-            if ( Neq(1)>dls1%n ) then
+            if ( Neq(1)>me%dls1%n ) then
                msg = 'DLSODKR-  ISTATE = 3 and NEQ increased (I1 to I2).'
-               call xerrwd(msg,50,5,0,2,dls1%n,Neq(1),0,0.0D0,0.0D0)
+               call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0D0,0.0D0)
                goto 1000
             endif
          endif
-         dls1%n = Neq(1)
+         me%dls1%n = Neq(1)
          if ( Itol<1 .or. Itol>4 ) then
             msg = 'DLSODKR-  ITOL (=I1) illegal. '
             call xerrwd(msg,30,6,0,1,Itol,0,0,0.0D0,0.0D0)
@@ -17099,53 +17112,53 @@ else
             call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0D0,0.0D0)
             goto 1000
          else
-            dls1%meth = Mf/10
-            dls1%miter = Mf - 10*dls1%meth
-            if ( dls1%meth<1 .or. dls1%meth>2 ) goto 600
-            if ( dls1%miter<0 ) goto 600
-            if ( dls1%miter>4 .and. dls1%miter<9 ) goto 600
-            if ( dls1%miter>=1 ) dlpk%jpre = Iwork(3)
-            dlpk%jacflg = 0
-            if ( dls1%miter>=1 ) dlpk%jacflg = Iwork(4)
+            me%dls1%meth = Mf/10
+            me%dls1%miter = Mf - 10*me%dls1%meth
+            if ( me%dls1%meth<1 .or. me%dls1%meth>2 ) goto 600
+            if ( me%dls1%miter<0 ) goto 600
+            if ( me%dls1%miter>4 .and. me%dls1%miter<9 ) goto 600
+            if ( me%dls1%miter>=1 ) me%dlpk%jpre = Iwork(3)
+            me%dlpk%jacflg = 0
+            if ( me%dls1%miter>=1 ) me%dlpk%jacflg = Iwork(4)
             if ( Ng<0 ) then
                msg = 'DLSODKR-  NG (=I1) .lt. 0     '
                call xerrwd(msg,30,30,0,1,Ng,0,0,0.0D0,0.0D0)
                goto 1000
             else
                if ( Istate/=1 ) then
-                  if ( dlsr%irfnd==0 .and. Ng/=dlsr%ngc ) then
+                  if ( me%dlsr%irfnd==0 .and. Ng/=me%dlsr%ngc ) then
                      msg = 'DLSODKR-  NG changed (from I1 to I2) illegally,   '
                      call xerrwd(msg,50,31,0,0,0,0,0,0.0D0,0.0D0)
                      msg = '      i.e. not immediately after a root was found.'
-                     call xerrwd(msg,50,31,0,2,dlsr%ngc,Ng,0,0.0D0,0.0D0)
+                     call xerrwd(msg,50,31,0,2,me%dlsr%ngc,Ng,0,0.0D0,0.0D0)
                      goto 1000
                   endif
                endif
-               dlsr%ngc = Ng
+               me%dlsr%ngc = Ng
 !  Next process and check the optional inputs. --------------------------
                if ( Iopt==1 ) then
-                  dls1%maxord = Iwork(5)
-                  if ( dls1%maxord<0 ) then
+                  me%dls1%maxord = Iwork(5)
+                  if ( me%dls1%maxord<0 ) then
                      msg = 'DLSODKR-  MAXORD (=I1) .lt. 0 '
-                     call xerrwd(msg,30,11,0,1,dls1%maxord,0,0,0.0D0,0.0D0)
+                     call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0D0,0.0D0)
                      goto 1000
                   else
-                     if ( dls1%maxord==0 ) dls1%maxord = 100
-                     dls1%maxord = min(dls1%maxord,mord(dls1%meth))
-                     dls1%mxstep = Iwork(6)
-                     if ( dls1%mxstep<0 ) then
+                     if ( me%dls1%maxord==0 ) me%dls1%maxord = 100
+                     me%dls1%maxord = min(me%dls1%maxord,mord(me%dls1%meth))
+                     me%dls1%mxstep = Iwork(6)
+                     if ( me%dls1%mxstep<0 ) then
                         msg = 'DLSODKR-  MXSTEP (=I1) .lt. 0 '
-                        call xerrwd(msg,30,12,0,1,dls1%mxstep,0,0,0.0D0,0.0D0)
+                        call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0D0,0.0D0)
                         goto 1000
                      else
-                        if ( dls1%mxstep==0 ) dls1%mxstep = mxstp0
-                        dls1%mxhnil = Iwork(7)
-                        if ( dls1%mxhnil<0 ) then
+                        if ( me%dls1%mxstep==0 ) me%dls1%mxstep = mxstp0
+                        me%dls1%mxhnil = Iwork(7)
+                        if ( me%dls1%mxhnil<0 ) then
                            msg = 'DLSODKR-  MXHNIL (=I1) .lt. 0 '
-                           call xerrwd(msg,30,13,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+                           call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
                            goto 1000
                         else
-                           if ( dls1%mxhnil==0 ) dls1%mxhnil = mxhnl0
+                           if ( me%dls1%mxhnil==0 ) me%dls1%mxhnil = mxhnl0
                            if ( Istate==1 ) then
                               h0 = Rwork(5)
                               if ( (Tout-T)*h0<0.0D0 ) then
@@ -17162,36 +17175,36 @@ else
                               call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0D0)
                               goto 1000
                            else
-                              dls1%hmxi = 0.0D0
-                              if ( hmax>0.0D0 ) dls1%hmxi = 1.0D0/hmax
-                              dls1%hmin = Rwork(7)
-                              if ( dls1%hmin<0.0D0 ) then
+                              me%dls1%hmxi = 0.0D0
+                              if ( hmax>0.0D0 ) me%dls1%hmxi = 1.0D0/hmax
+                              me%dls1%hmin = Rwork(7)
+                              if ( me%dls1%hmin<0.0D0 ) then
                                  msg = 'DLSODKR-  HMIN (=R1) .lt. 0.0 '
-                                 call xerrwd(msg,30,16,0,0,0,0,1,dls1%hmin,0.0D0)
+                                 call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0D0)
                                  goto 1000
                               else
-                                 dlpk%maxl = Iwork(8)
-                                 if ( dlpk%maxl==0 ) dlpk%maxl = 5
-                                 dlpk%maxl = min(dlpk%maxl,dls1%n)
-                                 dlpk%kmp = Iwork(9)
-                                 if ( dlpk%kmp==0 .or. dlpk%kmp>dlpk%maxl ) dlpk%kmp = dlpk%maxl
-                                 dlpk%delt = Rwork(8)
-                                 if ( dlpk%delt==0.0D0 ) dlpk%delt = 0.05D0
+                                 me%dlpk%maxl = Iwork(8)
+                                 if ( me%dlpk%maxl==0 ) me%dlpk%maxl = 5
+                                 me%dlpk%maxl = min(me%dlpk%maxl,me%dls1%n)
+                                 me%dlpk%kmp = Iwork(9)
+                                 if ( me%dlpk%kmp==0 .or. me%dlpk%kmp>me%dlpk%maxl ) me%dlpk%kmp = me%dlpk%maxl
+                                 me%dlpk%delt = Rwork(8)
+                                 if ( me%dlpk%delt==0.0D0 ) me%dlpk%delt = 0.05D0
                               endif
                            endif
                         endif
                      endif
                   endif
                else
-                  dls1%maxord = mord(dls1%meth)
-                  dls1%mxstep = mxstp0
-                  dls1%mxhnil = mxhnl0
+                  me%dls1%maxord = mord(me%dls1%meth)
+                  me%dls1%mxstep = mxstp0
+                  me%dls1%mxhnil = mxhnl0
                   if ( Istate==1 ) h0 = 0.0D0
-                  dls1%hmxi = 0.0D0
-                  dls1%hmin = 0.0D0
-                  dlpk%maxl = min(5,dls1%n)
-                  dlpk%kmp = dlpk%maxl
-                  dlpk%delt = 0.05D0
+                  me%dls1%hmxi = 0.0D0
+                  me%dls1%hmin = 0.0D0
+                  me%dlpk%maxl = min(5,me%dls1%n)
+                  me%dlpk%kmp = me%dlpk%maxl
+                  me%dlpk%delt = 0.05D0
                endif
 ! -----------------------------------------------------------------------
 !  Set work array pointers and check lengths LRW and LIW.
@@ -17200,47 +17213,47 @@ else
 !  RWORK segments (in order) are denoted  G0, G1, GX, YH, WM,
 !  EWT, SAVF, SAVX, ACOR.
 ! -----------------------------------------------------------------------
-               if ( Istate==1 ) dls1%nyh = dls1%n
-               dlsr%lg0 = 21
-               dlsr%lg1 = dlsr%lg0 + Ng
-               dlsr%lgx = dlsr%lg1 + Ng
-               lyhnew = dlsr%lgx + Ng
-               if ( Istate==1 ) dls1%lyh = lyhnew
-               if ( lyhnew/=dls1%lyh ) then
+               if ( Istate==1 ) me%dls1%nyh = me%dls1%n
+               me%dlsr%lg0 = 21
+               me%dlsr%lg1 = me%dlsr%lg0 + Ng
+               me%dlsr%lgx = me%dlsr%lg1 + Ng
+               lyhnew = me%dlsr%lgx + Ng
+               if ( Istate==1 ) me%dls1%lyh = lyhnew
+               if ( lyhnew/=me%dls1%lyh ) then
 !  If ISTATE = 3 and NG was changed, shift YH to its new location. ------
-                  lenyh = dls1%l*dls1%nyh
+                  lenyh = me%dls1%l*me%dls1%nyh
                   if ( Lrw>=lyhnew-1+lenyh ) then
                      i1 = 1
-                     if ( lyhnew>dls1%lyh ) i1 = -1
+                     if ( lyhnew>me%dls1%lyh ) i1 = -1
                      !X!call dcopy(lenyh,Rwork(dls1%lyh),i1,Rwork(lyhnew),i1)
-                     Rwork(lyhnew:lyhnew+lenyh-1:i1)=Rwork(dls1%lyh:dls1%lyh+lenyh-1:i1) !X!
-                     dls1%lyh = lyhnew
+                     Rwork(lyhnew:lyhnew+lenyh-1:i1)=Rwork(me%dls1%lyh:me%dls1%lyh+lenyh-1:i1) !X!
+                     me%dls1%lyh = lyhnew
                   endif
                endif
-               dls1%lwm = dls1%lyh + (dls1%maxord+1)*dls1%nyh
-               if ( dls1%miter==0 ) lenwk = 0
-               if ( dls1%miter==1 ) lenwk = dls1%n*(dlpk%maxl+2) + dlpk%maxl*dlpk%maxl
-               if ( dls1%miter==2 ) lenwk = dls1%n*(dlpk%maxl+2+min(1,dlpk%maxl-dlpk%kmp)) + (dlpk%maxl+3)*dlpk%maxl + 1
-               if ( dls1%miter==3 .or. dls1%miter==4 ) lenwk = 5*dls1%n
-               if ( dls1%miter==9 ) lenwk = 2*dls1%n
+               me%dls1%lwm = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh
+               if ( me%dls1%miter==0 ) lenwk = 0
+               if ( me%dls1%miter==1 ) lenwk = me%dls1%n*(me%dlpk%maxl+2) + me%dlpk%maxl*me%dlpk%maxl
+               if ( me%dls1%miter==2 ) lenwk = me%dls1%n*(me%dlpk%maxl+2+min(1,me%dlpk%maxl-me%dlpk%kmp)) + (me%dlpk%maxl+3)*me%dlpk%maxl + 1
+               if ( me%dls1%miter==3 .or. me%dls1%miter==4 ) lenwk = 5*me%dls1%n
+               if ( me%dls1%miter==9 ) lenwk = 2*me%dls1%n
                lwp = 0
-               if ( dls1%miter>=1 ) lwp = Iwork(1)
+               if ( me%dls1%miter>=1 ) lwp = Iwork(1)
                lenwm = lenwk + lwp
-               dlpk%locwp = lenwk + 1
-               dls1%lewt = dls1%lwm + lenwm
-               dls1%lsavf = dls1%lewt + dls1%n
-               dlpk%lsavx = dls1%lsavf + dls1%n
-               dls1%lacor = dlpk%lsavx + dls1%n
-               if ( dls1%miter==0 ) dls1%lacor = dls1%lsavf + dls1%n
-               lenrw = dls1%lacor + dls1%n - 1
+               me%dlpk%locwp = lenwk + 1
+               me%dls1%lewt = me%dls1%lwm + lenwm
+               me%dls1%lsavf = me%dls1%lewt + me%dls1%n
+               me%dlpk%lsavx = me%dls1%lsavf + me%dls1%n
+               me%dls1%lacor = me%dlpk%lsavx + me%dls1%n
+               if ( me%dls1%miter==0 ) me%dls1%lacor = me%dls1%lsavf + me%dls1%n
+               lenrw = me%dls1%lacor + me%dls1%n - 1
                Iwork(17) = lenrw
-               dls1%liwm = 31
+               me%dls1%liwm = 31
                leniwk = 0
-               if ( dls1%miter==1 ) leniwk = dlpk%maxl
+               if ( me%dls1%miter==1 ) leniwk = me%dlpk%maxl
                liwp = 0
-               if ( dls1%miter>=1 ) liwp = Iwork(2)
+               if ( me%dls1%miter>=1 ) liwp = Iwork(2)
                leniw = 30 + leniwk + liwp
-               dlpk%lociwp = leniwk + 1
+               me%dlpk%lociwp = leniwk + 1
                Iwork(18) = leniw
                if ( lenrw>Lrw ) then
                   msg = 'DLSODKR-  RWORK length needed, LENRW(=I1), exceeds LRW(=I2) '
@@ -17254,7 +17267,7 @@ else
 !  Check RTOL and ATOL for legality. ------------------------------------
                   rtoli = Rtol(1)
                   atoli = Atol(1)
-                  do i = 1, dls1%n
+                  do i = 1, me%dls1%n
                      if ( Itol>=3 ) rtoli = Rtol(i)
                      if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                      if ( rtoli<0.0D0 ) then
@@ -17268,8 +17281,8 @@ else
                      endif
                   enddo
 !  Load SQRT(N) and its reciprocal in Common. ---------------------------
-                  dlpk%sqrtn = sqrt(real(dls1%n))
-                  dlpk%rsqrtn = 1.0D0/dlpk%sqrtn
+                  me%dlpk%sqrtn = sqrt(real(me%dls1%n))
+                  me%dlpk%rsqrtn = 1.0D0/me%dlpk%sqrtn
                   if ( Istate==1 ) then
 ! -----------------------------------------------------------------------
 !  Block C.
@@ -17278,64 +17291,64 @@ else
 !  and the calculation of the initial step size.
 !  The error weights in EWT are inverted after being loaded.
 ! -----------------------------------------------------------------------
-                     dls1%uround = epsilon(0.0d0)
-                     dls1%tn = T
+                     me%dls1%uround = epsilon(0.0d0)
+                     me%dls1%tn = T
                      if ( Itask==4 .or. Itask==5 ) then
                         tcrit = Rwork(1)
                         if ( (tcrit-Tout)*(Tout-T)<0.0D0 ) goto 800
                         if ( h0/=0.0D0 .and. (T+h0-tcrit)*h0>0.0D0 ) h0 = tcrit - T
                      endif
-                     dls1%jstart = 0
-                     dls1%nhnil = 0
-                     dls1%nst = 0
-                     dls1%nje = 0
-                     dls1%nslast = 0
+                     me%dls1%jstart = 0
+                     me%dls1%nhnil = 0
+                     me%dls1%nst = 0
+                     me%dls1%nje = 0
+                     me%dls1%nslast = 0
                      nli0 = 0
                      nni0 = 0
                      ncfn0 = 0
                      ncfl0 = 0
                      nwarn = 0
-                     dls1%hu = 0.0D0
-                     dls1%nqu = 0
-                     dls1%ccmax = 0.3D0
-                     dls1%maxcor = 3
-                     dls1%msbp = 20
-                     dls1%mxncf = 10
-                     dlpk%nni = 0
-                     dlpk%nli = 0
-                     dlpk%nps = 0
-                     dlpk%ncfn = 0
-                     dlpk%ncfl = 0
-                     dls%nsfi = 0
-                     dls%njev = 0
+                     me%dls1%hu = 0.0D0
+                     me%dls1%nqu = 0
+                     me%dls1%ccmax = 0.3D0
+                     me%dls1%maxcor = 3
+                     me%dls1%msbp = 20
+                     me%dls1%mxncf = 10
+                     me%dlpk%nni = 0
+                     me%dlpk%nli = 0
+                     me%dlpk%nps = 0
+                     me%dlpk%ncfn = 0
+                     me%dlpk%ncfl = 0
+                     me%dls%nsfi = 0
+                     me%dls%njev = 0
 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
-                     lf0 = dls1%lyh + dls1%nyh
+                     lf0 = me%dls1%lyh + me%dls1%nyh
                      call call_f(f,Neq,T,Y,Rwork(lf0))
-                     dls1%nfe = 1
+                     me%dls1%nfe = 1
 !  Load the initial value vector in YH. ---------------------------------
-                     do i = 1, dls1%n
-                        Rwork(i+dls1%lyh-1) = Y(i)
+                     do i = 1, me%dls1%n
+                        Rwork(i+me%dls1%lyh-1) = Y(i)
                      enddo
 !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
-                     dls1%nq = 1
-                     dls1%h = 1.0D0
-                     call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-                     do i = 1, dls1%n
-                        if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
-                           ewti = Rwork(dls1%lewt+i-1)
+                     me%dls1%nq = 1
+                     me%dls1%h = 1.0D0
+                     call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+                     do i = 1, me%dls1%n
+                        if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
+                           ewti = Rwork(me%dls1%lewt+i-1)
                            msg = 'DLSODKR-  EWT(I1) is R1 .le. 0.0        '
                            call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0D0)
                            goto 1000
                         else
-                           Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+                           Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
                         endif
                      enddo
                      if ( h0==0.0D0 ) then
 !  Call DLHIN to set initial step size H0 to be attempted. --------------
-                        call dlhin(Neq,dls1%n,T,Rwork(dls1%lyh),Rwork(lf0), &
-                        & f,Tout,dls1%uround,Rwork(dls1%lewt),Itol,Atol,Y,     &
-                                 & Rwork(dls1%lacor),h0,niter,ier)
-                        dls1%nfe = dls1%nfe + niter
+                        call dlhin(Neq,me%dls1%n,T,Rwork(me%dls1%lyh),Rwork(lf0), &
+                        & f,Tout,me%dls1%uround,Rwork(me%dls1%lewt),Itol,Atol,Y,     &
+                                 & Rwork(me%dls1%lacor),h0,niter,ier)
+                        me%dls1%nfe = me%dls1%nfe + niter
                         if ( ier/=0 ) then
                            msg = 'DLSODKR- TOUT(=R1) too close to T(=R2) to start integration.'
                            call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
@@ -17343,18 +17356,18 @@ else
                         endif
                      endif
 !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-                     rh = abs(h0)*dls1%hmxi
+                     rh = abs(h0)*me%dls1%hmxi
                      if ( rh>1.0D0 ) h0 = h0/rh
 !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-                     dls1%h = h0
-                     do i = 1, dls1%n
+                     me%dls1%h = h0
+                     do i = 1, me%dls1%n
                         Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
                      enddo
 !  Check for a zero of g at T. ------------------------------------------
-                     dlsr%irfnd = 0
-                     dlsr%toutc = Tout
-                     if ( dlsr%ngc==0 ) goto 200
-                     call drchek(1,g,Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dlsr%lg0),Rwork(dlsr%lg1),Rwork(dlsr%lgx),Jroot,irt)
+                     me%dlsr%irfnd = 0
+                     me%dlsr%toutc = Tout
+                     if ( me%dlsr%ngc==0 ) goto 200
+                     call drchek(me,1,g,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1),Rwork(me%dlsr%lgx),Jroot,irt)
                      if ( irt==0 ) goto 200
                      msg = 'DLSODKR-  One or more components of g has a root  '
                      call xerrwd(msg,50,32,0,0,0,0,0,0.0D0,0.0D0)
@@ -17363,17 +17376,17 @@ else
                      goto 1000
                   else
 !  If ISTATE = 3, set flag to signal parameter changes to DSTOKA.--------
-                     dls1%jstart = -1
-                     if ( dls1%nq>dls1%maxord ) then
+                     me%dls1%jstart = -1
+                     if ( me%dls1%nq>me%dls1%maxord ) then
 !  MAXORD was reduced below NQ.  Copy YH(*,MAXORD+2) into SAVF. ---------
-                        do i = 1, dls1%n
-                           Rwork(i+dls1%lsavf-1) = Rwork(i+dls1%lwm-1)
+                        do i = 1, me%dls1%n
+                           Rwork(i+me%dls1%lsavf-1) = Rwork(i+me%dls1%lwm-1)
                         enddo
                      endif
-                     if ( dls1%n/=dls1%nyh ) then
+                     if ( me%dls1%n/=me%dls1%nyh ) then
 !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
-                        i1 = dls1%lyh + dls1%l*dls1%nyh
-                        i2 = dls1%lyh + (dls1%maxord+1)*dls1%nyh - 1
+                        i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
+                        i2 = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh - 1
                         if ( i1<=i2 ) then
                            do i = i1, i2
                               Rwork(i) = 0.0D0
@@ -17396,46 +17409,46 @@ else
 !  because of an intervening root, return through Block G.
 ! -----------------------------------------------------------------------
  50   continue
-   dls1%nslast = dls1%nst
+   me%dls1%nslast = me%dls1%nst
 !
-   irfp = dlsr%irfnd
-   if ( dlsr%ngc/=0 ) then
-      if ( Itask==1 .or. Itask==4 ) dlsr%toutc = Tout
-      call drchek(2,g,Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dlsr%lg0),Rwork(dlsr%lg1),Rwork(dlsr%lgx),Jroot,irt)
+   irfp = me%dlsr%irfnd
+   if ( me%dlsr%ngc/=0 ) then
+      if ( Itask==1 .or. Itask==4 ) me%dlsr%toutc = Tout
+      call drchek(me,2,g,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1),Rwork(me%dlsr%lgx),Jroot,irt)
       if ( irt==1 ) then
-         dlsr%irfnd = 1
+         me%dlsr%irfnd = 1
          Istate = 3
-         T = dlsr%t0
+         T = me%dlsr%t0
          goto 400
       endif
    endif
-   dlsr%irfnd = 0
-   if ( irfp==1 .and. dlsr%tlast/=dls1%tn .and. Itask==2 ) goto 300
+   me%dlsr%irfnd = 0
+   if ( irfp==1 .and. me%dlsr%tlast/=me%dls1%tn .and. Itask==2 ) goto 300
 !
-   nli0 = dlpk%nli
-   nni0 = dlpk%nni
-   ncfn0 = dlpk%ncfn
-   ncfl0 = dlpk%ncfl
+   nli0 = me%dlpk%nli
+   nni0 = me%dlpk%nni
+   ncfn0 = me%dlpk%ncfn
+   ncfl0 = me%dlpk%ncfl
    nwarn = 0
    select case (Itask)
    case (2)
       goto 100
    case (3)
-      tp = dls1%tn - dls1%hu*(1.0D0+100.0D0*dls1%uround)
-      if ( (tp-Tout)*dls1%h>0.0D0 ) then
+      tp = me%dls1%tn - me%dls1%hu*(1.0D0+100.0D0*me%dls1%uround)
+      if ( (tp-Tout)*me%dls1%h>0.0D0 ) then
          msg = 'DLSODKR-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2) '
          call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
          goto 1000
       else
-         if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) goto 300
+         if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) goto 300
          goto 100
       endif
    case (4)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 700
-      if ( (tcrit-Tout)*dls1%h<0.0D0 ) goto 800
-      if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) then
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 700
+      if ( (tcrit-Tout)*me%dls1%h<0.0D0 ) goto 800
+      if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) then
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          if ( iflag/=0 ) goto 900
          T = Tout
          Istate = 2
@@ -17443,24 +17456,24 @@ else
       endif
    case (5)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 700
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 700
    case default
-      if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-      call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+      call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
       if ( iflag/=0 ) goto 900
       T = Tout
       Istate = 2
       goto 400
    endselect
-   hmx = abs(dls1%tn) + abs(dls1%h)
-   ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+   hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+   ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
    if ( ihit ) T = tcrit
-   if ( irfp==1 .and. dlsr%tlast/=dls1%tn .and. Itask==5 ) goto 300
+   if ( irfp==1 .and. me%dlsr%tlast/=me%dls1%tn .and. Itask==5 ) goto 300
    if ( ihit ) goto 300
-   tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-   if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-      dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-      if ( Istate==2 ) dls1%jstart = -2
+   tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+   if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+      me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+      if ( Istate==2 ) me%dls1%jstart = -2
    endif
 endif
 ! -----------------------------------------------------------------------
@@ -17476,7 +17489,7 @@ endif
 !  and check for H below the roundoff level in T.
 ! -----------------------------------------------------------------------
  100  continue
-if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
+if ( (me%dls1%nst-me%dls1%nslast)>=me%dls1%mxstep ) then
 ! -----------------------------------------------------------------------
 !  Block H.
 !  The following block handles all unsuccessful returns other than
@@ -17489,17 +17502,17 @@ if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
    msg = 'DLSODKR-  At current T (=R1), MXSTEP (=I1) steps  '
    call xerrwd(msg,50,201,0,0,0,0,0,0.0D0,0.0D0)
    msg = '      taken on this call before reaching TOUT     '
-   call xerrwd(msg,50,201,0,1,dls1%mxstep,0,1,dls1%tn,0.0D0)
+   call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0D0)
    Istate = -1
    goto 500
 else
-   nstd = dls1%nst - dls1%nslast
-   nnid = dlpk%nni - nni0
+   nstd = me%dls1%nst - me%dls1%nslast
+   nnid = me%dlpk%nni - nni0
    if ( nstd>=10 .and. nnid/=0 ) then
-      avdim = real(dlpk%nli-nli0)/real(nnid)
-      rcfn = real(dlpk%ncfn-ncfn0)/real(nstd)
-      rcfl = real(dlpk%ncfl-ncfl0)/real(nnid)
-      lavd = avdim>(dlpk%maxl-0.05D0)
+      avdim = real(me%dlpk%nli-nli0)/real(nnid)
+      rcfn = real(me%dlpk%ncfn-ncfn0)/real(nstd)
+      rcfl = real(me%dlpk%ncfl-ncfl0)/real(nnid)
+      lavd = avdim>(me%dlpk%maxl-0.05D0)
       lcfn = rcfn>0.9D0
       lcfl = rcfl>0.9D0
       lwarn = lavd .or. lcfn .or. lcfl
@@ -17512,7 +17525,7 @@ else
             endif
             if ( lavd ) then
                msg = '      at T = R1 by average no. of linear iterations = R2    '
-               call xerrwd(msg,60,111,0,0,0,0,2,dls1%tn,avdim)
+               call xerrwd(msg,60,111,0,0,0,0,2,me%dls1%tn,avdim)
             endif
             if ( lcfn ) then
                msg = 'DLSODKR- Warning. Poor iterative algorithm performance seen '
@@ -17520,7 +17533,7 @@ else
             endif
             if ( lcfn ) then
                msg = '      at T = R1 by nonlinear convergence failure rate = R2  '
-               call xerrwd(msg,60,112,0,0,0,0,2,dls1%tn,rcfn)
+               call xerrwd(msg,60,112,0,0,0,0,2,me%dls1%tn,rcfn)
             endif
             if ( lcfl ) then
                msg = 'DLSODKR- Warning. Poor iterative algorithm performance seen '
@@ -17528,65 +17541,65 @@ else
             endif
             if ( lcfl ) then
                msg = '      at T = R1 by linear convergence failure rate = R2     '
-               call xerrwd(msg,60,113,0,0,0,0,2,dls1%tn,rcfl)
+               call xerrwd(msg,60,113,0,0,0,0,2,me%dls1%tn,rcfl)
             endif
          endif
       endif
    endif
-   call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-   do i = 1, dls1%n
-      if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
+   call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+   do i = 1, me%dls1%n
+      if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
 !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
-         ewti = Rwork(dls1%lewt+i-1)
+         ewti = Rwork(me%dls1%lewt+i-1)
          msg = 'DLSODKR-  At T(=R1), EWT(I1) has become R2 .le. 0.'
-         call xerrwd(msg,50,202,0,1,i,0,2,dls1%tn,ewti)
+         call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
          Istate = -6
          goto 500
       else
-         Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+         Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
       endif
    enddo
 endif
  200  continue
-tolsf = dls1%uround*dvnorm(dls1%n,Rwork(dls1%lyh),Rwork(dls1%lewt))
+tolsf = me%dls1%uround*dvnorm(me%dls1%n,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
 if ( tolsf<=1.0D0 ) then
-   if ( (dls1%tn+dls1%h)==dls1%tn ) then
-      dls1%nhnil = dls1%nhnil + 1
-      if ( dls1%nhnil<=dls1%mxhnil ) then
+   if ( (me%dls1%tn+me%dls1%h)==me%dls1%tn ) then
+      me%dls1%nhnil = me%dls1%nhnil + 1
+      if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
          msg = 'DLSODKR-  Warning.. Internal T(=R1) and H(=R2) are'
          call xerrwd(msg,50,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '      such that in the machine, T + H = T on the next step  '
          call xerrwd(msg,60,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '     (H = step size). Solver will continue anyway.'
-         call xerrwd(msg,50,101,0,0,0,0,2,dls1%tn,dls1%h)
-         if ( dls1%nhnil>=dls1%mxhnil ) then
+         call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+         if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
             msg = 'DLSODKR-  Above warning has been issued I1 times. '
             call xerrwd(msg,50,102,0,0,0,0,0,0.0D0,0.0D0)
             msg = '     It will not be issued again for this problem.'
-            call xerrwd(msg,50,102,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+            call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
          endif
       endif
    endif
 ! -----------------------------------------------------------------------
 !      CALL DSTOKA(NEQ,Y,YH,NYH,YH,EWT,SAVF,SAVX,ACOR,WM,IWM,f,JAC,PSOL)
 ! -----------------------------------------------------------------------
-   call dstoka(Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dls1%lyh),Rwork(dls1%lewt), &
-   & Rwork(dls1%lsavf),Rwork(dlpk%lsavx),Rwork(dls1%lacor)&
-             & ,Rwork(dls1%lwm),Iwork(dls1%liwm),f,jac,psol)
-   kgo = 1 - dls1%kflag
+   call dstoka(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
+   & Rwork(me%dls1%lsavf),Rwork(me%dlpk%lsavx),Rwork(me%dls1%lacor)&
+             & ,Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),f,jac,psol)
+   kgo = 1 - me%dls1%kflag
    select case (kgo)
    case (2)
 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
       msg = 'DLSODKR- At T(=R1) and step size H(=R2), the error'
       call xerrwd(msg,50,204,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      test failed repeatedly or with ABS(H) = HMIN'
-      call xerrwd(msg,50,204,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -4
 !  Compute IMXER if relevant. -------------------------------------------
       big = 0.0D0
       imxer = 1
-      do i = 1, dls1%n
-         size = abs(Rwork(i+dls1%lacor-1)*Rwork(i+dls1%lewt-1))
+      do i = 1, me%dls1%n
+         size = abs(Rwork(i+me%dls1%lacor-1)*Rwork(i+me%dls1%lewt-1))
          if ( big<size ) then
             big = size
             imxer = i
@@ -17601,7 +17614,7 @@ if ( tolsf<=1.0D0 ) then
       msg = '      corrector convergence failed repeatedly     '
       call xerrwd(msg,50,205,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      or with ABS(H) = HMIN   '
-      call xerrwd(msg,30,205,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -5
       goto 500
    case (4)
@@ -17609,7 +17622,7 @@ if ( tolsf<=1.0D0 ) then
       msg = 'DLSODKR-  At T (=R1) an unrecoverable error return'
       call xerrwd(msg,50,206,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      was made from Subroutine PSOL     '
-      call xerrwd(msg,40,206,0,0,0,0,1,dls1%tn,0.0D0)
+      call xerrwd(msg,40,206,0,0,0,0,1,me%dls1%tn,0.0D0)
       Istate = -7
       goto 500
    case default
@@ -17620,14 +17633,14 @@ if ( tolsf<=1.0D0 ) then
 !  Call DRCHEK to check for a root within the dlsr%last step.
 !  Then, if no root was found, check for stop conditions.
 ! -----------------------------------------------------------------------
-      dls1%init = 1
+      me%dls1%init = 1
 !
-      if ( dlsr%ngc/=0 ) then
-         call drchek(3,g,Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dlsr%lg0),Rwork(dlsr%lg1),Rwork(dlsr%lgx),Jroot,irt)
+      if ( me%dlsr%ngc/=0 ) then
+         call drchek(me,3,g,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1),Rwork(me%dlsr%lgx),Jroot,irt)
          if ( irt==1 ) then
-            dlsr%irfnd = 1
+            me%dlsr%irfnd = 1
             Istate = 3
-            T = dlsr%t0
+            T = me%dlsr%t0
             goto 400
          endif
       endif
@@ -17636,34 +17649,34 @@ if ( tolsf<=1.0D0 ) then
       case (2)
       case (3)
 !  ITASK = 3.  Jump to exit if TOUT was reached. ------------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
       case (4)
 !  ITASK = 4.  See if TOUT or TCRIT was reached.  Adjust H if necessary.
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) then
-            hmx = abs(dls1%tn) + abs(dls1%h)
-            ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) then
+            hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+            ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
             if ( .not.(ihit) ) then
-               tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-               if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-                  dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-                  dls1%jstart = -2
+               tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+               if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+                  me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+                  me%dls1%jstart = -2
                endif
                goto 100
             endif
          else
-            call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+            call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
             T = Tout
             Istate = 2
             goto 400
          endif
       case (5)
 !  ITASK = 5.  See if TCRIT was reached and jump to exit. ---------------
-         hmx = abs(dls1%tn) + abs(dls1%h)
-         ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+         ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
       case default
 !  ITASK = 1.  If TOUT has been reached, interpolate. -------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          T = Tout
          Istate = 2
          goto 400
@@ -17671,7 +17684,7 @@ if ( tolsf<=1.0D0 ) then
    endselect
 else
    tolsf = tolsf*2.0D0
-   if ( dls1%nst==0 ) then
+   if ( me%dls1%nst==0 ) then
       msg = 'DLSODKR-  At start of problem, too much accuracy  '
       call xerrwd(msg,50,26,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      requested for precision of machine..  See TOLSF (=R1) '
@@ -17683,7 +17696,7 @@ else
       msg = 'DLSODKR-  At T (=R1), too much accuracy requested '
       call xerrwd(msg,50,203,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      for precision of machine..  See TOLSF (=R2) '
-      call xerrwd(msg,50,203,0,0,0,0,2,dls1%tn,tolsf)
+      call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
       Rwork(14) = tolsf
       Istate = -2
       goto 500
@@ -17697,56 +17710,56 @@ endif
 !  work arrays before returning.
 ! -----------------------------------------------------------------------
  300  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
+T = me%dls1%tn
 if ( Itask==4 .or. Itask==5 ) then
    if ( ihit ) T = tcrit
 endif
 Istate = 2
  400  continue
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
-Iwork(19) = dlpk%nni
-Iwork(20) = dlpk%nli
-Iwork(21) = dlpk%nps
-Iwork(22) = dlpk%ncfn
-Iwork(23) = dlpk%ncfl
-Iwork(24) = dls%nsfi
-Iwork(25) = dls%njev
-Iwork(10) = dlsr%nge
-dlsr%tlast = T
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
+Iwork(19) = me%dlpk%nni
+Iwork(20) = me%dlpk%nli
+Iwork(21) = me%dlpk%nps
+Iwork(22) = me%dlpk%ncfn
+Iwork(23) = me%dlpk%ncfl
+Iwork(24) = me%dls%nsfi
+Iwork(25) = me%dls%njev
+Iwork(10) = me%dlsr%nge
+me%dlsr%tlast = T
 return
 !  Set Y vector, T, and optional outputs. -------------------------------
  500  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
-Iwork(19) = dlpk%nni
-Iwork(20) = dlpk%nli
-Iwork(21) = dlpk%nps
-Iwork(22) = dlpk%ncfn
-Iwork(23) = dlpk%ncfl
-Iwork(24) = dls%nsfi
-Iwork(25) = dls%njev
-Iwork(10) = dlsr%nge
-dlsr%tlast = T
+T = me%dls1%tn
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
+Iwork(19) = me%dlpk%nni
+Iwork(20) = me%dlpk%nli
+Iwork(21) = me%dlpk%nps
+Iwork(22) = me%dlpk%ncfn
+Iwork(23) = me%dlpk%ncfl
+Iwork(24) = me%dls%nsfi
+Iwork(25) = me%dls%njev
+Iwork(10) = me%dlsr%nge
+me%dlsr%tlast = T
 return
  600  continue
 msg = 'DLSODKR-  MF (=I1) illegal.   '
@@ -17754,7 +17767,7 @@ call xerrwd(msg,30,8,0,1,Mf,0,0,0.0D0,0.0D0)
 goto 1000
  700  continue
 msg = 'DLSODKR-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)  '
-call xerrwd(msg,60,24,0,0,0,0,2,tcrit,dls1%tn)
+call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
 goto 1000
  800  continue
 msg = 'DLSODKR-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)  '
@@ -19085,8 +19098,9 @@ end subroutine dlsodkr
 !  routines.  All the others are subroutines.
 !
 !!-----------------------------------------------------------------------
-subroutine dlsodpk(f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,psol,Mf)
+recursive subroutine dlsodpk(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,psol,Mf)
 
+class(odepack_solver), intent(inout) :: me   !! the solver state
 external f
 external jac
 external psol
@@ -19098,9 +19112,9 @@ integer :: i, i1, i2, iflag, imxer, kgo, leniw, leniwk, lenrw, lenwk, lenwm, lf0
 logical :: ihit, lavd, lcfl, lcfn, lwarn
 integer :: Iopt, Istate, Itask, Itol, Liw, Lrw, Mf
 integer, intent(inout), dimension(Liw) :: Iwork
-integer, dimension(2), save :: mord
+integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
 character(60) :: msg
-integer, save :: mxhnl0, mxstp0
+integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
 integer, dimension(*) :: Neq
 real(kind=dp), intent(inout), dimension(Lrw) :: Rwork
 real(kind=dp), intent(inout) :: T, Tout
@@ -19118,7 +19132,6 @@ real(kind=dp), intent(inout) :: T, Tout
 !  declarations in routines where those variables are not used.
 ! -----------------------------------------------------------------------
 !
-data mord(1), mord(2)/12, 5/, mxstp0/500/, mxhnl0/10/
 ihit=.false.
 ! -----------------------------------------------------------------------
 !  Block A.
@@ -19150,9 +19163,9 @@ else
       goto 1100
    else
       if ( Istate==1 ) then
-         dls1%init = 0
+         me%dls1%init = 0
          if ( Tout==T ) return
-      elseif ( dls1%init==0 ) then
+      elseif ( me%dls1%init==0 ) then
          msg = 'DLSODPK-  ISTATE.gt.1 but DLSODPK not initialized.'
          call xerrwd(msg,50,3,0,0,0,0,0,0.0D0,0.0D0)
          goto 1100
@@ -19173,13 +19186,13 @@ else
          goto 1100
       else
          if ( Istate/=1 ) then
-            if ( Neq(1)>dls1%n ) then
+            if ( Neq(1)>me%dls1%n ) then
                msg = 'DLSODPK-  ISTATE = 3 and NEQ increased (I1 to I2).'
-               call xerrwd(msg,50,5,0,2,dls1%n,Neq(1),0,0.0D0,0.0D0)
+               call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0D0,0.0D0)
                goto 1100
             endif
          endif
-         dls1%n = Neq(1)
+         me%dls1%n = Neq(1)
          if ( Itol<1 .or. Itol>4 ) then
             msg = 'DLSODPK-  ITOL (=I1) illegal. '
             call xerrwd(msg,30,6,0,1,Itol,0,0,0.0D0,0.0D0)
@@ -19189,38 +19202,38 @@ else
             call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0D0,0.0D0)
             goto 1100
          else
-            dls1%meth = Mf/10
-            dls1%miter = Mf - 10*dls1%meth
-            if ( dls1%meth<1 .or. dls1%meth>2 ) goto 700
-            if ( dls1%miter<0 ) goto 700
-            if ( dls1%miter>4 .and. dls1%miter<9 ) goto 700
-            if ( dls1%miter>=1 ) dlpk%jpre = Iwork(3)
-            dlpk%jacflg = 0
-            if ( dls1%miter>=1 ) dlpk%jacflg = Iwork(4)
+            me%dls1%meth = Mf/10
+            me%dls1%miter = Mf - 10*me%dls1%meth
+            if ( me%dls1%meth<1 .or. me%dls1%meth>2 ) goto 700
+            if ( me%dls1%miter<0 ) goto 700
+            if ( me%dls1%miter>4 .and. me%dls1%miter<9 ) goto 700
+            if ( me%dls1%miter>=1 ) me%dlpk%jpre = Iwork(3)
+            me%dlpk%jacflg = 0
+            if ( me%dls1%miter>=1 ) me%dlpk%jacflg = Iwork(4)
 !  Next process and check the optional inputs. --------------------------
             if ( Iopt==1 ) then
-               dls1%maxord = Iwork(5)
-               if ( dls1%maxord<0 ) then
+               me%dls1%maxord = Iwork(5)
+               if ( me%dls1%maxord<0 ) then
                   msg = 'DLSODPK-  MAXORD (=I1) .lt. 0 '
-                  call xerrwd(msg,30,11,0,1,dls1%maxord,0,0,0.0D0,0.0D0)
+                  call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0D0,0.0D0)
                   goto 1100
                else
-                  if ( dls1%maxord==0 ) dls1%maxord = 100
-                  dls1%maxord = min(dls1%maxord,mord(dls1%meth))
-                  dls1%mxstep = Iwork(6)
-                  if ( dls1%mxstep<0 ) then
+                  if ( me%dls1%maxord==0 ) me%dls1%maxord = 100
+                  me%dls1%maxord = min(me%dls1%maxord,mord(me%dls1%meth))
+                  me%dls1%mxstep = Iwork(6)
+                  if ( me%dls1%mxstep<0 ) then
                      msg = 'DLSODPK-  MXSTEP (=I1) .lt. 0 '
-                     call xerrwd(msg,30,12,0,1,dls1%mxstep,0,0,0.0D0,0.0D0)
+                     call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0D0,0.0D0)
                      goto 1100
                   else
-                     if ( dls1%mxstep==0 ) dls1%mxstep = mxstp0
-                     dls1%mxhnil = Iwork(7)
-                     if ( dls1%mxhnil<0 ) then
+                     if ( me%dls1%mxstep==0 ) me%dls1%mxstep = mxstp0
+                     me%dls1%mxhnil = Iwork(7)
+                     if ( me%dls1%mxhnil<0 ) then
                         msg = 'DLSODPK-  MXHNIL (=I1) .lt. 0 '
-                        call xerrwd(msg,30,13,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+                        call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
                         goto 1100
                      else
-                        if ( dls1%mxhnil==0 ) dls1%mxhnil = mxhnl0
+                        if ( me%dls1%mxhnil==0 ) me%dls1%mxhnil = mxhnl0
                         if ( Istate==1 ) then
                            h0 = Rwork(5)
                            if ( (Tout-T)*h0<0.0D0 ) then
@@ -19237,36 +19250,36 @@ else
                            call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0D0)
                            goto 1100
                         else
-                           dls1%hmxi = 0.0D0
-                           if ( hmax>0.0D0 ) dls1%hmxi = 1.0D0/hmax
-                           dls1%hmin = Rwork(7)
-                           if ( dls1%hmin<0.0D0 ) then
+                           me%dls1%hmxi = 0.0D0
+                           if ( hmax>0.0D0 ) me%dls1%hmxi = 1.0D0/hmax
+                           me%dls1%hmin = Rwork(7)
+                           if ( me%dls1%hmin<0.0D0 ) then
                               msg = 'DLSODPK-  HMIN (=R1) .lt. 0.0 '
-                              call xerrwd(msg,30,16,0,0,0,0,1,dls1%hmin,0.0D0)
+                              call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0D0)
                               goto 1100
                            else
-                              dlpk%maxl = Iwork(8)
-                              if ( dlpk%maxl==0 ) dlpk%maxl = 5
-                              dlpk%maxl = min(dlpk%maxl,dls1%n)
-                              dlpk%kmp = Iwork(9)
-                              if ( dlpk%kmp==0 .or. dlpk%kmp>dlpk%maxl ) dlpk%kmp = dlpk%maxl
-                              dlpk%delt = Rwork(8)
-                              if ( dlpk%delt==0.0D0 ) dlpk%delt = 0.05D0
+                              me%dlpk%maxl = Iwork(8)
+                              if ( me%dlpk%maxl==0 ) me%dlpk%maxl = 5
+                              me%dlpk%maxl = min(me%dlpk%maxl,me%dls1%n)
+                              me%dlpk%kmp = Iwork(9)
+                              if ( me%dlpk%kmp==0 .or. me%dlpk%kmp>me%dlpk%maxl ) me%dlpk%kmp = me%dlpk%maxl
+                              me%dlpk%delt = Rwork(8)
+                              if ( me%dlpk%delt==0.0D0 ) me%dlpk%delt = 0.05D0
                            endif
                         endif
                      endif
                   endif
                endif
             else
-               dls1%maxord = mord(dls1%meth)
-               dls1%mxstep = mxstp0
-               dls1%mxhnil = mxhnl0
+               me%dls1%maxord = mord(me%dls1%meth)
+               me%dls1%mxstep = mxstp0
+               me%dls1%mxhnil = mxhnl0
                if ( Istate==1 ) h0 = 0.0D0
-               dls1%hmxi = 0.0D0
-               dls1%hmin = 0.0D0
-               dlpk%maxl = min(5,dls1%n)
-               dlpk%kmp = dlpk%maxl
-               dlpk%delt = 0.05D0
+               me%dls1%hmxi = 0.0D0
+               me%dls1%hmin = 0.0D0
+               me%dlpk%maxl = min(5,me%dls1%n)
+               me%dlpk%kmp = me%dlpk%maxl
+               me%dlpk%delt = 0.05D0
             endif
 ! -----------------------------------------------------------------------
 !  Set work array pointers and check lengths LRW and LIW.
@@ -19274,32 +19287,32 @@ else
 !  the name of the segment.  E.g., the segment YH starts at RWORK(LYH).
 !  RWORK segments (in order) are denoted  YH, WM, EWT, SAVF, SAVX, ACOR.
 ! -----------------------------------------------------------------------
-            dls1%lyh = 21
-            if ( Istate==1 ) dls1%nyh = dls1%n
-            dls1%lwm = dls1%lyh + (dls1%maxord+1)*dls1%nyh
-            if ( dls1%miter==0 ) lenwk = 0
-            if ( dls1%miter==1 ) lenwk = dls1%n*(dlpk%maxl+2) + dlpk%maxl*dlpk%maxl
-            if ( dls1%miter==2 ) lenwk = dls1%n*(dlpk%maxl+2+min(1,dlpk%maxl-dlpk%kmp)) + (dlpk%maxl+3)*dlpk%maxl + 1
-            if ( dls1%miter==3 .or. dls1%miter==4 ) lenwk = 5*dls1%n
-            if ( dls1%miter==9 ) lenwk = 2*dls1%n
+            me%dls1%lyh = 21
+            if ( Istate==1 ) me%dls1%nyh = me%dls1%n
+            me%dls1%lwm = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh
+            if ( me%dls1%miter==0 ) lenwk = 0
+            if ( me%dls1%miter==1 ) lenwk = me%dls1%n*(me%dlpk%maxl+2) + me%dlpk%maxl*me%dlpk%maxl
+            if ( me%dls1%miter==2 ) lenwk = me%dls1%n*(me%dlpk%maxl+2+min(1,me%dlpk%maxl-me%dlpk%kmp)) + (me%dlpk%maxl+3)*me%dlpk%maxl + 1
+            if ( me%dls1%miter==3 .or. me%dls1%miter==4 ) lenwk = 5*me%dls1%n
+            if ( me%dls1%miter==9 ) lenwk = 2*me%dls1%n
             lwp = 0
-            if ( dls1%miter>=1 ) lwp = Iwork(1)
+            if ( me%dls1%miter>=1 ) lwp = Iwork(1)
             lenwm = lenwk + lwp
-            dlpk%locwp = lenwk + 1
-            dls1%lewt = dls1%lwm + lenwm
-            dls1%lsavf = dls1%lewt + dls1%n
-            dlpk%lsavx = dls1%lsavf + dls1%n
-            dls1%lacor = dlpk%lsavx + dls1%n
-            if ( dls1%miter==0 ) dls1%lacor = dls1%lsavf + dls1%n
-            lenrw = dls1%lacor + dls1%n - 1
+            me%dlpk%locwp = lenwk + 1
+            me%dls1%lewt = me%dls1%lwm + lenwm
+            me%dls1%lsavf = me%dls1%lewt + me%dls1%n
+            me%dlpk%lsavx = me%dls1%lsavf + me%dls1%n
+            me%dls1%lacor = me%dlpk%lsavx + me%dls1%n
+            if ( me%dls1%miter==0 ) me%dls1%lacor = me%dls1%lsavf + me%dls1%n
+            lenrw = me%dls1%lacor + me%dls1%n - 1
             Iwork(17) = lenrw
-            dls1%liwm = 31
+            me%dls1%liwm = 31
             leniwk = 0
-            if ( dls1%miter==1 ) leniwk = dlpk%maxl
+            if ( me%dls1%miter==1 ) leniwk = me%dlpk%maxl
             liwp = 0
-            if ( dls1%miter>=1 ) liwp = Iwork(2)
+            if ( me%dls1%miter>=1 ) liwp = Iwork(2)
             leniw = 30 + leniwk + liwp
-            dlpk%lociwp = leniwk + 1
+            me%dlpk%lociwp = leniwk + 1
             Iwork(18) = leniw
             if ( lenrw>Lrw ) then
                msg = 'DLSODPK-  RWORK length needed, LENRW(=I1), exceeds LRW(=I2) '
@@ -19313,7 +19326,7 @@ else
 !  Check RTOL and ATOL for legality. ------------------------------------
                rtoli = Rtol(1)
                atoli = Atol(1)
-               do i = 1, dls1%n
+               do i = 1, me%dls1%n
                   if ( Itol>=3 ) rtoli = Rtol(i)
                   if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                   if ( rtoli<0.0D0 ) then
@@ -19327,8 +19340,8 @@ else
                   endif
                enddo
 !  Load SQRT(N) and its reciprocal in Common. ---------------------------
-               dlpk%sqrtn = sqrt(real(dls1%n))
-               dlpk%rsqrtn = 1.0D0/dlpk%sqrtn
+               me%dlpk%sqrtn = sqrt(real(me%dls1%n))
+               me%dlpk%rsqrtn = 1.0D0/me%dlpk%sqrtn
                if ( Istate==1 ) then
 ! -----------------------------------------------------------------------
 !  Block C.
@@ -19337,54 +19350,54 @@ else
 !  and the calculation of the initial step size.
 !  The error weights in EWT are inverted after being loaded.
 ! -----------------------------------------------------------------------
-                  dls1%uround = epsilon(0.0d0)
-                  dls1%tn = T
+                  me%dls1%uround = epsilon(0.0d0)
+                  me%dls1%tn = T
                   if ( Itask==4 .or. Itask==5 ) then
                      tcrit = Rwork(1)
                      if ( (tcrit-Tout)*(Tout-T)<0.0D0 ) goto 900
                      if ( h0/=0.0D0 .and. (T+h0-tcrit)*h0>0.0D0 ) h0 = tcrit - T
                   endif
-                  dls1%jstart = 0
-                  dls1%nhnil = 0
-                  dls1%nst = 0
-                  dls1%nje = 0
-                  dls1%nslast = 0
+                  me%dls1%jstart = 0
+                  me%dls1%nhnil = 0
+                  me%dls1%nst = 0
+                  me%dls1%nje = 0
+                  me%dls1%nslast = 0
                   nli0 = 0
                   nni0 = 0
                   ncfn0 = 0
                   ncfl0 = 0
                   nwarn = 0
-                  dls1%hu = 0.0D0
-                  dls1%nqu = 0
-                  dls1%ccmax = 0.3D0
-                  dls1%maxcor = 3
-                  dls1%msbp = 20
-                  dls1%mxncf = 10
-                  dlpk%nni = 0
-                  dlpk%nli = 0
-                  dlpk%nps = 0
-                  dlpk%ncfn = 0
-                  dlpk%ncfl = 0
+                  me%dls1%hu = 0.0D0
+                  me%dls1%nqu = 0
+                  me%dls1%ccmax = 0.3D0
+                  me%dls1%maxcor = 3
+                  me%dls1%msbp = 20
+                  me%dls1%mxncf = 10
+                  me%dlpk%nni = 0
+                  me%dlpk%nli = 0
+                  me%dlpk%nps = 0
+                  me%dlpk%ncfn = 0
+                  me%dlpk%ncfl = 0
 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
-                  lf0 = dls1%lyh + dls1%nyh
+                  lf0 = me%dls1%lyh + me%dls1%nyh
                   call call_f(f,Neq,T,Y,Rwork(lf0))
-                  dls1%nfe = 1
+                  me%dls1%nfe = 1
 !  Load the initial value vector in YH. ---------------------------------
-                  do i = 1, dls1%n
-                     Rwork(i+dls1%lyh-1) = Y(i)
+                  do i = 1, me%dls1%n
+                     Rwork(i+me%dls1%lyh-1) = Y(i)
                   enddo
 !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
-                  dls1%nq = 1
-                  dls1%h = 1.0D0
-                  call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-                  do i = 1, dls1%n
-                     if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
-                        ewti = Rwork(dls1%lewt+i-1)
+                  me%dls1%nq = 1
+                  me%dls1%h = 1.0D0
+                  call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+                  do i = 1, me%dls1%n
+                     if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
+                        ewti = Rwork(me%dls1%lewt+i-1)
                         msg = 'DLSODPK-  EWT(I1) is R1 .le. 0.0        '
                         call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0D0)
                         goto 1100
                      else
-                        Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+                        Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
                      endif
                   enddo
 ! -----------------------------------------------------------------------
@@ -19406,28 +19419,28 @@ else
                   if ( h0==0.0D0 ) then
                      tdist = abs(Tout-T)
                      w0 = max(abs(T),abs(Tout))
-                     if ( tdist<2.0D0*dls1%uround*w0 ) then
+                     if ( tdist<2.0D0*me%dls1%uround*w0 ) then
                         msg = 'DLSODPK- TOUT(=R1) too close to T(=R2) to start integration.'
                         call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                         goto 1100
                      else
                         tol = Rtol(1)
                         if ( Itol>2 ) then
-                           do i = 1, dls1%n
+                           do i = 1, me%dls1%n
                               tol = max(tol,Rtol(i))
                            enddo
                         endif
                         if ( tol<=0.0D0 ) then
                            atoli = Atol(1)
-                           do i = 1, dls1%n
+                           do i = 1, me%dls1%n
                               if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                               ayi = abs(Y(i))
                               if ( ayi/=0.0D0 ) tol = max(tol,atoli/ayi)
                            enddo
                         endif
-                        tol = max(tol,100.0D0*dls1%uround)
+                        tol = max(tol,100.0D0*me%dls1%uround)
                         tol = min(tol,0.001D0)
-                        sum = dvnorm(dls1%n,Rwork(lf0),Rwork(dls1%lewt))
+                        sum = dvnorm(me%dls1%n,Rwork(lf0),Rwork(me%dls1%lewt))
                         sum = 1.0D0/(tol*w0*w0) + tol*sum**2
                         h0 = 1.0D0/sqrt(sum)
                         h0 = min(h0,tdist)
@@ -19435,27 +19448,27 @@ else
                      endif
                   endif
 !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-                  rh = abs(h0)*dls1%hmxi
+                  rh = abs(h0)*me%dls1%hmxi
                   if ( rh>1.0D0 ) h0 = h0/rh
 !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-                  dls1%h = h0
-                  do i = 1, dls1%n
+                  me%dls1%h = h0
+                  do i = 1, me%dls1%n
                      Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
                   enddo
                   goto 200
                else
 !  If ISTATE = 3, set flag to signal parameter changes to DSTODPK. ------
-                  dls1%jstart = -1
-                  if ( dls1%nq>dls1%maxord ) then
+                  me%dls1%jstart = -1
+                  if ( me%dls1%nq>me%dls1%maxord ) then
 !  MAXORD was reduced below NQ.  Copy YH(*,MAXORD+2) into SAVF. ---------
-                     do i = 1, dls1%n
-                        Rwork(i+dls1%lsavf-1) = Rwork(i+dls1%lwm-1)
+                     do i = 1, me%dls1%n
+                        Rwork(i+me%dls1%lsavf-1) = Rwork(i+me%dls1%lwm-1)
                      enddo
                   endif
-                  if ( dls1%n/=dls1%nyh ) then
+                  if ( me%dls1%n/=me%dls1%nyh ) then
 !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
-                     i1 = dls1%lyh + dls1%l*dls1%nyh
-                     i2 = dls1%lyh + (dls1%maxord+1)*dls1%nyh - 1
+                     i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
+                     i2 = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh - 1
                      if ( i1<=i2 ) then
                         do i = i1, i2
                            Rwork(i) = 0.0D0
@@ -19473,52 +19486,52 @@ else
 !  and is to check stop conditions before taking a step.
 ! -----------------------------------------------------------------------
  50   continue
-   dls1%nslast = dls1%nst
-   nli0 = dlpk%nli
-   nni0 = dlpk%nni
-   ncfn0 = dlpk%ncfn
-   ncfl0 = dlpk%ncfl
+   me%dls1%nslast = me%dls1%nst
+   nli0 = me%dlpk%nli
+   nni0 = me%dlpk%nni
+   ncfn0 = me%dlpk%ncfn
+   ncfl0 = me%dlpk%ncfl
    nwarn = 0
    select case (Itask)
    case (2)
       goto 100
    case (3)
-      tp = dls1%tn - dls1%hu*(1.0D0+100.0D0*dls1%uround)
-      if ( (tp-Tout)*dls1%h>0.0D0 ) then
+      tp = me%dls1%tn - me%dls1%hu*(1.0D0+100.0D0*me%dls1%uround)
+      if ( (tp-Tout)*me%dls1%h>0.0D0 ) then
          msg = 'DLSODPK-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2) '
          call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
          goto 1100
       else
-         if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) goto 300
+         if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) goto 300
          goto 100
       endif
    case (4)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 800
-      if ( (tcrit-Tout)*dls1%h<0.0D0 ) goto 900
-      if ( (dls1%tn-Tout)*dls1%h>=0.0D0 ) then
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 800
+      if ( (tcrit-Tout)*me%dls1%h<0.0D0 ) goto 900
+      if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0D0 ) then
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          if ( iflag/=0 ) goto 1000
          T = Tout
          goto 400
       endif
    case (5)
       tcrit = Rwork(1)
-      if ( (dls1%tn-tcrit)*dls1%h>0.0D0 ) goto 800
+      if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0D0 ) goto 800
    case default
-      if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-      call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+      if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+      call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
       if ( iflag/=0 ) goto 1000
       T = Tout
       goto 400
    endselect
-   hmx = abs(dls1%tn) + abs(dls1%h)
-   ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+   hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+   ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
    if ( ihit ) goto 300
-   tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-   if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-      dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-      if ( Istate==2 ) dls1%jstart = -2
+   tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+   if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+      me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+      if ( Istate==2 ) me%dls1%jstart = -2
    endif
 endif
 ! -----------------------------------------------------------------------
@@ -19534,7 +19547,7 @@ endif
 !  and check for H below the roundoff level in T.
 ! -----------------------------------------------------------------------
  100  continue
-if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
+if ( (me%dls1%nst-me%dls1%nslast)>=me%dls1%mxstep ) then
 ! -----------------------------------------------------------------------
 !  Block H.
 !  The following block handles all unsuccessful returns other than
@@ -19547,17 +19560,17 @@ if ( (dls1%nst-dls1%nslast)>=dls1%mxstep ) then
    msg = 'DLSODPK-  At current T (=R1), MXSTEP (=I1) steps  '
    call xerrwd(msg,50,201,0,0,0,0,0,0.0D0,0.0D0)
    msg = '      taken on this call before reaching TOUT     '
-   call xerrwd(msg,50,201,0,1,dls1%mxstep,0,1,dls1%tn,0.0D0)
+   call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0D0)
    Istate = -1
    goto 600
 else
-   nstd = dls1%nst - dls1%nslast
-   nnid = dlpk%nni - nni0
+   nstd = me%dls1%nst - me%dls1%nslast
+   nnid = me%dlpk%nni - nni0
    if ( nstd>=10 .and. nnid/=0 ) then
-      avdim = real(dlpk%nli-nli0)/real(nnid)
-      rcfn = real(dlpk%ncfn-ncfn0)/real(nstd)
-      rcfl = real(dlpk%ncfl-ncfl0)/real(nnid)
-      lavd = avdim>(dlpk%maxl-0.05D0)
+      avdim = real(me%dlpk%nli-nli0)/real(nnid)
+      rcfn = real(me%dlpk%ncfn-ncfn0)/real(nstd)
+      rcfl = real(me%dlpk%ncfl-ncfl0)/real(nnid)
+      lavd = avdim>(me%dlpk%maxl-0.05D0)
       lcfn = rcfn>0.9D0
       lcfl = rcfl>0.9D0
       lwarn = lavd .or. lcfn .or. lcfl
@@ -19570,7 +19583,7 @@ else
             endif
             if ( lavd ) then
                msg = '      at T = R1 by average no. of linear iterations = R2    '
-               call xerrwd(msg,60,111,0,0,0,0,2,dls1%tn,avdim)
+               call xerrwd(msg,60,111,0,0,0,0,2,me%dls1%tn,avdim)
             endif
             if ( lcfn ) then
                msg = 'DLSODPK- Warning. Poor iterative algorithm performance seen '
@@ -19578,7 +19591,7 @@ else
             endif
             if ( lcfn ) then
                msg = '      at T = R1 by nonlinear convergence failure rate = R2  '
-               call xerrwd(msg,60,112,0,0,0,0,2,dls1%tn,rcfn)
+               call xerrwd(msg,60,112,0,0,0,0,2,me%dls1%tn,rcfn)
             endif
             if ( lcfl ) then
                msg = 'DLSODPK- Warning. Poor iterative algorithm performance seen '
@@ -19586,59 +19599,59 @@ else
             endif
             if ( lcfl ) then
                msg = '      at T = R1 by linear convergence failure rate = R2     '
-               call xerrwd(msg,60,113,0,0,0,0,2,dls1%tn,rcfl)
+               call xerrwd(msg,60,113,0,0,0,0,2,me%dls1%tn,rcfl)
             endif
          endif
       endif
    endif
-   call dewset(dls1%n,Itol,Rtol,Atol,Rwork(dls1%lyh),Rwork(dls1%lewt))
-   do i = 1, dls1%n
-      if ( Rwork(i+dls1%lewt-1)<=0.0D0 ) then
+   call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+   do i = 1, me%dls1%n
+      if ( Rwork(i+me%dls1%lewt-1)<=0.0D0 ) then
 !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
-         ewti = Rwork(dls1%lewt+i-1)
+         ewti = Rwork(me%dls1%lewt+i-1)
          msg = 'DLSODPK-  At T (=R1), EWT(I1) has become R2.le.0. '
-         call xerrwd(msg,50,202,0,1,i,0,2,dls1%tn,ewti)
+         call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
          Istate = -6
          goto 600
       else
-         Rwork(i+dls1%lewt-1) = 1.0D0/Rwork(i+dls1%lewt-1)
+         Rwork(i+me%dls1%lewt-1) = 1.0D0/Rwork(i+me%dls1%lewt-1)
       endif
    enddo
 endif
  200  continue
-tolsf = dls1%uround*dvnorm(dls1%n,Rwork(dls1%lyh),Rwork(dls1%lewt))
+tolsf = me%dls1%uround*dvnorm(me%dls1%n,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
 if ( tolsf<=1.0D0 ) then
-   if ( (dls1%tn+dls1%h)==dls1%tn ) then
-      dls1%nhnil = dls1%nhnil + 1
-      if ( dls1%nhnil<=dls1%mxhnil ) then
+   if ( (me%dls1%tn+me%dls1%h)==me%dls1%tn ) then
+      me%dls1%nhnil = me%dls1%nhnil + 1
+      if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
          msg = 'DLSODPK-  Warning..Internal T(=R1) and H(=R2) are '
          call xerrwd(msg,50,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '      such that in the machine, T + H = T on the next step  '
          call xerrwd(msg,60,101,0,0,0,0,0,0.0D0,0.0D0)
          msg = '     (H = step size). Solver will continue anyway.'
-         call xerrwd(msg,50,101,0,0,0,0,2,dls1%tn,dls1%h)
-         if ( dls1%nhnil>=dls1%mxhnil ) then
+         call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+         if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
             msg = 'DLSODPK-  Above warning has been issued I1 times. '
             call xerrwd(msg,50,102,0,0,0,0,0,0.0D0,0.0D0)
             msg = '     It will not be issued again for this problem.'
-            call xerrwd(msg,50,102,0,1,dls1%mxhnil,0,0,0.0D0,0.0D0)
+            call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0D0,0.0D0)
          endif
       endif
    endif
 ! -----------------------------------------------------------------------
 !      CALL DSTODPK(NEQ,Y,YH,NYH,YH,EWT,SAVF,SAVX,ACOR,WM,IWM,f,JAC,PSOL)
 ! -----------------------------------------------------------------------
-   call dstodpk(Neq,Y,Rwork(dls1%lyh),dls1%nyh,Rwork(dls1%lyh),Rwork(dls1%lewt), &
-   & Rwork(dls1%lsavf),Rwork(dlpk%lsavx),                &
-              & Rwork(dls1%lacor),Rwork(dls1%lwm),Iwork(dls1%liwm),f,jac,psol)
-   kgo = 1 - dls1%kflag
+   call dstodpk(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
+   & Rwork(me%dls1%lsavf),Rwork(me%dlpk%lsavx),                &
+              & Rwork(me%dls1%lacor),Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),f,jac,psol)
+   kgo = 1 - me%dls1%kflag
    select case (kgo)
    case (2)
 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
       msg = 'DLSODPK-  At T(=R1), step size H(=R2), the error  '
       call xerrwd(msg,50,204,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      test failed repeatedly or with ABS(H) = HMIN'
-      call xerrwd(msg,50,204,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -4
       goto 500
    case (3)
@@ -19648,7 +19661,7 @@ if ( tolsf<=1.0D0 ) then
       msg = '      corrector convergence failed repeatedly     '
       call xerrwd(msg,50,205,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      or with ABS(H) = HMIN   '
-      call xerrwd(msg,30,205,0,0,0,0,2,dls1%tn,dls1%h)
+      call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
       Istate = -5
       goto 500
    case (4)
@@ -19656,7 +19669,7 @@ if ( tolsf<=1.0D0 ) then
       msg = 'DLSODPK-  At T (=R1) an unrecoverable error return'
       call xerrwd(msg,50,205,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      was made from Subroutine PSOL     '
-      call xerrwd(msg,40,205,0,0,0,0,1,dls1%tn,0.0D0)
+      call xerrwd(msg,40,205,0,0,0,0,1,me%dls1%tn,0.0D0)
       Istate = -7
       goto 600
    case default
@@ -19665,45 +19678,45 @@ if ( tolsf<=1.0D0 ) then
 !  The following block handles the case of a successful return from the
 !  core integrator (KFLAG = 0).  Test for stop conditions.
 ! -----------------------------------------------------------------------
-      dls1%init = 1
+      me%dls1%init = 1
       select case (Itask)
       case (2)
       case (3)
 !  ITASK = 3.  Jump to exit if TOUT was reached. ------------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
       case (4)
 !  ITASK = 4.  See if TOUT or TCRIT was reached.  Adjust H if necessary.
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) then
-            hmx = abs(dls1%tn) + abs(dls1%h)
-            ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) then
+            hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+            ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
             if ( .not.(ihit) ) then
-               tnext = dls1%tn + dls1%h*(1.0D0+4.0D0*dls1%uround)
-               if ( (tnext-tcrit)*dls1%h>0.0D0 ) then
-                  dls1%h = (tcrit-dls1%tn)*(1.0D0-4.0D0*dls1%uround)
-                  dls1%jstart = -2
+               tnext = me%dls1%tn + me%dls1%h*(1.0D0+4.0D0*me%dls1%uround)
+               if ( (tnext-tcrit)*me%dls1%h>0.0D0 ) then
+                  me%dls1%h = (tcrit-me%dls1%tn)*(1.0D0-4.0D0*me%dls1%uround)
+                  me%dls1%jstart = -2
                endif
                goto 100
             endif
          else
-            call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+            call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
             T = Tout
             goto 400
          endif
       case (5)
 !  ITASK = 5.  see if TCRIT was reached and jump to exit. ---------------
-         hmx = abs(dls1%tn) + abs(dls1%h)
-         ihit = abs(dls1%tn-tcrit)<=100.0D0*dls1%uround*hmx
+         hmx = abs(me%dls1%tn) + abs(me%dls1%h)
+         ihit = abs(me%dls1%tn-tcrit)<=100.0D0*me%dls1%uround*hmx
       case default
 !  ITASK = 1.  If TOUT has been reached, interpolate. -------------------
-         if ( (dls1%tn-Tout)*dls1%h<0.0D0 ) goto 100
-         call dintdy(Tout,0,Rwork(dls1%lyh),dls1%nyh,Y,iflag)
+         if ( (me%dls1%tn-Tout)*me%dls1%h<0.0D0 ) goto 100
+         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
          T = Tout
          goto 400
       endselect
    endselect
 else
    tolsf = tolsf*2.0D0
-   if ( dls1%nst==0 ) then
+   if ( me%dls1%nst==0 ) then
       msg = 'DLSODPK-  At start of problem, too much accuracy  '
       call xerrwd(msg,50,26,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      requested for precision of machine..  See TOLSF (=R1) '
@@ -19715,7 +19728,7 @@ else
       msg = 'DLSODPK-  At T (=R1), too much accuracy requested '
       call xerrwd(msg,50,203,0,0,0,0,0,0.0D0,0.0D0)
       msg = '      for precision of machine..  See TOLSF (=R2) '
-      call xerrwd(msg,50,203,0,0,0,0,2,dls1%tn,tolsf)
+      call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
       Rwork(14) = tolsf
       Istate = -2
       goto 600
@@ -19729,35 +19742,35 @@ endif
 !  work arrays before returning.
 ! -----------------------------------------------------------------------
  300  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
+T = me%dls1%tn
 if ( Itask==4 .or. Itask==5 ) then
    if ( ihit ) T = tcrit
 endif
  400  continue
 Istate = 2
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
-Iwork(19) = dlpk%nni
-Iwork(20) = dlpk%nli
-Iwork(21) = dlpk%nps
-Iwork(22) = dlpk%ncfn
-Iwork(23) = dlpk%ncfl
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
+Iwork(19) = me%dlpk%nni
+Iwork(20) = me%dlpk%nli
+Iwork(21) = me%dlpk%nps
+Iwork(22) = me%dlpk%ncfn
+Iwork(23) = me%dlpk%ncfl
 return
 !  Compute IMXER if relevant. -------------------------------------------
  500  continue
 big = 0.0D0
 imxer = 1
-do i = 1, dls1%n
-   size = abs(Rwork(i+dls1%lacor-1)*Rwork(i+dls1%lewt-1))
+do i = 1, me%dls1%n
+   size = abs(Rwork(i+me%dls1%lacor-1)*Rwork(i+me%dls1%lewt-1))
    if ( big<size ) then
       big = size
       imxer = i
@@ -19766,23 +19779,23 @@ enddo
 Iwork(16) = imxer
 !  Set Y vector, T, and optional outputs. -------------------------------
  600  continue
-do i = 1, dls1%n
-   Y(i) = Rwork(i+dls1%lyh-1)
+do i = 1, me%dls1%n
+   Y(i) = Rwork(i+me%dls1%lyh-1)
 enddo
-T = dls1%tn
-Rwork(11) = dls1%hu
-Rwork(12) = dls1%h
-Rwork(13) = dls1%tn
-Iwork(11) = dls1%nst
-Iwork(12) = dls1%nfe
-Iwork(13) = dls1%nje
-Iwork(14) = dls1%nqu
-Iwork(15) = dls1%nq
-Iwork(19) = dlpk%nni
-Iwork(20) = dlpk%nli
-Iwork(21) = dlpk%nps
-Iwork(22) = dlpk%ncfn
-Iwork(23) = dlpk%ncfl
+T = me%dls1%tn
+Rwork(11) = me%dls1%hu
+Rwork(12) = me%dls1%h
+Rwork(13) = me%dls1%tn
+Iwork(11) = me%dls1%nst
+Iwork(12) = me%dls1%nfe
+Iwork(13) = me%dls1%nje
+Iwork(14) = me%dls1%nqu
+Iwork(15) = me%dls1%nq
+Iwork(19) = me%dlpk%nni
+Iwork(20) = me%dlpk%nli
+Iwork(21) = me%dlpk%nps
+Iwork(22) = me%dlpk%ncfn
+Iwork(23) = me%dlpk%ncfl
 return
  700  continue
 msg = 'DLSODPK-  MF (=I1) illegal.   '
@@ -19790,7 +19803,7 @@ call xerrwd(msg,30,8,0,1,Mf,0,0,0.0D0,0.0D0)
 goto 1100
  800  continue
 msg = 'DLSODPK-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)  '
-call xerrwd(msg,60,24,0,0,0,0,2,tcrit,dls1%tn)
+call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
 goto 1100
  900  continue
 msg = 'DLSODPK-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)  '

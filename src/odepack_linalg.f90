@@ -98,7 +98,7 @@ contains
 !     19920310  Corrected definition of LX in DESCRIPTION.  (WRB)
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 
-subroutine daxpy(N,Da,Dx,Incx,Dy,Incy)
+recursive subroutine daxpy(N,Da,Dx,Incx,Dy,Incy)
 !
 integer , intent(in)          :: N
 real(kind=dp) , intent(in)    :: Da
@@ -236,7 +236,7 @@ end subroutine daxpy
 !     19920310  Corrected definition of LX in DESCRIPTION.  (WRB)
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 ! ### END PROLOGUE  DCOPY
-subroutine dcopy(N,Dx,Incx,Dy,Incy)
+recursive subroutine dcopy(N,Dx,Incx,Dy,Incy)
 !
 integer , intent(in) :: N
 real(kind=dp) , intent(in) :: Dx(*)
@@ -364,7 +364,7 @@ end subroutine dcopy
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 ! ### END PROLOGUE  DDOT
 
-pure function ddot(N,Dx,Incx,Dy,Incy)
+pure recursive function ddot(N,Dx,Incx,Dy,Incy)
 !
 real(kind=dp)            :: ddot
 integer,intent(in)       :: N
@@ -544,7 +544,7 @@ end function ddot
 !               (WRB)
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 !
-subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
+recursive subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
 !
 integer , intent(in) :: Lda
 real(kind=dp) , intent(inout) :: Abd(Lda,*)
@@ -750,7 +750,7 @@ end subroutine dgbfa
 !               (WRB)
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 !
-subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
+recursive subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
 !
 integer,intent(in)          :: Lda
 real(kind=dp)               :: Abd(Lda,*)
@@ -912,7 +912,7 @@ end subroutine dgbsl
 !             (WRB)
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 !
-subroutine dgefa(A,Lda,N,Ipvt,Info)
+recursive subroutine dgefa(A,Lda,N,Ipvt,Info)
 !
 integer,intent(in)          :: Lda
 real(kind=dp),intent(inout) :: A(Lda,*)
@@ -1068,7 +1068,7 @@ end subroutine dgefa
 !               (WRB)
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 !
-subroutine dgesl(A,Lda,N,Ipvt,B,Job)
+recursive subroutine dgesl(A,Lda,N,Ipvt,B,Job)
 !
 integer,intent(in)          :: Lda
 real(kind=dp)               :: A(Lda,*)
@@ -1226,7 +1226,7 @@ end subroutine dgesl
 !   https://doi.org/10.1145/355769.355771
 !
 !-----------------------------------------------------------------------------------------------------------------------------------
-pure function DNRM2( n, x, incx )
+pure recursive function DNRM2( n, x, incx )
    real(dp) :: DNRM2
 !
 !  -- Reference BLAS level1 routine (version 3.9.1) --
@@ -1404,7 +1404,7 @@ end function
 !               (WRB)
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 !
-subroutine dscal(N,Da,Dx,Incx)
+recursive subroutine dscal(N,Da,Dx,Incx)
 !
 integer,intent(in)          :: N
 real(kind=dp),intent(in)    :: Da
@@ -1512,7 +1512,7 @@ end subroutine dscal
 !               (WRB)
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 !
-function idamax(N,Dx,Incx)
+recursive function idamax(N,Dx,Incx)
 !
 integer                  :: idamax
 integer,intent(in)       :: N

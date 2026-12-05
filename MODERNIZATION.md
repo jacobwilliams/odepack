@@ -57,7 +57,7 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 | 2 | Compatibility harness: netlib sources in `compat/odepack`, the nine demos at full precision, `pixi run compat` in CI. | done |
 | 3 | Scenario harness `compat/difftest.F90` (519 scenarios) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
 | 4 | Real modules instead of `include` files; explicit interfaces for every procedure argument that the library calls; no `-std=legacy`, no implicit typing (Phase 1). | done |
-| 5 | All state in a derived type; routines type-bound and `recursive` (Phase 2). | |
+| 5 | All state in a derived type: `odepack_class`, with `odepack_solver` binding the drivers; all routines `recursive`; tested with interleaved, nested, copied and parallel (OpenMP) solvers (Phase 2). | done |
 | 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). | |
 | 7 | Object-oriented API (Phase 4). | |
 | 8 | Thread-safe error reporting (Phase 5). | |
@@ -172,19 +172,50 @@ explicit public list:
 
 ### Phase 2 -- state in a derived type
 
-- Move the module-level state (`dls1`, `dlss`, `dlsa`, `dlsr`, `dlpk`, `dls`)
-  and all `save`d locals into one solver class (with extensions where a
-  family needs more state).
-- All routines take the solver as their first argument; the public ones are
-  type-bound. All routines are `recursive`.
-- The user routines receive the solver (`class(...)`), so problem data can be
-  carried by extending the type.
-- The `DSRC*` save/restore routines become unnecessary (each solver holds its
-  own state); they are kept only as long as the compatibility harness needs
-  them.
-- A test like divalib's `test_instances`: two solvers give bit-identical
-  results when run alone, interleaved, or one nested inside the other's
-  callback.
+Done.
+
+- **State type.** The former COMMON blocks (`dls1`, `dls`, `dlss`, `dlsa`,
+  `dlsr`, `dlpk`) are components of `odepack_class` (in `odepack_state`).
+  All their components are default-initialized to zero, matching the static
+  (zero-filled) COMMON storage they replace; for example, DLSODE's
+  "ISTATE > 1 but not initialized" check reads `dls1%init` before anything
+  sets it.
+- **Saved locals.** There were no saved variables other than constants:
+  `MORD`, `MXSTP0`, `MXHNL0`, `LENRAT` (in the drivers) and `LRATIO` (in
+  ODRV), set by DATA and never changed. They are now parameters.
+- **Calls.** The 50 routines that use the state, directly or through the
+  routines they call, take it as their first argument, `me`. This includes
+  every routine passed as `PJAC` or `SLVS` (their interfaces have `me` too).
+  Routines without state (BLAS/LINPACK, the sparse package, the norms) are
+  unchanged.
+- **`recursive`.** Every routine is `recursive`, so a callback may run
+  another integration, and all locals are on the stack.
+- **`odepack_solver`** (in `odepack_drivers`) extends `odepack_class` and
+  binds the nine drivers and `dintdy`, with the original calling sequences:
+  `call s%dlsode(f, neq, y, t, tout, ...)`. Any number of solvers can be
+  used at the same time. Copying a solver (`s2 = s1`, with its `RWORK` and
+  `IWORK`) replaces the `DSRC*` save/restore routines.
+- **`M_odepack`** keeps the original routines (`DLSODE`, ..., `DINTDY`,
+  `DSRCOM`, ...) working on one built-in solver, so existing programs, the
+  examples and the compatibility harness are unchanged (and give the same
+  results). It no longer exports the internal routines that now need the
+  state (`DSTODE`, `DPREPJ`, `DSOLSY`, `DRCHEK`, ...), nor the former COMMON
+  block variables.
+- **Tests.** `test/test_instances.f90` checks that solvers give
+  bit-identical results when run alone, interleaved (DLSODE, DLSODA and
+  DLSODAR in turn), nested (a whole DLSODA integration inside DLSODE's
+  `F`), and after copying a solver mid-run; and that the legacy DLSODE
+  matches `solver%dlsode`. `test/test_threads.f90` runs 64 sets of these
+  integrations in parallel OpenMP threads (`pixi run test-threads`, also
+  in CI); all match the serial run.
+
+**Remaining global state:** the message handler's unit and on/off flag
+(`XSETUN`, `XSETF`), which are only read when a message is printed. They
+are handled in Phase 5.
+
+**Not done here** (moved to Phase 4): the user routines still have the
+original arguments; they do not receive the solver. The new API will need
+that, so that problem data can be carried by extending the solver type.
 
 ### Phase 3 -- modern code
 

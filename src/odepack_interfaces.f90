@@ -5,6 +5,7 @@
 !! routines `external`, so these interfaces are not imposed on user code:
 !! they are used inside the library, where the routines are called.
 module odepack_interfaces
+use odepack_state, only: odepack_class
 implicit none
 integer,parameter :: dp=kind(0.0d0)
 private
@@ -133,9 +134,10 @@ abstract interface
    end subroutine krylov_psol
 
    !> PJAC of DSTODE and DSTODA: DPREPJ, DPRJS, DPRJA
-   subroutine pjac_explicit(neq, y, yh, nyh, ewt, ftem, savf, wm, iwm, f, jac)
-      import :: dp
+   subroutine pjac_explicit(me, neq, y, yh, nyh, ewt, ftem, savf, wm, iwm, f, jac)
+      import :: dp, odepack_class
       implicit none
+      class(odepack_class), intent(inout) :: me
       integer :: neq(*)
       real(kind=dp), intent(inout) :: y(*)
       integer, intent(in) :: nyh
@@ -149,9 +151,10 @@ abstract interface
    end subroutine pjac_explicit
 
    !> PJAC of DSTODI: DPREPJI, DPJIBT, DPRJIS
-   subroutine pjac_implicit(neq, y, yh, nyh, ewt, rtem, savr, s, wm, iwm, res, jac, adda)
-      import :: dp
+   subroutine pjac_implicit(me, neq, y, yh, nyh, ewt, rtem, savr, s, wm, iwm, res, jac, adda)
+      import :: dp, odepack_class
       implicit none
+      class(odepack_class), intent(inout) :: me
       integer :: neq(*)
       real(kind=dp), intent(inout) :: y(*)
       integer, intent(in) :: nyh
@@ -166,9 +169,10 @@ abstract interface
    end subroutine pjac_implicit
 
    !> SLVS of the step routines: DSOLSY, DSOLSS, DSLSBT
-   subroutine slvs_any(wm, iwm, x, tem)
-      import :: dp
+   subroutine slvs_any(me, wm, iwm, x, tem)
+      import :: dp, odepack_class
       implicit none
+      class(odepack_class), intent(inout) :: me
       real(kind=dp), intent(inout) :: wm(*)
       integer :: iwm(*)
       real(kind=dp), intent(inout) :: x(*)

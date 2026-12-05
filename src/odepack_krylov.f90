@@ -61,8 +61,9 @@ contains
 !! In addition, this routine uses the Common variables TN, N, NFE.
 !
 !-----------------------------------------------------------------------
-subroutine datp(Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
+recursive subroutine datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
 
+class(odepack_class), intent(inout) :: me   !! the solver state
 integer                     :: Neq(*)
 real(kind=dp)               :: Y(*)
 real(kind=dp),intent(in)    :: Savf(*)
@@ -76,23 +77,23 @@ real(kind=dp),intent(inout) :: W(*)
 real(kind=dp) :: fac, pnrm, rpnrm
 integer :: i
 
-   pnrm = dvnorm(dls1%n,P,Wght)
+   pnrm = dvnorm(me%dls1%n,P,Wght)
    rpnrm = 1.0D0/pnrm
    !X!call dcopy(dls1%n,Y,1,W,1)
-   W(1:dls1%n) = Y(1:dls1%n)!X!
+   W(1:me%dls1%n) = Y(1:me%dls1%n)!X!
 
-   do i = 1, dls1%n
+   do i = 1, me%dls1%n
       Y(i) = W(i) + P(i)*rpnrm
    enddo
 
-   call f(Neq,dls1%tn,Y,Wk)
+   call f(Neq,me%dls1%tn,Y,Wk)
 
-   dls1%nfe = dls1%nfe + 1
+   me%dls1%nfe = me%dls1%nfe + 1
    !X!call dcopy(dls1%n,W,1,Y,1)
-   Y(1:dls1%n) = W(1:dls1%n)!X!
+   Y(1:me%dls1%n) = W(1:me%dls1%n)!X!
    fac = Hl0*pnrm
 
-   do i = 1, dls1%n
+   do i = 1, me%dls1%n
       W(i) = P(i) - fac*(Wk(i)-Savf(i))
    enddo
 
@@ -179,8 +180,9 @@ end subroutine datp
 !!
 !! In addition, this routine uses the Common variables TN, N, NFE.
 !-----------------------------------------------------------------------
-subroutine datv(Neq,Y,Savf,V,Wght,Ftem,f,psol,Z,Vtem,Wp,Iwp,Hl0,Jpre,Ier,Npsl)
+recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,f,psol,Z,Vtem,Wp,Iwp,Hl0,Jpre,Ier,Npsl)
 
+class(odepack_class), intent(inout) :: me   !! the solver state
 integer                     :: Neq(*)
 real(kind=dp)               :: Y(*)
 real(kind=dp)               :: Savf(*)
@@ -202,7 +204,7 @@ real(kind=dp) :: fac, rnorm, tempn
 integer :: i
 
    !  Set VTEM = D * V.
-   do i = 1, dls1%n
+   do i = 1, me%dls1%n
       Vtem(i) = V(i)/Wght(i)
    enddo
 
@@ -211,24 +213,24 @@ integer :: i
    if ( Jpre>=2 ) then
 
       !  JPRE = 2 or 3.  Apply inverse of right preconditioner to VTEM.
-      call psol(Neq,dls1%tn,Y,Savf,Ftem,Hl0,Wp,Iwp,Vtem,2,Ier)
+      call psol(Neq,me%dls1%tn,Y,Savf,Ftem,Hl0,Wp,Iwp,Vtem,2,Ier)
       Npsl = Npsl + 1
 
       if ( Ier/=0 ) return
 
       !  Calculate L-2 norm of (D-inverse) * VTEM.
-      do i = 1, dls1%n
+      do i = 1, me%dls1%n
          Z(i) = Vtem(i)*Wght(i)
       enddo
 
-      tempn = dnrm2(dls1%n,Z,1)
+      tempn = dnrm2(me%dls1%n,Z,1)
       rnorm = 1.0D0/tempn
 
       !  Save Y in Z and increment Y by VTEM/norm.
       !X!call dcopy(dls1%n,Y,1,Z,1)
-      Z(1:dls1%n)=Y(1:dls1%n)!X!
+      Z(1:me%dls1%n)=Y(1:me%dls1%n)!X!
 
-      do i = 1, dls1%n
+      do i = 1, me%dls1%n
          Y(i) = Z(i) + Vtem(i)*rnorm
       enddo
 
@@ -237,9 +239,9 @@ integer :: i
 
       !  JPRE = 0 or 1.  Save Y in Z and increment Y by VTEM.
       !X!call dcopy(dls1%n,Y,1,Z,1)
-      Z(1:dls1%n)=Y(1:dls1%n)!X!
+      Z(1:me%dls1%n)=Y(1:me%dls1%n)!X!
 
-      do i = 1, dls1%n
+      do i = 1, me%dls1%n
          Y(i) = Z(i) + Vtem(i)
       enddo
 
@@ -247,28 +249,28 @@ integer :: i
    endif
 
    !  For all JPRE, call F with incremented Y argument, and restore Y.
-   call f(Neq,dls1%tn,Y,Ftem)
-   dls1%nfe = dls1%nfe + 1
+   call f(Neq,me%dls1%tn,Y,Ftem)
+   me%dls1%nfe = me%dls1%nfe + 1
    !X!call dcopy(dls1%n,Z,1,Y,1)
-   Y(1:dls1%n)=Z(1:dls1%n)!X!
+   Y(1:me%dls1%n)=Z(1:me%dls1%n)!X!
 
    !  Set Z = (identity - hl0*Jacobian) * VTEM, using difference quotient.
-   do i = 1, dls1%n
+   do i = 1, me%dls1%n
       Z(i) = Ftem(i) - Savf(i)
    enddo
-   do i = 1, dls1%n
+   do i = 1, me%dls1%n
       Z(i) = Vtem(i) - fac*Z(i)
    enddo
 
    !  Apply inverse of left preconditioner to Z, if nontrivial.
    if ( Jpre/=0 .and. Jpre/=2 ) then
-      call psol(Neq,dls1%tn,Y,Savf,Ftem,Hl0,Wp,Iwp,Z,1,Ier)
+      call psol(Neq,me%dls1%tn,Y,Savf,Ftem,Hl0,Wp,Iwp,Z,1,Ier)
       Npsl = Npsl + 1
       if ( Ier/=0 ) return
    endif
 
    !  Apply D-inverse to Z and return.
-   do i = 1, dls1%n
+   do i = 1, me%dls1%n
       Z(i) = Z(i)*Wght(i)
    enddo
 
@@ -337,7 +339,7 @@ end subroutine datv
 !! : L-2 norm of VNEW.
 !!
 !-----------------------------------------------------------------------
-subroutine dorthog(Vnew,V,Hes,N,Ll,Ldhes,Kmp,Snormw)
+recursive subroutine dorthog(Vnew,V,Hes,N,Ll,Ldhes,Kmp,Snormw)
 
 real(kind=dp)               :: Vnew(*)
 integer                     :: N
@@ -454,7 +456,7 @@ end subroutine dorthog
 !
 !      BLAS called: DAXPY, IDAMAX
 !-----------------------------------------------------------------------
-subroutine dhefa(A,Lda,N,Ipvt,Info,Job)
+recursive subroutine dhefa(A,Lda,N,Ipvt,Info,Job)
 !
 integer , intent(in)          :: Lda
 real(kind=dp) , intent(inout) :: A(Lda,*)
@@ -624,7 +626,7 @@ end subroutine dhefa
 !
 !    BLAS called: DAXPY
 !-----------------------------------------------------------------------
-subroutine dhesl(A,Lda,N,Ipvt,B)
+recursive subroutine dhesl(A,Lda,N,Ipvt,B)
 !
 integer,intent(in)           :: Lda
 real(kind=dp)                :: A(Lda,*)
@@ -717,7 +719,7 @@ end subroutine dhesl
 !    Modification of LINPACK, by Peter Brown, LLNL.
 !    Written 1/13/86.  This version dated 6/20/01.
 !-----------------------------------------------------------------------
-subroutine dheqr(A,Lda,N,Q,Info,Ijob)
+recursive subroutine dheqr(A,Lda,N,Q,Info,Ijob)
 !
 integer,intent(in)          :: Lda
 real(kind=dp),intent(inout) :: A(Lda,*)
@@ -869,7 +871,7 @@ end subroutine dheqr
 !    BLAS called: DAXPY
 !-----------------------------------------------------------------------
 
-subroutine dhels(A,Lda,N,Q,B)
+recursive subroutine dhels(A,Lda,N,Q,B)
 !
 integer,intent(in)          :: Lda
 real(kind=dp)               :: A(Lda,*)
@@ -1033,8 +1035,9 @@ end subroutine dhels
 !!               -1 means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-subroutine dspiom(Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,V,Hes,Ipvt,Liom,Wp,Iwp,Wk,Iflag)
+recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,V,Hes,Ipvt,Liom,Wp,Iwp,Wk,Iflag)
 !
+class(odepack_class), intent(inout) :: me   !! the solver state
 integer , dimension(*) :: Neq
 real(kind=dp) :: Tn
 real(kind=dp) , dimension(*) :: Y
@@ -1111,7 +1114,7 @@ procedure(krylov_psol) :: psol
          !  Call routine DORTHOG to orthogonalize the new vector vnew = V(*,l+1).
          !  Call routine DHEFA to update the factors of HES.
          !-----------------------------------------------------------------------
-         call datv(Neq,Y,Savf,V(1,ll),Wght,X,f,psol,V(1,ll+1),Wk,Wp,Iwp,Hl0,Jpre,ier,Npsl)
+         call datv(me,Neq,Y,Savf,V(1,ll),Wght,X,f,psol,V(1,ll+1),Wk,Wp,Iwp,Hl0,Jpre,ier,Npsl)
          if ( ier/=0 ) then
             !  This block handles error returns forced by routine PSOL.
             if ( ier<0 ) Iflag = -1
@@ -1179,7 +1182,7 @@ procedure(krylov_psol) :: psol
 
 contains
 
-subroutine approximate()
+recursive subroutine approximate()
 !-----------------------------------------------------------------------
 !  Compute the approximation x(l) to the solution.
 !  Since the vector X was used as work space, and the initial guess
@@ -1360,8 +1363,9 @@ end subroutine dspiom
 !!     -1 | means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-subroutine dspigmr(Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,V,Hes,Q,Lgmr,Wp,Iwp,Wk,Dl,Iflag)
+recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,V,Hes,Q,Lgmr,Wp,Iwp,Wk,Dl,Iflag)
 !
+class(odepack_class), intent(inout) :: me   !! the solver state
 integer                     :: Neq(*)
 real(kind=dp)               :: Tn
 real(kind=dp)               :: Y(*)
@@ -1449,7 +1453,7 @@ if ( bnrm0>Delta ) then
       !  Call routine DORTHOG to orthogonalize the new vector VNEW = V(*,LL+1).
       !  Call routine DHEQR to update the factors of HES.
       !-----------------------------------------------------------------------
-      call datv(Neq,Y,Savf,V(1,ll),Wght,X,f,psol,V(1,ll+1),Wk,Wp,Iwp,Hl0,Jpre,ier,Npsl)
+      call datv(me,Neq,Y,Savf,V(1,ll),Wght,X,f,psol,V(1,ll+1),Wk,Wp,Iwp,Hl0,Jpre,ier,Npsl)
       if ( ier/=0 ) then
             !-----------------------------------------------------------------------
             !  This block handles error returns forced by routine PSOL.
@@ -1535,7 +1539,7 @@ Iflag = 2
 
 contains
 
-subroutine approximate
+recursive subroutine approximate
 !-----------------------------------------------------------------------
 !  Compute the approximation xl to the solution.
 !  Since the vector X was used as work space, and the initial guess
@@ -1682,8 +1686,9 @@ end subroutine dspigmr
 !!               -1 means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-subroutine dpcg(Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,P,W,Z,Lpcg,Wp,Iwp,Wk,Iflag)
+recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,P,W,Z,Lpcg,Wp,Iwp,Wk,Iflag)
 !
+class(odepack_class), intent(inout) :: me   !! the solver state
 integer                      :: Neq(*)
 real(kind=dp)                :: Tn
 real(kind=dp)                :: Y(*)
@@ -1767,7 +1772,7 @@ integer :: i , ier
       !-----------------------------------------------------------------------
       !   Call DATP to compute A*p and return the answer in W.
       !-----------------------------------------------------------------------
-      call datp(Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
+      call datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
       !
       ptw = ddot(N,P,1,W,1)
       if ( ptw==0.0D0 ) then
@@ -1900,8 +1905,9 @@ end subroutine dpcg
 !!               -1 means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-subroutine dpcgs(Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,P,W,Z,Lpcg,Wp,Iwp,Wk,Iflag)
+recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,P,W,Z,Lpcg,Wp,Iwp,Wk,Iflag)
 !
+class(odepack_class), intent(inout) :: me   !! the solver state
 integer , dimension(*) :: Neq
 real(kind=dp) :: Tn
 real(kind=dp) , dimension(*) :: Y
@@ -1984,7 +1990,7 @@ procedure(krylov_psol) :: psol
       !-----------------------------------------------------------------------
       !   Call DATP to compute A*p and return the answer in W.
       !-----------------------------------------------------------------------
-      call datp(Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
+      call datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
       !
       ptw = 0.0D0
       do i = 1 , N
@@ -2098,7 +2104,7 @@ end subroutine dpcgs
 !!               -1 means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-subroutine dusol(Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,psol,Npsl,X,Wp,Iwp,Wk,Iflag)
+recursive subroutine dusol(Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,psol,Npsl,X,Wp,Iwp,Wk,Iflag)
 !
 integer , dimension(*) :: Neq
 real(kind=dp) :: Tn

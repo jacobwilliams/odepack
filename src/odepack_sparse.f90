@@ -23,7 +23,7 @@ contains
 !! may require more storage than the numerical LU and solution phases.
 !!
 !-----------------------------------------------------------------------
-subroutine adjlr(N,Isp,Ldif)
+recursive subroutine adjlr(N,Isp,Ldif)
 
 integer,intent(in)  :: N
 integer,intent(in)  :: Isp(*)
@@ -228,7 +228,7 @@ end subroutine adjlr
 !!```
 !!
 !-----------------------------------------------------------------------
-subroutine cdrv(N,R,C,Ic,Ia,Ja,A,B,Z,Nsp,Isp,Rsp,Esp,Path,Flag)
+recursive subroutine cdrv(N,R,C,Ic,Ia,Ja,A,B,Z,Nsp,Isp,Rsp,Esp,Path,Flag)
 !
 integer               :: N
 integer               :: R(*)
@@ -248,13 +248,12 @@ integer,intent(inout) :: Flag
 !
 integer :: ar, d, i, ijl, iju, il, ira, irac, irl, iru, iu, j, jl, jlmax, jra, jrl, jru, ju, jumax, jutmp, l,  &
          & lmax, max, q, row, tmp, u, umax
-integer , save :: lratio
+integer, parameter :: lratio = 2   !! integers per real
 !
 !   set lratio equal to the ratio between the length of floating point
 !   and integer array data.  e. g., lratio = 1 for (real, integer),
 !   lratio = 2 for (double precision, integer)
 !
-data lratio/2/
 !
 if ( Path<1 .or. 5<Path ) then
 !  ** error.. illegal path specification
@@ -364,7 +363,7 @@ end subroutine cdrv
 !! sparse matrix reordering operation in ODRV.
 
 !-----------------------------------------------------------------------
-subroutine cntnzu(N,Ia,Ja,Nzsut)
+recursive subroutine cntnzu(N,Ia,Ja,Nzsut)
 !
 integer , intent(in)  :: N
 integer , intent(in)  :: Ia(*)
@@ -501,7 +500,7 @@ end subroutine cntnzu
 !!```
 !!
 !-----------------------------------------------------------------------
-subroutine md(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Flag)
+recursive subroutine md(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Flag)
 
 integer               :: N
 integer               :: Ia(*)
@@ -574,7 +573,7 @@ end subroutine md
 !!  mdi -- initialization
 
 !-----------------------------------------------------------------------
-subroutine mdi(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Tag,Flag)
+recursive subroutine mdi(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Tag,Flag)
 !
 integer,intent(in)    :: N
 integer,intent(in)    :: Ia(*)
@@ -669,7 +668,7 @@ end subroutine mdi
 !!  mdm -- form element from uneliminated neighbors of vk
 !!
 !-----------------------------------------------------------------------
-subroutine mdm(Vk,Tail,V,L,Last,Next,Mark)
+recursive subroutine mdm(Vk,Tail,V,L,Last,Next,Mark)
 
 integer,intent(in)    :: Vk
 integer,intent(inout) :: Tail
@@ -743,7 +742,7 @@ end subroutine mdm
 !!  mdp -- purge inactive elements and do mass elimination
 !!
 !-----------------------------------------------------------------------
-subroutine mdp(K,Ek,Tail,V,L,Head,Last,Next,Mark)
+recursive subroutine mdp(K,Ek,Tail,V,L,Head,Last,Next,Mark)
 !
 integer,intent(inout) :: K
 integer,intent(in)    :: Ek
@@ -864,7 +863,7 @@ end subroutine mdp
 !!  mdu -- update degrees of uneliminated vertices in ek
 !!
 !-----------------------------------------------------------------------
-subroutine mdu(Ek,Dmin,V,L,Head,Last,Next,Mark)
+recursive subroutine mdu(Ek,Dmin,V,L,Head,Last,Next,Mark)
 !
 integer,intent(in)    :: Ek
 integer,intent(inout) :: Dmin
@@ -1005,7 +1004,7 @@ end subroutine mdu
 !!    sum - used in calculating  tmp.
 !!
 !-----------------------------------------------------------------------
-subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju,U,Row,Tmp,Irl,Jrl,Flag)
+recursive subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju,U,Row,Tmp,Irl,Jrl,Flag)
 !
 !      real  a(*), l(*), d(*), u(*), z(*), b(*), row(*)
 !      real tmp(*), lki, sum, dk
@@ -1197,7 +1196,7 @@ end subroutine nnfc
 !!      u or l  to be used.
 !!
 !-----------------------------------------------------------------------
-subroutine nnsc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
+recursive subroutine nnsc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
 !
 !      real l(*), d(*), u(*), b(*), z(*), tmp(*), tmpk, sum
 integer , intent(in) :: N
@@ -1280,7 +1279,7 @@ end subroutine nnsc
 !!      u or l  to be used.
 !!
 !-----------------------------------------------------------------------
-subroutine nntc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
+recursive subroutine nntc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
 !
 !      real l(*), d(*), u(*), b(*), z(*), tmp(*), tmpk,sum
 integer , intent(in) :: N
@@ -1557,7 +1556,7 @@ end subroutine nntc
 !!       -           size = n.
 !!
 !-----------------------------------------------------------------------
-subroutine nroc(N,Ic,Ia,Ja,A,Jar,Ar,P,Flag)
+recursive subroutine nroc(N,Ic,Ia,Ja,A,Jar,Ar,P,Flag)
 !
 !      real  a(*), ar(*)
 integer , intent(in) :: N
@@ -1674,7 +1673,7 @@ end subroutine nroc
 !!```
 !!
 !-----------------------------------------------------------------------
-subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra,Irac,Irl,Jrl,Iru,Jru,Flag)
+recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra,Irac,Irl,Jrl,Iru,Jru,Flag)
 !
 integer,intent(in)    :: N
 integer,intent(inout) :: R(*)
@@ -2177,7 +2176,7 @@ end subroutine nsfc
 !!```
 !!
 !-----------------------------------------------------------------------
-subroutine odrv(N,Ia,Ja,A,P,Ip,Nsp,Isp,Path,Flag)
+recursive subroutine odrv(N,Ia,Ja,A,P,Ip,Nsp,Isp,Path,Flag)
 
 integer                        :: N
 integer,        dimension(*)   :: Ia
@@ -2282,7 +2281,7 @@ end subroutine odrv
 !!   diagonal elements at the beginning of the row
 !!
 !-----------------------------------------------------------------------
-subroutine sro(N,Ip,Ia,Ja,A,Q,R,Dflag)
+recursive subroutine sro(N,Ip,Ia,Ja,A,Q,R,Dflag)
 integer,intent(in)          :: N
 integer,intent(in)          :: Ip(*)
 integer,intent(inout)       :: Ia(*)
@@ -2409,7 +2408,7 @@ end subroutine sro
 !!
 !! INCL and JDONE are working arrays of length N.
 !-----------------------------------------------------------------------
-subroutine jgroup(N,Ia,Ja,Maxg,Ngrp,Igp,Jgp,Incl,Jdone,Ier)
+recursive subroutine jgroup(N,Ia,Ja,Maxg,Ngrp,Igp,Jgp,Incl,Jdone,Ier)
 !
 integer , intent(in) :: N
 integer , intent(in) , dimension(*) :: Ia

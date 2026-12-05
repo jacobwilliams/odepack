@@ -33,3 +33,8 @@ Tests that check their results:
    ../MODERNIZATION.md.
 
 Run them all with `pixi run test`.
+ + test_instances.f90 (with instances_problems.f90): several odepack_solver
+   objects at once (interleaved, nested, copied) give exactly the results of
+   each run alone.
+ + test_threads.f90: the same integrations in parallel OpenMP threads
+   (`pixi run test-threads`; without OpenMP it runs serially).
