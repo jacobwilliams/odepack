@@ -32,7 +32,7 @@ code.
 An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 `src/`:
 
-- All routines are in one module, `M_odepack`, but as 93 `include` files
+- All routines were in one module, `M_odepack`, but as 93 `include` files
   (`src/M_main` for the 9 drivers, `src/M_da1` for the support routines,
   `src/M_matrix` for BLAS/LINPACK and the error handler).
 - The COMMON blocks became derived types (`dls1`, `dlss`, `dlsa`, `dlsr`,
@@ -56,7 +56,7 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 | 1 | Builds with fpm and gfortran 16 (pixi), debug and release profiles, with `implicit-typing` and `implicit-external` allowed for now. | done |
 | 2 | Compatibility harness: netlib sources in `compat/odepack`, the nine demos at full precision, `pixi run compat` in CI. | done |
 | 3 | Scenario harness `compat/difftest.F90` (519 scenarios) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
-| 4 | Real modules instead of `include` files (Phase 1). | |
+| 4 | Real modules instead of `include` files (Phase 1). Done: the modules, `implicit-typing = false`, no `-std=legacy`. To do: explicit interfaces for the user routines (`implicit-external = false`). | in progress |
 | 5 | All state in a derived type; routines type-bound and `recursive` (Phase 2). | |
 | 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). | |
 | 7 | Object-oriented API (Phase 4). | |
@@ -126,6 +126,27 @@ explicit public list:
   `include` statements are left.
 - Abstract interfaces for every user routine (`f`, `jac`, `res`, `adda`,
   `g`, `psol`, `jacp`, ...), so `implicit-external = false` works again.
+
+**Done so far:**
+
+- The 93 include files are now in 8 modules (the routine bodies unchanged),
+  layered as in the table above; there is no `odepack_kinds` yet (each
+  module has its own private `dp`). `M_odepack` only re-exports the same
+  public names as before, so the tests, examples and the compatibility
+  harness are unchanged.
+- Five routines (`DSTODE`, `DSTODI`, `DPREP`, `DPREPI`, `DAINVGS`) had
+  been left outside the module because of a type mismatch: DLSODES and
+  DLSODIS keep integer data inside `RWORK` (`LRAT = 2` integers per real)
+  and passed the same `RWORK(LWM)` region both as the real array `WM` and
+  as the integer array `IWM`. At those five call sites the integer view is
+  now made with `c_f_pointer(c_loc(RWORK(LWM)), IWM, ...)`: the same
+  memory, so the same results, but standard Fortran, and the routines are
+  in the modules with explicit interfaces. (Removing the shared storage
+  itself is part of Phase 3.) The LSODES example had the same aliasing in
+  its printout of the sparse structure, fixed the same way.
+- With that, the library, tests and examples build with
+  `implicit-typing = false` and without `-std=legacy`, in the debug
+  profile (with bounds checking) as well as the release profile.
 
 ### Phase 2 -- state in a derived type
 

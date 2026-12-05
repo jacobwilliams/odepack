@@ -30,6 +30,7 @@
 !-----------------------------------------------------------------------
 program lsodes
 use M_odepack
+use, intrinsic :: iso_c_binding, only: c_loc, c_f_pointer
 implicit none
 integer,parameter :: dp=kind(0.0d0)
 !
@@ -42,7 +43,8 @@ integer , dimension(10) :: ia
 integer , dimension(90) :: iwork
 integer , dimension(50) :: ja
 integer , save :: lout
-real(kind=dp) , dimension(1000) :: rwork
+real(kind=dp) , dimension(1000), target :: rwork
+integer, pointer :: iwk(:)   ! integer view of rwork(21:), where DLSODES keeps IAN/JAN
 real(kind=dp) , dimension(9) :: y
 external fdem , jdem
 external ssout
@@ -175,8 +177,10 @@ data lout/6/
                             &i5/' nonzeros in strict lower factor =',   &
                             &i5/' nonzeros in strict upper factor =',i5)
                      if ( istate<0 ) exit
-                     if ( miter==1 .or. miter==2 )                      &
-                        & call ssout(neq,rwork(21),iwork,lout)
+                     if ( miter==1 .or. miter==2 ) then
+                        call c_f_pointer(c_loc(rwork(21)), iwk, [2*(size(rwork)-20)])
+                        call ssout(neq,iwk,iwork,lout)
+                     endif
          ! Return for second run: minimal work array lengths, 1 output point.
                      irun = irun + 1
                      lrw = lenrw

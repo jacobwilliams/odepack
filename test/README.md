@@ -19,7 +19,7 @@ tested using
 using the commands
 
 ```bash
-fpm test --compiler gfortran --profile release --flag -std=legacy|tee gf.
+fpm test --compiler gfortran --profile release|tee gf.
 fpm test --compiler nvfortran --profile release |tee nv.
 fpm test --compiler ifort --profile release |tee if.
 ```

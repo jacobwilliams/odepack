@@ -36,12 +36,14 @@ orig_objs=(opkdmain.o opkda1.o opkda2.o)
 
 # --- modern library ----------------------------------------------------------
 # The library sources, in compilation order.
-new_srcs=(M_odepack.f90)
+new_srcs=(odepack_linalg.f90 odepack_messages.f90 odepack_sparse.f90 odepack_state.f90
+          odepack_norms.f90 odepack_krylov.f90 odepack_core.f90 odepack_drivers.f90
+          M_odepack.f90)
 NFL=("${FL[@]}")
 if [ -n "${COVERAGE:-}" ]; then NFL+=(--coverage); fi
 new_objs=()
 (cd "$B/new" && for f in "${new_srcs[@]}"; do
-    "$FC" "${NFL[@]}" -std=legacy -w -I"$src" -c "$src/$f" || exit 1
+    "$FC" "${NFL[@]}" -c "$src/$f" || exit 1
 done) || exit 1
 for f in "${new_srcs[@]}"; do new_objs+=("${f%.f90}.o"); done
 
