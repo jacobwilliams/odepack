@@ -85,33 +85,33 @@ contains
 !  Function routine called by IXSAV.. None
 ! -----------------------------------------------------------------------
 recursive function ixsav(Ipar,Ivalue,Iset)
-use,intrinsic :: iso_fortran_env, only : stdin=>input_unit, &
-                                         stdout=>output_unit, &
-                                         stderr=>error_unit
+    use,intrinsic :: iso_fortran_env, only : stdin => input_unit, &
+                                             stdout => output_unit, &
+                                             stderr => error_unit
 
-integer            :: ixsav
+    integer            :: ixsav
 
-integer,intent(in) :: Ipar
-integer,intent(in) :: Ivalue
-logical,intent(in) :: Iset
+    integer,intent(in) :: Ipar
+    integer,intent(in) :: Ivalue
+    logical,intent(in) :: Iset
 
-integer,save :: lunit = stdout
-integer,save :: mesflg = 1
+    integer,save :: lunit = stdout
+    integer,save :: mesflg = 1
 
-   select case(Ipar)
+    select case (Ipar)
 
-   case(1) ! lunit
-      ixsav = lunit
-      if ( Iset ) lunit = Ivalue
+    case (1) ! lunit
+        ixsav = lunit
+        if ( Iset ) lunit = Ivalue
 
-   case(2) ! mesflg
-      ixsav = mesflg
-      if ( Iset ) mesflg = Ivalue
+    case (2) ! mesflg
+        ixsav = mesflg
+        if ( Iset ) mesflg = Ivalue
 
-   case default
-      stop '*ixsav* unknown value for Ipar'
+    case default
+        stop '*ixsav* unknown value for Ipar'
 
-   end select
+    end select
 
 end function ixsav
 
@@ -216,34 +216,34 @@ end function ixsav
 !
 recursive subroutine xerrwd(Msg,Nmes,Nerr,Level,Ni,I1,I2,Nr,R1,R2)
 
-character(len=*),intent(in) :: Msg
-integer                     :: Nmes
-integer                     :: Nerr
-integer,intent(in)          :: Level
-integer,intent(in)          :: Ni
-integer,intent(in)          :: I1
-integer,intent(in)          :: I2
-integer,intent(in)          :: Nr
-real(wp),intent(in)    :: R1
-real(wp),intent(in)    :: R2
+    character(len=*),intent(in) :: Msg
+    integer                     :: Nmes
+    integer                     :: Nerr
+    integer,intent(in)          :: Level
+    integer,intent(in)          :: Ni
+    integer,intent(in)          :: I1
+    integer,intent(in)          :: I2
+    integer,intent(in)          :: Nr
+    real(wp),intent(in)    :: R1
+    real(wp),intent(in)    :: R2
 
-integer :: lunit , mesflg
+    integer :: lunit , mesflg
 
-   !   Get LUN (logical unit number) and message print flag.
-   lunit = ixsav(1,0,.false.)
-   mesflg = ixsav(2,0,.false.)
+    !   Get LUN (logical unit number) and message print flag.
+    lunit = ixsav(1,0,.false.)
+    mesflg = ixsav(2,0,.false.)
 
-   if ( mesflg/=0 ) then
-      !  Write the message.
-      write (lunit,'(1x,a)') Msg
-      if ( Ni==1 ) write (lunit,"(6x,'In above message,  I1 =',i10)") I1
-      if ( Ni==2 ) write (lunit,"(6x,'In above message,  I1 =',i10,3x,'I2 =',i10)") I1 , I2
-      if ( Nr==1 ) write (lunit,"(6x,'In above message,  R1 =',d21.13)") R1
-      if ( Nr==2 ) write (lunit,"(6x,'In above,  R1 =',d21.13,3x,'R2 =',d21.13)") R1 , R2
-   endif
+    if ( mesflg/=0 ) then
+        !  Write the message.
+        write (lunit,'(1x,a)') Msg
+        if ( Ni==1 ) write (lunit,"(6x,'In above message,  I1 =',i10)") I1
+        if ( Ni==2 ) write (lunit,"(6x,'In above message,  I1 =',i10,3x,'I2 =',i10)") I1 , I2
+        if ( Nr==1 ) write (lunit,"(6x,'In above message,  R1 =',d21.13)") R1
+        if ( Nr==2 ) write (lunit,"(6x,'In above,  R1 =',d21.13,3x,'R2 =',d21.13)") R1 , R2
+    endif
 
-   !  Abort the run if LEVEL = 2.
-   if ( Level==2 ) stop
+    !  Abort the run if LEVEL = 2.
+    if ( Level==2 ) stop
 
 end subroutine xerrwd
 
@@ -288,9 +288,9 @@ end subroutine xerrwd
 !  Function routine called by XSETF.. IXSAV
 
 recursive subroutine xsetf (mflag)
-integer mflag, junk
-!!
-   if (mflag .eq. 0 .or. mflag .eq. 1) junk = ixsav (2,mflag,.true.)
+    integer mflag, junk
+    !!
+    if (mflag .eq. 0 .or. mflag .eq. 1) junk = ixsav (2,mflag,.true.)
 end subroutine xsetf
 
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -335,11 +335,11 @@ end subroutine xsetf
 
 recursive subroutine xsetun (lun)
 
-integer,intent(in) :: lun
+    integer,intent(in) :: lun
 
-integer :: junk
+    integer :: junk
 
-   if (lun > 0) junk = ixsav ( 1, lun, .true. )
+    if (lun > 0) junk = ixsav ( 1, lun, .true. )
 
 end subroutine xsetun
 

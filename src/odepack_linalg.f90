@@ -99,63 +99,63 @@ contains
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 
 recursive subroutine daxpy(N,Da,Dx,Incx,Dy,Incy)
-!
-integer , intent(in)          :: N
-real(wp) , intent(in)    :: Da
-real(wp) , intent(in)    :: Dx(*)
-integer , intent(in)          :: Incx
-real(wp) , intent(inout) :: Dy(*)
-integer , intent(in)          :: Incy
-!
-integer :: i , ix , iy , m , mp1 , ns
-!
-if ( N<=0 .or. Da==0.0_wp ) return
-if ( Incx==Incy ) then
-   if ( Incx<1 ) then
-   elseif ( Incx==1 ) then
-!
-!      Code for both increments equal to 1.
-!
-!      Clean-up loop so remaining vector length is a multiple of 4.
-!
-      m = mod(N,4)
-      if ( m/=0 ) then
-         do i = 1 , m
-            Dy(i) = Dy(i) + Da*Dx(i)
-         enddo
-         if ( N<4 ) return
-      endif
-      mp1 = m + 1
-      do i = mp1 , N , 4
-         Dy(i) = Dy(i) + Da*Dx(i)
-         Dy(i+1) = Dy(i+1) + Da*Dx(i+1)
-         Dy(i+2) = Dy(i+2) + Da*Dx(i+2)
-         Dy(i+3) = Dy(i+3) + Da*Dx(i+3)
-      enddo
-      return
-   else
-!
-!      Code for equal, positive, non-unit increments.
-!
-      ns = N*Incx
-      do i = 1 , ns , Incx
-         Dy(i) = Da*Dx(i) + Dy(i)
-      enddo
-      return
-   endif
-endif
-!
-!      Code for unequal or nonpositive increments.
-!
-ix = 1
-iy = 1
-if ( Incx<0 ) ix = (-N+1)*Incx + 1
-if ( Incy<0 ) iy = (-N+1)*Incy + 1
-do i = 1 , N
-   Dy(iy) = Dy(iy) + Da*Dx(ix)
-   ix = ix + Incx
-   iy = iy + Incy
-enddo
+    !
+    integer , intent(in)          :: N
+    real(wp) , intent(in)    :: Da
+    real(wp) , intent(in)    :: Dx(*)
+    integer , intent(in)          :: Incx
+    real(wp) , intent(inout) :: Dy(*)
+    integer , intent(in)          :: Incy
+    !
+    integer :: i , ix , iy , m , mp1 , ns
+    !
+    if ( N<=0 .or. Da==0.0_wp ) return
+    if ( Incx==Incy ) then
+        if ( Incx<1 ) then
+        elseif ( Incx==1 ) then
+            !
+            !      Code for both increments equal to 1.
+            !
+            !      Clean-up loop so remaining vector length is a multiple of 4.
+            !
+            m = mod(N,4)
+            if ( m/=0 ) then
+                do i = 1 , m
+                    Dy(i) = Dy(i) + Da*Dx(i)
+                enddo
+                if ( N<4 ) return
+            endif
+            mp1 = m + 1
+            do i = mp1 , N , 4
+                Dy(i) = Dy(i) + Da*Dx(i)
+                Dy(i+1) = Dy(i+1) + Da*Dx(i+1)
+                Dy(i+2) = Dy(i+2) + Da*Dx(i+2)
+                Dy(i+3) = Dy(i+3) + Da*Dx(i+3)
+            enddo
+            return
+        else
+            !
+            !      Code for equal, positive, non-unit increments.
+            !
+            ns = N*Incx
+            do i = 1 , ns , Incx
+                Dy(i) = Da*Dx(i) + Dy(i)
+            enddo
+            return
+        endif
+    endif
+    !
+    !      Code for unequal or nonpositive increments.
+    !
+    ix = 1
+    iy = 1
+    if ( Incx<0 ) ix = (-N+1)*Incx + 1
+    if ( Incy<0 ) iy = (-N+1)*Incy + 1
+    do i = 1 , N
+        Dy(iy) = Dy(iy) + Da*Dx(ix)
+        ix = ix + Incx
+        iy = iy + Incy
+    enddo
 end subroutine daxpy
 
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -237,65 +237,65 @@ end subroutine daxpy
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 ! ### END PROLOGUE  DCOPY
 recursive subroutine dcopy(N,Dx,Incx,Dy,Incy)
-!
-integer , intent(in) :: N
-real(wp) , intent(in) :: Dx(*)
-integer , intent(in) :: Incx
-real(wp) , intent(out) :: Dy(*)
-integer , intent(in) :: Incy
-!
-integer :: i , ix , iy , m , mp1 , ns
-   !
-   if ( N<=0 ) return
-   if ( Incx==Incy ) then
-      if ( Incx<1 ) then
-      elseif ( Incx==1 ) then
-   !
-   !      Code for both increments equal to 1.
-   !
-   !      Clean-up loop so remaining vector length is a multiple of 7.
-   !
-         m = mod(N,7)
-         if ( m/=0 ) then
-            do i = 1 , m
-               Dy(i) = Dx(i)
+    !
+    integer , intent(in) :: N
+    real(wp) , intent(in) :: Dx(*)
+    integer , intent(in) :: Incx
+    real(wp) , intent(out) :: Dy(*)
+    integer , intent(in) :: Incy
+    !
+    integer :: i , ix , iy , m , mp1 , ns
+       !
+    if ( N<=0 ) return
+    if ( Incx==Incy ) then
+        if ( Incx<1 ) then
+        elseif ( Incx==1 ) then
+            !
+            !      Code for both increments equal to 1.
+            !
+            !      Clean-up loop so remaining vector length is a multiple of 7.
+            !
+            m = mod(N,7)
+            if ( m/=0 ) then
+                do i = 1 , m
+                    Dy(i) = Dx(i)
+                enddo
+                if ( N<7 ) return
+            endif
+            mp1 = m + 1
+            do i = mp1 , N , 7
+                Dy(i) = Dx(i)
+                Dy(i+1) = Dx(i+1)
+                Dy(i+2) = Dx(i+2)
+                Dy(i+3) = Dx(i+3)
+                Dy(i+4) = Dx(i+4)
+                Dy(i+5) = Dx(i+5)
+                Dy(i+6) = Dx(i+6)
             enddo
-            if ( N<7 ) return
-         endif
-         mp1 = m + 1
-         do i = mp1 , N , 7
-            Dy(i) = Dx(i)
-            Dy(i+1) = Dx(i+1)
-            Dy(i+2) = Dx(i+2)
-            Dy(i+3) = Dx(i+3)
-            Dy(i+4) = Dx(i+4)
-            Dy(i+5) = Dx(i+5)
-            Dy(i+6) = Dx(i+6)
-         enddo
-         return
-      else
-         !
-         !      Code for equal, positive, non-unit increments.
-         !
-         ns = N*Incx
-         do i = 1 , ns , Incx
-            Dy(i) = Dx(i)
-         enddo
-         return
-      endif
-   endif
-   !
-   !      Code for unequal or nonpositive increments.
-   !
-   ix = 1
-   iy = 1
-   if ( Incx<0 ) ix = (-N+1)*Incx + 1
-   if ( Incy<0 ) iy = (-N+1)*Incy + 1
-   do i = 1 , N
-      Dy(iy) = Dx(ix)
-      ix = ix + Incx
-      iy = iy + Incy
-   enddo
+            return
+        else
+            !
+            !      Code for equal, positive, non-unit increments.
+            !
+            ns = N*Incx
+            do i = 1 , ns , Incx
+                Dy(i) = Dx(i)
+            enddo
+            return
+        endif
+    endif
+    !
+    !      Code for unequal or nonpositive increments.
+    !
+    ix = 1
+    iy = 1
+    if ( Incx<0 ) ix = (-N+1)*Incx + 1
+    if ( Incy<0 ) iy = (-N+1)*Incy + 1
+    do i = 1 , N
+        Dy(iy) = Dx(ix)
+        ix = ix + Incx
+        iy = iy + Incy
+    enddo
 
 end subroutine dcopy
 
@@ -365,62 +365,62 @@ end subroutine dcopy
 ! ### END PROLOGUE  DDOT
 
 pure recursive function ddot(N,Dx,Incx,Dy,Incy)
-!
-real(wp)            :: ddot
-integer,intent(in)       :: N
-real(wp),intent(in) :: Dx(*)
-integer,intent(in)       :: Incx
-real(wp),intent(in) :: Dy(*)
-integer, intent(in)      :: Incy
-!
-integer :: i, ix, iy, m, mp1, ns
-!
-   ddot = 0.0_wp
-   if ( N<=0 ) return
-   if ( Incx==Incy ) then
-      if ( Incx<1 ) then
-      elseif ( Incx==1 ) then
-         !
-         !      Code for both increments equal to 1.
-         !
-         !      Clean-up loop so remaining vector length is a multiple of 5.
-         !
-         m = mod(N,5)
-         if ( m/=0 ) then
-            do i = 1 , m
-               ddot = ddot + Dx(i)*Dy(i)
+    !
+    real(wp)            :: ddot
+    integer,intent(in)       :: N
+    real(wp),intent(in) :: Dx(*)
+    integer,intent(in)       :: Incx
+    real(wp),intent(in) :: Dy(*)
+    integer, intent(in)      :: Incy
+    !
+    integer :: i, ix, iy, m, mp1, ns
+    !
+    ddot = 0.0_wp
+    if ( N<=0 ) return
+    if ( Incx==Incy ) then
+        if ( Incx<1 ) then
+        elseif ( Incx==1 ) then
+            !
+            !      Code for both increments equal to 1.
+            !
+            !      Clean-up loop so remaining vector length is a multiple of 5.
+            !
+            m = mod(N,5)
+            if ( m/=0 ) then
+                do i = 1 , m
+                    ddot = ddot + Dx(i)*Dy(i)
+                enddo
+                if ( N<5 ) return
+            endif
+            mp1 = m + 1
+            do i = mp1 , N , 5
+                ddot = ddot + Dx(i)*Dy(i) + Dx(i+1)*Dy(i+1) + Dx(i+2)*Dy(i+2) + Dx(i+3)*Dy(i+3) + Dx(i+4)*Dy(i+4)
             enddo
-            if ( N<5 ) return
-         endif
-         mp1 = m + 1
-         do i = mp1 , N , 5
-            ddot = ddot + Dx(i)*Dy(i) + Dx(i+1)*Dy(i+1) + Dx(i+2)*Dy(i+2) + Dx(i+3)*Dy(i+3) + Dx(i+4)*Dy(i+4)
-         enddo
-         return
-      else
-         !
-         !      Code for equal, positive, non-unit increments.
-         !
-         ns = N*Incx
-         do i = 1 , ns , Incx
-            ddot = ddot + Dx(i)*Dy(i)
-         enddo
-         return
-      endif
-   endif
-   !
-   !      Code for unequal or nonpositive increments.
-   !
-   ix = 1
-   iy = 1
-   if ( Incx<0 ) ix = (-N+1)*Incx + 1
-   if ( Incy<0 ) iy = (-N+1)*Incy + 1
+            return
+        else
+            !
+            !      Code for equal, positive, non-unit increments.
+            !
+            ns = N*Incx
+            do i = 1 , ns , Incx
+                ddot = ddot + Dx(i)*Dy(i)
+            enddo
+            return
+        endif
+    endif
+    !
+    !      Code for unequal or nonpositive increments.
+    !
+    ix = 1
+    iy = 1
+    if ( Incx<0 ) ix = (-N+1)*Incx + 1
+    if ( Incy<0 ) iy = (-N+1)*Incy + 1
 
-   do i = 1 , N
-      ddot = ddot + Dx(ix)*Dy(iy)
-      ix = ix + Incx
-      iy = iy + Incy
-   enddo
+    do i = 1 , N
+        ddot = ddot + Dx(ix)*Dy(iy)
+        ix = ix + Incx
+        iy = iy + Incy
+    enddo
 end function ddot
 
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -545,100 +545,100 @@ end function ddot
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 !
 recursive subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
-!
-integer , intent(in) :: Lda
-real(wp) , intent(inout) :: Abd(Lda,*)
-integer , intent(in) :: N
-integer , intent(in) :: Ml
-integer , intent(in) :: Mu
-integer , intent(inout) :: Ipvt(*)
-integer , intent(out) :: Info
-!
-integer :: i , i0 , j , j0 , j1 , ju , jz , k , kp1 , l , lm , m , mm , nm1
-real(wp) :: t
-!
-m = Ml + Mu + 1
-Info = 0
-!
-!      ZERO INITIAL FILL-IN COLUMNS
-!
-j0 = Mu + 2
-j1 = min(N,m) - 1
-if ( j1>=j0 ) then
-   do jz = j0 , j1
-      i0 = m + 1 - jz
-      do i = i0 , Ml
-         Abd(i,jz) = 0.0_wp
-      enddo
-   enddo
-endif
-jz = j1
-ju = 0
-!
-!      GAUSSIAN ELIMINATION WITH PARTIAL PIVOTING
-!
-nm1 = N - 1
-if ( nm1>=1 ) then
-   do k = 1 , nm1
-      kp1 = k + 1
-!
-!         ZERO NEXT FILL-IN COLUMN
-!
-      jz = jz + 1
-      if ( jz<=N ) then
-         if ( Ml>=1 ) then
-            do i = 1 , Ml
-               Abd(i,jz) = 0.0_wp
+    !
+    integer , intent(in) :: Lda
+    real(wp) , intent(inout) :: Abd(Lda,*)
+    integer , intent(in) :: N
+    integer , intent(in) :: Ml
+    integer , intent(in) :: Mu
+    integer , intent(inout) :: Ipvt(*)
+    integer , intent(out) :: Info
+    !
+    integer :: i , i0 , j , j0 , j1 , ju , jz , k , kp1 , l , lm , m , mm , nm1
+    real(wp) :: t
+    !
+    m = Ml + Mu + 1
+    Info = 0
+    !
+    !      ZERO INITIAL FILL-IN COLUMNS
+    !
+    j0 = Mu + 2
+    j1 = min(N,m) - 1
+    if ( j1>=j0 ) then
+        do jz = j0 , j1
+            i0 = m + 1 - jz
+            do i = i0 , Ml
+                Abd(i,jz) = 0.0_wp
             enddo
-         endif
-      endif
-!
-!         FIND L = PIVOT INDEX
-!
-      lm = min(Ml,N-k)
-      l = idamax(lm+1,Abd(m,k),1) + m - 1
-      Ipvt(k) = l + k - m
-!
-!         ZERO PIVOT IMPLIES THIS COLUMN ALREADY TRIANGULARIZED
-!
-      if ( Abd(l,k)==0.0_wp ) then
-         Info = k
-      else
-!
-!            INTERCHANGE IF NECESSARY
-!
-         if ( l/=m ) then
-            t = Abd(l,k)
-            Abd(l,k) = Abd(m,k)
-            Abd(m,k) = t
-         endif
-!
-!            COMPUTE MULTIPLIERS
-!
-         t = -1.0_wp/Abd(m,k)
-         call dscal(lm,t,Abd(m+1,k),1)
-!
-!            ROW ELIMINATION WITH COLUMN INDEXING
-!
-         ju = min(max(ju,Mu+Ipvt(k)),N)
-         mm = m
-         if ( ju>=kp1 ) then
-            do j = kp1 , ju
-               l = l - 1
-               mm = mm - 1
-               t = Abd(l,j)
-               if ( l/=mm ) then
-                  Abd(l,j) = Abd(mm,j)
-                  Abd(mm,j) = t
-               endif
-               call daxpy(lm,t,Abd(m+1,k),1,Abd(mm+1,j),1)
-            enddo
-         endif
-      endif
-   enddo
-endif
-Ipvt(N) = N
-if ( Abd(m,N)==0.0_wp ) Info = N
+        enddo
+    endif
+    jz = j1
+    ju = 0
+    !
+    !      GAUSSIAN ELIMINATION WITH PARTIAL PIVOTING
+    !
+    nm1 = N - 1
+    if ( nm1>=1 ) then
+        do k = 1 , nm1
+            kp1 = k + 1
+            !
+            !         ZERO NEXT FILL-IN COLUMN
+            !
+            jz = jz + 1
+            if ( jz<=N ) then
+                if ( Ml>=1 ) then
+                    do i = 1 , Ml
+                        Abd(i,jz) = 0.0_wp
+                    enddo
+                endif
+            endif
+            !
+            !         FIND L = PIVOT INDEX
+            !
+            lm = min(Ml,N-k)
+            l = idamax(lm+1,Abd(m,k),1) + m - 1
+            Ipvt(k) = l + k - m
+            !
+            !         ZERO PIVOT IMPLIES THIS COLUMN ALREADY TRIANGULARIZED
+            !
+            if ( Abd(l,k)==0.0_wp ) then
+                Info = k
+            else
+                !
+                !            INTERCHANGE IF NECESSARY
+                !
+                if ( l/=m ) then
+                    t = Abd(l,k)
+                    Abd(l,k) = Abd(m,k)
+                    Abd(m,k) = t
+                endif
+                !
+                !            COMPUTE MULTIPLIERS
+                !
+                t = -1.0_wp/Abd(m,k)
+                call dscal(lm,t,Abd(m+1,k),1)
+                !
+                !            ROW ELIMINATION WITH COLUMN INDEXING
+                !
+                ju = min(max(ju,Mu+Ipvt(k)),N)
+                mm = m
+                if ( ju>=kp1 ) then
+                    do j = kp1 , ju
+                        l = l - 1
+                        mm = mm - 1
+                        t = Abd(l,j)
+                        if ( l/=mm ) then
+                            Abd(l,j) = Abd(mm,j)
+                            Abd(mm,j) = t
+                        endif
+                        call daxpy(lm,t,Abd(m+1,k),1,Abd(mm+1,j),1)
+                    enddo
+                endif
+            endif
+        enddo
+    endif
+    Ipvt(N) = N
+    if ( Abd(m,N)==0.0_wp ) Info = N
 end subroutine dgbfa
 
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -751,82 +751,82 @@ end subroutine dgbfa
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 !
 recursive subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
-!
-integer,intent(in)          :: Lda
-real(wp)               :: Abd(Lda,*)
-integer,intent(in)          :: N
-integer,intent(in)          :: Ml
-integer,intent(in)          :: Mu
-integer,intent(in)          :: Ipvt(*)
-real(wp),intent(inout) :: B(*)
-integer,intent(in)          :: Job
-!
-integer :: k,kb,l,la,lb,lm,m,nm1
-real(wp) :: t
-!
-m = Mu + Ml + 1
-nm1 = N - 1
-if ( Job/=0 ) then
-!
-!         JOB = NONZERO, SOLVE  TRANS(A) * X = B
-!         FIRST SOLVE  TRANS(U)*Y = B
-!
-   do k = 1 , N
-      lm = min(k,m) - 1
-      la = m - lm
-      lb = k - lm
-      t = ddot(lm,Abd(la,k),1,B(lb),1)
-      B(k) = (B(k)-t)/Abd(m,k)
-   enddo
-!
-!         NOW SOLVE TRANS(L)*X = Y
-!
-   if ( Ml/=0 ) then
-      if ( nm1>=1 ) then
-         do kb = 1 , nm1
-            k = N - kb
-            lm = min(Ml,N-k)
-            B(k) = B(k) + ddot(lm,Abd(m+1,k),1,B(k+1),1)
-            l = Ipvt(k)
-            if ( l==k ) cycle
-            t = B(l)
-            B(l) = B(k)
-            B(k) = t
-         enddo
-      endif
-   endif
-else
-!
-!         JOB = 0 , SOLVE  A * X = B
-!         FIRST SOLVE L*Y = B
-!
-   if ( Ml/=0 ) then
-      if ( nm1>=1 ) then
-         do k = 1 , nm1
-            lm = min(Ml,N-k)
-            l = Ipvt(k)
-            t = B(l)
-            if ( l/=k ) then
-               B(l) = B(k)
-               B(k) = t
+    !
+    integer,intent(in)          :: Lda
+    real(wp)               :: Abd(Lda,*)
+    integer,intent(in)          :: N
+    integer,intent(in)          :: Ml
+    integer,intent(in)          :: Mu
+    integer,intent(in)          :: Ipvt(*)
+    real(wp),intent(inout) :: B(*)
+    integer,intent(in)          :: Job
+    !
+    integer :: k,kb,l,la,lb,lm,m,nm1
+    real(wp) :: t
+    !
+    m = Mu + Ml + 1
+    nm1 = N - 1
+    if ( Job/=0 ) then
+        !
+        !         JOB = NONZERO, SOLVE  TRANS(A) * X = B
+        !         FIRST SOLVE  TRANS(U)*Y = B
+        !
+        do k = 1 , N
+            lm = min(k,m) - 1
+            la = m - lm
+            lb = k - lm
+            t = ddot(lm,Abd(la,k),1,B(lb),1)
+            B(k) = (B(k)-t)/Abd(m,k)
+        enddo
+        !
+        !         NOW SOLVE TRANS(L)*X = Y
+        !
+        if ( Ml/=0 ) then
+            if ( nm1>=1 ) then
+                do kb = 1 , nm1
+                    k = N - kb
+                    lm = min(Ml,N-k)
+                    B(k) = B(k) + ddot(lm,Abd(m+1,k),1,B(k+1),1)
+                    l = Ipvt(k)
+                    if ( l==k ) cycle
+                    t = B(l)
+                    B(l) = B(k)
+                    B(k) = t
+                enddo
             endif
-            call daxpy(lm,t,Abd(m+1,k),1,B(k+1),1)
-         enddo
-      endif
-   endif
-!
-!         NOW SOLVE  U*X = Y
-!
-   do kb = 1 , N
-      k = N + 1 - kb
-      B(k) = B(k)/Abd(m,k)
-      lm = min(k,m) - 1
-      la = m - lm
-      lb = k - lm
-      t = -B(k)
-      call daxpy(lm,t,Abd(la,k),1,B(lb),1)
-   enddo
-endif
+        endif
+    else
+        !
+        !         JOB = 0 , SOLVE  A * X = B
+        !         FIRST SOLVE L*Y = B
+        !
+        if ( Ml/=0 ) then
+            if ( nm1>=1 ) then
+                do k = 1 , nm1
+                    lm = min(Ml,N-k)
+                    l = Ipvt(k)
+                    t = B(l)
+                    if ( l/=k ) then
+                        B(l) = B(k)
+                        B(k) = t
+                    endif
+                    call daxpy(lm,t,Abd(m+1,k),1,B(k+1),1)
+                enddo
+            endif
+        endif
+        !
+        !         NOW SOLVE  U*X = Y
+        !
+        do kb = 1 , N
+            k = N + 1 - kb
+            B(k) = B(k)/Abd(m,k)
+            lm = min(k,m) - 1
+            la = m - lm
+            lb = k - lm
+            t = -B(k)
+            call daxpy(lm,t,Abd(la,k),1,B(lb),1)
+        enddo
+    endif
 end subroutine dgbsl
 
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -913,63 +913,63 @@ end subroutine dgbsl
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 !
 recursive subroutine dgefa(A,Lda,N,Ipvt,Info)
-!
-integer,intent(in)          :: Lda
-real(wp),intent(inout) :: A(Lda,*)
-integer,intent(in)          :: N
-integer,intent(out)         :: Ipvt(*)
-integer,intent(out)         :: Info
-!
-integer :: j , k , kp1 , l , nm1
-real(wp) :: t
-   !
-   !      GAUSSIAN ELIMINATION WITH PARTIAL PIVOTING
-   !
-   Info = 0
-   nm1 = N - 1
-   if ( nm1>=1 ) then
-      do k = 1 , nm1
-         kp1 = k + 1
-   !
-   !         FIND L = PIVOT INDEX
-   !
-         l = idamax(N-k+1,A(k,k),1) + k - 1
-         Ipvt(k) = l
-   !
-   !         ZERO PIVOT IMPLIES THIS COLUMN ALREADY TRIANGULARIZED
-   !
-         if ( A(l,k)==0.0_wp ) then
-            Info = k
-         else
-   !
-   !            INTERCHANGE IF NECESSARY
-   !
-            if ( l/=k ) then
-               t = A(l,k)
-               A(l,k) = A(k,k)
-               A(k,k) = t
+    !
+    integer,intent(in)          :: Lda
+    real(wp),intent(inout) :: A(Lda,*)
+    integer,intent(in)          :: N
+    integer,intent(out)         :: Ipvt(*)
+    integer,intent(out)         :: Info
+    !
+    integer :: j , k , kp1 , l , nm1
+    real(wp) :: t
+       !
+       !      GAUSSIAN ELIMINATION WITH PARTIAL PIVOTING
+       !
+    Info = 0
+    nm1 = N - 1
+    if ( nm1>=1 ) then
+        do k = 1 , nm1
+            kp1 = k + 1
+            !
+            !         FIND L = PIVOT INDEX
+            !
+            l = idamax(N-k+1,A(k,k),1) + k - 1
+            Ipvt(k) = l
+            !
+            !         ZERO PIVOT IMPLIES THIS COLUMN ALREADY TRIANGULARIZED
+            !
+            if ( A(l,k)==0.0_wp ) then
+                Info = k
+            else
+                !
+                !            INTERCHANGE IF NECESSARY
+                !
+                if ( l/=k ) then
+                    t = A(l,k)
+                    A(l,k) = A(k,k)
+                    A(k,k) = t
+                endif
+                !
+                !            COMPUTE MULTIPLIERS
+                !
+                t = -1.0_wp/A(k,k)
+                call dscal(N-k,t,A(k+1,k),1)
+                !
+                !            ROW ELIMINATION WITH COLUMN INDEXING
+                !
+                do j = kp1 , N
+                    t = A(l,j)
+                    if ( l/=k ) then
+                        A(l,j) = A(k,j)
+                        A(k,j) = t
+                    endif
+                    call daxpy(N-k,t,A(k+1,k),1,A(k+1,j),1)
+                enddo
             endif
-   !
-   !            COMPUTE MULTIPLIERS
-   !
-            t = -1.0_wp/A(k,k)
-            call dscal(N-k,t,A(k+1,k),1)
-   !
-   !            ROW ELIMINATION WITH COLUMN INDEXING
-   !
-            do j = kp1 , N
-               t = A(l,j)
-               if ( l/=k ) then
-                  A(l,j) = A(k,j)
-                  A(k,j) = t
-               endif
-               call daxpy(N-k,t,A(k+1,k),1,A(k+1,j),1)
-            enddo
-         endif
-      enddo
-   endif
-   Ipvt(N) = N
-   if ( A(N,N)==0.0_wp ) Info = N
+        enddo
+    endif
+    Ipvt(N) = N
+    if ( A(N,N)==0.0_wp ) Info = N
 end subroutine dgefa
 
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -1069,67 +1069,67 @@ end subroutine dgefa
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 !
 recursive subroutine dgesl(A,Lda,N,Ipvt,B,Job)
-!
-integer,intent(in)          :: Lda
-real(wp)               :: A(Lda,*)
-integer,intent(in)          :: N
-integer,intent(in)          :: Ipvt(*)
-real(wp),intent(inout) :: B(*)
-integer,intent(in)          :: Job
-!
-integer :: k , kb , l , nm1
-real(wp) :: t
-!
-nm1 = N - 1
-if ( Job==0 ) then
-   !
-   ! JOB = 0 , SOLVE  A * X = B
-   ! FIRST SOLVE  L*Y = B
-   !
-   if ( nm1>=1 ) then
-      do k = 1 , nm1
-         l = Ipvt(k)
-         t = B(l)
-         if ( l/=k ) then
-            B(l) = B(k)
-            B(k) = t
-         endif
-         call daxpy(N-k,t,A(k+1,k),1,B(k+1),1)
-      enddo
-   endif
-   !
-   ! NOW SOLVE  U*X = Y
-   !
-   do kb = 1 , N
-      k = N + 1 - kb
-      B(k) = B(k)/A(k,k)
-      t = -B(k)
-      call daxpy(k-1,t,A(1,k),1,B(1),1)
-   enddo
-else
-   !
-   ! JOB = NONZERO, SOLVE  TRANS(A) * X = B
-   ! FIRST SOLVE  TRANS(U)*Y = B
-   !
-   do k = 1 , N
-      t = ddot(k-1,A(1,k),1,B(1),1)
-      B(k) = (B(k)-t)/A(k,k)
-   enddo
-   !
-   ! NOW SOLVE TRANS(L)*X = Y
-   !
-   if ( nm1>=1 ) then
-      do kb = 1 , nm1
-         k = N - kb
-         B(k) = B(k) + ddot(N-k,A(k+1,k),1,B(k+1),1)
-         l = Ipvt(k)
-         if ( l==k ) cycle
-         t = B(l)
-         B(l) = B(k)
-         B(k) = t
-      enddo
-   endif
-endif
+    !
+    integer,intent(in)          :: Lda
+    real(wp)               :: A(Lda,*)
+    integer,intent(in)          :: N
+    integer,intent(in)          :: Ipvt(*)
+    real(wp),intent(inout) :: B(*)
+    integer,intent(in)          :: Job
+    !
+    integer :: k , kb , l , nm1
+    real(wp) :: t
+    !
+    nm1 = N - 1
+    if ( Job==0 ) then
+        !
+        ! JOB = 0 , SOLVE  A * X = B
+        ! FIRST SOLVE  L*Y = B
+        !
+        if ( nm1>=1 ) then
+            do k = 1 , nm1
+                l = Ipvt(k)
+                t = B(l)
+                if ( l/=k ) then
+                    B(l) = B(k)
+                    B(k) = t
+                endif
+                call daxpy(N-k,t,A(k+1,k),1,B(k+1),1)
+            enddo
+        endif
+        !
+        ! NOW SOLVE  U*X = Y
+        !
+        do kb = 1 , N
+            k = N + 1 - kb
+            B(k) = B(k)/A(k,k)
+            t = -B(k)
+            call daxpy(k-1,t,A(1,k),1,B(1),1)
+        enddo
+    else
+        !
+        ! JOB = NONZERO, SOLVE  TRANS(A) * X = B
+        ! FIRST SOLVE  TRANS(U)*Y = B
+        !
+        do k = 1 , N
+            t = ddot(k-1,A(1,k),1,B(1),1)
+            B(k) = (B(k)-t)/A(k,k)
+        enddo
+        !
+        ! NOW SOLVE TRANS(L)*X = Y
+        !
+        if ( nm1>=1 ) then
+            do kb = 1 , nm1
+                k = N - kb
+                B(k) = B(k) + ddot(N-k,A(k+1,k),1,B(k+1),1)
+                l = Ipvt(k)
+                if ( l==k ) cycle
+                t = B(l)
+                B(l) = B(k)
+                B(k) = t
+            enddo
+        endif
+    endif
 end subroutine dgesl
 
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -1227,115 +1227,115 @@ end subroutine dgesl
 !
 !-----------------------------------------------------------------------------------------------------------------------------------
 pure recursive function DNRM2( n, x, incx )
-   real(wp) :: DNRM2
-!
-!  -- Reference BLAS level1 routine (version 3.9.1) --
-!  -- Reference BLAS is a software package provided by Univ. of Tennessee,    --
-!  -- Univ. of California Berkeley, Univ. of Colorado Denver and NAG Ltd..--
-!     March 2021
-!
-!  .. Constants ..
-   real(wp), parameter :: zero = 0.0_wp
-   real(wp), parameter :: one  = 1.0_wp
-   real(wp), parameter :: maxN = huge(0.0_wp)
-!  ..
-!  .. Blue's ccaling constants ..
-   real(wp), parameter :: tsml = real(radix(0.0_wp), wp)**ceiling( &
-       (minexponent(0.0_wp) - 1) * 0.5_wp)
-   real(wp), parameter :: tbig = real(radix(0.0_wp), wp)**floor( &
-       (maxexponent(0.0_wp) - digits(0.0_wp) + 1) * 0.5_wp)
-   real(wp), parameter :: ssml = real(radix(0.0_wp), wp)**( - floor( &
-       (minexponent(0.0_wp) - 1) * 0.5_wp))
-   real(wp), parameter :: sbig = real(radix(0.0_wp), wp)**( - ceiling( &
-       (maxexponent(0.0_wp) - digits(0.0_wp) + 1) * 0.5_wp))
-!  ..
-!  .. Scalar Arguments ..
-   integer,intent(in) :: incx, n
-!  ..
-!  .. Array Arguments ..
-   real(wp),intent(in) :: x(*)
-!  ..
-!  .. Local Scalars ..
-   integer :: i, ix
-   logical :: notbig
-   real(wp) :: abig, amed, asml, ax, scl, sumsq, ymax, ymin
-!
-!  Quick return if possible
-!
-   DNRM2 = zero
-   if( n <= 0 ) return
-!
-   scl = one
-   sumsq = zero
-!
-!  Compute the sum of squares in 3 accumulators:
-!     abig -- sums of squares scaled down to avoid overflow
-!     asml -- sums of squares scaled up to avoid underflow
-!     amed -- sums of squares that do not require scaling
-!  The thresholds and multipliers are
-!     tbig -- values bigger than this are scaled down by sbig
-!     tsml -- values smaller than this are scaled up by ssml
-!
-   notbig = .true.
-   asml = zero
-   amed = zero
-   abig = zero
-   ix = 1
-   if( incx < 0 ) ix = 1 - (n-1)*incx
-   do i = 1, n
-      ax = abs(x(ix))
-      if (ax > tbig) then
-         abig = abig + (ax*sbig)**2
-         notbig = .false.
-      else if (ax < tsml) then
-         if (notbig) asml = asml + (ax*ssml)**2
-      else
-         amed = amed + ax**2
-      end if
-      ix = ix + incx
-   end do
-!
-!  Combine abig and amed or amed and asml if more than one
-!  accumulator was used.
-!
-   if (abig > zero) then
-!
-!     Combine abig and amed if abig > 0.
-!
-      if ( (amed > zero) .or. (amed > maxN) .or. (amed /= amed) ) then
-         abig = abig + (amed*sbig)*sbig
-      end if
-      scl = one / sbig
-      sumsq = abig
-   else if (asml > zero) then
-!
-!     Combine amed and asml if asml > 0.
-!
-      if ( (amed > zero) .or. (amed > maxN) .or. (amed /= amed) ) then
-         amed = sqrt(amed)
-         asml = sqrt(asml) / ssml
-         if (asml > amed) then
-            ymin = amed
-            ymax = asml
-         else
-            ymin = asml
-            ymax = amed
-         end if
-         scl = one
-         sumsq = ymax**2*( one + (ymin/ymax)**2 )
-      else
-         scl = one / ssml
-         sumsq = asml
-      end if
-   else
-!
-!     Otherwise all values are mid-range
-!
-      scl = one
-      sumsq = amed
-   end if
-   DNRM2 = scl*sqrt( sumsq )
-   return
+    real(wp) :: DNRM2
+    !
+    !  -- Reference BLAS level1 routine (version 3.9.1) --
+    !  -- Reference BLAS is a software package provided by Univ. of Tennessee,    --
+    !  -- Univ. of California Berkeley, Univ. of Colorado Denver and NAG Ltd..--
+    !     March 2021
+    !
+    !  .. Constants ..
+    real(wp), parameter :: zero = 0.0_wp
+    real(wp), parameter :: one  = 1.0_wp
+    real(wp), parameter :: maxN = huge(0.0_wp)
+    !  ..
+    !  .. Blue's ccaling constants ..
+    real(wp), parameter :: tsml = real(radix(0.0_wp), wp)**ceiling( &
+        (minexponent(0.0_wp) - 1) * 0.5_wp)
+    real(wp), parameter :: tbig = real(radix(0.0_wp), wp)**floor( &
+        (maxexponent(0.0_wp) - digits(0.0_wp) + 1) * 0.5_wp)
+    real(wp), parameter :: ssml = real(radix(0.0_wp), wp)**( - floor( &
+        (minexponent(0.0_wp) - 1) * 0.5_wp))
+    real(wp), parameter :: sbig = real(radix(0.0_wp), wp)**( - ceiling( &
+        (maxexponent(0.0_wp) - digits(0.0_wp) + 1) * 0.5_wp))
+    !  ..
+    !  .. Scalar Arguments ..
+    integer,intent(in) :: incx, n
+    !  ..
+    !  .. Array Arguments ..
+    real(wp),intent(in) :: x(*)
+    !  ..
+    !  .. Local Scalars ..
+    integer :: i, ix
+    logical :: notbig
+    real(wp) :: abig, amed, asml, ax, scl, sumsq, ymax, ymin
+    !
+    !  Quick return if possible
+    !
+    DNRM2 = zero
+    if ( n <= 0 ) return
+    !
+    scl = one
+    sumsq = zero
+    !
+    !  Compute the sum of squares in 3 accumulators:
+    !     abig -- sums of squares scaled down to avoid overflow
+    !     asml -- sums of squares scaled up to avoid underflow
+    !     amed -- sums of squares that do not require scaling
+    !  The thresholds and multipliers are
+    !     tbig -- values bigger than this are scaled down by sbig
+    !     tsml -- values smaller than this are scaled up by ssml
+    !
+    notbig = .true.
+    asml = zero
+    amed = zero
+    abig = zero
+    ix = 1
+    if ( incx < 0 ) ix = 1 - (n-1)*incx
+    do i = 1, n
+        ax = abs(x(ix))
+        if (ax > tbig) then
+            abig = abig + (ax*sbig)**2
+            notbig = .false.
+        else if (ax < tsml) then
+            if (notbig) asml = asml + (ax*ssml)**2
+        else
+            amed = amed + ax**2
+        end if
+        ix = ix + incx
+    end do
+    !
+    !  Combine abig and amed or amed and asml if more than one
+    !  accumulator was used.
+    !
+    if (abig > zero) then
+        !
+        !     Combine abig and amed if abig > 0.
+        !
+        if ( (amed > zero) .or. (amed > maxN) .or. (amed /= amed) ) then
+            abig = abig + (amed*sbig)*sbig
+        end if
+        scl = one / sbig
+        sumsq = abig
+    else if (asml > zero) then
+        !
+        !     Combine amed and asml if asml > 0.
+        !
+        if ( (amed > zero) .or. (amed > maxN) .or. (amed /= amed) ) then
+            amed = sqrt(amed)
+            asml = sqrt(asml) / ssml
+            if (asml > amed) then
+                ymin = amed
+                ymax = asml
+            else
+                ymin = asml
+                ymax = amed
+            end if
+            scl = one
+            sumsq = ymax**2*( one + (ymin/ymax)**2 )
+        else
+            scl = one / ssml
+            sumsq = asml
+        end if
+    else
+        !
+        !     Otherwise all values are mid-range
+        !
+        scl = one
+        sumsq = amed
+    end if
+    DNRM2 = scl*sqrt( sumsq )
+    return
 end function
 !-----------------------------------------------------------------------------------------------------------------------------------
 
@@ -1405,48 +1405,48 @@ end function
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 !
 recursive subroutine dscal(N,Da,Dx,Incx)
-!
-integer,intent(in)          :: N
-real(wp),intent(in)    :: Da
-real(wp),intent(inout) :: Dx(*)
-integer,intent(in)          :: Incx
-!
-integer :: i , ix , m , mp1
-!
-if ( N<=0 ) return
-if ( Incx==1 ) then
-!
-!     Code for increment equal to 1.
-!
-!     Clean-up loop so remaining vector length is a multiple of 5.
-!
-   m = mod(N,5)
-   if ( m/=0 ) then
-      do i = 1 , m
-         Dx(i) = Da*Dx(i)
-      enddo
-      if ( N<5 ) return
-   endif
-   mp1 = m + 1
-   do i = mp1 , N , 5
-      Dx(i) = Da*Dx(i)
-      Dx(i+1) = Da*Dx(i+1)
-      Dx(i+2) = Da*Dx(i+2)
-      Dx(i+3) = Da*Dx(i+3)
-      Dx(i+4) = Da*Dx(i+4)
-   enddo
-else
-!
-!     Code for increment not equal to 1.
-!
-   ix = 1
-   if ( Incx<0 ) ix = (-N+1)*Incx + 1
-   do i = 1 , N
-      Dx(ix) = Da*Dx(ix)
-      ix = ix + Incx
-   enddo
-   return
-endif
+    !
+    integer,intent(in)          :: N
+    real(wp),intent(in)    :: Da
+    real(wp),intent(inout) :: Dx(*)
+    integer,intent(in)          :: Incx
+    !
+    integer :: i , ix , m , mp1
+    !
+    if ( N<=0 ) return
+    if ( Incx==1 ) then
+        !
+        !     Code for increment equal to 1.
+        !
+        !     Clean-up loop so remaining vector length is a multiple of 5.
+        !
+        m = mod(N,5)
+        if ( m/=0 ) then
+            do i = 1 , m
+                Dx(i) = Da*Dx(i)
+            enddo
+            if ( N<5 ) return
+        endif
+        mp1 = m + 1
+        do i = mp1 , N , 5
+            Dx(i) = Da*Dx(i)
+            Dx(i+1) = Da*Dx(i+1)
+            Dx(i+2) = Da*Dx(i+2)
+            Dx(i+3) = Da*Dx(i+3)
+            Dx(i+4) = Da*Dx(i+4)
+        enddo
+    else
+        !
+        !     Code for increment not equal to 1.
+        !
+        ix = 1
+        if ( Incx<0 ) ix = (-N+1)*Incx + 1
+        do i = 1 , N
+            Dx(ix) = Da*Dx(ix)
+            ix = ix + Incx
+        enddo
+        return
+    endif
 end subroutine dscal
 
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -1513,49 +1513,49 @@ end subroutine dscal
 !     19920501  Reformatted the REFERENCES section.  (WRB)
 !
 recursive function idamax(N,Dx,Incx)
-!
-integer                  :: idamax
-integer,intent(in)       :: N
-real(wp),intent(in) :: Dx(*)
-integer,intent(in)       :: Incx
-!
-real(wp)            :: dmax , xmag
-integer                  :: i , ix
-!
-   idamax = 0
-   if (n .le. 0) return
-   idamax = 1
-   if (n .eq. 1) return
+    !
+    integer                  :: idamax
+    integer,intent(in)       :: N
+    real(wp),intent(in) :: Dx(*)
+    integer,intent(in)       :: Incx
+    !
+    real(wp)            :: dmax , xmag
+    integer                  :: i , ix
+    !
+    idamax = 0
+    if (n .le. 0) return
+    idamax = 1
+    if (n .eq. 1) return
 
-   if (incx .ne. 1) then
-      !
-      !     Code for increments not equal to 1.
-      !
-      ix = 1
-      if (incx .lt. 0) ix = (-n+1)*incx + 1
-      dmax = abs(dx(ix))
-      ix = ix + incx
-      do i = 2,n
-        xmag = abs(dx(ix))
-        if (xmag .gt. dmax) then
-          idamax = i
-          dmax = xmag
-        endif
+    if (incx .ne. 1) then
+        !
+        !     Code for increments not equal to 1.
+        !
+        ix = 1
+        if (incx .lt. 0) ix = (-n+1)*incx + 1
+        dmax = abs(dx(ix))
         ix = ix + incx
-      enddo
-   else
-      !
-      !     Code for increments equal to 1.
-      !
-      dmax = abs(dx(1))
-      do i = 2,n
-        xmag = abs(dx(i))
-        if (xmag .gt. dmax) then
-          idamax = i
-          dmax = xmag
-        endif
-      enddo
-   endif
+        do i = 2,n
+            xmag = abs(dx(ix))
+            if (xmag .gt. dmax) then
+                idamax = i
+                dmax = xmag
+            endif
+            ix = ix + incx
+        enddo
+    else
+        !
+        !     Code for increments equal to 1.
+        !
+        dmax = abs(dx(1))
+        do i = 2,n
+            xmag = abs(dx(i))
+            if (xmag .gt. dmax) then
+                idamax = i
+                dmax = xmag
+            endif
+        enddo
+    endif
 
 end function idamax
 

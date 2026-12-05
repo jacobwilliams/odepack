@@ -37,19 +37,19 @@ contains
 !     19930809  Renamed to allow single/real(kind=dp) versions. (ACH)
 !-----------------------------------------------------------------------
 pure recursive function dvnorm (n, v, w)
-integer,intent(in)       :: n
-real(wp),intent(in) :: v(n)
-real(wp),intent(in) :: w(n)
-real(wp)            :: dvnorm
+    integer,intent(in)       :: n
+    real(wp),intent(in) :: v(n)
+    real(wp),intent(in) :: w(n)
+    real(wp)            :: dvnorm
 
-integer                  :: i
-real(wp)            :: sum
+    integer                  :: i
+    real(wp)            :: sum
 
-   sum = 0.0_wp
-   do i = 1,n
-       sum = sum + (v(i)*w(i))**2
-   enddo
-   dvnorm = sqrt(sum/n)
+    sum = 0.0_wp
+    do i = 1,n
+        sum = sum + (v(i)*w(i))**2
+    enddo
+    dvnorm = sqrt(sum/n)
 
 end function dvnorm
 
@@ -64,21 +64,21 @@ end function dvnorm
 !!   DMNORM = MAX(i=1,...,N) ABS(V(i))*W(i)
 !-----------------------------------------------------------------------
 pure recursive function dmnorm (n, v, w)
-integer,intent(in)       :: n
-real(wp),intent(in) :: v(n)
-real(wp),intent(in) :: w(n)
-real(wp) :: dmnorm
+    integer,intent(in)       :: n
+    real(wp),intent(in) :: v(n)
+    real(wp),intent(in) :: w(n)
+    real(wp) :: dmnorm
 
-integer       :: i
-real(wp) :: vm
+    integer       :: i
+    real(wp) :: vm
 
-   vm = 0.0_wp
+    vm = 0.0_wp
 
-   do i = 1,n
-      vm = max(vm,abs(v(i))*w(i))
-   enddo
+    do i = 1,n
+        vm = max(vm,abs(v(i))*w(i))
+    enddo
 
-   dmnorm = vm
+    dmnorm = vm
 end function dmnorm
 
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -93,23 +93,23 @@ end function dmnorm
 !!     DFNORM = MAX(i=1,...,N) ( W(i) * Sum(j=1,...,N) ABS(a(i,j))/W(j) )
 !-----------------------------------------------------------------------
 pure recursive function dfnorm (n, a, w)
-integer,intent(in)       :: n
-real(wp),intent(in) :: a(n,n)
-real(wp),intent(in) :: w(n)
-real(wp)            :: dfnorm
+    integer,intent(in)       :: n
+    real(wp),intent(in) :: a(n,n)
+    real(wp),intent(in) :: w(n)
+    real(wp)            :: dfnorm
 
-real(wp) an, sum
-integer i, j
+    real(wp) an, sum
+    integer i, j
 
-   an = 0.0_wp
-   do i = 1,n
-      sum = 0.0_wp
-      do j = 1,n
-         sum = sum + abs(a(i,j))/w(j)
-      enddo
-      an = max(an,sum*w(i))
-   enddo
-   dfnorm = an
+    an = 0.0_wp
+    do i = 1,n
+        sum = 0.0_wp
+        do j = 1,n
+            sum = sum + abs(a(i,j))/w(j)
+        enddo
+        an = max(an,sum*w(i))
+    enddo
+    dfnorm = an
 end function dfnorm
 
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -128,33 +128,33 @@ end function dfnorm
 !!
 !-----------------------------------------------------------------------
 pure recursive function dbnorm (n, a, nra, ml, mu, w)
-integer,intent(in)       :: n
-integer,intent(in)       :: nra
-real(wp),intent(in) :: a(nra,n)
-integer,intent(in)       :: ml
-integer,intent(in)       :: mu
-real(wp),intent(in) :: w(n)
-real(wp)            :: dbnorm
+    integer,intent(in)       :: n
+    integer,intent(in)       :: nra
+    real(wp),intent(in) :: a(nra,n)
+    integer,intent(in)       :: ml
+    integer,intent(in)       :: mu
+    real(wp),intent(in) :: w(n)
+    real(wp)            :: dbnorm
 
-integer :: i, i1, jlo, jhi, j
-real(wp) :: an, sum
+    integer :: i, i1, jlo, jhi, j
+    real(wp) :: an, sum
 
-   an = 0.0_wp
+    an = 0.0_wp
 
-   do i = 1,n
-      sum = 0.0_wp
-      i1 = i + mu + 1
-      jlo = max(i-ml,1)
-      jhi = min(i+mu,n)
+    do i = 1,n
+        sum = 0.0_wp
+        i1 = i + mu + 1
+        jlo = max(i-ml,1)
+        jhi = min(i+mu,n)
 
-      do j = jlo,jhi
-         sum = sum + abs(a(i1-j,j))/w(j)
-      enddo
+        do j = jlo,jhi
+            sum = sum + abs(a(i1-j,j))/w(j)
+        enddo
 
-      an = max(an,sum*w(i))
-   enddo
+        an = max(an,sum*w(i))
+    enddo
 
-   dbnorm = an
+    dbnorm = an
 
 end function dbnorm
 
@@ -197,34 +197,34 @@ end function dbnorm
 !     19930809  Renamed to allow single/double precision versions. (ACH)
 !-----------------------------------------------------------------------
 recursive subroutine dewset(N,Itol,Rtol,Atol,Ycur,Ewt)
-!
-integer,intent(in)        :: N
-integer,intent(in)        :: Itol
-real(wp),intent(in)  :: Rtol(*)
-real(wp),intent(in)  :: Atol(*)
-real(wp),intent(in)  :: Ycur(N)
-real(wp),intent(out) :: Ewt(N)
-!
-integer :: i
-!
-select case (Itol)
-case (2)
-   do i = 1 , N
-      Ewt(i) = Rtol(1)*abs(Ycur(i)) + Atol(i)
-   enddo
-case (3)
-   do i = 1 , N
-      Ewt(i) = Rtol(i)*abs(Ycur(i)) + Atol(1)
-   enddo
-case (4)
-   do i = 1 , N
-      Ewt(i) = Rtol(i)*abs(Ycur(i)) + Atol(i)
-   enddo
-case default
-   do i = 1 , N
-      Ewt(i) = Rtol(1)*abs(Ycur(i)) + Atol(1)
-   enddo
-endselect
+    !
+    integer,intent(in)        :: N
+    integer,intent(in)        :: Itol
+    real(wp),intent(in)  :: Rtol(*)
+    real(wp),intent(in)  :: Atol(*)
+    real(wp),intent(in)  :: Ycur(N)
+    real(wp),intent(out) :: Ewt(N)
+    !
+    integer :: i
+    !
+    select case (Itol)
+    case (2)
+        do i = 1 , N
+            Ewt(i) = Rtol(1)*abs(Ycur(i)) + Atol(i)
+        enddo
+    case (3)
+        do i = 1 , N
+            Ewt(i) = Rtol(i)*abs(Ycur(i)) + Atol(1)
+        enddo
+    case (4)
+        do i = 1 , N
+            Ewt(i) = Rtol(i)*abs(Ycur(i)) + Atol(i)
+        enddo
+    case default
+        do i = 1 , N
+            Ewt(i) = Rtol(1)*abs(Ycur(i)) + Atol(1)
+        enddo
+    endselect
 end subroutine dewset
 
 end module odepack_norms

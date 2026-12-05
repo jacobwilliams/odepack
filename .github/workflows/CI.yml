@@ -33,6 +33,9 @@ jobs:
     - name: Thread safety test (OpenMP)
       run: pixi run test-threads
 
+    - name: Formatting (fformat)
+      run: pixi run format-check
+
     # - name: Create coverage report
     #   run: |
     #     # fpm builds each set of flags in its own build/gfortran_<hash>

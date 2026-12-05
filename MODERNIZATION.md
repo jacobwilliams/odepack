@@ -348,6 +348,12 @@ that, so that problem data can be carried by extending the solver type.
     with `ITASK = 1, 2, 5`), and case 58 now prints the method switches.
   - With that, there is no GO TO, computed GO TO or statement label left
     in the library.
+- **Formatting.** The library, the tests and `compat/difftest.F90` are
+  formatted with fformat (in the
+  pixi environment), with its defaults (4-space indentation, procedure
+  bodies indented): `pixi run format`; CI runs `pixi run format-check`.
+  `example/` (to be rewritten in Phase 4) and the frozen `compat/demos/` are
+  left as they are.
 
 ### Phase 4 -- object-oriented API
 
