@@ -35,3 +35,7 @@ docs/fpm-ford
 .DS_Store
 
 FODDER/*
+
+# pixi environments
+.pixi/*
+!.pixi/config.toml

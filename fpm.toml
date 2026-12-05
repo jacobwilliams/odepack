@@ -17,3 +17,7 @@ auto-executables = false
 
 [install]
 #library = false
+
+[fortran]
+implicit-typing = true    # legacy ODEPACK code relies on implicit typing
+implicit-external = true  # user procedures (f, jac, ...) are called without interfaces
