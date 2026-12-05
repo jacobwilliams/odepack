@@ -55,10 +55,10 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 |---|---|---|
 | 1 | Builds with fpm and gfortran 16 (pixi), debug and release profiles, with `implicit-typing` and `implicit-external` allowed for now. | done |
 | 2 | Compatibility harness: netlib sources in `compat/odepack`, the nine demos at full precision, `pixi run compat` in CI. | done |
-| 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 573) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
+| 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 591) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
 | 4 | Real modules instead of `include` files; explicit interfaces for every procedure argument that the library calls; no `-std=legacy`, no implicit typing (Phase 1). | done |
 | 5 | All state in a derived type: `odepack_class`, with `odepack_solver` binding the drivers; all routines `recursive`; tested with interleaved, nested, copied and parallel (OpenMP) solvers (Phase 2). | done |
-| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; structured DSTODE, DSTODI. | in progress |
+| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; structured DSTODE, DSTODI, DSTODA. | in progress |
 | 7 | Object-oriented API (Phase 4). | |
 | 8 | Thread-safe error reporting (Phase 5). | |
 
@@ -75,7 +75,7 @@ Done.
 - The demos alone covered the numerical core well, but only about 35% of
   each driver. For example, a change to DSTODE's handling of new parameters
   on an `ISTATE = 3` call went unnoticed.
-- So `compat/difftest.F90`, like divalib's, runs 519 scenarios (573 since
+- So `compat/difftest.F90`, like divalib's, runs 519 scenarios (591 since
   Phase 3c): for each of
   the nine drivers, 6 base configurations plus 3 to 14 more method flags,
   and the same 49 cases:
@@ -277,6 +277,18 @@ that, so that problem data can be carried by extending the solver type.
     negative IERPJ or IERSL, which the solvers report only when the sparse
     factorization runs out of storage or fails, which cannot happen after
     the preprocessing has sized it.
+  - **DSTODA** (34 GO TOs): the structure of DSTODE, plus the method
+    switching (`switch_method`, every 20 steps: Adams to BDF or back), the
+    stability limit of the Adams methods in `rescale` and
+    `new_order_and_step`, and the convergence test with the roundoff check
+    and the Lipschitz constant estimate (`PDEST`, `PDLAST`).
+    New scenarios: for DLSODA(R), cases 55/56 start with a small H0 (its
+    functional iteration cannot converge at H0 = 1 on problem 5), case 58
+    switches methods with `MXORDN = 1` (BDF above the Adams order), and
+    case 59 (all drivers) is the new problem 6, y' = -1000 (y - 1): stiff,
+    then constant. Not covered, besides the fatal PJAC/SLVS exits: the
+    switch to BDF taken when the error is at roundoff level with a
+    stability-limited Adams step (three assignments).
 
 ### Phase 4 -- object-oriented API
 

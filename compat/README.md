@@ -8,7 +8,7 @@ results as the original Fortran 77 ODEPACK from netlib.
 | `odepack/` | The original sources, unmodified: `opkdmain.f`, `opkda1.f` and `opkda2.f` are byte-identical to <https://netlib.org/odepack/>. Also the original demo programs (`demos/*.f`) and their output (`output/`). Never edit these. |
 | `demos/` | The nine ODEPACK demo programs (copies of `example/*.f90`), with all real output printed at full precision (`es25.16e3`). Each is compiled twice: against the F77 objects, and with `-DNEWLIB` against `src/`. These are frozen copies: they stay as they are when `example/` moves to the new API. |
 | `patches/odepack-bugfixes.patch` | The bug fixes made in `src/`, applied by `run.sh` to a copy of the F77 code, so the two versions can still be compared. See [../MODERNIZATION.md](../MODERNIZATION.md). |
-| `difftest.F90` | 573 scenarios for the driver logic and error paths (see below), compiled the same two ways. |
+| `difftest.F90` | 591 scenarios for the driver logic and error paths (see below), compiled the same two ways. |
 | `run.sh` | Builds everything in `compat/build/` and compares the output byte for byte. |
 
 Both libraries are compiled with `-g -O0`, so that restructured code is not

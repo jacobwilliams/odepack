@@ -19,6 +19,8 @@
 !   52-56  ISTATE = 3 with a new method, or with a new H and order;
 !          repeated convergence and error test failures
 !   57     RES returning IRES = 2 or 3 at each kind of call (implicit drivers)
+!   58-59  method switching in DLSODA(R): BDF above MXORDN; error at roundoff
+!          with a stability-limited step (problem 6)
 !   71-    standard runs with further method flags (per driver)
 !
 ! Problems: 1 Robertson chemical kinetics (stiff, 3 equations)
@@ -28,6 +30,7 @@
 !           4 van der Pol, mu = 100 (stiff in parts)
 !           5 y' = -y + 1e100 sin(1e300 t) (4 equations): no step size passes
 !             the error test, for repeated error test failures
+!           6 y' = -1000 (y - 1), y(0) = 2 (4 equations): stiff, then constant
 ! For the implicit drivers (DLSODI, DLSOIBT, DLSODIS) each problem is
 ! written as A*dy/dt = f(t,y) with a constant diagonal A.
 !
@@ -152,6 +155,10 @@ contains
             do i = 1, n
                 f(i) = -y(i) + 1.0e100_wp*sin(1.0e300_wp*t)
             end do
+        case (6)
+            do i = 1, n
+                f(i) = -1000.0_wp*(y(i) - 1.0_wp)
+            end do
         end select
     end subroutine rhs
 
@@ -188,6 +195,10 @@ contains
             do i = 1, n
                 pd(i, i) = -1.0_wp
             end do
+        case (6)
+            do i = 1, n
+                pd(i, i) = -1000.0_wp
+            end do
         end select
     end subroutine dfdy
 
@@ -197,7 +208,7 @@ contains
         select case (s%iprob)
         case (3)
             nonzero = abs(i - j) <= 1
-        case (5)
+        case (5, 6)
             nonzero = i == j
         case default
             nonzero = .true.
@@ -359,6 +370,9 @@ contains
         case (5)
             gout(1) = y(1) - 0.5_wp
             if (ng > 1) gout(2) = y(2) - 0.25_wp
+        case (6)
+            gout(1) = y(1) - 1.5_wp
+            if (ng > 1) gout(2) = y(2) - 1.25_wp
         end select
     end subroutine groot
 
@@ -553,6 +567,7 @@ contains
         case (3); tt = [0.01_wp, 0.03_wp, 0.1_wp, 0.3_wp, 1.0_wp]
         case (4); tt = [10.0_wp, 50.0_wp, 100.0_wp, 150.0_wp, 200.0_wp]
         case (5); tt = [1.0e-3_wp, 1.0e-2_wp, 0.1_wp, 1.0_wp]
+        case (6); tt = [1.0e-3_wp, 1.0e-2_wp, 0.1_wp, 1.0_wp, 10.0_wp]
         end select
     end function touts
 
@@ -612,6 +627,12 @@ contains
             s%y(1:n) = 1.0_wp
             s%itol = 1
             s%rtol(1) = 0.0_wp      ! (absolute: Y grows huge)
+            s%atol(1) = 1.0e-10_wp
+        case (6)
+            n = 4
+            s%y(1:n) = 2.0_wp
+            s%itol = 1
+            s%rtol(1) = 1.0e-8_wp
             s%atol(1) = 1.0e-10_wp
         end select
         s%n = n
@@ -1101,8 +1122,32 @@ contains
             call setup_with(d, 5, mf, kv)
             s%iopt = 1
             s%rwork(5) = 1.0_wp
+            ! (DLSODA starts with functional iteration, which needs a small H0
+            ! to converge, so that the error test can fail)
+            if (is_lsoda()) s%rwork(5) = 1.0e-3_wp
             if (c == 56) s%rwork(7) = 1.0e-3_wp
+            if (c == 56 .and. is_lsoda()) s%rwork(7) = 1.0e-9_wp
             call run_to(touts(5))
+
+        case (58)  ! DLSODA(R): switching between the methods with
+                   ! MXORDN = 1, so that BDF is at a higher order than Adams
+            if (.not. is_lsoda()) then
+                write (*, '(A)') 'NA'
+                return
+            end if
+            call setup_with(d, 4, 2, 0)
+            s%iopt = 1
+            s%iwork(6) = 50000   ! (MXSTEP: Adams at order 1 needs many steps)
+            s%iwork(8) = 1
+            call run_to(touts(4))
+
+        case (59)  ! problem 6: a stiff problem that settles on a constant:
+                   ! (for DLSODA) the error is at roundoff level, with the
+                   ! step limited by stability
+            call base_config(d, 1, iprob, mf, kv)
+            if (s%drv == 'lsoibt') kv = 1
+            call setup_with(d, 6, mf, kv)
+            call run_to(touts(6))
 
         case default
             write (*, '(A)') 'NA'
@@ -1182,7 +1227,7 @@ program difftest
             do c = 1, 29
                 write (*, '(I0)') 100*d + c
             end do
-            do c = 30, 57
+            do c = 30, 59
                 write (*, '(I0)') 100*d + c
             end do
             do c = 71, 64 + nconfigs(d)
