@@ -24,7 +24,7 @@ jobs:
         cache: true
 
     - name: Test
-      run: fpm test --compiler gfortran --profile release -flag -std=legacy
+      run: pixi run fpm test --compiler gfortran --profile release --flag -std=legacy
 
     # - name: Create coverage report
     #   run: |
@@ -50,7 +50,7 @@ jobs:
     #     fail_ci_if_error: true
 
     - name: Build documentation
-      run: ford ./ford.md
+      run: pixi run ford ./ford.md
 
     - name: Deploy Documentation
       if: github.ref == 'refs/heads/master'
