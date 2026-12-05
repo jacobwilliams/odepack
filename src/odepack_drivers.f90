@@ -17280,7 +17280,7 @@ else
                      endif
                   enddo
 !  Load SQRT(N) and its reciprocal in Common. ---------------------------
-                  me%dlpk%sqrtn = sqrt(real(me%dls1%n))
+                  me%dlpk%sqrtn = sqrt(real(me%dls1%n, wp))
                   me%dlpk%rsqrtn = 1.0_wp/me%dlpk%sqrtn
                   if ( Istate==1 ) then
 ! -----------------------------------------------------------------------
@@ -17508,9 +17508,9 @@ else
    nstd = me%dls1%nst - me%dls1%nslast
    nnid = me%dlpk%nni - nni0
    if ( nstd>=10 .and. nnid/=0 ) then
-      avdim = real(me%dlpk%nli-nli0)/real(nnid)
-      rcfn = real(me%dlpk%ncfn-ncfn0)/real(nstd)
-      rcfl = real(me%dlpk%ncfl-ncfl0)/real(nnid)
+      avdim = real(me%dlpk%nli-nli0, wp)/real(nnid, wp)
+      rcfn = real(me%dlpk%ncfn-ncfn0, wp)/real(nstd, wp)
+      rcfl = real(me%dlpk%ncfl-ncfl0, wp)/real(nnid, wp)
       lavd = avdim>(me%dlpk%maxl-0.05_wp)
       lcfn = rcfn>0.9_wp
       lcfl = rcfl>0.9_wp
@@ -19339,7 +19339,7 @@ else
                   endif
                enddo
 !  Load SQRT(N) and its reciprocal in Common. ---------------------------
-               me%dlpk%sqrtn = sqrt(real(me%dls1%n))
+               me%dlpk%sqrtn = sqrt(real(me%dls1%n, wp))
                me%dlpk%rsqrtn = 1.0_wp/me%dlpk%sqrtn
                if ( Istate==1 ) then
 ! -----------------------------------------------------------------------
@@ -19566,9 +19566,9 @@ else
    nstd = me%dls1%nst - me%dls1%nslast
    nnid = me%dlpk%nni - nni0
    if ( nstd>=10 .and. nnid/=0 ) then
-      avdim = real(me%dlpk%nli-nli0)/real(nnid)
-      rcfn = real(me%dlpk%ncfn-ncfn0)/real(nstd)
-      rcfl = real(me%dlpk%ncfl-ncfl0)/real(nnid)
+      avdim = real(me%dlpk%nli-nli0, wp)/real(nnid, wp)
+      rcfn = real(me%dlpk%ncfn-ncfn0, wp)/real(nstd, wp)
+      rcfl = real(me%dlpk%ncfl-ncfl0, wp)/real(nnid, wp)
       lavd = avdim>(me%dlpk%maxl-0.05_wp)
       lcfn = rcfn>0.9_wp
       lcfl = rcfl>0.9_wp

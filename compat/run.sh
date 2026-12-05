@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Compatibility tests: compare the library in src/ against the original
-# ODEPACK F77 code from netlib (compat/odepack, never edited).
+# ODEPACK F77 code from netlib (compat/odepack, never edited), with the
+# bug fixes in compat/patches applied to a copy.
 #
 #   Each program in compat/demos is built against both libraries and run;
 #   the output (printed at full precision) and the exit codes must be
@@ -14,6 +15,8 @@
 #          SCENARIOS  space-separated list of difftest scenarios (default: all)
 #          COVERAGE=1  build the modern library with gcov instrumentation and
 #                      write line coverage to compat/build/new/coverage.txt
+#          UNPATCHED=1 compare against the F77 code without the bug fixes in
+#                      compat/patches (the scenarios that hit them then differ)
 
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -28,10 +31,14 @@ B="$here/build"
 rm -rf "$B"
 mkdir -p "$B/orig" "$B/new" "$B/out"
 
-# --- original library (netlib ODEPACK) ---------------------------------------
+# --- original library (netlib ODEPACK, with the bug fixes made in src/) ------
+cp "$here"/odepack/opkdmain.f "$here"/odepack/opkda1.f "$here"/odepack/opkda2.f "$B/orig/"
+if [ -z "${UNPATCHED:-}" ]; then
+    (cd "$B/orig" && patch -s -p1 < "$here/patches/odepack-bugfixes.patch") || exit 1
+fi
 # -fno-automatic: static locals, as the F77 compilers of its time had.
 (cd "$B/orig" && "$FC" -std=legacy -w -fno-automatic "${FL[@]}" \
-    -c "$here"/odepack/opkdmain.f "$here"/odepack/opkda1.f "$here"/odepack/opkda2.f) || exit 1
+    -c opkdmain.f opkda1.f opkda2.f) || exit 1
 orig_objs=(opkdmain.o opkda1.o opkda2.o)
 
 # --- modern library ----------------------------------------------------------

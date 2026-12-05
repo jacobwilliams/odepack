@@ -6,18 +6,27 @@
 !!    interval was never set, and with ITASK = 1 a root beyond TOUT (but
 !!    inside the last step) was returned before TOUT itself.
 !!    Problem: y' = -y, y(0) = 1, root of g = y - 0.5 at t = ln 2.
+!! 2. DLSODPK and DLSODKR computed SQRTN = SQRT(REAL(N)) in single precision
+!!    (in the original code). SQRTN and RSQRTN scale the error weights in
+!!    the Krylov iterations. Checked: they are sqrt(N) and 1/sqrt(N) in
+!!    double precision, with N = 20, where the two differ.
 module regressions_problem
     implicit none
     private
     integer, parameter, public :: wp = kind(1.0d0)
     real(wp), parameter, public :: troot = log(2.0_wp)
-    public :: fdecay, gdecay, jac_dummy, jac_kr_dummy, psol_dummy
+    public :: fdecay, gdecay, jac_dummy, jac_kr_dummy, psol_dummy, fdecay_n
 contains
     subroutine fdecay(neq, t, y, ydot)
         integer :: neq(*)
         real(wp) :: t, y(*), ydot(*)
         ydot(1) = -y(1)
     end subroutine fdecay
+    subroutine fdecay_n(neq, t, y, ydot)
+        integer :: neq(*)
+        real(wp) :: t, y(*), ydot(*)
+        ydot(1:neq(1)) = -y(1:neq(1))
+    end subroutine fdecay_n
     subroutine gdecay(neq, t, y, ng, gout)
         integer :: neq(*), ng
         real(wp) :: t, y(*), gout(*)
@@ -42,7 +51,7 @@ contains
 end module regressions_problem
 
 program test_regressions
-    use M_odepack, only: dlsodar, dlsodkr
+    use M_odepack, only: dlsodar, dlsodkr, odepack_solver
     use regressions_problem
     implicit none
 
@@ -50,6 +59,8 @@ program test_regressions
     nfail = 0
     call check('dlsodar')
     call check('dlsodkr')
+    call check_sqrtn('dlsodpk')
+    call check_sqrtn('dlsodkr')
     if (nfail > 0) error stop 'test_regressions: FAILED'
     write (*, '(A)') 'test_regressions: all cases passed'
 
@@ -73,6 +84,29 @@ contains
                          gdecay, 1, jroot)
         end select
     end subroutine integrate
+
+    subroutine check_sqrtn(solver)
+        !! SQRTN and RSQRTN in double precision (bug 2)
+        character(len=*), intent(in) :: solver
+        integer, parameter :: n = 20
+        type(odepack_solver) :: s
+        real(wp) :: y(n), t, tout, rwork(500)
+        integer :: iwork(100), istate, jroot(1)
+        real(wp), parameter :: rtol = 1.0e-6_wp, atol = 1.0e-8_wp
+        y = 1.0_wp; t = 0.0_wp; tout = 0.1_wp; istate = 1; rwork = 0.0_wp; iwork = 0
+        select case (solver)
+        case ('dlsodpk')
+            call s%dlsodpk(fdecay_n, [n], y, t, tout, 1, [rtol], [atol], 1, istate, 0, &
+                           rwork, size(rwork), iwork, size(iwork), jac_kr_dummy, psol_dummy, 10)
+        case ('dlsodkr')
+            call s%dlsodkr(fdecay_n, [n], y, t, tout, 1, [rtol], [atol], 1, istate, 0, &
+                           rwork, size(rwork), iwork, size(iwork), jac_kr_dummy, psol_dummy, 10, &
+                           gdecay, 1, jroot)
+        end select
+        call expect(solver//': SQRTN = sqrt(N) in double precision', &
+                    istate == 2 .and. s%dlpk%sqrtn == sqrt(real(n, wp)) .and. &
+                    s%dlpk%rsqrtn == 1.0_wp/sqrt(real(n, wp)))
+    end subroutine check_sqrtn
 
     subroutine check(solver)
         character(len=*), intent(in) :: solver

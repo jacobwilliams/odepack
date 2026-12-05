@@ -7,6 +7,7 @@ results as the original Fortran 77 ODEPACK from netlib.
 |---|---|
 | `odepack/` | The original sources, unmodified: `opkdmain.f`, `opkda1.f` and `opkda2.f` are byte-identical to <https://netlib.org/odepack/>. Also the original demo programs (`demos/*.f`) and their output (`output/`). Never edit these. |
 | `demos/` | The nine ODEPACK demo programs (copies of `example/*.f90`), with all real output printed at full precision (`es25.16e3`). Each is compiled twice: against the F77 objects, and with `-DNEWLIB` against `src/`. These are frozen copies: they stay as they are when `example/` moves to the new API. |
+| `patches/odepack-bugfixes.patch` | The bug fixes made in `src/`, applied by `run.sh` to a copy of the F77 code, so the two versions can still be compared. See [../MODERNIZATION.md](../MODERNIZATION.md). |
 | `difftest.F90` | 519 scenarios for the driver logic and error paths (see below), compiled the same two ways. |
 | `run.sh` | Builds everything in `compat/build/` and compares the output byte for byte. |
 
@@ -29,6 +30,7 @@ Options, set as environment variables:
 | `DEMOS="lsode lsoda"` | Run only these demos (and no scenarios, unless `SCENARIOS` is set too). |
 | `SCENARIOS="303 925"` | Run only these scenarios. |
 | `COVERAGE=1` | Also build the modern library with gcov and write line coverage to `compat/build/new/coverage.txt` (summary per file in `coverage-summary.txt`). |
+| `UNPATCHED=1` | Compare against the F77 code without the patch. The scenarios that hit the fixed bugs then differ. |
 | `SRC_DIR=...` | Test another copy of the library sources instead of `src/` (for example, to check that a deliberate change is detected). |
 
 ## What is covered
@@ -51,9 +53,9 @@ To run one scenario by hand: `compat/build/new/difftest 303` (after a
 
 - **Refactoring that should not change behavior** (restructuring, renaming,
   kind changes, and so on): `run.sh` must still pass.
-- **A bug fix:** make the same fix in a patch to the F77 code (in
-  `patches/`, applied by `run.sh` to a copy of `odepack/`), so the
-  comparison stays like for like. Add a regression test to `test/` and
+- **A bug fix:** make the same fix in `patches/odepack-bugfixes.patch`
+  (applied by `run.sh` to a copy of `odepack/`), so the comparison stays
+  like for like. Add a regression test to `test/` and
   record the bug in `MODERNIZATION.md`.
 - **A new feature:** add a demo or scenario here only if the F77 code can
   run it too.

@@ -240,10 +240,8 @@ that, so that problem data can be carried by extending the solver type.
     `PSOL` interfaces) is now called `wpre`, since `wp` is the kind.
   - There are no default-kind (single precision) real literals in the code.
   - Found: `SQRTN = SQRT(REAL(N))` in DLSODPK and DLSODKR (as in the F77
-    code) takes the square root in single precision; it scales the Krylov
-    iteration. Also the statistics `AVDIM`, `RCFN`, `RCFL` are computed in
-    single precision. Left as they are here (this stage changes no results);
-    to be fixed as a bug, with the same fix in a patch to the F77 code.
+    code) takes the square root in single precision. Fixed separately, as
+    bug 1 below.
 
 ### Phase 4 -- object-oriented API
 
@@ -269,9 +267,28 @@ that, so that problem data can be carried by extending the solver type.
 
 ### In the original ODEPACK code
 
-None yet. Each fix will be listed here, applied to the F77 code in a patch
-in `compat/patches/`, and given a regression test in
+Each fix is also applied to the F77 code, in
+[compat/patches/odepack-bugfixes.patch](compat/patches/odepack-bugfixes.patch)
+(so the compatibility harness compares like with like; `UNPATCHED=1` compares
+against the original), and has a regression test in
 [test/test_regressions.f90](test/test_regressions.f90).
+
+1. **DLSODPK and DLSODKR computed `SQRT(N)` in single precision.**
+   - **Code:** `SQRTN = SQRT(REAL(N))` (the default `REAL` is single
+     precision), then `RSQRTN = 1.0D0/SQRTN`.
+   - **Effect:** `SQRTN` and `RSQRTN` scale the error weights for the Krylov
+     iterations (DSOLPK); the single precision value is wrong in about the
+     8th digit (for N = 20: 4.4721360206604 instead of 4.4721359549996), so
+     the scaled weights were slightly off, and scaling down and up again
+     did not return them to their values as closely as it should.
+   - **Also:** the performance statistics `AVDIM`, `RCFN`, `RCFL`, which
+     decide the "poor performance" warnings, were computed in single
+     precision.
+   - **Fix:** `SQRT(DBLE(N))`, and `DBLE` in the statistics (`real(..., wp)`
+     in `src/`).
+   - **Tests:** the Krylov demos and 61 scenarios now differ from the
+     unpatched code (in the last digits); `test/test_regressions.f90`
+     checks `SQRTN` and `RSQRTN` exactly.
 
 ### In the earlier f90 conversion in this repository
 
