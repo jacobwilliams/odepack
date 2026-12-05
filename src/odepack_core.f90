@@ -6892,8 +6892,10 @@ procedure(ode_f) :: f
 external :: jac
 external :: psol
 
-real(wp) :: dcon, ddn, del, delp, dsm, dup, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, told
-integer :: i, i1, iredo, iret, j, jb, m, ncf, newq
+real(wp) :: dcon, ddn, del, delp, dsm, dup, exdn, exup, r, rh, rhdn, rhup, told
+integer  :: i, iredo, j, m, ncf, newq
+logical  :: converged  !! the corrector converged
+logical  :: failed     !! the corrector failed (or PJAC or SLVS did)
 
 me%dls1%kflag = 0
 told = me%dls1%tn
@@ -6903,21 +6905,23 @@ me%dls1%iersl = 0
 me%dls1%jcur = 0
 me%dls1%icf = 0
 delp = 0.0_wp
-if ( me%dls1%jstart>0 ) goto 400
-if ( me%dls1%jstart==-1 ) then
-!-----------------------------------------------------------------------
-!  The following block handles preliminaries needed when JSTART = -1.
-!  IPUP is set to MITER to force a matrix update.
-!  If an order increase is about to be considered (IALTH = 1),
-!  IALTH is reset to 2 to postpone consideration one more step.
-!  If the caller has changed METH, DCFODE is called to reset
-!  the coefficients of the method.
-!  If the caller has changed MAXORD to a value less than the current
-!  order NQ, NQ is reduced to MAXORD, and a new H chosen accordingly.
-!  If H is to be changed, YH must be rescaled.
-!  If H or METH is being changed, IALTH is reset to L = NQ + 1
-!  to prevent further changes in H for that many steps.
-!-----------------------------------------------------------------------
+
+if ( me%dls1%jstart>0 ) then
+   ! a new step, continuing from the last one
+elseif ( me%dls1%jstart==-1 ) then
+   !-----------------------------------------------------------------------
+   !  Preliminaries needed when JSTART = -1.
+   !  IPUP is set to MITER to force a matrix update.
+   !  If an order increase is about to be considered (IALTH = 1),
+   !  IALTH is reset to 2 to postpone consideration one more step.
+   !  If the caller has changed METH, DCFODE is called to reset
+   !  the coefficients of the method.
+   !  If the caller has changed MAXORD to a value less than the current
+   !  order NQ, NQ is reduced to MAXORD, and a new H chosen accordingly.
+   !  If H is to be changed, YH must be rescaled.
+   !  If H or METH is being changed, IALTH is reset to L = NQ + 1
+   !  to prevent further changes in H for that many steps.
+   !-----------------------------------------------------------------------
    me%dls1%ipup = me%dls1%miter
    me%dls1%lmax = me%dls1%maxord + 1
    if ( me%dls1%ialth==1 ) me%dls1%ialth = 2
@@ -6926,44 +6930,41 @@ if ( me%dls1%jstart==-1 ) then
       me%dls1%meo = me%dls1%meth
       if ( me%dls1%nq<=me%dls1%maxord ) then
          me%dls1%ialth = me%dls1%l
-         iret = 1
-         goto 100
+         call set_coefficients()
       endif
-   elseif ( me%dls1%nq<=me%dls1%maxord ) then
-      goto 200
    endif
-   me%dls1%nq = me%dls1%maxord
-   me%dls1%l = me%dls1%lmax
-   do i = 1, me%dls1%l
-      me%dls1%el(i) = me%dls1%elco(i,me%dls1%nq)
-   enddo
-   me%dls1%nqnyh = me%dls1%nq*Nyh
-   me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
-   me%dls1%el0 = me%dls1%el(1)
-   me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
-   me%dlpk%epcon = me%dls1%conit*me%dls1%tesco(2,me%dls1%nq)
-   ddn = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(1,me%dls1%l)
-   exdn = 1.0_wp/me%dls1%l
-   rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-   rh = min(rhdn,1.0_wp)
-   iredo = 3
-   if ( me%dls1%h==me%dls1%hold ) then
-      rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
+   if ( me%dls1%nq<=me%dls1%maxord ) then
+      call new_h_from_caller()
    else
-      rh = min(rh,abs(me%dls1%h/me%dls1%hold))
-      me%dls1%h = me%dls1%hold
+      ! reduce the order to MAXORD
+      me%dls1%nq = me%dls1%maxord
+      me%dls1%l = me%dls1%lmax
+      call set_coefficients()
+      ddn = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(1,me%dls1%l)
+      exdn = 1.0_wp/me%dls1%l
+      rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
+      rh = min(rhdn,1.0_wp)
+      iredo = 3
+      if ( me%dls1%h==me%dls1%hold ) then
+         rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
+      else
+         rh = min(rh,abs(me%dls1%h/me%dls1%hold))
+         me%dls1%h = me%dls1%hold
+      endif
+      call rescale()
    endif
-   goto 300
+elseif ( me%dls1%jstart==-2 ) then
+   call new_h_from_caller()
 else
-   if ( me%dls1%jstart==-2 ) goto 200
-!-----------------------------------------------------------------------
-!  On the first call, the order is set to 1, and other variables are
-!  initialized.  RMAX is the maximum ratio by which H can be increased
-!  in a single step.  It is initially 1.E4 to compensate for the small
-!  initial H, but then is normally equal to 10.  If a failure
-!  occurs (in corrector convergence or error test), RMAX is set at 2
-!  for the next increase.
-!-----------------------------------------------------------------------
+   ! the first step (JSTART = 0)
+   !-----------------------------------------------------------------------
+   !  On the first call, the order is set to 1, and other variables are
+   !  initialized.  RMAX is the maximum ratio by which H can be increased
+   !  in a single step.  It is initially 1.E4 to compensate for the small
+   !  initial H, but then is normally equal to 10.  If a failure
+   !  occurs (in corrector convergence or error test), RMAX is set to 2
+   !  for the next increase.
+   !-----------------------------------------------------------------------
    me%dls1%lmax = me%dls1%maxord + 1
    me%dls1%nq = 1
    me%dls1%l = 2
@@ -6976,239 +6977,228 @@ else
    me%dls1%meo = me%dls1%meth
    me%dls1%nslp = 0
    me%dls1%ipup = me%dls1%miter
-   iret = 3
-!-----------------------------------------------------------------------
-!  DCFODE is called to get all the integration coefficients for the
-!  current METH.  Then the EL vector and related constants are reset
-!  whenever the order NQ is changed, or at the start of the problem.
-!-----------------------------------------------------------------------
    call dcfode(me%dls1%meth,me%dls1%elco,me%dls1%tesco)
+   call set_coefficients()
 endif
- 100  continue
-do i = 1, me%dls1%l
-   me%dls1%el(i) = me%dls1%elco(i,me%dls1%nq)
-enddo
-me%dls1%nqnyh = me%dls1%nq*Nyh
-me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
-me%dls1%el0 = me%dls1%el(1)
-me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
-me%dlpk%epcon = me%dls1%conit*me%dls1%tesco(2,me%dls1%nq)
-select case (iret)
-case (2)
-   rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-   goto 300
-case (3)
-   goto 400
-case default
-endselect
-!-----------------------------------------------------------------------
-!  If H is being changed, the H ratio RH is checked against
-!  RMAX, HMIN, and HMXI, and the YH array rescaled.  IALTH is set to
-!  L = NQ + 1 to prevent a change of H for that many steps, unless
-!  forced by a convergence or error test failure.
-!-----------------------------------------------------------------------
- 200  continue
-if ( me%dls1%h==me%dls1%hold ) goto 400
-rh = me%dls1%h/me%dls1%hold
-me%dls1%h = me%dls1%hold
-iredo = 3
- 300  continue
-rh = min(rh,me%dls1%rmax)
-rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
-r = 1.0_wp
-do j = 2, me%dls1%l
-   r = r*rh
-   do i = 1, me%dls1%n
-      Yh(i,j) = Yh(i,j)*r
-   enddo
-enddo
-me%dls1%h = me%dls1%h*rh
-me%dls1%rc = me%dls1%rc*rh
-me%dls1%ialth = me%dls1%l
-if ( iredo==0 ) then
-   me%dls1%rmax = 10.0_wp
-   goto 1200
-endif
-!-----------------------------------------------------------------------
-!  This section computes the predicted values by effectively
-!  multiplying the YH array by the Pascal triangle matrix.
-!  The flag IPUP is set according to whether matrix data is involved
-!  (JACFLG .ne. 0) or not (JACFLG = 0), to trigger a call to DPKSET.
-!  IPUP is set to MITER when RC differs from 1 by more than CCMAX,
-!  and at least every MSBP steps, when JACFLG = 1.
-!  RC is the ratio of new to old values of the coefficient  H*EL(1).
-!-----------------------------------------------------------------------
- 400  continue
-if ( me%dlpk%jacflg/=0 ) then
-   if ( abs(me%dls1%rc-1.0_wp)>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
-   if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
-else
-   me%dls1%ipup = 0
-   me%dls1%crate = 0.7_wp
-endif
-me%dls1%tn = me%dls1%tn + me%dls1%h
-i1 = me%dls1%nqnyh + 1
-do jb = 1, me%dls1%nq
-   i1 = i1 - Nyh
-! DIR$ IVDEP
-   do i = i1, me%dls1%nqnyh
-      Yh1(i) = Yh1(i) + Yh1(i+Nyh)
-   enddo
-enddo
-!-----------------------------------------------------------------------
-!  Up to MAXCOR corrector iterations are taken.  A convergence test is
-!  made on the RMS-norm of each correction, weighted by the error
-!  weight vector EWT.  The sum of the corrections is accumulated in the
-!  vector ACOR(i).  The YH array is not altered in the corrector loop.
-!-----------------------------------------------------------------------
- 500  continue
-m = 0
-me%dlpk%mnewt = 0
-do i = 1, me%dls1%n
-   Y(i) = Yh(i,1)
-enddo
-call f(Neq,me%dls1%tn,Y,Savf)
-me%dls1%nfe = me%dls1%nfe + 1
-if ( me%dls1%ipup>0 ) then
-!-----------------------------------------------------------------------
-!  If indicated, DPKSET is called to update any matrix data needed,
-!  before starting the corrector iteration.
-!  IPUP is set to 0 as an indicator that this has been done.
-!-----------------------------------------------------------------------
-   call dpkset(me,Neq,Y,Yh1,Ewt,Acor,Savf,Wm,Iwm,f,jac)
-   me%dls1%ipup = 0
-   me%dls1%rc = 1.0_wp
-   me%dls1%nslp = me%dls1%nst
-   me%dls1%crate = 0.7_wp
-   if ( me%dls1%ierpj/=0 ) goto 800
-endif
-do i = 1, me%dls1%n
-   Acor(i) = 0.0_wp
-enddo
- 600  continue
-if ( me%dls1%miter/=0 ) then
-!-----------------------------------------------------------------------
-!  In the case of the chord method, compute the corrector error,
-!  and solve the linear system with that as right-hand side and
-!  P as coefficient matrix.
-!-----------------------------------------------------------------------
-   do i = 1, me%dls1%n
-      Savx(i) = me%dls1%h*Savf(i) - (Yh(i,2)+Acor(i))
-   enddo
-   call dsolpk(me,Neq,Y,Savf,Savx,Ewt,Wm,Iwm,f,psol)
-   if ( me%dls1%iersl<0 ) goto 800
-   if ( me%dls1%iersl>0 ) goto 700
-   del = dvnorm(me%dls1%n,Savx,Ewt)
-   do i = 1, me%dls1%n
-      Acor(i) = Acor(i) + Savx(i)
-      Y(i) = Yh(i,1) + me%dls1%el(1)*Acor(i)
-   enddo
-else
-!-----------------------------------------------------------------------
-!  In the case of functional iteration, update Y directly from
-!  the result of the last function evaluation.
-!-----------------------------------------------------------------------
-   do i = 1, me%dls1%n
-      Savf(i) = me%dls1%h*Savf(i) - Yh(i,2)
-      Y(i) = Savf(i) - Acor(i)
-   enddo
-   del = dvnorm(me%dls1%n,Y,Ewt)
-   do i = 1, me%dls1%n
-      Y(i) = Yh(i,1) + me%dls1%el(1)*Savf(i)
-      Acor(i) = Savf(i)
-   enddo
-endif
-!-----------------------------------------------------------------------
-!  Test for convergence.  If M .gt. 0, an estimate of the convergence
-!  rate constant is stored in CRATE, and this is used in the test.
-!-----------------------------------------------------------------------
-if ( m/=0 ) me%dls1%crate = max(0.2_wp*me%dls1%crate,del/delp)
-dcon = del*min(1.0_wp,1.5_wp*me%dls1%crate)/me%dlpk%epcon
-if ( dcon<=1.0_wp ) then
-!-----------------------------------------------------------------------
-!  The corrector has converged.  JCUR is set to 0
-!  to signal that the Jacobian involved may need updating later.
-!  The local error test is made and control passes to statement 500
-!  if it fails.
-!-----------------------------------------------------------------------
+
+ATTEMPT: do   ! attempt a step with the current H and order
+   !-----------------------------------------------------------------------
+   !  This section computes the predicted values by effectively
+   !  multiplying the YH array by the Pascal Triangle matrix.
+   !  If preconditioning data is used (JACFLG /= 0): RC is the ratio of new
+   !  to old values of the coefficient  H*EL(1).  When RC differs from 1 by
+   !  more than CCMAX, IPUP is set to MITER to force the preconditioner
+   !  setup (DPKSET) to be called.  In any case, it is called at least
+   !  every MSBP steps.
+   !-----------------------------------------------------------------------
+   if ( me%dlpk%jacflg/=0 ) then
+      if ( abs(me%dls1%rc-1.0_wp)>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
+      if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
+   else
+      me%dls1%ipup = 0
+      me%dls1%crate = 0.7_wp
+   endif
+   me%dls1%tn = me%dls1%tn + me%dls1%h
+   call predict(+1)
+
+   CORRECTOR: do
+      !-----------------------------------------------------------------------
+      !  Up to MAXCOR corrector iterations are taken.  A convergence test is
+      !  made on the R.M.S. norm of each correction, weighted by the error
+      !  weight vector EWT.  The sum of the corrections is accumulated in the
+      !  vector ACOR(i).  The YH array is not altered in the corrector loop.
+      !-----------------------------------------------------------------------
+      m = 0
+      me%dlpk%mnewt = 0
+      do i = 1, me%dls1%n
+         Y(i) = Yh(i,1)
+      enddo
+      call f(Neq,me%dls1%tn,Y,Savf)
+      me%dls1%nfe = me%dls1%nfe + 1
+      converged = .false.
+      failed = .false.
+      !-----------------------------------------------------------------------
+      !  If indicated, DPKSET is called to update any matrix data needed,
+      !  before starting the corrector iteration.  IPUP is set to 0 as an
+      !  indicator that this has been done.
+      !-----------------------------------------------------------------------
+      if ( me%dls1%ipup>0 ) then
+         call dpkset(me,Neq,Y,Yh1,Ewt,Acor,Savf,Wm,Iwm,f,jac)
+         me%dls1%ipup = 0
+         me%dls1%rc = 1.0_wp
+         me%dls1%nslp = me%dls1%nst
+         me%dls1%crate = 0.7_wp
+         failed = me%dls1%ierpj/=0
+      endif
+      if ( .not.failed ) then
+         do i = 1, me%dls1%n
+            Acor(i) = 0.0_wp
+         enddo
+         ITERATION: do
+            if ( me%dls1%miter/=0 ) then
+               !-----------------------------------------------------------------------
+               !  In the case of the Newton method, compute the corrector error,
+               !  and solve the linear system with that as right-hand side and
+               !  A as coefficient matrix.  The correction is in SAVX.
+               !-----------------------------------------------------------------------
+               do i = 1, me%dls1%n
+                  Savx(i) = me%dls1%h*Savf(i) - (Yh(i,2)+Acor(i))
+               enddo
+               call dsolpk(me,Neq,Y,Savf,Savx,Ewt,Wm,Iwm,f,psol)
+               if ( me%dls1%iersl<0 ) then
+                  failed = .true.
+                  exit ITERATION
+               endif
+               if ( me%dls1%iersl>0 ) exit ITERATION
+               del = dvnorm(me%dls1%n,Savx,Ewt)
+               do i = 1, me%dls1%n
+                  Acor(i) = Acor(i) + Savx(i)
+                  Y(i) = Yh(i,1) + me%dls1%el(1)*Acor(i)
+               enddo
+            else
+               !-----------------------------------------------------------------------
+               !  In the case of functional iteration, update Y directly from
+               !  the result of the last function evaluation.
+               !-----------------------------------------------------------------------
+               do i = 1, me%dls1%n
+                  Savf(i) = me%dls1%h*Savf(i) - Yh(i,2)
+                  Y(i) = Savf(i) - Acor(i)
+               enddo
+               del = dvnorm(me%dls1%n,Y,Ewt)
+               do i = 1, me%dls1%n
+                  Y(i) = Yh(i,1) + me%dls1%el(1)*Savf(i)
+                  Acor(i) = Savf(i)
+               enddo
+            endif
+            !-----------------------------------------------------------------------
+            !  Test for convergence.  If M.gt.0, an estimate of the convergence
+            !  rate constant is stored in CRATE, and this is used in the test.
+            !-----------------------------------------------------------------------
+            if ( m/=0 ) me%dls1%crate = max(0.2_wp*me%dls1%crate,del/delp)
+            dcon = del*min(1.0_wp,1.5_wp*me%dls1%crate)/me%dlpk%epcon
+            if ( dcon<=1.0_wp ) then
+               converged = .true.
+               exit ITERATION
+            endif
+            m = m + 1
+            if ( m==me%dls1%maxcor ) exit ITERATION
+            if ( .not.(m<2 .or. del<=2.0_wp*delp) ) exit ITERATION
+            me%dlpk%mnewt = m
+            delp = del
+            call f(Neq,me%dls1%tn,Y,Savf)
+            me%dls1%nfe = me%dls1%nfe + 1
+         enddo ITERATION
+         if ( converged ) exit CORRECTOR
+         ! the corrector did not converge: with old preconditioner data, try
+         ! again with new data
+         if ( .not.failed .and. me%dls1%miter/=0 .and. me%dls1%jcur/=1 .and. me%dlpk%jacflg/=0 ) then
+            me%dls1%icf = 1
+            me%dls1%ipup = me%dls1%miter
+            cycle CORRECTOR
+         endif
+      endif
+      !-----------------------------------------------------------------------
+      !  The corrector iteration failed to converge.
+      !  If MITER .ne. 0 and the Jacobian is out of date, PJAC is called for
+      !  the next try.  Otherwise the YH array is retracted to its values
+      !  before prediction, and H is reduced, if possible.  If H cannot be
+      !  reduced or MXNCF failures have occurred, exit with KFLAG = -2.
+      !  (H is reduced by a factor of 2 here.)
+      !-----------------------------------------------------------------------
+      me%dls1%icf = 2
+      ncf = ncf + 1
+      me%dlpk%ncfn = me%dlpk%ncfn + 1
+      me%dls1%rmax = 2.0_wp
+      me%dls1%tn = told
+      call predict(-1)
+      if ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
+         me%dls1%kflag = -3
+         exit ATTEMPT
+      elseif ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
+         me%dls1%kflag = -2
+         exit ATTEMPT
+      elseif ( ncf==me%dls1%mxncf ) then
+         me%dls1%kflag = -2
+         exit ATTEMPT
+      endif
+      rh = 0.5_wp
+      me%dls1%ipup = me%dls1%miter
+      iredo = 1
+      rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
+      call rescale()
+      cycle ATTEMPT
+   enddo CORRECTOR
+
+   !-----------------------------------------------------------------------
+   !  The corrector has converged.  JCUR is set to 0
+   !  to signal that the Jacobian involved may need updating later.
+   !  The local error test is made.
+   !-----------------------------------------------------------------------
    me%dls1%jcur = 0
    if ( m==0 ) dsm = del/me%dls1%tesco(2,me%dls1%nq)
    if ( m>0 ) dsm = dvnorm(me%dls1%n,Acor,Ewt)/me%dls1%tesco(2,me%dls1%nq)
    if ( dsm>1.0_wp ) then
-!-----------------------------------------------------------------------
-!  The error test failed.  KFLAG keeps track of multiple failures.
-!  Restore TN and the YH array to their previous values, and prepare
-!  to try the step again.  Compute the optimum step size for this or
-!  one lower order.  After 2 or more failures, H is forced to decrease
-!  by a factor of 0.2 or less.
-!-----------------------------------------------------------------------
+      !-----------------------------------------------------------------------
+      !  The error test failed.  KFLAG keeps track of multiple failures.
+      !  Restore TN and the YH array to their previous values, and prepare
+      !  to try the step again.  Compute the optimum step size for this or
+      !  one lower order.  After 2 or more failures, H is forced to decrease
+      !  by a factor of 0.2 or less.
+      !-----------------------------------------------------------------------
       me%dls1%kflag = me%dls1%kflag - 1
       me%dls1%tn = told
-      i1 = me%dls1%nqnyh + 1
-      do jb = 1, me%dls1%nq
-         i1 = i1 - Nyh
-! DIR$ IVDEP
-         do i = i1, me%dls1%nqnyh
-            Yh1(i) = Yh1(i) - Yh1(i+Nyh)
-         enddo
-      enddo
+      call predict(-1)
       me%dls1%rmax = 2.0_wp
       if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
-!-----------------------------------------------------------------------
-!  All returns are made through this section.  H is saved in HOLD
-!  to allow the caller to change H on the next step.
-!-----------------------------------------------------------------------
          me%dls1%kflag = -1
-         goto 1300
+         exit ATTEMPT
       elseif ( me%dls1%kflag<=-3 ) then
-!-----------------------------------------------------------------------
-!  Control reaches this section if 3 or more failures have occured.
-!  If 10 failures have occurred, exit with KFLAG = -1.
-!  It is assumed that the derivatives that have accumulated in the
-!  YH array have errors of the wrong order.  Hence the first
-!  derivative is recomputed, and the order is set to 1.  Then
-!  H is reduced by a factor of 10, and the step is retried,
-!  until it succeeds or H reaches HMIN.
-!-----------------------------------------------------------------------
+         !-----------------------------------------------------------------------
+         !  Control reaches this section if 3 or more failures have occured.
+         !  If 10 failures have occurred, exit with KFLAG = -1.
+         !  It is assumed that the derivatives that have accumulated in the
+         !  YH array have errors of the wrong order.  Hence the first
+         !  derivative is recomputed, and the order is set to 1.  Then
+         !  H is reduced by a factor of 10, and the step is retried,
+         !  until it succeeds or H reaches HMIN.
+         !-----------------------------------------------------------------------
          if ( me%dls1%kflag==-10 ) then
             me%dls1%kflag = -1
-            goto 1300
-         else
-            rh = 0.1_wp
-            rh = max(me%dls1%hmin/abs(me%dls1%h),rh)
-            me%dls1%h = me%dls1%h*rh
-            do i = 1, me%dls1%n
-               Y(i) = Yh(i,1)
-            enddo
-            call f(Neq,me%dls1%tn,Y,Savf)
-            me%dls1%nfe = me%dls1%nfe + 1
-            do i = 1, me%dls1%n
-               Yh(i,2) = me%dls1%h*Savf(i)
-            enddo
-            me%dls1%ipup = me%dls1%miter
-            me%dls1%ialth = 5
-            if ( me%dls1%nq==1 ) goto 400
+            exit ATTEMPT
+         endif
+         rh = 0.1_wp
+         rh = max(me%dls1%hmin/abs(me%dls1%h),rh)
+         me%dls1%h = me%dls1%h*rh
+         do i = 1, me%dls1%n
+            Y(i) = Yh(i,1)
+         enddo
+         call f(Neq,me%dls1%tn,Y,Savf)
+         me%dls1%nfe = me%dls1%nfe + 1
+         do i = 1, me%dls1%n
+            Yh(i,2) = me%dls1%h*Savf(i)
+         enddo
+         me%dls1%ipup = me%dls1%miter
+         me%dls1%ialth = 5
+         if ( me%dls1%nq/=1 ) then
             me%dls1%nq = 1
             me%dls1%l = 2
-            iret = 3
-            goto 100
+            call set_coefficients()
          endif
-      else
-         iredo = 2
-         rhup = 0.0_wp
-         goto 900
+         cycle ATTEMPT
       endif
+      iredo = 2
+      rhup = 0.0_wp
    else
-!-----------------------------------------------------------------------
-!  After a successful step, update the YH array.
-!  Consider changing H if IALTH = 1.  Otherwise decrease IALTH by 1.
-!  If IALTH is then 1 and NQ .lt. MAXORD, then ACOR is saved for
-!  use in a possible order increase on the next step.
-!  If a change in H is considered, an increase or decrease in order
-!  by one is considered also.  A change in H is made only if it is by a
-!  factor of at least 1.1.  If not, IALTH is set to 3 to prevent
-!  testing for that many steps.
-!-----------------------------------------------------------------------
+      !-----------------------------------------------------------------------
+      !  After a successful step, update the YH array.
+      !  Consider changing H if IALTH = 1.  Otherwise decrease IALTH by 1.
+      !  If IALTH is then 1 and NQ .lt. MAXORD, then ACOR is saved for
+      !  use in a possible order increase on the next step.
+      !  If a change in H is considered, an increase or decrease in order
+      !  by one is considered also.  A change in H is made only if it is by a
+      !  factor of at least 1.1.  If not, IALTH is set to 3 to prevent
+      !  testing for that many steps.
+      !-----------------------------------------------------------------------
       me%dls1%kflag = 0
       iredo = 0
       me%dls1%nst = me%dls1%nst + 1
@@ -7220,27 +7210,7 @@ if ( dcon<=1.0_wp ) then
          enddo
       enddo
       me%dls1%ialth = me%dls1%ialth - 1
-      if ( me%dls1%ialth==0 ) then
-!-----------------------------------------------------------------------
-!  Regardless of the success or failure of the step, factors
-!  RHDN, RHSM, and RHUP are computed, by which H could be multiplied
-!  at order NQ - 1, order NQ, or order NQ + 1, respectively.
-!  In the case of failure, RHUP = 0.0 to avoid an order increase.
-!  the largest of these is determined and the new order chosen
-!  accordingly.  If the order is to be increased, we compute one
-!  additional scaled derivative.
-!-----------------------------------------------------------------------
-         rhup = 0.0_wp
-         if ( me%dls1%l/=me%dls1%lmax ) then
-            do i = 1, me%dls1%n
-               Savf(i) = Acor(i) - Yh(i,me%dls1%lmax)
-            enddo
-            dup = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
-            exup = 1.0_wp/(me%dls1%l+1)
-            rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
-         endif
-         goto 900
-      else
+      if ( me%dls1%ialth/=0 ) then
          if ( me%dls1%ialth<=1 ) then
             if ( me%dls1%l/=me%dls1%lmax ) then
                do i = 1, me%dls1%n
@@ -7248,126 +7218,189 @@ if ( dcon<=1.0_wp ) then
                enddo
             endif
          endif
-         goto 1200
+         call finish()
+         return
+      endif
+      ! RHUP is computed for an order increase, if allowed
+      rhup = 0.0_wp
+      if ( me%dls1%l/=me%dls1%lmax ) then
+         do i = 1, me%dls1%n
+            Savf(i) = Acor(i) - Yh(i,me%dls1%lmax)
+         enddo
+         dup = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
+         exup = 1.0_wp/(me%dls1%l+1)
+         rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
       endif
    endif
-else
-   m = m + 1
-   if ( m/=me%dls1%maxcor ) then
-      if ( m<2 .or. del<=2.0_wp*delp ) then
-         me%dlpk%mnewt = m
-         delp = del
-         call f(Neq,me%dls1%tn,Y,Savf)
-         me%dls1%nfe = me%dls1%nfe + 1
-         goto 600
-      endif
-   endif
-endif
-!-----------------------------------------------------------------------
-!  The corrector iteration failed to converge.
-!  If MITER .ne. 0 and the Jacobian is out of date, DPKSET is called for
-!  the next try.  Otherwise the YH array is retracted to its values
-!  before prediction, and H is reduced, if possible.  If H cannot be
-!  reduced or MXNCF failures have occurred, exit with KFLAG = -2.
-!-----------------------------------------------------------------------
- 700  continue
-if ( me%dls1%miter/=0 .and. me%dls1%jcur/=1 .and. me%dlpk%jacflg/=0 ) then
-   me%dls1%icf = 1
-   me%dls1%ipup = me%dls1%miter
-   goto 500
-endif
- 800  continue
-me%dls1%icf = 2
-ncf = ncf + 1
-me%dlpk%ncfn = me%dlpk%ncfn + 1
-me%dls1%rmax = 2.0_wp
-me%dls1%tn = told
-i1 = me%dls1%nqnyh + 1
-do jb = 1, me%dls1%nq
-   i1 = i1 - Nyh
-! DIR$ IVDEP
-   do i = i1, me%dls1%nqnyh
-      Yh1(i) = Yh1(i) - Yh1(i+Nyh)
-   enddo
-enddo
-if ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
-   me%dls1%kflag = -3
-   goto 1300
-elseif ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
-   me%dls1%kflag = -2
-   goto 1300
-elseif ( ncf==me%dls1%mxncf ) then
-   me%dls1%kflag = -2
-   goto 1300
-else
-   rh = 0.5_wp
-   me%dls1%ipup = me%dls1%miter
-   iredo = 1
-   rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-   goto 300
-endif
- 900  continue
-exsm = 1.0_wp/me%dls1%l
-rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
-rhdn = 0.0_wp
-if ( me%dls1%nq/=1 ) then
-   ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
-   exdn = 1.0_wp/me%dls1%nq
-   rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-endif
-if ( rhsm>=rhup ) then
-   if ( rhsm>=rhdn ) then
-      newq = me%dls1%nq
-      rh = rhsm
-      goto 1000
-   endif
-elseif ( rhup>rhdn ) then
-   newq = me%dls1%l
-   rh = rhup
-   if ( rh<1.1_wp ) then
-      me%dls1%ialth = 3
-      goto 1200
-   else
-      r = me%dls1%el(me%dls1%l)/me%dls1%l
-      do i = 1, me%dls1%n
-         Yh(i,newq+1) = Acor(i)*r
-      enddo
-      goto 1100
-   endif
-endif
-newq = me%dls1%nq - 1
-rh = rhdn
-if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
- 1000 continue
-if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
-   me%dls1%ialth = 3
-   goto 1200
-else
-   if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
-!-----------------------------------------------------------------------
-!  If there is a change of order, reset NQ, L, and the coefficients.
-!  In any case H is reset according to RH and the YH array is rescaled.
-!  Then exit from 690 if the step was OK, or redo the step otherwise.
-!-----------------------------------------------------------------------
-   if ( newq==me%dls1%nq ) then
-      rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-      goto 300
-   endif
-endif
- 1100 continue
-me%dls1%nq = newq
-me%dls1%l = me%dls1%nq + 1
-iret = 2
-goto 100
 
- 1200 continue
-r = 1.0_wp/me%dls1%tesco(2,me%dls1%nqu)
-do i = 1, me%dls1%n
-   Acor(i) = Acor(i)*r
-enddo
- 1300 continue
+   !-----------------------------------------------------------------------
+   !  Regardless of the success or failure of the step, factors
+   !  RHDN, RHSM, and RHUP are computed, by which H could be multiplied
+   !  at order NQ - 1, order NQ, or order NQ + 1, respectively.
+   !  The largest of these is determined and the new order chosen
+   !  accordingly.  If the order is to be increased, we compute one
+   !  additional scaled derivative.
+   !-----------------------------------------------------------------------
+   if ( .not.new_order_and_step() ) then
+      call finish()
+      return
+   endif
+   if ( iredo==0 ) then   ! (after a successful step)
+      me%dls1%rmax = 10.0_wp
+      call finish()
+      return
+   endif
+enddo ATTEMPT
+
+! failure exit (KFLAG < 0)
 me%dls1%hold = me%dls1%h
 me%dls1%jstart = 1
+
+contains
+
+   subroutine set_coefficients()
+      !! set the EL vector and related constants for the order NQ
+      !! (whenever NQ is changed, or at the start of the problem)
+      integer :: i
+      do i = 1, me%dls1%l
+         me%dls1%el(i) = me%dls1%elco(i,me%dls1%nq)
+      enddo
+      me%dls1%nqnyh = me%dls1%nq*Nyh
+      me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
+      me%dls1%el0 = me%dls1%el(1)
+      me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
+      me%dlpk%epcon = me%dls1%conit*me%dls1%tesco(2,me%dls1%nq)
+   end subroutine set_coefficients
+
+   subroutine new_h_from_caller()
+      !! the caller has changed H: rescale YH to it
+      if ( me%dls1%h/=me%dls1%hold ) then
+         rh = me%dls1%h/me%dls1%hold
+         me%dls1%h = me%dls1%hold
+         iredo = 3
+         call rescale()
+      endif
+   end subroutine new_h_from_caller
+
+   subroutine rescale()
+      !! If H is being changed, the H ratio RH is checked against
+      !! RMAX, HMIN, and HMXI, and the YH array rescaled.  IALTH is set to
+      !! L = NQ + 1 to prevent a change of H for that many steps, unless
+      !! forced by a convergence or error test failure.
+      integer :: i, j
+      rh = min(rh,me%dls1%rmax)
+      rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
+      r = 1.0_wp
+      do j = 2, me%dls1%l
+         r = r*rh
+         do i = 1, me%dls1%n
+            Yh(i,j) = Yh(i,j)*r
+         enddo
+      enddo
+      me%dls1%h = me%dls1%h*rh
+      me%dls1%rc = me%dls1%rc*rh
+      me%dls1%ialth = me%dls1%l
+   end subroutine rescale
+
+   subroutine predict(sgn)
+      !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
+      !! or by its inverse (sgn = -1: undo the prediction)
+      integer, intent(in) :: sgn
+      integer :: i, i1, jb
+      i1 = me%dls1%nqnyh + 1
+      do jb = 1, me%dls1%nq
+         i1 = i1 - Nyh
+         if ( sgn>0 ) then
+            do i = i1, me%dls1%nqnyh
+               Yh1(i) = Yh1(i) + Yh1(i+Nyh)
+            enddo
+         else
+            do i = i1, me%dls1%nqnyh
+               Yh1(i) = Yh1(i) - Yh1(i+Nyh)
+            enddo
+         endif
+      enddo
+   end subroutine predict
+
+   logical function new_order_and_step() result(retry)
+      !! Choose the new order and step size from RHSM, RHUP, RHDN.
+      !! Returns .false. if H is not to be changed (the step is finished),
+      !! and .true. if YH was rescaled to a new H (and maybe order);
+      !! then the step is retried after a failure (IREDO /= 0).
+      real(wp) :: exsm, rhsm
+      integer :: i
+      exsm = 1.0_wp/me%dls1%l
+      rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
+      rhdn = 0.0_wp
+      if ( me%dls1%nq/=1 ) then
+         ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
+         exdn = 1.0_wp/me%dls1%nq
+         rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
+      endif
+      if ( rhsm>=rhup .and. rhsm>=rhdn ) then
+         ! the same order
+         newq = me%dls1%nq
+         rh = rhsm
+      elseif ( .not.(rhsm>=rhup) .and. rhup>rhdn ) then
+         ! one order higher: only if H can be increased by at least 1.1
+         newq = me%dls1%l
+         rh = rhup
+         if ( rh<1.1_wp ) then
+            me%dls1%ialth = 3
+            retry = .false.
+            return
+         endif
+         r = me%dls1%el(me%dls1%l)/me%dls1%l
+         do i = 1, me%dls1%n
+            Yh(i,newq+1) = Acor(i)*r
+         enddo
+         call new_order()
+         retry = .true.
+         return
+      else
+         ! one order lower
+         newq = me%dls1%nq - 1
+         rh = rhdn
+         if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
+      endif
+      ! (same order, or one lower:) change H only if by a factor of at least
+      ! 1.1 after a success; after two failures, by at most 0.2
+      if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
+         me%dls1%ialth = 3
+         retry = .false.
+         return
+      endif
+      if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
+      if ( newq==me%dls1%nq ) then
+         rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
+         call rescale()
+      else
+         call new_order()
+      endif
+      retry = .true.
+   end function new_order_and_step
+
+   subroutine new_order()
+      !! change to the order NEWQ, and rescale YH for the new H
+      me%dls1%nq = newq
+      me%dls1%l = me%dls1%nq + 1
+      call set_coefficients()
+      rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
+      call rescale()
+   end subroutine new_order
+
+   subroutine finish()
+      !! successful return: ACOR is scaled by 1/TESCO(2,NQU) for the
+      !! error estimate
+      integer :: i
+      r = 1.0_wp/me%dls1%tesco(2,me%dls1%nqu)
+      do i = 1, me%dls1%n
+         Acor(i) = Acor(i)*r
+      enddo
+      me%dls1%hold = me%dls1%h
+      me%dls1%jstart = 1
+   end subroutine finish
+
 end subroutine dstodpk
 
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -7540,8 +7573,10 @@ procedure(ode_f) :: f
 external :: jac
 external :: psol
 
-real(wp) :: dcon, ddn, del, delp, dfnrm, drc, dsm, dup, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, roc, stiff, told
-integer :: i, i1, iredo, iret, j, jb, jok, m, ncf, newq, nslow
+real(wp) :: dcon, ddn, del, delp, dfnrm, drc, dsm, dup, exdn, exup, r, rh, rhdn, rhup, roc, stiff, told
+integer  :: i, iredo, j, jok, m, ncf, newq, nslow
+logical  :: converged  !! the corrector converged
+logical  :: failed     !! the corrector failed (or PJAC or SLVS did)
 
 me%dls1%kflag = 0
 told = me%dls1%tn
@@ -7551,21 +7586,23 @@ me%dls1%iersl = 0
 me%dls1%jcur = 0
 me%dls1%icf = 0
 delp = 0.0_wp
-if ( me%dls1%jstart>0 ) goto 400
-if ( me%dls1%jstart==-1 ) then
-!-----------------------------------------------------------------------
-!  The following block handles preliminaries needed when JSTART = -1.
-!  IPUP is set to MITER to force a matrix update.
-!  If an order increase is about to be considered (IALTH = 1),
-!  IALTH is reset to 2 to postpone consideration one more step.
-!  If the caller has changed METH, DCFODE is called to reset
-!  the coefficients of the method.
-!  If the caller has changed MAXORD to a value less than the current
-!  order NQ, NQ is reduced to MAXORD, and a new H chosen accordingly.
-!  If H is to be changed, YH must be rescaled.
-!  If H or METH is being changed, IALTH is reset to L = NQ + 1
-!  to prevent further changes in H for that many steps.
-!-----------------------------------------------------------------------
+
+if ( me%dls1%jstart>0 ) then
+   ! a new step, continuing from the last one
+elseif ( me%dls1%jstart==-1 ) then
+   !-----------------------------------------------------------------------
+   !  Preliminaries needed when JSTART = -1.
+   !  IPUP is set to MITER to force a matrix update.
+   !  If an order increase is about to be considered (IALTH = 1),
+   !  IALTH is reset to 2 to postpone consideration one more step.
+   !  If the caller has changed METH, DCFODE is called to reset
+   !  the coefficients of the method.
+   !  If the caller has changed MAXORD to a value less than the current
+   !  order NQ, NQ is reduced to MAXORD, and a new H chosen accordingly.
+   !  If H is to be changed, YH must be rescaled.
+   !  If H or METH is being changed, IALTH is reset to L = NQ + 1
+   !  to prevent further changes in H for that many steps.
+   !-----------------------------------------------------------------------
    me%dls1%ipup = me%dls1%miter
    me%dls1%lmax = me%dls1%maxord + 1
    if ( me%dls1%ialth==1 ) me%dls1%ialth = 2
@@ -7574,44 +7611,41 @@ if ( me%dls1%jstart==-1 ) then
       me%dls1%meo = me%dls1%meth
       if ( me%dls1%nq<=me%dls1%maxord ) then
          me%dls1%ialth = me%dls1%l
-         iret = 1
-         goto 100
+         call set_coefficients()
       endif
-   elseif ( me%dls1%nq<=me%dls1%maxord ) then
-      goto 200
    endif
-   me%dls1%nq = me%dls1%maxord
-   me%dls1%l = me%dls1%lmax
-   do i = 1, me%dls1%l
-      me%dls1%el(i) = me%dls1%elco(i,me%dls1%nq)
-   enddo
-   me%dls1%nqnyh = me%dls1%nq*Nyh
-   me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
-   me%dls1%el0 = me%dls1%el(1)
-   me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
-   me%dlpk%epcon = me%dls1%conit*me%dls1%tesco(2,me%dls1%nq)
-   ddn = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(1,me%dls1%l)
-   exdn = 1.0_wp/me%dls1%l
-   rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-   rh = min(rhdn,1.0_wp)
-   iredo = 3
-   if ( me%dls1%h==me%dls1%hold ) then
-      rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
+   if ( me%dls1%nq<=me%dls1%maxord ) then
+      call new_h_from_caller()
    else
-      rh = min(rh,abs(me%dls1%h/me%dls1%hold))
-      me%dls1%h = me%dls1%hold
+      ! reduce the order to MAXORD
+      me%dls1%nq = me%dls1%maxord
+      me%dls1%l = me%dls1%lmax
+      call set_coefficients()
+      ddn = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(1,me%dls1%l)
+      exdn = 1.0_wp/me%dls1%l
+      rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
+      rh = min(rhdn,1.0_wp)
+      iredo = 3
+      if ( me%dls1%h==me%dls1%hold ) then
+         rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
+      else
+         rh = min(rh,abs(me%dls1%h/me%dls1%hold))
+         me%dls1%h = me%dls1%hold
+      endif
+      call rescale()
    endif
-   goto 300
+elseif ( me%dls1%jstart==-2 ) then
+   call new_h_from_caller()
 else
-   if ( me%dls1%jstart==-2 ) goto 200
-!-----------------------------------------------------------------------
-!  On the first call, the order is set to 1, and other variables are
-!  initialized.  RMAX is the maximum ratio by which H can be increased
-!  in a single step.  It is initially 1.E4 to compensate for the small
-!  initial H, but then is normally equal to 10.  If a failure
-!  occurs (in corrector convergence or error test), RMAX is set at 2
-!  for the next increase.
-!-----------------------------------------------------------------------
+   ! the first step (JSTART = 0)
+   !-----------------------------------------------------------------------
+   !  On the first call, the order is set to 1, and other variables are
+   !  initialized.  RMAX is the maximum ratio by which H can be increased
+   !  in a single step.  It is initially 1.E4 to compensate for the small
+   !  initial H, but then is normally equal to 10.  If a failure
+   !  occurs (in corrector convergence or error test), RMAX is set to 2
+   !  for the next increase.
+   !-----------------------------------------------------------------------
    me%dls1%lmax = me%dls1%maxord + 1
    me%dls1%nq = 1
    me%dls1%l = 2
@@ -7625,275 +7659,279 @@ else
    me%dls1%nslp = 0
    me%dls%nslj = 0
    me%dls1%ipup = 0
-   iret = 3
    me%dls%newt = 0
    me%dls%stifr = 0.0_wp
-!-----------------------------------------------------------------------
-!  DCFODE is called to get all the integration coefficients for the
-!  current METH.  Then the EL vector and related constants are reset
-!  whenever the order NQ is changed, or at the start of the problem.
-!-----------------------------------------------------------------------
    call dcfode(me%dls1%meth,me%dls1%elco,me%dls1%tesco)
+   call set_coefficients()
 endif
- 100  continue
-do i = 1, me%dls1%l
-   me%dls1%el(i) = me%dls1%elco(i,me%dls1%nq)
-enddo
-me%dls1%nqnyh = me%dls1%nq*Nyh
-me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
-me%dls1%el0 = me%dls1%el(1)
-me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
-me%dlpk%epcon = me%dls1%conit*me%dls1%tesco(2,me%dls1%nq)
-select case (iret)
-case (2)
-   rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-   goto 300
-case (3)
-   goto 400
-case default
-endselect
-!-----------------------------------------------------------------------
-!  If H is being changed, the H ratio RH is checked against
-!  RMAX, HMIN, and HMXI, and the YH array rescaled.  IALTH is set to
-!  L = NQ + 1 to prevent a change of H for that many steps, unless
-!  forced by a convergence or error test failure.
-!-----------------------------------------------------------------------
- 200  continue
-if ( me%dls1%h==me%dls1%hold ) goto 400
-rh = me%dls1%h/me%dls1%hold
-me%dls1%h = me%dls1%hold
-iredo = 3
- 300  continue
-rh = min(rh,me%dls1%rmax)
-rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
-r = 1.0_wp
-do j = 2, me%dls1%l
-   r = r*rh
-   do i = 1, me%dls1%n
-      Yh(i,j) = Yh(i,j)*r
-   enddo
-enddo
-me%dls1%h = me%dls1%h*rh
-me%dls1%rc = me%dls1%rc*rh
-me%dls1%ialth = me%dls1%l
-if ( iredo==0 ) then
-   me%dls1%rmax = 10.0_wp
-   goto 1200
-endif
-!-----------------------------------------------------------------------
-!  This section computes the predicted values by effectively
-!  multiplying the YH array by the Pascal triangle matrix.
-!  The flag IPUP is set according to whether matrix data is involved
-!  (NEWT .gt. 0 .and. JACFLG .ne. 0) or not, to trigger a call to DSETPK.
-!  IPUP is set to MITER when RC differs from 1 by more than CCMAX,
-!  and at least every MSBP steps, when JACFLG = 1.
-!  RC is the ratio of new to old values of the coefficient  H*EL(1).
-!-----------------------------------------------------------------------
- 400  continue
-if ( me%dls%newt==0 .or. me%dlpk%jacflg==0 ) then
-   drc = 0.0_wp
-   me%dls1%ipup = 0
-   me%dls1%crate = 0.7_wp
-else
-   drc = abs(me%dls1%rc-1.0_wp)
-   if ( drc>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
-   if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
-endif
-me%dls1%tn = me%dls1%tn + me%dls1%h
-i1 = me%dls1%nqnyh + 1
-do jb = 1, me%dls1%nq
-   i1 = i1 - Nyh
-! DIR$ IVDEP
-   do i = i1, me%dls1%nqnyh
-      Yh1(i) = Yh1(i) + Yh1(i+Nyh)
-   enddo
-enddo
-!-----------------------------------------------------------------------
-!  Up to MAXCOR corrector iterations are taken.  A convergence test is
-!  made on the RMS-norm of each correction, weighted by the error
-!  weight vector EWT.  The sum of the corrections is accumulated in the
-!  vector ACOR(i).  The YH array is not altered in the corrector loop.
-!  Within the corrector loop, an estimated rate of convergence (ROC)
-!  and a stiffness ratio estimate (STIFF) are kept.  Corresponding
-!  global estimates are kept as CRATE and dls%stifr.
-!-----------------------------------------------------------------------
- 500  continue
-m = 0
-me%dlpk%mnewt = 0
-stiff = 0.0_wp
-roc = 0.05_wp
-nslow = 0
-do i = 1, me%dls1%n
-   Y(i) = Yh(i,1)
-enddo
-call f(Neq,me%dls1%tn,Y,Savf)
-me%dls1%nfe = me%dls1%nfe + 1
-if ( me%dls%newt/=0 .and. me%dls1%ipup>0 ) then
-!-----------------------------------------------------------------------
-!  If indicated, DSETPK is called to update any matrix data needed,
-!  before starting the corrector iteration.
-!  JOK is set to indicate if the matrix data need not be recomputed.
-!  IPUP is set to 0 as an indicator that the matrix data is up to date.
-!-----------------------------------------------------------------------
-   jok = 1
-   if ( me%dls1%nst==0 .or. me%dls1%nst>me%dls%nslj+50 ) jok = -1
-   if ( me%dls1%icf==1 .and. drc<0.2_wp ) jok = -1
-   if ( me%dls1%icf==2 ) jok = -1
-   if ( jok==-1 ) then
-      me%dls%nslj = me%dls1%nst
-      me%dls%njev = me%dls%njev + 1
+
+ATTEMPT: do   ! attempt a step with the current H and order
+   !-----------------------------------------------------------------------
+   !  This section computes the predicted values by effectively
+   !  multiplying the YH array by the Pascal Triangle matrix.
+   !  The flag IPUP is set according to whether matrix data is involved
+   !  (NEWT .gt. 0 .and. JACFLG .ne. 0) or not, to trigger a call to DSETPK.
+   !  IPUP is set to MITER when RC differs from 1 by more than CCMAX,
+   !  and at least every MSBP steps, when JACFLG = 1.
+   !  RC is the ratio of new to old values of the coefficient  H*EL(1).
+   !-----------------------------------------------------------------------
+   if ( me%dls%newt==0 .or. me%dlpk%jacflg==0 ) then
+      drc = 0.0_wp
+      me%dls1%ipup = 0
+      me%dls1%crate = 0.7_wp
+   else
+      drc = abs(me%dls1%rc-1.0_wp)
+      if ( drc>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
+      if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
    endif
-   call dsetpk(me,Neq,Y,Yh1,Ewt,Acor,Savf,jok,Wm,Iwm,f,jac)
-   me%dls1%ipup = 0
-   me%dls1%rc = 1.0_wp
-   drc = 0.0_wp
-   me%dls1%nslp = me%dls1%nst
-   me%dls1%crate = 0.7_wp
-   if ( me%dls1%ierpj/=0 ) goto 800
-endif
-do i = 1, me%dls1%n
-   Acor(i) = 0.0_wp
-enddo
- 600  continue
-if ( me%dls%newt/=0 ) then
-!-----------------------------------------------------------------------
-!  In the case of the chord method, compute the corrector error,
-!  and solve the linear system with that as right-hand side and
-!  P as coefficient matrix.  STIFF is set to the ratio of the norms
-!  of the residual and the correction vector.
-!-----------------------------------------------------------------------
-   do i = 1, me%dls1%n
-      Savx(i) = me%dls1%h*Savf(i) - (Yh(i,2)+Acor(i))
-   enddo
-   dfnrm = dvnorm(me%dls1%n,Savx,Ewt)
-   call dsolpk(me,Neq,Y,Savf,Savx,Ewt,Wm,Iwm,f,psol)
-   if ( me%dls1%iersl<0 ) goto 800
-   if ( me%dls1%iersl>0 ) goto 700
-   del = dvnorm(me%dls1%n,Savx,Ewt)
-   if ( del>1.0e-8_wp ) stiff = max(stiff,dfnrm/del)
-   do i = 1, me%dls1%n
-      Acor(i) = Acor(i) + Savx(i)
-      Y(i) = Yh(i,1) + me%dls1%el(1)*Acor(i)
-   enddo
-else
-!-----------------------------------------------------------------------
-!  In the case of functional iteration, update Y directly from
-!  the result of the last function evaluation, and STIFF is set to 1.0.
-!-----------------------------------------------------------------------
-   do i = 1, me%dls1%n
-      Savf(i) = me%dls1%h*Savf(i) - Yh(i,2)
-      Y(i) = Savf(i) - Acor(i)
-   enddo
-   del = dvnorm(me%dls1%n,Y,Ewt)
-   do i = 1, me%dls1%n
-      Y(i) = Yh(i,1) + me%dls1%el(1)*Savf(i)
-      Acor(i) = Savf(i)
-   enddo
-   stiff = 1.0_wp
-endif
-!-----------------------------------------------------------------------
-!  Test for convergence.  If M .gt. 0, an estimate of the convergence
-!  rate constant is made for the iteration switch, and is also used
-!  in the convergence test.   If the iteration seems to be diverging or
-!  converging at a slow rate (.gt. 0.8 more than once), it is stopped.
-!-----------------------------------------------------------------------
-if ( m/=0 ) then
-   roc = max(0.05_wp,del/delp)
-   me%dls1%crate = max(0.2_wp*me%dls1%crate,roc)
-endif
-dcon = del*min(1.0_wp,1.5_wp*me%dls1%crate)/me%dlpk%epcon
-if ( dcon<=1.0_wp ) then
-!-----------------------------------------------------------------------
-!  The corrector has converged.  JCUR is set to 0 to signal that the
-!  preconditioner involved may need updating later.
-!  The stiffness ratio STIFR is updated using the latest STIFF value.
-!  The local error test is made and control passes to statement 500
-!  if it fails.
-!-----------------------------------------------------------------------
+   me%dls1%tn = me%dls1%tn + me%dls1%h
+   call predict(+1)
+
+   CORRECTOR: do
+      !-----------------------------------------------------------------------
+      !  Up to MAXCOR corrector iterations are taken.  A convergence test is
+      !  made on the R.M.S. norm of each correction, weighted by the error
+      !  weight vector EWT.  The sum of the corrections is accumulated in the
+      !  vector ACOR(i).  The YH array is not altered in the corrector loop.
+      !  Within the corrector loop, an estimated rate of convergence (ROC)
+      !  and a stiffness ratio estimate (STIFF) are kept.  Corresponding
+      !  global estimates are kept as CRATE and STIFR.
+      !-----------------------------------------------------------------------
+      m = 0
+      me%dlpk%mnewt = 0
+      stiff = 0.0_wp
+      roc = 0.05_wp
+      nslow = 0
+      do i = 1, me%dls1%n
+         Y(i) = Yh(i,1)
+      enddo
+      call f(Neq,me%dls1%tn,Y,Savf)
+      me%dls1%nfe = me%dls1%nfe + 1
+      converged = .false.
+      failed = .false.
+      !-----------------------------------------------------------------------
+      !  If indicated, DSETPK is called to update any matrix data needed,
+      !  before starting the corrector iteration.
+      !  JOK is set to indicate if the matrix data need not be recomputed.
+      !  IPUP is set to 0 as an indicator that the matrix data is up to date.
+      !-----------------------------------------------------------------------
+      if ( me%dls%newt/=0 .and. me%dls1%ipup>0 ) then
+         jok = 1
+         if ( me%dls1%nst==0 .or. me%dls1%nst>me%dls%nslj+50 ) jok = -1
+         if ( me%dls1%icf==1 .and. drc<0.2_wp ) jok = -1
+         if ( me%dls1%icf==2 ) jok = -1
+         if ( jok==-1 ) then
+            me%dls%nslj = me%dls1%nst
+            me%dls%njev = me%dls%njev + 1
+         endif
+         call dsetpk(me,Neq,Y,Yh1,Ewt,Acor,Savf,jok,Wm,Iwm,f,jac)
+         me%dls1%ipup = 0
+         me%dls1%rc = 1.0_wp
+         drc = 0.0_wp
+         me%dls1%nslp = me%dls1%nst
+         me%dls1%crate = 0.7_wp
+         failed = me%dls1%ierpj/=0
+      endif
+      if ( .not.failed ) then
+         do i = 1, me%dls1%n
+            Acor(i) = 0.0_wp
+         enddo
+         ITERATION: do
+            if ( me%dls%newt/=0 ) then
+               !-----------------------------------------------------------------------
+               !  In the case of the Newton method, compute the corrector error,
+               !  and solve the linear system with that as right-hand side and
+               !  A as coefficient matrix.  The correction is in SAVX.
+               !  STIFF is set to the ratio of the norms of the residual and the
+               !  correction vector.
+               !-----------------------------------------------------------------------
+               do i = 1, me%dls1%n
+                  Savx(i) = me%dls1%h*Savf(i) - (Yh(i,2)+Acor(i))
+               enddo
+               dfnrm = dvnorm(me%dls1%n,Savx,Ewt)
+               call dsolpk(me,Neq,Y,Savf,Savx,Ewt,Wm,Iwm,f,psol)
+               if ( me%dls1%iersl<0 ) then
+                  failed = .true.
+                  exit ITERATION
+               endif
+               if ( me%dls1%iersl>0 ) exit ITERATION
+               del = dvnorm(me%dls1%n,Savx,Ewt)
+               if ( del>1.0e-8_wp ) stiff = max(stiff,dfnrm/del)
+               do i = 1, me%dls1%n
+                  Acor(i) = Acor(i) + Savx(i)
+                  Y(i) = Yh(i,1) + me%dls1%el(1)*Acor(i)
+               enddo
+            else
+               !-----------------------------------------------------------------------
+               !  In the case of functional iteration, update Y directly from
+               !  the result of the last function evaluation, and STIFF is set
+               !  to 1.0.
+               !-----------------------------------------------------------------------
+               do i = 1, me%dls1%n
+                  Savf(i) = me%dls1%h*Savf(i) - Yh(i,2)
+                  Y(i) = Savf(i) - Acor(i)
+               enddo
+               del = dvnorm(me%dls1%n,Y,Ewt)
+               do i = 1, me%dls1%n
+                  Y(i) = Yh(i,1) + me%dls1%el(1)*Savf(i)
+                  Acor(i) = Savf(i)
+               enddo
+               stiff = 1.0_wp
+            endif
+            !-----------------------------------------------------------------------
+            !  Test for convergence.  If M .gt. 0, an estimate of the convergence
+            !  rate constant is made for the iteration switch, and is also used
+            !  in the convergence test.   If the iteration seems to be diverging or
+            !  converging at a slow rate (.gt. 0.8 more than once), it is stopped.
+            !-----------------------------------------------------------------------
+            if ( m/=0 ) then
+               roc = max(0.05_wp,del/delp)
+               me%dls1%crate = max(0.2_wp*me%dls1%crate,roc)
+            endif
+            dcon = del*min(1.0_wp,1.5_wp*me%dls1%crate)/me%dlpk%epcon
+            if ( dcon<=1.0_wp ) then
+               converged = .true.
+               exit ITERATION
+            endif
+            m = m + 1
+            if ( m==me%dls1%maxcor ) exit ITERATION
+            if ( .not.(m<2 .or. del<=2.0_wp*delp) ) exit ITERATION
+            if ( .not.(roc<=10.0_wp) ) exit ITERATION
+            if ( roc>0.8_wp ) nslow = nslow + 1
+            if ( .not.(nslow<2) ) exit ITERATION
+            me%dlpk%mnewt = m
+            delp = del
+            call f(Neq,me%dls1%tn,Y,Savf)
+            me%dls1%nfe = me%dls1%nfe + 1
+         enddo ITERATION
+         if ( converged ) exit CORRECTOR
+         ! the corrector did not converge: with functional iteration, switch
+         ! to Newton iteration (except on the first step); with old
+         ! preconditioner data, try again with new data
+         if ( .not.failed ) then
+            me%dls1%icf = 1
+            if ( me%dls%newt==0 ) then
+               if ( me%dls1%nst/=0 .and. me%dls1%miter/=0 ) then
+                  me%dls%newt = me%dls1%miter
+                  me%dls%stifr = 1023.0_wp
+                  me%dls1%ipup = me%dls1%miter
+                  cycle CORRECTOR
+               endif
+            elseif ( me%dls1%jcur/=1 .and. me%dlpk%jacflg/=0 ) then
+               me%dls1%ipup = me%dls1%miter
+               cycle CORRECTOR
+            endif
+         endif
+      endif
+      !-----------------------------------------------------------------------
+      !  The corrector iteration failed to converge.
+      !  If MITER .ne. 0 and the Jacobian is out of date, PJAC is called for
+      !  the next try.  Otherwise the YH array is retracted to its values
+      !  before prediction, and H is reduced, if possible.  If H cannot be
+      !  reduced or MXNCF failures have occurred, exit with KFLAG = -2.
+      !  (H is reduced by a factor of 2 here.)
+      !-----------------------------------------------------------------------
+      me%dls1%icf = 2
+      ncf = ncf + 1
+      me%dlpk%ncfn = me%dlpk%ncfn + 1
+      me%dls1%rmax = 2.0_wp
+      me%dls1%tn = told
+      call predict(-1)
+      if ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
+         me%dls1%kflag = -3
+         exit ATTEMPT
+      elseif ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
+         me%dls1%kflag = -2
+         exit ATTEMPT
+      elseif ( ncf==me%dls1%mxncf ) then
+         me%dls1%kflag = -2
+         exit ATTEMPT
+      endif
+      rh = 0.5_wp
+      me%dls1%ipup = me%dls1%miter
+      iredo = 1
+      rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
+      call rescale()
+      cycle ATTEMPT
+   enddo CORRECTOR
+
+   !-----------------------------------------------------------------------
+   !  The corrector has converged.  JCUR is set to 0
+   !  to signal that the Jacobian involved may need updating later.
+   !  The stiffness ratio STIFR is updated using the latest STIFF value.
+   !  The local error test is made.
+   !-----------------------------------------------------------------------
    me%dls1%jcur = 0
    if ( me%dls%newt>0 ) me%dls%stifr = 0.5_wp*(me%dls%stifr+stiff)
    if ( m==0 ) dsm = del/me%dls1%tesco(2,me%dls1%nq)
    if ( m>0 ) dsm = dvnorm(me%dls1%n,Acor,Ewt)/me%dls1%tesco(2,me%dls1%nq)
    if ( dsm>1.0_wp ) then
-!-----------------------------------------------------------------------
-!  The error test failed.  KFLAG keeps track of multiple failures.
-!  Restore TN and the YH array to their previous values, and prepare
-!  to try the step again.  Compute the optimum step size for this or
-!  one lower order.  After 2 or more failures, H is forced to decrease
-!  by a factor of 0.2 or less.
-!-----------------------------------------------------------------------
+      !-----------------------------------------------------------------------
+      !  The error test failed.  KFLAG keeps track of multiple failures.
+      !  Restore TN and the YH array to their previous values, and prepare
+      !  to try the step again.  Compute the optimum step size for this or
+      !  one lower order.  After 2 or more failures, H is forced to decrease
+      !  by a factor of 0.2 or less.
+      !-----------------------------------------------------------------------
       me%dls1%kflag = me%dls1%kflag - 1
       me%dls1%tn = told
-      i1 = me%dls1%nqnyh + 1
-      do jb = 1, me%dls1%nq
-         i1 = i1 - Nyh
-! DIR$ IVDEP
-         do i = i1, me%dls1%nqnyh
-            Yh1(i) = Yh1(i) - Yh1(i+Nyh)
-         enddo
-      enddo
+      call predict(-1)
       me%dls1%rmax = 2.0_wp
       if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
-!-----------------------------------------------------------------------
-!  All returns are made through this section.  H is saved in HOLD
-!  to allow the caller to change H on the next step.
-!-----------------------------------------------------------------------
          me%dls1%kflag = -1
-         goto 1300
+         exit ATTEMPT
       elseif ( me%dls1%kflag<=-3 ) then
-!-----------------------------------------------------------------------
-!  Control reaches this section if 3 or more failures have occured.
-!  If 10 failures have occurred, exit with KFLAG = -1.
-!  It is assumed that the derivatives that have accumulated in the
-!  YH array have errors of the wrong order.  Hence the first
-!  derivative is recomputed, and the order is set to 1.  Then
-!  H is reduced by a factor of 10, and the step is retried,
-!  until it succeeds or H reaches HMIN.
-!-----------------------------------------------------------------------
+         !-----------------------------------------------------------------------
+         !  Control reaches this section if 3 or more failures have occured.
+         !  If 10 failures have occurred, exit with KFLAG = -1.
+         !  It is assumed that the derivatives that have accumulated in the
+         !  YH array have errors of the wrong order.  Hence the first
+         !  derivative is recomputed, and the order is set to 1.  Then
+         !  H is reduced by a factor of 10, and the step is retried,
+         !  until it succeeds or H reaches HMIN.
+         !-----------------------------------------------------------------------
          if ( me%dls1%kflag==-10 ) then
             me%dls1%kflag = -1
-            goto 1300
-         else
-            rh = 0.1_wp
-            rh = max(me%dls1%hmin/abs(me%dls1%h),rh)
-            me%dls1%h = me%dls1%h*rh
-            do i = 1, me%dls1%n
-               Y(i) = Yh(i,1)
-            enddo
-            call f(Neq,me%dls1%tn,Y,Savf)
-            me%dls1%nfe = me%dls1%nfe + 1
-            do i = 1, me%dls1%n
-               Yh(i,2) = me%dls1%h*Savf(i)
-            enddo
-            me%dls1%ipup = me%dls1%miter
-            me%dls1%ialth = 5
-            if ( me%dls1%nq==1 ) goto 400
+            exit ATTEMPT
+         endif
+         rh = 0.1_wp
+         rh = max(me%dls1%hmin/abs(me%dls1%h),rh)
+         me%dls1%h = me%dls1%h*rh
+         do i = 1, me%dls1%n
+            Y(i) = Yh(i,1)
+         enddo
+         call f(Neq,me%dls1%tn,Y,Savf)
+         me%dls1%nfe = me%dls1%nfe + 1
+         do i = 1, me%dls1%n
+            Yh(i,2) = me%dls1%h*Savf(i)
+         enddo
+         me%dls1%ipup = me%dls1%miter
+         me%dls1%ialth = 5
+         if ( me%dls1%nq/=1 ) then
             me%dls1%nq = 1
             me%dls1%l = 2
-            iret = 3
-            goto 100
+            call set_coefficients()
          endif
-      else
-         iredo = 2
-         rhup = 0.0_wp
-         goto 900
+         cycle ATTEMPT
       endif
+      iredo = 2
+      rhup = 0.0_wp
    else
-!-----------------------------------------------------------------------
-!  After a successful step, update the YH array.
-!  If Newton iteration is being done and STIFR is less than 1.5,
-!  then switch to functional iteration.
-!  Consider changing H if IALTH = 1.  Otherwise decrease IALTH by 1.
-!  If IALTH is then 1 and NQ .lt. MAXORD, then ACOR is saved for
-!  use in a possible order increase on the next step.
-!  If a change in H is considered, an increase or decrease in order
-!  by one is considered also.  A change in H is made only if it is by a
-!  factor of at least 1.1.  If not, IALTH is set to 3 to prevent
-!  testing for that many steps.
-!-----------------------------------------------------------------------
+      !-----------------------------------------------------------------------
+      !  After a successful step, update the YH array.
+      !  Consider changing H if IALTH = 1.  Otherwise decrease IALTH by 1.
+      !  If IALTH is then 1 and NQ .lt. MAXORD, then ACOR is saved for
+      !  use in a possible order increase on the next step.
+      !  If a change in H is considered, an increase or decrease in order
+      !  by one is considered also.  A change in H is made only if it is by a
+      !  factor of at least 1.1.  If not, IALTH is set to 3 to prevent
+      !  testing for that many steps.
+      !-----------------------------------------------------------------------
       me%dls1%kflag = 0
       iredo = 0
       me%dls1%nst = me%dls1%nst + 1
+      ! if Newton iteration is being done and STIFR is less than 1.5,
+      ! switch to functional iteration
       if ( me%dls%newt==0 ) me%dls%nsfi = me%dls%nsfi + 1
       if ( me%dls%newt>0 .and. me%dls%stifr<1.5_wp ) me%dls%newt = 0
       me%dls1%hu = me%dls1%h
@@ -7904,27 +7942,7 @@ if ( dcon<=1.0_wp ) then
          enddo
       enddo
       me%dls1%ialth = me%dls1%ialth - 1
-      if ( me%dls1%ialth==0 ) then
-!-----------------------------------------------------------------------
-!  Regardless of the success or failure of the step, factors
-!  RHDN, RHSM, and RHUP are computed, by which H could be multiplied
-!  at order NQ - 1, order NQ, or order NQ + 1, respectively.
-!  in the case of failure, RHUP = 0.0 to avoid an order increase.
-!  the largest of these is determined and the new order chosen
-!  accordingly.  If the order is to be increased, we compute one
-!  additional scaled derivative.
-!-----------------------------------------------------------------------
-         rhup = 0.0_wp
-         if ( me%dls1%l/=me%dls1%lmax ) then
-            do i = 1, me%dls1%n
-               Savf(i) = Acor(i) - Yh(i,me%dls1%lmax)
-            enddo
-            dup = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
-            exup = 1.0_wp/(me%dls1%l+1)
-            rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
-         endif
-         goto 900
-      else
+      if ( me%dls1%ialth/=0 ) then
          if ( me%dls1%ialth<=1 ) then
             if ( me%dls1%l/=me%dls1%lmax ) then
                do i = 1, me%dls1%n
@@ -7932,144 +7950,189 @@ if ( dcon<=1.0_wp ) then
                enddo
             endif
          endif
-         goto 1200
+         call finish()
+         return
+      endif
+      ! RHUP is computed for an order increase, if allowed
+      rhup = 0.0_wp
+      if ( me%dls1%l/=me%dls1%lmax ) then
+         do i = 1, me%dls1%n
+            Savf(i) = Acor(i) - Yh(i,me%dls1%lmax)
+         enddo
+         dup = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
+         exup = 1.0_wp/(me%dls1%l+1)
+         rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
       endif
    endif
-else
-   m = m + 1
-   if ( m/=me%dls1%maxcor ) then
-      if ( m<2 .or. del<=2.0_wp*delp ) then
-         if ( roc<=10.0_wp ) then
-            if ( roc>0.8_wp ) nslow = nslow + 1
-            if ( nslow<2 ) then
-               me%dlpk%mnewt = m
-               delp = del
-               call f(Neq,me%dls1%tn,Y,Savf)
-               me%dls1%nfe = me%dls1%nfe + 1
-               goto 600
-            endif
-         endif
-      endif
+
+   !-----------------------------------------------------------------------
+   !  Regardless of the success or failure of the step, factors
+   !  RHDN, RHSM, and RHUP are computed, by which H could be multiplied
+   !  at order NQ - 1, order NQ, or order NQ + 1, respectively.
+   !  The largest of these is determined and the new order chosen
+   !  accordingly.  If the order is to be increased, we compute one
+   !  additional scaled derivative.
+   !-----------------------------------------------------------------------
+   if ( .not.new_order_and_step() ) then
+      call finish()
+      return
    endif
-endif
-!-----------------------------------------------------------------------
-!  The corrector iteration failed to converge.
-!  If functional iteration is being done (NEWT = 0) and MITER .gt. 0
-!  (and this is not the first step), then switch to Newton
-!  (NEWT = MITER), and retry the step.  (Setting STIFR = 1023 insures
-!  that a switch back will not occur for 10 step attempts.)
-!  If Newton iteration is being done, but using a preconditioner that
-!  is out of date (JACFLG .ne. 0 .and. JCUR = 0), then signal for a
-!  re-evalutation of the preconditioner, and retry the step.
-!  In all other cases, the YH array is retracted to its values
-!  before prediction, and H is reduced, if possible.  If H cannot be
-!  reduced or MXNCF failures have occurred, exit with KFLAG = -2.
-!-----------------------------------------------------------------------
- 700  continue
-me%dls1%icf = 1
-if ( me%dls%newt==0 ) then
-   if ( me%dls1%nst==0 ) goto 800
-   if ( me%dls1%miter==0 ) goto 800
-   me%dls%newt = me%dls1%miter
-   me%dls%stifr = 1023.0_wp
-   me%dls1%ipup = me%dls1%miter
-   goto 500
-endif
-if ( me%dls1%jcur/=1 .and. me%dlpk%jacflg/=0 ) then
-   me%dls1%ipup = me%dls1%miter
-   goto 500
-endif
- 800  continue
-me%dls1%icf = 2
-ncf = ncf + 1
-me%dlpk%ncfn = me%dlpk%ncfn + 1
-me%dls1%rmax = 2.0_wp
-me%dls1%tn = told
-i1 = me%dls1%nqnyh + 1
-do jb = 1, me%dls1%nq
-   i1 = i1 - Nyh
-! DIR$ IVDEP
-   do i = i1, me%dls1%nqnyh
-      Yh1(i) = Yh1(i) - Yh1(i+Nyh)
-   enddo
-enddo
-if ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
-   me%dls1%kflag = -3
-   goto 1300
-elseif ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
-   me%dls1%kflag = -2
-   goto 1300
-elseif ( ncf==me%dls1%mxncf ) then
-   me%dls1%kflag = -2
-   goto 1300
-else
-   rh = 0.5_wp
-   me%dls1%ipup = me%dls1%miter
-   iredo = 1
-   rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-   goto 300
-endif
- 900  continue
-exsm = 1.0_wp/me%dls1%l
-rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
-rhdn = 0.0_wp
-if ( me%dls1%nq/=1 ) then
-   ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
-   exdn = 1.0_wp/me%dls1%nq
-   rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-endif
-if ( rhsm>=rhup ) then
-   if ( rhsm>=rhdn ) then
-      newq = me%dls1%nq
-      rh = rhsm
-      goto 1000
+   if ( iredo==0 ) then   ! (after a successful step)
+      me%dls1%rmax = 10.0_wp
+      call finish()
+      return
    endif
-elseif ( rhup>rhdn ) then
-   newq = me%dls1%l
-   rh = rhup
-   if ( rh<1.1_wp ) then
-      me%dls1%ialth = 3
-      goto 1200
-   else
-      r = me%dls1%el(me%dls1%l)/me%dls1%l
-      do i = 1, me%dls1%n
-         Yh(i,newq+1) = Acor(i)*r
-      enddo
-      goto 1100
-   endif
-endif
-newq = me%dls1%nq - 1
-rh = rhdn
-if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
- 1000 continue
-if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
-   me%dls1%ialth = 3
-   goto 1200
-else
-   if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
-!-----------------------------------------------------------------------
-!  If there is a change of order, reset NQ, L, and the coefficients.
-!  In any case H is reset according to RH and the YH array is rescaled.
-!  Then exit from 690 if the step was OK, or redo the step otherwise.
-!-----------------------------------------------------------------------
-   if ( newq==me%dls1%nq ) then
-      rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-      goto 300
-   endif
-endif
- 1100 continue
-me%dls1%nq = newq
-me%dls1%l = me%dls1%nq + 1
-iret = 2
-goto 100
- 1200 continue
-r = 1.0_wp/me%dls1%tesco(2,me%dls1%nqu)
-do i = 1, me%dls1%n
-   Acor(i) = Acor(i)*r
-enddo
- 1300 continue
+enddo ATTEMPT
+
+! failure exit (KFLAG < 0)
 me%dls1%hold = me%dls1%h
 me%dls1%jstart = 1
+
+contains
+
+   subroutine set_coefficients()
+      !! set the EL vector and related constants for the order NQ
+      !! (whenever NQ is changed, or at the start of the problem)
+      integer :: i
+      do i = 1, me%dls1%l
+         me%dls1%el(i) = me%dls1%elco(i,me%dls1%nq)
+      enddo
+      me%dls1%nqnyh = me%dls1%nq*Nyh
+      me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
+      me%dls1%el0 = me%dls1%el(1)
+      me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
+      me%dlpk%epcon = me%dls1%conit*me%dls1%tesco(2,me%dls1%nq)
+   end subroutine set_coefficients
+
+   subroutine new_h_from_caller()
+      !! the caller has changed H: rescale YH to it
+      if ( me%dls1%h/=me%dls1%hold ) then
+         rh = me%dls1%h/me%dls1%hold
+         me%dls1%h = me%dls1%hold
+         iredo = 3
+         call rescale()
+      endif
+   end subroutine new_h_from_caller
+
+   subroutine rescale()
+      !! If H is being changed, the H ratio RH is checked against
+      !! RMAX, HMIN, and HMXI, and the YH array rescaled.  IALTH is set to
+      !! L = NQ + 1 to prevent a change of H for that many steps, unless
+      !! forced by a convergence or error test failure.
+      integer :: i, j
+      rh = min(rh,me%dls1%rmax)
+      rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
+      r = 1.0_wp
+      do j = 2, me%dls1%l
+         r = r*rh
+         do i = 1, me%dls1%n
+            Yh(i,j) = Yh(i,j)*r
+         enddo
+      enddo
+      me%dls1%h = me%dls1%h*rh
+      me%dls1%rc = me%dls1%rc*rh
+      me%dls1%ialth = me%dls1%l
+   end subroutine rescale
+
+   subroutine predict(sgn)
+      !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
+      !! or by its inverse (sgn = -1: undo the prediction)
+      integer, intent(in) :: sgn
+      integer :: i, i1, jb
+      i1 = me%dls1%nqnyh + 1
+      do jb = 1, me%dls1%nq
+         i1 = i1 - Nyh
+         if ( sgn>0 ) then
+            do i = i1, me%dls1%nqnyh
+               Yh1(i) = Yh1(i) + Yh1(i+Nyh)
+            enddo
+         else
+            do i = i1, me%dls1%nqnyh
+               Yh1(i) = Yh1(i) - Yh1(i+Nyh)
+            enddo
+         endif
+      enddo
+   end subroutine predict
+
+   logical function new_order_and_step() result(retry)
+      !! Choose the new order and step size from RHSM, RHUP, RHDN.
+      !! Returns .false. if H is not to be changed (the step is finished),
+      !! and .true. if YH was rescaled to a new H (and maybe order);
+      !! then the step is retried after a failure (IREDO /= 0).
+      real(wp) :: exsm, rhsm
+      integer :: i
+      exsm = 1.0_wp/me%dls1%l
+      rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
+      rhdn = 0.0_wp
+      if ( me%dls1%nq/=1 ) then
+         ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
+         exdn = 1.0_wp/me%dls1%nq
+         rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
+      endif
+      if ( rhsm>=rhup .and. rhsm>=rhdn ) then
+         ! the same order
+         newq = me%dls1%nq
+         rh = rhsm
+      elseif ( .not.(rhsm>=rhup) .and. rhup>rhdn ) then
+         ! one order higher: only if H can be increased by at least 1.1
+         newq = me%dls1%l
+         rh = rhup
+         if ( rh<1.1_wp ) then
+            me%dls1%ialth = 3
+            retry = .false.
+            return
+         endif
+         r = me%dls1%el(me%dls1%l)/me%dls1%l
+         do i = 1, me%dls1%n
+            Yh(i,newq+1) = Acor(i)*r
+         enddo
+         call new_order()
+         retry = .true.
+         return
+      else
+         ! one order lower
+         newq = me%dls1%nq - 1
+         rh = rhdn
+         if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
+      endif
+      ! (same order, or one lower:) change H only if by a factor of at least
+      ! 1.1 after a success; after two failures, by at most 0.2
+      if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
+         me%dls1%ialth = 3
+         retry = .false.
+         return
+      endif
+      if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
+      if ( newq==me%dls1%nq ) then
+         rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
+         call rescale()
+      else
+         call new_order()
+      endif
+      retry = .true.
+   end function new_order_and_step
+
+   subroutine new_order()
+      !! change to the order NEWQ, and rescale YH for the new H
+      me%dls1%nq = newq
+      me%dls1%l = me%dls1%nq + 1
+      call set_coefficients()
+      rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
+      call rescale()
+   end subroutine new_order
+
+   subroutine finish()
+      !! successful return: ACOR is scaled by 1/TESCO(2,NQU) for the
+      !! error estimate
+      integer :: i
+      r = 1.0_wp/me%dls1%tesco(2,me%dls1%nqu)
+      do i = 1, me%dls1%n
+         Acor(i) = Acor(i)*r
+      enddo
+      me%dls1%hold = me%dls1%h
+      me%dls1%jstart = 1
+   end subroutine finish
+
 end subroutine dstoka
 
 end module odepack_core

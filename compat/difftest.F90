@@ -1097,6 +1097,14 @@ contains
             s%iopt = 1
             s%rwork(5) = tt(size(tt))
             call run_to(tt)
+            ! and with HMIN: the failures reach HMIN
+            call setup(d, 1)
+            tt = touts(s%iprob)
+            if (.not. is_lsoda()) s%mf = 10
+            s%iopt = 1
+            s%rwork(5) = tt(size(tt))
+            s%rwork(7) = tt(size(tt))/100.0_wp
+            call run_to(tt)
 
         case (57)  ! implicit drivers: RES returns IRES = 2 (stop), then
                    ! IRES = 3 (try a smaller step), after 1 to 15 calls: in
@@ -1122,11 +1130,12 @@ contains
             call setup_with(d, 5, mf, kv)
             s%iopt = 1
             s%rwork(5) = 1.0_wp
-            ! (DLSODA starts with functional iteration, which needs a small H0
-            ! to converge, so that the error test can fail)
-            if (is_lsoda()) s%rwork(5) = 1.0e-3_wp
+            ! (DLSODA starts with functional iteration, and the Krylov
+            ! iterations do not converge on this problem either, unless H0 is
+            ! small; then the error test can fail)
+            if (is_lsoda() .or. is_krylov()) s%rwork(5) = 1.0e-3_wp
             if (c == 56) s%rwork(7) = 1.0e-3_wp
-            if (c == 56 .and. is_lsoda()) s%rwork(7) = 1.0e-9_wp
+            if (c == 56 .and. (is_lsoda() .or. is_krylov())) s%rwork(7) = 1.0e-9_wp
             call run_to(touts(5))
 
         case (58)  ! DLSODA(R): switching between the methods with

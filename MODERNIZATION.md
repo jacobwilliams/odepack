@@ -58,7 +58,7 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 | 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 591) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
 | 4 | Real modules instead of `include` files; explicit interfaces for every procedure argument that the library calls; no `-std=legacy`, no implicit typing (Phase 1). | done |
 | 5 | All state in a derived type: `odepack_class`, with `odepack_solver` binding the drivers; all routines `recursive`; tested with interleaved, nested, copied and parallel (OpenMP) solvers (Phase 2). | done |
-| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; structured DSTODE, DSTODI, DSTODA. | in progress |
+| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; structured step routines (DSTODE, DSTODI, DSTODA, DSTODPK, DSTOKA). | in progress |
 | 7 | Object-oriented API (Phase 4). | |
 | 8 | Thread-safe error reporting (Phase 5). | |
 
@@ -289,6 +289,20 @@ that, so that problem data can be carried by extending the solver type.
     then constant. Not covered, besides the fatal PJAC/SLVS exits: the
     switch to BDF taken when the error is at roundoff level with a
     stability-limited Adams step (three assignments).
+  - **DSTODPK** (31 GO TOs) and **DSTOKA** (34): derived from the new
+    DSTODE, with their differences: the preconditioner setup (DPKSET,
+    DSETPK with its `JOK` flag) and Krylov solve (DSOLPK, with `SAVX`),
+    `EPCON` in the convergence test, the `JACFLG` conditions, the counts
+    `MNEWT` and `NCFN`, and H halved after a convergence failure. DSTOKA
+    also switches between functional and Newton iteration (`NEWT`, with
+    the stiffness estimates `STIFF` and `STIFR`, and the convergence rate
+    `ROC`, stopping slow iterations).
+    Case 54 now also runs with an `HMIN` that the repeated convergence
+    failures reach. Not covered: the two error test exits (at HMIN, and the
+    10th failure) of these two routines: on problem 5 their Newton-Krylov
+    and functional iterations do not converge, so the error test is never
+    reached; these exits are the same as in DSTODE and DSTODA, where they
+    are covered.
 
 ### Phase 4 -- object-oriented API
 
