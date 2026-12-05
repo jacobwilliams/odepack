@@ -58,7 +58,7 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 | 3 | Scenario harness `compat/difftest.F90` (519 scenarios) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
 | 4 | Real modules instead of `include` files; explicit interfaces for every procedure argument that the library calls; no `-std=legacy`, no implicit typing (Phase 1). | done |
 | 5 | All state in a derived type: `odepack_class`, with `odepack_solver` binding the drivers; all routines `recursive`; tested with interleaved, nested, copied and parallel (OpenMP) solvers (Phase 2). | done |
-| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). | |
+| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals. | in progress |
 | 7 | Object-oriented API (Phase 4). | |
 | 8 | Thread-safe error reporting (Phase 5). | |
 
@@ -227,6 +227,23 @@ that, so that problem data can be carried by extending the solver type.
   `-std=legacy` from the builds.
 - Replace all GO TOs, computed GO TOs and labelled DOs with structured code.
   Comparisons keep their branch direction when a NaN is involved.
+
+**Done so far:**
+
+- **Kinds.** One real kind, `wp` (`real64`), from the new module
+  `odepack_kinds`, replaces the private `dp` of each module (and of some
+  routines). `real(kind=dp)` and `double precision` are now `real(wp)`;
+  the 1,872 `1.0D0`-style literals are `1.0_wp`-style, with the same values
+  (`1.D4` is `1.0e4_wp`), so the results are bit-identical.
+  - The preconditioner work array `WP` of the Krylov routines and their
+    interfaces (DATV, DSPIOM, DSPIGMR, DPCG, DPCGS, DUSOL; the `JAC` and
+    `PSOL` interfaces) is now called `wpre`, since `wp` is the kind.
+  - There are no default-kind (single precision) real literals in the code.
+  - Found: `SQRTN = SQRT(REAL(N))` in DLSODPK and DLSODKR (as in the F77
+    code) takes the square root in single precision; it scales the Krylov
+    iteration. Also the statistics `AVDIM`, `RCFN`, `RCFL` are computed in
+    single precision. Left as they are here (this stage changes no results);
+    to be fixed as a bug, with the same fix in a patch to the F77 code.
 
 ### Phase 4 -- object-oriented API
 

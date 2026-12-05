@@ -1,7 +1,7 @@
 !> The subset of BLAS and LINPACK used by ODEPACK.
 module odepack_linalg
+use odepack_kinds, only: wp
 implicit none
-integer,parameter :: dp=kind(0.0d0)
 private
 public :: daxpy
 public :: dcopy
@@ -101,15 +101,15 @@ contains
 recursive subroutine daxpy(N,Da,Dx,Incx,Dy,Incy)
 !
 integer , intent(in)          :: N
-real(kind=dp) , intent(in)    :: Da
-real(kind=dp) , intent(in)    :: Dx(*)
+real(wp) , intent(in)    :: Da
+real(wp) , intent(in)    :: Dx(*)
 integer , intent(in)          :: Incx
-real(kind=dp) , intent(inout) :: Dy(*)
+real(wp) , intent(inout) :: Dy(*)
 integer , intent(in)          :: Incy
 !
 integer :: i , ix , iy , m , mp1 , ns
 !
-if ( N<=0 .or. Da==0.0D0 ) return
+if ( N<=0 .or. Da==0.0_wp ) return
 if ( Incx==Incy ) then
    if ( Incx<1 ) then
    elseif ( Incx==1 ) then
@@ -239,9 +239,9 @@ end subroutine daxpy
 recursive subroutine dcopy(N,Dx,Incx,Dy,Incy)
 !
 integer , intent(in) :: N
-real(kind=dp) , intent(in) :: Dx(*)
+real(wp) , intent(in) :: Dx(*)
 integer , intent(in) :: Incx
-real(kind=dp) , intent(out) :: Dy(*)
+real(wp) , intent(out) :: Dy(*)
 integer , intent(in) :: Incy
 !
 integer :: i , ix , iy , m , mp1 , ns
@@ -366,16 +366,16 @@ end subroutine dcopy
 
 pure recursive function ddot(N,Dx,Incx,Dy,Incy)
 !
-real(kind=dp)            :: ddot
+real(wp)            :: ddot
 integer,intent(in)       :: N
-real(kind=dp),intent(in) :: Dx(*)
+real(wp),intent(in) :: Dx(*)
 integer,intent(in)       :: Incx
-real(kind=dp),intent(in) :: Dy(*)
+real(wp),intent(in) :: Dy(*)
 integer, intent(in)      :: Incy
 !
 integer :: i, ix, iy, m, mp1, ns
 !
-   ddot = 0.0D0
+   ddot = 0.0_wp
    if ( N<=0 ) return
    if ( Incx==Incy ) then
       if ( Incx<1 ) then
@@ -547,7 +547,7 @@ end function ddot
 recursive subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
 !
 integer , intent(in) :: Lda
-real(kind=dp) , intent(inout) :: Abd(Lda,*)
+real(wp) , intent(inout) :: Abd(Lda,*)
 integer , intent(in) :: N
 integer , intent(in) :: Ml
 integer , intent(in) :: Mu
@@ -555,7 +555,7 @@ integer , intent(inout) :: Ipvt(*)
 integer , intent(out) :: Info
 !
 integer :: i , i0 , j , j0 , j1 , ju , jz , k , kp1 , l , lm , m , mm , nm1
-real(kind=dp) :: t
+real(wp) :: t
 !
 m = Ml + Mu + 1
 Info = 0
@@ -568,7 +568,7 @@ if ( j1>=j0 ) then
    do jz = j0 , j1
       i0 = m + 1 - jz
       do i = i0 , Ml
-         Abd(i,jz) = 0.0D0
+         Abd(i,jz) = 0.0_wp
       enddo
    enddo
 endif
@@ -588,7 +588,7 @@ if ( nm1>=1 ) then
       if ( jz<=N ) then
          if ( Ml>=1 ) then
             do i = 1 , Ml
-               Abd(i,jz) = 0.0D0
+               Abd(i,jz) = 0.0_wp
             enddo
          endif
       endif
@@ -601,7 +601,7 @@ if ( nm1>=1 ) then
 !
 !         ZERO PIVOT IMPLIES THIS COLUMN ALREADY TRIANGULARIZED
 !
-      if ( Abd(l,k)==0.0D0 ) then
+      if ( Abd(l,k)==0.0_wp ) then
          Info = k
       else
 !
@@ -615,7 +615,7 @@ if ( nm1>=1 ) then
 !
 !            COMPUTE MULTIPLIERS
 !
-         t = -1.0D0/Abd(m,k)
+         t = -1.0_wp/Abd(m,k)
          call dscal(lm,t,Abd(m+1,k),1)
 !
 !            ROW ELIMINATION WITH COLUMN INDEXING
@@ -638,7 +638,7 @@ if ( nm1>=1 ) then
    enddo
 endif
 Ipvt(N) = N
-if ( Abd(m,N)==0.0D0 ) Info = N
+if ( Abd(m,N)==0.0_wp ) Info = N
 end subroutine dgbfa
 
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -753,16 +753,16 @@ end subroutine dgbfa
 recursive subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
 !
 integer,intent(in)          :: Lda
-real(kind=dp)               :: Abd(Lda,*)
+real(wp)               :: Abd(Lda,*)
 integer,intent(in)          :: N
 integer,intent(in)          :: Ml
 integer,intent(in)          :: Mu
 integer,intent(in)          :: Ipvt(*)
-real(kind=dp),intent(inout) :: B(*)
+real(wp),intent(inout) :: B(*)
 integer,intent(in)          :: Job
 !
 integer :: k,kb,l,la,lb,lm,m,nm1
-real(kind=dp) :: t
+real(wp) :: t
 !
 m = Mu + Ml + 1
 nm1 = N - 1
@@ -915,13 +915,13 @@ end subroutine dgbsl
 recursive subroutine dgefa(A,Lda,N,Ipvt,Info)
 !
 integer,intent(in)          :: Lda
-real(kind=dp),intent(inout) :: A(Lda,*)
+real(wp),intent(inout) :: A(Lda,*)
 integer,intent(in)          :: N
 integer,intent(out)         :: Ipvt(*)
 integer,intent(out)         :: Info
 !
 integer :: j , k , kp1 , l , nm1
-real(kind=dp) :: t
+real(wp) :: t
    !
    !      GAUSSIAN ELIMINATION WITH PARTIAL PIVOTING
    !
@@ -938,7 +938,7 @@ real(kind=dp) :: t
    !
    !         ZERO PIVOT IMPLIES THIS COLUMN ALREADY TRIANGULARIZED
    !
-         if ( A(l,k)==0.0D0 ) then
+         if ( A(l,k)==0.0_wp ) then
             Info = k
          else
    !
@@ -952,7 +952,7 @@ real(kind=dp) :: t
    !
    !            COMPUTE MULTIPLIERS
    !
-            t = -1.0D0/A(k,k)
+            t = -1.0_wp/A(k,k)
             call dscal(N-k,t,A(k+1,k),1)
    !
    !            ROW ELIMINATION WITH COLUMN INDEXING
@@ -969,7 +969,7 @@ real(kind=dp) :: t
       enddo
    endif
    Ipvt(N) = N
-   if ( A(N,N)==0.0D0 ) Info = N
+   if ( A(N,N)==0.0_wp ) Info = N
 end subroutine dgefa
 
 !----------------------------------------------------------------------------------------------------------------------------------!
@@ -1071,14 +1071,14 @@ end subroutine dgefa
 recursive subroutine dgesl(A,Lda,N,Ipvt,B,Job)
 !
 integer,intent(in)          :: Lda
-real(kind=dp)               :: A(Lda,*)
+real(wp)               :: A(Lda,*)
 integer,intent(in)          :: N
 integer,intent(in)          :: Ipvt(*)
-real(kind=dp),intent(inout) :: B(*)
+real(wp),intent(inout) :: B(*)
 integer,intent(in)          :: Job
 !
 integer :: k , kb , l , nm1
-real(kind=dp) :: t
+real(wp) :: t
 !
 nm1 = N - 1
 if ( Job==0 ) then
@@ -1227,7 +1227,7 @@ end subroutine dgesl
 !
 !-----------------------------------------------------------------------------------------------------------------------------------
 pure recursive function DNRM2( n, x, incx )
-   real(dp) :: DNRM2
+   real(wp) :: DNRM2
 !
 !  -- Reference BLAS level1 routine (version 3.9.1) --
 !  -- Reference BLAS is a software package provided by Univ. of Tennessee,    --
@@ -1235,30 +1235,30 @@ pure recursive function DNRM2( n, x, incx )
 !     March 2021
 !
 !  .. Constants ..
-   real(dp), parameter :: zero = 0.0_dp
-   real(dp), parameter :: one  = 1.0_dp
-   real(dp), parameter :: maxN = huge(0.0_dp)
+   real(wp), parameter :: zero = 0.0_wp
+   real(wp), parameter :: one  = 1.0_wp
+   real(wp), parameter :: maxN = huge(0.0_wp)
 !  ..
 !  .. Blue's ccaling constants ..
-   real(dp), parameter :: tsml = real(radix(0._dp), dp)**ceiling( &
-       (minexponent(0._dp) - 1) * 0.5_dp)
-   real(dp), parameter :: tbig = real(radix(0._dp), dp)**floor( &
-       (maxexponent(0._dp) - digits(0._dp) + 1) * 0.5_dp)
-   real(dp), parameter :: ssml = real(radix(0._dp), dp)**( - floor( &
-       (minexponent(0._dp) - 1) * 0.5_dp))
-   real(dp), parameter :: sbig = real(radix(0._dp), dp)**( - ceiling( &
-       (maxexponent(0._dp) - digits(0._dp) + 1) * 0.5_dp))
+   real(wp), parameter :: tsml = real(radix(0.0_wp), wp)**ceiling( &
+       (minexponent(0.0_wp) - 1) * 0.5_wp)
+   real(wp), parameter :: tbig = real(radix(0.0_wp), wp)**floor( &
+       (maxexponent(0.0_wp) - digits(0.0_wp) + 1) * 0.5_wp)
+   real(wp), parameter :: ssml = real(radix(0.0_wp), wp)**( - floor( &
+       (minexponent(0.0_wp) - 1) * 0.5_wp))
+   real(wp), parameter :: sbig = real(radix(0.0_wp), wp)**( - ceiling( &
+       (maxexponent(0.0_wp) - digits(0.0_wp) + 1) * 0.5_wp))
 !  ..
 !  .. Scalar Arguments ..
    integer,intent(in) :: incx, n
 !  ..
 !  .. Array Arguments ..
-   real(dp),intent(in) :: x(*)
+   real(wp),intent(in) :: x(*)
 !  ..
 !  .. Local Scalars ..
    integer :: i, ix
    logical :: notbig
-   real(dp) :: abig, amed, asml, ax, scl, sumsq, ymax, ymin
+   real(wp) :: abig, amed, asml, ax, scl, sumsq, ymax, ymin
 !
 !  Quick return if possible
 !
@@ -1407,8 +1407,8 @@ end function
 recursive subroutine dscal(N,Da,Dx,Incx)
 !
 integer,intent(in)          :: N
-real(kind=dp),intent(in)    :: Da
-real(kind=dp),intent(inout) :: Dx(*)
+real(wp),intent(in)    :: Da
+real(wp),intent(inout) :: Dx(*)
 integer,intent(in)          :: Incx
 !
 integer :: i , ix , m , mp1
@@ -1516,10 +1516,10 @@ recursive function idamax(N,Dx,Incx)
 !
 integer                  :: idamax
 integer,intent(in)       :: N
-real(kind=dp),intent(in) :: Dx(*)
+real(wp),intent(in) :: Dx(*)
 integer,intent(in)       :: Incx
 !
-real(kind=dp)            :: dmax , xmag
+real(wp)            :: dmax , xmag
 integer                  :: i , ix
 !
    idamax = 0

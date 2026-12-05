@@ -1,6 +1,7 @@
 !> The integrator core: step routines, Jacobian and linear-system routines,
 !! interpolation, root finding, sparse preprocessing.
 module odepack_core
+use odepack_kinds, only: wp
 use odepack_interfaces
 use odepack_linalg
 use odepack_messages
@@ -9,7 +10,6 @@ use odepack_state
 use odepack_norms
 use odepack_krylov
 implicit none
-integer,parameter :: dp=kind(0.0d0)
 private
 public :: daigbt
 public :: dainvg
@@ -62,12 +62,12 @@ recursive subroutine daigbt(res,adda,Neq,T,Y,Ydot,Mb,Nb,Pw,Ipvt,Ier)
 procedure(ode_res) :: res
 procedure(lsoibt_adda) :: adda
 integer               :: Neq(*)
-real(kind=dp)         :: T
-real(kind=dp)         :: Y(*)
-real(kind=dp)         :: Ydot(*)
+real(wp)         :: T
+real(wp)         :: Y(*)
+real(wp)         :: Ydot(*)
 integer,intent(inout) :: Mb
 integer,intent(inout) :: Nb
-real(kind=dp)         :: Pw(*)
+real(wp)         :: Pw(*)
 integer               :: Ipvt(*)
 integer,intent(inout) :: Ier
 
@@ -79,7 +79,7 @@ integer :: i , lblox , lenpw , lpb , lpc
    lenpw = 3*lblox
 
    do i = 1 , lenpw
-      Pw(i) = 0.0D0
+      Pw(i) = 0.0_wp
    enddo
 
    Ier = 1
@@ -119,13 +119,13 @@ recursive subroutine dainvg(res,adda,Neq,T,Y,Ydot,Miter,Ml,Mu,Pw,Ipvt,Ier)
 procedure(ode_res) :: res
 procedure(lsodi_adda) :: adda
 integer , intent(inout) :: Neq(*)   !! (NEQ(1) is the number of equations)
-real(kind=dp) :: T
-real(kind=dp) :: Y(*)
-real(kind=dp) :: Ydot(*)
+real(wp) :: T
+real(wp) :: Y(*)
+real(wp) :: Ydot(*)
 integer,intent(inout) :: Miter
 integer,intent(inout) :: Ml
 integer,intent(inout) :: Mu
-real(kind=dp) :: Pw(*)
+real(wp) :: Pw(*)
 integer :: Ipvt(*)
 integer , intent(inout) :: Ier
 
@@ -138,7 +138,7 @@ integer :: i , lenpw , mlp1 , nrowpw
       nrowpw = 2*Ml + Mu + 1
       lenpw = Neq(1)*nrowpw
       do i = 1 , lenpw
-         Pw(i) = 0.0D0
+         Pw(i) = 0.0_wp
       enddo
    !
       Ier = 1
@@ -158,7 +158,7 @@ integer :: i , lenpw , mlp1 , nrowpw
    !
       lenpw = Neq(1)*Neq(1)
       do i = 1 , lenpw
-         Pw(i) = 0.0D0
+         Pw(i) = 0.0_wp
       enddo
    !
       Ier = 1
@@ -237,15 +237,14 @@ end subroutine dainvg
 recursive subroutine dainvgs(me,Neq,T,Y,Wk,Iwk,Tem,Ydot,Ier,res,adda)
 implicit none
 class(odepack_class), intent(inout) :: me   !! the solver state
-integer,parameter :: dp=kind(0.0d0)
 
 integer                     :: Neq(*)   !! (NEQ(1) is the number of equations)
-real(kind=dp)               :: T
-real(kind=dp)               :: Y(*)
-real(kind=dp)               :: Wk(*)
+real(wp)               :: T
+real(wp)               :: Y(*)
+real(wp)               :: Wk(*)
 integer                     :: Iwk(*)
-real(kind=dp),intent(inout) :: Tem(*)
-real(kind=dp)               :: Ydot(*)
+real(wp),intent(inout) :: Tem(*)
+real(wp)               :: Ydot(*)
 integer, intent(inout)     :: Ier
 procedure(ode_res) :: res
 procedure(lsodis_adda) :: adda
@@ -253,7 +252,7 @@ procedure(lsodis_adda) :: adda
 integer :: i, imul, j, k, kmax, kmin
 
    do i = 1, me%dlss%nnz
-      Wk(me%dlss%iba+i) = 0.0D0
+      Wk(me%dlss%iba+i) = 0.0_wp
    enddo
 
    Ier = 1
@@ -269,7 +268,7 @@ integer :: i, imul, j, k, kmax, kmin
 
       do k = kmin, kmax
          i = Iwk(me%dlss%ibjan+k)
-         Tem(i) = 0.0D0
+         Tem(i) = 0.0_wp
       enddo
 
       call adda(Neq,T,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Tem)
@@ -286,7 +285,7 @@ integer :: i, imul, j, k, kmax, kmin
    Ier = 0
 
    do i = 1, Neq(1)
-      Tem(i) = 0.0D0
+      Tem(i) = 0.0_wp
    enddo
 
    ! Numerical factorization of matrix A. ---------------------------------
@@ -380,22 +379,22 @@ end subroutine dainvgs
 !-----------------------------------------------------------------------
 recursive subroutine dcfode (meth, elco, tesco)
 integer,intent(in)          :: meth
-real(kind=dp),intent(inout) :: elco(13,12)
-real(kind=dp),intent(out)   :: tesco(3,12)
+real(wp),intent(inout) :: elco(13,12)
+real(wp),intent(out)   :: tesco(3,12)
 
 integer          :: i, ib, nq, nqm1, nqp1
-double precision :: agamq, fnq, fnqm1, pc(12), pint, ragq, rqfac, rq1fac, tsign, xpin
+real(wp) :: agamq, fnq, fnqm1, pc(12), pint, ragq, rqfac, rq1fac, tsign, xpin
 
    select case(meth)
    case(1)
-      elco(1,1) = 1.0d0
-      elco(2,1) = 1.0d0
-      tesco(1,1) = 0.0d0
-      tesco(2,1) = 2.0d0
-      tesco(1,2) = 1.0d0
-      tesco(3,12) = 0.0d0
-      pc(1) = 1.0d0
-      rqfac = 1.0d0
+      elco(1,1) = 1.0_wp
+      elco(2,1) = 1.0_wp
+      tesco(1,1) = 0.0_wp
+      tesco(2,1) = 2.0_wp
+      tesco(1,2) = 1.0_wp
+      tesco(3,12) = 0.0_wp
+      pc(1) = 1.0_wp
+      rqfac = 1.0_wp
       do nq = 2,12
          !-----------------------------------------------------------------------
          ! The PC array will contain the coefficients of the polynomial
@@ -408,7 +407,7 @@ double precision :: agamq, fnq, fnqm1, pc(12), pint, ragq, rqfac, rq1fac, tsign,
          fnqm1 = nqm1
          nqp1 = nq + 1
          ! Form coefficients of p(x)*(x+nq-1). ----------------------------------
-         pc(nq) = 0.0d0
+         pc(nq) = 0.0_wp
          do ib = 1,nqm1
            i = nqp1 - ib
            pc(i) = pc(i-1) + fnqm1*pc(i)
@@ -416,8 +415,8 @@ double precision :: agamq, fnq, fnqm1, pc(12), pint, ragq, rqfac, rq1fac, tsign,
          pc(1) = fnqm1*pc(1)
          ! Compute integral, -1 to 0, of p(x) and x*p(x). -----------------------
          pint = pc(1)
-         xpin = pc(1)/2.0d0
-         tsign = 1.0d0
+         xpin = pc(1)/2.0_wp
+         tsign = 1.0_wp
          do i = 2,nq
            tsign = -tsign
            pint = pint + tsign*pc(i)/i
@@ -425,20 +424,20 @@ double precision :: agamq, fnq, fnqm1, pc(12), pint, ragq, rqfac, rq1fac, tsign,
          enddo
          ! Store coefficients in ELCO and TESCO. --------------------------------
          elco(1,nq) = pint*rq1fac
-         elco(2,nq) = 1.0d0
+         elco(2,nq) = 1.0_wp
          do i = 2,nq
            elco(i+1,nq) = rq1fac*pc(i)/i
          enddo
          agamq = rqfac*xpin
-         ragq = 1.0d0/agamq
+         ragq = 1.0_wp/agamq
          tesco(2,nq) = ragq
          if (nq .lt. 12) tesco(1,nqp1) = ragq*rqfac/nqp1
          tesco(3,nqm1) = ragq
       enddo
 
    case(2)
-      pc(1) = 1.0d0
-      rq1fac = 1.0d0
+      pc(1) = 1.0_wp
+      rq1fac = 1.0_wp
       do nq = 1,5
          !-----------------------------------------------------------------------
          ! The PC array will contain the coefficients of the polynomial
@@ -448,7 +447,7 @@ double precision :: agamq, fnq, fnqm1, pc(12), pint, ragq, rqfac, rq1fac, tsign,
          fnq = nq
          nqp1 = nq + 1
          ! Form coefficients of p(x)*(x+nq). ------------------------------------
-         pc(nqp1) = 0.0d0
+         pc(nqp1) = 0.0_wp
          do ib = 1,nq
             i = nq + 2 - ib
             pc(i) = pc(i-1) + fnq*pc(i)
@@ -458,7 +457,7 @@ double precision :: agamq, fnq, fnqm1, pc(12), pint, ragq, rqfac, rq1fac, tsign,
          do i = 1,nqp1
             elco(i,nq) = pc(i)/pc(2)
          enddo
-         elco(2,nq) = 1.0d0
+         elco(2,nq) = 1.0_wp
          tesco(1,nq) = rq1fac
          tesco(2,nq) = nqp1/elco(1,nq)
          tesco(3,nq) = (nq+2)/elco(1,nq)
@@ -555,13 +554,13 @@ recursive subroutine ddecbt(M,N,A,B,C,Ip,Ier)
 !
 integer                     :: M
 integer,intent(in)          :: N
-real(kind=dp),intent(inout) :: A(M,M,N)
-real(kind=dp),intent(inout) :: B(M,M,N)
-real(kind=dp),intent(inout) :: C(M,M,N)
+real(wp),intent(inout) :: A(M,M,N)
+real(wp),intent(inout) :: B(M,M,N)
+real(wp),intent(inout) :: C(M,M,N)
 integer                     :: Ip(M,N)
 integer, intent(inout)      :: Ier
 !
-real(kind=dp) :: dpp
+real(wp) :: dpp
 integer :: i , j , k , km1 , nm1 , nm2
 !
    if ( M<1 .or. N<4 ) then
@@ -674,28 +673,28 @@ end subroutine ddecbt
 recursive subroutine dintdy(me,T,K,Yh,Nyh,Dky,Iflag)
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
-real(kind=dp)               :: T
+real(wp)               :: T
 integer                     :: K
 integer,intent(in)          :: Nyh
-real(kind=dp),intent(in)    :: Yh(Nyh,*)
-real(kind=dp),intent(inout) :: Dky(*)
+real(wp),intent(in)    :: Yh(Nyh,*)
+real(wp),intent(inout) :: Dky(*)
 integer,intent(out)         :: Iflag
 !
-real(kind=dp)     :: c , r , s , tp
+real(wp)     :: c , r , s , tp
 integer           :: i , ic , j , jb , jb2 , jj , jj1 , jp1
 character(len=80) :: msg
    !
    Iflag = 0
    if ( K<0 .or. K>me%dls1%nq ) then
       msg = 'DINTDY-  K (=I1) illegal      '
-      call xerrwd(msg,30,51,0,1,K,0,0,0.0D0,0.0D0)
+      call xerrwd(msg,30,51,0,1,K,0,0,0.0_wp,0.0_wp)
       Iflag = -1
       return
    endif
-   tp = me%dls1%tn - me%dls1%hu - 100.0D0*me%dls1%uround*sign(abs(me%dls1%tn)+abs(me%dls1%hu),me%dls1%hu)
-   if ( (T-tp)*(T-me%dls1%tn)>0.0D0 ) then
+   tp = me%dls1%tn - me%dls1%hu - 100.0_wp*me%dls1%uround*sign(abs(me%dls1%tn)+abs(me%dls1%hu),me%dls1%hu)
+   if ( (T-tp)*(T-me%dls1%tn)>0.0_wp ) then
       msg = 'DINTDY-  T (=R1) illegal      '
-      call xerrwd(msg,30,52,0,0,0,0,1,T,0.0D0)
+      call xerrwd(msg,30,52,0,0,0,0,1,T,0.0_wp)
       msg = '      T not in interval TCUR - HU (= R1) to TCUR (=R2)      '
       call xerrwd(msg,60,52,0,0,0,0,2,tp,me%dls1%tn)
       Iflag = -2
@@ -770,9 +769,9 @@ recursive subroutine diprep(me,Neq,Y,Rwork,Lrw,Ia,Ja,Ipflag,f,jac)
 
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer                     :: Neq(*)
-real(kind=dp)               :: Y(*)
+real(wp)               :: Y(*)
 integer,intent(in)          :: Lrw
-real(kind=dp),intent(inout),target :: Rwork(Lrw)
+real(wp),intent(inout),target :: Rwork(Lrw)
 integer, pointer :: iwm(:)   !! the integer view of RWORK(LWM:), where the sparse
                              !! solver keeps its integer data (LRAT integers per real)
 integer                     :: Ia(*)
@@ -862,10 +861,10 @@ recursive subroutine diprepi(me,Neq,Y,S,Rwork,Lrw,Ia,Ja,Ic,Jc,Ipflag,res,jac,add
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer                        :: Neq(*)
-real(kind=dp)                  :: Y(*)
-real(kind=dp)                  :: S(*)
+real(wp)                  :: Y(*)
+real(wp)                  :: S(*)
 integer, intent(in)           :: Lrw
-real(kind=dp), intent(inout), target :: Rwork(Lrw)
+real(wp), intent(inout), target :: Rwork(Lrw)
 integer, pointer :: iwm(:)   !! the integer view of RWORK(LWM:), where the sparse
                              !! solver keeps its integer data (LRAT integers per real)
 integer                        :: Ia(*)
@@ -1031,26 +1030,26 @@ end subroutine diprepi
 !-----------------------------------------------------------------------
 recursive subroutine dlhin(Neq,N,T0,Y0,Ydot,f,Tout,Uround,Ewt,Itol,Atol,Y,Temp,H0,Niter,Ier)
 
-real(kind=dp),parameter :: HALF = 0.50D0 , TWO = 2.0D0 , HUN = 100.0D0 , PT1 = 0.1D0
+real(wp),parameter :: HALF = 0.50_wp , TWO = 2.0_wp , HUN = 100.0_wp , PT1 = 0.1_wp
 !
 integer                     :: Neq(*)
 integer                     :: N
-real(kind=dp),intent(in)    :: T0
-real(kind=dp)               :: Y0(*)
-real(kind=dp),intent(in)    :: Ydot(*)
+real(wp),intent(in)    :: T0
+real(wp)               :: Y0(*)
+real(wp),intent(in)    :: Ydot(*)
 procedure(ode_f) :: f
-real(kind=dp),intent(in)    :: Tout
-real(kind=dp),intent(in)    :: Uround
-real(kind=dp)               :: Ewt(*)
+real(wp),intent(in)    :: Tout
+real(wp),intent(in)    :: Uround
+real(wp)               :: Ewt(*)
 integer,intent(in)          :: Itol
-real(kind=dp),intent(in)    :: Atol(*)
-real(kind=dp)               :: Y(*)
-real(kind=dp)               :: Temp(*)
-real(kind=dp),intent(inout) :: H0
+real(wp),intent(in)    :: Atol(*)
+real(wp)               :: Y(*)
+real(wp)               :: Temp(*)
+real(wp),intent(inout) :: H0
 integer, intent(out)        :: Niter
 integer, intent(out)        :: Ier
 
-real(kind=dp) :: afi, atoli, delyi, hg, hlb, hnew, hrat, hub, t1, tdist, tround, yddnrm
+real(wp) :: afi, atoli, delyi, hg, hlb, hnew, hrat, hub, t1, tdist, tround, yddnrm
 integer       :: i, iter
 
    Niter = 0
@@ -1204,20 +1203,20 @@ recursive subroutine dpjibt(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda)
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer, dimension(*) :: Neq
-real(kind=dp),intent(inout), dimension(*) :: Y
+real(wp),intent(inout), dimension(*) :: Y
 integer,intent(in) :: Nyh
-real(kind=dp),intent(in), dimension(Nyh,*) :: Yh
-real(kind=dp),intent(in), dimension(*) :: Ewt
-real(kind=dp),intent(inout), dimension(*) :: Rtem
-real(kind=dp),dimension(*) :: Savr
-real(kind=dp),dimension(*) :: S
-real(kind=dp),intent(inout), dimension(*) :: Wm
+real(wp),intent(in), dimension(Nyh,*) :: Yh
+real(wp),intent(in), dimension(*) :: Ewt
+real(wp),intent(inout), dimension(*) :: Rtem
+real(wp),dimension(*) :: Savr
+real(wp),dimension(*) :: S
+real(wp),intent(inout), dimension(*) :: Wm
 integer, dimension(*) :: Iwm
 procedure(ode_res) :: res
 procedure(lsoibt_jac) :: jac
 procedure(lsoibt_adda) :: adda
 !
-real(kind=dp) :: con, fac, hl0, r, srur
+real(wp) :: con, fac, hl0, r, srur
 integer :: i, ier, iia, iib, iic, ipa, ipb, ipc, ires, j, j1, j2, k, k1, lblox, lenp, lpb, lpc, mb, mbsq, mwid, nb
 !
 me%dls1%nje = me%dls1%nje + 1
@@ -1245,14 +1244,14 @@ if ( me%dls1%miter==2 ) then
       mwid = 3*mb
       srur = Wm(1)
       do i = 1, lenp
-         Wm(2+i) = 0.0D0
+         Wm(2+i) = 0.0_wp
       enddo
       do k = 1, 3
          do j = 1, mb
 !          Increment Y(I) for group of column indices, and call RES. ----
             j1 = j + (k-1)*mb
             do i = j1, me%dls1%n, mwid
-               r = max(srur*abs(Y(i)),0.01D0/Ewt(i))
+               r = max(srur*abs(Y(i)),0.01_wp/Ewt(i))
                Y(i) = Y(i) + r
             enddo
             call res(Neq,me%dls1%tn,Y,S,Rtem,ires)
@@ -1268,7 +1267,7 @@ if ( me%dls1%miter==2 ) then
                do i = j1, me%dls1%n, mwid
 !            Get Jacobian elements in column I (block-column K1). -------
                   Y(i) = Yh(i,1)
-                  r = max(srur*abs(Y(i)),0.01D0/Ewt(i))
+                  r = max(srur*abs(Y(i)),0.01_wp/Ewt(i))
                   fac = -hl0/r
 !            Compute and load elements PA(*,J,K1). ----------------------
                   iia = i - j
@@ -1331,7 +1330,7 @@ else
       return
    else
       do i = 1, lenp
-         Wm(i+2) = 0.0D0
+         Wm(i+2) = 0.0_wp
       enddo
       call jac(Neq,me%dls1%tn,Y,S,mb,nb,Wm(3),Wm(lpb),Wm(lpc))
       con = -hl0
@@ -1403,17 +1402,17 @@ recursive subroutine dpkset(me,Neq,Y,Ysv,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
 
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer       :: Neq(*)
-real(kind=dp) :: Y(*)
-real(kind=dp) :: Ysv(*)
-real(kind=dp) :: Ewt(*)
-real(kind=dp) :: Ftem(*)
-real(kind=dp) :: Savf(*)
-real(kind=dp) :: Wm(*)
+real(wp) :: Y(*)
+real(wp) :: Ysv(*)
+real(wp) :: Ewt(*)
+real(wp) :: Ftem(*)
+real(wp) :: Savf(*)
+real(wp) :: Wm(*)
 integer       :: Iwm(*)
 external :: f
 procedure(lsodpk_jac) :: jac
 
-real(kind=dp) :: hl0
+real(wp) :: hl0
 integer       :: ier
 
    me%dls1%ierpj = 0
@@ -1503,23 +1502,22 @@ end subroutine dpkset
 recursive subroutine dprep(me,Neq,Y,Yh,Savf,Ewt,Ftem,Ia,Ja,Wk,Iwk,Ipper,f,jac)
 implicit none
 class(odepack_class), intent(inout) :: me   !! the solver state
-integer,parameter :: dp=kind(0.0d0)
 
 integer                      :: Neq(*)
-real(kind=dp),intent(inout)  :: Y(*)
-real(kind=dp),intent(in)     :: Yh(*)
-real(kind=dp),intent(inout)  :: Savf(*)
-real(kind=dp),intent(in)     :: Ewt(*)
-real(kind=dp)                :: Ftem(*)
+real(wp),intent(inout)  :: Y(*)
+real(wp),intent(in)     :: Yh(*)
+real(wp),intent(inout)  :: Savf(*)
+real(wp),intent(in)     :: Ewt(*)
+real(wp)                :: Ftem(*)
 integer,intent(in)           :: Ia(*)
 integer,intent(in)           :: Ja(*)
-real(kind=dp)                :: Wk(*)
+real(wp)                :: Wk(*)
 integer,intent(inout)        :: Iwk(*)
 integer,intent(out)          :: Ipper
 procedure(ode_f) :: f
 procedure(lsodes_jac) :: jac
 
-real(kind=dp) :: dq, dyj, erwt, fac, yj
+real(wp) :: dq, dyj, erwt, fac, yj
 integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, jfound, k, kmax, kmin, knew, ldif, lenigp, liwk, maxg, np1, nzsut
 
 me%dlss%ibian = me%dlss%lrat*2
@@ -1537,8 +1535,8 @@ if ( me%dlss%moss/=0 ) then
    if ( me%dlss%istatc/=3 ) then
 !  ISTATE = 1 and MOSS .ne. 0.  Perturb Y for structure determination. --
       do i = 1, me%dls1%n
-         erwt = 1.0D0/Ewt(i)
-         fac = 1.0D0 + 1.0D0/(i+1.0D0)
+         erwt = 1.0_wp/Ewt(i)
+         fac = 1.0_wp + 1.0_wp/(i+1.0_wp)
          Y(i) = Y(i) + fac*sign(erwt,Y(i))
       enddo
       if ( me%dlss%moss==1 ) goto 100
@@ -1599,7 +1597,7 @@ do j = 1, me%dls1%n
    Iwk(k) = j
    k = k + 1
    do i = 1, me%dls1%n
-      Savf(i) = 0.0D0
+      Savf(i) = 0.0_wp
    enddo
    call jac(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savf)
    do i = 1, me%dls1%n
@@ -1631,7 +1629,7 @@ do j = 1, me%dls1%n
    Iwk(k) = j
    k = k + 1
    yj = Y(j)
-   erwt = 1.0D0/Ewt(j)
+   erwt = 1.0_wp/Ewt(j)
    dyj = sign(erwt,yj)
    Y(j) = yj + dyj
    call f(Neq,me%dls1%tn,Y,Ftem)
@@ -1722,7 +1720,7 @@ else
    endif
    me%dlss%iba = me%dlss%ipa - 1
    do i = 1, me%dlss%nnz
-      Wk(me%dlss%iba+i) = 0.0D0
+      Wk(me%dlss%iba+i) = 0.0_wp
    enddo
    me%dlss%ipisp = me%dlss%lrat*(me%dlss%iprsp-1) + 1
 
@@ -1866,27 +1864,26 @@ end subroutine dprep
 recursive subroutine dprepi(me,Neq,Y,S,Yh,Savr,Ewt,Rtem,Ia,Ja,Ic,Jc,Wk,Iwk,Ipper,res,jac,adda)
 implicit none
 class(odepack_class), intent(inout) :: me   !! the solver state
-integer,parameter :: dp=kind(0.0d0)
 !
 integer                     :: Neq(*)
-real(kind=dp),intent(inout) :: Y(*)
-real(kind=dp)               :: S(*)
-real(kind=dp),intent(in)    :: Yh(*)
-real(kind=dp),intent(inout) :: Savr(*)
-real(kind=dp),intent(in)    :: Ewt(*)
-real(kind=dp),intent(inout) :: Rtem(*)
+real(wp),intent(inout) :: Y(*)
+real(wp)               :: S(*)
+real(wp),intent(in)    :: Yh(*)
+real(wp),intent(inout) :: Savr(*)
+real(wp),intent(in)    :: Ewt(*)
+real(wp),intent(inout) :: Rtem(*)
 integer,intent(in)          :: Ia(*)
 integer,intent(in)          :: Ja(*)
 integer,intent(in)          :: Ic(*)
 integer,intent(in)          :: Jc(*)
-real(kind=dp),intent(inout) :: Wk(*)
+real(wp),intent(inout) :: Wk(*)
 integer,intent(inout)       :: Iwk(*)
 integer,intent(out)         :: Ipper
 procedure(ode_res) :: res
 procedure(lsodis_jac) :: jac
 procedure(lsodis_adda) :: adda
 
-real(kind=dp) :: erwt, fac, yj
+real(wp) :: erwt, fac, yj
 integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcmin, knew, ldif, lenigp, lenwk1, &
  & liwk, ljfo, maxg, np1, nzsut
 
@@ -1906,10 +1903,10 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
          !  ISTATE = 1 and MOSS .ne. 0.  Perturb Y for structure determination.
          !  Initialize S with random nonzero elements for structure determination.
          do i = 1, me%dls1%n
-            erwt = 1.0D0/Ewt(i)
-            fac = 1.0D0 + 1.0D0/(i+1.0D0)
+            erwt = 1.0_wp/Ewt(i)
+            fac = 1.0_wp + 1.0_wp/(i+1.0_wp)
             Y(i) = Y(i) + fac*sign(erwt,Y(i))
-            S(i) = 1.0D0 + fac*erwt
+            S(i) = 1.0_wp + fac*erwt
          enddo
          select case (me%dlss%moss)
          case (1)
@@ -1985,8 +1982,8 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
    call res(Neq,me%dls1%tn,Y,S,Savr,ier)
    if ( ier>1 ) goto 1000
    do i = 1, me%dls1%n
-      Savr(i) = 0.0D0
-      Wk(lenwk1+i) = 0.0D0
+      Savr(i) = 0.0_wp
+      Wk(lenwk1+i) = 0.0_wp
    enddo
    k = me%dlss%ipjan
    Iwk(me%dlss%ipian) = 1
@@ -1995,12 +1992,12 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
       call jac(Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savr)
       do i = 1, me%dls1%n
          ljfo = lenwk1 + i
-         if ( Wk(ljfo)==0.0D0 ) then
-            if ( Savr(i)==0.0D0 ) cycle
-            Savr(i) = 0.0D0
+         if ( Wk(ljfo)==0.0_wp ) then
+            if ( Savr(i)==0.0_wp ) cycle
+            Savr(i) = 0.0_wp
          else
-            Wk(ljfo) = 0.0D0
-            Savr(i) = 0.0D0
+            Wk(ljfo) = 0.0_wp
+            Savr(i) = 0.0_wp
          endif
          if ( k>liwk ) goto 600
          Iwk(k) = i
@@ -2013,7 +2010,7 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
    !  MOSS = 2. Compute structure from results of N + 1 calls to RES. ------
     200  continue
    do i = 1, me%dls1%n
-      Wk(lenwk1+i) = 0.0D0
+      Wk(lenwk1+i) = 0.0_wp
    enddo
    k = me%dlss%ipjan
    Iwk(me%dlss%ipian) = 1
@@ -2024,15 +2021,15 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
    do j = 1, me%dls1%n
       call adda(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk(lenwk1+1))
       yj = Y(j)
-      erwt = 1.0D0/Ewt(j)
+      erwt = 1.0_wp/Ewt(j)
       Y(j) = yj + sign(erwt,yj)
       call res(Neq,me%dls1%tn,Y,S,Rtem,ier)
       if ( ier>1 ) return
       Y(j) = yj
       do i = 1, me%dls1%n
          ljfo = lenwk1 + i
-         if ( Wk(ljfo)/=0.0D0 ) then
-            Wk(ljfo) = 0.0D0
+         if ( Wk(ljfo)/=0.0_wp ) then
+            Wk(ljfo) = 0.0_wp
          elseif ( Rtem(i)==Savr(i) ) then
             cycle
          endif
@@ -2051,7 +2048,7 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
    call res(Neq,me%dls1%tn,Y,S,Savr,ier)
    if ( ier>1 ) goto 1000
    do i = 1, me%dls1%n
-      Savr(i) = 0.0D0
+      Savr(i) = 0.0_wp
    enddo
    knew = me%dlss%ipjan
    kamin = Ia(1)
@@ -2062,7 +2059,7 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
       if ( kamin<=kamax ) then
          do k = kamin, kamax
             i = Ja(k)
-            Savr(i) = 0.0D0
+            Savr(i) = 0.0_wp
             if ( knew>liwk ) goto 600
             Iwk(knew) = i
             knew = knew + 1
@@ -2070,8 +2067,8 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
       endif
       kamin = kamax + 1
       do i = 1, me%dls1%n
-         if ( Savr(i)/=0.0D0 ) then
-            Savr(i) = 0.0D0
+         if ( Savr(i)/=0.0_wp ) then
+            Savr(i) = 0.0_wp
             if ( knew>liwk ) goto 600
             Iwk(knew) = i
             knew = knew + 1
@@ -2092,7 +2089,7 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
    if ( ier>1 ) goto 1000
    do j = 1, me%dls1%n
       yj = Y(j)
-      erwt = 1.0D0/Ewt(j)
+      erwt = 1.0_wp/Ewt(j)
       Y(j) = yj + sign(erwt,yj)
       call res(Neq,me%dls1%tn,Y,S,Rtem,ier)
       if ( ier>1 ) return
@@ -2176,7 +2173,7 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
       if ( me%dlss%lreq>me%dlss%lenwk ) goto 900
       me%dlss%iba = me%dlss%ipa - 1
       do i = 1, me%dlss%nnz
-         Wk(me%dlss%iba+i) = 0.0D0
+         Wk(me%dlss%iba+i) = 0.0_wp
       enddo
       me%dlss%ipisp = me%dlss%lrat*(me%dlss%iprsp-1) + 1
       call cdrv(me%dls1%n,Iwk(me%dlss%ipr),Iwk(me%dlss%ipc),Iwk(me%dlss%ipic),Iwk(me%dlss%ipian), &
@@ -2325,18 +2322,18 @@ recursive subroutine dprepj(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer                     :: Neq(*)
-real(kind=dp),intent(inout) :: Y(*)
+real(wp),intent(inout) :: Y(*)
 integer, intent(in)         :: Nyh
-real(kind=dp),intent(in)    :: Yh(Nyh,*)
-real(kind=dp)               :: Ewt(*)
-real(kind=dp),intent(inout) :: Ftem(*)
-real(kind=dp)               :: Savf(*)
-real(kind=dp),intent(inout) :: Wm(*)
+real(wp),intent(in)    :: Yh(Nyh,*)
+real(wp)               :: Ewt(*)
+real(wp),intent(inout) :: Ftem(*)
+real(wp)               :: Savf(*)
+real(wp),intent(inout) :: Wm(*)
 integer                     :: Iwm(*)
 procedure(ode_f) :: f
 procedure(ode_jac) :: jac
 !
-real(kind=dp) :: con, di, fac, hl0, r, r0, srur, yi, yj, yjj
+real(wp) :: con, di, fac, hl0, r, r0, srur, yi, yj, yjj
 integer :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml3, mu, np1
 !
    me%dls1%nje = me%dls1%nje + 1
@@ -2347,8 +2344,8 @@ integer :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml
    case (2)
    !  If MITER = 2, make N calls to F to approximate J. --------------------
       fac = dvnorm(me%dls1%n,Savf,Ewt)
-      r0 = 1000.0D0*abs(me%dls1%h)*me%dls1%uround*me%dls1%n*fac
-      if ( r0==0.0D0 ) r0 = 1.0D0
+      r0 = 1000.0_wp*abs(me%dls1%h)*me%dls1%uround*me%dls1%n*fac
+      if ( r0==0.0_wp ) r0 = 1.0_wp
       srur = Wm(1)
       j1 = 2
       do j = 1 , me%dls1%n
@@ -2367,7 +2364,7 @@ integer :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml
    case (3)
    !  If MITER = 3, construct a diagonal approximation to J and P. ---------
       Wm(2) = hl0
-      r = me%dls1%el0*0.1D0
+      r = me%dls1%el0*0.1_wp
       do i = 1 , me%dls1%n
          Y(i) = Y(i) + r*(me%dls1%h*Savf(i)-Yh(i,2))
       enddo
@@ -2375,14 +2372,14 @@ integer :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml
       me%dls1%nfe = me%dls1%nfe + 1
       do i = 1 , me%dls1%n
          r0 = me%dls1%h*Savf(i) - Yh(i,2)
-         di = 0.1D0*r0 - me%dls1%h*(Wm(i+2)-Savf(i))
-         Wm(i+2) = 1.0D0
+         di = 0.1_wp*r0 - me%dls1%h*(Wm(i+2)-Savf(i))
+         Wm(i+2) = 1.0_wp
          if ( abs(r0)>=me%dls1%uround/Ewt(i) ) then
-            if ( abs(di)==0.0D0 ) then
+            if ( abs(di)==0.0_wp ) then
                me%dls1%ierpj = 1
                return
             else
-               Wm(i+2) = 0.1D0*r0/di
+               Wm(i+2) = 0.1_wp*r0/di
             endif
          endif
       enddo
@@ -2396,7 +2393,7 @@ integer :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml
       meband = mband + ml
       lenp = meband*me%dls1%n
       do i = 1 , lenp
-         Wm(i+2) = 0.0D0
+         Wm(i+2) = 0.0_wp
       enddo
       call jac(Neq,me%dls1%tn,Y,ml,mu,Wm(ml3),meband)
       con = -hl0
@@ -2415,8 +2412,8 @@ integer :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml
       meb1 = meband - 1
       srur = Wm(1)
       fac = dvnorm(me%dls1%n,Savf,Ewt)
-      r0 = 1000.0D0*abs(me%dls1%h)*me%dls1%uround*me%dls1%n*fac
-      if ( r0==0.0D0 ) r0 = 1.0D0
+      r0 = 1000.0_wp*abs(me%dls1%h)*me%dls1%uround*me%dls1%n*fac
+      if ( r0==0.0_wp ) r0 = 1.0_wp
       do j = 1 , mba
          do i = j , me%dls1%n , mband
             yi = Y(i)
@@ -2444,7 +2441,7 @@ integer :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml
    !  If MITER = 1, call JAC and multiply by scalar. -----------------------
       lenp = me%dls1%n*me%dls1%n
       do i = 1 , lenp
-         Wm(i+2) = 0.0D0
+         Wm(i+2) = 0.0_wp
       enddo
       call jac(Neq,me%dls1%tn,Y,0,0,Wm(3),me%dls1%n)
       con = -hl0
@@ -2456,7 +2453,7 @@ integer :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml
    j = 3
    np1 = me%dls1%n + 1
    do i = 1 , me%dls1%n
-      Wm(j) = Wm(j) + 1.0D0
+      Wm(j) = Wm(j) + 1.0_wp
       j = j + np1
    enddo
    !  Do LU decomposition on P. --------------------------------------------
@@ -2469,7 +2466,7 @@ recursive subroutine wrapup()
    !  Add identity matrix. -------------------------------------------------
    ii = mband + 2
    do i = 1 , me%dls1%n
-      Wm(ii) = Wm(ii) + 1.0D0
+      Wm(ii) = Wm(ii) + 1.0_wp
       ii = ii + meband
    enddo
    !  Do LU decomposition of P. --------------------------------------------
@@ -2559,21 +2556,21 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer  :: Neq(*)
-real(kind=dp),intent(inout) :: Y(*)
+real(wp),intent(inout) :: Y(*)
 integer,intent(in)          :: Nyh
-real(kind=dp),intent(in)    :: Yh(Nyh,*)
-real(kind=dp),intent(in)    :: Ewt(*)
-real(kind=dp),intent(inout) :: Rtem(*)
-real(kind=dp)               :: Savr(*)
-real(kind=dp)               :: S(*)
-real(kind=dp),intent(inout) :: Wm(*)
+real(wp),intent(in)    :: Yh(Nyh,*)
+real(wp),intent(in)    :: Ewt(*)
+real(wp),intent(inout) :: Rtem(*)
+real(wp)               :: Savr(*)
+real(wp)               :: S(*)
+real(wp),intent(inout) :: Wm(*)
 integer                     :: Iwm(*)
 
 procedure(lsodi_adda) :: adda
 procedure(lsodi_jac) :: jac
 procedure(ode_res) :: res
 !
-real(kind=dp) :: con, fac, hl0, r, srur, yi, yj, yjj
+real(wp) :: con, fac, hl0, r, srur, yi, yj, yjj
 integer :: i, i1, i2, ier, ii, ires, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml3, mu
 !
    me%dls1%nje = me%dls1%nje + 1
@@ -2595,7 +2592,7 @@ integer :: i, i1, i2, ier, ii, ires, j, j1, jj, lenp, mba, mband, meb1, meband, 
          j1 = 2
          do j = 1, me%dls1%n
             yj = Y(j)
-            r = max(srur*abs(yj),0.01D0/Ewt(j))
+            r = max(srur*abs(yj),0.01_wp/Ewt(j))
             Y(j) = Y(j) + r
             fac = -hl0/r
             call res(Neq,me%dls1%tn,Y,S,Rtem,ires)
@@ -2638,7 +2635,7 @@ integer :: i, i1, i2, ier, ii, ires, j, j1, jj, lenp, mba, mband, meb1, meband, 
          meband = mband + ml
          lenp = meband*me%dls1%n
          do i = 1, lenp
-            Wm(i+2) = 0.0D0
+            Wm(i+2) = 0.0_wp
          enddo
          call jac(Neq,me%dls1%tn,Y,S,ml,mu,Wm(ml3),meband)
          con = -hl0
@@ -2668,7 +2665,7 @@ integer :: i, i1, i2, ier, ii, ires, j, j1, jj, lenp, mba, mband, meb1, meband, 
          do j = 1, mba
             do i = j, me%dls1%n, mband
                yi = Y(i)
-               r = max(srur*abs(yi),0.01D0/Ewt(i))
+               r = max(srur*abs(yi),0.01_wp/Ewt(i))
                Y(i) = Y(i) + r
             enddo
             call res(Neq,me%dls1%tn,Y,S,Rtem,ires)
@@ -2680,7 +2677,7 @@ integer :: i, i1, i2, ier, ii, ires, j, j1, jj, lenp, mba, mband, meb1, meband, 
                do jj = j, me%dls1%n, mband
                   Y(jj) = Yh(jj,1)
                   yjj = Y(jj)
-                  r = max(srur*abs(yjj),0.01D0/Ewt(jj))
+                  r = max(srur*abs(yjj),0.01_wp/Ewt(jj))
                   fac = -hl0/r
                   i1 = max(jj-mu,1)
                   i2 = min(jj+ml,me%dls1%n)
@@ -2713,7 +2710,7 @@ integer :: i, i1, i2, ier, ii, ires, j, j1, jj, lenp, mba, mband, meb1, meband, 
       else
          lenp = me%dls1%n*me%dls1%n
          do i = 1, lenp
-            Wm(i+2) = 0.0D0
+            Wm(i+2) = 0.0_wp
          enddo
          call jac(Neq,me%dls1%tn,Y,S,0,0,Wm(3),me%dls1%n)
          con = -hl0
@@ -2815,18 +2812,18 @@ recursive subroutine dprja(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer, dimension(*) :: Neq
-real(kind=dp), intent(inout), dimension(*) :: Y
+real(wp), intent(inout), dimension(*) :: Y
 integer, intent(in) :: Nyh
-real(kind=dp), intent(in), dimension(Nyh,*) :: Yh
-real(kind=dp), dimension(*) :: Ewt
-real(kind=dp), intent(inout), dimension(*) :: Ftem
-real(kind=dp), dimension(*) :: Savf
-real(kind=dp), intent(inout), dimension(*) :: Wm
+real(wp), intent(in), dimension(Nyh,*) :: Yh
+real(wp), dimension(*) :: Ewt
+real(wp), intent(inout), dimension(*) :: Ftem
+real(wp), dimension(*) :: Savf
+real(wp), intent(inout), dimension(*) :: Wm
 integer, dimension(*) :: Iwm
 procedure(ode_f) :: f
 procedure(ode_jac) :: jac
 !
-real(kind=dp) :: con, fac, hl0, r, r0, srur, yi, yj, yjj
+real(wp) :: con, fac, hl0, r, r0, srur, yi, yj, yjj
 integer :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml3, mu, np1
 !
 me%dls1%nje = me%dls1%nje + 1
@@ -2837,8 +2834,8 @@ select case (me%dls1%miter)
 case (2)
 !  If MITER = 2, make N calls to F to approximate J. --------------------
    fac = dmnorm(me%dls1%n,Savf,Ewt)
-   r0 = 1000.0D0*abs(me%dls1%h)*me%dls1%uround*me%dls1%n*fac
-   if ( r0==0.0D0 ) r0 = 1.0D0
+   r0 = 1000.0_wp*abs(me%dls1%h)*me%dls1%uround*me%dls1%n*fac
+   if ( r0==0.0_wp ) r0 = 1.0_wp
    srur = Wm(1)
    j1 = 2
    do j = 1, me%dls1%n
@@ -2866,7 +2863,7 @@ case (4)
    meband = mband + ml
    lenp = meband*me%dls1%n
    do i = 1, lenp
-      Wm(i+2) = 0.0D0
+      Wm(i+2) = 0.0_wp
    enddo
    call jac(Neq,me%dls1%tn,Y,ml,mu,Wm(ml3),meband)
    con = -hl0
@@ -2885,8 +2882,8 @@ case (5)
    meb1 = meband - 1
    srur = Wm(1)
    fac = dmnorm(me%dls1%n,Savf,Ewt)
-   r0 = 1000.0D0*abs(me%dls1%h)*me%dls1%uround*me%dls1%n*fac
-   if ( r0==0.0D0 ) r0 = 1.0D0
+   r0 = 1000.0_wp*abs(me%dls1%h)*me%dls1%uround*me%dls1%n*fac
+   if ( r0==0.0_wp ) r0 = 1.0_wp
    do j = 1, mba
       do i = j, me%dls1%n, mband
          yi = Y(i)
@@ -2914,7 +2911,7 @@ case default
 !  If MITER = 1, call JAC and multiply by scalar. -----------------------
    lenp = me%dls1%n*me%dls1%n
    do i = 1, lenp
-      Wm(i+2) = 0.0D0
+      Wm(i+2) = 0.0_wp
    enddo
    call jac(Neq,me%dls1%tn,Y,0,0,Wm(3),me%dls1%n)
    con = -hl0
@@ -2928,7 +2925,7 @@ me%dlsa%pdnorm = dfnorm(me%dls1%n,Wm(3),Ewt)/abs(hl0)
 j = 3
 np1 = me%dls1%n + 1
 do i = 1, me%dls1%n
-   Wm(j) = Wm(j) + 1.0D0
+   Wm(j) = Wm(j) + 1.0_wp
    j = j + np1
 enddo
 !  Do LU decomposition on P. --------------------------------------------
@@ -2946,7 +2943,7 @@ recursive subroutine wrapup()
    ii = mband + 2
 
    do i = 1, me%dls1%n
-      Wm(ii) = Wm(ii) + 1.0D0
+      Wm(ii) = Wm(ii) + 1.0_wp
       ii = ii + meband
    enddo
 
@@ -3037,20 +3034,20 @@ recursive subroutine dprjis(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wk,Iwk,res,jac,adda)
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer, dimension(*) :: Neq
-real(kind=dp), intent(inout), dimension(*) :: Y
+real(wp), intent(inout), dimension(*) :: Y
 integer, intent(in) :: Nyh
-real(kind=dp), intent(in), dimension(Nyh,*) :: Yh
-real(kind=dp), intent(in), dimension(*) :: Ewt
-real(kind=dp), intent(inout), dimension(*) :: Rtem
-real(kind=dp), dimension(*) :: Savr
-real(kind=dp), dimension(*) :: S
-real(kind=dp), intent(inout), dimension(*) :: Wk
+real(wp), intent(in), dimension(Nyh,*) :: Yh
+real(wp), intent(in), dimension(*) :: Ewt
+real(wp), intent(inout), dimension(*) :: Rtem
+real(wp), dimension(*) :: Savr
+real(wp), dimension(*) :: S
+real(wp), intent(inout), dimension(*) :: Wk
 integer, dimension(*) :: Iwk
 procedure(ode_res) :: res
 procedure(lsodis_jac) :: jac
 procedure(lsodis_adda) :: adda
 !
-real(kind=dp) :: con, fac, hl0, r, srur
+real(wp) :: con, fac, hl0, r, srur
 
 integer :: i, imul, ires, j, jj, jmax, jmin, k, kmax, kmin, ng
 !
@@ -3075,7 +3072,7 @@ if ( me%dls1%miter==2 ) then
          jmax = Iwk(me%dlss%ipigp+ng) - 1
          do j = jmin, jmax
             jj = Iwk(me%dlss%ibjgp+j)
-            r = max(srur*abs(Y(jj)),0.01D0/Ewt(jj))
+            r = max(srur*abs(Y(jj)),0.01_wp/Ewt(jj))
             Y(jj) = Y(jj) + r
          enddo
          call res(Neq,me%dls1%tn,Y,S,Rtem,ires)
@@ -3087,7 +3084,7 @@ if ( me%dls1%miter==2 ) then
             do j = jmin, jmax
                jj = Iwk(me%dlss%ibjgp+j)
                Y(jj) = Yh(jj,1)
-               r = max(srur*abs(Y(jj)),0.01D0/Ewt(jj))
+               r = max(srur*abs(Y(jj)),0.01_wp/Ewt(jj))
                fac = -hl0/r
                kmin = Iwk(me%dlss%ibian+jj)
                kmax = Iwk(me%dlss%ibian+jj+1) - 1
@@ -3126,7 +3123,7 @@ else
       do j = 1, me%dls1%n
          kmax = Iwk(me%dlss%ipian+j) - 1
          do i = 1, me%dls1%n
-            Rtem(i) = 0.0D0
+            Rtem(i) = 0.0_wp
          enddo
          call jac(Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Rtem)
          do i = 1, me%dls1%n
@@ -3146,7 +3143,7 @@ endif
 me%dlss%nlu = me%dlss%nlu + 1
 me%dls1%ierpj = 0
 do i = 1, me%dls1%n
-   Rtem(i) = 0.0D0
+   Rtem(i) = 0.0_wp
 enddo
 call cdrv(me%dls1%n,Iwk(me%dlss%ipr),Iwk(me%dlss%ipc),Iwk(me%dlss%ipic), &
  & Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk(me%dlss%ipa),Rtem,Rtem,me%dlss%nsp, &
@@ -3235,18 +3232,18 @@ recursive subroutine dprjs(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wk,Iwk,f,jac)
 
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer                       :: Neq(*)
-real(kind=dp),intent(inout)   :: Y(*)
+real(wp),intent(inout)   :: Y(*)
 integer,intent(in)            :: Nyh
-real(kind=dp),intent(in)      :: Yh(Nyh,*)
-real(kind=dp)                 :: Ewt(*)
-real(kind=dp),intent(inout)   :: Ftem(*)
-real(kind=dp)                 :: Savf(*)
-real(kind=dp),intent(inout)   :: Wk(*)
+real(wp),intent(in)      :: Yh(Nyh,*)
+real(wp)                 :: Ewt(*)
+real(wp),intent(inout)   :: Ftem(*)
+real(wp)                 :: Savf(*)
+real(wp),intent(inout)   :: Wk(*)
 integer                       :: Iwk(*)
 procedure(ode_f) :: f
 procedure(lsodes_jac) :: jac
 
-real(kind=dp) :: con, di, fac, hl0, pij, r, r0, rcon, rcont, srur
+real(wp) :: con, di, fac, hl0, pij, r, r0, rcon, rcont, srur
 integer :: i, imul, j, jj, jmax, jmin, jok, k, kmax, kmin, ng
 
    hl0 = me%dls1%h*me%dls1%el0
@@ -3258,7 +3255,7 @@ integer :: i, imul, j, jj, jmax, jmin, jok, k, kmax, kmin, ng
       me%dls1%nje = me%dls1%nje + 1
       Wk(2) = hl0
       me%dls1%ierpj = 0
-      r = me%dls1%el0*0.1D0
+      r = me%dls1%el0*0.1_wp
       do i = 1, me%dls1%n
          Y(i) = Y(i) + r*(me%dls1%h*Savf(i)-Yh(i,2))
       enddo
@@ -3266,14 +3263,14 @@ integer :: i, imul, j, jj, jmax, jmin, jok, k, kmax, kmin, ng
       me%dls1%nfe = me%dls1%nfe + 1
       do i = 1, me%dls1%n
          r0 = me%dls1%h*Savf(i) - Yh(i,2)
-         di = 0.1D0*r0 - me%dls1%h*(Wk(i+2)-Savf(i))
-         Wk(i+2) = 1.0D0
+         di = 0.1_wp*r0 - me%dls1%h*(Wk(i+2)-Savf(i))
+         Wk(i+2) = 1.0_wp
          if ( abs(r0)>=me%dls1%uround/Ewt(i) ) then
-            if ( abs(di)==0.0D0 ) then
+            if ( abs(di)==0.0_wp ) then
                me%dls1%ierpj = 2
                return
             else
-               Wk(i+2) = 0.1D0*r0/di
+               Wk(i+2) = 0.1_wp*r0/di
             endif
          endif
       enddo
@@ -3282,7 +3279,7 @@ integer :: i, imul, j, jj, jmax, jmin, jok, k, kmax, kmin, ng
    !  See whether J should be reevaluated (JOK = 0) or not (JOK = 1). ------
       jok = 1
       if ( me%dls1%nst==0 .or. me%dls1%nst>=me%dlss%nslj+me%dlss%msbj ) jok = 0
-      if ( me%dls1%icf==1 .and. abs(me%dls1%rc-1.0D0)<me%dlss%ccmxj ) jok = 0
+      if ( me%dls1%icf==1 .and. abs(me%dls1%rc-1.0_wp)<me%dlss%ccmxj ) jok = 0
       if ( me%dls1%icf==2 ) jok = 0
       if ( jok==1 ) then
    !
@@ -3298,14 +3295,14 @@ integer :: i, imul, j, jj, jmax, jmin, jok, k, kmax, kmin, ng
                   i = Iwk(me%dlss%ibjan+k)
                   pij = Wk(me%dlss%iba+k)
                   if ( i==j ) then
-                     pij = pij - 1.0D0
+                     pij = pij - 1.0_wp
                      if ( abs(pij)<me%dlss%psmall ) then
                         me%dlss%iplost = 1
                         me%dlss%conmin = min(abs(me%dlss%con0),me%dlss%conmin)
                      endif
                   endif
                   pij = pij*rcon
-                  if ( i==j ) pij = pij + 1.0D0
+                  if ( i==j ) pij = pij + 1.0_wp
                   Wk(me%dlss%iba+k) = pij
                enddo
                kmin = kmax + 1
@@ -3325,8 +3322,8 @@ integer :: i, imul, j, jj, jmax, jmin, jok, k, kmax, kmin, ng
    !
    !  If MITER = 2, make NGP calls to F to approximate J and P. ------------
          fac = dvnorm(me%dls1%n,Savf,Ewt)
-         r0 = 1000.0D0*abs(me%dls1%h)*me%dls1%uround*me%dls1%n*fac
-         if ( r0==0.0D0 ) r0 = 1.0D0
+         r0 = 1000.0_wp*abs(me%dls1%h)*me%dls1%uround*me%dls1%n*fac
+         if ( r0==0.0_wp ) r0 = 1.0_wp
          srur = Wk(1)
          jmin = Iwk(me%dlss%ipigp)
          do ng = 1, me%dlss%ngp
@@ -3347,7 +3344,7 @@ integer :: i, imul, j, jj, jmax, jmin, jok, k, kmax, kmin, ng
                do k = kmin, kmax
                   i = Iwk(me%dlss%ibjan+k)
                   Wk(me%dlss%iba+k) = (Ftem(i)-Savf(i))*fac
-                  if ( i==jj ) Wk(me%dlss%iba+k) = Wk(me%dlss%iba+k) + 1.0D0
+                  if ( i==jj ) Wk(me%dlss%iba+k) = Wk(me%dlss%iba+k) + 1.0_wp
                enddo
             enddo
             jmin = jmax + 1
@@ -3360,13 +3357,13 @@ integer :: i, imul, j, jj, jmax, jmin, jok, k, kmax, kmin, ng
          do j = 1, me%dls1%n
             kmax = Iwk(me%dlss%ipian+j) - 1
             do i = 1, me%dls1%n
-               Ftem(i) = 0.0D0
+               Ftem(i) = 0.0_wp
             enddo
             call jac(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Ftem)
             do k = kmin, kmax
                i = Iwk(me%dlss%ibjan+k)
                Wk(me%dlss%iba+k) = Ftem(i)*con
-               if ( i==j ) Wk(me%dlss%iba+k) = Wk(me%dlss%iba+k) + 1.0D0
+               if ( i==j ) Wk(me%dlss%iba+k) = Wk(me%dlss%iba+k) + 1.0_wp
             enddo
             kmin = kmax + 1
          enddo
@@ -3385,7 +3382,7 @@ recursive subroutine wrapup()
    me%dls1%ierpj = 0
 
    do i = 1, me%dls1%n
-      Ftem(i) = 0.0D0
+      Ftem(i) = 0.0_wp
    enddo
 
    call cdrv(me%dls1%n,Iwk(me%dlss%ipr),Iwk(me%dlss%ipc),Iwk(me%dlss%ipic), &
@@ -3488,16 +3485,16 @@ class(odepack_class), intent(inout) :: me   !! the solver state
 integer, intent(in) :: Job
 procedure(ode_g) :: g_sub
 integer             :: Neq(*)
-real(kind=dp)       :: Y(*)
+real(wp)       :: Y(*)
 integer,intent(in)  :: Nyh
-real(kind=dp)       :: Yh(Nyh,*)
-real(kind=dp)       :: G0(*)
-real(kind=dp)       :: G1(*)
-real(kind=dp)       :: Gx(*)
+real(wp)       :: Yh(Nyh,*)
+real(wp)       :: G0(*)
+real(wp)       :: G1(*)
+real(wp)       :: Gx(*)
 integer             :: Jroot(*)
 integer,intent(out) :: Irt
 
-real(kind=dp)       :: hming, t1, temp1, temp2, x
+real(wp)       :: hming, t1, temp1, temp2, x
 integer             :: i, iflag, jflag
 logical             :: zroot
 
@@ -3505,7 +3502,7 @@ logical             :: zroot
    do i = 1, me%dlsr%ngc
       Jroot(i) = 0
    enddo
-   hming = (abs(me%dls1%tn)+abs(me%dls1%h))*me%dls1%uround*100.0D0
+   hming = (abs(me%dls1%tn)+abs(me%dls1%h))*me%dls1%uround*100.0_wp
 
    select case (Job)
    case (2)
@@ -3517,13 +3514,13 @@ logical             :: zroot
          me%dlsr%nge = me%dlsr%nge + 1
          zroot = .false.
          do i = 1, me%dlsr%ngc
-            if ( abs(G0(i))<=0.0D0 ) zroot = .true.
+            if ( abs(G0(i))<=0.0_wp ) zroot = .true.
          enddo
          if ( zroot ) then
             !  g has a zero at T0.  Look at g at T + (small increment). -------------
             temp1 = sign(hming,me%dls1%h)
             me%dlsr%t0 = me%dlsr%t0 + temp1
-            if ( (me%dlsr%t0-me%dls1%tn)*me%dls1%h<0.0D0 ) then
+            if ( (me%dlsr%t0-me%dls1%tn)*me%dls1%h<0.0_wp ) then
                call dintdy(me,me%dlsr%t0,0,Yh,Nyh,Y,iflag)
             else
                temp2 = temp1/me%dls1%h
@@ -3535,7 +3532,7 @@ logical             :: zroot
             me%dlsr%nge = me%dlsr%nge + 1
             zroot = .false.
             do i = 1, me%dlsr%ngc
-               if ( abs(G0(i))<=0.0D0 ) then
+               if ( abs(G0(i))<=0.0_wp ) then
                   Jroot(i) = 1
                   zroot = .true.
                endif
@@ -3560,11 +3557,11 @@ logical             :: zroot
       me%dlsr%nge = 1
       zroot = .false.
       do i = 1, me%dlsr%ngc
-         if ( abs(G0(i))<=0.0D0 ) zroot = .true.
+         if ( abs(G0(i))<=0.0_wp ) zroot = .true.
       enddo
       if ( zroot ) then
          !  g has a zero at T.  Look at g at T + (small increment). --------------
-         temp2 = max(hming/abs(me%dls1%h),0.1D0)
+         temp2 = max(hming/abs(me%dls1%h),0.1_wp)
          temp1 = temp2*me%dls1%h
          me%dlsr%t0 = me%dlsr%t0 + temp1
          do i = 1, me%dls1%n
@@ -3574,7 +3571,7 @@ logical             :: zroot
          me%dlsr%nge = me%dlsr%nge + 1
          zroot = .false.
          do i = 1, me%dlsr%ngc
-            if ( abs(G0(i))<=0.0D0 ) zroot = .true.
+            if ( abs(G0(i))<=0.0_wp ) zroot = .true.
          enddo
          if ( zroot ) then
          !  g has a zero at T and also close to T.  Take error return. -----------
@@ -3588,10 +3585,10 @@ logical             :: zroot
    !
    !  Set T1 to TN or TOUTC, whichever comes first, and get g at T1. -------
    if ( me%dlsr%itaskc/=2 .and. me%dlsr%itaskc/=3 .and. me%dlsr%itaskc/=5 .and. &
-        (me%dlsr%toutc-me%dls1%tn)*me%dls1%h<0.0D0 ) then
+        (me%dlsr%toutc-me%dls1%tn)*me%dls1%h<0.0_wp ) then
       ! TOUT is inside the last step: check for roots up to TOUT only
       t1 = me%dlsr%toutc
-      if ( (t1-me%dlsr%t0)*me%dls1%h<=0.0D0 ) then
+      if ( (t1-me%dlsr%t0)*me%dls1%h<=0.0_wp ) then
          return
       endif
       call dintdy(me,t1,0,Yh,Nyh,Y,iflag)
@@ -3728,21 +3725,21 @@ recursive subroutine droots(me,Ng,Hmin,Jflag,X0,X1,G0,G1,Gx,X,Jroot)
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer                      :: Ng
-real(kind=dp),intent(in)     :: Hmin
+real(wp),intent(in)     :: Hmin
 integer,intent(inout)        :: Jflag
-real(kind=dp),intent(inout)  :: X0
-real(kind=dp),intent(inout)  :: X1
-real(kind=dp)                :: G0(Ng)
-real(kind=dp)                :: G1(Ng)
-real(kind=dp)                :: Gx(Ng)
-real(kind=dp),intent(out)    :: X
+real(wp),intent(inout)  :: X0
+real(wp),intent(inout)  :: X1
+real(wp)                :: G0(Ng)
+real(wp)                :: G1(Ng)
+real(wp)                :: Gx(Ng)
+real(wp),intent(out)    :: X
 integer,intent(out)          :: Jroot(Ng)
 !
-real(kind=dp) :: fracint , fracsub , t2 , tmax
+real(wp) :: fracint , fracsub , t2 , tmax
 integer :: i , imxold , nxlast
 logical :: sgnchg , xroot , zroot
 !
-real(kind=dp) , parameter :: five=5.0d0 , half=0.5d0 , tenth=0.1d0 , zero=0.0d0
+real(wp) , parameter :: five=5.0_wp , half=0.5_wp , tenth=0.1_wp , zero=0.0_wp
 !
    if ( Jflag==1 ) then
    !  Check to see in which interval g changes sign. -----------------------
@@ -3754,7 +3751,7 @@ real(kind=dp) , parameter :: five=5.0d0 , half=0.5d0 , tenth=0.1d0 , zero=0.0d0
          if ( abs(Gx(i))<=zero ) then
             zroot = .true.
          !  Neither G0(i) nor GX(i) can be zero at this point. -------------------
-         elseif ( sign(1.0D0,G0(i))/=sign(1.0D0,Gx(i)) ) then
+         elseif ( sign(1.0_wp,G0(i))/=sign(1.0_wp,Gx(i)) ) then
             t2 = abs(Gx(i)/(Gx(i)-G0(i)))
             if ( t2>tmax ) then
                tmax = t2
@@ -3800,7 +3797,7 @@ real(kind=dp) , parameter :: five=5.0d0 , half=0.5d0 , tenth=0.1d0 , zero=0.0d0
          if ( abs(G1(i))<=zero ) then
             zroot = .true.
    !  At this point, G0(i) has been checked and cannot be zero. ------------
-         elseif ( sign(1.0D0,G0(i))/=sign(1.0D0,G1(i)) ) then
+         elseif ( sign(1.0_wp,G0(i))/=sign(1.0_wp,G1(i)) ) then
             t2 = abs(G1(i)/(G1(i)-G0(i)))
             if ( t2>tmax ) then
                tmax = t2
@@ -3855,18 +3852,18 @@ real(kind=dp) , parameter :: five=5.0d0 , half=0.5d0 , tenth=0.1d0 , zero=0.0d0
       do i = 1 , Ng
          Jroot(i) = 0
          if ( abs(G1(i))>zero ) then
-            if ( sign(1.0D0,G0(i))/=sign(1.0D0,G1(i)) ) Jroot(i) = 1
+            if ( sign(1.0_wp,G0(i))/=sign(1.0_wp,G1(i)) ) Jroot(i) = 1
          else
             Jroot(i) = 1
          endif
       enddo
    else
       if ( nxlast/=me%dlsr%last ) then
-         me%dlsr%alpha = 1.0D0
+         me%dlsr%alpha = 1.0_wp
       elseif ( me%dlsr%last==0 ) then
-         me%dlsr%alpha = 2.0D0*me%dlsr%alpha
+         me%dlsr%alpha = 2.0_wp*me%dlsr%alpha
       else
-         me%dlsr%alpha = 0.5D0*me%dlsr%alpha
+         me%dlsr%alpha = 0.5_wp*me%dlsr%alpha
       endif
       me%dlsr%x2 = X1 - (X1-X0)*G1(me%dlsr%imax)/(G1(me%dlsr%imax)-me%dlsr%alpha*G0(me%dlsr%imax))
    !  If X2 is too close to X0 or X1, adjust it inward, by a fractional ----
@@ -3949,18 +3946,18 @@ recursive subroutine dsetpk(me,Neq,Y,Ysv,Ewt,Ftem,Savf,Jok,Wm,Iwm,f,jac)
 
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer       :: Neq(*)
-real(kind=dp) :: Y(*)
-real(kind=dp) :: Ysv(*)
-real(kind=dp) :: Ewt(*)
-real(kind=dp) :: Ftem(*)
-real(kind=dp) :: Savf(*)
+real(wp) :: Y(*)
+real(wp) :: Ysv(*)
+real(wp) :: Ewt(*)
+real(wp) :: Ftem(*)
+real(wp) :: Savf(*)
 integer       :: Jok
-real(kind=dp) :: Wm(*)
+real(wp) :: Wm(*)
 integer       :: Iwm(*)
 external :: f
 procedure(lsodkr_jac) :: jac
 
-real(kind=dp) :: hl0
+real(wp) :: hl0
 integer       :: ier
 
    me%dls1%ierpj = 0
@@ -4011,10 +4008,10 @@ end subroutine dsetpk
 recursive subroutine dslsbt(me,Wm,Iwm,X,Tem)
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
-real(kind=dp),intent(inout) :: Wm(*)
+real(wp),intent(inout) :: Wm(*)
 integer       :: Iwm(*)
-real(kind=dp),intent(inout) :: X(*)
-real(kind=dp) :: Tem(*)
+real(wp),intent(inout) :: X(*)
+real(wp) :: Tem(*)
 !
 integer :: lblox, lpb, lpc, mb, nb
 !
@@ -4072,13 +4069,13 @@ recursive subroutine dsolbt(M,N,A,B,C,Y,Ip)
 !
 integer                     :: M
 integer,intent(in)          :: N
-real(kind=dp)               :: A(M,M,N)
-real(kind=dp)               :: B(M,M,N)
-real(kind=dp)               :: C(M,M,N)
-real(kind=dp),intent(inout) :: Y(M,N)
+real(wp)               :: A(M,M,N)
+real(wp)               :: B(M,M,N)
+real(wp)               :: C(M,M,N)
+real(wp),intent(inout) :: Y(M,N)
 integer                     :: Ip(M,N)
 !
-real(kind=dp) :: dpr
+real(wp) :: dpr
 integer :: i , k , kb , km1 , kp1 , nm1 , nm2
 !
    nm1 = N - 1
@@ -4163,16 +4160,16 @@ recursive subroutine dsolpk(me,Neq,Y,Savf,X,Ewt,Wm,Iwm,f,psol)
 
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer        :: Neq(*)
-real(kind=dp)  :: Y(*)
-real(kind=dp)  :: Savf(*)
-real(kind=dp)  :: X(*)
-real(kind=dp)  :: Ewt(*)
-real(kind=dp)  :: Wm(*)
+real(wp)  :: Y(*)
+real(wp)  :: Savf(*)
+real(wp)  :: X(*)
+real(wp)  :: Ewt(*)
+real(wp)  :: Wm(*)
 integer        :: Iwm(*)
 external       :: f
 external       :: psol
 
-real(kind=dp) :: delta, hl0
+real(wp) :: delta, hl0
 integer :: iflag, lb, ldl, lgmr, lhes, liom, lp, lpcg, lq, lr, lv, lw, lwk, lz, maxlp1, npsl
 
    me%dls1%iersl = 0
@@ -4339,12 +4336,12 @@ end subroutine dsolpk
 recursive subroutine dsolss(me,Wk,Iwk,X,Tem)
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
-real(kind=dp),intent(inout) :: Wk(*)
+real(wp),intent(inout) :: Wk(*)
 integer                     :: Iwk(*)
-real(kind=dp),intent(inout) :: X(*)
-real(kind=dp)               :: Tem(*)
+real(wp),intent(inout) :: X(*)
+real(wp)               :: Tem(*)
 !
-real(kind=dp) :: di, hl0, phl0, r
+real(wp) :: di, hl0, phl0, r
 integer :: i
    !
    me%dls1%iersl = 0
@@ -4357,12 +4354,12 @@ integer :: i
       if ( hl0/=phl0 ) then
          r = hl0/phl0
          do i = 1, me%dls1%n
-            di = 1.0D0 - r*(1.0D0-1.0D0/Wk(i+2))
-            if ( abs(di)==0.0D0 ) then
+            di = 1.0_wp - r*(1.0_wp-1.0_wp/Wk(i+2))
+            if ( abs(di)==0.0_wp ) then
                me%dls1%iersl = 1
                return
             else
-               Wk(i+2) = 1.0D0/di
+               Wk(i+2) = 1.0_wp/di
             endif
          enddo
       endif
@@ -4458,12 +4455,12 @@ end subroutine dsolss
 recursive subroutine dsolsy(me,Wm,Iwm,X,Tem)
 
 class(odepack_class), intent(inout) :: me   !! the solver state
-real(kind=dp),intent(inout) :: Wm(*)
+real(wp),intent(inout) :: Wm(*)
 integer                     :: Iwm(*)
-real(kind=dp),intent(inout) :: X(*)
-real(kind=dp)               :: Tem(*)
+real(wp),intent(inout) :: X(*)
+real(wp)               :: Tem(*)
 
-real(kind=dp) :: di, hl0, phl0, r
+real(wp) :: di, hl0, phl0, r
 integer :: i, meband, ml, mu
 
    me%dls1%iersl = 0
@@ -4475,12 +4472,12 @@ integer :: i, meband, ml, mu
       if ( hl0/=phl0 ) then
          r = hl0/phl0
          do i = 1, me%dls1%n
-            di = 1.0D0 - r*(1.0D0-1.0D0/Wm(i+2))
-            if ( abs(di)==0.0D0 ) then
+            di = 1.0_wp - r*(1.0_wp-1.0_wp/Wm(i+2))
+            if ( abs(di)==0.0_wp ) then
                me%dls1%iersl = 1
                return
             else
-               Wm(i+2) = 1.0D0/di
+               Wm(i+2) = 1.0_wp/di
             endif
          enddo
       endif
@@ -4661,25 +4658,25 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Acor,Wm,Iwm,f,jac,pjac,
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer                      :: Neq(*)
-real(kind=dp),intent(inout)  :: Y(*)
+real(wp),intent(inout)  :: Y(*)
 integer                      :: Nyh
-real(kind=dp),intent(inout)  :: Yh(Nyh,*)
-real(kind=dp),intent(inout)  :: Yh1(*)
-real(kind=dp)                :: Ewt(*)
-real(kind=dp),intent(inout)  :: Savf(*)
-real(kind=dp),intent(inout)  :: Acor(*)
-real(kind=dp)                :: Wm(*)
+real(wp),intent(inout)  :: Yh(Nyh,*)
+real(wp),intent(inout)  :: Yh1(*)
+real(wp)                :: Ewt(*)
+real(wp),intent(inout)  :: Savf(*)
+real(wp),intent(inout)  :: Acor(*)
+real(wp)                :: Wm(*)
 integer                      :: Iwm(*)
 procedure(ode_f) :: f
 external :: jac
 procedure(pjac_explicit) :: pjac
 procedure(slvs_any) :: slvs
 
-real(kind=dp) :: alpha, dcon, ddn, del, delp, dm1, dm2, dsm, dup, exdn, exm1, exm2, exsm, exup, pdh, pnorm, r,      &
+real(wp) :: alpha, dcon, ddn, del, delp, dm1, dm2, dsm, dup, exdn, exm1, exm2, exsm, exup, pdh, pnorm, r,      &
               & rate, rh, rh1, rh1it, rh2, rhdn, rhsm, rhup, rm, told
 integer :: i, i1, iredo, iret, j, jb, lm1, lm1p1, lm2, lm2p1, m, ncf, newq, nqm1, nqm2
-real(kind=dp),parameter :: sm1(12)=&
- & [0.5D0, 0.575D0, 0.55D0, 0.45D0, 0.35D0, 0.25D0, 0.20D0, 0.15D0, 0.10D0, 0.075D0, 0.050D0, 0.025D0]
+real(wp),parameter :: sm1(12)=&
+ & [0.5_wp, 0.575_wp, 0.55_wp, 0.45_wp, 0.35_wp, 0.25_wp, 0.20_wp, 0.15_wp, 0.10_wp, 0.075_wp, 0.050_wp, 0.025_wp]
 
 me%dls1%kflag = 0
 told = me%dls1%tn
@@ -4688,7 +4685,7 @@ me%dls1%ierpj = 0
 me%dls1%iersl = 0
 me%dls1%jcur = 0
 me%dls1%icf = 0
-delp = 0.0D0
+delp = 0.0_wp
 if ( me%dls1%jstart>0 ) goto 400
 if ( me%dls1%jstart==-1 ) then
 !-----------------------------------------------------------------------
@@ -4724,10 +4721,10 @@ else
    me%dls1%nq = 1
    me%dls1%l = 2
    me%dls1%ialth = 2
-   me%dls1%rmax = 10000.0D0
-   me%dls1%rc = 0.0D0
-   me%dls1%el0 = 1.0D0
-   me%dls1%crate = 0.7D0
+   me%dls1%rmax = 10000.0_wp
+   me%dls1%rc = 0.0_wp
+   me%dls1%el0 = 1.0_wp
+   me%dls1%crate = 0.7_wp
    me%dls1%hold = me%dls1%h
    me%dls1%nslp = 0
    me%dls1%ipup = me%dls1%miter
@@ -4735,9 +4732,9 @@ else
 !  Initialize switching parameters.  METH = 1 is assumed initially. -----
    me%dlsa%icount = 20
    me%dlsa%irflag = 0
-   me%dlsa%pdest = 0.0D0
-   me%dlsa%pdlast = 0.0D0
-   me%dlsa%ratio = 5.0D0
+   me%dlsa%pdest = 0.0_wp
+   me%dlsa%pdlast = 0.0_wp
+   me%dlsa%ratio = 5.0_wp
    call dcfode(2,me%dls1%elco,me%dls1%tesco)
    do i = 1, 5
       me%dlsa%cm2(i) = me%dls1%tesco(2,i)*me%dls1%elco(i+1,i)
@@ -4758,7 +4755,7 @@ enddo
 me%dls1%nqnyh = me%dls1%nq*Nyh
 me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
 me%dls1%el0 = me%dls1%el(1)
-me%dls1%conit = 0.5D0/(me%dls1%nq+2)
+me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
 select case (iret)
 case (2)
    rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
@@ -4780,7 +4777,7 @@ me%dls1%h = me%dls1%hold
 iredo = 3
  300  continue
 rh = min(rh,me%dls1%rmax)
-rh = rh/max(1.0D0,abs(me%dls1%h)*me%dls1%hmxi*rh)
+rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
 !-----------------------------------------------------------------------
 !  If METH = 1, also restrict the new step size by the stability region.
 !  If this reduces H, set IRFLAG to 1 so that if there are roundoff
@@ -4788,13 +4785,13 @@ rh = rh/max(1.0D0,abs(me%dls1%h)*me%dls1%hmxi*rh)
 !-----------------------------------------------------------------------
 if ( me%dls1%meth/=2 ) then
    me%dlsa%irflag = 0
-   pdh = max(abs(me%dls1%h)*me%dlsa%pdlast,0.000001D0)
-   if ( rh*pdh*1.00001D0>=sm1(me%dls1%nq) ) then
+   pdh = max(abs(me%dls1%h)*me%dlsa%pdlast,0.000001_wp)
+   if ( rh*pdh*1.00001_wp>=sm1(me%dls1%nq) ) then
       rh = sm1(me%dls1%nq)/pdh
       me%dlsa%irflag = 1
    endif
 endif
-r = 1.0D0
+r = 1.0_wp
 do j = 2, me%dls1%l
    r = r*rh
    do i = 1, me%dls1%n
@@ -4805,7 +4802,7 @@ me%dls1%h = me%dls1%h*rh
 me%dls1%rc = me%dls1%rc*rh
 me%dls1%ialth = me%dls1%l
 if ( iredo==0 ) then
-   me%dls1%rmax = 10.0D0
+   me%dls1%rmax = 10.0_wp
    goto 1300
 endif
 !-----------------------------------------------------------------------
@@ -4817,7 +4814,7 @@ endif
 !  In any case, PJAC is called at least every MSBP steps.
 !-----------------------------------------------------------------------
  400  continue
-if ( abs(me%dls1%rc-1.0D0)>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
+if ( abs(me%dls1%rc-1.0_wp)>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
 if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
 me%dls1%tn = me%dls1%tn + me%dls1%h
 i1 = me%dls1%nqnyh + 1
@@ -4837,8 +4834,8 @@ pnorm = dmnorm(me%dls1%n,Yh1,Ewt)
 !-----------------------------------------------------------------------
  500  continue
 m = 0
-rate = 0.0D0
-del = 0.0D0
+rate = 0.0_wp
+del = 0.0_wp
 do i = 1, me%dls1%n
    Y(i) = Yh(i,1)
 enddo
@@ -4852,13 +4849,13 @@ if ( me%dls1%ipup>0 ) then
 !-----------------------------------------------------------------------
    call pjac(me,Neq,Y,Yh,Nyh,Ewt,Acor,Savf,Wm,Iwm,f,jac)
    me%dls1%ipup = 0
-   me%dls1%rc = 1.0D0
+   me%dls1%rc = 1.0_wp
    me%dls1%nslp = me%dls1%nst
-   me%dls1%crate = 0.7D0
+   me%dls1%crate = 0.7_wp
    if ( me%dls1%ierpj/=0 ) goto 800
 endif
 do i = 1, me%dls1%n
-   Acor(i) = 0.0D0
+   Acor(i) = 0.0_wp
 enddo
  600  continue
 if ( me%dls1%miter/=0 ) then
@@ -4905,24 +4902,24 @@ endif
 !  On convergence, form PDEST = local maximum Lipschitz constant
 !  estimate.  PDLAST is the most recent nonzero estimate.
 !-----------------------------------------------------------------------
-if ( del<=100.0D0*pnorm*me%dls1%uround ) goto 900
+if ( del<=100.0_wp*pnorm*me%dls1%uround ) goto 900
 if ( m/=0 .or. me%dls1%meth/=1 ) then
    if ( m/=0 ) then
-      rm = 1024.0D0
-      if ( del<=1024.0D0*delp ) rm = del/delp
+      rm = 1024.0_wp
+      if ( del<=1024.0_wp*delp ) rm = del/delp
       rate = max(rate,rm)
-      me%dls1%crate = max(0.2D0*me%dls1%crate,rm)
+      me%dls1%crate = max(0.2_wp*me%dls1%crate,rm)
    endif
-   dcon = del*min(1.0D0,1.5D0*me%dls1%crate)/(me%dls1%tesco(2,me%dls1%nq)*me%dls1%conit)
-   if ( dcon<=1.0D0 ) then
+   dcon = del*min(1.0_wp,1.5_wp*me%dls1%crate)/(me%dls1%tesco(2,me%dls1%nq)*me%dls1%conit)
+   if ( dcon<=1.0_wp ) then
       me%dlsa%pdest = max(me%dlsa%pdest,rate/abs(me%dls1%h*me%dls1%el(1)))
-      if ( me%dlsa%pdest/=0.0D0 ) me%dlsa%pdlast = me%dlsa%pdest
+      if ( me%dlsa%pdest/=0.0_wp ) me%dlsa%pdlast = me%dlsa%pdest
       goto 900
    endif
 endif
 m = m + 1
 if ( m/=me%dls1%maxcor ) then
-   if ( m<2 .or. del<=2.0D0*delp ) then
+   if ( m<2 .or. del<=2.0_wp*delp ) then
       delp = del
       call f(Neq,me%dls1%tn,Y,Savf)
       me%dls1%nfe = me%dls1%nfe + 1
@@ -4945,7 +4942,7 @@ endif
  800  continue
 me%dls1%icf = 2
 ncf = ncf + 1
-me%dls1%rmax = 2.0D0
+me%dls1%rmax = 2.0_wp
 me%dls1%tn = told
 i1 = me%dls1%nqnyh + 1
 do jb = 1, me%dls1%nq
@@ -4958,14 +4955,14 @@ enddo
 if ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
    me%dls1%kflag = -3
    goto 1400
-elseif ( abs(me%dls1%h)<=me%dls1%hmin*1.00001D0 ) then
+elseif ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
    me%dls1%kflag = -2
    goto 1400
 elseif ( ncf==me%dls1%mxncf ) then
    me%dls1%kflag = -2
    goto 1400
 else
-   rh = 0.25D0
+   rh = 0.25_wp
    me%dls1%ipup = me%dls1%miter
    iredo = 1
    rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
@@ -4981,7 +4978,7 @@ endif
 me%dls1%jcur = 0
 if ( m==0 ) dsm = del/me%dls1%tesco(2,me%dls1%nq)
 if ( m>0 ) dsm = dmnorm(me%dls1%n,Acor,Ewt)/me%dls1%tesco(2,me%dls1%nq)
-if ( dsm>1.0D0 ) then
+if ( dsm>1.0_wp ) then
 !-----------------------------------------------------------------------
 !  The error test failed.  KFLAG keeps track of multiple failures.
 !  Restore TN and the YH array to their previous values, and prepare
@@ -4999,8 +4996,8 @@ if ( dsm>1.0D0 ) then
          Yh1(i) = Yh1(i) - Yh1(i+Nyh)
       enddo
    enddo
-   me%dls1%rmax = 2.0D0
-   if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001D0 ) then
+   me%dls1%rmax = 2.0_wp
+   if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
 !-----------------------------------------------------------------------
 !  All returns are made through this section.  H is saved in HOLD
 !  to allow the caller to change H on the next step.
@@ -5021,7 +5018,7 @@ if ( dsm>1.0D0 ) then
          me%dls1%kflag = -1
          goto 1400
       else
-         rh = 0.1D0
+         rh = 0.1_wp
          rh = max(me%dls1%hmin/abs(me%dls1%h),rh)
          me%dls1%h = me%dls1%h*rh
          do i = 1, me%dls1%n
@@ -5042,7 +5039,7 @@ if ( dsm>1.0D0 ) then
       endif
    else
       iredo = 2
-      rhup = 0.0D0
+      rhup = 0.0_wp
    endif
 else
 !-----------------------------------------------------------------------
@@ -5082,35 +5079,35 @@ else
 !  If the step size for Adams would be so small as to cause
 !  roundoff pollution, we stay with BDF.
 !-----------------------------------------------------------------------
-         exsm = 1.0D0/me%dls1%l
+         exsm = 1.0_wp/me%dls1%l
          if ( me%dlsa%mxordn>=me%dls1%nq ) then
             dm1 = dsm*(me%dlsa%cm2(me%dls1%nq)/me%dlsa%cm1(me%dls1%nq))
-            rh1 = 1.0D0/(1.2D0*dm1**exsm+0.0000012D0)
+            rh1 = 1.0_wp/(1.2_wp*dm1**exsm+0.0000012_wp)
             nqm1 = me%dls1%nq
             exm1 = exsm
          else
             nqm1 = me%dlsa%mxordn
             lm1 = me%dlsa%mxordn + 1
-            exm1 = 1.0D0/lm1
+            exm1 = 1.0_wp/lm1
             lm1p1 = lm1 + 1
             dm1 = dmnorm(me%dls1%n,Yh(1,lm1p1),Ewt)/me%dlsa%cm1(me%dlsa%mxordn)
-            rh1 = 1.0D0/(1.2D0*dm1**exm1+0.0000012D0)
+            rh1 = 1.0_wp/(1.2_wp*dm1**exm1+0.0000012_wp)
          endif
-         rh1it = 2.0D0*rh1
+         rh1it = 2.0_wp*rh1
          pdh = me%dlsa%pdnorm*abs(me%dls1%h)
-         if ( pdh*rh1>0.00001D0 ) rh1it = sm1(nqm1)/pdh
+         if ( pdh*rh1>0.00001_wp ) rh1it = sm1(nqm1)/pdh
          rh1 = min(rh1,rh1it)
-         rh2 = 1.0D0/(1.2D0*dsm**exsm+0.0000012D0)
-         if ( rh1*me%dlsa%ratio>=5.0D0*rh2 ) then
-            alpha = max(0.001D0,rh1)
+         rh2 = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
+         if ( rh1*me%dlsa%ratio>=5.0_wp*rh2 ) then
+            alpha = max(0.001_wp,rh1)
             dm1 = (alpha**exm1)*dm1
-            if ( dm1>1000.0D0*me%dls1%uround*pnorm ) then
+            if ( dm1>1000.0_wp*me%dls1%uround*pnorm ) then
 !  The switch test passed.  Reset relevant quantities for Adams. --------
                rh = rh1
                me%dlsa%icount = 20
                me%dls1%meth = 1
                me%dls1%miter = 0
-               me%dlsa%pdlast = 0.0D0
+               me%dlsa%pdlast = 0.0_wp
                me%dls1%nq = nqm1
                me%dls1%l = me%dls1%nq + 1
                rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
@@ -5136,29 +5133,29 @@ else
 !  The step size advantage must be at least RATIO = 5 to switch.
 !-----------------------------------------------------------------------
       elseif ( me%dls1%nq<=5 ) then
-         if ( dsm>100.0D0*pnorm*me%dls1%uround .and. me%dlsa%pdest/=0.0D0 ) then
-            exsm = 1.0D0/me%dls1%l
-            rh1 = 1.0D0/(1.2D0*dsm**exsm+0.0000012D0)
-            rh1it = 2.0D0*rh1
+         if ( dsm>100.0_wp*pnorm*me%dls1%uround .and. me%dlsa%pdest/=0.0_wp ) then
+            exsm = 1.0_wp/me%dls1%l
+            rh1 = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
+            rh1it = 2.0_wp*rh1
             pdh = me%dlsa%pdlast*abs(me%dls1%h)
-            if ( pdh*rh1>0.00001D0 ) rh1it = sm1(me%dls1%nq)/pdh
+            if ( pdh*rh1>0.00001_wp ) rh1it = sm1(me%dls1%nq)/pdh
             rh1 = min(rh1,rh1it)
             if ( me%dls1%nq<=me%dlsa%mxords ) then
                dm2 = dsm*(me%dlsa%cm1(me%dls1%nq)/me%dlsa%cm2(me%dls1%nq))
-               rh2 = 1.0D0/(1.2D0*dm2**exsm+0.0000012D0)
+               rh2 = 1.0_wp/(1.2_wp*dm2**exsm+0.0000012_wp)
                nqm2 = me%dls1%nq
             else
                nqm2 = me%dlsa%mxords
                lm2 = me%dlsa%mxords + 1
-               exm2 = 1.0D0/lm2
+               exm2 = 1.0_wp/lm2
                lm2p1 = lm2 + 1
                dm2 = dmnorm(me%dls1%n,Yh(1,lm2p1),Ewt)/me%dlsa%cm2(me%dlsa%mxords)
-               rh2 = 1.0D0/(1.2D0*dm2**exm2+0.0000012D0)
+               rh2 = 1.0_wp/(1.2_wp*dm2**exm2+0.0000012_wp)
             endif
             if ( rh2<me%dlsa%ratio*rh1 ) goto 950
          else
             if ( me%dlsa%irflag==0 ) goto 950
-            rh2 = 2.0D0
+            rh2 = 2.0_wp
             nqm2 = min(me%dls1%nq,me%dlsa%mxords)
          endif
 !  THE SWITCH TEST PASSED.  RESET RELEVANT QUANTITIES FOR BDF. ----------
@@ -5166,7 +5163,7 @@ else
          me%dlsa%icount = 20
          me%dls1%meth = 2
          me%dls1%miter = me%dlsa%jtyp
-         me%dlsa%pdlast = 0.0D0
+         me%dlsa%pdlast = 0.0_wp
          me%dls1%nq = nqm2
          me%dls1%l = me%dls1%nq + 1
          rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
@@ -5187,14 +5184,14 @@ else
 !  accordingly.  If the order is to be increased, we compute one
 !  additional scaled derivative.
 !-----------------------------------------------------------------------
-      rhup = 0.0D0
+      rhup = 0.0_wp
       if ( me%dls1%l/=me%dls1%lmax ) then
          do i = 1, me%dls1%n
             Savf(i) = Acor(i) - Yh(i,me%dls1%lmax)
          enddo
          dup = dmnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
-         exup = 1.0D0/(me%dls1%l+1)
-         rhup = 1.0D0/(1.4D0*dup**exup+0.0000014D0)
+         exup = 1.0_wp/(me%dls1%l+1)
+         rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
       endif
    else
       if ( me%dls1%ialth<=1 ) then
@@ -5207,21 +5204,21 @@ else
       goto 1300
    endif
 endif
-exsm = 1.0D0/me%dls1%l
-rhsm = 1.0D0/(1.2D0*dsm**exsm+0.0000012D0)
-rhdn = 0.0D0
+exsm = 1.0_wp/me%dls1%l
+rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
+rhdn = 0.0_wp
 if ( me%dls1%nq/=1 ) then
    ddn = dmnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
-   exdn = 1.0D0/me%dls1%nq
-   rhdn = 1.0D0/(1.3D0*ddn**exdn+0.0000013D0)
+   exdn = 1.0_wp/me%dls1%nq
+   rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
 endif
 !  If METH = 1, limit RH according to the stability region also. --------
 if ( me%dls1%meth/=2 ) then
-   pdh = max(abs(me%dls1%h)*me%dlsa%pdlast,0.000001D0)
+   pdh = max(abs(me%dls1%h)*me%dlsa%pdlast,0.000001_wp)
    if ( me%dls1%l<me%dls1%lmax ) rhup = min(rhup,sm1(me%dls1%l)/pdh)
    rhsm = min(rhsm,sm1(me%dls1%nq)/pdh)
    if ( me%dls1%nq>1 ) rhdn = min(rhdn,sm1(me%dls1%nq-1)/pdh)
-   me%dlsa%pdest = 0.0D0
+   me%dlsa%pdest = 0.0_wp
 endif
 if ( rhsm>=rhup ) then
    if ( rhsm>=rhdn ) then
@@ -5232,7 +5229,7 @@ if ( rhsm>=rhup ) then
 elseif ( rhup>rhdn ) then
    newq = me%dls1%l
    rh = rhup
-   if ( rh<1.1D0 ) then
+   if ( rh<1.1_wp ) then
       me%dls1%ialth = 3
       goto 1300
    else
@@ -5245,18 +5242,18 @@ elseif ( rhup>rhdn ) then
 endif
 newq = me%dls1%nq - 1
 rh = rhdn
-if ( me%dls1%kflag<0 .and. rh>1.0D0 ) rh = 1.0D0
+if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
 !  If METH = 1 and H is restricted by stability, bypass 10 percent test.
  1000 continue
 if ( me%dls1%meth/=2 ) then
-   if ( rh*pdh*1.00001D0>=sm1(newq) ) goto 1100
+   if ( rh*pdh*1.00001_wp>=sm1(newq) ) goto 1100
 endif
-if ( me%dls1%kflag==0 .and. rh<1.1D0 ) then
+if ( me%dls1%kflag==0 .and. rh<1.1_wp ) then
    me%dls1%ialth = 3
    goto 1300
 endif
  1100 continue
-if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2D0)
+if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
 !-----------------------------------------------------------------------
 !  If there is a change of order, reset NQ, L, and the coefficients.
 !  In any case H is reset according to RH and the YH array is rescaled.
@@ -5272,7 +5269,7 @@ me%dls1%l = me%dls1%nq + 1
 iret = 2
 goto 100
  1300 continue
-r = 1.0D0/me%dls1%tesco(2,me%dls1%nqu)
+r = 1.0_wp/me%dls1%tesco(2,me%dls1%nqu)
 do i = 1, me%dls1%n
    Acor(i) = Acor(i)*r
 enddo
@@ -5481,24 +5478,23 @@ end subroutine dstoda
 recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Acor,Wm,Iwm,f,jac,pjac,slvs)
 implicit none
 class(odepack_class), intent(inout) :: me   !! the solver state
-integer,parameter :: dp=kind(0.0d0)
 
 integer                     :: Neq(*)
-real(kind=dp),intent(inout) :: Y(*)
+real(wp),intent(inout) :: Y(*)
 integer                     :: Nyh
-real(kind=dp),intent(inout) :: Yh(Nyh,*)
-real(kind=dp),intent(inout) :: Yh1(*)
-real(kind=dp)               :: Ewt(*)
-real(kind=dp),intent(inout) :: Savf(*)
-real(kind=dp),intent(inout) :: Acor(*)
-real(kind=dp)               :: Wm(*)
+real(wp),intent(inout) :: Yh(Nyh,*)
+real(wp),intent(inout) :: Yh1(*)
+real(wp)               :: Ewt(*)
+real(wp),intent(inout) :: Savf(*)
+real(wp),intent(inout) :: Acor(*)
+real(wp)               :: Wm(*)
 integer                     :: Iwm(*)
 procedure(ode_f) :: f
 external :: jac
 procedure(pjac_explicit) :: pjac
 procedure(slvs_any) :: slvs
 
-real(kind=dp) :: dcon, ddn, del, delp, dsm, dup, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, told
+real(wp) :: dcon, ddn, del, delp, dsm, dup, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, told
 integer       :: i, i1, iredo, iret, j, jb, m, ncf, newq
 
 me%dls1%kflag = 0
@@ -5508,7 +5504,7 @@ me%dls1%ierpj = 0
 me%dls1%iersl = 0
 me%dls1%jcur = 0
 me%dls1%icf = 0
-delp = 0.0D0
+delp = 0.0_wp
 if ( me%dls1%jstart>0 ) goto 400
 if ( me%dls1%jstart==-1 ) then
 !-----------------------------------------------------------------------
@@ -5546,11 +5542,11 @@ if ( me%dls1%jstart==-1 ) then
    me%dls1%nqnyh = me%dls1%nq*Nyh
    me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
    me%dls1%el0 = me%dls1%el(1)
-   me%dls1%conit = 0.5D0/(me%dls1%nq+2)
+   me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
    ddn = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(1,me%dls1%l)
-   exdn = 1.0D0/me%dls1%l
-   rhdn = 1.0D0/(1.3D0*ddn**exdn+0.0000013D0)
-   rh = min(rhdn,1.0D0)
+   exdn = 1.0_wp/me%dls1%l
+   rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
+   rh = min(rhdn,1.0_wp)
    iredo = 3
    if ( me%dls1%h==me%dls1%hold ) then
       rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
@@ -5573,10 +5569,10 @@ else
    me%dls1%nq = 1
    me%dls1%l = 2
    me%dls1%ialth = 2
-   me%dls1%rmax = 10000.0D0
-   me%dls1%rc = 0.0D0
-   me%dls1%el0 = 1.0D0
-   me%dls1%crate = 0.7D0
+   me%dls1%rmax = 10000.0_wp
+   me%dls1%rc = 0.0_wp
+   me%dls1%el0 = 1.0_wp
+   me%dls1%crate = 0.7_wp
    me%dls1%hold = me%dls1%h
    me%dls1%meo = me%dls1%meth
    me%dls1%nslp = 0
@@ -5596,7 +5592,7 @@ enddo
 me%dls1%nqnyh = me%dls1%nq*Nyh
 me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
 me%dls1%el0 = me%dls1%el(1)
-me%dls1%conit = 0.5D0/(me%dls1%nq+2)
+me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
 select case (iret)
 case (2)
    rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
@@ -5618,8 +5614,8 @@ me%dls1%h = me%dls1%hold
 iredo = 3
  300  continue
 rh = min(rh,me%dls1%rmax)
-rh = rh/max(1.0D0,abs(me%dls1%h)*me%dls1%hmxi*rh)
-r = 1.0D0
+rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
+r = 1.0_wp
 do j = 2, me%dls1%l
    r = r*rh
    do i = 1, me%dls1%n
@@ -5630,7 +5626,7 @@ me%dls1%h = me%dls1%h*rh
 me%dls1%rc = me%dls1%rc*rh
 me%dls1%ialth = me%dls1%l
 if ( iredo==0 ) then
-   me%dls1%rmax = 10.0D0
+   me%dls1%rmax = 10.0_wp
    goto 1200
 endif
 !-----------------------------------------------------------------------
@@ -5642,7 +5638,7 @@ endif
 !  In any case, PJAC is called at least every dls1%MSBP steps.
 !-----------------------------------------------------------------------
  400  continue
-if ( abs(me%dls1%rc-1.0D0)>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
+if ( abs(me%dls1%rc-1.0_wp)>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
 if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
 me%dls1%tn = me%dls1%tn + me%dls1%h
 i1 = me%dls1%nqnyh + 1
@@ -5674,13 +5670,13 @@ if ( me%dls1%ipup>0 ) then
 !-----------------------------------------------------------------------
    call pjac(me,Neq,Y,Yh,Nyh,Ewt,Acor,Savf,Wm,Iwm,f,jac)
    me%dls1%ipup = 0
-   me%dls1%rc = 1.0D0
+   me%dls1%rc = 1.0_wp
    me%dls1%nslp = me%dls1%nst
-   me%dls1%crate = 0.7D0
+   me%dls1%crate = 0.7_wp
    if ( me%dls1%ierpj/=0 ) goto 800
 endif
 do i = 1, me%dls1%n
-   Acor(i) = 0.0D0
+   Acor(i) = 0.0_wp
 enddo
  600  continue
 if ( me%dls1%miter/=0 ) then
@@ -5719,9 +5715,9 @@ endif
 !  Test for convergence.  If M.gt.0, an estimate of the convergence
 !  rate constant is stored in CRATE, and this is used in the test.
 !-----------------------------------------------------------------------
-if ( m/=0 ) me%dls1%crate = max(0.2D0*me%dls1%crate,del/delp)
-dcon = del*min(1.0D0,1.5D0*me%dls1%crate)/(me%dls1%tesco(2,me%dls1%nq)*me%dls1%conit)
-if ( dcon<=1.0D0 ) then
+if ( m/=0 ) me%dls1%crate = max(0.2_wp*me%dls1%crate,del/delp)
+dcon = del*min(1.0_wp,1.5_wp*me%dls1%crate)/(me%dls1%tesco(2,me%dls1%nq)*me%dls1%conit)
+if ( dcon<=1.0_wp ) then
 !-----------------------------------------------------------------------
 !  The corrector has converged.  JCUR is set to 0
 !  to signal that the Jacobian involved may need updating later.
@@ -5731,7 +5727,7 @@ if ( dcon<=1.0D0 ) then
    me%dls1%jcur = 0
    if ( m==0 ) dsm = del/me%dls1%tesco(2,me%dls1%nq)
    if ( m>0 ) dsm = dvnorm(me%dls1%n,Acor,Ewt)/me%dls1%tesco(2,me%dls1%nq)
-   if ( dsm>1.0D0 ) then
+   if ( dsm>1.0_wp ) then
 !-----------------------------------------------------------------------
 !  The error test failed.  dls1%KFLAG keeps track of multiple failures.
 !  Restore dls1%TN and the YH array to their previous values, and prepare
@@ -5749,8 +5745,8 @@ if ( dcon<=1.0D0 ) then
             Yh1(i) = Yh1(i) - Yh1(i+Nyh)
          enddo
       enddo
-      me%dls1%rmax = 2.0D0
-      if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001D0 ) then
+      me%dls1%rmax = 2.0_wp
+      if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
 !-----------------------------------------------------------------------
 !  All returns are made through this section.  dls1%H is saved in HOLD
 !  to allow the caller to change dls1%H on the next step.
@@ -5771,7 +5767,7 @@ if ( dcon<=1.0D0 ) then
             me%dls1%kflag = -1
             goto 1300
          else
-            rh = 0.1D0
+            rh = 0.1_wp
             rh = max(me%dls1%hmin/abs(me%dls1%h),rh)
             me%dls1%h = me%dls1%h*rh
             do i = 1, me%dls1%n
@@ -5792,7 +5788,7 @@ if ( dcon<=1.0D0 ) then
          endif
       else
          iredo = 2
-         rhup = 0.0D0
+         rhup = 0.0_wp
          goto 900
       endif
    else
@@ -5827,14 +5823,14 @@ if ( dcon<=1.0D0 ) then
 !  accordingly.  If the order is to be increased, we compute one
 !  additional scaled derivative.
 !-----------------------------------------------------------------------
-         rhup = 0.0D0
+         rhup = 0.0_wp
          if ( me%dls1%l/=me%dls1%lmax ) then
             do i = 1, me%dls1%n
                Savf(i) = Acor(i) - Yh(i,me%dls1%lmax)
             enddo
             dup = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
-            exup = 1.0D0/(me%dls1%l+1)
-            rhup = 1.0D0/(1.4D0*dup**exup+0.0000014D0)
+            exup = 1.0_wp/(me%dls1%l+1)
+            rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
          endif
          goto 900
       else
@@ -5851,7 +5847,7 @@ if ( dcon<=1.0D0 ) then
 else
    m = m + 1
    if ( m/=me%dls1%maxcor ) then
-      if ( m<2 .or. del<=2.0D0*delp ) then
+      if ( m<2 .or. del<=2.0_wp*delp ) then
          delp = del
          call f(Neq,me%dls1%tn,Y,Savf)
          me%dls1%nfe = me%dls1%nfe + 1
@@ -5875,7 +5871,7 @@ endif
  800  continue
 me%dls1%icf = 2
 ncf = ncf + 1
-me%dls1%rmax = 2.0D0
+me%dls1%rmax = 2.0_wp
 me%dls1%tn = told
 i1 = me%dls1%nqnyh + 1
 do jb = 1, me%dls1%nq
@@ -5888,27 +5884,27 @@ enddo
 if ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
    me%dls1%kflag = -3
    goto 1300
-elseif ( abs(me%dls1%h)<=me%dls1%hmin*1.00001D0 ) then
+elseif ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
    me%dls1%kflag = -2
    goto 1300
 elseif ( ncf==me%dls1%mxncf ) then
    me%dls1%kflag = -2
    goto 1300
 else
-   rh = 0.25D0
+   rh = 0.25_wp
    me%dls1%ipup = me%dls1%miter
    iredo = 1
    rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
    goto 300
 endif
  900  continue
-exsm = 1.0D0/me%dls1%l
-rhsm = 1.0D0/(1.2D0*dsm**exsm+0.0000012D0)
-rhdn = 0.0D0
+exsm = 1.0_wp/me%dls1%l
+rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
+rhdn = 0.0_wp
 if ( me%dls1%nq/=1 ) then
    ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
-   exdn = 1.0D0/me%dls1%nq
-   rhdn = 1.0D0/(1.3D0*ddn**exdn+0.0000013D0)
+   exdn = 1.0_wp/me%dls1%nq
+   rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
 endif
 if ( rhsm>=rhup ) then
    if ( rhsm>=rhdn ) then
@@ -5919,7 +5915,7 @@ if ( rhsm>=rhup ) then
 elseif ( rhup>rhdn ) then
    newq = me%dls1%l
    rh = rhup
-   if ( rh<1.1D0 ) then
+   if ( rh<1.1_wp ) then
       me%dls1%ialth = 3
       goto 1200
    else
@@ -5932,13 +5928,13 @@ elseif ( rhup>rhdn ) then
 endif
 newq = me%dls1%nq - 1
 rh = rhdn
-if ( me%dls1%kflag<0 .and. rh>1.0D0 ) rh = 1.0D0
+if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
  1000 continue
-if ( (me%dls1%kflag==0) .and. (rh<1.1D0) ) then
+if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
    me%dls1%ialth = 3
    goto 1200
 else
-   if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2D0)
+   if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
 !-----------------------------------------------------------------------
 !  If there is a change of order, reset NQ, dls1%l, and the coefficients.
 !  In any case dls1%H is reset according to RH and the YH array is rescaled.
@@ -5955,7 +5951,7 @@ me%dls1%l = me%dls1%nq + 1
 iret = 2
 goto 100
  1200 continue
-r = 1.0D0/me%dls1%tesco(2,me%dls1%nqu)
+r = 1.0_wp/me%dls1%tesco(2,me%dls1%nqu)
 do i = 1, me%dls1%n
    Acor(i) = Acor(i)*r
 enddo
@@ -6135,18 +6131,17 @@ end subroutine dstode
 recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savr,Acor,Wm,Iwm,res,adda,jac,pjac,slvs)
 implicit none
 class(odepack_class), intent(inout) :: me   !! the solver state
-integer,parameter :: dp=kind(0.0d0)
 
 integer, dimension(*) :: Neq
-real(kind=dp), dimension(*) :: Y
+real(wp), dimension(*) :: Y
 integer :: Nyh
-real(kind=dp), intent(inout), dimension(Nyh,*) :: Yh
-real(kind=dp), intent(inout), dimension(*) :: Yh1
-real(kind=dp), dimension(*) :: Ewt
-real(kind=dp), dimension(*) :: Savf
-real(kind=dp), dimension(*) :: Savr
-real(kind=dp), intent(inout), dimension(*) :: Acor
-real(kind=dp), dimension(*) :: Wm
+real(wp), intent(inout), dimension(Nyh,*) :: Yh
+real(wp), intent(inout), dimension(*) :: Yh1
+real(wp), dimension(*) :: Ewt
+real(wp), dimension(*) :: Savf
+real(wp), dimension(*) :: Savr
+real(wp), intent(inout), dimension(*) :: Acor
+real(wp), dimension(*) :: Wm
 integer, dimension(*) :: Iwm
 procedure(ode_res) :: res
 external :: adda
@@ -6154,7 +6149,7 @@ external :: jac
 procedure(pjac_implicit) :: pjac
 procedure(slvs_any) :: slvs
 
-real(kind=dp) :: dcon, ddn, del, delp, dsm, dup, el1h, eljh, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, told
+real(wp) :: dcon, ddn, del, delp, dsm, dup, el1h, eljh, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, told
 integer :: i, i1, iredo, ires, iret, j, jb, kgo, m, ncf, newq
 
 me%dls1%kflag = 0
@@ -6164,7 +6159,7 @@ me%dls1%ierpj = 0
 me%dls1%iersl = 0
 me%dls1%jcur = 0
 me%dls1%icf = 0
-delp = 0.0D0
+delp = 0.0_wp
 if ( me%dls1%jstart>0 ) goto 400
 if ( me%dls1%jstart==-1 ) then
    !-----------------------------------------------------------------------
@@ -6202,11 +6197,11 @@ if ( me%dls1%jstart==-1 ) then
    me%dls1%nqnyh = me%dls1%nq*Nyh
    me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
    me%dls1%el0 = me%dls1%el(1)
-   me%dls1%conit = 0.5D0/(me%dls1%nq+2)
+   me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
    ddn = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(1,me%dls1%l)
-   exdn = 1.0D0/me%dls1%l
-   rhdn = 1.0D0/(1.3D0*ddn**exdn+0.0000013D0)
-   rh = min(rhdn,1.0D0)
+   exdn = 1.0_wp/me%dls1%l
+   rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
+   rh = min(rhdn,1.0_wp)
    iredo = 3
    if ( me%dls1%h==me%dls1%hold ) then
       rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
@@ -6229,10 +6224,10 @@ else
    me%dls1%nq = 1
    me%dls1%l = 2
    me%dls1%ialth = 2
-   me%dls1%rmax = 10000.0D0
-   me%dls1%rc = 0.0D0
-   me%dls1%el0 = 1.0D0
-   me%dls1%crate = 0.7D0
+   me%dls1%rmax = 10000.0_wp
+   me%dls1%rc = 0.0_wp
+   me%dls1%el0 = 1.0_wp
+   me%dls1%crate = 0.7_wp
    me%dls1%hold = me%dls1%h
    me%dls1%meo = me%dls1%meth
    me%dls1%nslp = 0
@@ -6252,7 +6247,7 @@ enddo
 me%dls1%nqnyh = me%dls1%nq*Nyh
 me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
 me%dls1%el0 = me%dls1%el(1)
-me%dls1%conit = 0.5D0/(me%dls1%nq+2)
+me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
 select case (iret)
 case (2)
    rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
@@ -6274,8 +6269,8 @@ me%dls1%h = me%dls1%hold
 iredo = 3
  300  continue
 rh = min(rh,me%dls1%rmax)
-rh = rh/max(1.0D0,abs(me%dls1%h)*me%dls1%hmxi*rh)
-r = 1.0D0
+rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
+r = 1.0_wp
 do j = 2, me%dls1%l
    r = r*rh
    do i = 1, me%dls1%n
@@ -6286,7 +6281,7 @@ me%dls1%h = me%dls1%h*rh
 me%dls1%rc = me%dls1%rc*rh
 me%dls1%ialth = me%dls1%l
 if ( iredo==0 ) then
-   me%dls1%rmax = 10.0D0
+   me%dls1%rmax = 10.0_wp
    goto 1200
 endif
 !-----------------------------------------------------------------------
@@ -6298,7 +6293,7 @@ endif
 !  In any case, PJAC is called at least every MSBP steps.
 !-----------------------------------------------------------------------
  400  continue
-if ( abs(me%dls1%rc-1.0D0)>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
+if ( abs(me%dls1%rc-1.0_wp)>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
 if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
 me%dls1%tn = me%dls1%tn + me%dls1%h
 i1 = me%dls1%nqnyh + 1
@@ -6328,9 +6323,9 @@ if ( me%dls1%ipup>0 ) then
    !-----------------------------------------------------------------------
    call pjac(me,Neq,Y,Yh,Nyh,Ewt,Acor,Savr,Savf,Wm,Iwm,res,jac,adda)
    me%dls1%ipup = 0
-   me%dls1%rc = 1.0D0
+   me%dls1%rc = 1.0_wp
    me%dls1%nslp = me%dls1%nst
-   me%dls1%crate = 0.7D0
+   me%dls1%crate = 0.7_wp
    if ( me%dls1%ierpj==0 ) goto 600
    if ( me%dls1%ierpj<0 ) goto 800
    ires = me%dls1%ierpj
@@ -6356,7 +6351,7 @@ case default
 endselect
  600  continue
 do i = 1, me%dls1%n
-   Acor(i) = 0.0D0
+   Acor(i) = 0.0_wp
 enddo
 do
    !-----------------------------------------------------------------------
@@ -6377,9 +6372,9 @@ do
       !  Test for convergence.  If M .gt. 0, an estimate of the convergence
       !  rate constant is stored in CRATE, and this is used in the test.
       !-----------------------------------------------------------------------
-      if ( m/=0 ) me%dls1%crate = max(0.2D0*me%dls1%crate,del/delp)
-      dcon = del*min(1.0D0,1.5D0*me%dls1%crate)/(me%dls1%tesco(2,me%dls1%nq)*me%dls1%conit)
-      if ( dcon<=1.0D0 ) then
+      if ( m/=0 ) me%dls1%crate = max(0.2_wp*me%dls1%crate,del/delp)
+      dcon = del*min(1.0_wp,1.5_wp*me%dls1%crate)/(me%dls1%tesco(2,me%dls1%nq)*me%dls1%conit)
+      if ( dcon<=1.0_wp ) then
          !-----------------------------------------------------------------------
          !  The corrector has converged.  JCUR is set to 0
          !  to signal that the Jacobian involved may need updating later.
@@ -6389,7 +6384,7 @@ do
          me%dls1%jcur = 0
          if ( m==0 ) dsm = del/me%dls1%tesco(2,me%dls1%nq)
          if ( m>0 ) dsm = abs(me%dls1%h)*dvnorm(me%dls1%n,Acor,Ewt)/me%dls1%tesco(2,me%dls1%nq)
-         if ( dsm>1.0D0 ) then
+         if ( dsm>1.0_wp ) then
             !-----------------------------------------------------------------------
             !  The error test failed.  KFLAG keeps track of multiple failures.
             !  restore TN and the YH array to their previous values, and prepare
@@ -6406,8 +6401,8 @@ do
                   Yh1(i) = Yh1(i) - Yh1(i+Nyh)
                enddo
             enddo
-            me%dls1%rmax = 2.0D0
-            if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001D0 ) then
+            me%dls1%rmax = 2.0_wp
+            if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
                !-----------------------------------------------------------------------
                !  All returns are made through this section.  H is saved in HOLD
                !  to allow the caller to change H on the next step.
@@ -6419,7 +6414,7 @@ do
                goto 1300
             else
                iredo = 2
-               rhup = 0.0D0
+               rhup = 0.0_wp
                goto 900
             endif
          else
@@ -6455,14 +6450,14 @@ do
                !  accordingly.  If the order is to be increased, we compute one
                !  additional scaled derivative.
                !-----------------------------------------------------------------------
-               rhup = 0.0D0
+               rhup = 0.0_wp
                if ( me%dls1%l/=me%dls1%lmax ) then
                   do i = 1, me%dls1%n
                      Savf(i) = Acor(i) - Yh(i,me%dls1%lmax)
                   enddo
                   dup = abs(me%dls1%h)*dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
-                  exup = 1.0D0/(me%dls1%l+1)
-                  rhup = 1.0D0/(1.4D0*dup**exup+0.0000014D0)
+                  exup = 1.0_wp/(me%dls1%l+1)
+                  rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
                endif
                goto 900
             else
@@ -6479,7 +6474,7 @@ do
       else
          m = m + 1
          if ( m/=me%dls1%maxcor ) then
-            if ( m<2 .or. del<=2.0D0*delp ) then
+            if ( m<2 .or. del<=2.0_wp*delp ) then
                delp = del
                ires = 1
                call res(Neq,me%dls1%tn,Y,Savf,Savr,ires)
@@ -6512,7 +6507,7 @@ enddo
  700  continue
 me%dls1%icf = 2
 ncf = ncf + 1
-me%dls1%rmax = 2.0D0
+me%dls1%rmax = 2.0_wp
  800  continue
 me%dls1%tn = told
 i1 = me%dls1%nqnyh + 1
@@ -6527,9 +6522,9 @@ if ( ires==2 ) then
 elseif ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
    me%dls1%kflag = -5
 else
-   if ( abs(me%dls1%h)>me%dls1%hmin*1.00001D0 ) then
+   if ( abs(me%dls1%h)>me%dls1%hmin*1.00001_wp ) then
       if ( ncf/=me%dls1%mxncf ) then
-         rh = 0.25D0
+         rh = 0.25_wp
          me%dls1%ipup = me%dls1%miter
          iredo = 1
          rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
@@ -6544,13 +6539,13 @@ else
 endif
 goto 1300
  900  continue
-exsm = 1.0D0/me%dls1%l
-rhsm = 1.0D0/(1.2D0*dsm**exsm+0.0000012D0)
-rhdn = 0.0D0
+exsm = 1.0_wp/me%dls1%l
+rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
+rhdn = 0.0_wp
 if ( me%dls1%nq/=1 ) then
    ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
-   exdn = 1.0D0/me%dls1%nq
-   rhdn = 1.0D0/(1.3D0*ddn**exdn+0.0000013D0)
+   exdn = 1.0_wp/me%dls1%nq
+   rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
 endif
 if ( rhsm>=rhup ) then
    if ( rhsm>=rhdn ) then
@@ -6561,7 +6556,7 @@ if ( rhsm>=rhup ) then
 elseif ( rhup>rhdn ) then
    newq = me%dls1%l
    rh = rhup
-   if ( rh<1.1D0 ) then
+   if ( rh<1.1_wp ) then
       me%dls1%ialth = 3
       goto 1200
    else
@@ -6574,13 +6569,13 @@ elseif ( rhup>rhdn ) then
 endif
 newq = me%dls1%nq - 1
 rh = rhdn
-if ( me%dls1%kflag<0 .and. rh>1.0D0 ) rh = 1.0D0
+if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
  1000 continue
-if ( (me%dls1%kflag==0) .and. (rh<1.1D0) ) then
+if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
    me%dls1%ialth = 3
    goto 1200
 else
-   if ( me%dls1%kflag<=-2 ) rh = min(rh,0.1D0)
+   if ( me%dls1%kflag<=-2 ) rh = min(rh,0.1_wp)
    !-----------------------------------------------------------------------
    !  If there is a change of order, reset NQ, L, and the coefficients.
    !  In any case H is reset according to RH and the YH array is rescaled.
@@ -6775,21 +6770,21 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savx,Acor,Wm,Iwm,f,jac
 
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer, dimension(*) :: Neq
-real(kind=dp), dimension(*) :: Y
+real(wp), dimension(*) :: Y
 integer, intent(in) :: Nyh
-real(kind=dp), intent(inout), dimension(Nyh,*) :: Yh
-real(kind=dp), intent(inout), dimension(*) :: Yh1
-real(kind=dp), dimension(*) :: Ewt
-real(kind=dp), intent(inout), dimension(*) :: Savf
-real(kind=dp), intent(inout), dimension(*) :: Savx
-real(kind=dp), intent(inout), dimension(*) :: Acor
-real(kind=dp), dimension(*) :: Wm
+real(wp), intent(inout), dimension(Nyh,*) :: Yh
+real(wp), intent(inout), dimension(*) :: Yh1
+real(wp), dimension(*) :: Ewt
+real(wp), intent(inout), dimension(*) :: Savf
+real(wp), intent(inout), dimension(*) :: Savx
+real(wp), intent(inout), dimension(*) :: Acor
+real(wp), dimension(*) :: Wm
 integer, dimension(*) :: Iwm
 procedure(ode_f) :: f
 external :: jac
 external :: psol
 
-real(kind=dp) :: dcon, ddn, del, delp, dsm, dup, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, told
+real(wp) :: dcon, ddn, del, delp, dsm, dup, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, told
 integer :: i, i1, iredo, iret, j, jb, m, ncf, newq
 
 me%dls1%kflag = 0
@@ -6799,7 +6794,7 @@ me%dls1%ierpj = 0
 me%dls1%iersl = 0
 me%dls1%jcur = 0
 me%dls1%icf = 0
-delp = 0.0D0
+delp = 0.0_wp
 if ( me%dls1%jstart>0 ) goto 400
 if ( me%dls1%jstart==-1 ) then
 !-----------------------------------------------------------------------
@@ -6837,12 +6832,12 @@ if ( me%dls1%jstart==-1 ) then
    me%dls1%nqnyh = me%dls1%nq*Nyh
    me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
    me%dls1%el0 = me%dls1%el(1)
-   me%dls1%conit = 0.5D0/(me%dls1%nq+2)
+   me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
    me%dlpk%epcon = me%dls1%conit*me%dls1%tesco(2,me%dls1%nq)
    ddn = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(1,me%dls1%l)
-   exdn = 1.0D0/me%dls1%l
-   rhdn = 1.0D0/(1.3D0*ddn**exdn+0.0000013D0)
-   rh = min(rhdn,1.0D0)
+   exdn = 1.0_wp/me%dls1%l
+   rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
+   rh = min(rhdn,1.0_wp)
    iredo = 3
    if ( me%dls1%h==me%dls1%hold ) then
       rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
@@ -6865,10 +6860,10 @@ else
    me%dls1%nq = 1
    me%dls1%l = 2
    me%dls1%ialth = 2
-   me%dls1%rmax = 10000.0D0
-   me%dls1%rc = 0.0D0
-   me%dls1%el0 = 1.0D0
-   me%dls1%crate = 0.7D0
+   me%dls1%rmax = 10000.0_wp
+   me%dls1%rc = 0.0_wp
+   me%dls1%el0 = 1.0_wp
+   me%dls1%crate = 0.7_wp
    me%dls1%hold = me%dls1%h
    me%dls1%meo = me%dls1%meth
    me%dls1%nslp = 0
@@ -6888,7 +6883,7 @@ enddo
 me%dls1%nqnyh = me%dls1%nq*Nyh
 me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
 me%dls1%el0 = me%dls1%el(1)
-me%dls1%conit = 0.5D0/(me%dls1%nq+2)
+me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
 me%dlpk%epcon = me%dls1%conit*me%dls1%tesco(2,me%dls1%nq)
 select case (iret)
 case (2)
@@ -6911,8 +6906,8 @@ me%dls1%h = me%dls1%hold
 iredo = 3
  300  continue
 rh = min(rh,me%dls1%rmax)
-rh = rh/max(1.0D0,abs(me%dls1%h)*me%dls1%hmxi*rh)
-r = 1.0D0
+rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
+r = 1.0_wp
 do j = 2, me%dls1%l
    r = r*rh
    do i = 1, me%dls1%n
@@ -6923,7 +6918,7 @@ me%dls1%h = me%dls1%h*rh
 me%dls1%rc = me%dls1%rc*rh
 me%dls1%ialth = me%dls1%l
 if ( iredo==0 ) then
-   me%dls1%rmax = 10.0D0
+   me%dls1%rmax = 10.0_wp
    goto 1200
 endif
 !-----------------------------------------------------------------------
@@ -6937,11 +6932,11 @@ endif
 !-----------------------------------------------------------------------
  400  continue
 if ( me%dlpk%jacflg/=0 ) then
-   if ( abs(me%dls1%rc-1.0D0)>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
+   if ( abs(me%dls1%rc-1.0_wp)>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
    if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
 else
    me%dls1%ipup = 0
-   me%dls1%crate = 0.7D0
+   me%dls1%crate = 0.7_wp
 endif
 me%dls1%tn = me%dls1%tn + me%dls1%h
 i1 = me%dls1%nqnyh + 1
@@ -6974,13 +6969,13 @@ if ( me%dls1%ipup>0 ) then
 !-----------------------------------------------------------------------
    call dpkset(me,Neq,Y,Yh1,Ewt,Acor,Savf,Wm,Iwm,f,jac)
    me%dls1%ipup = 0
-   me%dls1%rc = 1.0D0
+   me%dls1%rc = 1.0_wp
    me%dls1%nslp = me%dls1%nst
-   me%dls1%crate = 0.7D0
+   me%dls1%crate = 0.7_wp
    if ( me%dls1%ierpj/=0 ) goto 800
 endif
 do i = 1, me%dls1%n
-   Acor(i) = 0.0D0
+   Acor(i) = 0.0_wp
 enddo
  600  continue
 if ( me%dls1%miter/=0 ) then
@@ -7019,9 +7014,9 @@ endif
 !  Test for convergence.  If M .gt. 0, an estimate of the convergence
 !  rate constant is stored in CRATE, and this is used in the test.
 !-----------------------------------------------------------------------
-if ( m/=0 ) me%dls1%crate = max(0.2D0*me%dls1%crate,del/delp)
-dcon = del*min(1.0D0,1.5D0*me%dls1%crate)/me%dlpk%epcon
-if ( dcon<=1.0D0 ) then
+if ( m/=0 ) me%dls1%crate = max(0.2_wp*me%dls1%crate,del/delp)
+dcon = del*min(1.0_wp,1.5_wp*me%dls1%crate)/me%dlpk%epcon
+if ( dcon<=1.0_wp ) then
 !-----------------------------------------------------------------------
 !  The corrector has converged.  JCUR is set to 0
 !  to signal that the Jacobian involved may need updating later.
@@ -7031,7 +7026,7 @@ if ( dcon<=1.0D0 ) then
    me%dls1%jcur = 0
    if ( m==0 ) dsm = del/me%dls1%tesco(2,me%dls1%nq)
    if ( m>0 ) dsm = dvnorm(me%dls1%n,Acor,Ewt)/me%dls1%tesco(2,me%dls1%nq)
-   if ( dsm>1.0D0 ) then
+   if ( dsm>1.0_wp ) then
 !-----------------------------------------------------------------------
 !  The error test failed.  KFLAG keeps track of multiple failures.
 !  Restore TN and the YH array to their previous values, and prepare
@@ -7049,8 +7044,8 @@ if ( dcon<=1.0D0 ) then
             Yh1(i) = Yh1(i) - Yh1(i+Nyh)
          enddo
       enddo
-      me%dls1%rmax = 2.0D0
-      if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001D0 ) then
+      me%dls1%rmax = 2.0_wp
+      if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
 !-----------------------------------------------------------------------
 !  All returns are made through this section.  H is saved in HOLD
 !  to allow the caller to change H on the next step.
@@ -7071,7 +7066,7 @@ if ( dcon<=1.0D0 ) then
             me%dls1%kflag = -1
             goto 1300
          else
-            rh = 0.1D0
+            rh = 0.1_wp
             rh = max(me%dls1%hmin/abs(me%dls1%h),rh)
             me%dls1%h = me%dls1%h*rh
             do i = 1, me%dls1%n
@@ -7092,7 +7087,7 @@ if ( dcon<=1.0D0 ) then
          endif
       else
          iredo = 2
-         rhup = 0.0D0
+         rhup = 0.0_wp
          goto 900
       endif
    else
@@ -7127,14 +7122,14 @@ if ( dcon<=1.0D0 ) then
 !  accordingly.  If the order is to be increased, we compute one
 !  additional scaled derivative.
 !-----------------------------------------------------------------------
-         rhup = 0.0D0
+         rhup = 0.0_wp
          if ( me%dls1%l/=me%dls1%lmax ) then
             do i = 1, me%dls1%n
                Savf(i) = Acor(i) - Yh(i,me%dls1%lmax)
             enddo
             dup = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
-            exup = 1.0D0/(me%dls1%l+1)
-            rhup = 1.0D0/(1.4D0*dup**exup+0.0000014D0)
+            exup = 1.0_wp/(me%dls1%l+1)
+            rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
          endif
          goto 900
       else
@@ -7151,7 +7146,7 @@ if ( dcon<=1.0D0 ) then
 else
    m = m + 1
    if ( m/=me%dls1%maxcor ) then
-      if ( m<2 .or. del<=2.0D0*delp ) then
+      if ( m<2 .or. del<=2.0_wp*delp ) then
          me%dlpk%mnewt = m
          delp = del
          call f(Neq,me%dls1%tn,Y,Savf)
@@ -7177,7 +7172,7 @@ endif
 me%dls1%icf = 2
 ncf = ncf + 1
 me%dlpk%ncfn = me%dlpk%ncfn + 1
-me%dls1%rmax = 2.0D0
+me%dls1%rmax = 2.0_wp
 me%dls1%tn = told
 i1 = me%dls1%nqnyh + 1
 do jb = 1, me%dls1%nq
@@ -7190,27 +7185,27 @@ enddo
 if ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
    me%dls1%kflag = -3
    goto 1300
-elseif ( abs(me%dls1%h)<=me%dls1%hmin*1.00001D0 ) then
+elseif ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
    me%dls1%kflag = -2
    goto 1300
 elseif ( ncf==me%dls1%mxncf ) then
    me%dls1%kflag = -2
    goto 1300
 else
-   rh = 0.5D0
+   rh = 0.5_wp
    me%dls1%ipup = me%dls1%miter
    iredo = 1
    rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
    goto 300
 endif
  900  continue
-exsm = 1.0D0/me%dls1%l
-rhsm = 1.0D0/(1.2D0*dsm**exsm+0.0000012D0)
-rhdn = 0.0D0
+exsm = 1.0_wp/me%dls1%l
+rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
+rhdn = 0.0_wp
 if ( me%dls1%nq/=1 ) then
    ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
-   exdn = 1.0D0/me%dls1%nq
-   rhdn = 1.0D0/(1.3D0*ddn**exdn+0.0000013D0)
+   exdn = 1.0_wp/me%dls1%nq
+   rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
 endif
 if ( rhsm>=rhup ) then
    if ( rhsm>=rhdn ) then
@@ -7221,7 +7216,7 @@ if ( rhsm>=rhup ) then
 elseif ( rhup>rhdn ) then
    newq = me%dls1%l
    rh = rhup
-   if ( rh<1.1D0 ) then
+   if ( rh<1.1_wp ) then
       me%dls1%ialth = 3
       goto 1200
    else
@@ -7234,13 +7229,13 @@ elseif ( rhup>rhdn ) then
 endif
 newq = me%dls1%nq - 1
 rh = rhdn
-if ( me%dls1%kflag<0 .and. rh>1.0D0 ) rh = 1.0D0
+if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
  1000 continue
-if ( (me%dls1%kflag==0) .and. (rh<1.1D0) ) then
+if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
    me%dls1%ialth = 3
    goto 1200
 else
-   if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2D0)
+   if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
 !-----------------------------------------------------------------------
 !  If there is a change of order, reset NQ, L, and the coefficients.
 !  In any case H is reset according to RH and the YH array is rescaled.
@@ -7258,7 +7253,7 @@ iret = 2
 goto 100
 
  1200 continue
-r = 1.0D0/me%dls1%tesco(2,me%dls1%nqu)
+r = 1.0_wp/me%dls1%tesco(2,me%dls1%nqu)
 do i = 1, me%dls1%n
    Acor(i) = Acor(i)*r
 enddo
@@ -7423,21 +7418,21 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savx,Acor,Wm,Iwm,f,jac,
 
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer, dimension(*) :: Neq
-real(kind=dp), dimension(*) :: Y
+real(wp), dimension(*) :: Y
 integer, intent(in) :: Nyh
-real(kind=dp), intent(inout), dimension(Nyh,*) :: Yh
-real(kind=dp), intent(inout), dimension(*) :: Yh1
-real(kind=dp), dimension(*) :: Ewt
-real(kind=dp), intent(inout), dimension(*) :: Savf
-real(kind=dp), intent(inout), dimension(*) :: Savx
-real(kind=dp), intent(inout), dimension(*) :: Acor
-real(kind=dp), dimension(*) :: Wm
+real(wp), intent(inout), dimension(Nyh,*) :: Yh
+real(wp), intent(inout), dimension(*) :: Yh1
+real(wp), dimension(*) :: Ewt
+real(wp), intent(inout), dimension(*) :: Savf
+real(wp), intent(inout), dimension(*) :: Savx
+real(wp), intent(inout), dimension(*) :: Acor
+real(wp), dimension(*) :: Wm
 integer, dimension(*) :: Iwm
 procedure(ode_f) :: f
 external :: jac
 external :: psol
 
-real(kind=dp) :: dcon, ddn, del, delp, dfnrm, drc, dsm, dup, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, roc, stiff, told
+real(wp) :: dcon, ddn, del, delp, dfnrm, drc, dsm, dup, exdn, exsm, exup, r, rh, rhdn, rhsm, rhup, roc, stiff, told
 integer :: i, i1, iredo, iret, j, jb, jok, m, ncf, newq, nslow
 
 me%dls1%kflag = 0
@@ -7447,7 +7442,7 @@ me%dls1%ierpj = 0
 me%dls1%iersl = 0
 me%dls1%jcur = 0
 me%dls1%icf = 0
-delp = 0.0D0
+delp = 0.0_wp
 if ( me%dls1%jstart>0 ) goto 400
 if ( me%dls1%jstart==-1 ) then
 !-----------------------------------------------------------------------
@@ -7485,12 +7480,12 @@ if ( me%dls1%jstart==-1 ) then
    me%dls1%nqnyh = me%dls1%nq*Nyh
    me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
    me%dls1%el0 = me%dls1%el(1)
-   me%dls1%conit = 0.5D0/(me%dls1%nq+2)
+   me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
    me%dlpk%epcon = me%dls1%conit*me%dls1%tesco(2,me%dls1%nq)
    ddn = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(1,me%dls1%l)
-   exdn = 1.0D0/me%dls1%l
-   rhdn = 1.0D0/(1.3D0*ddn**exdn+0.0000013D0)
-   rh = min(rhdn,1.0D0)
+   exdn = 1.0_wp/me%dls1%l
+   rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
+   rh = min(rhdn,1.0_wp)
    iredo = 3
    if ( me%dls1%h==me%dls1%hold ) then
       rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
@@ -7513,10 +7508,10 @@ else
    me%dls1%nq = 1
    me%dls1%l = 2
    me%dls1%ialth = 2
-   me%dls1%rmax = 10000.0D0
-   me%dls1%rc = 0.0D0
-   me%dls1%el0 = 1.0D0
-   me%dls1%crate = 0.7D0
+   me%dls1%rmax = 10000.0_wp
+   me%dls1%rc = 0.0_wp
+   me%dls1%el0 = 1.0_wp
+   me%dls1%crate = 0.7_wp
    me%dls1%hold = me%dls1%h
    me%dls1%meo = me%dls1%meth
    me%dls1%nslp = 0
@@ -7524,7 +7519,7 @@ else
    me%dls1%ipup = 0
    iret = 3
    me%dls%newt = 0
-   me%dls%stifr = 0.0D0
+   me%dls%stifr = 0.0_wp
 !-----------------------------------------------------------------------
 !  DCFODE is called to get all the integration coefficients for the
 !  current METH.  Then the EL vector and related constants are reset
@@ -7539,7 +7534,7 @@ enddo
 me%dls1%nqnyh = me%dls1%nq*Nyh
 me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
 me%dls1%el0 = me%dls1%el(1)
-me%dls1%conit = 0.5D0/(me%dls1%nq+2)
+me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
 me%dlpk%epcon = me%dls1%conit*me%dls1%tesco(2,me%dls1%nq)
 select case (iret)
 case (2)
@@ -7562,8 +7557,8 @@ me%dls1%h = me%dls1%hold
 iredo = 3
  300  continue
 rh = min(rh,me%dls1%rmax)
-rh = rh/max(1.0D0,abs(me%dls1%h)*me%dls1%hmxi*rh)
-r = 1.0D0
+rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
+r = 1.0_wp
 do j = 2, me%dls1%l
    r = r*rh
    do i = 1, me%dls1%n
@@ -7574,7 +7569,7 @@ me%dls1%h = me%dls1%h*rh
 me%dls1%rc = me%dls1%rc*rh
 me%dls1%ialth = me%dls1%l
 if ( iredo==0 ) then
-   me%dls1%rmax = 10.0D0
+   me%dls1%rmax = 10.0_wp
    goto 1200
 endif
 !-----------------------------------------------------------------------
@@ -7588,11 +7583,11 @@ endif
 !-----------------------------------------------------------------------
  400  continue
 if ( me%dls%newt==0 .or. me%dlpk%jacflg==0 ) then
-   drc = 0.0D0
+   drc = 0.0_wp
    me%dls1%ipup = 0
-   me%dls1%crate = 0.7D0
+   me%dls1%crate = 0.7_wp
 else
-   drc = abs(me%dls1%rc-1.0D0)
+   drc = abs(me%dls1%rc-1.0_wp)
    if ( drc>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
    if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
 endif
@@ -7617,8 +7612,8 @@ enddo
  500  continue
 m = 0
 me%dlpk%mnewt = 0
-stiff = 0.0D0
-roc = 0.05D0
+stiff = 0.0_wp
+roc = 0.05_wp
 nslow = 0
 do i = 1, me%dls1%n
    Y(i) = Yh(i,1)
@@ -7634,7 +7629,7 @@ if ( me%dls%newt/=0 .and. me%dls1%ipup>0 ) then
 !-----------------------------------------------------------------------
    jok = 1
    if ( me%dls1%nst==0 .or. me%dls1%nst>me%dls%nslj+50 ) jok = -1
-   if ( me%dls1%icf==1 .and. drc<0.2D0 ) jok = -1
+   if ( me%dls1%icf==1 .and. drc<0.2_wp ) jok = -1
    if ( me%dls1%icf==2 ) jok = -1
    if ( jok==-1 ) then
       me%dls%nslj = me%dls1%nst
@@ -7642,14 +7637,14 @@ if ( me%dls%newt/=0 .and. me%dls1%ipup>0 ) then
    endif
    call dsetpk(me,Neq,Y,Yh1,Ewt,Acor,Savf,jok,Wm,Iwm,f,jac)
    me%dls1%ipup = 0
-   me%dls1%rc = 1.0D0
-   drc = 0.0D0
+   me%dls1%rc = 1.0_wp
+   drc = 0.0_wp
    me%dls1%nslp = me%dls1%nst
-   me%dls1%crate = 0.7D0
+   me%dls1%crate = 0.7_wp
    if ( me%dls1%ierpj/=0 ) goto 800
 endif
 do i = 1, me%dls1%n
-   Acor(i) = 0.0D0
+   Acor(i) = 0.0_wp
 enddo
  600  continue
 if ( me%dls%newt/=0 ) then
@@ -7667,7 +7662,7 @@ if ( me%dls%newt/=0 ) then
    if ( me%dls1%iersl<0 ) goto 800
    if ( me%dls1%iersl>0 ) goto 700
    del = dvnorm(me%dls1%n,Savx,Ewt)
-   if ( del>1.0D-8 ) stiff = max(stiff,dfnrm/del)
+   if ( del>1.0e-8_wp ) stiff = max(stiff,dfnrm/del)
    do i = 1, me%dls1%n
       Acor(i) = Acor(i) + Savx(i)
       Y(i) = Yh(i,1) + me%dls1%el(1)*Acor(i)
@@ -7686,7 +7681,7 @@ else
       Y(i) = Yh(i,1) + me%dls1%el(1)*Savf(i)
       Acor(i) = Savf(i)
    enddo
-   stiff = 1.0D0
+   stiff = 1.0_wp
 endif
 !-----------------------------------------------------------------------
 !  Test for convergence.  If M .gt. 0, an estimate of the convergence
@@ -7695,11 +7690,11 @@ endif
 !  converging at a slow rate (.gt. 0.8 more than once), it is stopped.
 !-----------------------------------------------------------------------
 if ( m/=0 ) then
-   roc = max(0.05D0,del/delp)
-   me%dls1%crate = max(0.2D0*me%dls1%crate,roc)
+   roc = max(0.05_wp,del/delp)
+   me%dls1%crate = max(0.2_wp*me%dls1%crate,roc)
 endif
-dcon = del*min(1.0D0,1.5D0*me%dls1%crate)/me%dlpk%epcon
-if ( dcon<=1.0D0 ) then
+dcon = del*min(1.0_wp,1.5_wp*me%dls1%crate)/me%dlpk%epcon
+if ( dcon<=1.0_wp ) then
 !-----------------------------------------------------------------------
 !  The corrector has converged.  JCUR is set to 0 to signal that the
 !  preconditioner involved may need updating later.
@@ -7708,10 +7703,10 @@ if ( dcon<=1.0D0 ) then
 !  if it fails.
 !-----------------------------------------------------------------------
    me%dls1%jcur = 0
-   if ( me%dls%newt>0 ) me%dls%stifr = 0.5D0*(me%dls%stifr+stiff)
+   if ( me%dls%newt>0 ) me%dls%stifr = 0.5_wp*(me%dls%stifr+stiff)
    if ( m==0 ) dsm = del/me%dls1%tesco(2,me%dls1%nq)
    if ( m>0 ) dsm = dvnorm(me%dls1%n,Acor,Ewt)/me%dls1%tesco(2,me%dls1%nq)
-   if ( dsm>1.0D0 ) then
+   if ( dsm>1.0_wp ) then
 !-----------------------------------------------------------------------
 !  The error test failed.  KFLAG keeps track of multiple failures.
 !  Restore TN and the YH array to their previous values, and prepare
@@ -7729,8 +7724,8 @@ if ( dcon<=1.0D0 ) then
             Yh1(i) = Yh1(i) - Yh1(i+Nyh)
          enddo
       enddo
-      me%dls1%rmax = 2.0D0
-      if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001D0 ) then
+      me%dls1%rmax = 2.0_wp
+      if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
 !-----------------------------------------------------------------------
 !  All returns are made through this section.  H is saved in HOLD
 !  to allow the caller to change H on the next step.
@@ -7751,7 +7746,7 @@ if ( dcon<=1.0D0 ) then
             me%dls1%kflag = -1
             goto 1300
          else
-            rh = 0.1D0
+            rh = 0.1_wp
             rh = max(me%dls1%hmin/abs(me%dls1%h),rh)
             me%dls1%h = me%dls1%h*rh
             do i = 1, me%dls1%n
@@ -7772,7 +7767,7 @@ if ( dcon<=1.0D0 ) then
          endif
       else
          iredo = 2
-         rhup = 0.0D0
+         rhup = 0.0_wp
          goto 900
       endif
    else
@@ -7792,7 +7787,7 @@ if ( dcon<=1.0D0 ) then
       iredo = 0
       me%dls1%nst = me%dls1%nst + 1
       if ( me%dls%newt==0 ) me%dls%nsfi = me%dls%nsfi + 1
-      if ( me%dls%newt>0 .and. me%dls%stifr<1.5D0 ) me%dls%newt = 0
+      if ( me%dls%newt>0 .and. me%dls%stifr<1.5_wp ) me%dls%newt = 0
       me%dls1%hu = me%dls1%h
       me%dls1%nqu = me%dls1%nq
       do j = 1, me%dls1%l
@@ -7811,14 +7806,14 @@ if ( dcon<=1.0D0 ) then
 !  accordingly.  If the order is to be increased, we compute one
 !  additional scaled derivative.
 !-----------------------------------------------------------------------
-         rhup = 0.0D0
+         rhup = 0.0_wp
          if ( me%dls1%l/=me%dls1%lmax ) then
             do i = 1, me%dls1%n
                Savf(i) = Acor(i) - Yh(i,me%dls1%lmax)
             enddo
             dup = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
-            exup = 1.0D0/(me%dls1%l+1)
-            rhup = 1.0D0/(1.4D0*dup**exup+0.0000014D0)
+            exup = 1.0_wp/(me%dls1%l+1)
+            rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
          endif
          goto 900
       else
@@ -7835,9 +7830,9 @@ if ( dcon<=1.0D0 ) then
 else
    m = m + 1
    if ( m/=me%dls1%maxcor ) then
-      if ( m<2 .or. del<=2.0D0*delp ) then
-         if ( roc<=10.0D0 ) then
-            if ( roc>0.8D0 ) nslow = nslow + 1
+      if ( m<2 .or. del<=2.0_wp*delp ) then
+         if ( roc<=10.0_wp ) then
+            if ( roc>0.8_wp ) nslow = nslow + 1
             if ( nslow<2 ) then
                me%dlpk%mnewt = m
                delp = del
@@ -7868,7 +7863,7 @@ if ( me%dls%newt==0 ) then
    if ( me%dls1%nst==0 ) goto 800
    if ( me%dls1%miter==0 ) goto 800
    me%dls%newt = me%dls1%miter
-   me%dls%stifr = 1023.0D0
+   me%dls%stifr = 1023.0_wp
    me%dls1%ipup = me%dls1%miter
    goto 500
 endif
@@ -7880,7 +7875,7 @@ endif
 me%dls1%icf = 2
 ncf = ncf + 1
 me%dlpk%ncfn = me%dlpk%ncfn + 1
-me%dls1%rmax = 2.0D0
+me%dls1%rmax = 2.0_wp
 me%dls1%tn = told
 i1 = me%dls1%nqnyh + 1
 do jb = 1, me%dls1%nq
@@ -7893,27 +7888,27 @@ enddo
 if ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
    me%dls1%kflag = -3
    goto 1300
-elseif ( abs(me%dls1%h)<=me%dls1%hmin*1.00001D0 ) then
+elseif ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
    me%dls1%kflag = -2
    goto 1300
 elseif ( ncf==me%dls1%mxncf ) then
    me%dls1%kflag = -2
    goto 1300
 else
-   rh = 0.5D0
+   rh = 0.5_wp
    me%dls1%ipup = me%dls1%miter
    iredo = 1
    rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
    goto 300
 endif
  900  continue
-exsm = 1.0D0/me%dls1%l
-rhsm = 1.0D0/(1.2D0*dsm**exsm+0.0000012D0)
-rhdn = 0.0D0
+exsm = 1.0_wp/me%dls1%l
+rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
+rhdn = 0.0_wp
 if ( me%dls1%nq/=1 ) then
    ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
-   exdn = 1.0D0/me%dls1%nq
-   rhdn = 1.0D0/(1.3D0*ddn**exdn+0.0000013D0)
+   exdn = 1.0_wp/me%dls1%nq
+   rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
 endif
 if ( rhsm>=rhup ) then
    if ( rhsm>=rhdn ) then
@@ -7924,7 +7919,7 @@ if ( rhsm>=rhup ) then
 elseif ( rhup>rhdn ) then
    newq = me%dls1%l
    rh = rhup
-   if ( rh<1.1D0 ) then
+   if ( rh<1.1_wp ) then
       me%dls1%ialth = 3
       goto 1200
    else
@@ -7937,13 +7932,13 @@ elseif ( rhup>rhdn ) then
 endif
 newq = me%dls1%nq - 1
 rh = rhdn
-if ( me%dls1%kflag<0 .and. rh>1.0D0 ) rh = 1.0D0
+if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
  1000 continue
-if ( (me%dls1%kflag==0) .and. (rh<1.1D0) ) then
+if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
    me%dls1%ialth = 3
    goto 1200
 else
-   if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2D0)
+   if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
 !-----------------------------------------------------------------------
 !  If there is a change of order, reset NQ, L, and the coefficients.
 !  In any case H is reset according to RH and the YH array is rescaled.
@@ -7960,7 +7955,7 @@ me%dls1%l = me%dls1%nq + 1
 iret = 2
 goto 100
  1200 continue
-r = 1.0D0/me%dls1%tesco(2,me%dls1%nqu)
+r = 1.0_wp/me%dls1%tesco(2,me%dls1%nqu)
 do i = 1, me%dls1%n
    Acor(i) = Acor(i)*r
 enddo

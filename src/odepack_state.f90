@@ -1,37 +1,37 @@
 !> The internal state of the solvers (formerly COMMON blocks), and the
 !! routines that save and restore it (DSRC*).
 module odepack_state
+use odepack_kinds, only: wp
 implicit none
-integer,parameter :: dp=kind(0.0d0)
 private
 type dls002
-   real(kind=dp) :: stifr = 0.0_dp
+   real(wp) :: stifr = 0.0_wp
    integer       :: newt = 0, nsfi = 0, nslj = 0, njev = 0
 end type dls002
 
 type dlss01
-   real(kind=dp) :: con0 = 0.0_dp, conmin = 0.0_dp, ccmxj = 0.0_dp, psmall = 0.0_dp, rbig = 0.0_dp, seth = 0.0_dp
+   real(wp) :: con0 = 0.0_wp, conmin = 0.0_wp, ccmxj = 0.0_wp, psmall = 0.0_wp, rbig = 0.0_wp, seth = 0.0_wp
    integer       :: iplost = 0, iesp = 0, istatc = 0, iys = 0, iba = 0, ibian = 0, ibjan = 0, ibjgp = 0, ipian = 0, ipjan = 0, ipjgp = 0, ipigp = 0, ipr = 0, ipc = 0, ipic = 0, ipisp = 0, iprsp = 0
    integer       :: ipa = 0, lenyh = 0, lenyhm = 0, lenwk = 0, lreq = 0, lrat = 0, lrest = 0, lwmin = 0, moss = 0, msbj = 0, nslj = 0, ngp = 0, nlu = 0, nnz = 0, nsp = 0, nzl = 0, nzu = 0
 end type dlss01
 
 type dlsa01
-   real(kind=dp) :: tsw = 0.0_dp, cm1(12) = 0.0_dp, cm2(5) = 0.0_dp, pdest = 0.0_dp, pdlast = 0.0_dp, ratio = 0.0_dp, pdnorm = 0.0_dp
+   real(wp) :: tsw = 0.0_wp, cm1(12) = 0.0_wp, cm2(5) = 0.0_wp, pdest = 0.0_wp, pdlast = 0.0_wp, ratio = 0.0_wp, pdnorm = 0.0_wp
    integer       :: insufr = 0, insufi = 0, ixpr = 0, icount = 0, irflag = 0, jtyp = 0, mused = 0, mxordn = 0, mxords = 0
 end type dlsa01
 
 type dlsr01
-   real(kind=dp) :: alpha = 0.0_dp, x2 = 0.0_dp, t0 = 0.0_dp, tlast = 0.0_dp, toutc = 0.0_dp
+   real(wp) :: alpha = 0.0_wp, x2 = 0.0_wp, t0 = 0.0_wp, tlast = 0.0_wp, toutc = 0.0_wp
    integer       :: lg0 = 0, lg1 = 0, lgx = 0, imax = 0, last = 0, irfnd = 0, itaskc = 0, ngc = 0, nge = 0
 end type dlsr01
 
 type dlpk01
-   real(kind=dp) :: delt = 0.0_dp, epcon = 0.0_dp, sqrtn = 0.0_dp, rsqrtn = 0.0_dp
+   real(wp) :: delt = 0.0_wp, epcon = 0.0_wp, sqrtn = 0.0_wp, rsqrtn = 0.0_wp
    integer       :: jpre = 0, jacflg = 0, locwp = 0, lociwp = 0, lsavx = 0, kmp = 0, maxl = 0, mnewt = 0, nni = 0, nli = 0, nps = 0, ncfn = 0, ncfl = 0
    end type dlpk01
 
 type dls001
-   real(kind=dp) :: conit = 0.0_dp, crate = 0.0_dp, el(13) = 0.0_dp, elco(13,12) = 0.0_dp, hold = 0.0_dp, rmax = 0.0_dp, tesco(3,12) = 0.0_dp, ccmax = 0.0_dp, el0 = 0.0_dp, h = 0.0_dp, hmin = 0.0_dp, hmxi = 0.0_dp, hu = 0.0_dp, rc = 0.0_dp, tn = 0.0_dp, uround = 0.0_dp
+   real(wp) :: conit = 0.0_wp, crate = 0.0_wp, el(13) = 0.0_wp, elco(13,12) = 0.0_wp, hold = 0.0_wp, rmax = 0.0_wp, tesco(3,12) = 0.0_wp, ccmax = 0.0_wp, el0 = 0.0_wp, h = 0.0_wp, hmin = 0.0_wp, hmxi = 0.0_wp, hu = 0.0_wp, rc = 0.0_wp, tn = 0.0_wp, uround = 0.0_wp
    integer       :: init = 0, mxstep = 0, mxhnil = 0, nhnil = 0, nslast = 0, nyh = 0, ialth = 0, ipup = 0, lmax = 0, meo = 0
    integer       :: nqnyh = 0, nslp = 0, icf = 0, ierpj = 0, iersl = 0, jcur = 0, jstart = 0, kflag = 0, l = 0, lyh = 0
    integer       :: lewt = 0, lacor = 0, lsavf = 0, lwm = 0, liwm = 0, meth = 0, miter = 0, maxord = 0, maxcor = 0, msbp = 0
@@ -64,7 +64,7 @@ public :: dsrcpk
 contains
 recursive function return_dls1_real(me)
 class(odepack_class), intent(inout) :: me   !! the solver state
-real(kind=dp),allocatable :: return_dls1_real(:)
+real(wp),allocatable :: return_dls1_real(:)
 
    return_dls1_real=[ me%dls1%conit, me%dls1%crate, me%dls1%el(:), me%dls1%elco(:,:), me%dls1%hold, &
                     & me%dls1%rmax, me%dls1%tesco(:,:), me%dls1%ccmax, me%dls1%el0, me%dls1%h, me%dls1%hmin, &
@@ -87,7 +87,7 @@ end function return_dls1_int
 
 recursive subroutine set_dls1_real(me,r)
 class(odepack_class), intent(inout) :: me   !! the solver state
-real(kind=dp),intent(in) :: r(218)
+real(wp),intent(in) :: r(218)
    me%dls1%conit        =  r(1)
    me%dls1%crate        =  r(2)
    me%dls1%el           =  r(3:15)
@@ -182,7 +182,7 @@ recursive subroutine dsrcar(me,Rsav,Isav,Job)
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer,parameter  ::  LENRLS = 218, LENILS = 37
 !
-real(kind=dp),intent(inout) :: Rsav(*)
+real(wp),intent(inout) :: Rsav(*)
 integer,intent(inout)       :: Isav(*)
 integer,intent(in)          :: Job
 !
@@ -314,7 +314,7 @@ recursive subroutine dsrckr(me,Rsav,Isav,Job)
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer, parameter  ::  LENRLS = 218, LENILS = 37
 !
-real(kind=dp),intent(inout) :: Rsav(*)
+real(wp),intent(inout) :: Rsav(*)
 integer,intent(inout)       :: Isav(*)
 integer,intent(in)          :: Job
 !
@@ -461,7 +461,7 @@ recursive subroutine dsrcma(me,Rsav,Isav,Job)
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer,parameter  ::  LENRLS = 218 , LENILS = 37
 !
-real(kind=dp),intent(inout) :: Rsav(*)
+real(wp),intent(inout) :: Rsav(*)
 integer,intent(inout)       :: Isav(*)
 integer,intent(in)          :: Job
 !
@@ -550,7 +550,7 @@ end subroutine dsrcma
 !-----------------------------------------------------------------------
 recursive subroutine dsrcms (me,rsav, isav, job)
 class(odepack_class), intent(inout) :: me   !! the solver state
-real(kind=dp),intent(inout) :: Rsav(*)
+real(wp),intent(inout) :: Rsav(*)
 integer,intent(inout)       :: Isav(*)
 integer,intent(in)          :: Job
 
@@ -715,7 +715,7 @@ end subroutine dsrcms
 !-----------------------------------------------------------------------
 recursive subroutine dsrcom (me,rsav, isav, job)
 class(odepack_class), intent(inout) :: me   !! the solver state
-real(kind=dp)      :: Rsav(*)
+real(wp)      :: Rsav(*)
 integer            :: Isav(*)
 integer,intent(in) :: Job
 
@@ -769,7 +769,7 @@ end subroutine dsrcom
 recursive subroutine dsrcpk (me,rsav, isav, job)
 
 class(odepack_class), intent(inout) :: me   !! the solver state
-real(kind=dp)      :: Rsav(*)
+real(wp)      :: Rsav(*)
 integer            :: Isav(*)
 integer,intent(in) :: Job
 

@@ -1,11 +1,11 @@
 !> The Krylov linear solvers used by DLSODPK and DLSODKR.
 module odepack_krylov
+use odepack_kinds, only: wp
 use odepack_interfaces
 use odepack_state
 use odepack_norms
 use odepack_linalg
 implicit none
-integer,parameter :: dp=kind(0.0d0)
 private
 public :: dpcg
 public :: dpcgs
@@ -65,20 +65,20 @@ recursive subroutine datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
 
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer                     :: Neq(*)
-real(kind=dp)               :: Y(*)
-real(kind=dp),intent(in)    :: Savf(*)
-real(kind=dp)               :: P(*)
-real(kind=dp)               :: Wght(*)
-real(kind=dp),intent(in)    :: Hl0
-real(kind=dp)               :: Wk(*)
+real(wp)               :: Y(*)
+real(wp),intent(in)    :: Savf(*)
+real(wp)               :: P(*)
+real(wp)               :: Wght(*)
+real(wp),intent(in)    :: Hl0
+real(wp)               :: Wk(*)
 procedure(ode_f) :: f
-real(kind=dp),intent(inout) :: W(*)
+real(wp),intent(inout) :: W(*)
 
-real(kind=dp) :: fac, pnrm, rpnrm
+real(wp) :: fac, pnrm, rpnrm
 integer :: i
 
    pnrm = dvnorm(me%dls1%n,P,Wght)
-   rpnrm = 1.0D0/pnrm
+   rpnrm = 1.0_wp/pnrm
    !X!call dcopy(dls1%n,Y,1,W,1)
    W(1:me%dls1%n) = Y(1:me%dls1%n)!X!
 
@@ -180,27 +180,27 @@ end subroutine datp
 !!
 !! In addition, this routine uses the Common variables TN, N, NFE.
 !-----------------------------------------------------------------------
-recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,f,psol,Z,Vtem,Wp,Iwp,Hl0,Jpre,Ier,Npsl)
+recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,f,psol,Z,Vtem,wpre,Iwp,Hl0,Jpre,Ier,Npsl)
 
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer                     :: Neq(*)
-real(kind=dp)               :: Y(*)
-real(kind=dp)               :: Savf(*)
-real(kind=dp),intent(in)    :: V(*)
-real(kind=dp),intent(in)    :: Wght(*)
-real(kind=dp)               :: Ftem(*)
+real(wp)               :: Y(*)
+real(wp)               :: Savf(*)
+real(wp),intent(in)    :: V(*)
+real(wp),intent(in)    :: Wght(*)
+real(wp)               :: Ftem(*)
 procedure(ode_f) :: f
 procedure(krylov_psol) :: psol
-real(kind=dp),intent(inout) :: Z(*)
-real(kind=dp),intent(inout) :: Vtem(*)
-real(kind=dp),intent(inout) :: Wp(*)
+real(wp),intent(inout) :: Z(*)
+real(wp),intent(inout) :: Vtem(*)
+real(wp),intent(inout) :: wpre(*)
 integer                     :: Iwp(*)
-real(kind=dp)               :: Hl0
+real(wp)               :: Hl0
 integer, intent(inout)      :: Jpre
 integer, intent(inout)      :: Ier
 integer, intent(inout)      :: Npsl
 
-real(kind=dp) :: fac, rnorm, tempn
+real(wp) :: fac, rnorm, tempn
 integer :: i
 
    !  Set VTEM = D * V.
@@ -213,7 +213,7 @@ integer :: i
    if ( Jpre>=2 ) then
 
       !  JPRE = 2 or 3.  Apply inverse of right preconditioner to VTEM.
-      call psol(Neq,me%dls1%tn,Y,Savf,Ftem,Hl0,Wp,Iwp,Vtem,2,Ier)
+      call psol(Neq,me%dls1%tn,Y,Savf,Ftem,Hl0,wpre,Iwp,Vtem,2,Ier)
       Npsl = Npsl + 1
 
       if ( Ier/=0 ) return
@@ -224,7 +224,7 @@ integer :: i
       enddo
 
       tempn = dnrm2(me%dls1%n,Z,1)
-      rnorm = 1.0D0/tempn
+      rnorm = 1.0_wp/tempn
 
       !  Save Y in Z and increment Y by VTEM/norm.
       !X!call dcopy(dls1%n,Y,1,Z,1)
@@ -264,7 +264,7 @@ integer :: i
 
    !  Apply inverse of left preconditioner to Z, if nontrivial.
    if ( Jpre/=0 .and. Jpre/=2 ) then
-      call psol(Neq,me%dls1%tn,Y,Savf,Ftem,Hl0,Wp,Iwp,Z,1,Ier)
+      call psol(Neq,me%dls1%tn,Y,Savf,Ftem,Hl0,wpre,Iwp,Z,1,Ier)
       Npsl = Npsl + 1
       if ( Ier/=0 ) return
    endif
@@ -341,16 +341,16 @@ end subroutine datv
 !-----------------------------------------------------------------------
 recursive subroutine dorthog(Vnew,V,Hes,N,Ll,Ldhes,Kmp,Snormw)
 
-real(kind=dp)               :: Vnew(*)
+real(wp)               :: Vnew(*)
 integer                     :: N
-real(kind=dp)               :: V(N,*)
+real(wp)               :: V(N,*)
 integer,intent(in)          :: Ldhes
-real(kind=dp),intent(inout) :: Hes(Ldhes,*)
+real(wp),intent(inout) :: Hes(Ldhes,*)
 integer,intent(in)          :: Ll
 integer,intent(in)          :: Kmp
-real(kind=dp),intent(inout) :: Snormw
+real(wp),intent(inout) :: Snormw
 
-real(kind=dp) :: arg, sumdsq, tem, vnrm
+real(wp) :: arg, sumdsq, tem, vnrm
 integer       :: i, i0
 
    !  Get norm of unaltered VNEW for later use. ----------------------------
@@ -374,18 +374,18 @@ integer       :: i, i0
    !  finally, correct SNORMW using the dot products involved.
    !-----------------------------------------------------------------------
    Snormw = dnrm2(N,Vnew,1)
-   if ( vnrm+0.001D0*Snormw/=vnrm ) return
-   sumdsq = 0.0D0
+   if ( vnrm+0.001_wp*Snormw/=vnrm ) return
+   sumdsq = 0.0_wp
    do i = i0 , Ll
       tem = -ddot(N,V(1,i),1,Vnew,1)
-      if ( Hes(i,Ll)+0.001D0*tem/=Hes(i,Ll) ) then
+      if ( Hes(i,Ll)+0.001_wp*tem/=Hes(i,Ll) ) then
          Hes(i,Ll) = Hes(i,Ll) - tem
          call daxpy(N,tem,V(1,i),1,Vnew,1)
          sumdsq = sumdsq + tem**2
       endif
    enddo
-   if ( sumdsq==0.0D0 ) return
-   arg = max(0.0D0,Snormw**2-sumdsq)
+   if ( sumdsq==0.0_wp ) return
+   arg = max(0.0_wp,Snormw**2-sumdsq)
    Snormw = sqrt(arg)
 
 end subroutine dorthog
@@ -459,14 +459,14 @@ end subroutine dorthog
 recursive subroutine dhefa(A,Lda,N,Ipvt,Info,Job)
 !
 integer , intent(in)          :: Lda
-real(kind=dp) , intent(inout) :: A(Lda,*)
+real(wp) , intent(inout) :: A(Lda,*)
 integer , intent(in)          :: N
 integer , intent(inout)       :: Ipvt(*)
 integer , intent(out)         :: Info
 integer , intent(in)          :: Job
 !
 integer :: j , k , km1 , kp1 , l , nm1
-real(kind=dp) :: t
+real(wp) :: t
 !
    if ( Job>1 ) then
    !
@@ -503,7 +503,7 @@ real(kind=dp) :: t
    !
    !         Zero pivot implies this column already triangularized
    !
-      if ( A(l,nm1)==0.0D0 ) then
+      if ( A(l,nm1)==0.0_wp ) then
          Info = nm1
       else
    !
@@ -517,7 +517,7 @@ real(kind=dp) :: t
    !
    !            Compute multipliers
    !
-         t = -1.0D0/A(nm1,nm1)
+         t = -1.0_wp/A(nm1,nm1)
          A(N,nm1) = A(N,nm1)*t
    !
    !            Row elimination with column indexing
@@ -530,7 +530,7 @@ real(kind=dp) :: t
          A(N,N) = A(N,N) + t*A(N,nm1)
       endif
       Ipvt(N) = N
-      if ( A(N,N)==0.0D0 ) Info = N
+      if ( A(N,N)==0.0_wp ) Info = N
    else
    !
    !  A new facorization is desired.  This is essentially the LINPACK
@@ -552,7 +552,7 @@ real(kind=dp) :: t
    !
    !         Zero pivot implies this column already triangularized
    !
-            if ( A(l,k)==0.0D0 ) then
+            if ( A(l,k)==0.0_wp ) then
                Info = k
             else
    !
@@ -566,7 +566,7 @@ real(kind=dp) :: t
    !
    !            Compute multipliers
    !
-               t = -1.0D0/A(k,k)
+               t = -1.0_wp/A(k,k)
                A(k+1,k) = A(k+1,k)*t
    !
    !            Row elimination with column indexing
@@ -583,7 +583,7 @@ real(kind=dp) :: t
          enddo
       endif
       Ipvt(N) = N
-      if ( A(N,N)==0.0D0 ) Info = N
+      if ( A(N,N)==0.0_wp ) Info = N
       return
    endif
 end subroutine dhefa
@@ -629,13 +629,13 @@ end subroutine dhefa
 recursive subroutine dhesl(A,Lda,N,Ipvt,B)
 !
 integer,intent(in)           :: Lda
-real(kind=dp)                :: A(Lda,*)
+real(wp)                :: A(Lda,*)
 integer,intent(in)           :: N
 integer,intent(in)           :: Ipvt(*)
-real(kind=dp),intent(inout)  :: B(*)
+real(wp),intent(inout)  :: B(*)
 !
 integer :: k , kb , l , nm1
-real(kind=dp) :: t
+real(wp) :: t
 !
 !
 nm1 = N - 1
@@ -722,13 +722,13 @@ end subroutine dhesl
 recursive subroutine dheqr(A,Lda,N,Q,Info,Ijob)
 !
 integer,intent(in)          :: Lda
-real(kind=dp),intent(inout) :: A(Lda,*)
+real(wp),intent(inout) :: A(Lda,*)
 integer,intent(in)          :: N
-real(kind=dp),intent(inout) :: Q(*)
+real(wp),intent(inout) :: Q(*)
 integer,intent(out)         :: Info
 integer,intent(in)          :: Ijob
 !
-real(kind=dp) :: c , s , t , t1 , t2
+real(wp) :: c , s , t , t1 , t2
 integer :: i , iq , j , k , km1 , kp1 , nm1
 !
 if ( Ijob>1 ) then
@@ -757,23 +757,23 @@ if ( Ijob>1 ) then
    Info = 0
    t1 = A(N,N)
    t2 = A(N+1,N)
-   if ( t2==0.0D0 ) then
-      c = 1.0D0
-      s = 0.0D0
+   if ( t2==0.0_wp ) then
+      c = 1.0_wp
+      s = 0.0_wp
    elseif ( abs(t2)<abs(t1) ) then
       t = t2/t1
-      c = 1.0D0/sqrt(1.0D0+t*t)
+      c = 1.0_wp/sqrt(1.0_wp+t*t)
       s = -c*t
    else
       t = t1/t2
-      s = -1.0D0/sqrt(1.0D0+t*t)
+      s = -1.0_wp/sqrt(1.0_wp+t*t)
       c = -s*t
    endif
    iq = 2*N - 1
    Q(iq) = c
    Q(iq+1) = s
    A(N,N) = c*t1 - s*t2
-   if ( A(N,N)==0.0D0 ) Info = N
+   if ( A(N,N)==0.0_wp ) Info = N
 else
 !
 !  A new facorization is desired.
@@ -806,22 +806,22 @@ else
       iq = 2*km1 + 1
       t1 = A(k,k)
       t2 = A(kp1,k)
-      if ( t2==0.0D0 ) then
-         c = 1.0D0
-         s = 0.0D0
+      if ( t2==0.0_wp ) then
+         c = 1.0_wp
+         s = 0.0_wp
       elseif ( abs(t2)<abs(t1) ) then
          t = t2/t1
-         c = 1.0D0/sqrt(1.0D0+t*t)
+         c = 1.0_wp/sqrt(1.0_wp+t*t)
          s = -c*t
       else
          t = t1/t2
-         s = -1.0D0/sqrt(1.0D0+t*t)
+         s = -1.0_wp/sqrt(1.0_wp+t*t)
          c = -s*t
       endif
       Q(iq) = c
       Q(iq+1) = s
       A(k,k) = c*t1 - s*t2
-      if ( A(k,k)==0.0D0 ) Info = k
+      if ( A(k,k)==0.0_wp ) Info = k
    enddo
    return
 endif
@@ -874,12 +874,12 @@ end subroutine dheqr
 recursive subroutine dhels(A,Lda,N,Q,B)
 !
 integer,intent(in)          :: Lda
-real(kind=dp)               :: A(Lda,*)
+real(wp)               :: A(Lda,*)
 integer,intent(in)          :: N
-real(kind=dp),intent(in)    :: Q(*)
-real(kind=dp),intent(inout) :: B(*)
+real(wp),intent(in)    :: Q(*)
+real(wp),intent(inout) :: B(*)
 !
-real(kind=dp) :: c , s , t , t1 , t2
+real(wp) :: c , s , t , t1 , t2
 integer :: iq , k , kb , kp1
 !
 !         Minimize (b-A*x, b-A*x)
@@ -1035,31 +1035,31 @@ end subroutine dhels
 !!               -1 means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,V,Hes,Ipvt,Liom,Wp,Iwp,Wk,Iflag)
+recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,V,Hes,Ipvt,Liom,wpre,Iwp,Wk,Iflag)
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer , dimension(*) :: Neq
-real(kind=dp) :: Tn
-real(kind=dp) , dimension(*) :: Y
-real(kind=dp) , dimension(*) :: Savf
-real(kind=dp) , intent(inout) , dimension(*) :: B
-real(kind=dp) , dimension(*) :: Wght
+real(wp) :: Tn
+real(wp) , dimension(*) :: Y
+real(wp) , dimension(*) :: Savf
+real(wp) , intent(inout) , dimension(*) :: B
+real(wp) , dimension(*) :: Wght
 integer :: N
 integer :: Maxl
 integer :: Kmp
-real(kind=dp) , intent(inout) :: Delta
-real(kind=dp) :: Hl0
+real(wp) , intent(inout) :: Delta
+real(wp) :: Hl0
 integer :: Jpre
 integer , intent(in) :: Mnewt
 external :: f
 !
-real(kind=dp) :: bnrm , bnrm0 , prod , rho , snormw , tem
-real(kind=dp) , intent(inout) , dimension(Maxl,Maxl) :: Hes
+real(wp) :: bnrm , bnrm0 , prod , rho , snormw , tem
+real(wp) , intent(inout) , dimension(Maxl,Maxl) :: Hes
 integer :: i , ier , info , j , k , ll , lm1
 integer , intent(out) :: Iflag , Liom , Npsl
 integer , dimension(*) :: Ipvt , Iwp
-real(kind=dp) , dimension(N,*) :: V
-real(kind=dp) , dimension(*) :: Wk , Wp , X
+real(wp) , dimension(N,*) :: V
+real(wp) , dimension(*) :: Wk , wpre , X
 procedure(krylov_psol) :: psol
    !
    Iflag = 0
@@ -1078,7 +1078,7 @@ procedure(krylov_psol) :: psol
       !  Apply inverse of left preconditioner to vector b. --------------------
       ier = 0
       if ( Jpre/=0 .and. Jpre/=2 ) then
-         call psol(Neq,Tn,Y,Savf,Wk,Hl0,Wp,Iwp,B,1,ier)
+         call psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,B,1,ier)
          Npsl = 1
          if ( ier/=0 )then
             !  This block handles error returns forced by routine PSOL.
@@ -1093,19 +1093,19 @@ procedure(krylov_psol) :: psol
          bnrm = dnrm2(N,V,1)
          Delta = Delta*(bnrm/bnrm0)
       endif
-      tem = 1.0D0/bnrm
+      tem = 1.0_wp/bnrm
       call dscal(N,tem,V(1,1),1)
       !  Zero out the HES array. ----------------------------------------------
       do j = 1 , Maxl
          do i = 1 , Maxl
-            Hes(i,j) = 0.0D0
+            Hes(i,j) = 0.0_wp
          enddo
       enddo
       !-----------------------------------------------------------------------
       !  Main loop on LL = l to compute the vectors V(*,2) to V(*,MAXL).
       !  The running product PROD is needed for the convergence test.
       !-----------------------------------------------------------------------
-      prod = 1.0D0
+      prod = 1.0_wp
       do ll = 1 , Maxl
          Liom = ll
          !-----------------------------------------------------------------------
@@ -1114,7 +1114,7 @@ procedure(krylov_psol) :: psol
          !  Call routine DORTHOG to orthogonalize the new vector vnew = V(*,l+1).
          !  Call routine DHEFA to update the factors of HES.
          !-----------------------------------------------------------------------
-         call datv(me,Neq,Y,Savf,V(1,ll),Wght,X,f,psol,V(1,ll+1),Wk,Wp,Iwp,Hl0,Jpre,ier,Npsl)
+         call datv(me,Neq,Y,Savf,V(1,ll),Wght,X,f,psol,V(1,ll+1),Wk,wpre,Iwp,Hl0,Jpre,ier,Npsl)
          if ( ier/=0 ) then
             !  This block handles error returns forced by routine PSOL.
             if ( ier<0 ) Iflag = -1
@@ -1145,12 +1145,12 @@ procedure(krylov_psol) :: psol
             !  If vnew = 0 or l = MAXL, take an error return with IFLAG = 2.
             !  otherwise, continue the iteration without a convergence test.
             !-----------------------------------------------------------------------
-            if ( snormw==0.0D0 ) exit IFDELTA
+            if ( snormw==0.0_wp ) exit IFDELTA
             if ( ll==Maxl ) exit IFDELTA
          endif
          !  If l .lt. MAXL, store HES(l+1,l) and normalize the vector v(*,l+1).
          Hes(ll+1,ll) = snormw
-         tem = 1.0D0/snormw
+         tem = 1.0_wp/snormw
          call dscal(N,tem,V(1,ll+1),1)
       enddo
       !-----------------------------------------------------------------------
@@ -1158,7 +1158,7 @@ procedure(krylov_psol) :: psol
       !  If RHO is not too large, compute a solution anyway and return with
       !  IFLAG = 1.  Otherwise return with IFLAG = 2.
       !-----------------------------------------------------------------------
-      if ( rho<=1.0D0 ) then
+      if ( rho<=1.0_wp ) then
          Iflag = 1
          call approximate()
          return
@@ -1169,7 +1169,7 @@ procedure(krylov_psol) :: psol
       endif
    elseif ( Mnewt>0 ) then
       do i = 1 , N
-         X(i) = 0.0D0
+         X(i) = 0.0_wp
       enddo
       return
    else
@@ -1191,12 +1191,12 @@ recursive subroutine approximate()
    integer :: ll
    ll = Liom
    do k = 1 , ll
-      B(k) = 0.0D0
+      B(k) = 0.0_wp
    enddo
    B(1) = bnrm
    call dhesl(Hes,Maxl,ll,Ipvt,B)
    do k = 1 , N
-      X(k) = 0.0D0
+      X(k) = 0.0_wp
    enddo
    do i = 1 , ll
       call daxpy(N,B(i),V(1,i),1,X,1)
@@ -1205,7 +1205,7 @@ recursive subroutine approximate()
       X(i) = X(i)/Wght(i)
    enddo
    if ( Jpre<=1 ) return
-   call psol(Neq,Tn,Y,Savf,Wk,Hl0,Wp,Iwp,X,2,ier)
+   call psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,X,2,ier)
    Npsl = Npsl + 1
    if ( ier==0 ) return
    !-----------------------------------------------------------------------
@@ -1363,38 +1363,38 @@ end subroutine dspiom
 !!     -1 | means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,V,Hes,Q,Lgmr,Wp,Iwp,Wk,Dl,Iflag)
+recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,V,Hes,Q,Lgmr,wpre,Iwp,Wk,Dl,Iflag)
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer                     :: Neq(*)
-real(kind=dp)               :: Tn
-real(kind=dp)               :: Y(*)
-real(kind=dp)               :: Savf(*)
-real(kind=dp),intent(inout) :: B(*)
-real(kind=dp)               :: Wght(*)
+real(wp)               :: Tn
+real(wp)               :: Y(*)
+real(wp)               :: Savf(*)
+real(wp),intent(inout) :: B(*)
+real(wp)               :: Wght(*)
 integer                     :: N
 integer,intent(in)          :: Maxl
 integer                     :: Maxlp1
 integer                     :: Kmp
-real(kind=dp),intent(inout) :: Delta
-real(kind=dp)               :: Hl0
+real(wp),intent(inout) :: Delta
+real(wp)               :: Hl0
 integer                     :: Jpre
 integer,intent(in)          :: Mnewt
 external :: f
 procedure(krylov_psol) :: psol
 integer,intent(out)         :: Npsl
-real(kind=dp),intent(inout) :: X(*)
-real(kind=dp),intent(inout) :: V(N,*)
-real(kind=dp)               :: Hes(Maxlp1,*)
-real(kind=dp),intent(inout) :: Q(*)
+real(wp),intent(inout) :: X(*)
+real(wp),intent(inout) :: V(N,*)
+real(wp)               :: Hes(Maxlp1,*)
+real(wp),intent(inout) :: Q(*)
 integer,intent(out)         :: Lgmr
-real(kind=dp),intent(inout) :: Wp(*)
+real(wp),intent(inout) :: wpre(*)
 integer                     :: Iwp(*)
-real(kind=dp),intent(inout) :: Wk(*)
-real(kind=dp),intent(inout) :: Dl(*)
+real(wp),intent(inout) :: Wk(*)
+real(wp),intent(inout) :: Dl(*)
 integer,intent(out)         :: Iflag
 !
-real(kind=dp) :: bnrm , bnrm0 , c , dlnrm , prod , rho , s , snormw , tem
+real(wp) :: bnrm , bnrm0 , c , dlnrm , prod , rho , s , snormw , tem
 integer :: i , i2 , ier , info , ip1 , j , k , ll , llp1
 !
 Iflag = 0
@@ -1415,7 +1415,7 @@ if ( bnrm0>Delta ) then
    !  Apply inverse of left preconditioner to vector b. --------------------
    ier = 0
    if ( Jpre/=0 .and. Jpre/=2 ) then
-      call psol(Neq,Tn,Y,Savf,Wk,Hl0,Wp,Iwp,B,1,ier)
+      call psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,B,1,ier)
       Npsl = 1
       if ( ier/=0 ) then
          !-----------------------------------------------------------------------
@@ -1432,19 +1432,19 @@ if ( bnrm0>Delta ) then
       bnrm = dnrm2(N,V,1)
       Delta = Delta*(bnrm/bnrm0)
    endif
-   tem = 1.0D0/bnrm
+   tem = 1.0_wp/bnrm
    call dscal(N,tem,V(1,1),1)
    !  Zero out the HES array. ----------------------------------------------
    do j = 1 , Maxl
       do i = 1 , Maxlp1
-         Hes(i,j) = 0.0D0
+         Hes(i,j) = 0.0_wp
       enddo
    enddo
    !-----------------------------------------------------------------------
    !  Main loop to compute the vectors V(*,2) to V(*,MAXL).
    !  The running product PROD is needed for the convergence test.
    !-----------------------------------------------------------------------
-   prod = 1.0D0
+   prod = 1.0_wp
    do ll = 1 , Maxl
       Lgmr = ll
       !-----------------------------------------------------------------------
@@ -1453,7 +1453,7 @@ if ( bnrm0>Delta ) then
       !  Call routine DORTHOG to orthogonalize the new vector VNEW = V(*,LL+1).
       !  Call routine DHEQR to update the factors of HES.
       !-----------------------------------------------------------------------
-      call datv(me,Neq,Y,Savf,V(1,ll),Wght,X,f,psol,V(1,ll+1),Wk,Wp,Iwp,Hl0,Jpre,ier,Npsl)
+      call datv(me,Neq,Y,Savf,V(1,ll),Wght,X,f,psol,V(1,ll+1),Wk,wpre,Iwp,Hl0,Jpre,ier,Npsl)
       if ( ier/=0 ) then
             !-----------------------------------------------------------------------
             !  This block handles error returns forced by routine PSOL.
@@ -1512,10 +1512,10 @@ if ( bnrm0>Delta ) then
       !-----------------------------------------------------------------------
       !  Rescale so that the norm of V(1,LL+1) is one.
       !-----------------------------------------------------------------------
-      tem = 1.0D0/snormw
+      tem = 1.0_wp/snormw
       call dscal(N,tem,V(1,ll+1),1)
    enddo
-   if ( rho<=1.0D0 ) then
+   if ( rho<=1.0_wp ) then
       Iflag = 1
       call approximate()
       return
@@ -1526,7 +1526,7 @@ if ( bnrm0>Delta ) then
    endif
 elseif ( Mnewt>0 ) then
    do i = 1 , N
-      X(i) = 0.0D0
+      X(i) = 0.0_wp
    enddo
    return
 else
@@ -1549,12 +1549,12 @@ recursive subroutine approximate
    ll = Lgmr
    llp1 = ll + 1
    do k = 1 , llp1
-      B(k) = 0.0D0
+      B(k) = 0.0_wp
    enddo
    B(1) = bnrm
    call dhels(Hes,Maxlp1,ll,Q,B)
    do k = 1 , N
-      X(k) = 0.0D0
+      X(k) = 0.0_wp
    enddo
    do i = 1 , ll
       call daxpy(N,B(i),V(1,i),1,X,1)
@@ -1563,7 +1563,7 @@ recursive subroutine approximate
       X(i) = X(i)/Wght(i)
    enddo
    if ( Jpre<=1 ) return
-   call psol(Neq,Tn,Y,Savf,Wk,Hl0,Wp,Iwp,X,2,ier)
+   call psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,X,2,ier)
    Npsl = Npsl + 1
    if ( ier/=0 ) then
             !-----------------------------------------------------------------------
@@ -1686,48 +1686,48 @@ end subroutine dspigmr
 !!               -1 means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,P,W,Z,Lpcg,Wp,Iwp,Wk,Iflag)
+recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,P,W,Z,Lpcg,wpre,Iwp,Wk,Iflag)
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer                      :: Neq(*)
-real(kind=dp)                :: Tn
-real(kind=dp)                :: Y(*)
-real(kind=dp)                :: Savf(*)
-real(kind=dp)                :: R(*)
-real(kind=dp)                :: Wght(*)
+real(wp)                :: Tn
+real(wp)                :: Y(*)
+real(wp)                :: Savf(*)
+real(wp)                :: R(*)
+real(wp)                :: Wght(*)
 integer                      :: N
 integer,intent(in)           :: Maxl
-real(kind=dp),intent(in)     :: Delta
-real(kind=dp)                :: Hl0
+real(wp),intent(in)     :: Delta
+real(wp)                :: Hl0
 integer,intent(in)           :: Jpre
 integer,intent(in)           :: Mnewt
 external :: f
 procedure(krylov_psol) :: psol
 integer,intent(out)          :: Npsl
-real(kind=dp),intent(inout)  :: X(*)
-real(kind=dp),intent(inout)  :: P(*)
-real(kind=dp),intent(inout)  :: W(*)
-real(kind=dp),intent(inout)  :: Z(*)
+real(wp),intent(inout)  :: X(*)
+real(wp),intent(inout)  :: P(*)
+real(wp),intent(inout)  :: W(*)
+real(wp),intent(inout)  :: Z(*)
 integer,intent(out)          :: Lpcg
-real(kind=dp),intent(inout)  :: Wp(*)
+real(wp),intent(inout)  :: wpre(*)
 integer                      :: Iwp(*)
-real(kind=dp),intent(inout)  :: Wk(*)
+real(wp),intent(inout)  :: Wk(*)
 integer,intent(out)          :: Iflag
 !
-real(kind=dp) :: alpha , beta , bnrm , ptw , rnrm , ztr , ztr0
+real(wp) :: alpha , beta , bnrm , ptw , rnrm , ztr , ztr0
 integer :: i , ier
    !
    Iflag = 0
    Npsl = 0
    Lpcg = 0
    do i = 1 , N
-      X(i) = 0.0D0
+      X(i) = 0.0_wp
    enddo
    bnrm = dvnorm(N,R,Wght)
    !  Test for immediate return with X = 0 or X = b. -----------------------
    if ( bnrm>Delta ) then
    !
-      ztr = 0.0D0
+      ztr = 0.0_wp
    else
       if ( Mnewt>0 ) return
       !X!call dcopy(N,R,1,X,1)
@@ -1741,7 +1741,7 @@ integer :: i , ier
       Z(1:N) = R(1:N)!X!
       ier = 0
       if ( Jpre/=0 ) then
-         call psol(Neq,Tn,Y,Savf,Wk,Hl0,Wp,Iwp,Z,3,ier)
+         call psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,Z,3,ier)
          Npsl = Npsl + 1
          if ( ier/=0 ) then
       !-----------------------------------------------------------------------
@@ -1757,7 +1757,7 @@ integer :: i , ier
       if ( Lpcg==1 ) then
          !X!call dcopy(N,Z,1,P,1)
          P(1:N) = Z(1:N)!X!
-      elseif ( ztr0==0.0D0 ) then
+      elseif ( ztr0==0.0_wp ) then
       !-----------------------------------------------------------------------
       !  This block handles division by zero errors.
       !-----------------------------------------------------------------------
@@ -1775,7 +1775,7 @@ integer :: i , ier
       call datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
       !
       ptw = ddot(N,P,1,W,1)
-      if ( ptw==0.0D0 ) then
+      if ( ptw==0.0_wp ) then
          Iflag = 4
          exit INFINITE
       else
@@ -1787,7 +1787,7 @@ integer :: i , ier
          if ( rnrm<=Delta ) return
          if ( Lpcg<Maxl ) cycle INFINITE
          Iflag = 2
-         if ( rnrm<=1.0D0 ) Iflag = 1
+         if ( rnrm<=1.0_wp ) Iflag = 1
          if ( rnrm<=bnrm .and. Mnewt==0 ) Iflag = 1
          exit INFINITE
       endif
@@ -1905,28 +1905,28 @@ end subroutine dpcg
 !!               -1 means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,P,W,Z,Lpcg,Wp,Iwp,Wk,Iflag)
+recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,P,W,Z,Lpcg,wpre,Iwp,Wk,Iflag)
 !
 class(odepack_class), intent(inout) :: me   !! the solver state
 integer , dimension(*) :: Neq
-real(kind=dp) :: Tn
-real(kind=dp) , dimension(*) :: Y
-real(kind=dp) , dimension(*) :: Savf
-real(kind=dp) , dimension(*) :: R
-real(kind=dp) , dimension(*) :: Wght
+real(wp) :: Tn
+real(wp) , dimension(*) :: Y
+real(wp) , dimension(*) :: Savf
+real(wp) , dimension(*) :: R
+real(wp) , dimension(*) :: Wght
 integer :: N
 integer , intent(in) :: Maxl
-real(kind=dp) , intent(in) :: Delta
-real(kind=dp) :: Hl0
+real(wp) , intent(in) :: Delta
+real(wp) :: Hl0
 integer , intent(in) :: Jpre
 integer , intent(in) :: Mnewt
 external :: f
 !
-real(kind=dp) :: alpha , beta , bnrm , ptw , rnrm , ztr , ztr0
+real(wp) :: alpha , beta , bnrm , ptw , rnrm , ztr , ztr0
 integer :: i , ier
 integer , intent(out) :: Iflag , Lpcg , Npsl
 integer , dimension(*) :: Iwp
-real(kind=dp) , intent(inout) , dimension(*) :: P , W , Wk , Wp , X , Z
+real(wp) , intent(inout) , dimension(*) :: P , W , Wk , wpre , X , Z
 !
 procedure(krylov_psol) :: psol
    !
@@ -1934,13 +1934,13 @@ procedure(krylov_psol) :: psol
    Npsl = 0
    Lpcg = 0
    do i = 1 , N
-      X(i) = 0.0D0
+      X(i) = 0.0_wp
    enddo
    bnrm = dvnorm(N,R,Wght)
    !  Test for immediate return with X = 0 or X = b. -----------------------
    if ( bnrm>Delta ) then
    !
-      ztr = 0.0D0
+      ztr = 0.0_wp
    else
       if ( Mnewt>0 ) return
       !X!call dcopy(N,R,1,X,1)
@@ -1955,7 +1955,7 @@ procedure(krylov_psol) :: psol
       Z(1:N) = R(1:N) !X!
       ier = 0
       if ( Jpre/=0 ) then
-         call psol(Neq,Tn,Y,Savf,Wk,Hl0,Wp,Iwp,Z,3,ier)
+         call psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,Z,3,ier)
          Npsl = Npsl + 1
          if ( ier/=0 ) then
                !-----------------------------------------------------------------------
@@ -1967,12 +1967,12 @@ procedure(krylov_psol) :: psol
          endif
       endif
       ztr0 = ztr
-      ztr = 0.0D0
+      ztr = 0.0_wp
       do i = 1 , N
          ztr = ztr + Z(i)*R(i)*Wght(i)**2
       enddo
       if ( Lpcg/=1 ) then
-         if ( ztr0==0.0D0 ) then
+         if ( ztr0==0.0_wp ) then
             !-----------------------------------------------------------------------
             !  This block handles division by zero errors.
             !-----------------------------------------------------------------------
@@ -1992,11 +1992,11 @@ procedure(krylov_psol) :: psol
       !-----------------------------------------------------------------------
       call datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
       !
-      ptw = 0.0D0
+      ptw = 0.0_wp
       do i = 1 , N
          ptw = ptw + P(i)*W(i)*Wght(i)**2
       enddo
-      if ( ptw==0.0D0 ) then
+      if ( ptw==0.0_wp ) then
          !-----------------------------------------------------------------------
          !  This block handles division by zero errors.
          !-----------------------------------------------------------------------
@@ -2012,7 +2012,7 @@ procedure(krylov_psol) :: psol
       if ( Lpcg>=Maxl ) exit INFINITE
    enddo INFINITE
    Iflag = 2
-   if ( rnrm<=1.0D0 ) Iflag = 1
+   if ( rnrm<=1.0_wp ) Iflag = 1
    if ( rnrm<=bnrm .and. Mnewt==0 ) Iflag = 1
 end subroutine dpcgs
 
@@ -2104,25 +2104,25 @@ end subroutine dpcgs
 !!               -1 means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-recursive subroutine dusol(Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,psol,Npsl,X,Wp,Iwp,Wk,Iflag)
+recursive subroutine dusol(Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,psol,Npsl,X,wpre,Iwp,Wk,Iflag)
 !
 integer , dimension(*) :: Neq
-real(kind=dp) :: Tn
-real(kind=dp) , dimension(*) :: Y
-real(kind=dp) , dimension(*) :: Savf
-real(kind=dp) , dimension(*) :: B
-real(kind=dp) , dimension(*) :: Wght
+real(wp) :: Tn
+real(wp) , dimension(*) :: Y
+real(wp) , dimension(*) :: Savf
+real(wp) , dimension(*) :: B
+real(wp) , dimension(*) :: Wght
 integer :: N
-real(kind=dp) , intent(in) :: Delta
-real(kind=dp) :: Hl0
+real(wp) , intent(in) :: Delta
+real(wp) :: Hl0
 integer , intent(in) :: Mnewt
 procedure(krylov_psol) :: psol
 !
-real(kind=dp) :: bnrm
+real(wp) :: bnrm
 integer :: i , ier
 integer , intent(out) :: Iflag , Npsl
 integer , dimension(*) :: Iwp
-real(kind=dp) , dimension(*) :: Wk , Wp , X
+real(wp) , dimension(*) :: Wk , wpre , X
    !
    Iflag = 0
    Npsl = 0
@@ -2133,7 +2133,7 @@ real(kind=dp) , dimension(*) :: Wk , Wp , X
    if ( bnrm>Delta ) then
    !  Make call to PSOL and copy result from B to X. -----------------------
       ier = 0
-      call psol(Neq,Tn,Y,Savf,Wk,Hl0,Wp,Iwp,B,0,ier)
+      call psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,B,0,ier)
       Npsl = 1
       if ( ier/=0 ) then
    !-----------------------------------------------------------------------
@@ -2145,7 +2145,7 @@ real(kind=dp) , dimension(*) :: Wk , Wp , X
       endif
    elseif ( Mnewt>0 ) then
       do i = 1 , N
-         X(i) = 0.0D0
+         X(i) = 0.0_wp
       enddo
       return
    else

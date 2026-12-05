@@ -1,7 +1,7 @@
 !> Weighted norms and error weights.
 module odepack_norms
+use odepack_kinds, only: wp
 implicit none
-integer,parameter :: dp=kind(0.0d0)
 private
 public :: dbnorm
 public :: dewset
@@ -38,14 +38,14 @@ contains
 !-----------------------------------------------------------------------
 pure recursive function dvnorm (n, v, w)
 integer,intent(in)       :: n
-real(kind=dp),intent(in) :: v(n)
-real(kind=dp),intent(in) :: w(n)
-real(kind=dp)            :: dvnorm
+real(wp),intent(in) :: v(n)
+real(wp),intent(in) :: w(n)
+real(wp)            :: dvnorm
 
 integer                  :: i
-real(kind=dp)            :: sum
+real(wp)            :: sum
 
-   sum = 0.0d0
+   sum = 0.0_wp
    do i = 1,n
        sum = sum + (v(i)*w(i))**2
    enddo
@@ -65,14 +65,14 @@ end function dvnorm
 !-----------------------------------------------------------------------
 pure recursive function dmnorm (n, v, w)
 integer,intent(in)       :: n
-real(kind=dp),intent(in) :: v(n)
-real(kind=dp),intent(in) :: w(n)
-real(kind=dp) :: dmnorm
+real(wp),intent(in) :: v(n)
+real(wp),intent(in) :: w(n)
+real(wp) :: dmnorm
 
 integer       :: i
-real(kind=dp) :: vm
+real(wp) :: vm
 
-   vm = 0.0d0
+   vm = 0.0_wp
 
    do i = 1,n
       vm = max(vm,abs(v(i))*w(i))
@@ -94,16 +94,16 @@ end function dmnorm
 !-----------------------------------------------------------------------
 pure recursive function dfnorm (n, a, w)
 integer,intent(in)       :: n
-real(kind=dp),intent(in) :: a(n,n)
-real(kind=dp),intent(in) :: w(n)
-real(kind=dp)            :: dfnorm
+real(wp),intent(in) :: a(n,n)
+real(wp),intent(in) :: w(n)
+real(wp)            :: dfnorm
 
-real(kind=dp) an, sum
+real(wp) an, sum
 integer i, j
 
-   an = 0.0d0
+   an = 0.0_wp
    do i = 1,n
-      sum = 0.0d0
+      sum = 0.0_wp
       do j = 1,n
          sum = sum + abs(a(i,j))/w(j)
       enddo
@@ -130,19 +130,19 @@ end function dfnorm
 pure recursive function dbnorm (n, a, nra, ml, mu, w)
 integer,intent(in)       :: n
 integer,intent(in)       :: nra
-real(kind=dp),intent(in) :: a(nra,n)
+real(wp),intent(in) :: a(nra,n)
 integer,intent(in)       :: ml
 integer,intent(in)       :: mu
-real(kind=dp),intent(in) :: w(n)
-real(kind=dp)            :: dbnorm
+real(wp),intent(in) :: w(n)
+real(wp)            :: dbnorm
 
 integer :: i, i1, jlo, jhi, j
-real(kind=dp) :: an, sum
+real(wp) :: an, sum
 
-   an = 0.0d0
+   an = 0.0_wp
 
    do i = 1,n
-      sum = 0.0d0
+      sum = 0.0_wp
       i1 = i + mu + 1
       jlo = max(i-ml,1)
       jhi = min(i+mu,n)
@@ -200,10 +200,10 @@ recursive subroutine dewset(N,Itol,Rtol,Atol,Ycur,Ewt)
 !
 integer,intent(in)        :: N
 integer,intent(in)        :: Itol
-real(kind=dp),intent(in)  :: Rtol(*)
-real(kind=dp),intent(in)  :: Atol(*)
-real(kind=dp),intent(in)  :: Ycur(N)
-real(kind=dp),intent(out) :: Ewt(N)
+real(wp),intent(in)  :: Rtol(*)
+real(wp),intent(in)  :: Atol(*)
+real(wp),intent(in)  :: Ycur(N)
+real(wp),intent(out) :: Ewt(N)
 !
 integer :: i
 !

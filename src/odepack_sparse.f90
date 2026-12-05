@@ -1,7 +1,7 @@
 !> The Yale sparse matrix package (ODRV, CDRV and their routines), and JGROUP.
 module odepack_sparse
+use odepack_kinds, only: wp
 implicit none
-integer,parameter :: dp=kind(0.0d0)
 private
 public :: adjlr
 public :: cdrv
@@ -236,12 +236,12 @@ integer               :: C(*)
 integer               :: Ic(*)
 integer               :: Ia(*)
 integer               :: Ja(*)
-real(kind=dp)         :: A(*)
-real(kind=dp)         :: B(*)
-real(kind=dp)         :: Z(*)
+real(wp)         :: A(*)
+real(wp)         :: B(*)
+real(wp)         :: Z(*)
 integer,intent(inout) :: Isp(*)
 integer,intent(in)    :: Nsp
-real(kind=dp)         :: Rsp(*)
+real(wp)         :: Rsp(*)
 integer,intent(out)   :: Esp
 integer,intent(in)    :: Path
 integer,intent(inout) :: Flag
@@ -1014,27 +1014,27 @@ integer , intent(in) , dimension(*) :: C
 integer , intent(in) , dimension(*) :: Ic
 integer , intent(in) , dimension(*) :: Ia
 integer , intent(in) , dimension(*) :: Ja
-real(kind=dp) , intent(in) , dimension(*) :: A
-real(kind=dp) , intent(out) , dimension(*) :: Z
-real(kind=dp) , intent(in) , dimension(*) :: B
+real(wp) , intent(in) , dimension(*) :: A
+real(wp) , intent(out) , dimension(*) :: Z
+real(wp) , intent(in) , dimension(*) :: B
 integer , intent(in) :: Lmax
 integer , intent(in) , dimension(*) :: Il
 integer , intent(in) , dimension(*) :: Jl
 integer , intent(in) , dimension(*) :: Ijl
-real(kind=dp) , intent(out) , dimension(*) :: L
-real(kind=dp) , intent(out) , dimension(*) :: D
+real(wp) , intent(out) , dimension(*) :: L
+real(wp) , intent(out) , dimension(*) :: D
 integer , intent(in) :: Umax
 integer , intent(in) , dimension(*) :: Iu
 integer , intent(in) , dimension(*) :: Ju
 integer , intent(in) , dimension(*) :: Iju
-real(kind=dp) , intent(inout) , dimension(*) :: U
-real(kind=dp) , intent(inout) , dimension(*) :: Row
-real(kind=dp) , intent(inout) , dimension(*) :: Tmp
+real(wp) , intent(inout) , dimension(*) :: U
+real(wp) , intent(inout) , dimension(*) :: Row
+real(wp) , intent(inout) , dimension(*) :: Tmp
 integer , intent(inout) , dimension(*) :: Irl
 integer , intent(inout) , dimension(*) :: Jrl
 integer , intent(out) :: Flag
 !
-real(kind=dp) :: dk , lki , sum
+real(wp) :: dk , lki , sum
 integer :: i , i1 , i2 , ijlb , j , jmax , jmin , k , mu , rk
    !
    !   ******  initialize pointers and test storage  ***********************
@@ -1107,12 +1107,12 @@ integer :: i , i1 , i2 , ijlb , j , jmax , jmin , k , mu , rk
             enddo
          endif
          !   ******  assign kth row of u and diagonal d, set tmp(k)  *************
-         if ( Row(k)==0.0D0 ) then
+         if ( Row(k)==0.0_wp ) then
             !  ** error.. zero pivot
             Flag = 8*N + k
          return
          else
-            dk = 1.0D0/Row(k)
+            dk = 1.0_wp/Row(k)
             D(k) = dk
             Tmp(k) = sum*dk
             if ( k==N ) cycle
@@ -1205,18 +1205,18 @@ integer , intent(in) , dimension(*) :: C
 integer , intent(in) , dimension(*) :: Il
 integer , intent(in) , dimension(*) :: Jl
 integer , intent(in) , dimension(*) :: Ijl
-real(kind=dp) , intent(in) , dimension(*) :: L
-real(kind=dp) , intent(in) , dimension(*) :: D
+real(wp) , intent(in) , dimension(*) :: L
+real(wp) , intent(in) , dimension(*) :: D
 integer , intent(in) , dimension(*) :: Iu
 integer , intent(in) , dimension(*) :: Ju
 integer , intent(in) , dimension(*) :: Iju
-real(kind=dp) , intent(in) , dimension(*) :: U
-real(kind=dp) , intent(out) , dimension(*) :: Z
-real(kind=dp) , intent(in) , dimension(*) :: B
-real(kind=dp) , intent(inout) , dimension(*) :: Tmp
+real(wp) , intent(in) , dimension(*) :: U
+real(wp) , intent(out) , dimension(*) :: Z
+real(wp) , intent(in) , dimension(*) :: B
+real(wp) , intent(inout) , dimension(*) :: Tmp
 !
 integer :: i , j , jmax , jmin , k , ml , mu
-real(kind=dp) :: sum , tmpk
+real(wp) :: sum , tmpk
    !
    !   ******  set tmp to reordered b  *************************************
    do k = 1 , N
@@ -1288,18 +1288,18 @@ integer , intent(in) , dimension(*) :: C
 integer , intent(in) , dimension(*) :: Il
 integer , intent(in) , dimension(*) :: Jl
 integer , intent(in) , dimension(*) :: Ijl
-real(kind=dp) , intent(in) , dimension(*) :: L
-real(kind=dp) , intent(in) , dimension(*) :: D
+real(wp) , intent(in) , dimension(*) :: L
+real(wp) , intent(in) , dimension(*) :: D
 integer , intent(in) , dimension(*) :: Iu
 integer , intent(in) , dimension(*) :: Ju
 integer , intent(in) , dimension(*) :: Iju
-real(kind=dp) , intent(in) , dimension(*) :: U
-real(kind=dp) , intent(out) , dimension(*) :: Z
-real(kind=dp) , intent(in) , dimension(*) :: B
-real(kind=dp) , intent(inout) , dimension(*) :: Tmp
+real(wp) , intent(in) , dimension(*) :: U
+real(wp) , intent(out) , dimension(*) :: Z
+real(wp) , intent(in) , dimension(*) :: B
+real(wp) , intent(inout) , dimension(*) :: Tmp
 !
 integer :: i , j , jmax , jmin , k , ml , mu
-real(kind=dp) :: sum , tmpk
+real(wp) :: sum , tmpk
    !
    !   ******  set tmp to reordered b  *************************************
    do k = 1 , N
@@ -1563,9 +1563,9 @@ integer , intent(in) :: N
 integer , intent(in) , dimension(*) :: Ic
 integer , intent(in) , dimension(*) :: Ia
 integer , intent(inout) , dimension(*) :: Ja
-real(kind=dp) , intent(inout) , dimension(*) :: A
+real(wp) , intent(inout) , dimension(*) :: A
 integer , intent(inout) , dimension(*) :: Jar
-real(kind=dp) , intent(inout) , dimension(*) :: Ar
+real(wp) , intent(inout) , dimension(*) :: Ar
 integer , intent(inout) , dimension(*) :: P
 integer , intent(out) :: Flag
 !
@@ -2181,7 +2181,7 @@ recursive subroutine odrv(N,Ia,Ja,A,P,Ip,Nsp,Isp,Path,Flag)
 integer                        :: N
 integer,        dimension(*)   :: Ia
 integer,        dimension(*)   :: Ja
-real(kind=dp),  dimension(*)   :: A
+real(wp),  dimension(*)   :: A
 integer,        dimension(*)   :: P
 integer,        dimension(*)   :: Ip
 integer,        intent(in)     :: Nsp
@@ -2286,12 +2286,12 @@ integer,intent(in)          :: N
 integer,intent(in)          :: Ip(*)
 integer,intent(inout)       :: Ia(*)
 integer,intent(inout)       :: Ja(*)
-real(kind=dp),intent(inout) :: A(*)
+real(wp),intent(inout) :: A(*)
 integer,intent(inout)       :: Q(*)
 integer,intent(inout)       :: R(*)
 logical,intent(in)          :: Dflag
 !
-real(kind=dp) :: ak
+real(wp) :: ak
 integer       :: i, ilast, j, jak, jdummy, jmax, jmin, k
 !
 !--phase 1 -- find row in which to store each nonzero

@@ -6,6 +6,7 @@
 !! For several independent integrations, use type odepack_solver, which has
 !! the same drivers as type-bound procedures (call s%dlsode(...)).
 module M_odepack
+use odepack_kinds, only: wp
 use odepack_linalg, only: daxpy, dcopy, dgefa, dgesl, dscal
 use odepack_messages, only: xerrwd, xsetf, xsetun
 use odepack_sparse, only: adjlr, cdrv, cntnzu, jgroup, odrv
@@ -15,7 +16,6 @@ use odepack_core, only: core_dintdy => dintdy, daigbt, dainvg, dcfode, dlhin
 use odepack_drivers, only: odepack_solver
 implicit none
 private
-integer,parameter :: dp=kind(0.0d0)
 
 public :: odepack_class, odepack_solver
 public :: dlsode
@@ -65,7 +65,7 @@ subroutine dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwor
 external :: f, jac
 integer :: itol, itask, istate, iopt, lrw, liw, mf
 integer :: neq(*), iwork(liw)
-real(kind=dp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
+real(wp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
    call legacy%dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
 end subroutine dlsode
 
@@ -74,7 +74,7 @@ subroutine dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwor
 external :: f, jac
 integer :: itol, itask, istate, iopt, lrw, liw, jt
 integer :: neq(*), iwork(liw)
-real(kind=dp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
+real(wp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
    call legacy%dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
 end subroutine dlsoda
 
@@ -83,7 +83,7 @@ subroutine dlsodar(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwo
 external :: f, jac, g
 integer :: itol, itask, istate, iopt, lrw, liw, jt, ng
 integer :: neq(*), iwork(liw), jroot(*)
-real(kind=dp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
+real(wp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
    call legacy%dlsodar(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt,g,ng,jroot)
 end subroutine dlsodar
 
@@ -92,7 +92,7 @@ subroutine dlsodes(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwo
 external :: f, jac
 integer :: itol, itask, istate, iopt, lrw, liw, mf
 integer :: neq(*), iwork(liw)
-real(kind=dp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
+real(wp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
    call legacy%dlsodes(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
 end subroutine dlsodes
 
@@ -101,7 +101,7 @@ subroutine dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,io
 external :: res, adda, jac
 integer :: itol, itask, istate, iopt, lrw, liw, mf
 integer :: neq(*), iwork(liw)
-real(kind=dp) :: y(*), ydoti(*), t, tout, rtol(*), atol(*), rwork(lrw)
+real(wp) :: y(*), ydoti(*), t, tout, rtol(*), atol(*), rwork(lrw)
    call legacy%dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine dlsodi
 
@@ -110,7 +110,7 @@ subroutine dlsoibt(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,i
 external :: res, adda, jac
 integer :: itol, itask, istate, iopt, lrw, liw, mf
 integer :: neq(*), iwork(liw)
-real(kind=dp) :: y(*), ydoti(*), t, tout, rtol(*), atol(*), rwork(lrw)
+real(wp) :: y(*), ydoti(*), t, tout, rtol(*), atol(*), rwork(lrw)
    call legacy%dlsoibt(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine dlsoibt
 
@@ -119,7 +119,7 @@ subroutine dlsodis(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,i
 external :: res, adda, jac
 integer :: itol, itask, istate, iopt, lrw, liw, mf
 integer :: neq(*), iwork(liw)
-real(kind=dp) :: y(*), ydoti(*), t, tout, rtol(*), atol(*), rwork(lrw)
+real(wp) :: y(*), ydoti(*), t, tout, rtol(*), atol(*), rwork(lrw)
    call legacy%dlsodis(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine dlsodis
 
@@ -128,7 +128,7 @@ subroutine dlsodpk(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwo
 external :: f, jac, psol
 integer :: itol, itask, istate, iopt, lrw, liw, mf
 integer :: neq(*), iwork(liw)
-real(kind=dp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
+real(wp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
    call legacy%dlsodpk(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf)
 end subroutine dlsodpk
 
@@ -137,24 +137,24 @@ subroutine dlsodkr(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwo
 external :: f, jac, psol, g
 integer :: itol, itask, istate, iopt, lrw, liw, mf, ng
 integer :: neq(*), iwork(liw), jroot(*)
-real(kind=dp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
+real(wp) :: y(*), t, tout, rtol(*), atol(*), rwork(lrw)
    call legacy%dlsodkr(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf,g,ng,jroot)
 end subroutine dlsodkr
 
 !> DINTDY on the built-in solver: derivatives of order K at T from YH.
 subroutine dintdy(t,k,yh,nyh,dky,iflag)
-real(kind=dp) :: t
+real(wp) :: t
 integer :: k
 integer, intent(in) :: nyh
-real(kind=dp), intent(in) :: yh(nyh,*)
-real(kind=dp), intent(inout) :: dky(*)
+real(wp), intent(in) :: yh(nyh,*)
+real(wp), intent(inout) :: dky(*)
 integer :: iflag
    call core_dintdy(legacy,t,k,yh,nyh,dky,iflag)
 end subroutine dintdy
 
 !> DSRCOM: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcom(rsav,isav,job)
-real(kind=dp) :: rsav(*)
+real(wp) :: rsav(*)
 integer :: isav(*)
 integer, intent(in) :: job
    call state_dsrcom(legacy,rsav,isav,job)
@@ -162,7 +162,7 @@ end subroutine dsrcom
 
 !> DSRCMA: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcma(rsav,isav,job)
-real(kind=dp) :: rsav(*)
+real(wp) :: rsav(*)
 integer :: isav(*)
 integer, intent(in) :: job
    call state_dsrcma(legacy,rsav,isav,job)
@@ -170,7 +170,7 @@ end subroutine dsrcma
 
 !> DSRCAR: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcar(rsav,isav,job)
-real(kind=dp) :: rsav(*)
+real(wp) :: rsav(*)
 integer :: isav(*)
 integer, intent(in) :: job
    call state_dsrcar(legacy,rsav,isav,job)
@@ -178,7 +178,7 @@ end subroutine dsrcar
 
 !> DSRCMS: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcms(rsav,isav,job)
-real(kind=dp) :: rsav(*)
+real(wp) :: rsav(*)
 integer :: isav(*)
 integer, intent(in) :: job
    call state_dsrcms(legacy,rsav,isav,job)
@@ -186,7 +186,7 @@ end subroutine dsrcms
 
 !> DSRCPK: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcpk(rsav,isav,job)
-real(kind=dp) :: rsav(*)
+real(wp) :: rsav(*)
 integer :: isav(*)
 integer, intent(in) :: job
    call state_dsrcpk(legacy,rsav,isav,job)
@@ -194,7 +194,7 @@ end subroutine dsrcpk
 
 !> DSRCKR: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrckr(rsav,isav,job)
-real(kind=dp) :: rsav(*)
+real(wp) :: rsav(*)
 integer :: isav(*)
 integer, intent(in) :: job
    call state_dsrckr(legacy,rsav,isav,job)

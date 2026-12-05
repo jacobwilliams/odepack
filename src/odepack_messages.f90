@@ -1,7 +1,7 @@
 !> The ODEPACK error message handler (XERRWD) and its settings.
 module odepack_messages
+use odepack_kinds, only: wp
 implicit none
-integer,parameter :: dp=kind(0.0d0)
 private
 public :: xerrwd
 public :: xsetf
@@ -224,8 +224,8 @@ integer,intent(in)          :: Ni
 integer,intent(in)          :: I1
 integer,intent(in)          :: I2
 integer,intent(in)          :: Nr
-real(kind=dp),intent(in)    :: R1
-real(kind=dp),intent(in)    :: R2
+real(wp),intent(in)    :: R1
+real(wp),intent(in)    :: R2
 
 integer :: lunit , mesflg
 
