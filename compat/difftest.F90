@@ -23,6 +23,8 @@
 !          with a stability-limited step (problem 6)
 !   60-61  sparse drivers: RES failing during the structure determination
 !          (DLSODIS); too little work space for each configuration
+!   62-66  continuation calls answered from the last step, and stop-condition
+!          errors; MU or MF illegal; abort on ISTATE < 0; NEQ reduced
 !   71-    standard runs with further method flags (per driver)
 !
 ! Problems: 1 Robertson chemical kinetics (stiff, 3 equations)
@@ -741,6 +743,20 @@ contains
         end do
     end subroutine run_to
 
+    subroutine cont(itask, tout)
+        !! one continuation call (ISTATE = 2) with this ITASK and TOUT; after
+        !! an error, ISTATE is set back to 2 for the next one
+        integer, intent(in) :: itask
+        real(wp), intent(in) :: tout
+        s%itask = itask
+        s%istate = 2
+        s%tout = tout
+        write (*, '(A2,1X,I4,ES25.16E3)') 'CT', itask, tout
+        call call_solver()
+        call report()
+        if (s%istate < 0) s%istate = 2
+    end subroutine cont
+
     subroutine run_steps(tend, maxsteps)
         !! ITASK = 2: one step at a time
         real(wp), intent(in) :: tend
@@ -1165,6 +1181,50 @@ contains
                 end do
             end do
 
+        case (62)  ! continuation calls answered from the last step, and the
+                   ! stop-condition errors (Block D of the drivers)
+            call run_to(tt(1:1))
+            ! ITASK = 1, TOUT inside the last step: interpolation, no step
+            call cont(1, s%t + 0.5_wp*(s%rwork(13) - s%t))
+            ! ITASK = 3, TOUT reached: return at TCUR
+            call cont(3, s%t)
+            ! ITASK = 3, TOUT behind TCUR - HU: error
+            call cont(3, s%rwork(13) - 3.0_wp*s%rwork(11))
+            ! ITASK = 4: TOUT inside the last step: interpolation
+            s%rwork(1) = s%rwork(13) + 10.0_wp*s%rwork(12)
+            call cont(4, s%rwork(13) - 0.5_wp*s%rwork(11))
+            ! ITASK = 4: TOUT far behind: DINTDY fails
+            s%rwork(1) = s%rwork(13) + 10.0_wp*s%rwork(12)
+            call cont(4, s%rwork(13) - 3.0_wp*s%rwork(11))
+            ! ITASK = 4 and 5: TCRIT behind TCUR: error
+            s%rwork(1) = s%rwork(13) - 0.5_wp*s%rwork(11)
+            call cont(4, s%rwork(13) + s%rwork(12))
+            call cont(5, s%rwork(13) + s%rwork(12))
+            ! ITASK = 5: TCRIT = TCUR (hit): return at TCUR
+            s%rwork(1) = s%rwork(13)
+            call cont(5, s%rwork(13) + s%rwork(12))
+
+        case (63)  ! MU illegal (banded configuration)
+            call setup(d, 4)
+            tt = touts(s%iprob)
+            s%iwork(2) = -1
+            call run_to(tt(1:1))
+
+        case (64)  ! MF with an illegal iteration digit
+            s%mf = (s%mf/10)*10 + 7
+            call run_to(tt(1:1))
+
+        case (65)  ! the first call with ISTATE < 0: the run is aborted
+            s%istate = -1
+            call run_to(tt(1:1))
+            write (*, '(A)') 'NOT STOPPED'
+
+        case (66)  ! ISTATE = 3 with NEQ reduced
+            call run_to(tt(1:1))
+            s%neq(1) = s%n - 1
+            s%istate = 3
+            call run_to(tt(2:2))
+
         case (55, 56)  ! repeated error test failures (problem 5); with
                        ! HMIN (56), until the step size is HMIN
             call base_config(d, 1, iprob, mf, kv)
@@ -1278,7 +1338,7 @@ program difftest
             do c = 1, 29
                 write (*, '(I0)') 100*d + c
             end do
-            do c = 30, 61
+            do c = 30, 66
                 write (*, '(I0)') 100*d + c
             end do
             do c = 71, 64 + nconfigs(d)

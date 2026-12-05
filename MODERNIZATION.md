@@ -55,10 +55,10 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 |---|---|---|
 | 1 | Builds with fpm and gfortran 16 (pixi), debug and release profiles, with `implicit-typing` and `implicit-external` allowed for now. | done |
 | 2 | Compatibility harness: netlib sources in `compat/odepack`, the nine demos at full precision, `pixi run compat` in CI. | done |
-| 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 609) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
+| 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 654) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
 | 4 | Real modules instead of `include` files; explicit interfaces for every procedure argument that the library calls; no `-std=legacy`, no implicit typing (Phase 1). | done |
 | 5 | All state in a derived type: `odepack_class`, with `odepack_solver` binding the drivers; all routines `recursive`; tested with interleaved, nested, copied and parallel (OpenMP) solvers (Phase 2). | done |
-| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; no GO TO in the core (step routines, DPREP, DPREPI); the drivers remain. | in progress |
+| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; no GO TO in the core, nor in six of the nine drivers; DLSODA, DLSODAR, DLSODKR remain. | in progress |
 | 7 | Object-oriented API (Phase 4). | |
 | 8 | Thread-safe error reporting (Phase 5). | |
 
@@ -75,7 +75,7 @@ Done.
 - The demos alone covered the numerical core well, but only about 35% of
   each driver. For example, a change to DSTODE's handling of new parameters
   on an `ISTATE = 3` call went unnoticed.
-- So `compat/difftest.F90`, like divalib's, runs 519 scenarios (609 since
+- So `compat/difftest.F90`, like divalib's, runs 519 scenarios (654 since
   Phase 3c): for each of
   the nine drivers, 6 base configurations plus 3 to 14 more method flags,
   and the same 49 cases:
@@ -315,6 +315,27 @@ that, so that problem data can be carried by extending the solver type.
     Not covered: the storage failures inside DPREP and DPREPI (IPPER < 0);
     for these small problems the drivers' own minimum length is already
     enough.
+  - **The drivers** DLSODE, DLSODPK, DLSODI, DLSOIBT, DLSODES, DLSODIS
+    (54 to 86 GO TOs each) share a layout, and are converted the same way:
+    - The exit blocks after the step loop (successful returns, error
+      returns, the illegal-input messages and the final `ISTATE = -3`
+      return) are internal procedures, named for what they do
+      (`return_at_tn`, `return_ok`, `compute_imxer`, `error_return`,
+      `mf_illegal`, `tcrit_behind_tcur`, `rwork_insufficient_for_odrv`,
+      ..., `illegal_input`); a block that fell through to the next one
+      calls it. A GO TO one of them is `call ...; return`.
+    - The checks of the inputs (Block B, C) are skipped for `ISTATE = 2`
+      by an `if`, instead of `GO TO 50`.
+    - The stop conditions before a step (Block D) are a named `block`,
+      left with `exit BLOCKD` (instead of `GO TO 100`), and skipped on the
+      first call (`first_step`, instead of `GO TO 200`).
+    - The step loop (Block E) is `STEP: do`, with `cycle STEP` for
+      `GO TO 100`.
+    New scenarios (cases 62-66, all drivers): continuation calls answered
+    from the last step (`ITASK = 1` to 5), the stop-condition errors
+    (`TOUT` behind `TCUR - HU`, `TCRIT` behind `TCUR`, DINTDY failing),
+    `MU` and `MF` illegal, a first call with `ISTATE < 0` (run aborted),
+    and `ISTATE = 3` with `NEQ` reduced. Block D is now fully covered.
 
 ### Phase 4 -- object-oriented API
 
