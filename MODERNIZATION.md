@@ -373,16 +373,70 @@ that, so that problem data can be carried by extending the solver type.
 
 ### Phase 4 -- object-oriented API
 
-- A base class holding what is common to all families (tolerances, step
-  limits, `integrate`/`advance`, interpolation, statistics), with one
-  extension per family. The solver allocates its own work space: no `LRW`,
-  `LIW`, `RWORK` or `IWORK`.
-- Named settings instead of `MF`, `IOPT` and the optional input slots (for
-  example the method, the Jacobian kind and band widths as arguments of
-  `initialize`).
-- Status codes and messages instead of `ISTATE` codes.
-- `example/` and `test/` rewritten to the new API. The compatibility harness
-  keeps calling the internal old-style core.
+Modelled on divalib's `diva_solver`.
+
+**Design.**
+
+- A new public module, `odepack`, with one solver type per family:
+  `lsode_solver`, `lsoda_solver`, `lsodar_solver`, `lsodes_solver`,
+  `lsodi_solver`, `lsoibt_solver`, `lsodis_solver`, `lsodpk_solver`,
+  `lsodkr_solver`. They extend a common base type, `ode_solver`, which holds
+  what all families share:
+  - `set_tolerances(rtol, atol)` (scalars or vectors: ITOL),
+    `set_step(h0, hmin, hmax)`, `set_limits(max_order, max_steps,
+    max_warnings)`, and a critical point that is never stepped past
+    (TCRIT: ITASK 4, 5);
+  - `start(t0, y0)`, then `integrate(tout, y, status)` (ITASK 1 or 4) or
+    `step(y, status)` (one step: ITASK 2 or 5), `interpolate(t, k, dky)`
+    (DINTDY), and `t()`, `y()`, `stats()` (the optional outputs: steps,
+    evaluations, the last step size and order, ...);
+  - an optional `status` argument (named constants instead of ISTATE), and
+    `message()`.
+- Each family's `initialize` takes the user routines and named settings
+  instead of `MF`, `JT`, `IOPT` and the IWORK/RWORK input slots: the method
+  (Adams/BDF), the kind of Jacobian (none, user or internal; full, banded,
+  diagonal, sparse, block tridiagonal), band widths, the sparsity structure
+  (or how to find it), the Krylov method and preconditioning, and so on.
+  The root finding drivers add `set_roots(ng, g)`, with a status for a root
+  and `roots()` (JROOT).
+- **User routines** receive the solver object, with assumed-shape arrays, as
+  in divalib, e.g. `f(me, t, y, ydot)` with `class(lsode_solver),
+  intent(inout) :: me`. Problem data is carried by extending the solver
+  type.
+- The solver allocates its own work space (no `LRW`, `LIW`, `RWORK`,
+  `IWORK`).
+- `M_odepack` (the original calling sequences) is kept for the compatibility
+  harness, but is no longer the documented interface. `example/` and
+  `test/` are rewritten for the new API, and then `implicit-external` can
+  be removed from `fpm.toml`.
+
+**How the core reaches the solver object.** ODEPACK has no reverse
+communication: the core calls F, JAC, RES, ... itself. So every such call
+goes through a type-bound procedure of the state class `odepack_class`
+(`call me%call_ode_f(f, neq, t, y, ydot)`, one for each kind of user
+routine), whose default just calls the procedure argument (so the original
+calling sequences, and the results, are unchanged). The solver types extend
+`odepack_class` and override these to call the user's routines with the
+solver object.
+
+**Steps.**
+
+| # | Step | Status |
+|---|---|---|
+| 4a | All calls of user routines in the core go through `odepack_class`'s type-bound procedures; the user routine interfaces move to a module of their own (`odepack_callbacks`). | done |
+| 4b | `ode_solver` and `lsode_solver`, the `odepack` module; tests against the original calling sequence (same results). | |
+| 4c | The other eight families. | |
+| 4d | `example/` and `test/` rewritten for the new API; `implicit-external = false`. | |
+| 4e | The solver's own work space; the shared real/integer storage of DLSODES and DLSODIS replaced by separate arrays (the end of the `c_f_pointer` views). | |
+
+Step 4a: the 14 kinds of user routine (the interfaces `ode_f`, `ode_jac`,
+`lsodes_jac`, `ode_res`, the `ADDA`/`JAC` pairs of DLSODI, DLSOIBT and
+DLSODIS, `ode_g`, the two Krylov `JAC`s and `krylov_psol`) each have a
+type-bound procedure `call_<interface>` in `odepack_class`, which calls the
+routine passed. All 101 calls of user routines in the core, the Krylov
+routines and the drivers go through them, and DAIGBT, DAINVG, DLHIN and
+DUSOL, which call user routines, now take the solver state too. The
+drivers' `call_f`/`call_res` helpers are gone.
 
 ### Phase 5 -- error reporting
 

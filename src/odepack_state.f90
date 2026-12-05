@@ -2,6 +2,7 @@
 !! routines that save and restore it (DSRC*).
 module odepack_state
 use odepack_kinds, only: wp
+use odepack_callbacks
 implicit none
 private
 type dls002
@@ -54,6 +55,24 @@ type, public :: odepack_class
     type(dlsa01) :: dlsa   !! method switching (DLSA01)
     type(dlsr01) :: dlsr   !! root finding (DLSR01)
     type(dlpk01) :: dlpk   !! Krylov solvers (DLPK01)
+contains
+    ! The calls of the user routines: by default, the routine passed is
+    ! called; the solver types of the odepack module override these to call
+    ! the user's routines with the solver object.
+    procedure :: call_ode_f
+    procedure :: call_ode_jac
+    procedure :: call_lsodes_jac
+    procedure :: call_ode_res
+    procedure :: call_lsodi_adda
+    procedure :: call_lsodi_jac
+    procedure :: call_lsoibt_adda
+    procedure :: call_lsoibt_jac
+    procedure :: call_lsodis_adda
+    procedure :: call_lsodis_jac
+    procedure :: call_ode_g
+    procedure :: call_lsodpk_jac
+    procedure :: call_lsodkr_jac
+    procedure :: call_krylov_psol
 end type odepack_class
 
 private :: return_dls1_real
@@ -840,5 +859,134 @@ recursive subroutine dsrcpk (me,rsav, isav, job)
     end select
 
 end subroutine dsrcpk
+
+
+!> Call a user routine with interface ode_f (by default: the routine passed).
+recursive subroutine call_ode_f(me, f, neq, t, y, ydot)
+    class(odepack_class), intent(inout) :: me
+    procedure(ode_f) :: f
+    integer :: neq(*)
+    real(wp) :: t, y(*), ydot(*)
+    call f(neq, t, y, ydot)
+end subroutine call_ode_f
+
+!> Call a user routine with interface ode_jac (by default: the routine passed).
+recursive subroutine call_ode_jac(me, jac, neq, t, y, ml, mu, pd, nrowpd)
+    class(odepack_class), intent(inout) :: me
+    procedure(ode_jac) :: jac
+    integer :: neq(*), ml, mu, nrowpd
+    real(wp) :: t, y(*), pd(nrowpd,*)
+    call jac(neq, t, y, ml, mu, pd, nrowpd)
+end subroutine call_ode_jac
+
+!> Call a user routine with interface lsodes_jac (by default: the routine passed).
+recursive subroutine call_lsodes_jac(me, jac, neq, t, y, j, ian, jan, pdj)
+    class(odepack_class), intent(inout) :: me
+    procedure(lsodes_jac) :: jac
+    integer :: neq(*), j, ian(*), jan(*)
+    real(wp) :: t, y(*), pdj(*)
+    call jac(neq, t, y, j, ian, jan, pdj)
+end subroutine call_lsodes_jac
+
+!> Call a user routine with interface ode_res (by default: the routine passed).
+recursive subroutine call_ode_res(me, res, neq, t, y, s, r, ires)
+    class(odepack_class), intent(inout) :: me
+    procedure(ode_res) :: res
+    integer :: neq(*), ires
+    real(wp) :: t, y(*), s(*), r(*)
+    call res(neq, t, y, s, r, ires)
+end subroutine call_ode_res
+
+!> Call a user routine with interface lsodi_adda (by default: the routine passed).
+recursive subroutine call_lsodi_adda(me, adda, neq, t, y, ml, mu, p, nrowp)
+    class(odepack_class), intent(inout) :: me
+    procedure(lsodi_adda) :: adda
+    integer :: neq(*), ml, mu, nrowp
+    real(wp) :: t, y(*), p(nrowp,*)
+    call adda(neq, t, y, ml, mu, p, nrowp)
+end subroutine call_lsodi_adda
+
+!> Call a user routine with interface lsodi_jac (by default: the routine passed).
+recursive subroutine call_lsodi_jac(me, jac, neq, t, y, s, ml, mu, p, nrowp)
+    class(odepack_class), intent(inout) :: me
+    procedure(lsodi_jac) :: jac
+    integer :: neq(*), ml, mu, nrowp
+    real(wp) :: t, y(*), s(*), p(nrowp,*)
+    call jac(neq, t, y, s, ml, mu, p, nrowp)
+end subroutine call_lsodi_jac
+
+!> Call a user routine with interface lsoibt_adda (by default: the routine passed).
+recursive subroutine call_lsoibt_adda(me, adda, neq, t, y, mb, nb, pa, pb, pc)
+    class(odepack_class), intent(inout) :: me
+    procedure(lsoibt_adda) :: adda
+    integer :: neq(*), mb, nb
+    real(wp) :: t, y(*), pa(*), pb(*), pc(*)
+    call adda(neq, t, y, mb, nb, pa, pb, pc)
+end subroutine call_lsoibt_adda
+
+!> Call a user routine with interface lsoibt_jac (by default: the routine passed).
+recursive subroutine call_lsoibt_jac(me, jac, neq, t, y, s, mb, nb, pa, pb, pc)
+    class(odepack_class), intent(inout) :: me
+    procedure(lsoibt_jac) :: jac
+    integer :: neq(*), mb, nb
+    real(wp) :: t, y(*), s(*), pa(*), pb(*), pc(*)
+    call jac(neq, t, y, s, mb, nb, pa, pb, pc)
+end subroutine call_lsoibt_jac
+
+!> Call a user routine with interface lsodis_adda (by default: the routine passed).
+recursive subroutine call_lsodis_adda(me, adda, neq, t, y, j, ia, ja, p)
+    class(odepack_class), intent(inout) :: me
+    procedure(lsodis_adda) :: adda
+    integer :: neq(*), j, ia(*), ja(*)
+    real(wp) :: t, y(*), p(*)
+    call adda(neq, t, y, j, ia, ja, p)
+end subroutine call_lsodis_adda
+
+!> Call a user routine with interface lsodis_jac (by default: the routine passed).
+recursive subroutine call_lsodis_jac(me, jac, neq, t, y, s, j, ia, ja, pdj)
+    class(odepack_class), intent(inout) :: me
+    procedure(lsodis_jac) :: jac
+    integer :: neq(*), j, ia(*), ja(*)
+    real(wp) :: t, y(*), s(*), pdj(*)
+    call jac(neq, t, y, s, j, ia, ja, pdj)
+end subroutine call_lsodis_jac
+
+!> Call a user routine with interface ode_g (by default: the routine passed).
+recursive subroutine call_ode_g(me, g, neq, t, y, ng, gout)
+    class(odepack_class), intent(inout) :: me
+    procedure(ode_g) :: g
+    integer :: neq(*), ng
+    real(wp) :: t, y(*), gout(*)
+    call g(neq, t, y, ng, gout)
+end subroutine call_ode_g
+
+!> Call a user routine with interface lsodpk_jac (by default: the routine passed).
+recursive subroutine call_lsodpk_jac(me, jac, f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
+    class(odepack_class), intent(inout) :: me
+    procedure(lsodpk_jac) :: jac
+    external :: f
+    integer :: neq(*), iwp(*), ier
+    real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
+    call jac(f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
+end subroutine call_lsodpk_jac
+
+!> Call a user routine with interface lsodkr_jac (by default: the routine passed).
+recursive subroutine call_lsodkr_jac(me, jac, f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
+    class(odepack_class), intent(inout) :: me
+    procedure(lsodkr_jac) :: jac
+    external :: f
+    integer :: neq(*), jok, iwp(*), ier
+    real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
+    call jac(f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
+end subroutine call_lsodkr_jac
+
+!> Call a user routine with interface krylov_psol (by default: the routine passed).
+recursive subroutine call_krylov_psol(me, psol, neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+    class(odepack_class), intent(inout) :: me
+    procedure(krylov_psol) :: psol
+    integer :: neq(*), iwp(*), lr, ier
+    real(wp) :: t, y(*), fty(*), wk(*), hl0, wpre(*), b(*)
+    call psol(neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+end subroutine call_krylov_psol
 
 end module odepack_state

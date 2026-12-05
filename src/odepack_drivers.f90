@@ -1680,7 +1680,7 @@ recursive subroutine dlsode(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,R
                                 me%dls1%mxncf = 10
                                 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                                 lf0 = me%dls1%lyh + me%dls1%nyh
-                                call call_f(f,Neq,T,Y,Rwork(lf0))
+                                call me%call_ode_f(f, Neq,T,Y,Rwork(lf0))
                                 me%dls1%nfe = 1
                                 !  Load the initial value vector in YH. ---------------------------------
                                 do i = 1, me%dls1%n
@@ -3700,7 +3700,7 @@ recursive subroutine dlsoda(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,R
             me%dls1%mxncf = 10
             !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
             lf0 = me%dls1%lyh + me%dls1%nyh
-            call call_f(f,Neq,T,Y,Rwork(lf0))
+            call me%call_ode_f(f, Neq,T,Y,Rwork(lf0))
             me%dls1%nfe = 1
             !  Load the initial value vector in YH. ---------------------------------
             do i = 1, me%dls1%n
@@ -5972,7 +5972,7 @@ recursive subroutine dlsodar(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                                     me%dls1%mxncf = 10
                                     !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                                     lf0 = me%dls1%lyh + me%dls1%nyh
-                                    call call_f(f,Neq,T,Y,Rwork(lf0))
+                                    call me%call_ode_f(f, Neq,T,Y,Rwork(lf0))
                                     me%dls1%nfe = 1
                                     !  Load the initial value vector in YH. ---------------------------------
                                     do i = 1, me%dls1%n
@@ -8336,7 +8336,7 @@ recursive subroutine dlsodes(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                             enddo
                             !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                             lf0 = me%dls1%lyh + me%dls1%nyh
-                            call call_f(f,Neq,T,Y,Rwork(lf0))
+                            call me%call_ode_f(f, Neq,T,Y,Rwork(lf0))
                             me%dls1%nfe = 1
                             !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
                             call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
@@ -10769,7 +10769,7 @@ recursive subroutine dlsodi(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,It
                                 else
                                     !  DLSODI must compute initial dy/dt (LYD0 points to YH(*,2)). ----------
 
-                                    call dainvg(res,adda,Neq,T,Y,Rwork(lyd0),me%dls1%miter,ml,mu,Rwork(lp),Iwork(21),ier)
+                                    call dainvg(me,res,adda,Neq,T,Y,Rwork(lyd0),me%dls1%miter,ml,mu,Rwork(lp),Iwork(21),ier)
                                     me%dls1%nfe = me%dls1%nfe + 1
                                     if ( ier<0 ) then
                                         !  DAINVG failed because matrix A was singular. -------------------------
@@ -11209,7 +11209,7 @@ contains
             Y(i) = Rwork(i+me%dls1%lyh-1)
         enddo
         ires = 1
-        call call_res(res,Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             msg = 'DLSODI-  Residual routine set its flag IRES       '
@@ -13911,7 +13911,7 @@ contains
             Y(i) = Rwork(i+me%dls1%lyh-1)
         enddo
         ires = 1
-        call call_res(res,Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             msg = 'DLSODIS- Residual routine set its flag IRES       '
@@ -15869,7 +15869,7 @@ recursive subroutine dlsoibt(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,I
                                         enddo
                                     else
                                         !  DLSOIBT must compute initial dy/dt (LYD0 points to YH(*,2)). ---------
-                                        call daigbt(res,adda,Neq,T,Y,Rwork(lyd0),mb,nb,Rwork(lp),Iwork(21),ier)
+                                        call daigbt(me,res,adda,Neq,T,Y,Rwork(lyd0),mb,nb,Rwork(lp),Iwork(21),ier)
                                         me%dls1%nfe = me%dls1%nfe + 1
                                         if ( ier<0 ) then
                                             !  DAIGBT failed because a diagonal block of A matrix was singular. -----
@@ -16310,7 +16310,7 @@ contains
             Y(i) = Rwork(i+me%dls1%lyh-1)
         enddo
         ires = 1
-        call call_res(res,Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             msg = 'DLSOIBT- Residual routine set its flag IRES       '
@@ -18185,7 +18185,7 @@ recursive subroutine dlsodkr(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                                     me%dls%njev = 0
                                     !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                                     lf0 = me%dls1%lyh + me%dls1%nyh
-                                    call call_f(f,Neq,T,Y,Rwork(lf0))
+                                    call me%call_ode_f(f, Neq,T,Y,Rwork(lf0))
                                     me%dls1%nfe = 1
                                     !  Load the initial value vector in YH. ---------------------------------
                                     do i = 1, me%dls1%n
@@ -18208,7 +18208,7 @@ recursive subroutine dlsodkr(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                                     enddo
                                     if ( h0==0.0_wp ) then
                                         !  Call DLHIN to set initial step size H0 to be attempted. --------------
-                                        call dlhin(Neq,me%dls1%n,T,Rwork(me%dls1%lyh),Rwork(lf0), &
+                                        call dlhin(me,Neq,me%dls1%n,T,Rwork(me%dls1%lyh),Rwork(lf0), &
                                                  & f,Tout,me%dls1%uround,Rwork(me%dls1%lewt),Itol,Atol,Y,     &
                                                  & Rwork(me%dls1%lacor),h0,niter,ier)
                                         me%dls1%nfe = me%dls1%nfe + niter
@@ -20363,7 +20363,7 @@ recursive subroutine dlsodpk(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                                 me%dlpk%ncfl = 0
                                 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                                 lf0 = me%dls1%lyh + me%dls1%nyh
-                                call call_f(f,Neq,T,Y,Rwork(lf0))
+                                call me%call_ode_f(f, Neq,T,Y,Rwork(lf0))
                                 me%dls1%nfe = 1
                                 !  Load the initial value vector in YH. ---------------------------------
                                 do i = 1, me%dls1%n

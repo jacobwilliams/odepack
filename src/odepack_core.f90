@@ -57,7 +57,8 @@ contains
 !!                diagonal block (hence YDOT could not be solved for).
 !!
 !-----------------------------------------------------------------------
-recursive subroutine daigbt(res,adda,Neq,T,Y,Ydot,Mb,Nb,Pw,Ipvt,Ier)
+recursive subroutine daigbt(me,res,adda,Neq,T,Y,Ydot,Mb,Nb,Pw,Ipvt,Ier)
+    class(odepack_class), intent(inout) :: me   !! the solver state
     !
     procedure(ode_res) :: res
     procedure(lsoibt_adda) :: adda
@@ -83,9 +84,9 @@ recursive subroutine daigbt(res,adda,Neq,T,Y,Ydot,Mb,Nb,Pw,Ipvt,Ier)
     enddo
 
     Ier = 1
-    call res(Neq,T,Y,Pw,Ydot,Ier)
+    call me%call_ode_res(res, Neq,T,Y,Pw,Ydot,Ier)
     if ( Ier>1 ) return
-    call adda(Neq,T,Y,Mb,Nb,Pw(1),Pw(lpb),Pw(lpc))
+    call me%call_lsoibt_adda(adda, Neq,T,Y,Mb,Nb,Pw(1),Pw(lpb),Pw(lpc))
     call ddecbt(Mb,Nb,Pw,Pw(lpb),Pw(lpc),Ipvt,Ier)
     if ( Ier==0 ) then
         call dsolbt(Mb,Nb,Pw,Pw(lpb),Pw(lpc),Ydot,Ipvt)
@@ -114,7 +115,8 @@ end subroutine daigbt
 !!     IER .lt. 0 means the a-matrix was found to be singular.
 !!
 !-----------------------------------------------------------------------
-recursive subroutine dainvg(res,adda,Neq,T,Y,Ydot,Miter,Ml,Mu,Pw,Ipvt,Ier)
+recursive subroutine dainvg(me,res,adda,Neq,T,Y,Ydot,Miter,Ml,Mu,Pw,Ipvt,Ier)
+    class(odepack_class), intent(inout) :: me   !! the solver state
     !
     procedure(ode_res) :: res
     procedure(lsodi_adda) :: adda
@@ -142,11 +144,11 @@ recursive subroutine dainvg(res,adda,Neq,T,Y,Ydot,Miter,Ml,Mu,Pw,Ipvt,Ier)
         enddo
         !
         Ier = 1
-        call res(Neq,T,Y,Pw,Ydot,Ier)
+        call me%call_ode_res(res, Neq,T,Y,Pw,Ydot,Ier)
         if ( Ier>1 ) return
         !
         mlp1 = Ml + 1
-        call adda(Neq,T,Y,Ml,Mu,Pw(mlp1),nrowpw)
+        call me%call_lsodi_adda(adda, Neq,T,Y,Ml,Mu,Pw(mlp1),nrowpw)
         call dgbfa(Pw,nrowpw,Neq(1),Ml,Mu,Ipvt,Ier)
         if ( Ier==0 ) then
             call dgbsl(Pw,nrowpw,Neq(1),Ml,Mu,Ipvt,Ydot,0)
@@ -162,10 +164,10 @@ recursive subroutine dainvg(res,adda,Neq,T,Y,Ydot,Miter,Ml,Mu,Pw,Ipvt,Ier)
         enddo
         !
         Ier = 1
-        call res(Neq,T,Y,Pw,Ydot,Ier)
+        call me%call_ode_res(res, Neq,T,Y,Pw,Ydot,Ier)
         if ( Ier>1 ) return
         !
-        call adda(Neq,T,Y,0,0,Pw,Neq(1))
+        call me%call_lsodi_adda(adda, Neq,T,Y,0,0,Pw,Neq(1))
         call dgefa(Pw,Neq(1),Neq(1),Ipvt,Ier)
         if ( Ier==0 ) then
             call dgesl(Pw,Neq(1),Neq(1),Ipvt,Ydot,0)
@@ -256,7 +258,7 @@ recursive subroutine dainvgs(me,Neq,T,Y,Wk,Iwk,Tem,Ydot,Ier,res,adda)
     enddo
 
     Ier = 1
-    call res(Neq,T,Y,Wk(me%dlss%ipa),Ydot,Ier)
+    call me%call_ode_res(res, Neq,T,Y,Wk(me%dlss%ipa),Ydot,Ier)
     if ( Ier>1 ) then
         return
     endif
@@ -271,7 +273,7 @@ recursive subroutine dainvgs(me,Neq,T,Y,Wk,Iwk,Tem,Ydot,Ier,res,adda)
             Tem(i) = 0.0_wp
         enddo
 
-        call adda(Neq,T,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Tem)
+        call me%call_lsodis_adda(adda, Neq,T,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Tem)
 
         do k = kmin, kmax
             i = Iwk(me%dlss%ibjan+k)
@@ -1028,7 +1030,8 @@ end subroutine diprepi
 !!       IER = 0  if no trouble occurred, or
 !!       IER = -1 if TOUT and t0 are considered too close to proceed.
 !-----------------------------------------------------------------------
-recursive subroutine dlhin(Neq,N,T0,Y0,Ydot,f,Tout,Uround,Ewt,Itol,Atol,Y,Temp,H0,Niter,Ier)
+recursive subroutine dlhin(me,Neq,N,T0,Y0,Ydot,f,Tout,Uround,Ewt,Itol,Atol,Y,Temp,H0,Niter,Ier)
+    class(odepack_class), intent(inout) :: me   !! the solver state
 
     real(wp),parameter :: HALF = 0.50_wp , TWO = 2.0_wp , HUN = 100.0_wp , PT1 = 0.1_wp
     !
@@ -1088,7 +1091,7 @@ recursive subroutine dlhin(Neq,N,T0,Y0,Ydot,f,Tout,Uround,Ewt,Itol,Atol,Y,Temp,H
                 do i = 1 , N
                     Y(i) = Y0(i) + hg*Ydot(i)
                 enddo
-                call f(Neq,t1,Y,Temp)
+                call me%call_ode_f(f, Neq,t1,Y,Temp)
                 do i = 1 , N
                     Temp(i) = (Temp(i)-Ydot(i))/hg
                 enddo
@@ -1234,7 +1237,7 @@ recursive subroutine dpjibt(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda)
         !
         !  If MITER = 2, make 3*MB + 1 calls to RES to approximate J. -----------
         ires = -1
-        call res(Neq,me%dls1%tn,Y,S,Savr,ires)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             !  Error return for IRES = 2 or IRES = 3 return from RES. ---------------
@@ -1254,7 +1257,7 @@ recursive subroutine dpjibt(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda)
                         r = max(srur*abs(Y(i)),0.01_wp/Ewt(i))
                         Y(i) = Y(i) + r
                     enddo
-                    call res(Neq,me%dls1%tn,Y,S,Rtem,ires)
+                    call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Rtem,ires)
                     me%dls1%nfe = me%dls1%nfe + 1
                     if ( ires>1 ) then
                         me%dls1%ierpj = ires
@@ -1313,7 +1316,7 @@ recursive subroutine dpjibt(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda)
             enddo
             !  RES call for first corrector iteration. ------------------------------
             ires = 1
-            call res(Neq,me%dls1%tn,Y,S,Savr,ires)
+            call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ires)
             me%dls1%nfe = me%dls1%nfe + 1
             if ( ires>1 ) then
                 me%dls1%ierpj = ires
@@ -1323,7 +1326,7 @@ recursive subroutine dpjibt(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda)
     else
         !  If MITER = 1, call RES, then JAC, and multiply by scalar. ------------
         ires = 1
-        call res(Neq,me%dls1%tn,Y,S,Savr,ires)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             me%dls1%ierpj = ires
@@ -1332,7 +1335,7 @@ recursive subroutine dpjibt(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda)
             do i = 1, lenp
                 Wm(i+2) = 0.0_wp
             enddo
-            call jac(Neq,me%dls1%tn,Y,S,mb,nb,Wm(3),Wm(lpb),Wm(lpc))
+            call me%call_lsoibt_jac(jac, Neq,me%dls1%tn,Y,S,mb,nb,Wm(3),Wm(lpb),Wm(lpc))
             con = -hl0
             do i = 1, lenp
                 Wm(i+2) = Wm(i+2)*con
@@ -1340,7 +1343,7 @@ recursive subroutine dpjibt(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda)
         endif
     endif
     !  Add matrix A. --------------------------------------------------------
-    call adda(Neq,me%dls1%tn,Y,mb,nb,Wm(3),Wm(lpb),Wm(lpc))
+    call me%call_lsoibt_adda(adda, Neq,me%dls1%tn,Y,mb,nb,Wm(3),Wm(lpb),Wm(lpc))
     !  Do LU decomposition on P. --------------------------------------------
     call ddecbt(mb,nb,Wm(3),Wm(lpb),Wm(lpc),Iwm(21),ier)
     if ( ier/=0 ) me%dls1%ierpj = 1
@@ -1418,7 +1421,7 @@ recursive subroutine dpkset(me,Neq,Y,Ysv,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
     me%dls1%ierpj = 0
     me%dls1%jcur = 1
     hl0 = me%dls1%el0*me%dls1%h
-    call jac(f,Neq,me%dls1%tn,Y,Ysv,Ewt,Savf,Ftem,hl0,Wm(me%dlpk%locwp),Iwm(me%dlpk%lociwp),ier)
+    call me%call_lsodpk_jac(jac, f,Neq,me%dls1%tn,Y,Ysv,Ewt,Savf,Ftem,hl0,Wm(me%dlpk%locwp),Iwm(me%dlpk%lociwp),ier)
     me%dls1%nje = me%dls1%nje + 1
 
     if ( ier /= 0 ) then
@@ -1707,7 +1710,7 @@ contains
         !! than SETH), with the diagonal
         integer :: i, j, k
         ok = .false.
-        call f(Neq,me%dls1%tn,Y,Savf)
+        call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
         k = me%dlss%ipjan
         Iwk(me%dlss%ipian) = 1
         do j = 1, me%dls1%n
@@ -1720,7 +1723,7 @@ contains
             do i = 1, me%dls1%n
                 Savf(i) = 0.0_wp
             enddo
-            call jac(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savf)
+            call me%call_lsodes_jac(jac, Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savf)
             do i = 1, me%dls1%n
                 if ( abs(Savf(i))>me%dlss%seth ) then
                     if ( i/=j ) then
@@ -1746,7 +1749,7 @@ contains
         ok = .false.
         k = me%dlss%ipjan
         Iwk(me%dlss%ipian) = 1
-        call f(Neq,me%dls1%tn,Y,Savf)
+        call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
         do j = 1, me%dls1%n
             if ( k>liwk ) then
                 call wrapup400()
@@ -1758,7 +1761,7 @@ contains
             erwt = 1.0_wp/Ewt(j)
             dyj = sign(erwt,yj)
             Y(j) = yj + dyj
-            call f(Neq,me%dls1%tn,Y,Ftem)
+            call me%call_ode_f(f, Neq,me%dls1%tn,Y,Ftem)
             Y(j) = yj
             do i = 1, me%dls1%n
                 dq = (Ftem(i)-Savf(i))/dyj
@@ -2134,7 +2137,7 @@ contains
         !! A dummy call to RES allows the user to create temporaries for JAC.
         integer :: i, j, k, ljfo
         ier = 1
-        call res(Neq,me%dls1%tn,Y,S,Savr,ier)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ier)
         if ( ier>1 ) then
             status = res_error
             return
@@ -2147,8 +2150,8 @@ contains
         k = me%dlss%ipjan
         Iwk(me%dlss%ipian) = 1
         do j = 1, me%dls1%n
-            call adda(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk(lenwk1+1))
-            call jac(Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savr)
+            call me%call_lsodis_adda(adda, Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk(lenwk1+1))
+            call me%call_lsodis_jac(jac, Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savr)
             do i = 1, me%dls1%n
                 ljfo = lenwk1 + i
                 if ( Wk(ljfo)==0.0_wp ) then
@@ -2178,17 +2181,17 @@ contains
         Iwk(me%dlss%ipian) = 1
         ier = -1
         if ( me%dls1%miter==1 ) ier = 1
-        call res(Neq,me%dls1%tn,Y,S,Savr,ier)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ier)
         if ( ier>1 ) then
             status = res_error
             return
         endif
         do j = 1, me%dls1%n
-            call adda(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk(lenwk1+1))
+            call me%call_lsodis_adda(adda, Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk(lenwk1+1))
             yj = Y(j)
             erwt = 1.0_wp/Ewt(j)
             Y(j) = yj + sign(erwt,yj)
-            call res(Neq,me%dls1%tn,Y,S,Rtem,ier)
+            call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Rtem,ier)
             if ( ier>1 ) then
                 status = res_error   ! (bug 3: the original returned without IPPER)
                 return
@@ -2218,7 +2221,7 @@ contains
         !! A dummy call to RES allows the user to create temporaries for JAC.
         integer :: i, j, k, kamax, kamin, knew
         ier = 1
-        call res(Neq,me%dls1%tn,Y,S,Savr,ier)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ier)
         if ( ier>1 ) then
             status = res_error
             return
@@ -2231,7 +2234,7 @@ contains
         kamin = Ia(1)
         Iwk(me%dlss%ipian) = 1
         do j = 1, me%dls1%n
-            call jac(Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savr)
+            call me%call_lsodis_jac(jac, Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savr)
             kamax = Ia(j+1) - 1
             if ( kamin<=kamax ) then
                 do k = kamin, kamax
@@ -2266,7 +2269,7 @@ contains
         Iwk(me%dlss%ipian) = 1
         ier = -1
         if ( me%dls1%miter==1 ) ier = 1
-        call res(Neq,me%dls1%tn,Y,S,Savr,ier)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ier)
         if ( ier>1 ) then
             status = res_error
             return
@@ -2275,7 +2278,7 @@ contains
             yj = Y(j)
             erwt = 1.0_wp/Ewt(j)
             Y(j) = yj + sign(erwt,yj)
-            call res(Neq,me%dls1%tn,Y,S,Rtem,ier)
+            call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Rtem,ier)
             if ( ier>1 ) then
                 status = res_error   ! (bug 3: the original returned without IPPER)
                 return
@@ -2435,7 +2438,7 @@ recursive subroutine dprepj(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
             r = max(srur*abs(yj),r0/Ewt(j))
             Y(j) = Y(j) + r
             fac = -hl0/r
-            call f(Neq,me%dls1%tn,Y,Ftem)
+            call me%call_ode_f(f, Neq,me%dls1%tn,Y,Ftem)
             do i = 1 , me%dls1%n
                 Wm(i+j1) = (Ftem(i)-Savf(i))*fac
             enddo
@@ -2450,7 +2453,7 @@ recursive subroutine dprepj(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
         do i = 1 , me%dls1%n
             Y(i) = Y(i) + r*(me%dls1%h*Savf(i)-Yh(i,2))
         enddo
-        call f(Neq,me%dls1%tn,Y,Wm(3))
+        call me%call_ode_f(f, Neq,me%dls1%tn,Y,Wm(3))
         me%dls1%nfe = me%dls1%nfe + 1
         do i = 1 , me%dls1%n
             r0 = me%dls1%h*Savf(i) - Yh(i,2)
@@ -2477,7 +2480,7 @@ recursive subroutine dprepj(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
         do i = 1 , lenp
             Wm(i+2) = 0.0_wp
         enddo
-        call jac(Neq,me%dls1%tn,Y,ml,mu,Wm(ml3),meband)
+        call me%call_ode_jac(jac, Neq,me%dls1%tn,Y,ml,mu,Wm(ml3),meband)
         con = -hl0
         do i = 1 , lenp
             Wm(i+2) = Wm(i+2)*con
@@ -2502,7 +2505,7 @@ recursive subroutine dprepj(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
                 r = max(srur*abs(yi),r0/Ewt(i))
                 Y(i) = Y(i) + r
             enddo
-            call f(Neq,me%dls1%tn,Y,Ftem)
+            call me%call_ode_f(f, Neq,me%dls1%tn,Y,Ftem)
             do jj = j , me%dls1%n , mband
                 Y(jj) = Yh(jj,1)
                 yjj = Y(jj)
@@ -2525,7 +2528,7 @@ recursive subroutine dprepj(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
         do i = 1 , lenp
             Wm(i+2) = 0.0_wp
         enddo
-        call jac(Neq,me%dls1%tn,Y,0,0,Wm(3),me%dls1%n)
+        call me%call_ode_jac(jac, Neq,me%dls1%tn,Y,0,0,Wm(3),me%dls1%n)
         con = -hl0
         do i = 1 , lenp
             Wm(i+2) = Wm(i+2)*con
@@ -2663,7 +2666,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda
     case (2)
         !  If MITER = 2, make N + 1 calls to RES to approximate J. --------------
         ires = -1
-        call res(Neq,me%dls1%tn,Y,S,Savr,ires)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             !  Error return for IRES = 2 or IRES = 3 return from RES. ---------------
@@ -2677,7 +2680,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda
                 r = max(srur*abs(yj),0.01_wp/Ewt(j))
                 Y(j) = Y(j) + r
                 fac = -hl0/r
-                call res(Neq,me%dls1%tn,Y,S,Rtem,ires)
+                call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Rtem,ires)
                 me%dls1%nfe = me%dls1%nfe + 1
                 if ( ires>1 ) then
                     me%dls1%ierpj = ires
@@ -2691,7 +2694,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda
                 endif
             enddo
             ires = 1
-            call res(Neq,me%dls1%tn,Y,S,Savr,ires)
+            call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ires)
             me%dls1%nfe = me%dls1%nfe + 1
             if ( ires>1 ) then
                 me%dls1%ierpj = ires
@@ -2704,7 +2707,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda
     case (4)
         !  If MITER = 4, call RES, then JAC, and multiply by scalar. ------------
         ires = 1
-        call res(Neq,me%dls1%tn,Y,S,Savr,ires)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             me%dls1%ierpj = ires
@@ -2719,7 +2722,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda
             do i = 1, lenp
                 Wm(i+2) = 0.0_wp
             enddo
-            call jac(Neq,me%dls1%tn,Y,S,ml,mu,Wm(ml3),meband)
+            call me%call_lsodi_jac(jac, Neq,me%dls1%tn,Y,S,ml,mu,Wm(ml3),meband)
             con = -hl0
             do i = 1, lenp
                 Wm(i+2) = Wm(i+2)*con
@@ -2730,7 +2733,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda
     case (5)
         !  If MITER = 5, make ML + MU + 2 calls to RES to approximate J. --------
         ires = -1
-        call res(Neq,me%dls1%tn,Y,S,Savr,ires)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             me%dls1%ierpj = ires
@@ -2750,7 +2753,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda
                     r = max(srur*abs(yi),0.01_wp/Ewt(i))
                     Y(i) = Y(i) + r
                 enddo
-                call res(Neq,me%dls1%tn,Y,S,Rtem,ires)
+                call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Rtem,ires)
                 me%dls1%nfe = me%dls1%nfe + 1
                 if ( ires>1 ) then
                     me%dls1%ierpj = ires
@@ -2771,7 +2774,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda
                 endif
             enddo
             ires = 1
-            call res(Neq,me%dls1%tn,Y,S,Savr,ires)
+            call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ires)
             me%dls1%nfe = me%dls1%nfe + 1
             if ( ires<=1 ) then
                 call wrapup()
@@ -2783,7 +2786,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda
     case default
         !  If MITER = 1, call RES, then JAC, and multiply by scalar. ------------
         ires = 1
-        call res(Neq,me%dls1%tn,Y,S,Savr,ires)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ires)
         me%dls1%nfe = me%dls1%nfe + 1
 
         if ( ires>1 ) then
@@ -2794,7 +2797,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda
             do i = 1, lenp
                 Wm(i+2) = 0.0_wp
             enddo
-            call jac(Neq,me%dls1%tn,Y,S,0,0,Wm(3),me%dls1%n)
+            call me%call_lsodi_jac(jac, Neq,me%dls1%tn,Y,S,0,0,Wm(3),me%dls1%n)
             con = -hl0
             do i = 1, lenp
                 Wm(i+2) = Wm(i+2)*con
@@ -2803,7 +2806,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm,res,jac,adda
 
     endselect
     !  Add matrix A. --------------------------------------------------------
-    call adda(Neq,me%dls1%tn,Y,0,0,Wm(3),me%dls1%n)
+    call me%call_lsodi_adda(adda, Neq,me%dls1%tn,Y,0,0,Wm(3),me%dls1%n)
     !  Do LU decomposition on P. --------------------------------------------
     call dgefa(Wm(3),me%dls1%n,me%dls1%n,Iwm(21),ier)
     if ( ier/=0 ) me%dls1%ierpj = 1
@@ -2812,7 +2815,7 @@ contains
 
     recursive subroutine wrapup()
         !  Add matrix A. --------------------------------------------------------
-        call adda(Neq,me%dls1%tn,Y,ml,mu,Wm(ml3),meband)
+        call me%call_lsodi_adda(adda, Neq,me%dls1%tn,Y,ml,mu,Wm(ml3),meband)
         !  Do LU decomposition of P. --------------------------------------------
         call dgbfa(Wm(3),meband,me%dls1%n,ml,mu,Iwm(21),ier)
         if ( ier/=0 ) me%dls1%ierpj = 1
@@ -2925,7 +2928,7 @@ recursive subroutine dprja(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
             r = max(srur*abs(yj),r0/Ewt(j))
             Y(j) = Y(j) + r
             fac = -hl0/r
-            call f(Neq,me%dls1%tn,Y,Ftem)
+            call me%call_ode_f(f, Neq,me%dls1%tn,Y,Ftem)
             do i = 1, me%dls1%n
                 Wm(i+j1) = (Ftem(i)-Savf(i))*fac
             enddo
@@ -2947,7 +2950,7 @@ recursive subroutine dprja(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
         do i = 1, lenp
             Wm(i+2) = 0.0_wp
         enddo
-        call jac(Neq,me%dls1%tn,Y,ml,mu,Wm(ml3),meband)
+        call me%call_ode_jac(jac, Neq,me%dls1%tn,Y,ml,mu,Wm(ml3),meband)
         con = -hl0
         do i = 1, lenp
             Wm(i+2) = Wm(i+2)*con
@@ -2972,7 +2975,7 @@ recursive subroutine dprja(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
                 r = max(srur*abs(yi),r0/Ewt(i))
                 Y(i) = Y(i) + r
             enddo
-            call f(Neq,me%dls1%tn,Y,Ftem)
+            call me%call_ode_f(f, Neq,me%dls1%tn,Y,Ftem)
             do jj = j, me%dls1%n, mband
                 Y(jj) = Yh(jj,1)
                 yjj = Y(jj)
@@ -2995,7 +2998,7 @@ recursive subroutine dprja(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,f,jac)
         do i = 1, lenp
             Wm(i+2) = 0.0_wp
         enddo
-        call jac(Neq,me%dls1%tn,Y,0,0,Wm(3),me%dls1%n)
+        call me%call_ode_jac(jac, Neq,me%dls1%tn,Y,0,0,Wm(3),me%dls1%n)
         con = -hl0
         do i = 1, lenp
             Wm(i+2) = Wm(i+2)*con
@@ -3141,7 +3144,7 @@ recursive subroutine dprjis(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wk,Iwk,res,jac,adda)
         !
         !  If MITER = 2, make NGP + 1 calls to RES to approximate J and P. ------
         ires = -1
-        call res(Neq,me%dls1%tn,Y,S,Savr,ires)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             !  Error return for IRES = 2 or IRES = 3 return from RES. ---------------
@@ -3157,7 +3160,7 @@ recursive subroutine dprjis(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wk,Iwk,res,jac,adda)
                     r = max(srur*abs(Y(jj)),0.01_wp/Ewt(jj))
                     Y(jj) = Y(jj) + r
                 enddo
-                call res(Neq,me%dls1%tn,Y,S,Rtem,ires)
+                call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Rtem,ires)
                 me%dls1%nfe = me%dls1%nfe + 1
                 if ( ires>1 ) then
                     me%dls1%ierpj = ires
@@ -3174,7 +3177,7 @@ recursive subroutine dprjis(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wk,Iwk,res,jac,adda)
                             i = Iwk(me%dlss%ibjan+k)
                             Rtem(i) = (Rtem(i)-Savr(i))*fac
                         enddo
-                        call adda(Neq,me%dls1%tn,Y,jj,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Rtem)
+                        call me%call_lsodis_adda(adda, Neq,me%dls1%tn,Y,jj,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Rtem)
                         do k = kmin, kmax
                             i = Iwk(me%dlss%ibjan+k)
                             Wk(me%dlss%iba+k) = Rtem(i)
@@ -3184,7 +3187,7 @@ recursive subroutine dprjis(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wk,Iwk,res,jac,adda)
                 endif
             enddo
             ires = 1
-            call res(Neq,me%dls1%tn,Y,S,Savr,ires)
+            call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ires)
             me%dls1%nfe = me%dls1%nfe + 1
             if ( ires>1 ) then
                 me%dls1%ierpj = ires
@@ -3195,7 +3198,7 @@ recursive subroutine dprjis(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wk,Iwk,res,jac,adda)
         !
         !  If MITER = 1, call RES, then call JAC and ADDA for each column. ------
         ires = 1
-        call res(Neq,me%dls1%tn,Y,S,Savr,ires)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,S,Savr,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             me%dls1%ierpj = ires
@@ -3207,11 +3210,11 @@ recursive subroutine dprjis(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wk,Iwk,res,jac,adda)
                 do i = 1, me%dls1%n
                     Rtem(i) = 0.0_wp
                 enddo
-                call jac(Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Rtem)
+                call me%call_lsodis_jac(jac, Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Rtem)
                 do i = 1, me%dls1%n
                     Rtem(i) = Rtem(i)*con
                 enddo
-                call adda(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Rtem)
+                call me%call_lsodis_adda(adda, Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Rtem)
                 do k = kmin, kmax
                     i = Iwk(me%dlss%ibjan+k)
                     Wk(me%dlss%iba+k) = Rtem(i)
@@ -3341,7 +3344,7 @@ recursive subroutine dprjs(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wk,Iwk,f,jac)
         do i = 1, me%dls1%n
             Y(i) = Y(i) + r*(me%dls1%h*Savf(i)-Yh(i,2))
         enddo
-        call f(Neq,me%dls1%tn,Y,Wk(3))
+        call me%call_ode_f(f, Neq,me%dls1%tn,Y,Wk(3))
         me%dls1%nfe = me%dls1%nfe + 1
         do i = 1, me%dls1%n
             r0 = me%dls1%h*Savf(i) - Yh(i,2)
@@ -3415,7 +3418,7 @@ recursive subroutine dprjs(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wk,Iwk,f,jac)
                     r = max(srur*abs(Y(jj)),r0/Ewt(jj))
                     Y(jj) = Y(jj) + r
                 enddo
-                call f(Neq,me%dls1%tn,Y,Ftem)
+                call me%call_ode_f(f, Neq,me%dls1%tn,Y,Ftem)
                 do j = jmin, jmax
                     jj = Iwk(me%dlss%ibjgp+j)
                     Y(jj) = Yh(jj,1)
@@ -3441,7 +3444,7 @@ recursive subroutine dprjs(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wk,Iwk,f,jac)
                 do i = 1, me%dls1%n
                     Ftem(i) = 0.0_wp
                 enddo
-                call jac(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Ftem)
+                call me%call_lsodes_jac(jac, Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Ftem)
                 do k = kmin, kmax
                     i = Iwk(me%dlss%ibjan+k)
                     Wk(me%dlss%iba+k) = Ftem(i)*con
@@ -3592,7 +3595,7 @@ recursive subroutine drchek(me,Job,g_sub,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
         if ( me%dlsr%irfnd/=0 ) then
             !  If a root was found on the previous step, evaluate G0 = g(T0). -------
             call dintdy(me,me%dlsr%t0,0,Yh,Nyh,Y,iflag)
-            call g_sub(Neq,me%dlsr%t0,Y,me%dlsr%ngc,G0)
+            call me%call_ode_g(g_sub, Neq,me%dlsr%t0,Y,me%dlsr%ngc,G0)
             me%dlsr%nge = me%dlsr%nge + 1
             zroot = .false.
             do i = 1, me%dlsr%ngc
@@ -3610,7 +3613,7 @@ recursive subroutine drchek(me,Job,g_sub,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
                         Y(i) = Y(i) + temp2*Yh(i,2)
                     enddo
                 endif
-                call g_sub(Neq,me%dlsr%t0,Y,me%dlsr%ngc,G0)
+                call me%call_ode_g(g_sub, Neq,me%dlsr%t0,Y,me%dlsr%ngc,G0)
                 me%dlsr%nge = me%dlsr%nge + 1
                 zroot = .false.
                 do i = 1, me%dlsr%ngc
@@ -3635,7 +3638,7 @@ recursive subroutine drchek(me,Job,g_sub,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
         !
         !  Evaluate g at initial T, and check for zero values. ------------------
         me%dlsr%t0 = me%dls1%tn
-        call g_sub(Neq,me%dlsr%t0,Y,me%dlsr%ngc,G0)
+        call me%call_ode_g(g_sub, Neq,me%dlsr%t0,Y,me%dlsr%ngc,G0)
         me%dlsr%nge = 1
         zroot = .false.
         do i = 1, me%dlsr%ngc
@@ -3649,7 +3652,7 @@ recursive subroutine drchek(me,Job,g_sub,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
             do i = 1, me%dls1%n
                 Y(i) = Y(i) + temp2*Yh(i,2)
             enddo
-            call g_sub(Neq,me%dlsr%t0,Y,me%dlsr%ngc,G0)
+            call me%call_ode_g(g_sub, Neq,me%dlsr%t0,Y,me%dlsr%ngc,G0)
             me%dlsr%nge = me%dlsr%nge + 1
             zroot = .false.
             do i = 1, me%dlsr%ngc
@@ -3680,7 +3683,7 @@ recursive subroutine drchek(me,Job,g_sub,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
             Y(i) = Yh(i,1)
         enddo
     endif
-    call g_sub(Neq,t1,Y,me%dlsr%ngc,G1)
+    call me%call_ode_g(g_sub, Neq,t1,Y,me%dlsr%ngc,G1)
     me%dlsr%nge = me%dlsr%nge + 1
     !  Call DROOTS to search for root in interval from T0 to T1. ------------
     jflag = 0
@@ -3694,7 +3697,7 @@ recursive subroutine drchek(me,Job,g_sub,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
             return
         else
             call dintdy(me,x,0,Yh,Nyh,Y,iflag)
-            call g_sub(Neq,x,Y,me%dlsr%ngc,Gx)
+            call me%call_ode_g(g_sub, Neq,x,Y,me%dlsr%ngc,Gx)
             me%dlsr%nge = me%dlsr%nge + 1
         endif
     enddo
@@ -4048,7 +4051,7 @@ recursive subroutine dsetpk(me,Neq,Y,Ysv,Ewt,Ftem,Savf,Jok,Wm,Iwm,f,jac)
     if ( Jok==-1 ) me%dls1%jcur = 1
 
     hl0 = me%dls1%el0*me%dls1%h
-    call jac(f,Neq,me%dls1%tn,Y,Ysv,Ewt,Savf,Ftem,hl0,Jok,Wm(me%dlpk%locwp),Iwm(me%dlpk%lociwp),ier)
+    call me%call_lsodkr_jac(jac, f,Neq,me%dls1%tn,Y,Ysv,Ewt,Savf,Ftem,hl0,Jok,Wm(me%dlpk%locwp),Iwm(me%dlpk%lociwp),ier)
     me%dls1%nje = me%dls1%nje + 1
 
     if ( ier==0 ) return
@@ -4331,7 +4334,7 @@ recursive subroutine dsolpk(me,Neq,Y,Savf,X,Ewt,Wm,Iwm,f,psol)
         lwk = lb + me%dls1%n
         !X!call dcopy(dls1%n,X,1,Wm(lb),1)
         Wm(lb:lb+me%dls1%n-1) = X(1:me%dls1%n)!X!
-        call dusol(Neq,me%dls1%tn,Y,Savf,Wm(lb),Ewt,me%dls1%n,delta,hl0,me%dlpk%mnewt, &
+        call dusol(me,Neq,me%dls1%tn,Y,Savf,Wm(lb),Ewt,me%dls1%n,delta,hl0,me%dlpk%mnewt, &
                   &psol,npsl,X,Wm(me%dlpk%locwp),Iwm(me%dlpk%lociwp),Wm(lwk),iflag)
         me%dlpk%nni = me%dlpk%nni + 1
         me%dlpk%nps = me%dlpk%nps + npsl
@@ -4862,7 +4865,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Acor,Wm,Iwm,f,jac,pjac,
             do i = 1, me%dls1%n
                 Y(i) = Yh(i,1)
             enddo
-            call f(Neq,me%dls1%tn,Y,Savf)
+            call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
             me%dls1%nfe = me%dls1%nfe + 1
             converged = .false.
             failed = .false.
@@ -4961,7 +4964,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Acor,Wm,Iwm,f,jac,pjac,
                     if ( m==me%dls1%maxcor ) exit ITERATION
                     if ( .not.(m<2 .or. del<=2.0_wp*delp) ) exit ITERATION
                     delp = del
-                    call f(Neq,me%dls1%tn,Y,Savf)
+                    call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
                     me%dls1%nfe = me%dls1%nfe + 1
                 enddo ITERATION
                 if ( converged ) exit CORRECTOR
@@ -5038,7 +5041,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Acor,Wm,Iwm,f,jac,pjac,
                 do i = 1, me%dls1%n
                     Y(i) = Yh(i,1)
                 enddo
-                call f(Neq,me%dls1%tn,Y,Savf)
+                call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
                 me%dls1%nfe = me%dls1%nfe + 1
                 do i = 1, me%dls1%n
                     Yh(i,2) = me%dls1%h*Savf(i)
@@ -5727,7 +5730,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Acor,Wm,Iwm,f,jac,pjac,
             do i = 1, me%dls1%n
                 Y(i) = Yh(i,1)
             enddo
-            call f(Neq,me%dls1%tn,Y,Savf)
+            call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
             me%dls1%nfe = me%dls1%nfe + 1
             converged = .false.
             failed = .false.
@@ -5798,7 +5801,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Acor,Wm,Iwm,f,jac,pjac,
                     if ( m==me%dls1%maxcor ) exit ITERATION
                     if ( .not.(m<2 .or. del<=2.0_wp*delp) ) exit ITERATION
                     delp = del
-                    call f(Neq,me%dls1%tn,Y,Savf)
+                    call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
                     me%dls1%nfe = me%dls1%nfe + 1
                 enddo ITERATION
                 if ( converged ) exit CORRECTOR
@@ -5883,7 +5886,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Acor,Wm,Iwm,f,jac,pjac,
                 do i = 1, me%dls1%n
                     Y(i) = Yh(i,1)
                 enddo
-                call f(Neq,me%dls1%tn,Y,Savf)
+                call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
                 me%dls1%nfe = me%dls1%nfe + 1
                 do i = 1, me%dls1%n
                     Yh(i,2) = me%dls1%h*Savf(i)
@@ -6638,7 +6641,7 @@ contains
         procedure(ode_res) :: res   !! (passed: gfortran does not use the host's
                                     !! interface of a dummy procedure here)
         ires = 1
-        call res(Neq,me%dls1%tn,Y,Savf,Savr,ires)
+        call me%call_ode_res(res, Neq,me%dls1%tn,Y,Savf,Savr,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         select case (abs(ires))
         case (2)
@@ -7097,7 +7100,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savx,Acor,Wm,Iwm,f,jac
             do i = 1, me%dls1%n
                 Y(i) = Yh(i,1)
             enddo
-            call f(Neq,me%dls1%tn,Y,Savf)
+            call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
             me%dls1%nfe = me%dls1%nfe + 1
             converged = .false.
             failed = .false.
@@ -7169,7 +7172,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savx,Acor,Wm,Iwm,f,jac
                     if ( .not.(m<2 .or. del<=2.0_wp*delp) ) exit ITERATION
                     me%dlpk%mnewt = m
                     delp = del
-                    call f(Neq,me%dls1%tn,Y,Savf)
+                    call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
                     me%dls1%nfe = me%dls1%nfe + 1
                 enddo ITERATION
                 if ( converged ) exit CORRECTOR
@@ -7256,7 +7259,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savx,Acor,Wm,Iwm,f,jac
                 do i = 1, me%dls1%n
                     Y(i) = Yh(i,1)
                 enddo
-                call f(Neq,me%dls1%tn,Y,Savf)
+                call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
                 me%dls1%nfe = me%dls1%nfe + 1
                 do i = 1, me%dls1%n
                     Yh(i,2) = me%dls1%h*Savf(i)
@@ -7789,7 +7792,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savx,Acor,Wm,Iwm,f,jac,
             do i = 1, me%dls1%n
                 Y(i) = Yh(i,1)
             enddo
-            call f(Neq,me%dls1%tn,Y,Savf)
+            call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
             me%dls1%nfe = me%dls1%nfe + 1
             converged = .false.
             failed = .false.
@@ -7885,7 +7888,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savx,Acor,Wm,Iwm,f,jac,
                     if ( .not.(nslow<2) ) exit ITERATION
                     me%dlpk%mnewt = m
                     delp = del
-                    call f(Neq,me%dls1%tn,Y,Savf)
+                    call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
                     me%dls1%nfe = me%dls1%nfe + 1
                 enddo ITERATION
                 if ( converged ) exit CORRECTOR
@@ -7984,7 +7987,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savx,Acor,Wm,Iwm,f,jac,
                 do i = 1, me%dls1%n
                     Y(i) = Yh(i,1)
                 enddo
-                call f(Neq,me%dls1%tn,Y,Savf)
+                call me%call_ode_f(f, Neq,me%dls1%tn,Y,Savf)
                 me%dls1%nfe = me%dls1%nfe + 1
                 do i = 1, me%dls1%n
                     Yh(i,2) = me%dls1%h*Savf(i)
