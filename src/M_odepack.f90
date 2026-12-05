@@ -61,6 +61,7 @@ type(odepack_solver), save :: legacy
 
 contains
 
+!-----------------------------------------------------------------------
 !> DLSODE with the original calling sequence, on the built-in solver.
 subroutine dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
     external :: f, jac
@@ -79,6 +80,7 @@ subroutine dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwor
     call legacy%dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
 end subroutine dlsode
 
+!-----------------------------------------------------------------------
 !> DLSODA with the original calling sequence, on the built-in solver.
 subroutine dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
     external :: f, jac
@@ -97,6 +99,7 @@ subroutine dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwor
     call legacy%dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
 end subroutine dlsoda
 
+!-----------------------------------------------------------------------
 !> DLSODAR with the original calling sequence, on the built-in solver.
 subroutine dlsodar(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt,g,ng,jroot)
     external :: f, jac, g
@@ -117,6 +120,7 @@ subroutine dlsodar(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwo
     call legacy%dlsodar(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt,g,ng,jroot)
 end subroutine dlsodar
 
+!-----------------------------------------------------------------------
 !> DLSODES with the original calling sequence, on the built-in solver.
 subroutine dlsodes(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
     external :: f, jac
@@ -136,6 +140,7 @@ subroutine dlsodes(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwo
     call legacy%dlsodes(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
 end subroutine dlsodes
 
+!-----------------------------------------------------------------------
 !> DLSODI with the original calling sequence, on the built-in solver.
 subroutine dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
     external :: res, adda, jac
@@ -154,6 +159,7 @@ subroutine dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,io
     call legacy%dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine dlsodi
 
+!-----------------------------------------------------------------------
 !> DLSOIBT with the original calling sequence, on the built-in solver.
 subroutine dlsoibt(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
     external :: res, adda, jac
@@ -172,6 +178,7 @@ subroutine dlsoibt(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,i
     call legacy%dlsoibt(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine dlsoibt
 
+!-----------------------------------------------------------------------
 !> DLSODIS with the original calling sequence, on the built-in solver.
 subroutine dlsodis(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
     external :: res, adda, jac
@@ -191,6 +198,7 @@ subroutine dlsodis(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,i
     call legacy%dlsodis(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine dlsodis
 
+!-----------------------------------------------------------------------
 !> DLSODPK with the original calling sequence, on the built-in solver.
 subroutine dlsodpk(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf)
     external :: f, jac, psol
@@ -209,6 +217,7 @@ subroutine dlsodpk(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwo
     call legacy%dlsodpk(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf)
 end subroutine dlsodpk
 
+!-----------------------------------------------------------------------
 !> DLSODKR with the original calling sequence, on the built-in solver.
 subroutine dlsodkr(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf,g,ng,jroot)
     external :: f, jac, psol, g
@@ -229,6 +238,7 @@ subroutine dlsodkr(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwo
     call legacy%dlsodkr(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf,g,ng,jroot)
 end subroutine dlsodkr
 
+!-----------------------------------------------------------------------
 !> DINTDY on the built-in solver: derivatives of order K at T from YH.
 subroutine dintdy(t,k,yh,nyh,dky,iflag)
     real(wp), intent(in) :: t
@@ -240,6 +250,7 @@ subroutine dintdy(t,k,yh,nyh,dky,iflag)
     call core_dintdy(legacy,t,k,yh,nyh,dky,iflag)
 end subroutine dintdy
 
+!-----------------------------------------------------------------------
 !> DSRCOM: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcom(rsav,isav,job)
     real(wp), intent(inout) :: rsav(*)
@@ -248,6 +259,7 @@ subroutine dsrcom(rsav,isav,job)
     call state_dsrcom(legacy,rsav,isav,job)
 end subroutine dsrcom
 
+!-----------------------------------------------------------------------
 !> DSRCMA: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcma(rsav,isav,job)
     real(wp), intent(inout) :: rsav(*)
@@ -256,6 +268,7 @@ subroutine dsrcma(rsav,isav,job)
     call state_dsrcma(legacy,rsav,isav,job)
 end subroutine dsrcma
 
+!-----------------------------------------------------------------------
 !> DSRCAR: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcar(rsav,isav,job)
     real(wp), intent(inout) :: rsav(*)
@@ -264,6 +277,7 @@ subroutine dsrcar(rsav,isav,job)
     call state_dsrcar(legacy,rsav,isav,job)
 end subroutine dsrcar
 
+!-----------------------------------------------------------------------
 !> DSRCMS: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcms(rsav,isav,job)
     real(wp), intent(inout) :: rsav(*)
@@ -272,6 +286,7 @@ subroutine dsrcms(rsav,isav,job)
     call state_dsrcms(legacy,rsav,isav,job)
 end subroutine dsrcms
 
+!-----------------------------------------------------------------------
 !> XSETF: messages printed (MFLAG = 1, the default) or not (0), for the
 !! built-in solver. (Each solver object has its own setting, mesflg.)
 subroutine xsetf(mflag)
@@ -279,6 +294,7 @@ subroutine xsetf(mflag)
     if (mflag == 0 .or. mflag == 1) legacy%mesflg = mflag
 end subroutine xsetf
 
+!-----------------------------------------------------------------------
 !> XSETUN: the unit the messages of the built-in solver are printed on
 !! (LUN > 0; default: the standard output).
 subroutine xsetun(lun)
@@ -286,6 +302,7 @@ subroutine xsetun(lun)
     if (lun > 0) legacy%lunit = lun
 end subroutine xsetun
 
+!-----------------------------------------------------------------------
 !> XERRWD: a message, as the built-in solver writes them (it never stops
 !! the program).
 subroutine xerrwd(msg, nmes, nerr, level, ni, i1, i2, nr, r1, r2)
@@ -295,6 +312,7 @@ subroutine xerrwd(msg, nmes, nerr, level, ni, i1, i2, nr, r1, r2)
     call legacy%xerrwd(msg, nmes, nerr, level, ni, i1, i2, nr, r1, r2)
 end subroutine xerrwd
 
+!-----------------------------------------------------------------------
 !> The integer work space of the built-in solver's DLSODES or DLSODIS: what
 !! the original code kept in RWORK(21:) (LRAT integers per real), where
 !! IWORK(23) and IWORK(24) point to the structure descriptors IAN and JAN.
@@ -307,6 +325,7 @@ function sparse_iwork() result(iwk)
     end if
 end function sparse_iwork
 
+!-----------------------------------------------------------------------
 !> DSRCPK: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcpk(rsav,isav,job)
     real(wp), intent(inout) :: rsav(*)
@@ -315,6 +334,7 @@ subroutine dsrcpk(rsav,isav,job)
     call state_dsrcpk(legacy,rsav,isav,job)
 end subroutine dsrcpk
 
+!-----------------------------------------------------------------------
 !> DSRCKR: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrckr(rsav,isav,job)
     real(wp), intent(inout) :: rsav(*)

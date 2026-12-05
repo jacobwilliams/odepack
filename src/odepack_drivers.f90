@@ -29,6 +29,7 @@ end type odepack_solver
 
 contains
 
+!-----------------------------------------------------------------------
 !> DINTDY for this solver: derivatives of order K of the solution at T,
 !! from the history array YH (see dintdy).
 recursive subroutine solver_dintdy(me, t, k, yh, nyh, dky, iflag)
@@ -42,6 +43,7 @@ recursive subroutine solver_dintdy(me, t, k, yh, nyh, dky, iflag)
     call dintdy(me, t, k, yh, nyh, dky, iflag)
 end subroutine solver_dintdy
 
+!-----------------------------------------------------------------------
 !> DLSODE for this solver (the original calling sequence).
 recursive subroutine solver_dlsode(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
     class(odepack_solver), intent(inout) :: me   !! the solver state
@@ -64,6 +66,7 @@ recursive subroutine solver_dlsode(me, f,neq,y,t,tout,itol,rtol,atol,itask,istat
     call dlsode(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine solver_dlsode
 
+!-----------------------------------------------------------------------
 !> DLSODA for this solver (the original calling sequence).
 recursive subroutine solver_dlsoda(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
     class(odepack_solver), intent(inout) :: me   !! the solver state
@@ -86,6 +89,7 @@ recursive subroutine solver_dlsoda(me, f,neq,y,t,tout,itol,rtol,atol,itask,istat
     call dlsoda(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jt)
 end subroutine solver_dlsoda
 
+!-----------------------------------------------------------------------
 !> DLSODAR for this solver (the original calling sequence).
 recursive subroutine solver_dlsodar(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt,g,ng,jroot)
     class(odepack_solver), intent(inout) :: me   !! the solver state
@@ -111,6 +115,7 @@ recursive subroutine solver_dlsodar(me, f,neq,y,t,tout,itol,rtol,atol,itask,ista
     call dlsodar(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jt,ng,jroot)
 end subroutine solver_dlsodar
 
+!-----------------------------------------------------------------------
 !> DLSODES for this solver (the original calling sequence).
 recursive subroutine solver_dlsodes(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
     class(odepack_solver), intent(inout) :: me   !! the solver state
@@ -134,6 +139,7 @@ recursive subroutine solver_dlsodes(me, f,neq,y,t,tout,itol,rtol,atol,itask,ista
     call dlsodes(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine solver_dlsodes
 
+!-----------------------------------------------------------------------
 !> DLSODI for this solver (the original calling sequence).
 recursive subroutine solver_dlsodi(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
     class(odepack_solver), intent(inout) :: me   !! the solver state
@@ -157,6 +163,7 @@ recursive subroutine solver_dlsodi(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rtol
     call dlsodi(me,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine solver_dlsodi
 
+!-----------------------------------------------------------------------
 !> DLSODIS for this solver (the original calling sequence).
 recursive subroutine solver_dlsodis(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
     class(odepack_solver), intent(inout) :: me   !! the solver state
@@ -181,6 +188,7 @@ recursive subroutine solver_dlsodis(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rto
     call dlsodis(me,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine solver_dlsodis
 
+!-----------------------------------------------------------------------
 !> DLSOIBT for this solver (the original calling sequence).
 recursive subroutine solver_dlsoibt(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
     class(odepack_solver), intent(inout) :: me   !! the solver state
@@ -204,6 +212,7 @@ recursive subroutine solver_dlsoibt(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rto
     call dlsoibt(me,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine solver_dlsoibt
 
+!-----------------------------------------------------------------------
 !> DLSODPK for this solver (the original calling sequence).
 recursive subroutine solver_dlsodpk(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf)
     class(odepack_solver), intent(inout) :: me   !! the solver state
@@ -227,6 +236,7 @@ recursive subroutine solver_dlsodpk(me, f,neq,y,t,tout,itol,rtol,atol,itask,ista
     call dlsodpk(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine solver_dlsodpk
 
+!-----------------------------------------------------------------------
 !> DLSODKR for this solver (the original calling sequence).
 recursive subroutine solver_dlsodkr(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf,g,ng,jroot)
     class(odepack_solver), intent(inout) :: me   !! the solver state
@@ -252,10 +262,8 @@ recursive subroutine solver_dlsodkr(me, f,neq,y,t,tout,itol,rtol,atol,itask,ista
     me%user_ode_g => g
     call dlsodkr(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf,ng,jroot)
 end subroutine solver_dlsodkr
-!----------------------------------------------------------------------------------------------------------------------------------!
-!==================================================================================================================================!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!==================================================================================================================================!
+
+!-----------------------------------------------------------------------
 !>
 !!### Synopsis
 !!
@@ -2333,10 +2341,7 @@ contains
 
 end subroutine dlsode
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!==================================================================================================================================!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!==================================================================================================================================!
+!-----------------------------------------------------------------------
 !>
 !!### Synopsis
 !!
@@ -4388,10 +4393,7 @@ contains
 
 end subroutine dlsoda
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!==================================================================================================================================!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!==================================================================================================================================!
+!-----------------------------------------------------------------------
 !>
 !!### Synopsis
 !!
@@ -5783,7 +5785,6 @@ end subroutine dlsoda
 !            interrupt/restart feature.
 !  20031112  Added SAVE statements for data-loaded constants.
 !
-!!-----------------------------------------------------------------------
 recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Jt,Ng,Jroot)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
@@ -6741,10 +6742,7 @@ contains
 
 end subroutine dlsodar
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!==================================================================================================================================!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!==================================================================================================================================!
+!-----------------------------------------------------------------------
 !>
 !!### Synopsis
 !!
@@ -8213,7 +8211,6 @@ end subroutine dlsodar
 !  Note:  DVNORM, and IXSAV are function routines.
 !  All the others are subroutines.
 !
-!!-----------------------------------------------------------------------
 recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
@@ -9218,10 +9215,7 @@ contains
 
 end subroutine dlsodes
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!==================================================================================================================================!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!==================================================================================================================================!
+!-----------------------------------------------------------------------
 !>
 !!### Synopsis
 !!
@@ -10670,7 +10664,6 @@ end subroutine dlsodes
 !  Note:  DVNORM, and IXSAV are function routines.
 !  All the others are subroutines.
 !
-!!-----------------------------------------------------------------------
 recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
@@ -11479,10 +11472,7 @@ contains
 
 end subroutine dlsodi
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!==================================================================================================================================!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!==================================================================================================================================!
+!-----------------------------------------------------------------------
 !>
 !!##Synopsis
 !!
@@ -13177,9 +13167,6 @@ end subroutine dlsodi
 !  Note:  DVNORM, IXSAV, and are function routines.
 !  All the others are subroutines.
 !
-!==================================================================================================================================!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!==================================================================================================================================!
 recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
@@ -14275,10 +14262,7 @@ contains
 
 end subroutine dlsodis
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!==================================================================================================================================!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!==================================================================================================================================!
+!-----------------------------------------------------------------------
 !>
 !!### Synopsis
 !!
@@ -15772,7 +15756,6 @@ end subroutine dlsodis
 !  Note:  DVNORM, DDOT, and IXSAV are function routines.
 !  All the others are subroutines.
 !
-!!-----------------------------------------------------------------------
 recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
@@ -16580,10 +16563,7 @@ contains
 
 end subroutine dlsoibt
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!==================================================================================================================================!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!==================================================================================================================================!
+!-----------------------------------------------------------------------
 !>
 !!### Synopsis
 !!
@@ -18018,7 +17998,6 @@ end subroutine dlsoibt
 !  Note:  DVNORM, DDOT, DNRM2, and IXSAV are function
 !  routines.  All the others are subroutines.
 !
-!------------------------------------------------------------------------
 recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf,Ng,Jroot)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
@@ -18920,10 +18899,7 @@ contains
 
 end subroutine dlsodkr
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!==================================================================================================================================!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!==================================================================================================================================!
+!-----------------------------------------------------------------------
 !>
 !!### Synopsis
 !!
@@ -20234,7 +20210,6 @@ end subroutine dlsodkr
 !  Note:  DVNORM, DDOT, DNRM2, and IXSAV are function
 !  routines.  All the others are subroutines.
 !
-!!-----------------------------------------------------------------------
 recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
 
     class(odepack_class), intent(inout) :: me   !! the solver state

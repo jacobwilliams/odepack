@@ -209,10 +209,7 @@ recursive subroutine set_dls1_int(me,int)
 
 end subroutine set_dls1_int
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!----------------------------------------------------------------------------------------------------------------------------------!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!----------------------------------------------------------------------------------------------------------------------------------!
+!-----------------------------------------------------------------------
 !>
 !! This routine saves or restores (depending on JOB) the contents of
 !! the Common blocks DLS001, type(dlsa01)::DLSA, DLSR01, which are used
@@ -235,7 +232,6 @@ end subroutine set_dls1_int
 !!
 !!  A call with JOB = 2 presumes a prior call with JOB = 1.
 !!
-!-----------------------------------------------------------------------
 recursive subroutine dsrcar(me,Rsav,Isav,Job)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
@@ -341,10 +337,7 @@ recursive subroutine dsrcar(me,Rsav,Isav,Job)
 
 end subroutine dsrcar
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!----------------------------------------------------------------------------------------------------------------------------------!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!----------------------------------------------------------------------------------------------------------------------------------!
+!-----------------------------------------------------------------------
 !>
 !! This routine saves or restores (depending on JOB) the contents of
 !! the Common blocks DLS001, DLSR01, DLPK01, which
@@ -367,7 +360,6 @@ end subroutine dsrcar
 !!
 !! A call with JOB = 2 presumes a prior call with JOB = 1.
 !!
-!-----------------------------------------------------------------------
 recursive subroutine dsrckr(me,Rsav,Isav,Job)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
@@ -490,10 +482,7 @@ recursive subroutine dsrckr(me,Rsav,Isav,Job)
 
 end subroutine dsrckr
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!----------------------------------------------------------------------------------------------------------------------------------!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!----------------------------------------------------------------------------------------------------------------------------------!
+!-----------------------------------------------------------------------
 !>
 !! This routine saves or restores (depending on JOB) the contents of
 !! the Common blocks DLS001, type(DLSA01)::DLSA, which are used
@@ -514,7 +503,6 @@ end subroutine dsrckr
 !!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)
 !!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)
 !!        A call with JOB = 2 presumes a prior call with JOB = 1.
-!-----------------------------------------------------------------------
 recursive subroutine dsrcma(me,Rsav,Isav,Job)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
@@ -582,10 +570,7 @@ recursive subroutine dsrcma(me,Rsav,Isav,Job)
 
 end subroutine dsrcma
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!----------------------------------------------------------------------------------------------------------------------------------!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!----------------------------------------------------------------------------------------------------------------------------------!
+!-----------------------------------------------------------------------
 !>
 !! This routine saves or restores (depending on JOB) the contents of
 !! the Common blocks DLS001, DLSS01, which are used
@@ -606,7 +591,6 @@ end subroutine dsrcma
 !!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)
 !!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)
 !!        A call with JOB = 2 presumes a prior call with JOB = 1.
-!-----------------------------------------------------------------------
 recursive subroutine dsrcms (me,rsav, isav, job)
     class(odepack_class), intent(inout) :: me   !! the solver state
     real(wp),intent(inout) :: Rsav(*)
@@ -730,10 +714,7 @@ recursive subroutine dsrcms (me,rsav, isav, job)
     end select
 end subroutine dsrcms
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!----------------------------------------------------------------------------------------------------------------------------------!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!----------------------------------------------------------------------------------------------------------------------------------!
+!-----------------------------------------------------------------------
 !>
 !!### NAME
 !! dsrcom(3f) - [M_odepack] Save/restore ODEPACK COMMON blocks.
@@ -782,7 +763,6 @@ end subroutine dsrcms
 !               enable interrupt/restart feature. (ACH)
 !     20031112  Added SAVE statement for data-loaded constants.
 ! ### END PROLOGUE  DSRCOM
-!-----------------------------------------------------------------------
 recursive subroutine dsrcom (me,rsav, isav, job)
     class(odepack_class), intent(inout) :: me   !! the solver state
     real(wp), intent(inout) :: Rsav(*)
@@ -811,10 +791,7 @@ recursive subroutine dsrcom (me,rsav, isav, job)
     end select
 end subroutine dsrcom
 
-!----------------------------------------------------------------------------------------------------------------------------------!
-!----------------------------------------------------------------------------------------------------------------------------------!
-!()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
-!----------------------------------------------------------------------------------------------------------------------------------!
+!-----------------------------------------------------------------------
 !>
 !! This routine saves or restores (depending on JOB) the contents of
 !! the internal types used internally by the DLSODPK solver.
@@ -835,7 +812,6 @@ end subroutine dsrcom
 !!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)
 !!        A call with JOB = 2 presumes a prior call with JOB = 1.
 !!
-!-----------------------------------------------------------------------
 recursive subroutine dsrcpk (me,rsav, isav, job)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
@@ -906,6 +882,7 @@ recursive subroutine dsrcpk (me,rsav, isav, job)
 end subroutine dsrcpk
 
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface ode_f (by default: the stored routine, user_<interface>).
 recursive subroutine call_ode_f(me, neq, t, y, ydot)
     class(odepack_class), intent(inout) :: me
@@ -916,6 +893,7 @@ recursive subroutine call_ode_f(me, neq, t, y, ydot)
     call routine(neq, t, y, ydot)
 end subroutine call_ode_f
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface ode_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_ode_jac(me, neq, t, y, ml, mu, pd, nrowpd)
     class(odepack_class), intent(inout) :: me
@@ -926,6 +904,7 @@ recursive subroutine call_ode_jac(me, neq, t, y, ml, mu, pd, nrowpd)
     call routine(neq, t, y, ml, mu, pd, nrowpd)
 end subroutine call_ode_jac
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface lsodes_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodes_jac(me, neq, t, y, j, ian, jan, pdj)
     class(odepack_class), intent(inout) :: me
@@ -936,6 +915,7 @@ recursive subroutine call_lsodes_jac(me, neq, t, y, j, ian, jan, pdj)
     call routine(neq, t, y, j, ian, jan, pdj)
 end subroutine call_lsodes_jac
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface ode_res (by default: the stored routine, user_<interface>).
 recursive subroutine call_ode_res(me, neq, t, y, s, r, ires)
     class(odepack_class), intent(inout) :: me
@@ -946,6 +926,7 @@ recursive subroutine call_ode_res(me, neq, t, y, s, r, ires)
     call routine(neq, t, y, s, r, ires)
 end subroutine call_ode_res
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface lsodi_adda (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodi_adda(me, neq, t, y, ml, mu, p, nrowp)
     class(odepack_class), intent(inout) :: me
@@ -956,6 +937,7 @@ recursive subroutine call_lsodi_adda(me, neq, t, y, ml, mu, p, nrowp)
     call routine(neq, t, y, ml, mu, p, nrowp)
 end subroutine call_lsodi_adda
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface lsodi_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodi_jac(me, neq, t, y, s, ml, mu, p, nrowp)
     class(odepack_class), intent(inout) :: me
@@ -966,6 +948,7 @@ recursive subroutine call_lsodi_jac(me, neq, t, y, s, ml, mu, p, nrowp)
     call routine(neq, t, y, s, ml, mu, p, nrowp)
 end subroutine call_lsodi_jac
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface lsoibt_adda (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsoibt_adda(me, neq, t, y, mb, nb, pa, pb, pc)
     class(odepack_class), intent(inout) :: me
@@ -976,6 +959,7 @@ recursive subroutine call_lsoibt_adda(me, neq, t, y, mb, nb, pa, pb, pc)
     call routine(neq, t, y, mb, nb, pa, pb, pc)
 end subroutine call_lsoibt_adda
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface lsoibt_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsoibt_jac(me, neq, t, y, s, mb, nb, pa, pb, pc)
     class(odepack_class), intent(inout) :: me
@@ -986,6 +970,7 @@ recursive subroutine call_lsoibt_jac(me, neq, t, y, s, mb, nb, pa, pb, pc)
     call routine(neq, t, y, s, mb, nb, pa, pb, pc)
 end subroutine call_lsoibt_jac
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface lsodis_adda (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodis_adda(me, neq, t, y, j, ia, ja, p)
     class(odepack_class), intent(inout) :: me
@@ -996,6 +981,7 @@ recursive subroutine call_lsodis_adda(me, neq, t, y, j, ia, ja, p)
     call routine(neq, t, y, j, ia, ja, p)
 end subroutine call_lsodis_adda
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface lsodis_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodis_jac(me, neq, t, y, s, j, ia, ja, pdj)
     class(odepack_class), intent(inout) :: me
@@ -1006,6 +992,7 @@ recursive subroutine call_lsodis_jac(me, neq, t, y, s, j, ia, ja, pdj)
     call routine(neq, t, y, s, j, ia, ja, pdj)
 end subroutine call_lsodis_jac
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface ode_g (by default: the stored routine, user_<interface>).
 recursive subroutine call_ode_g(me, neq, t, y, ng, gout)
     class(odepack_class), intent(inout) :: me
@@ -1016,6 +1003,7 @@ recursive subroutine call_ode_g(me, neq, t, y, ng, gout)
     call routine(neq, t, y, ng, gout)
 end subroutine call_ode_g
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface lsodpk_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodpk_jac(me, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
     class(odepack_class), intent(inout) :: me
@@ -1026,6 +1014,7 @@ recursive subroutine call_lsodpk_jac(me, neq, t, y, ysv, rewt, fty, v, hl0, wpre
     call routine(me%user_ode_f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
 end subroutine call_lsodpk_jac
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface lsodkr_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodkr_jac(me, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
     class(odepack_class), intent(inout) :: me
@@ -1036,6 +1025,7 @@ recursive subroutine call_lsodkr_jac(me, neq, t, y, ysv, rewt, fty, v, hl0, jok,
     call routine(me%user_ode_f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
 end subroutine call_lsodkr_jac
 
+!-----------------------------------------------------------------------
 !> Call the user routine with interface krylov_psol (by default: the stored routine, user_<interface>).
 recursive subroutine call_krylov_psol(me, neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
     class(odepack_class), intent(inout) :: me
@@ -1046,6 +1036,7 @@ recursive subroutine call_krylov_psol(me, neq, t, y, fty, wk, hl0, wpre, iwp, b,
     call routine(neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
 end subroutine call_krylov_psol
 
+!-----------------------------------------------------------------------
 !> The integer work space of the sparse solvers, with at least n elements
 !! (the contents kept, new elements 0), moved out of the solver state for a
 !! call (as an argument next to me, it must not stay in me). give_iwk puts
@@ -1064,6 +1055,7 @@ subroutine take_iwk(me, n, iwk)
     call move_alloc(me%dlss%iwk, iwk)
 end subroutine take_iwk
 
+!-----------------------------------------------------------------------
 !> Shrink the integer work space to n elements (after the preprocessing,
 !! which needs all the space there is, the rest of the solution needs only
 !! LRAT*LENWK).
@@ -1077,6 +1069,7 @@ subroutine trim_iwk(me, n)
     call move_alloc(tmp, me%dlss%iwk)
 end subroutine trim_iwk
 
+!-----------------------------------------------------------------------
 !> Put the integer work space back (after take_iwk).
 subroutine give_iwk(me, iwk)
     class(odepack_class), intent(inout) :: me
@@ -1084,6 +1077,7 @@ subroutine give_iwk(me, iwk)
     call move_alloc(iwk, me%dlss%iwk)
 end subroutine give_iwk
 
+!-----------------------------------------------------------------------
 !> Record a message (and print it, if mesflg /= 0): the text of Msg,
 !! followed by the integer values I1, I2 (Ni of them) and the real values R1,
 !! R2 (Nr of them), as XERRWD printed them. (The program is never stopped:
@@ -1130,6 +1124,7 @@ contains
     end subroutine add
 end subroutine xerrwd
 
+!-----------------------------------------------------------------------
 !> Forget the messages recorded so far.
 subroutine clear_messages(me)
     class(odepack_class), intent(inout) :: me

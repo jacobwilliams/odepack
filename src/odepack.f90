@@ -569,6 +569,7 @@ contains
 !*****************************************************************************
 ! ode_solver
 
+!-----------------------------------------------------------------------
 !> Set the error tolerances: a scalar or one per equation, each of the
 !! relative and the absolute tolerance. The error weight of y_i is
 !! rtol*|y_i| + atol.
@@ -611,6 +612,7 @@ subroutine set_tolerances(me, rtol, atol, status)
     if (present(status)) status = me%istat
 end subroutine set_tolerances
 
+!-----------------------------------------------------------------------
 !> Step size settings (0 for the defaults).
 subroutine set_step(me, h0, hmin, hmax)
     class(ode_solver), intent(inout) :: me
@@ -623,6 +625,7 @@ subroutine set_step(me, h0, hmin, hmax)
     me%changed = .true.
 end subroutine set_step
 
+!-----------------------------------------------------------------------
 !> Limits (0 for the defaults).
 subroutine set_limits(me, max_order, max_steps, max_warnings)
     class(ode_solver), intent(inout) :: me
@@ -635,6 +638,7 @@ subroutine set_limits(me, max_order, max_steps, max_warnings)
     me%changed = .true.
 end subroutine set_limits
 
+!-----------------------------------------------------------------------
 !> A critical point, which the integration does not go past (for example
 !! a singularity of f).
 subroutine set_tcrit(me, tcrit)
@@ -644,12 +648,14 @@ subroutine set_tcrit(me, tcrit)
     me%tcrit = tcrit
 end subroutine set_tcrit
 
+!-----------------------------------------------------------------------
 !> No critical point.
 subroutine clear_tcrit(me)
     class(ode_solver), intent(inout) :: me
     me%use_tcrit = .false.
 end subroutine clear_tcrit
 
+!-----------------------------------------------------------------------
 !> Start a new integration at t0, with y(t0) = y0.
 subroutine start(me, t0, y0, status)
     class(ode_solver), intent(inout) :: me
@@ -681,6 +687,7 @@ subroutine start(me, t0, y0, status)
     me%changed = .true.
 end subroutine start
 
+!-----------------------------------------------------------------------
 !> Integrate to tout (or to the critical point, if it comes first), and
 !! return y(tout).
 subroutine integrate(me, tout, y, status)
@@ -693,6 +700,7 @@ subroutine integrate(me, tout, y, status)
     if (present(status)) status = me%istat
 end subroutine integrate
 
+!-----------------------------------------------------------------------
 !> Take one step (not past the critical point, if any), and return the
 !! solution at the end of it.
 subroutine step(me, tout, y, status)
@@ -706,6 +714,7 @@ subroutine step(me, tout, y, status)
     if (present(status)) status = me%istat
 end subroutine step
 
+!-----------------------------------------------------------------------
 !> The k-th derivative of y at t, in the last step taken (DINTDY).
 subroutine interpolate(me, t, k, dky, status)
     class(ode_solver), intent(inout) :: me
@@ -734,12 +743,14 @@ subroutine interpolate(me, t, k, dky, status)
     if (present(status)) status = me%istat
 end subroutine interpolate
 
+!-----------------------------------------------------------------------
 !> The current value of t.
 pure real(wp) function solver_t(me)
     class(ode_solver), intent(in) :: me
     solver_t = me%tv
 end function solver_t
 
+!-----------------------------------------------------------------------
 !> The current solution.
 pure function solver_y(me) result(y)
     class(ode_solver), intent(in) :: me
@@ -751,6 +762,7 @@ pure function solver_y(me) result(y)
     end if
 end function solver_y
 
+!-----------------------------------------------------------------------
 !> The statistics and optional outputs of the integration so far.
 function stats(me) result(st)
     class(ode_solver), intent(in) :: me
@@ -771,18 +783,21 @@ function stats(me) result(st)
     call me%add_stats(st)
 end function stats
 
+!-----------------------------------------------------------------------
 !> The family's own statistics (none by default).
 subroutine add_stats(me, st)
     class(ode_solver), intent(in) :: me
     type(ode_stats), intent(inout) :: st
 end subroutine add_stats
 
+!-----------------------------------------------------------------------
 !> The status of the last call (ODE_SUCCESS or one of the error codes).
 pure integer function solver_status(me)
     class(ode_solver), intent(in) :: me
     solver_status = me%istat
 end function solver_status
 
+!-----------------------------------------------------------------------
 !> The message of the last call: a description of the error, if any.
 function message(me) result(msg)
     class(ode_solver), intent(in) :: me
@@ -794,6 +809,7 @@ function message(me) result(msg)
     end if
 end function message
 
+!-----------------------------------------------------------------------
 !> The messages of the last call (integrate, step, interpolate), as ODEPACK
 !! words them (several lines; empty if there were none). They include the
 !! warnings of successful calls (for example, that t + h = t).
@@ -807,6 +823,7 @@ function solver_messages(me) result(text)
     end if
 end function solver_messages
 
+!-----------------------------------------------------------------------
 !> Whether the messages are also printed when they occur (by default they
 !! are only recorded: see messages()), and on which unit (default: the
 !! standard output). initialize resets this to off.
@@ -818,6 +835,7 @@ subroutine set_message_printing(me, on, unit)
     if (present(unit)) me%lunit = unit
 end subroutine set_message_printing
 
+!-----------------------------------------------------------------------
 !> NEQ for the driver.
 pure function neq(me)
     class(ode_solver), intent(in) :: me
@@ -825,6 +843,7 @@ pure function neq(me)
     neq(1) = me%n
 end function neq
 
+!-----------------------------------------------------------------------
 !> Call the driver with ITASK.
 subroutine run(me, tout, itask)
     class(ode_solver), intent(inout) :: me
@@ -900,6 +919,7 @@ subroutine run(me, tout, itask)
     end if
 end subroutine run
 
+!-----------------------------------------------------------------------
 !> The common start of initialize: reset the status.
 subroutine setup_check(me)
     class(ode_solver), intent(inout) :: me
@@ -909,6 +929,7 @@ subroutine setup_check(me)
     me%started = .false.
 end subroutine setup_check
 
+!-----------------------------------------------------------------------
 !> The common part of the setup: the number of equations, and all the
 !! settings back to their defaults.
 subroutine reset_settings(me, n)
@@ -927,12 +948,14 @@ subroutine reset_settings(me, n)
     me%mesflg = 0   ! (the messages are only recorded: see set_message_printing)
 end subroutine reset_settings
 
+!-----------------------------------------------------------------------
 !> The status of a return with ISTATE = 3: a root (DLSODAR, DLSODKR).
 pure integer function interrupt_status(me)
     class(ode_solver), intent(in) :: me
     interrupt_status = ODE_ROOT
 end function interrupt_status
 
+!-----------------------------------------------------------------------
 !> Record an error of the use of the solver.
 subroutine set_error(me, msg)
     class(ode_solver), intent(inout) :: me
@@ -944,6 +967,7 @@ end subroutine set_error
 !*****************************************************************************
 ! explicit_solver
 
+!-----------------------------------------------------------------------
 !> Common part of initialize: the problem, and the default settings.
 subroutine setup(me, n, f, jac, ml, mu)
     class(explicit_solver), intent(inout) :: me
@@ -963,6 +987,7 @@ subroutine setup(me, n, f, jac, ml, mu)
     me%initialized = .true.
 end subroutine setup
 
+!-----------------------------------------------------------------------
 !> F for the core: the user's f, with the solver.
 recursive subroutine explicit_call_ode_f(me, neq, t, y, ydot)
     class(explicit_solver), intent(inout) :: me
@@ -971,6 +996,7 @@ recursive subroutine explicit_call_ode_f(me, neq, t, y, ydot)
     call me%f(me, t, y(1:me%n), ydot(1:me%n))
 end subroutine explicit_call_ode_f
 
+!-----------------------------------------------------------------------
 !> JAC for the core: the user's jac, with the solver; pd(nrowpd,*) is passed
 !! as pd(n,n) (full) or pd(ml+mu+1,n) (banded).
 recursive subroutine explicit_call_ode_jac(me, neq, t, y, ml, mu, pd, nrowpd)
@@ -987,6 +1013,7 @@ end subroutine explicit_call_ode_jac
 !*****************************************************************************
 ! lsode_solver
 
+!-----------------------------------------------------------------------
 !> Set up the problem (DLSODE).
 subroutine lsode_initialize(me, n, f, jac, method, jacobian, ml, mu, status)
     class(lsode_solver), intent(inout) :: me
@@ -1026,6 +1053,7 @@ subroutine lsode_initialize(me, n, f, jac, method, jacobian, ml, mu, status)
     call me%setup(n, f, jac, ml, mu)
 end subroutine lsode_initialize
 
+!-----------------------------------------------------------------------
 !> The lengths of DLSODE's work arrays (as DLSODE computes them).
 subroutine lsode_work_sizes(me, lrw, liw)
     class(lsode_solver), intent(in) :: me
@@ -1050,6 +1078,7 @@ subroutine lsode_work_sizes(me, lrw, liw)
     liw = merge(20, 20 + me%n, miter == 0 .or. miter == 3)
 end subroutine lsode_work_sizes
 
+!-----------------------------------------------------------------------
 !> DLSODE's conditional inputs: the maximum order, the band widths.
 subroutine lsode_set_inputs(me)
     class(lsode_solver), intent(inout) :: me
@@ -1060,6 +1089,7 @@ subroutine lsode_set_inputs(me)
     end if
 end subroutine lsode_set_inputs
 
+!-----------------------------------------------------------------------
 !> Call DLSODE.
 subroutine lsode_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsode_solver), intent(inout) :: me
@@ -1076,6 +1106,7 @@ end subroutine lsode_call_driver
 !*****************************************************************************
 ! lsoda_solver
 
+!-----------------------------------------------------------------------
 !> Set up the problem (DLSODA). The Jacobian is used by the stiff method.
 subroutine lsoda_initialize(me, n, f, jac, jacobian, ml, mu, status)
     class(lsoda_solver), intent(inout) :: me
@@ -1110,6 +1141,7 @@ subroutine lsoda_initialize(me, n, f, jac, jacobian, ml, mu, status)
     call me%setup(n, f, jac, ml, mu)
 end subroutine lsoda_initialize
 
+!-----------------------------------------------------------------------
 !> The maximum orders of the two methods (0 for the default). Without
 !! these, the maximum order of set_limits (if any) is used for both.
 subroutine set_max_orders(me, nonstiff, stiff)
@@ -1121,6 +1153,7 @@ subroutine set_max_orders(me, nonstiff, stiff)
     me%changed = .true.
 end subroutine set_max_orders
 
+!-----------------------------------------------------------------------
 !> Print a message at each method switch (IXPR).
 subroutine set_print_switches(me, on)
     class(lsoda_solver), intent(inout) :: me
@@ -1129,6 +1162,7 @@ subroutine set_print_switches(me, on)
     me%changed = .true.
 end subroutine set_print_switches
 
+!-----------------------------------------------------------------------
 !> The maximum orders used (MXORDN, MXORDS).
 subroutine lsoda_orders(me, mxordn, mxords)
     class(lsoda_solver), intent(in) :: me
@@ -1139,6 +1173,7 @@ subroutine lsoda_orders(me, mxordn, mxords)
     if (me%mxords > 0) mxords = me%mxords
 end subroutine lsoda_orders
 
+!-----------------------------------------------------------------------
 !> The lengths of the work arrays (as DLSODA computes them; ng root functions).
 subroutine lsoda_sizes(me, ng, lrw, liw)
     class(lsoda_solver), intent(in) :: me
@@ -1165,6 +1200,7 @@ subroutine lsoda_work_sizes(me, lrw, liw)
     call lsoda_sizes(me, 0, lrw, liw)
 end subroutine lsoda_work_sizes
 
+!-----------------------------------------------------------------------
 !> DLSODA's conditional and optional inputs: IXPR, the maximum orders, the
 !! band widths.
 subroutine lsoda_set_inputs(me)
@@ -1180,6 +1216,7 @@ subroutine lsoda_set_inputs(me)
     end if
 end subroutine lsoda_set_inputs
 
+!-----------------------------------------------------------------------
 !> Call DLSODA.
 subroutine lsoda_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsoda_solver), intent(inout) :: me
@@ -1193,6 +1230,7 @@ subroutine lsoda_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
                 rwork, size(rwork), iwork, size(iwork), me%jt)
 end subroutine lsoda_call_driver
 
+!-----------------------------------------------------------------------
 !> DLSODA's own outputs: the methods, and the last switch.
 subroutine lsoda_add_stats(me, st)
     class(lsoda_solver), intent(in) :: me
@@ -1205,6 +1243,7 @@ end subroutine lsoda_add_stats
 !*****************************************************************************
 ! lsodar_solver
 
+!-----------------------------------------------------------------------
 !> The root functions: g(t,y), with ng components. A change of these after
 !! start applies from the next call.
 subroutine set_roots(me, ng, g)
@@ -1215,6 +1254,7 @@ subroutine set_roots(me, ng, g)
     me%changed = .true.
 end subroutine set_roots
 
+!-----------------------------------------------------------------------
 !> After a return with status ODE_ROOT: roots(i) is 1 if g_i has a root
 !! there, else 0 (all 0 after any other return).
 pure function roots(me) result(jroot)
@@ -1250,6 +1290,7 @@ subroutine lsodar_work_sizes(me, lrw, liw)
     call lsoda_sizes(me, me%r%ng, lrw, liw)
 end subroutine lsodar_work_sizes
 
+!-----------------------------------------------------------------------
 !> Call DLSODAR.
 subroutine lsodar_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsodar_solver), intent(inout) :: me
@@ -1268,6 +1309,7 @@ subroutine lsodar_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     call move_alloc(jroot, me%r%jroot)
 end subroutine lsodar_call_driver
 
+!-----------------------------------------------------------------------
 !> DLSODAR's own outputs: also the number of evaluations of g.
 subroutine lsodar_add_stats(me, st)
     class(lsodar_solver), intent(in) :: me
@@ -1276,6 +1318,7 @@ subroutine lsodar_add_stats(me, st)
     st%g_evaluations = me%iwork(10)
 end subroutine lsodar_add_stats
 
+!-----------------------------------------------------------------------
 !> G for the core: the user's g, with the solver.
 recursive subroutine lsodar_call_ode_g(me, neq, t, y, ng, gout)
     class(lsodar_solver), intent(inout) :: me
@@ -1287,6 +1330,7 @@ end subroutine lsodar_call_ode_g
 !*****************************************************************************
 ! lsodes_solver
 
+!-----------------------------------------------------------------------
 !> Set up the problem (DLSODES).
 !!
 !! The sparsity structure of df/dy is given by ia and ja (compressed
@@ -1359,6 +1403,7 @@ subroutine lsodes_initialize(me, n, f, jac, method, jacobian, sparsity, ia, ja, 
     call me%setup(n, f)
 end subroutine lsodes_initialize
 
+!-----------------------------------------------------------------------
 !> Whether ia and ja describe a sparsity structure of an n by n matrix:
 !! ia(1) = 1, ia nondecreasing, row indices in 1..n, no duplicates in a
 !! column.
@@ -1386,6 +1431,7 @@ pure logical function valid_structure(n, ia, ja) result(ok)
     end do
 end function valid_structure
 
+!-----------------------------------------------------------------------
 !> SETH, the threshold for the Jacobian elements kept in the sparsity
 !! structure found by DLSODES (ODE_SPARSITY_FROM_JAC or _FROM_F): elements
 !! with |df_i/dy_j| <= seth are left out (default 0).
@@ -1396,6 +1442,7 @@ subroutine set_jacobian_threshold(me, seth)
     me%changed = .true.
 end subroutine set_jacobian_threshold
 
+!-----------------------------------------------------------------------
 !> The lengths of the work arrays. For MITER = 1 or 2 the real one is
 !! DLSODES's formula with the estimated number of nonzeros, which is only
 !! a lower bound: call_driver enlarges it if the driver needs more.
@@ -1411,6 +1458,7 @@ subroutine lsodes_work_sizes(me, lrw, liw)
     if (moss == 0 .and. (miter == 1 .or. miter == 2)) liw = 31 + me%n + size(me%ja)
 end subroutine lsodes_work_sizes
 
+!-----------------------------------------------------------------------
 !> DLSODES's conditional and optional inputs.
 subroutine lsodes_set_inputs(me)
     class(lsodes_solver), intent(inout) :: me
@@ -1424,6 +1472,7 @@ subroutine lsodes_set_inputs(me)
     end if
 end subroutine lsodes_set_inputs
 
+!-----------------------------------------------------------------------
 !> Call DLSODES. If the real work space is too small for the sparse
 !! matrix data (ISTATE = -3, with LENRW > LRW), it is enlarged and the call
 !! is repeated (DLSODES has not started integrating then).
@@ -1447,6 +1496,7 @@ subroutine lsodes_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     end do
 end subroutine lsodes_call_driver
 
+!-----------------------------------------------------------------------
 !> The sparsity structure of the iteration matrix (after the first step,
 !! with a user or internal Jacobian): the rows of the nonzeros of column j
 !! are jan(ian(j):ian(j+1)-1).
@@ -1462,6 +1512,7 @@ subroutine lsodes_sparsity(me, ian, jan)
     call sparse_structure(me, ian, jan)
 end subroutine lsodes_sparsity
 
+!-----------------------------------------------------------------------
 !> DLSODES's own outputs.
 subroutine lsodes_add_stats(me, st)
     class(lsodes_solver), intent(in) :: me
@@ -1469,6 +1520,7 @@ subroutine lsodes_add_stats(me, st)
     call sparse_stats(me%iwork, st)
 end subroutine lsodes_add_stats
 
+!-----------------------------------------------------------------------
 !> The outputs of the sparse solvers (DLSODES, DLSODIS).
 pure subroutine sparse_stats(iwork, st)
     integer, intent(in) :: iwork(:)
@@ -1480,6 +1532,7 @@ pure subroutine sparse_stats(iwork, st)
     st%nonzeros_u = iwork(26)
 end subroutine sparse_stats
 
+!-----------------------------------------------------------------------
 !> The sparsity structure of the iteration matrix used by a sparse solver
 !! (IAN, JAN, in its integer work space): the rows of the nonzeros of
 !! column j are jan(ian(j):ian(j+1)-1). Empty before the structure is
@@ -1501,6 +1554,7 @@ subroutine sparse_structure(me, ian, jan)
     end associate
 end subroutine sparse_structure
 
+!-----------------------------------------------------------------------
 !> The RWORK length estimate of the sparse solvers (DLSODES, DLSODIS):
 !! their formula, with the estimated number of nonzeros (doubled, for the
 !! fill-in).
@@ -1524,6 +1578,7 @@ pure integer function sparse_lrw(n, maxord, miter, nnz) result(lrw)
     lrw = 20 + (maxord + 1)*n + 3*n + lwm
 end function sparse_lrw
 
+!-----------------------------------------------------------------------
 !> Enlarge the real work space of a sparse solver (after it stopped with
 !! ISTATE = -3 and LENRW = iwork(17) > LRW).
 pure subroutine enlarge(rwork, lenrw)
@@ -1535,6 +1590,7 @@ pure subroutine enlarge(rwork, lenrw)
     call move_alloc(rw, rwork)
 end subroutine enlarge
 
+!-----------------------------------------------------------------------
 !> JAC for the core: the user's jac, with the solver.
 recursive subroutine lsodes_call_lsodes_jac(me, neq, t, y, j, ian, jan, pdj)
     class(lsodes_solver), intent(inout) :: me
@@ -1546,6 +1602,7 @@ end subroutine lsodes_call_lsodes_jac
 !*****************************************************************************
 ! implicit_solver
 
+!-----------------------------------------------------------------------
 !> Common part of initialize: the problem, and the default settings.
 subroutine implicit_setup(me, n, res)
     class(implicit_solver), intent(inout) :: me
@@ -1559,6 +1616,7 @@ subroutine implicit_setup(me, n, res)
     me%initialized = .true.
 end subroutine implicit_setup
 
+!-----------------------------------------------------------------------
 !> Give dy/dt at the start (after start, before the first integrate or
 !! step). Otherwise it is computed, by solving A s = g(t0,y0), which needs
 !! A(t0,y0) to be nonsingular.
@@ -1579,6 +1637,7 @@ subroutine set_initial_derivative(me, ydot0, status)
     if (present(status)) status = me%istat
 end subroutine set_initial_derivative
 
+!-----------------------------------------------------------------------
 !> Before a call of the driver: the ISTATE of the first call (1 with dy/dt
 !! given, else 0), and YDOTI moved out of the object.
 subroutine begin_call(me, istate, ydoti)
@@ -1589,12 +1648,14 @@ subroutine begin_call(me, istate, ydoti)
     call move_alloc(me%ydoti, ydoti)
 end subroutine begin_call
 
+!-----------------------------------------------------------------------
 !> A return with ISTATE = 3 means that res set ires = 2.
 pure integer function implicit_interrupt_status(me)
     class(implicit_solver), intent(in) :: me
     implicit_interrupt_status = ODE_RES_STOP
 end function implicit_interrupt_status
 
+!-----------------------------------------------------------------------
 !> RES for the core: the user's res, with the solver.
 recursive subroutine implicit_call_ode_res(me, neq, t, y, s, r, ires)
     class(implicit_solver), intent(inout) :: me
@@ -1603,6 +1664,7 @@ recursive subroutine implicit_call_ode_res(me, neq, t, y, s, r, ires)
     call me%res(me, t, y(1:me%n), s(1:me%n), r(1:me%n), ires)
 end subroutine implicit_call_ode_res
 
+!-----------------------------------------------------------------------
 !> The maximum order (as the drivers set it).
 pure integer function max_order(me, meth)
     class(ode_solver), intent(in) :: me
@@ -1615,6 +1677,7 @@ end function max_order
 !*****************************************************************************
 ! lsodi_solver
 
+!-----------------------------------------------------------------------
 !> Set up the problem (DLSODI): A(t,y) dy/dt = g(t,y), given the residual
 !! r = g - A*s, A (added by adda), and optionally dr/dy (jac). The matrices
 !! are banded if ml and mu are given.
@@ -1661,6 +1724,7 @@ subroutine lsodi_initialize(me, n, res, adda, jac, method, jacobian, ml, mu, sta
     call me%implicit_setup(n, res)
 end subroutine lsodi_initialize
 
+!-----------------------------------------------------------------------
 !> The lengths of the work arrays (as DLSODI computes them).
 subroutine lsodi_work_sizes(me, lrw, liw)
     class(lsodi_solver), intent(in) :: me
@@ -1675,6 +1739,7 @@ subroutine lsodi_work_sizes(me, lrw, liw)
     liw = 20 + me%n
 end subroutine lsodi_work_sizes
 
+!-----------------------------------------------------------------------
 !> DLSODI's conditional and optional inputs.
 subroutine lsodi_set_inputs(me)
     class(lsodi_solver), intent(inout) :: me
@@ -1685,6 +1750,7 @@ subroutine lsodi_set_inputs(me)
     end if
 end subroutine lsodi_set_inputs
 
+!-----------------------------------------------------------------------
 !> Call DLSODI.
 subroutine lsodi_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsodi_solver), intent(inout) :: me
@@ -1701,6 +1767,7 @@ subroutine lsodi_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     call move_alloc(ydoti, me%ydoti)
 end subroutine lsodi_call_driver
 
+!-----------------------------------------------------------------------
 !> ADDA for the core: the user's adda, with the solver.
 recursive subroutine lsodi_call_lsodi_adda(me, neq, t, y, ml, mu, p, nrowp)
     class(lsodi_solver), intent(inout) :: me
@@ -1713,6 +1780,7 @@ recursive subroutine lsodi_call_lsodi_adda(me, neq, t, y, ml, mu, p, nrowp)
     end if
 end subroutine lsodi_call_lsodi_adda
 
+!-----------------------------------------------------------------------
 !> JAC for the core: the user's jac, with the solver.
 recursive subroutine lsodi_call_lsodi_jac(me, neq, t, y, s, ml, mu, p, nrowp)
     class(lsodi_solver), intent(inout) :: me
@@ -1728,6 +1796,7 @@ end subroutine lsodi_call_lsodi_jac
 !*****************************************************************************
 ! lsoibt_solver
 
+!-----------------------------------------------------------------------
 !> Set up the problem (DLSOIBT): A(t,y) dy/dt = g(t,y) with nb blocks of
 !! mb equations (n = mb*nb), and A and dr/dy block tridiagonal.
 subroutine lsoibt_initialize(me, mb, nb, res, adda, jac, method, jacobian, status)
@@ -1767,6 +1836,7 @@ subroutine lsoibt_initialize(me, mb, nb, res, adda, jac, method, jacobian, statu
     call me%implicit_setup(mb*nb, res)
 end subroutine lsoibt_initialize
 
+!-----------------------------------------------------------------------
 !> The lengths of the work arrays (as DLSOIBT computes them).
 subroutine lsoibt_work_sizes(me, lrw, liw)
     class(lsoibt_solver), intent(in) :: me
@@ -1775,6 +1845,7 @@ subroutine lsoibt_work_sizes(me, lrw, liw)
     liw = 20 + me%n
 end subroutine lsoibt_work_sizes
 
+!-----------------------------------------------------------------------
 !> DLSOIBT's conditional and optional inputs.
 subroutine lsoibt_set_inputs(me)
     class(lsoibt_solver), intent(inout) :: me
@@ -1783,6 +1854,7 @@ subroutine lsoibt_set_inputs(me)
     me%iwork(5) = me%max_order
 end subroutine lsoibt_set_inputs
 
+!-----------------------------------------------------------------------
 !> Call DLSOIBT.
 subroutine lsoibt_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsoibt_solver), intent(inout) :: me
@@ -1799,6 +1871,7 @@ subroutine lsoibt_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     call move_alloc(ydoti, me%ydoti)
 end subroutine lsoibt_call_driver
 
+!-----------------------------------------------------------------------
 !> ADDA for the core: the user's adda, with the solver.
 recursive subroutine lsoibt_call_lsoibt_adda(me, neq, t, y, mb, nb, pa, pb, pc)
     class(lsoibt_solver), intent(inout) :: me
@@ -1812,6 +1885,7 @@ contains
     end subroutine blocks
 end subroutine lsoibt_call_lsoibt_adda
 
+!-----------------------------------------------------------------------
 !> JAC for the core: the user's jac, with the solver.
 recursive subroutine lsoibt_call_lsoibt_jac(me, neq, t, y, s, mb, nb, pa, pb, pc)
     class(lsoibt_solver), intent(inout) :: me
@@ -1828,6 +1902,7 @@ end subroutine lsoibt_call_lsoibt_jac
 !*****************************************************************************
 ! lsodis_solver
 
+!-----------------------------------------------------------------------
 !> Set up the problem (DLSODIS): A(t,y) dy/dt = g(t,y) with sparse
 !! matrices.
 !!
@@ -1922,6 +1997,7 @@ subroutine lsodis_initialize(me, n, res, adda, jac, method, jacobian, sparsity, 
     call me%implicit_setup(n, res)
 end subroutine lsodis_initialize
 
+!-----------------------------------------------------------------------
 !> The lengths of the work arrays. The real one is DLSODIS's formula with
 !! the estimated number of nonzeros, which is only a lower bound:
 !! call_driver enlarges it if the driver needs more.
@@ -1937,6 +2013,7 @@ subroutine lsodis_work_sizes(me, lrw, liw)
     if (allocated(me%jc)) liw = liw + 1 + me%n + size(me%jc)
 end subroutine lsodis_work_sizes
 
+!-----------------------------------------------------------------------
 !> DLSODIS's conditional and optional inputs.
 subroutine lsodis_set_inputs(me)
     class(lsodis_solver), intent(inout) :: me
@@ -1954,6 +2031,7 @@ subroutine lsodis_set_inputs(me)
     end if
 end subroutine lsodis_set_inputs
 
+!-----------------------------------------------------------------------
 !> Call DLSODIS. If the real work space is too small for the sparse matrix
 !! data (ISTATE = -3, with LENRW > LRW), it is enlarged and the call is
 !! repeated (DLSODIS has not started integrating then).
@@ -1980,6 +2058,7 @@ subroutine lsodis_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     call move_alloc(ydoti, me%ydoti)
 end subroutine lsodis_call_driver
 
+!-----------------------------------------------------------------------
 !> The sparsity structure of the iteration matrix (after the first step):
 !! the rows of the nonzeros of column j are jan(ian(j):ian(j+1)-1).
 subroutine lsodis_sparsity(me, ian, jan)
@@ -1992,6 +2071,7 @@ subroutine lsodis_sparsity(me, ian, jan)
     call sparse_structure(me, ian, jan)
 end subroutine lsodis_sparsity
 
+!-----------------------------------------------------------------------
 !> DLSODIS's own outputs.
 subroutine lsodis_add_stats(me, st)
     class(lsodis_solver), intent(in) :: me
@@ -1999,6 +2079,7 @@ subroutine lsodis_add_stats(me, st)
     call sparse_stats(me%iwork, st)
 end subroutine lsodis_add_stats
 
+!-----------------------------------------------------------------------
 !> ADDA for the core: the user's adda, with the solver.
 recursive subroutine lsodis_call_lsodis_adda(me, neq, t, y, j, ia, ja, p)
     class(lsodis_solver), intent(inout) :: me
@@ -2007,6 +2088,7 @@ recursive subroutine lsodis_call_lsodis_adda(me, neq, t, y, j, ia, ja, p)
     call me%adda(me, t, y(1:me%n), j, p(1:me%n))
 end subroutine lsodis_call_lsodis_adda
 
+!-----------------------------------------------------------------------
 !> JAC for the core: the user's jac, with the solver.
 recursive subroutine lsodis_call_lsodis_jac(me, neq, t, y, s, j, ia, ja, pdj)
     class(lsodis_solver), intent(inout) :: me
@@ -2018,6 +2100,7 @@ end subroutine lsodis_call_lsodis_jac
 !*****************************************************************************
 ! lsodpk_solver
 
+!-----------------------------------------------------------------------
 !> Set up the problem (DLSODPK).
 subroutine lsodpk_initialize(me, n, f, psetup, psol, method, krylov, preconditioning, lwp, liwp, status)
     class(lsodpk_solver), intent(inout) :: me
@@ -2074,6 +2157,7 @@ subroutine lsodpk_initialize(me, n, f, psetup, psol, method, krylov, preconditio
     call me%setup(n, f)
 end subroutine lsodpk_initialize
 
+!-----------------------------------------------------------------------
 !> Options of the Krylov methods (0 for the defaults).
 subroutine set_krylov_options(me, maxl, kmp, delt)
     class(lsodpk_solver), intent(inout) :: me
@@ -2088,6 +2172,7 @@ subroutine set_krylov_options(me, maxl, kmp, delt)
     me%changed = .true.
 end subroutine set_krylov_options
 
+!-----------------------------------------------------------------------
 !> The lengths of the work arrays (as DLSODPK computes them; ng root functions).
 subroutine krylov_sizes(me, ng, lrw, liw)
     class(lsodpk_solver), intent(in) :: me
@@ -2132,6 +2217,7 @@ subroutine lsodpk_work_sizes(me, lrw, liw)
     call krylov_sizes(me, 0, lrw, liw)
 end subroutine lsodpk_work_sizes
 
+!-----------------------------------------------------------------------
 !> DLSODPK's conditional and optional inputs.
 subroutine lsodpk_set_inputs(me)
     class(lsodpk_solver), intent(inout) :: me
@@ -2147,6 +2233,7 @@ subroutine lsodpk_set_inputs(me)
     me%rwork(8) = me%delt
 end subroutine lsodpk_set_inputs
 
+!-----------------------------------------------------------------------
 !> Call DLSODPK.
 subroutine lsodpk_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsodpk_solver), intent(inout) :: me
@@ -2160,6 +2247,7 @@ subroutine lsodpk_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
                  rwork, size(rwork), iwork, size(iwork), me%mf)
 end subroutine lsodpk_call_driver
 
+!-----------------------------------------------------------------------
 !> The Krylov solvers' own outputs.
 subroutine lsodpk_add_stats(me, st)
     class(lsodpk_solver), intent(in) :: me
@@ -2171,6 +2259,7 @@ subroutine lsodpk_add_stats(me, st)
     st%linear_failures = me%iwork(23)
 end subroutine lsodpk_add_stats
 
+!-----------------------------------------------------------------------
 !> JAC for the core (DLSODPK): the user's psetup, with the solver (JOK = -1:
 !! evaluate).
 recursive subroutine lsodpk_call_lsodpk_jac(me, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
@@ -2183,6 +2272,7 @@ recursive subroutine lsodpk_call_lsodpk_jac(me, neq, t, y, ysv, rewt, fty, v, hl
                    iwp(1:me%liwp), ier)
 end subroutine lsodpk_call_lsodpk_jac
 
+!-----------------------------------------------------------------------
 !> JAC for the core (DLSODKR): the user's psetup, with the solver.
 recursive subroutine lsodpk_call_lsodkr_jac(me, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
     class(lsodpk_solver), intent(inout) :: me
@@ -2194,6 +2284,7 @@ recursive subroutine lsodpk_call_lsodkr_jac(me, neq, t, y, ysv, rewt, fty, v, hl
                    iwp(1:me%liwp), ier)
 end subroutine lsodpk_call_lsodkr_jac
 
+!-----------------------------------------------------------------------
 !> PSOL for the core: the user's psol, with the solver.
 recursive subroutine lsodpk_call_krylov_psol(me, neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
     class(lsodpk_solver), intent(inout) :: me
@@ -2207,6 +2298,7 @@ end subroutine lsodpk_call_krylov_psol
 !*****************************************************************************
 ! lsodkr_solver
 
+!-----------------------------------------------------------------------
 !> The root functions: g(t,y), with ng components. A change of these after
 !! start applies from the next call.
 subroutine lsodkr_set_roots(me, ng, g)
@@ -2217,6 +2309,7 @@ subroutine lsodkr_set_roots(me, ng, g)
     me%changed = .true.
 end subroutine lsodkr_set_roots
 
+!-----------------------------------------------------------------------
 !> After a return with status ODE_ROOT: roots(i) is 1 if g_i has a root
 !! there, else 0 (all 0 after any other return).
 pure function lsodkr_roots(me) result(jroot)
@@ -2231,6 +2324,7 @@ subroutine lsodkr_work_sizes(me, lrw, liw)
     call krylov_sizes(me, me%r%ng, lrw, liw)
 end subroutine lsodkr_work_sizes
 
+!-----------------------------------------------------------------------
 !> Call DLSODKR.
 subroutine lsodkr_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsodkr_solver), intent(inout) :: me
@@ -2249,6 +2343,7 @@ subroutine lsodkr_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     call move_alloc(jroot, me%r%jroot)
 end subroutine lsodkr_call_driver
 
+!-----------------------------------------------------------------------
 !> DLSODKR's own outputs: also the evaluations of g, the functional
 !! iteration steps, and the evaluations of the preconditioner data.
 subroutine lsodkr_add_stats(me, st)
@@ -2260,6 +2355,7 @@ subroutine lsodkr_add_stats(me, st)
     st%jacobian_data_evaluations = me%iwork(25)
 end subroutine lsodkr_add_stats
 
+!-----------------------------------------------------------------------
 !> G for the core: the user's g, with the solver.
 recursive subroutine lsodkr_call_ode_g(me, neq, t, y, ng, gout)
     class(lsodkr_solver), intent(inout) :: me
