@@ -4,6 +4,7 @@ jobs:
 
   Build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # (a hung solver fails the job instead of running for 6 hours)
     permissions:
       contents: write
     steps:

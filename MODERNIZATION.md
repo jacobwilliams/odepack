@@ -55,7 +55,7 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 |---|---|---|
 | 1 | Builds with fpm and gfortran 16 (pixi), debug and release profiles, with `implicit-typing` and `implicit-external` allowed for now. | done |
 | 2 | Compatibility harness: netlib sources in `compat/odepack`, the nine demos at full precision, `pixi run compat` in CI. | done |
-| 3 | Scenario harness `compat/difftest.F90` for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. | |
+| 3 | Scenario harness `compat/difftest.F90` (519 scenarios) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
 | 4 | Real modules instead of `include` files (Phase 1). | |
 | 5 | All state in a derived type; routines type-bound and `recursive` (Phase 2). | |
 | 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). | |
@@ -68,34 +68,45 @@ Each phase keeps `pixi run fpm test` and `pixi run compat` passing.
 
 ### Phase 0 -- groundwork
 
-- **Done:** the netlib sources are in `compat/odepack`, and the nine demo
-  programs are compared against them at full precision.
-- **Coverage today** (`COVERAGE=1 pixi run compat`): the numerical core is
-  well covered (DSTODE 77%, DSTODA 87%, DPREPJ 98%, DPRJS 93%, ...), but the
-  drivers are only about 35% covered, and the save/restore routines
-  (`DSRCOM`, `DSRCMA`, `DSRCAR`, `DSRCMS`, `DSRCKR`, `DSRCPK`), the error
-  handler (`XERRWD`, `XSETF`, `XSETUN`) and DINTDY's error returns not at
-  all. For example, a change to DSTODE's handling of new parameters on an
-  `ISTATE = 3` call goes unnoticed.
-- **To do:** a scenario harness, `compat/difftest.F90`, like divalib's: one
-  program, built against both libraries, with each scenario selected by a
-  command-line number. Scenarios to cover, for each driver:
-  - `ITASK = 1..5`, with `TCRIT` (`RWORK(1)`);
-  - continuation with `ISTATE = 2`, and with `ISTATE = 3` after changing
-    `RTOL`/`ATOL`, `ITOL`, `MF`, the band widths or the optional inputs;
-  - the optional inputs (`H0`, `HMAX`, `HMIN`, `MAXORD`, `MXSTEP`,
-    `MXHNIL`, and the driver-specific ones such as LSODA's `MXORDN`/`MXORDS`
-    and the LSODKR/LSODPK Krylov settings);
-  - `DINTDY` at points inside the last step, and its error returns;
-  - `DSRCOM` (and the other `DSRC*`) saving and restoring the state between
-    two problems;
-  - error returns: bad input (`ISTATE = -3`), too much work (`-1`), too much
-    accuracy requested (`-2`), repeated error test or convergence failures
-    (`-4`, `-5`), and an error weight becoming zero (`-6`);
-  - root finding in LSODAR and LSODKR: several roots, a root at the initial
-    point, and roots found again after a restart.
-- **Also:** tests for LSODKR and LSODPK in `test/`, the two drivers that only
-  have demos.
+Done.
+
+- The netlib sources are in `compat/odepack`, and the nine demo programs
+  are compared against them at full precision.
+- The demos alone covered the numerical core well, but only about 35% of
+  each driver. For example, a change to DSTODE's handling of new parameters
+  on an `ISTATE = 3` call went unnoticed.
+- So `compat/difftest.F90`, like divalib's, runs 519 scenarios: for each of
+  the nine drivers, 6 base configurations plus 3 to 14 more method flags,
+  and the same 49 cases:
+  - `ITOL = 3, 4`; `ITASK = 2..5` with `TCRIT`; the optional inputs
+    (including LSODA's `IXPR`/`MXORDN`/`MXORDS`, LSODES's `SETH` and the
+    Krylov `MAXL`/`KMP`/`DELT`);
+  - `ISTATE = 3` with new tolerances, method flag, maximum order, `HMAX`,
+    `HMIN`;
+  - `DINTDY` inside the last step and its error returns;
+  - saving and restoring the state with the `DSRC*` routine of each driver,
+    with another problem run in between;
+  - every `ISTATE` return: too much work (`-1`), too much accuracy (`-2`,
+    and `-3` at the start), repeated error test and convergence failures
+    (`-4`, `-5`), an error weight becoming zero (`-6`), failing `RES`
+    (`-7`), singular `A` (`-8`); 22 kinds of illegal input, and the stop
+    after repeated illegal input;
+  - failing user routines; roots at the initial point, a change of `NG`,
+    roots with `ITASK = 2`; `XSETF`/`XSETUN`; and a scan of too-small `LRW`
+    (which reaches the storage checks of the sparse factorizations).
+- **Coverage** (`COVERAGE=1 pixi run compat`): 88.5% of the 9,435 lines;
+  the drivers 82–93%, the step routines 94–96%. What is not covered:
+  - `SRO` and `NNSC`, which ODEPACK never calls;
+  - `ADJLR`, called only when reals and integers have the same size
+    (`LRAT = 1`);
+  - most of the other "insufficient storage" exits in DPREP/DPREPI, and
+    `CNTNZU`;
+  - the BLAS branches for strides other than 1, which ODEPACK doesn't use.
+  Before restructuring a routine, check its coverage in
+  `compat/build/new/coverage.txt` and add scenarios where needed.
+- `test/dlsodpk_test.f90` and `test/dlsodkr_test.f90` check every method flag
+  and preconditioner type against the exact solution of the linear heat
+  equation (and, for LSODKR, the exact root time).
 
 ### Phase 1 -- modules instead of include files
 
@@ -165,8 +176,34 @@ explicit public list:
 
 ## Bugs fixed
 
+### In the original ODEPACK code
+
 None yet. Each fix will be listed here, applied to the F77 code in a patch
-in `compat/patches/`, and given a regression test in `test/`.
+in `compat/patches/`, and given a regression test in
+[test/test_regressions.f90](test/test_regressions.f90).
+
+### In the earlier f90 conversion in this repository
+
+These were differences from the original code, found by the compatibility
+harness. They are fixed by restoring the original behavior, so no patch to
+the F77 code is needed.
+
+1. **Root finding (DRCHEK, used by DLSODAR and DLSODKR) searched the wrong
+   interval.**
+   - **Symptom:** with `ITASK = 2, 3` or `5` the solver could hang, or call
+     DINTDY with a nonsense time ("T (=R1) illegal"). With `ITASK = 1`, a
+     root beyond `TOUT` but inside the last step was returned (with `T`
+     past `TOUT`) instead of first stopping at `TOUT`, and roots were
+     located slightly differently.
+   - **Cause:** the restructured code for label 300 of DRCHEK set
+     `T1 = TOUTC` and then always overwrote it with `T1 = TN`; and when
+     `ITASK = 2, 3` or `5` it never set `T1` at all, so DROOTS used an
+     undefined value.
+   - **Fix:** `T1 = TOUTC` (with `Y` interpolated there) when `TOUT` is
+     inside the last step and the stopping mode allows it, otherwise
+     `T1 = TN`, as in the original.
+   - **Tests:** scenarios 303, 308, 309, 311, 316, 325, 372, 909, 925 of the
+     harness; `test/test_regressions.f90`.
 
 Possible issues to check:
 

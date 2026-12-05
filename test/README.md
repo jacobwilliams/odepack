@@ -19,7 +19,17 @@ tested using
 using the commands
 
 ```bash
-fpm test --compiler gfortran --profile release -flag -std=legacy|tee gf.
+fpm test --compiler gfortran --profile release --flag -std=legacy|tee gf.
 fpm test --compiler nvfortran --profile release |tee nv.
 fpm test --compiler ifort --profile release |tee if.
 ```
+
+Tests that check their results:
+
+ + dlsodpk_test.f90, dlsodkr_test.f90: every method flag and preconditioner
+   type of DLSODPK and DLSODKR on the linear heat equation
+   (heat_problem.f90), against the exact solution (and the exact root time).
+ + test_regressions.f90: regression tests for the bugs listed in
+   ../MODERNIZATION.md.
+
+Run them all with `pixi run test`.

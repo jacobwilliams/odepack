@@ -181,14 +181,15 @@ logical             :: zroot
    endselect
    !
    !  Set T1 to TN or TOUTC, whichever comes first, and get g at T1. -------
-   if ( dlsr%itaskc/=2 .and. dlsr%itaskc/=3 .and. dlsr%itaskc/=5 ) then
-      if ( (dlsr%toutc-dls1%tn)*dls1%h<0.0D0 ) then
-         t1 = dlsr%toutc
-         if ( (t1-dlsr%t0)*dls1%h<=0.0D0 ) then
-            return
-         endif
-         call dintdy(t1,0,Yh,Nyh,Y,iflag)
+   if ( dlsr%itaskc/=2 .and. dlsr%itaskc/=3 .and. dlsr%itaskc/=5 .and. &
+        (dlsr%toutc-dls1%tn)*dls1%h<0.0D0 ) then
+      ! TOUT is inside the last step: check for roots up to TOUT only
+      t1 = dlsr%toutc
+      if ( (t1-dlsr%t0)*dls1%h<=0.0D0 ) then
+         return
       endif
+      call dintdy(t1,0,Yh,Nyh,Y,iflag)
+   else
       t1 = dls1%tn
       do i = 1, dls1%n
          Y(i) = Yh(i,1)

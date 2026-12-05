@@ -9,9 +9,11 @@
 #
 # usage:   pixi run compat          (or: pixi run bash compat/run.sh)
 #   env:   FC       compiler (default gfortran)
-#          DEMOS    space-separated list of demos to run (default: all)
+#          DEMOS    space-separated list of demos to run (default: all; if
+#                   given, the scenarios are skipped unless SCENARIOS is too)
+#          SCENARIOS  space-separated list of difftest scenarios (default: all)
 #          COVERAGE=1  build the modern library with gcov instrumentation and
-#                      write line coverage to compat/build/new/*.gcov
+#                      write line coverage to compat/build/new/coverage.txt
 
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -69,9 +71,36 @@ for d in $demos; do
     fi
 done
 
+# --- scenarios -----------------------------------------------------------------
+if [ -z "${DEMOS:-}" ] || [ -n "${SCENARIOS:-}" ]; then
+    (cd "$B/orig" && link "${FL[@]}" -std=legacy -w -cpp "$here/difftest.F90" \
+        "${orig_objs[@]}" -o difftest) || exit 1
+    (cd "$B/new" && link "${NFL[@]}" -std=legacy -w -cpp -DNEWLIB "$here/difftest.F90" \
+        "${new_objs[@]}" -o difftest) || exit 1
+    scenarios=${SCENARIOS:-$("$B/orig/difftest")}
+    nsame=0; ndiff=0
+    for i in $scenarios; do
+        (cd "$B/out" && run "$B/orig/difftest" "$i" > "s$i.orig" 2>&1); r1=$?
+        (cd "$B/out" && run "$B/new/difftest"  "$i" > "s$i.new"  2>&1); r2=$?
+        if cmp -s "$B/out/s$i.orig" "$B/out/s$i.new" && [ "$r1" = "$r2" ]; then
+            nsame=$((nsame + 1))
+        else
+            ndiff=$((ndiff + 1))
+            echo "scenario $i: DIFFERENT (rc=$r1/$r2)  diff $B/out/s$i.orig $B/out/s$i.new"
+            diff "$B/out/s$i.orig" "$B/out/s$i.new" | head -10
+            fail=1
+        fi
+    done
+    echo "scenarios: $nsame same, $ndiff different"
+fi
+
 if [ -n "${COVERAGE:-}" ]; then
-    (cd "$B/new" && gcov "${new_objs[@]/%.o/.gcda}" > /dev/null 2>&1)
-    echo "coverage: $B/new/*.gcov"
+    # (run from the source directory, so that gcov finds the include files)
+    (cd "$src" && for f in "${new_srcs[@]}"; do gcov -t -o "$B/new" "$f" 2> /dev/null; done) \
+        > "$B/new/coverage.txt"
+    (cd "$src" && for f in "${new_srcs[@]}"; do gcov -n -o "$B/new" "$f" 2> /dev/null; done) \
+        > "$B/new/coverage-summary.txt"
+    echo "coverage: $B/new/coverage.txt (per line), $B/new/coverage-summary.txt (per file)"
 fi
 
 if [ $fail = 0 ]; then echo "All compatibility tests PASSED"; else echo "Compatibility tests FAILED"; fi
