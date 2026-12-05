@@ -425,7 +425,7 @@ solver object.
 |---|---|---|
 | 4a | All calls of user routines in the core go through `odepack_class`'s type-bound procedures; the user routine interfaces move to a module of their own (`odepack_callbacks`). | done |
 | 4b | `ode_solver` and `lsode_solver`, the `odepack` module; tests against the original calling sequence (same results). | done |
-| 4c | The other eight families. Done: `lsoda_solver`, `lsodar_solver`, `lsodpk_solver`, `lsodkr_solver`. | in progress |
+| 4c | The other eight families. Done: `lsoda_solver`, `lsodar_solver`, `lsodpk_solver`, `lsodkr_solver`, `lsodes_solver`. | in progress |
 | 4d | `example/` and `test/` rewritten for the new API; `implicit-external = false`. | |
 | 4e | The solver's own work space; the shared real/integer storage of DLSODES and DLSODIS replaced by separate arrays (the end of the `c_f_pointer` views). | |
 | 4f | The user routines become procedure pointers in the solver state, called directly by the core (`me%f(me, t, y, ydot)`); the procedure arguments (`F`, `JAC`, `RES`, ...) threaded through the drivers, step routines and Jacobian routines, and the `call_<interface>` wrappers of 4a, are removed. The original calling sequences (`M_odepack`, for the compatibility harness) store the user's routines through adapters. | |
@@ -531,6 +531,28 @@ Step 4c, so far:
 - The drivers pass `IWORK(31)` as IWM even when LENIW is 30, which is out of
   bounds with `-fcheck=bounds` (harmless otherwise: it is not used then); the
   solvers allocate at least 31.
+- `lsodes_solver` (DLSODES) extends `explicit_solver`:
+  `initialize(n, f, jac, method, jacobian, sparsity, ia, ja, nnz)`. The
+  structure (MOSS) is `ODE_SPARSITY_GIVEN` (`ia`, `ja`: compressed columns,
+  checked), `..._FROM_JAC` or `..._FROM_F`, by default from what is given.
+  `jac(me, t, y, j, pdj)` gives column j of df/dy (IAN and JAN are not
+  passed: they are undefined during the structure determination).
+  `set_jacobian_threshold(seth)` (SETH). `stats()` also gives `nonzeros`,
+  `column_groups`, `lu_decompositions`, `nonzeros_l`, `nonzeros_u`.
+- The real work space of DLSODES cannot be computed in advance (it depends
+  on the fill-in of the factorization), and the documented formula is only
+  a lower bound. `lsodes_solver` starts from the formula, with an
+  estimated (or given, `nnz`) number of nonzeros doubled for the fill-in,
+  and when DLSODES stops with `ISTATE = -3` and `LENRW > LRW` (it has not
+  started integrating then), enlarges RWORK and calls it again. So
+  `call_driver` now takes the work arrays as allocatables. Until Phase 5
+  each retry prints DLSODES's message.
+- `test/test_lsodes_solver.f90`: eighteen configurations (each structure
+  source with user and internal Jacobians, Adams, the diagonal Jacobian,
+  functional iteration, SETH and MAXORD, one step at a time, MAXORD
+  changed after the start (`ISTATE = 3`), and a work space that has to be
+  enlarged) give bit-identical results and statistics with DLSODES. (It
+  found bug 4.)
 - `test/test_krylov_solver.f90`: 33 configurations (the thirteen MF/JPRE
   combinations of `dlsodpk_test` for both families; no preconditioner
   routines; the Krylov options and MAXORD; one step at a time; a root, also
@@ -600,6 +622,26 @@ against the original), and has a regression test in
    - **Tests:** scenario 760 differs from the unpatched code;
      `test/test_regressions.f90` checks that DLSODIS stops with
      `ISTATE = -3` (it fails with the unfixed code).
+
+4. **DLSODES reused a stale matrix after ISTATE = 3.**
+   - **Code:** with `ISTATE = 3` and `MITER = 1` or `2`, DLSODES redoes the
+     sparse preprocessing (DIPREP: the structure, the ordering, the symbolic
+     factorization), in a new layout of the work space, overwriting the
+     saved matrix P. But `NSLJ` (the step of the last Jacobian) is
+     unchanged, so on the next step DPRJS could take its `JOK = 1` path,
+     "reconstruct new P from old P", and read whatever the preprocessing
+     left where P now is.
+   - **Effect:** the results after a call with `ISTATE = 3` depended on
+     LRW and on old data in RWORK (for example the Robertson problem with
+     MF = 222 and MAXORD changed: different results with LRW = 120 than
+     with LRW = 200 or more), and were not those of a fresh Jacobian.
+   - **Fix:** `NSLJ = NST - MSBJ` after the preprocessing at `ISTATE = 3`,
+     so DPRJS evaluates the Jacobian on the next step.
+   - **Tests:** scenarios 413, 414, 418, 452, 453 and 466 differ from the
+     unpatched code; `test/test_regressions.f90` checks that the results
+     do not depend on LRW (it fails with the unfixed code). Found by
+     `test/test_lsodes_solver.f90`, where `lsodes_solver` (with a work
+     space of its own size) and DLSODES (with LRW = 5000) disagreed.
 
 ### In the earlier f90 conversion in this repository
 

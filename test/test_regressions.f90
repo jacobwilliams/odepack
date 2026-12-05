@@ -15,13 +15,19 @@
 !!    half-built structure. Checked: with MF = 222 and RES returning
 !!    IRES = 2 on its third call (in that loop), DLSODIS stops at once with
 !!    ISTATE = -3.
+!! 4. DLSODES with ISTATE = 3 and MITER = 1 or 2 redoes the sparse
+!!    preprocessing, which overwrites the saved matrix P, but DPRJS could
+!!    still reuse P on the next step (JOK = 1), reading whatever was left in
+!!    the work space: the results depended on LRW. Checked: the Robertson
+!!    problem with MF = 222 and MAXORD changed (ISTATE = 3) gives the same
+!!    results with LRW = 5000 and LRW = 120.
 module regressions_problem
 implicit none
 private
 integer, parameter, public :: wp = kind(1.0d0)
 real(wp), parameter, public :: troot = log(2.0_wp)
 public :: fdecay, gdecay, jac_dummy, jac_kr_dummy, psol_dummy, fdecay_n
-public :: res_count, adda_unit, jac_is_dummy
+public :: res_count, adda_unit, jac_is_dummy, frob, jac_es_dummy
 integer, public :: nres = 0          !! calls of res_count
 integer, public :: res_fail_at = -1  !! res_count returns IRES = 2 at this call
 contains
@@ -57,6 +63,18 @@ subroutine jac_is_dummy(neq, t, y, s, j, ia, ja, pdj)
     integer :: neq(*), j, ia(*), ja(*)
     real(wp) :: t, y(*), s(*), pdj(*)
 end subroutine jac_is_dummy
+subroutine frob(neq, t, y, ydot)
+    integer :: neq(*)
+    real(wp) :: t, y(*), ydot(*)
+    ydot(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
+    ydot(3) = 3.0e7_wp*y(2)*y(2)
+    ydot(2) = -ydot(1) - ydot(3)
+end subroutine frob
+subroutine jac_es_dummy(neq, t, y, j, ian, jan, pdj)
+    integer :: neq(*), j, ian(*), jan(*)
+    real(wp) :: t, y(*), pdj(*)
+    error stop 'jac_es_dummy called'
+end subroutine jac_es_dummy
 subroutine gdecay(neq, t, y, ng, gout)
     integer :: neq(*), ng
     real(wp) :: t, y(*), gout(*)
@@ -81,7 +99,7 @@ end subroutine psol_dummy
 end module regressions_problem
 
 program test_regressions
-use M_odepack, only: dlsodar, dlsodkr, dlsodis, odepack_solver
+use M_odepack, only: dlsodar, dlsodkr, dlsodis, dlsodes, odepack_solver
 use regressions_problem
 implicit none
 
@@ -92,6 +110,7 @@ call check('dlsodkr')
 call check_sqrtn('dlsodpk')
 call check_sqrtn('dlsodkr')
 call check_dprepi_res_error()
+call check_dlsodes_istate3()
 if (nfail > 0) error stop 'test_regressions: FAILED'
 write (*, '(A)') 'test_regressions: all cases passed'
 
@@ -131,6 +150,36 @@ subroutine check_dprepi_res_error()
     call expect('dlsodis: RES error in the structure determination stops it', &
                 istate == -3 .and. t == 0.0_wp .and. nres == 3)
 end subroutine check_dprepi_res_error
+
+subroutine check_dlsodes_istate3()
+    !! bug 4: after ISTATE = 3, DLSODES must not reuse the saved matrix P
+    real(wp) :: y1(3), y2(3)
+    integer :: n1(3), n2(3)
+    call run(5000, y1, n1)
+    call run(120, y2, n2)
+    call expect('dlsodes: ISTATE = 3, the results do not depend on LRW', &
+                all(y1 == y2) .and. all(n1 == n2) .and. n1(3) == 2)
+end subroutine check_dlsodes_istate3
+
+subroutine run(lrw, y, counts)
+    integer, intent(in) :: lrw
+    real(wp), intent(out) :: y(3)
+    integer, intent(out) :: counts(3)   !! NST, NJE, ISTATE
+    real(wp) :: rwork(lrw), t, tout
+    integer :: iwork(30), istate, iopt, k
+    real(wp), parameter :: touts(5) = [0.4_wp, 4.0_wp, 40.0_wp, 400.0_wp, 4000.0_wp]
+    rwork = 0.0_wp; iwork = 0; iopt = 0
+    y = [1.0_wp, 0.0_wp, 0.0_wp]; t = 0.0_wp; istate = 1
+    do k = 1, size(touts)
+        if (k == 3) then
+            iopt = 1; iwork(5) = 3; istate = 3
+        end if
+        tout = touts(k)
+        call dlsodes(frob, [3], y, t, tout, 2, [1.0e-4_wp], [1.0e-6_wp, 1.0e-10_wp, 1.0e-6_wp], 1, istate, &
+                     iopt, rwork, lrw, iwork, size(iwork), jac_es_dummy, 222)
+    end do
+    counts = [iwork(11), iwork(13), istate]
+end subroutine run
 
 subroutine check_sqrtn(solver)
     !! SQRTN and RSQRTN in double precision (bug 2)

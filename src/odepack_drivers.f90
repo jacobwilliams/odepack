@@ -8729,6 +8729,9 @@ recursive subroutine dlsodes(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                                         call rwork_insufficient()
                                         return
                                     endif
+                                    ! The preprocessing overwrote the saved matrix P: have DPRJS
+                                    ! evaluate the Jacobian on the next step, instead of reusing P.
+                                    me%dlss%nslj = me%dls1%nst - me%dlss%msbj
                                 endselect
                             endif
                             !  Set flag to signal parameter changes to DSTODE. ----------------------
