@@ -60,7 +60,7 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 | 5 | All state in a derived type: `odepack_class`, with `odepack_solver` binding the drivers; all routines `recursive`; tested with interleaved, nested, copied and parallel (OpenMP) solvers (Phase 2). | done |
 | 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; no GO TO (nor any statement label) in the library; intents; no shared real/integer storage (step 4e). | done |
 | 7 | Object-oriented API (Phase 4). | |
-| 8 | Thread-safe error reporting (Phase 5). | |
+| 8 | Thread-safe error reporting (Phase 5). | done |
 
 ## Plan
 
@@ -213,7 +213,7 @@ Done.
 
 **Remaining global state:** the message handler's unit and on/off flag
 (`XSETUN`, `XSETF`), which are only read when a message is printed. They
-are handled in Phase 5.
+are handled in Phase 5 (now per solver).
 
 **Not done here** (moved to Phase 4): the user routines still have the
 original arguments; they do not receive the solver. The new API will need
@@ -475,7 +475,8 @@ st = s%stats();  s%t();  s%y();  s%message()
   `ODE_ZERO_ERROR_WEIGHT`), with `message()`. Wrong use (e.g. `integrate`
   before `start`) is `ODE_ILLEGAL_INPUT`, nothing printed. After a failure
   the integration can go on. (The ODEPACK error messages are still
-  printed: Phase 5.)
+  printed: Phase 5. Since then they are recorded, not printed: see
+  `messages()`.)
 - Changing a setting after `start` is passed on as ISTATE = 3.
 - The solver allocates the work arrays (with DLSODE's own formula), and
   always passes the optional inputs (IOPT = 1, 0 meaning the default, as
@@ -546,8 +547,8 @@ Step 4c:
   estimated (or given, `nnz`) number of nonzeros doubled for the fill-in,
   and when DLSODES stops with `ISTATE = -3` and `LENRW > LRW` (it has not
   started integrating then), enlarges RWORK and calls it again. So
-  `call_driver` now takes the work arrays as allocatables. Until Phase 5
-  each retry prints DLSODES's message.
+  `call_driver` now takes the work arrays as allocatables. (Since Phase 5,
+  only the messages of the last attempt are kept, and none is printed.)
 - `test/test_lsodes_solver.f90`: eighteen configurations (each structure
   source with user and internal Jacobians, Adams, the diagonal Jacobian,
   functional iteration, SETH and MAXORD, one step at a time, MAXORD
@@ -687,10 +688,33 @@ Step 4f:
 
 ### Phase 5 -- error reporting
 
-- Replace `XERRWD`/`XSETF`/`XSETUN`/`IXSAV` (global message state) with
-  messages stored in the solver and printed only if wanted. Nothing stops
-  the program.
-- The harness then compares the results only, not the message text.
+Done:
+
+- `XERRWD` is a type-bound procedure of `odepack_class` (`me%xerrwd`,
+  called from the 528 places that called XERRWD): it records the message
+  in the solver state (`message_log`, as the lines XERRWD printed), and
+  prints it only if the solver's `mesflg` is 1, on its `lunit`. The global
+  settings of `XSETF`/`XSETUN` (the `SAVE` variables of `IXSAV`) are gone,
+  and with them the last global state of the library: `odepack_messages`
+  is deleted.
+- Nothing stops the program: `XERRWD` with `LEVEL = 2` ("Run aborted..
+  apparent infinite loop", for a call with ISTATE < 0) stopped it; the
+  drivers now return (with ISTATE unchanged).
+- The original calling sequences (`M_odepack`) print as before (`mesflg`
+  = 1 by default): `XSETF` and `XSETUN` set the printing of the built-in
+  solver, and `XERRWD` writes a message as it does. Each call keeps only
+  its own messages.
+- The solver types of the odepack module print nothing by default:
+  `messages()` gives the messages of the last call (including warnings of
+  successful calls), and `set_message_printing(on, unit)` also prints
+  them. The sparse solvers keep only the messages of the last attempt
+  when they enlarge their work space.
+- The harness still compares the message text (printed by `M_odepack`).
+  For a call with ISTATE < 0, where the F77 code stops the program, the
+  harness stops itself under `NEWLIB` after the call, to compare like with
+  like (scenarios 26, 27 and 65 of each driver).
+- `test_lsode_solver` checks that the messages are recorded, only those of
+  the last call, and printed (the same text) when asked.
 
 ## Bugs fixed
 

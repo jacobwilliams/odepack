@@ -459,6 +459,8 @@ end subroutine psol
 ! calling the drivers
 
 subroutine call_solver()
+    integer :: istate_in
+    istate_in = s%istate
     select case (s%drv)
     case ('lsode')
         call dlsode(fcn, s%neq, s%y, s%t, s%tout, s%itol, s%rtol, s%atol, s%itask, s%istate, &
@@ -489,6 +491,14 @@ subroutine call_solver()
                      s%iopt, s%rwork, s%lrw, s%iwork, s%liw, jac_kr, psol, s%mf, groot, s%ng, &
                      s%jroot)
     end select
+#ifdef NEWLIB
+    ! A call with ISTATE < 0: the original code stopped the program, after
+    ! its message ("Run aborted.. apparent infinite loop"); the library now
+    ! returns, so the harness stops here, to compare like with like.
+    if (istate_in < 0) stop
+#else
+    if (istate_in < 0) continue
+#endif
 end subroutine call_solver
 
 subroutine save_restore(job)

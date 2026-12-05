@@ -1,6 +1,7 @@
 !> The internal state of the solvers (formerly COMMON blocks), and the
 !! routines that save and restore it (DSRC*).
 module odepack_state
+use, intrinsic :: iso_fortran_env, only: output_unit
 use odepack_kinds, only: wp
 use odepack_callbacks
 implicit none
@@ -61,6 +62,11 @@ type, public :: odepack_class
     type(dlsa01) :: dlsa   !! method switching (DLSA01)
     type(dlsr01) :: dlsr   !! root finding (DLSR01)
     type(dlpk01) :: dlpk   !! Krylov solvers (DLPK01)
+    ! The messages (formerly printed by XERRWD, with the global settings of
+    ! XSETF and XSETUN, in IXSAV):
+    integer :: mesflg = 1             !! print the messages (1) or not (0)
+    integer :: lunit = output_unit    !! the unit they are printed on
+    character(len=:), allocatable :: message_log   !! the messages since clear_messages
         ! The user routines with the original interfaces (stored by the
         ! original calling sequences, M_odepack), called by the call_<interface>
         ! procedures below; the solver types of the odepack module override
@@ -80,6 +86,8 @@ type, public :: odepack_class
     procedure(lsodkr_jac), pointer, nopass :: user_lsodkr_jac => null()
     procedure(krylov_psol), pointer, nopass :: user_krylov_psol => null()
 contains
+    procedure :: xerrwd
+    procedure :: clear_messages
     ! The calls of the user routines, made by the core (with the arguments
     ! of the original interfaces, without the routine): by default they call
     ! the stored routine (user_<interface>); the solver types of the odepack
@@ -1075,5 +1083,57 @@ subroutine give_iwk(me, iwk)
     integer, allocatable, intent(inout) :: iwk(:)
     call move_alloc(iwk, me%dlss%iwk)
 end subroutine give_iwk
+
+!> Record a message (and print it, if mesflg /= 0): the text of Msg,
+!! followed by the integer values I1, I2 (Ni of them) and the real values R1,
+!! R2 (Nr of them), as XERRWD printed them. (The program is never stopped:
+!! with Level = 2, XERRWD stopped it.)
+recursive subroutine xerrwd(me, Msg, Nmes, Nerr, Level, Ni, I1, I2, Nr, R1, R2)
+    class(odepack_class), intent(inout) :: me
+    character(len=*), intent(in) :: Msg   !! the message
+    integer, intent(in) :: Nmes           !! (the length of the message: unused)
+    integer, intent(in) :: Nerr           !! (the error number: unused)
+    integer, intent(in) :: Level          !! 0: a warning, 1: an error, 2: a fatal error
+    integer, intent(in) :: Ni             !! the number of integers (0, 1, 2)
+    integer, intent(in) :: I1, I2
+    integer, intent(in) :: Nr             !! the number of reals (0, 1, 2)
+    real(wp), intent(in) :: R1, R2
+    character(len=100) :: line
+    call add(' '//Msg)
+    if (Ni == 1) then
+        write (line, "(6x,'In above message,  I1 =',i10)") I1
+        call add(trim(line))
+    end if
+    if (Ni == 2) then
+        write (line, "(6x,'In above message,  I1 =',i10,3x,'I2 =',i10)") I1, I2
+        call add(trim(line))
+    end if
+    if (Nr == 1) then
+        write (line, "(6x,'In above message,  R1 =',d21.13)") R1
+        call add(trim(line))
+    end if
+    if (Nr == 2) then
+        write (line, "(6x,'In above,  R1 =',d21.13,3x,'R2 =',d21.13)") R1, R2
+        call add(trim(line))
+    end if
+contains
+    subroutine add(text)
+        character(len=*), intent(in) :: text
+        if (me%mesflg /= 0) write (me%lunit, '(a)') text
+        if (allocated(me%message_log)) then
+            if (len(me%message_log) > 0) then
+                me%message_log = me%message_log//new_line('a')//trim(text)
+                return
+            end if
+        end if
+        me%message_log = trim(text)
+    end subroutine add
+end subroutine xerrwd
+
+!> Forget the messages recorded so far.
+subroutine clear_messages(me)
+    class(odepack_class), intent(inout) :: me
+    me%message_log = ''
+end subroutine clear_messages
 
 end module odepack_state

@@ -8,7 +8,6 @@
 module M_odepack
 use odepack_kinds, only: wp
 use odepack_linalg, only: daxpy, dcopy, dgefa, dgesl, dscal
-use odepack_messages, only: xerrwd, xsetf, xsetun
 use odepack_sparse, only: adjlr, cdrv, cntnzu, jgroup, odrv
 use odepack_state, only: odepack_class, state_dsrcom => dsrcom, state_dsrcma => dsrcma, state_dsrcar => dsrcar, &
                          state_dsrcms => dsrcms, state_dsrcpk => dsrcpk, state_dsrckr => dsrckr
@@ -272,6 +271,29 @@ subroutine dsrcms(rsav,isav,job)
     integer, intent(in) :: job
     call state_dsrcms(legacy,rsav,isav,job)
 end subroutine dsrcms
+
+!> XSETF: messages printed (MFLAG = 1, the default) or not (0), for the
+!! built-in solver. (Each solver object has its own setting, mesflg.)
+subroutine xsetf(mflag)
+    integer, intent(in) :: mflag
+    if (mflag == 0 .or. mflag == 1) legacy%mesflg = mflag
+end subroutine xsetf
+
+!> XSETUN: the unit the messages of the built-in solver are printed on
+!! (LUN > 0; default: the standard output).
+subroutine xsetun(lun)
+    integer, intent(in) :: lun
+    if (lun > 0) legacy%lunit = lun
+end subroutine xsetun
+
+!> XERRWD: a message, as the built-in solver writes them (it never stops
+!! the program).
+subroutine xerrwd(msg, nmes, nerr, level, ni, i1, i2, nr, r1, r2)
+    character(len=*), intent(in) :: msg
+    integer, intent(in) :: nmes, nerr, level, ni, i1, i2, nr
+    real(wp), intent(in) :: r1, r2
+    call legacy%xerrwd(msg, nmes, nerr, level, ni, i1, i2, nr, r1, r2)
+end subroutine xerrwd
 
 !> The integer work space of the built-in solver's DLSODES or DLSODIS: what
 !! the original code kept in RWORK(21:) (LRAT integers per real), where

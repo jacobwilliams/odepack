@@ -4,7 +4,6 @@ module odepack_core
 use odepack_kinds, only: wp
 use odepack_interfaces
 use odepack_linalg
-use odepack_messages
 use odepack_sparse
 use odepack_state
 use odepack_norms
@@ -683,16 +682,16 @@ recursive subroutine dintdy(me,T,K,Yh,Nyh,Dky,Iflag)
     Iflag = 0
     if ( K<0 .or. K>me%dls1%nq ) then
         msg = 'DINTDY-  K (=I1) illegal      '
-        call xerrwd(msg,30,51,0,1,K,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,51,0,1,K,0,0,0.0_wp,0.0_wp)
         Iflag = -1
         return
     endif
     tp = me%dls1%tn - me%dls1%hu - 100.0_wp*me%dls1%uround*sign(abs(me%dls1%tn)+abs(me%dls1%hu),me%dls1%hu)
     if ( (T-tp)*(T-me%dls1%tn)>0.0_wp ) then
         msg = 'DINTDY-  T (=R1) illegal      '
-        call xerrwd(msg,30,52,0,0,0,0,1,T,0.0_wp)
+        call me%xerrwd(msg,30,52,0,0,0,0,1,T,0.0_wp)
         msg = '      T not in interval TCUR - HU (= R1) to TCUR (=R2)      '
-        call xerrwd(msg,60,52,0,0,0,0,2,tp,me%dls1%tn)
+        call me%xerrwd(msg,60,52,0,0,0,0,2,tp,me%dls1%tn)
         Iflag = -2
         return
     endif

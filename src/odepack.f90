@@ -160,6 +160,8 @@ contains
     procedure, public :: stats
     procedure, public :: status => solver_status
     procedure, public :: message
+    procedure, public :: messages => solver_messages
+    procedure, public :: set_message_printing
     procedure :: neq
     procedure :: run
     procedure :: set_error
@@ -723,6 +725,7 @@ subroutine interpolate(me, t, k, dky, status)
     end if
     if (me%istat == ODE_SUCCESS) then
         tt = t
+        call me%clear_messages()
         call move_alloc(me%rwork, rw)
         call dintdy(me, tt, k, rw(me%dls1%lyh), me%dls1%nyh, dky, iflag)
         call move_alloc(rw, me%rwork)
@@ -791,6 +794,30 @@ function message(me) result(msg)
     end if
 end function message
 
+!> The messages of the last call (integrate, step, interpolate), as ODEPACK
+!! words them (several lines; empty if there were none). They include the
+!! warnings of successful calls (for example, that t + h = t).
+function solver_messages(me) result(text)
+    class(ode_solver), intent(in) :: me
+    character(len=:), allocatable :: text
+    if (allocated(me%message_log)) then
+        text = me%message_log
+    else
+        text = ''
+    end if
+end function solver_messages
+
+!> Whether the messages are also printed when they occur (by default they
+!! are only recorded: see messages()), and on which unit (default: the
+!! standard output). initialize resets this to off.
+subroutine set_message_printing(me, on, unit)
+    class(ode_solver), intent(inout) :: me
+    logical, intent(in) :: on
+    integer, intent(in), optional :: unit
+    me%mesflg = merge(1, 0, on)
+    if (present(unit)) me%lunit = unit
+end subroutine set_message_printing
+
 !> NEQ for the driver.
 pure function neq(me)
     class(ode_solver), intent(in) :: me
@@ -825,6 +852,7 @@ subroutine run(me, tout, itask)
         if (istate == 2) istate = 3
     end if
     if (me%use_tcrit) me%rwork(1) = me%tcrit
+    call me%clear_messages()
     ! (the arrays are moved out of the object for the call, since the
     ! object is an argument too)
     call move_alloc(me%yv, y)
@@ -896,6 +924,7 @@ subroutine reset_settings(me, n)
     me%max_steps = 0
     me%max_warnings = 0
     me%use_tcrit = .false.
+    me%mesflg = 0   ! (the messages are only recorded: see set_message_printing)
 end subroutine reset_settings
 
 !> The status of a return with ISTATE = 3: a root (DLSODAR, DLSODKR).
@@ -1409,6 +1438,7 @@ subroutine lsodes_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     integer :: istate0, k
     istate0 = istate
     do k = 1, 30
+        call me%clear_messages()   ! (only the messages of the last attempt are kept)
         call dlsodes(me, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
                      rwork, size(rwork), iwork, size(iwork), me%mf)
         if (.not. (istate == ODE_ILLEGAL_INPUT .and. iwork(17) > size(rwork))) exit
@@ -1940,6 +1970,7 @@ subroutine lsodis_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     call me%begin_call(istate, ydoti)
     istate0 = istate
     do k = 1, 30
+        call me%clear_messages()   ! (only the messages of the last attempt are kept)
         call dlsodis(me, me%neq(), y, ydoti, t, tout, me%itol, &
                      me%rtol, me%atol, itask, istate, 1, rwork, size(rwork), iwork, size(iwork), me%mf)
         if (.not. (istate == ODE_ILLEGAL_INPUT .and. iwork(17) > size(rwork))) exit

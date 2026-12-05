@@ -186,6 +186,7 @@ call compare('heat, interpolate (DINTDY)', 2, 24, ODE_BDF, ODE_USER_JACOBIAN, ba
 
 call extension()
 call errors()
+call messages()
 
 if (nfail > 0) error stop 'test_lsode_solver: FAILED'
 write (*, '(A)') 'test_lsode_solver: all cases passed'
@@ -388,6 +389,43 @@ subroutine errors()
     ok = ok .and. istat == ODE_SUCCESS .and. s%t() == 4.0e5_wp
     call check('errors: status codes', ok)
 end subroutine errors
+
+subroutine messages()
+    !! the messages of ODEPACK: recorded, not printed (unless asked), and
+    !! only those of the last call
+    type(lsode_solver) :: s
+    real(wp) :: y(3)
+    integer :: istat, u, ios
+    character(len=200) :: line
+    character(len=:), allocatable :: printed
+    logical :: ok
+    call s%initialize(3, robertson, jac=robertson_jac)
+    call s%set_tolerances(1.0e-4_wp, 1.0e-6_wp)
+    call s%start(0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp])
+    call s%set_limits(max_steps=5)
+    call s%integrate(4.0e5_wp, y, istat)
+    ok = istat == ODE_TOO_MUCH_WORK .and. index(s%messages(), 'MXSTEP') > 0
+    call s%set_limits(max_steps=0)
+    call s%integrate(4.0e5_wp, y, istat)
+    ok = ok .and. istat == ODE_SUCCESS .and. len(s%messages()) == 0
+    call check('messages: recorded, and only those of the last call', ok)
+    ! printed too, on a unit: the same text
+    open (newunit=u, status='scratch', action='readwrite')
+    call s%set_message_printing(.true., unit=u)
+    call s%set_limits(max_steps=3)
+    call s%integrate(4.0e9_wp, y, istat)
+    rewind (u)
+    printed = ''
+    do
+        read (u, '(a)', iostat=ios) line
+        if (ios /= 0) exit
+        if (len(printed) > 0) printed = printed//new_line('a')
+        printed = printed//trim(line)
+    end do
+    close (u)
+    ok = istat == ODE_TOO_MUCH_WORK .and. printed == s%messages() .and. len(printed) > 0
+    call check('messages: printed when asked, as recorded', ok)
+end subroutine messages
 
 subroutine check(what, ok)
     character(len=*), intent(in) :: what

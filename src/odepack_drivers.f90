@@ -3,7 +3,6 @@ module odepack_drivers
 use odepack_kinds, only: wp
 use odepack_interfaces
 use odepack_linalg
-use odepack_messages
 use odepack_sparse
 use odepack_state
 use odepack_norms
@@ -59,6 +58,7 @@ recursive subroutine solver_dlsode(me, f,neq,y,t,tout,itol,rtol,atol,itask,istat
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
+    call me%clear_messages()   ! (only the messages of this call are kept)
     me%user_ode_f => f
     me%user_ode_jac => jac
     call dlsode(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
@@ -80,6 +80,7 @@ recursive subroutine solver_dlsoda(me, f,neq,y,t,tout,itol,rtol,atol,itask,istat
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
+    call me%clear_messages()   ! (only the messages of this call are kept)
     me%user_ode_f => f
     me%user_ode_jac => jac
     call dlsoda(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jt)
@@ -103,6 +104,7 @@ recursive subroutine solver_dlsodar(me, f,neq,y,t,tout,itol,rtol,atol,itask,ista
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
+    call me%clear_messages()   ! (only the messages of this call are kept)
     me%user_ode_f => f
     me%user_ode_jac => jac
     me%user_ode_g => g
@@ -126,6 +128,7 @@ recursive subroutine solver_dlsodes(me, f,neq,y,t,tout,itol,rtol,atol,itask,ista
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
+    call me%clear_messages()   ! (only the messages of this call are kept)
     me%user_ode_f => f
     me%user_lsodes_jac => jac
     call dlsodes(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
@@ -147,6 +150,7 @@ recursive subroutine solver_dlsodi(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rtol
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
+    call me%clear_messages()   ! (only the messages of this call are kept)
     me%user_ode_res => res
     me%user_lsodi_adda => adda
     me%user_lsodi_jac => jac
@@ -170,6 +174,7 @@ recursive subroutine solver_dlsodis(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rto
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
+    call me%clear_messages()   ! (only the messages of this call are kept)
     me%user_ode_res => res
     me%user_lsodis_adda => adda
     me%user_lsodis_jac => jac
@@ -192,6 +197,7 @@ recursive subroutine solver_dlsoibt(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rto
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
+    call me%clear_messages()   ! (only the messages of this call are kept)
     me%user_ode_res => res
     me%user_lsoibt_adda => adda
     me%user_lsoibt_jac => jac
@@ -214,6 +220,7 @@ recursive subroutine solver_dlsodpk(me, f,neq,y,t,tout,itol,rtol,atol,itask,ista
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
+    call me%clear_messages()   ! (only the messages of this call are kept)
     me%user_ode_f => f
     me%user_lsodpk_jac => jac
     me%user_krylov_psol => psol
@@ -238,6 +245,7 @@ recursive subroutine solver_dlsodkr(me, f,neq,y,t,tout,itol,rtol,atol,itask,ista
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
+    call me%clear_messages()   ! (only the messages of this call are kept)
     me%user_ode_f => f
     me%user_lsodkr_jac => jac
     me%user_krylov_psol => psol
@@ -1654,19 +1662,19 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
         !  is a negative ISTATE, the run is aborted (apparent infinite loop).
         ! -----------------------------------------------------------------------
         msg = 'DLSODE-  ISTATE (=I1) illegal '
-        call xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
         if ( Istate>=0 ) then
             Istate = -3
             return
         endif
 
         msg = 'DLSODE-  Run aborted.. apparent infinite loop     '
-        call xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
         return
     else
         if ( Itask<1 .or. Itask>5 ) then
             msg = 'DLSODE-  ITASK (=I1) illegal  '
-            call xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
             Istate = -3
             return
         else
@@ -1675,7 +1683,7 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 if ( Tout==T ) return
             elseif ( me%dls1%init==0 ) then
                 msg = 'DLSODE-  ISTATE .GT. 1 but DLSODE not initialized '
-                call xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
                 Istate = -3
                 return
             endif
@@ -1691,14 +1699,14 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 ! -----------------------------------------------------------------------
                 if ( Neq(1)<=0 ) then
                     msg = 'DLSODE-  NEQ (=I1) .LT. 1     '
-                    call xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
                     Istate = -3
                     return
                 else
                     if ( Istate/=1 ) then
                         if ( Neq(1)>me%dls1%n ) then
                             msg = 'DLSODE-  ISTATE = 3 and NEQ increased (I1 to I2)  '
-                            call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                             Istate = -3
                             return
                         endif
@@ -1706,12 +1714,12 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     me%dls1%n = Neq(1)
                     if ( Itol<1 .or. Itol>4 ) then
                         msg = 'DLSODE-  ITOL (=I1) illegal   '
-                        call xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
                         Istate = -3
                         return
                     elseif ( Iopt<0 .or. Iopt>1 ) then
                         msg = 'DLSODE-  IOPT (=I1) illegal   '
-                        call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
                         Istate = -3
                         return
                     else
@@ -1730,12 +1738,12 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                             mu = Iwork(2)
                             if ( ml<0 .or. ml>=me%dls1%n ) then
                                 msg = 'DLSODE-  ML (=I1) illegal.. .LT.0 or .GE.NEQ (=I2)'
-                                call xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0_wp,0.0_wp)
                                 Istate = -3
                                 return
                             elseif ( mu<0 .or. mu>=me%dls1%n ) then
                                 msg = 'DLSODE-  MU (=I1) illegal.. .LT.0 or .GE.NEQ (=I2)'
-                                call xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0_wp,0.0_wp)
                                 Istate = -3
                                 return
                             endif
@@ -1745,7 +1753,7 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                             me%dls1%maxord = Iwork(5)
                             if ( me%dls1%maxord<0 ) then
                                 msg = 'DLSODE-  MAXORD (=I1) .LT. 0  '
-                                call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
                                 Istate = -3
                                 return
                             else
@@ -1754,7 +1762,7 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                 me%dls1%mxstep = Iwork(6)
                                 if ( me%dls1%mxstep<0 ) then
                                     msg = 'DLSODE-  MXSTEP (=I1) .LT. 0  '
-                                    call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
                                     Istate = -3
                                     return
                                 else
@@ -1762,7 +1770,7 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                     me%dls1%mxhnil = Iwork(7)
                                     if ( me%dls1%mxhnil<0 ) then
                                         msg = 'DLSODE-  MXHNIL (=I1) .LT. 0  '
-                                        call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                                         Istate = -3
                                         return
                                     else
@@ -1771,9 +1779,9 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                             h0 = Rwork(5)
                                             if ( (Tout-T)*h0<0.0_wp ) then
                                                 msg = 'DLSODE-  TOUT (=R1) behind T (=R2)      '
-                                                call xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
+                                                call me%xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
                                                 msg = '      Integration direction is given by H0 (=R1)  '
-                                                call xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
+                                                call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
                                                 Istate = -3
                                                 return
                                             endif
@@ -1781,7 +1789,7 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                         hmax = Rwork(6)
                                         if ( hmax<0.0_wp ) then
                                             msg = 'DLSODE-  HMAX (=R1) .LT. 0.0  '
-                                            call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
+                                            call me%xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
                                             Istate = -3
                                             return
                                         else
@@ -1790,7 +1798,7 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                             me%dls1%hmin = Rwork(7)
                                             if ( me%dls1%hmin<0.0_wp ) then
                                                 msg = 'DLSODE-  HMIN (=R1) .LT. 0.0  '
-                                                call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
+                                                call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                                                 Istate = -3
                                                 return
                                             endif
@@ -1830,12 +1838,12 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                         Iwork(18) = leniw
                         if ( lenrw>Lrw ) then
                             msg = 'DLSODE-  RWORK length needed, LENRW (=I1), exceeds LRW (=I2)'
-                            call xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
                             Istate = -3
                             return
                         elseif ( leniw>Liw ) then
                             msg = 'DLSODE-  IWORK length needed, LENIW (=I1), exceeds LIW (=I2)'
-                            call xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
                             Istate = -3
                             return
                         else
@@ -1847,12 +1855,12 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                 if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                 if ( rtoli<0.0_wp ) then
                                     msg = 'DLSODE-  RTOL(I1) is R1 .LT. 0.0        '
-                                    call xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
+                                    call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
                                     Istate = -3
                                     return
                                 elseif ( atoli<0.0_wp ) then
                                     msg = 'DLSODE-  ATOL(I1) is R1 .LT. 0.0        '
-                                    call xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
+                                    call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                                     Istate = -3
                                     return
                                 endif
@@ -1903,7 +1911,7 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                     if ( Rwork(i+me%dls1%lewt-1)<=0.0_wp ) then
                                         ewti = Rwork(me%dls1%lewt+i-1)
                                         msg = 'DLSODE-  EWT(I1) is R1 .LE. 0.0         '
-                                        call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
+                                        call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
                                         Istate = -3
                                         return
                                     else
@@ -1931,7 +1939,7 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                     w0 = max(abs(T),abs(Tout))
                                     if ( tdist<2.0_wp*me%dls1%uround*w0 ) then
                                         msg = 'DLSODE-  TOUT (=R1) too close to T(=R2) to start integration'
-                                        call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
+                                        call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                                         Istate = -3
                                         return
                                     else
@@ -2007,7 +2015,7 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 tp = me%dls1%tn - me%dls1%hu*(1.0_wp+100.0_wp*me%dls1%uround)
                 if ( (tp-Tout)*me%dls1%h>0.0_wp ) then
                     msg = 'DLSODE-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
-                    call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
+                    call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
                     Istate = -3
                     return
                 else
@@ -2093,9 +2101,9 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 ! -----------------------------------------------------------------------
                 !  The maximum number of steps was taken before reaching TOUT. ----------
                 msg = 'DLSODE-  At current T (=R1), MXSTEP (=I1) steps   '
-                call xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      taken on this call before reaching TOUT     '
-                call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
                 Istate = -1
                 call error_return(.false.)
                 return
@@ -2106,7 +2114,7 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                         !  EWT(I) .LE. 0.0 for some I (not at start of problem). ----------------
                         ewti = Rwork(me%dls1%lewt+i-1)
                         msg = 'DLSODE-  At T (=R1), EWT(I1) has become R2 .LE. 0.'
-                        call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
+                        call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
                         Istate = -6
                         call error_return(.false.)
                         return
@@ -2123,16 +2131,16 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 me%dls1%nhnil = me%dls1%nhnil + 1
                 if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
                     msg = 'DLSODE-  Warning..internal T (=R1) and H (=R2) are'
-                    call xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '      such that in the machine, T + H = T on the next step  '
-                    call xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '      (H = step size). Solver will continue anyway'
-                    call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                    call me%xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                     if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
                         msg = 'DLSODE-  Above warning has been issued I1 times.  '
-                        call xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '      It will not be issued again for this problem'
-                        call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                     endif
                 endif
             endif
@@ -2147,20 +2155,20 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             case (2)
                 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
                 msg = 'DLSODE-  At T(=R1) and step size H(=R2), the error'
-                call xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      test failed repeatedly or with ABS(H) = HMIN'
-                call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -4
                 call error_return(.true.)
                 return
             case (3)
                 !  KFLAG = -2.  Convergence failed repeatedly or with ABS(H) = HMIN. ----
                 msg = 'DLSODE-  At T (=R1) and step size H (=R2), the    '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      corrector convergence failed repeatedly     '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      or with ABS(H) = HMIN   '
-                call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -5
                 call error_return(.true.)
                 return
@@ -2212,18 +2220,18 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             tolsf = tolsf*2.0_wp
             if ( me%dls1%nst==0 ) then
                 msg = 'DLSODE-  At start of problem, too much accuracy   '
-                call xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      requested for precision of machine..  See TOLSF (=R1) '
-                call xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
+                call me%xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
                 Rwork(14) = tolsf
                 Istate = -3
                 return
             else
                 !  Too much accuracy requested for machine precision. -------------------
                 msg = 'DLSODE-  At T (=R1), too much accuracy requested  '
-                call xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      for precision of machine..  see TOLSF (=R2) '
-                call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
+                call me%xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
                 Rwork(14) = tolsf
                 Istate = -2
                 call error_return(.false.)
@@ -2301,25 +2309,25 @@ contains
 
     subroutine mf_illegal()
         msg = 'DLSODE-  MF (=I1) illegal     '
-        call xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
         Istate = -3
     end subroutine mf_illegal
 
     subroutine tcrit_behind_tcur()
         msg = 'DLSODE-  ITASK = 4 OR 5 and TCRIT (=R1) behind TCUR (=R2)   '
-        call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
+        call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         Istate = -3
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()
         msg = 'DLSODE-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
-        call xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
+        call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         Istate = -3
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()
         msg = 'DLSODE-  Trouble in DINTDY.  ITASK = I1, TOUT = R1'
-        call xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
+        call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         Istate = -3
     end subroutine trouble_in_dintdy
 
@@ -3602,10 +3610,10 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
     first_step = .false.
     if ( Istate<1 .or. Istate>3 ) then
         msg = 'DLSODA-  ISTATE (=I1) illegal.'
-        call xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
         if ( Istate<0 ) then
             msg = 'DLSODA-  Run aborted.. apparent infinite loop.    '
-            call xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
             return
         endif
         Istate = -3
@@ -3613,7 +3621,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
     endif
     if ( Itask<1 .or. Itask>5 ) then
         msg = 'DLSODA-  ITASK (=I1) illegal. '
-        call xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
         Istate = -3
         return
     endif
@@ -3623,7 +3631,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
     else
         if ( me%dls1%init==0 ) then
             msg = 'DLSODA-  ISTATE .gt. 1 but DLSODA not initialized.'
-            call xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
             Istate = -3
             return
         endif
@@ -3640,14 +3648,14 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
         ! -----------------------------------------------------------------------
         if ( Neq(1)<=0 ) then
             msg = 'DLSODA-  NEQ (=I1) .lt. 1     '
-            call xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
             Istate = -3
             return
         endif
         if ( Istate/=1 ) then
             if ( Neq(1)>me%dls1%n ) then
                 msg = 'DLSODA-  ISTATE = 3 and NEQ increased (I1 to I2). '
-                call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                 Istate = -3
                 return
             endif
@@ -3655,19 +3663,19 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
         me%dls1%n = Neq(1)
         if ( Itol<1 .or. Itol>4 ) then
             msg = 'DLSODA-  ITOL (=I1) illegal.  '
-            call xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
             Istate = -3
             return
         endif
         if ( Iopt<0 .or. Iopt>1 ) then
             msg = 'DLSODA-  IOPT (=I1) illegal.  '
-            call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
             Istate = -3
             return
         endif
         if ( Jt==3 .or. Jt<1 .or. Jt>5 ) then
             msg = 'DLSODA-  JT (=I1) illegal.    '
-            call xerrwd(msg,30,8,0,1,Jt,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,30,8,0,1,Jt,0,0,0.0_wp,0.0_wp)
             Istate = -3
             return
         endif
@@ -3677,13 +3685,13 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             mu = Iwork(2)
             if ( ml<0 .or. ml>=me%dls1%n ) then
                 msg = 'DLSODA-  ML (=I1) illegal: .lt.0 or .ge.NEQ (=I2) '
-                call xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0_wp,0.0_wp)
                 Istate = -3
                 return
             endif
             if ( mu<0 .or. mu>=me%dls1%n ) then
                 msg = 'DLSODA-  MU (=I1) illegal: .lt.0 or .ge.NEQ (=I2) '
-                call xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0_wp,0.0_wp)
                 Istate = -3
                 return
             endif
@@ -3693,14 +3701,14 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             me%dlsa%ixpr = Iwork(5)
             if ( me%dlsa%ixpr<0 .or. me%dlsa%ixpr>1 ) then
                 msg = 'DLSODA-  IXPR (=I1) illegal.  '
-                call xerrwd(msg,30,11,0,1,me%dlsa%ixpr,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,30,11,0,1,me%dlsa%ixpr,0,0,0.0_wp,0.0_wp)
                 Istate = -3
                 return
             endif
             me%dls1%mxstep = Iwork(6)
             if ( me%dls1%mxstep<0 ) then
                 msg = 'DLSODA-  MXSTEP (=I1) .lt. 0  '
-                call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
                 Istate = -3
                 return
             endif
@@ -3708,7 +3716,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             me%dls1%mxhnil = Iwork(7)
             if ( me%dls1%mxhnil<0 ) then
                 msg = 'DLSODA-  MXHNIL (=I1) .lt. 0  '
-                call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                 Istate = -3
                 return
             endif
@@ -3718,7 +3726,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 me%dlsa%mxordn = Iwork(8)
                 if ( me%dlsa%mxordn<0 ) then
                     msg = 'DLSODA-  MXORDN (=I1) .lt. 0  '
-                    call xerrwd(msg,30,28,0,1,me%dlsa%mxordn,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,30,28,0,1,me%dlsa%mxordn,0,0,0.0_wp,0.0_wp)
                     Istate = -3
                     return
                 endif
@@ -3727,7 +3735,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 me%dlsa%mxords = Iwork(9)
                 if ( me%dlsa%mxords<0 ) then
                     msg = 'DLSODA-  MXORDS (=I1) .lt. 0  '
-                    call xerrwd(msg,30,29,0,1,me%dlsa%mxords,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,30,29,0,1,me%dlsa%mxords,0,0,0.0_wp,0.0_wp)
                     Istate = -3
                     return
                 endif
@@ -3735,9 +3743,9 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 me%dlsa%mxords = min(me%dlsa%mxords,mord(2))
                 if ( (Tout-T)*h0<0.0_wp ) then
                     msg = 'DLSODA-  TOUT (=R1) behind T (=R2)      '
-                    call xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
+                    call me%xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
                     msg = '      Integration direction is given by H0 (=R1)  '
-                    call xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
+                    call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
                     Istate = -3
                     return
                 endif
@@ -3745,7 +3753,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             hmax = Rwork(6)
             if ( hmax<0.0_wp ) then
                 msg = 'DLSODA-  HMAX (=R1) .lt. 0.0  '
-                call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
+                call me%xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
                 Istate = -3
                 return
             endif
@@ -3754,7 +3762,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             me%dls1%hmin = Rwork(7)
             if ( me%dls1%hmin<0.0_wp ) then
                 msg = 'DLSODA-  HMIN (=R1) .lt. 0.0  '
-                call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
+                call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                 Istate = -3
                 return
             endif
@@ -3809,13 +3817,13 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
         Iwork(18) = leniw
         if ( Istate==1 .and. Lrw<lenrwc ) then
             msg = 'DLSODA-  RWORK length needed, LENRW (=I1), exceeds LRW (=I2)'
-            call xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
             Istate = -3
             return
         endif
         if ( Istate==1 .and. Liw<leniwc ) then
             msg = 'DLSODA-  IWORK length needed, LENIW (=I1), exceeds LIW (=I2)'
-            call xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
             Istate = -3
             return
         endif
@@ -3833,11 +3841,11 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             me%dlsa%insufr = 2
             me%dls1%lewt = len1c + 1
             msg = 'DLSODA-  Warning.. RWORK length is sufficient for now, but  '
-            call xerrwd(msg,60,103,0,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,60,103,0,0,0,0,0,0.0_wp,0.0_wp)
             msg = '      may not be later.  Integration will proceed anyway.   '
-            call xerrwd(msg,60,103,0,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,60,103,0,0,0,0,0,0.0_wp,0.0_wp)
             msg = '      Length needed is LENRW = I1, while LRW = I2.'
-            call xerrwd(msg,50,103,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,50,103,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
         endif
         me%dls1%lsavf = me%dls1%lewt + me%dls1%n
         me%dls1%lacor = me%dls1%lsavf + me%dls1%n
@@ -3845,11 +3853,11 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
         if ( Liw<leniw ) then
             me%dlsa%insufi = 2
             msg = 'DLSODA-  Warning.. IWORK length is sufficient for now, but  '
-            call xerrwd(msg,60,104,0,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,60,104,0,0,0,0,0,0.0_wp,0.0_wp)
             msg = '      may not be later.  Integration will proceed anyway.   '
-            call xerrwd(msg,60,104,0,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,60,104,0,0,0,0,0,0.0_wp,0.0_wp)
             msg = '      Length needed is LENIW = I1, while LIW = I2.'
-            call xerrwd(msg,50,104,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,50,104,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
         endif
         !  Check RTOL and ATOL for legality. ------------------------------------
         rtoli = Rtol(1)
@@ -3859,13 +3867,13 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
             if ( rtoli<0.0_wp ) then
                 msg = 'DLSODA-  RTOL(I1) is R1 .lt. 0.0        '
-                call xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
+                call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
                 Istate = -3
                 return
             endif
             if ( atoli<0.0_wp ) then
                 msg = 'DLSODA-  ATOL(I1) is R1 .lt. 0.0        '
-                call xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
+                call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                 Istate = -3
                 return
             endif
@@ -3886,7 +3894,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 tcrit = Rwork(1)
                 if ( (tcrit-Tout)*(Tout-T)<0.0_wp ) then
                     msg = 'DLSODA-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
-                    call xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
+                    call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
                     Istate = -3
                     return
                 endif
@@ -3921,7 +3929,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 if ( Rwork(i+me%dls1%lewt-1)<=0.0_wp ) then
                     ewti = Rwork(me%dls1%lewt+i-1)
                     msg = 'DLSODA-  EWT(I1) is R1 .le. 0.0         '
-                    call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
+                    call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
                     Istate = -3
                     return
                 endif
@@ -3951,7 +3959,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 w0 = max(abs(T),abs(Tout))
                 if ( tdist<2.0_wp*me%dls1%uround*w0 ) then
                     msg = 'DLSODA-  TOUT(=R1) too close to T(=R2) to start integration.'
-                    call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
+                    call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                     Istate = -3
                     return
                 endif
@@ -4016,7 +4024,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 tp = me%dls1%tn - me%dls1%hu*(1.0_wp+100.0_wp*me%dls1%uround)
                 if ( (tp-Tout)*me%dls1%h>0.0_wp ) then
                     msg = 'DLSODA-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
-                    call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
+                    call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
                     Istate = -3
                     return
                 endif
@@ -4028,13 +4036,13 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 tcrit = Rwork(1)
                 if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0_wp ) then
                     msg = 'DLSODA-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
-                    call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
+                    call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
                     Istate = -3
                     return
                 endif
                 if ( (tcrit-Tout)*me%dls1%h<0.0_wp ) then
                     msg = 'DLSODA-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
-                    call xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
+                    call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
                     Istate = -3
                     return
                 endif
@@ -4042,7 +4050,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
                     if ( iflag/=0 ) then
                         msg = 'DLSODA-  Trouble in DINTDY.  ITASK = I1, TOUT = R1'
-                        call xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
+                        call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
                         Istate = -3
                         return
                     endif
@@ -4054,7 +4062,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 tcrit = Rwork(1)
                 if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0_wp ) then
                     msg = 'DLSODA-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
-                    call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
+                    call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
                     Istate = -3
                     return
                 endif
@@ -4063,7 +4071,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
                 if ( iflag/=0 ) then
                     msg = 'DLSODA-  Trouble in DINTDY.  ITASK = I1, TOUT = R1'
-                    call xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
+                    call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
                     Istate = -3
                     return
                 endif
@@ -4120,9 +4128,9 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 !  The maximum number of steps was taken before reaching TOUT. ----------
                 !  Block H.
                 msg = 'DLSODA-  At current T (=R1), MXSTEP (=I1) steps   '
-                call xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      taken on this call before reaching TOUT     '
-                call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
                 Istate = -1
                 call error_return()
                 return
@@ -4134,7 +4142,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                         !  Block H.
                         ewti = Rwork(me%dls1%lewt+i-1)
                         msg = 'DLSODA-  At T (=R1), EWT(I1) has become R2 .le. 0.'
-                        call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
+                        call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
                         Istate = -6
                         call error_return()
                         return
@@ -4151,16 +4159,16 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 me%dls1%nhnil = me%dls1%nhnil + 1
                 if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
                     msg = 'DLSODA-  Warning..Internal T (=R1) and H (=R2) are'
-                    call xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '      such that in the machine, T + H = T on the next step  '
-                    call xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '     (H = step size). Solver will continue anyway.'
-                    call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                    call me%xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                     if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
                         msg = 'DLSODA-  Above warning has been issued I1 times.  '
-                        call xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '     It will not be issued again for this problem.'
-                        call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                     endif
                 endif
             endif
@@ -4176,9 +4184,9 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
                 !  Block H.
                 msg = 'DLSODA-  At T(=R1) and step size H(=R2), the error'
-                call xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      test failed repeatedly or with ABS(H) = HMIN'
-                call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -4
                 call compute_imxer()
                 return
@@ -4186,11 +4194,11 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 !  KFLAG = -2.  Convergence failed repeatedly or with ABS(H) = HMIN. ----
                 !  Block H.
                 msg = 'DLSODA-  At T (=R1) and step size H (=R2), the    '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      corrector convergence failed repeatedly     '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      or with ABS(H) = HMIN   '
-                call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -5
                 call compute_imxer()
                 return
@@ -4216,14 +4224,14 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     if ( me%dlsa%ixpr/=0 ) then
                         if ( me%dls1%meth==2 ) then
                             msg = 'DLSODA- A switch to the BDF (stiff) method has occurred     '
-                            call xerrwd(msg,60,105,0,0,0,0,0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,60,105,0,0,0,0,0,0.0_wp,0.0_wp)
                         endif
                         if ( me%dls1%meth==1 ) then
                             msg = 'DLSODA- A switch to the Adams (nonstiff) method has occurred'
-                            call xerrwd(msg,60,106,0,0,0,0,0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,60,106,0,0,0,0,0,0.0_wp,0.0_wp)
                         endif
                         msg = '     at T = R1,  tentative step size H = R2,  step NST = I1 '
-                        call xerrwd(msg,60,107,0,1,me%dls1%nst,0,2,me%dls1%tn,me%dls1%h)
+                        call me%xerrwd(msg,60,107,0,1,me%dls1%nst,0,2,me%dls1%tn,me%dls1%h)
                     endif
                 endif
                 select case (Itask)
@@ -4267,9 +4275,9 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             tolsf = tolsf*2.0_wp
             if ( me%dls1%nst==0 ) then
                 msg = 'DLSODA-  At start of problem, too much accuracy   '
-                call xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      requested for precision of machine..  See TOLSF (=R1) '
-                call xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
+                call me%xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
                 Rwork(14) = tolsf
                 Istate = -3
                 return
@@ -4277,9 +4285,9 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             !  Too much accuracy requested for machine precision. -------------------
             !  Block H.
             msg = 'DLSODA-  At T (=R1), too much accuracy requested  '
-            call xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
             msg = '      for precision of machine..  See TOLSF (=R2) '
-            call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
+            call me%xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
             Rwork(14) = tolsf
             Istate = -2
             call error_return()
@@ -4327,18 +4335,18 @@ contains
 
     subroutine rwork_too_small()   ! (label 600)
         msg = 'DLSODA-  At current T(=R1), RWORK length too small'
-        call xerrwd(msg,50,206,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,206,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '      to proceed.  The integration was otherwise successful.'
-        call xerrwd(msg,60,206,0,0,0,0,1,me%dls1%tn,0.0_wp)
+        call me%xerrwd(msg,60,206,0,0,0,0,1,me%dls1%tn,0.0_wp)
         Istate = -7
         call error_return()
     end subroutine rwork_too_small
 
     subroutine iwork_too_small()   ! (label 700)
         msg = 'DLSODA-  At current T(=R1), IWORK length too small'
-        call xerrwd(msg,50,207,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,207,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '      to proceed.  The integration was otherwise successful.'
-        call xerrwd(msg,60,207,0,0,0,0,1,me%dls1%tn,0.0_wp)
+        call me%xerrwd(msg,60,207,0,0,0,0,1,me%dls1%tn,0.0_wp)
         Istate = -7
         call error_return()
     end subroutine iwork_too_small
@@ -5839,19 +5847,19 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
         !  is a negative ISTATE, the run is aborted (apparent infinite loop).
         ! -----------------------------------------------------------------------
         msg = 'DLSODAR-  ISTATE(=I1) illegal.'
-        call xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
         if ( Istate>=0 ) then
             call illegal_input()
             return
         endif
         !
         msg = 'DLSODAR-  Run aborted.. apparent infinite loop.   '
-        call xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
         return
     else
         if ( Itask<1 .or. Itask>5 ) then
             msg = 'DLSODAR-  ITASK (=I1) illegal.'
-            call xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
             call illegal_input()
             return
         else
@@ -5861,7 +5869,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 if ( Tout==T ) return
             elseif ( me%dls1%init==0 ) then
                 msg = 'DLSODAR-  ISTATE.gt.1 but DLSODAR not initialized.'
-                call xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
                 call illegal_input()
                 return
             endif
@@ -5877,14 +5885,14 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 ! -----------------------------------------------------------------------
                 if ( Neq(1)<=0 ) then
                     msg = 'DLSODAR-  NEQ (=I1) .lt. 1    '
-                    call xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
                     call illegal_input()
                     return
                 else
                     if ( Istate/=1 ) then
                         if ( Neq(1)>me%dls1%n ) then
                             msg = 'DLSODAR-  ISTATE = 3 and NEQ increased (I1 to I2).'
-                            call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         endif
@@ -5892,17 +5900,17 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                     me%dls1%n = Neq(1)
                     if ( Itol<1 .or. Itol>4 ) then
                         msg = 'DLSODAR-  ITOL (=I1) illegal. '
-                        call xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     elseif ( Iopt<0 .or. Iopt>1 ) then
                         msg = 'DLSODAR-  IOPT (=I1) illegal. '
-                        call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     elseif ( Jt==3 .or. Jt<1 .or. Jt>5 ) then
                         msg = 'DLSODAR-  JT (=I1) illegal.   '
-                        call xerrwd(msg,30,8,0,1,Jt,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,8,0,1,Jt,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     else
@@ -5912,28 +5920,28 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                             mu = Iwork(2)
                             if ( ml<0 .or. ml>=me%dls1%n ) then
                                 msg = 'DLSODAR-  ML (=I1) illegal: .lt.0 or .ge.NEQ (=I2)'
-                                call xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             elseif ( mu<0 .or. mu>=me%dls1%n ) then
                                 msg = 'DLSODAR-  MU (=I1) illegal: .lt.0 or .ge.NEQ (=I2)'
-                                call xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             endif
                         endif
                         if ( Ng<0 ) then
                             msg = 'DLSODAR-  NG (=I1) .lt. 0     '
-                            call xerrwd(msg,30,30,0,1,Ng,0,0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,30,30,0,1,Ng,0,0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         else
                             if ( Istate/=1 ) then
                                 if ( me%dlsr%irfnd==0 .and. Ng/=me%dlsr%ngc ) then
                                     msg = 'DLSODAR-  NG changed (from I1 to I2) illegally,   '
-                                    call xerrwd(msg,50,31,0,0,0,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,50,31,0,0,0,0,0,0.0_wp,0.0_wp)
                                     msg = '      i.e. not immediately after a root was found.'
-                                    call xerrwd(msg,50,31,0,2,me%dlsr%ngc,Ng,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,50,31,0,2,me%dlsr%ngc,Ng,0,0.0_wp,0.0_wp)
                                     call illegal_input()
                                     return
                                 endif
@@ -5944,14 +5952,14 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 me%dlsa%ixpr = Iwork(5)
                                 if ( me%dlsa%ixpr<0 .or. me%dlsa%ixpr>1 ) then
                                     msg = 'DLSODAR-  IXPR (=I1) illegal. '
-                                    call xerrwd(msg,30,11,0,1,me%dlsa%ixpr,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,30,11,0,1,me%dlsa%ixpr,0,0,0.0_wp,0.0_wp)
                                     call illegal_input()
                                     return
                                 else
                                     me%dls1%mxstep = Iwork(6)
                                     if ( me%dls1%mxstep<0 ) then
                                         msg = 'DLSODAR-  MXSTEP (=I1) .lt. 0 '
-                                        call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
                                         call illegal_input()
                                         return
                                     else
@@ -5959,7 +5967,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         me%dls1%mxhnil = Iwork(7)
                                         if ( me%dls1%mxhnil<0 ) then
                                             msg = 'DLSODAR-  MXHNIL (=I1) .lt. 0 '
-                                            call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                                            call me%xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                                             call illegal_input()
                                             return
                                         else
@@ -5969,7 +5977,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                 me%dlsa%mxordn = Iwork(8)
                                                 if ( me%dlsa%mxordn<0 ) then
                                                     msg = 'DLSODAR-  MXORDN (=I1) .lt. 0 '
-                                                    call xerrwd(msg,30,28,0,1,me%dlsa%mxordn,0,0,0.0_wp,0.0_wp)
+                                                    call me%xerrwd(msg,30,28,0,1,me%dlsa%mxordn,0,0,0.0_wp,0.0_wp)
                                                     call illegal_input()
                                                     return
                                                 else
@@ -5978,7 +5986,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                     me%dlsa%mxords = Iwork(9)
                                                     if ( me%dlsa%mxords<0 ) then
                                                         msg = 'DLSODAR-  MXORDS (=I1) .lt. 0 '
-                                                        call xerrwd(msg,30,29,0,1,me%dlsa%mxords,0,0,0.0_wp,0.0_wp)
+                                                        call me%xerrwd(msg,30,29,0,1,me%dlsa%mxords,0,0,0.0_wp,0.0_wp)
                                                         call illegal_input()
                                                         return
                                                     else
@@ -5986,9 +5994,9 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                         me%dlsa%mxords = min(me%dlsa%mxords,mord(2))
                                                         if ( (Tout-T)*h0<0.0_wp ) then
                                                             msg = 'DLSODAR-  TOUT (=R1) behind T (=R2)     '
-                                                            call xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
+                                                            call me%xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
                                                             msg = '      Integration direction is given by H0 (=R1)  '
-                                                            call xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
+                                                            call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
                                                             call illegal_input()
                                                             return
                                                         endif
@@ -5998,7 +6006,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                             hmax = Rwork(6)
                                             if ( hmax<0.0_wp ) then
                                                 msg = 'DLSODAR-  HMAX (=R1) .lt. 0.0 '
-                                                call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
+                                                call me%xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
                                                 call illegal_input()
                                                 return
                                             else
@@ -6007,7 +6015,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                 me%dls1%hmin = Rwork(7)
                                                 if ( me%dls1%hmin<0.0_wp ) then
                                                     msg = 'DLSODAR-  HMIN (=R1) .lt. 0.0 '
-                                                    call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
+                                                    call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                                                     call illegal_input()
                                                     return
                                                 endif
@@ -6082,12 +6090,12 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                             Iwork(18) = leniw
                             if ( Istate==1 .and. Lrw<lenrwc ) then
                                 msg = 'DLSODAR-  RWORK length needed, LENRW(=I1), exceeds LRW(=I2) '
-                                call xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             elseif ( Istate==1 .and. Liw<leniwc ) then
                                 msg = 'DLSODAR-  IWORK length needed, LENIW(=I1), exceeds LIW(=I2) '
-                                call xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             else
@@ -6105,11 +6113,11 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     me%dlsa%insufr = 2
                                     me%dls1%lewt = len1c + 1
                                     msg = 'DLSODAR-  Warning.. RWORK length is sufficient for now, but '
-                                    call xerrwd(msg,60,103,0,0,0,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,60,103,0,0,0,0,0,0.0_wp,0.0_wp)
                                     msg = '      may not be later.  Integration will proceed anyway.   '
-                                    call xerrwd(msg,60,103,0,0,0,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,60,103,0,0,0,0,0,0.0_wp,0.0_wp)
                                     msg = '      Length needed is LENRW = I1, while LRW = I2.'
-                                    call xerrwd(msg,50,103,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,50,103,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
                                 endif
                                 me%dls1%lsavf = me%dls1%lewt + me%dls1%n
                                 me%dls1%lacor = me%dls1%lsavf + me%dls1%n
@@ -6117,11 +6125,11 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 if ( Liw<leniw ) then
                                     me%dlsa%insufi = 2
                                     msg = 'DLSODAR-  Warning.. IWORK length is sufficient for now, but '
-                                    call xerrwd(msg,60,104,0,0,0,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,60,104,0,0,0,0,0,0.0_wp,0.0_wp)
                                     msg = '      may not be later.  Integration will proceed anyway.   '
-                                    call xerrwd(msg,60,104,0,0,0,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,60,104,0,0,0,0,0,0.0_wp,0.0_wp)
                                     msg = '      Length needed is LENIW = I1, while LIW = I2.'
-                                    call xerrwd(msg,50,104,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,50,104,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
                                 endif
                                 !  Check RTOL and ATOL for legality. ------------------------------------
                                 rtoli = Rtol(1)
@@ -6131,12 +6139,12 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                     if ( rtoli<0.0_wp ) then
                                         msg = 'DLSODAR-  RTOL(I1) is R1 .lt. 0.0       '
-                                        call xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
+                                        call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
                                         call illegal_input()
                                         return
                                     elseif ( atoli<0.0_wp ) then
                                         msg = 'DLSODAR-  ATOL(I1) is R1 .lt. 0.0       '
-                                        call xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
+                                        call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                                         call illegal_input()
                                         return
                                     endif
@@ -6190,7 +6198,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         if ( Rwork(i+me%dls1%lewt-1)<=0.0_wp ) then
                                             ewti = Rwork(me%dls1%lewt+i-1)
                                             msg = 'DLSODAR-  EWT(I1) is R1 .le. 0.0        '
-                                            call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
+                                            call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
                                             call illegal_input()
                                             return
                                         else
@@ -6221,7 +6229,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         w0 = max(abs(T),abs(Tout))
                                         if ( tdist<2.0_wp*me%dls1%uround*w0 ) then
                                             msg = 'DLSODAR- TOUT(=R1) too close to T(=R2) to start integration.'
-                                            call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
+                                            call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                                             call illegal_input()
                                             return
                                         else
@@ -6266,9 +6274,9 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                     Rwork(me%dlsr%lg1),Rwork(me%dlsr%lgx),Jroot,irt)
                                         if ( irt/=0 ) then   ! (a root at the initial point)
                                             msg = 'DLSODAR-  One or more components of g has a root  '
-                                            call xerrwd(msg,50,32,0,0,0,0,0,0.0_wp,0.0_wp)
+                                            call me%xerrwd(msg,50,32,0,0,0,0,0,0.0_wp,0.0_wp)
                                             msg = '      too near to the initial point.    '
-                                            call xerrwd(msg,40,32,0,0,0,0,0,0.0_wp,0.0_wp)
+                                            call me%xerrwd(msg,40,32,0,0,0,0,0,0.0_wp,0.0_wp)
                                             call illegal_input()
                                             return
                                         endif
@@ -6332,7 +6340,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                     tp = me%dls1%tn - me%dls1%hu*(1.0_wp+100.0_wp*me%dls1%uround)
                     if ( (tp-Tout)*me%dls1%h>0.0_wp ) then
                         msg = 'DLSODAR-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2) '
-                        call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
+                        call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
                         call illegal_input()
                         return
                     else
@@ -6433,9 +6441,9 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 ! -----------------------------------------------------------------------
                 !  The maximum number of steps was taken before reaching TOUT. ----------
                 msg = 'DLSODAR-  At current T (=R1), MXSTEP (=I1) steps  '
-                call xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      taken on this call before reaching TOUT     '
-                call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
                 Istate = -1
                 call error_return()
                 return
@@ -6446,7 +6454,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
                         ewti = Rwork(me%dls1%lewt+i-1)
                         msg = 'DLSODAR-  At T(=R1), EWT(I1) has become R2 .le. 0.'
-                        call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
+                        call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
                         Istate = -6
                         call error_return()
                         return
@@ -6463,16 +6471,16 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 me%dls1%nhnil = me%dls1%nhnil + 1
                 if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
                     msg = 'DLSODAR-  Warning..Internal T(=R1) and H(=R2) are '
-                    call xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '      such that in the machine, T + H = T on the next step  '
-                    call xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '     (H = step size). Solver will continue anyway.'
-                    call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                    call me%xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                     if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
                         msg = 'DLSODAR-  Above warning has been issued I1 times. '
-                        call xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '     It will not be issued again for this problem.'
-                        call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                     endif
                 endif
             endif
@@ -6487,20 +6495,20 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             case (2)
                 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
                 msg = 'DLSODAR-  At T(=R1), step size H(=R2), the error  '
-                call xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      test failed repeatedly or with ABS(H) = HMIN'
-                call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -4
                 call compute_imxer()
                 return
             case (3)
                 !  KFLAG = -2.  Convergence failed repeatedly or with ABS(H) = HMIN. ----
                 msg = 'DLSODAR-  At T (=R1) and step size H (=R2), the   '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      corrector convergence failed repeatedly     '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      or with ABS(H) = HMIN   '
-                call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -5
                 call compute_imxer()
                 return
@@ -6527,14 +6535,14 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                     if ( me%dlsa%ixpr/=0 ) then
                         if ( me%dls1%meth==2 ) then
                             msg = 'DLSODAR- A switch to the BDF (stiff) method has occurred    '
-                            call xerrwd(msg,60,105,0,0,0,0,0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,60,105,0,0,0,0,0,0.0_wp,0.0_wp)
                         endif
                         if ( me%dls1%meth==1 ) then
                             msg = 'DLSODAR- A switch to the Adams (nonstiff) method occurred   '
-                            call xerrwd(msg,60,106,0,0,0,0,0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,60,106,0,0,0,0,0,0.0_wp,0.0_wp)
                         endif
                         msg = '     at T = R1,  tentative step size H = R2,  step NST = I1 '
-                        call xerrwd(msg,60,107,0,1,me%dls1%nst,0,2,me%dls1%tn,me%dls1%h)
+                        call me%xerrwd(msg,60,107,0,1,me%dls1%nst,0,2,me%dls1%tn,me%dls1%h)
                     endif
                 endif
                 !
@@ -6593,18 +6601,18 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             tolsf = tolsf*2.0_wp
             if ( me%dls1%nst==0 ) then
                 msg = 'DLSODAR-  At start of problem, too much accuracy  '
-                call xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      requested for precision of machine..  See TOLSF (=R1) '
-                call xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
+                call me%xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
                 Rwork(14) = tolsf
                 call illegal_input()
                 return
             else
                 !  Too much accuracy requested for machine precision. -------------------
                 msg = 'DLSODAR-  At T (=R1), too much accuracy requested '
-                call xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      for precision of machine..  See TOLSF (=R2) '
-                call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
+                call me%xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
                 Rwork(14) = tolsf
                 Istate = -2
                 call error_return()
@@ -6655,18 +6663,18 @@ contains
 
     subroutine rwork_too_small()   ! (label 500)
         msg = 'DLSODAR- At current T(=R1), RWORK length too small'
-        call xerrwd(msg,50,206,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,206,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '      to proceed.  The integration was otherwise successful.'
-        call xerrwd(msg,60,206,0,0,0,0,1,me%dls1%tn,0.0_wp)
+        call me%xerrwd(msg,60,206,0,0,0,0,1,me%dls1%tn,0.0_wp)
         Istate = -7
         call error_return()
     end subroutine rwork_too_small
 
     subroutine iwork_too_small()   ! (label 600)
         msg = 'DLSODAR- At current T(=R1), IWORK length too small'
-        call xerrwd(msg,50,207,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,207,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '      to proceed.  The integration was otherwise successful.'
-        call xerrwd(msg,60,207,0,0,0,0,1,me%dls1%tn,0.0_wp)
+        call me%xerrwd(msg,60,207,0,0,0,0,1,me%dls1%tn,0.0_wp)
         Istate = -7
         call error_return()
     end subroutine iwork_too_small
@@ -6710,19 +6718,19 @@ contains
 
     subroutine tcrit_behind_tcur()   ! (label 900)
         msg = 'DLSODAR-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)  '
-        call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
+        call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         call illegal_input()
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()   ! (label 1000)
         msg = 'DLSODAR-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)  '
-        call xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
+        call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         call illegal_input()
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()   ! (label 1100)
         msg = 'DLSODAR-  Trouble in DINTDY. ITASK = I1, TOUT = R1'
-        call xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
+        call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         !
         call illegal_input()
     end subroutine trouble_in_dintdy
@@ -8273,19 +8281,19 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
         !  is a negative ISTATE, the run is aborted (apparent infinite loop).
         ! -----------------------------------------------------------------------
         msg = 'DLSODES- ISTATE (=I1) illegal.'
-        call xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
         if ( Istate>=0 ) then
             call illegal_input()
             return
         endif
         !
         msg = 'DLSODES- Run aborted.. apparent infinite loop.    '
-        call xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
         return
     else
         if ( Itask<1 .or. Itask>5 ) then
             msg = 'DLSODES- ITASK (=I1) illegal. '
-            call xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
             call illegal_input()
             return
         else
@@ -8294,7 +8302,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 if ( Tout==T ) return
             elseif ( me%dls1%init==0 ) then
                 msg = 'DLSODES- ISTATE.gt.1 but DLSODES not initialized. '
-                call xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
                 call illegal_input()
                 return
             endif
@@ -8312,14 +8320,14 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 ! -----------------------------------------------------------------------
                 if ( Neq(1)<=0 ) then
                     msg = 'DLSODES- NEQ (=I1) .lt. 1     '
-                    call xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
                     call illegal_input()
                     return
                 else
                     if ( Istate/=1 ) then
                         if ( Neq(1)>me%dls1%n ) then
                             msg = 'DLSODES- ISTATE = 3 and NEQ increased (I1 to I2). '
-                            call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         endif
@@ -8327,12 +8335,12 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                     me%dls1%n = Neq(1)
                     if ( Itol<1 .or. Itol>4 ) then
                         msg = 'DLSODES- ITOL (=I1) illegal.  '
-                        call xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     elseif ( Iopt<0 .or. Iopt>1 ) then
                         msg = 'DLSODES- IOPT (=I1) illegal.  '
-                        call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     else
@@ -8358,7 +8366,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                             me%dls1%maxord = Iwork(5)
                             if ( me%dls1%maxord<0 ) then
                                 msg = 'DLSODES- MAXORD (=I1) .lt. 0  '
-                                call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             else
@@ -8367,7 +8375,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 me%dls1%mxstep = Iwork(6)
                                 if ( me%dls1%mxstep<0 ) then
                                     msg = 'DLSODES- MXSTEP (=I1) .lt. 0  '
-                                    call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
                                     call illegal_input()
                                     return
                                 else
@@ -8375,7 +8383,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     me%dls1%mxhnil = Iwork(7)
                                     if ( me%dls1%mxhnil<0 ) then
                                         msg = 'DLSODES- MXHNIL (=I1) .lt. 0  '
-                                        call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                                         call illegal_input()
                                         return
                                     else
@@ -8384,9 +8392,9 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                             h0 = Rwork(5)
                                             if ( (Tout-T)*h0<0.0_wp ) then
                                                 msg = 'DLSODES- TOUT (=R1) behind T (=R2)      '
-                                                call xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
+                                                call me%xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
                                                 msg = '      Integration direction is given by H0 (=R1)  '
-                                                call xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
+                                                call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
                                                 call illegal_input()
                                                 return
                                             endif
@@ -8394,7 +8402,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         hmax = Rwork(6)
                                         if ( hmax<0.0_wp ) then
                                             msg = 'DLSODES- HMAX (=R1) .lt. 0.0  '
-                                            call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
+                                            call me%xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
                                             call illegal_input()
                                             return
                                         else
@@ -8403,14 +8411,14 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                             me%dls1%hmin = Rwork(7)
                                             if ( me%dls1%hmin<0.0_wp ) then
                                                 msg = 'DLSODES- HMIN (=R1) .lt. 0.0  '
-                                                call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
+                                                call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                                                 call illegal_input()
                                                 return
                                             else
                                                 me%dlss%seth = Rwork(8)
                                                 if ( me%dlss%seth<0.0_wp ) then
                                                     msg = 'DLSODES- SETH (=R1) .lt. 0.0  '
-                                                    call xerrwd(msg,30,9,0,0,0,0,1,me%dlss%seth,0.0_wp)
+                                                    call me%xerrwd(msg,30,9,0,0,0,0,1,me%dlss%seth,0.0_wp)
                                                     call illegal_input()
                                                     return
                                                 endif
@@ -8436,12 +8444,12 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                             if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                             if ( rtoli<0.0_wp ) then
                                 msg = 'DLSODES- RTOL(I1) is R1 .lt. 0.0        '
-                                call xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
+                                call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
                                 call illegal_input()
                                 return
                             elseif ( atoli<0.0_wp ) then
                                 msg = 'DLSODES- ATOL(I1) is R1 .lt. 0.0        '
-                                call xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
+                                call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                                 call illegal_input()
                                 return
                             endif
@@ -8634,7 +8642,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 w0 = max(abs(T),abs(Tout))
                                 if ( tdist<2.0_wp*me%dls1%uround*w0 ) then
                                     msg = 'DLSODES- TOUT(=R1) too close to T(=R2) to start integration.'
-                                    call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
+                                    call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                                     call illegal_input()
                                     return
                                 else
@@ -8780,7 +8788,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                     tp = me%dls1%tn - me%dls1%hu*(1.0_wp+100.0_wp*me%dls1%uround)
                     if ( (tp-Tout)*me%dls1%h>0.0_wp ) then
                         msg = 'DLSODES- ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
-                        call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
+                        call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
                         call illegal_input()
                         return
                     else
@@ -8865,9 +8873,9 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 ! -----------------------------------------------------------------------
                 !  The maximum number of steps was taken before reaching TOUT. ----------
                 msg = 'DLSODES- At current T (=R1), MXSTEP (=I1) steps   '
-                call xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      taken on this call before reaching TOUT     '
-                call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
                 Istate = -1
                 call error_return()
                 return
@@ -8878,7 +8886,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
                         ewti = Rwork(me%dls1%lewt+i-1)
                         msg = 'DLSODES- At T (=R1), EWT(I1) has become R2 .le. 0.'
-                        call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
+                        call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
                         Istate = -6
                         call error_return()
                         return
@@ -8895,16 +8903,16 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 me%dls1%nhnil = me%dls1%nhnil + 1
                 if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
                     msg = 'DLSODES- Warning..Internal T (=R1) and H (=R2) are'
-                    call xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '      such that in the machine, T + H = T on the next step  '
-                    call xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '     (H = step size). Solver will continue anyway.'
-                    call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                    call me%xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                     if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
                         msg = 'DLSODES- Above warning has been issued I1 times.  '
-                        call xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '     It will not be issued again for this problem.'
-                        call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                     endif
                 endif
             endif
@@ -8923,31 +8931,31 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             case (2)
                 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
                 msg = 'DLSODES- At T(=R1) and step size H(=R2), the error'
-                call xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      test failed repeatedly or with ABS(H) = HMIN'
-                call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -4
                 call compute_imxer()
                 return
             case (3)
                 !  KFLAG = -2.  Convergence failed repeatedly or with ABS(H) = HMIN. ----
                 msg = 'DLSODES- At T (=R1) and step size H (=R2), the    '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      corrector convergence failed repeatedly     '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      or with ABS(H) = HMIN   '
-                call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -5
                 call compute_imxer()
                 return
             case (4)
                 !  KFLAG = -3.  Fatal error flag returned by DPRJS or DSOLSS (CDRV). ----
                 msg = 'DLSODES- At T (=R1) and step size H (=R2), a fatal'
-                call xerrwd(msg,50,207,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,207,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      error flag was returned by CDRV (by way of  '
-                call xerrwd(msg,50,207,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,207,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      Subroutine DPRJS or DSOLSS)       '
-                call xerrwd(msg,40,207,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,40,207,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -7
                 call error_return()
                 return
@@ -8999,18 +9007,18 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             tolsf = tolsf*2.0_wp
             if ( me%dls1%nst==0 ) then
                 msg = 'DLSODES- At start of problem, too much accuracy   '
-                call xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      requested for precision of machine..  See TOLSF (=R1) '
-                call xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
+                call me%xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
                 Rwork(14) = tolsf
                 call illegal_input()
                 return
             else
                 !  Too much accuracy requested for machine precision. -------------------
                 msg = 'DLSODES- At T (=R1), too much accuracy requested  '
-                call xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      for precision of machine..  See TOLSF (=R2) '
-                call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
+                call me%xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
                 Rwork(14) = tolsf
                 Istate = -2
                 call error_return()
@@ -9098,107 +9106,107 @@ contains
 
     subroutine mf_illegal()   ! (label 700)
         msg = 'DLSODES- MF (=I1) illegal.    '
-        call xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine mf_illegal
 
     subroutine rwork_insufficient()   ! (label 800)
         msg = 'DLSODES- RWORK length is insufficient to proceed. '
-        call xerrwd(msg,50,17,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,17,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
-        call xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine rwork_insufficient
 
     subroutine iwork_insufficient()   ! (label 900)
         msg = 'DLSODES- IWORK length is insufficient to proceed. '
-        call xerrwd(msg,50,18,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,18,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENIW (=I1), exceeds LIW (=I2)'
-        call xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine iwork_insufficient
 
     subroutine ewt_not_positive()   ! (label 1000)
         ewti = Rwork(me%dls1%lewt+i-1)
         msg = 'DLSODES- EWT(I1) is R1 .le. 0.0         '
-        call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
+        call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
         call illegal_input()
     end subroutine ewt_not_positive
 
     subroutine tcrit_behind_tcur()   ! (label 1100)
         msg = 'DLSODES- ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
-        call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
+        call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         call illegal_input()
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()   ! (label 1200)
         msg = 'DLSODES- ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
-        call xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
+        call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         call illegal_input()
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()   ! (label 1300)
         msg = 'DLSODES- Trouble in DINTDY.  ITASK = I1, TOUT = R1'
-        call xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
+        call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         call illegal_input()
     end subroutine trouble_in_dintdy
 
     subroutine rwork_insufficient_for_dprep()   ! (label 1400)
         msg = 'DLSODES- RWORK length insufficient (for Subroutine DPREP).  '
-        call xerrwd(msg,60,28,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,28,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
-        call xerrwd(msg,60,28,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,28,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine rwork_insufficient_for_dprep
 
     subroutine rwork_insufficient_for_jgroup()   ! (label 1500)
         msg = 'DLSODES- RWORK length insufficient (for Subroutine JGROUP). '
-        call xerrwd(msg,60,29,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,29,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
-        call xerrwd(msg,60,29,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,29,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine rwork_insufficient_for_jgroup
 
     subroutine rwork_insufficient_for_odrv()   ! (label 1600)
         msg = 'DLSODES- RWORK length insufficient (for Subroutine ODRV).   '
-        call xerrwd(msg,60,30,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,30,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
-        call xerrwd(msg,60,30,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,30,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine rwork_insufficient_for_odrv
 
     subroutine odrv_error()   ! (label 1700)
         msg = 'DLSODES- Error from ODRV in Yale Sparse Matrix Package.     '
-        call xerrwd(msg,60,31,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,31,0,0,0,0,0,0.0_wp,0.0_wp)
         imul = (me%dlss%iys-1)/me%dls1%n
         irem = me%dlss%iys - imul*me%dls1%n
         msg = '      At T (=R1), ODRV returned error flag = I1*NEQ + I2.   '
-        call xerrwd(msg,60,31,0,2,imul,irem,1,me%dls1%tn,0.0_wp)
+        call me%xerrwd(msg,60,31,0,2,imul,irem,1,me%dls1%tn,0.0_wp)
         call illegal_input()
     end subroutine odrv_error
 
     subroutine rwork_insufficient_for_cdrv()   ! (label 1800)
         msg = 'DLSODES- RWORK length insufficient (for Subroutine CDRV).   '
-        call xerrwd(msg,60,32,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,32,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
-        call xerrwd(msg,60,32,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,32,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine rwork_insufficient_for_cdrv
 
     subroutine cdrv_error()   ! (label 1900)
         msg = 'DLSODES- Error from CDRV in Yale Sparse Matrix Package.     '
-        call xerrwd(msg,60,33,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,33,0,0,0,0,0,0.0_wp,0.0_wp)
         imul = (me%dlss%iys-1)/me%dls1%n
         irem = me%dlss%iys - imul*me%dls1%n
         msg = '      At T (=R1), CDRV returned error flag = I1*NEQ + I2.   '
-        call xerrwd(msg,60,33,0,2,imul,irem,1,me%dls1%tn,0.0_wp)
+        call me%xerrwd(msg,60,33,0,2,imul,irem,1,me%dls1%tn,0.0_wp)
         if ( imul==2 ) then
             msg = '        Duplicate entry in sparsity structure descriptors.  '
-            call xerrwd(msg,60,33,0,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,60,33,0,0,0,0,0,0.0_wp,0.0_wp)
         endif
         if ( imul==3 .or. imul==6 ) then
             msg = '        Insufficient storage for NSFC (called by CDRV).     '
-            call xerrwd(msg,60,33,0,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,60,33,0,0,0,0,0,0.0_wp,0.0_wp)
         endif
         !
         call illegal_input()
@@ -10719,19 +10727,19 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
         !  is a negative ISTATE, the run is aborted (apparent infinite loop).
         ! -----------------------------------------------------------------------
         msg = 'DLSODI-  ISTATE (=I1) illegal.'
-        call xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
         if ( Istate>=0 ) then
             call illegal_input()
             return
         endif
         !
         msg = 'DLSODI-  Run aborted.. apparent infinite loop.    '
-        call xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
         return
     else
         if ( Itask<1 .or. Itask>5 ) then
             msg = 'DLSODI-  ITASK (=I1) illegal. '
-            call xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
             call illegal_input()
             return
         else
@@ -10740,7 +10748,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                 if ( Tout==T ) return
             elseif ( me%dls1%init==0 ) then
                 msg = 'DLSODI-  ISTATE .gt. 1 but DLSODI not initialized.'
-                call xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
                 call illegal_input()
                 return
             endif
@@ -10756,14 +10764,14 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                 ! -----------------------------------------------------------------------
                 if ( Neq(1)<=0 ) then
                     msg = 'DLSODI-  NEQ (=I1) .lt. 1     '
-                    call xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
                     call illegal_input()
                     return
                 else
                     if ( Istate>1 ) then
                         if ( Neq(1)>me%dls1%n ) then
                             msg = 'DLSODI-  ISTATE = 3 and NEQ increased (I1 to I2). '
-                            call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         endif
@@ -10771,12 +10779,12 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                     me%dls1%n = Neq(1)
                     if ( Itol<1 .or. Itol>4 ) then
                         msg = 'DLSODI-  ITOL (=I1) illegal.  '
-                        call xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     elseif ( Iopt<0 .or. Iopt>1 ) then
                         msg = 'DLSODI-  IOPT (=I1) illegal.  '
-                        call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     else
@@ -10799,12 +10807,12 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                             mu = Iwork(2)
                             if ( ml<0 .or. ml>=me%dls1%n ) then
                                 msg = 'DLSODI-  ML(=I1) illegal: .lt. 0 or .ge. NEQ(=I2) '
-                                call xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             elseif ( mu<0 .or. mu>=me%dls1%n ) then
                                 msg = 'DLSODI-  MU(=I1) illegal: .lt. 0 or .ge. NEQ(=I2) '
-                                call xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             endif
@@ -10814,7 +10822,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                             me%dls1%maxord = Iwork(5)
                             if ( me%dls1%maxord<0 ) then
                                 msg = 'DLSODI-  MAXORD (=I1) .lt. 0  '
-                                call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             else
@@ -10823,7 +10831,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                 me%dls1%mxstep = Iwork(6)
                                 if ( me%dls1%mxstep<0 ) then
                                     msg = 'DLSODI-  MXSTEP (=I1) .lt. 0  '
-                                    call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
                                     call illegal_input()
                                     return
                                 else
@@ -10831,7 +10839,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                     me%dls1%mxhnil = Iwork(7)
                                     if ( me%dls1%mxhnil<0 ) then
                                         msg = 'DLSODI-  MXHNIL (=I1) .lt. 0  '
-                                        call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                                         call illegal_input()
                                         return
                                     else
@@ -10840,9 +10848,9 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                             h0 = Rwork(5)
                                             if ( (Tout-T)*h0<0.0_wp ) then
                                                 msg = 'DLSODI-  TOUT (=R1) behind T (=R2)      '
-                                                call xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
+                                                call me%xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
                                                 msg = '      Integration direction is given by H0 (=R1)  '
-                                                call xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
+                                                call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
                                                 call illegal_input()
                                                 return
                                             endif
@@ -10850,7 +10858,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                         hmax = Rwork(6)
                                         if ( hmax<0.0_wp ) then
                                             msg = 'DLSODI-  HMAX (=R1) .lt. 0.0  '
-                                            call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
+                                            call me%xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
                                             call illegal_input()
                                             return
                                         else
@@ -10859,7 +10867,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                             me%dls1%hmin = Rwork(7)
                                             if ( me%dls1%hmin<0.0_wp ) then
                                                 msg = 'DLSODI-  HMIN (=R1) .lt. 0.0  '
-                                                call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
+                                                call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                                                 call illegal_input()
                                                 return
                                             endif
@@ -10899,12 +10907,12 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                         Iwork(18) = leniw
                         if ( lenrw>Lrw ) then
                             msg = 'DLSODI-  RWORK length needed, LENRW (=I1), exceeds LRW (=I2)'
-                            call xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         elseif ( leniw>Liw ) then
                             msg = 'DLSODI-  IWORK length needed, LENIW (=I1), exceeds LIW (=I2)'
-                            call xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         else
@@ -10916,12 +10924,12 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                 if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                 if ( rtoli<0.0_wp ) then
                                     msg = 'DLSODI-  RTOL(=I1) is R1 .lt. 0.0       '
-                                    call xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
+                                    call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
                                     call illegal_input()
                                     return
                                 elseif ( atoli<0.0_wp ) then
                                     msg = 'DLSODI-  ATOL(=I1) is R1 .lt. 0.0       '
-                                    call xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
+                                    call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                                     call illegal_input()
                                     return
                                 endif
@@ -10975,19 +10983,19 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                         !  DAINVG failed because matrix A was singular. -------------------------
                                         ier = -ier
                                         msg = 'DLSODI- Attempt to initialize dy/dt failed:  Matrix A is    '
-                                        call xerrwd(msg,60,207,0,0,0,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,60,207,0,0,0,0,0,0.0_wp,0.0_wp)
                                         msg = '      singular.  DGEFA or DGBFA returned INFO = I1'
-                                        call xerrwd(msg,50,207,0,1,ier,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,50,207,0,1,ier,0,0,0.0_wp,0.0_wp)
                                         Istate = -8
                                         return
                                     elseif ( ier>0 ) then
                                         !  DAINVG failed because RES set IRES to 2 or 3. ------------------------
                                         msg = 'DLSODI-  Attempt to initialize dy/dt failed       '
-                                        call xerrwd(msg,50,208,0,0,0,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,50,208,0,0,0,0,0,0.0_wp,0.0_wp)
                                         msg = '      because residual routine set its error flag '
-                                        call xerrwd(msg,50,208,0,0,0,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,50,208,0,0,0,0,0,0.0_wp,0.0_wp)
                                         msg = '      to IRES = (I1)'
-                                        call xerrwd(msg,20,208,0,1,ier,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,20,208,0,1,ier,0,0,0.0_wp,0.0_wp)
                                         Istate = -8
                                         return
                                     else
@@ -11004,7 +11012,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                     if ( Rwork(i+me%dls1%lewt-1)<=0.0_wp ) then
                                         ewti = Rwork(me%dls1%lewt+i-1)
                                         msg = 'DLSODI-  EWT(I1) is R1 .le. 0.0         '
-                                        call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
+                                        call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
                                         call illegal_input()
                                         return
                                     else
@@ -11032,7 +11040,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                     w0 = max(abs(T),abs(Tout))
                                     if ( tdist<2.0_wp*me%dls1%uround*w0 ) then
                                         msg = 'DLSODI-  TOUT(=R1) too close to T(=R2) to start integration.'
-                                        call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
+                                        call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                                         call illegal_input()
                                         return
                                     else
@@ -11110,7 +11118,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                     tp = me%dls1%tn - me%dls1%hu*(1.0_wp+100.0_wp*me%dls1%uround)
                     if ( (tp-Tout)*me%dls1%h>0.0_wp ) then
                         msg = 'DLSODI-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
-                        call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
+                        call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
                         call illegal_input()
                         return
                     else
@@ -11195,9 +11203,9 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                 ! -----------------------------------------------------------------------
                 !  The maximum number of steps was taken before reaching TOUT. ----------
                 msg = 'DLSODI-  At current T (=R1), MXSTEP (=I1) steps   '
-                call xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      taken on this call before reaching TOUT     '
-                call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
                 Istate = -1
                 call error_return_with_ydoti()
                 return
@@ -11208,7 +11216,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                         !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
                         ewti = Rwork(me%dls1%lewt+i-1)
                         msg = 'DLSODI-  At T (=R1), EWT(I1) has become R2 .le. 0.'
-                        call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
+                        call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
                         Istate = -6
                         call error_return()
                         return
@@ -11225,16 +11233,16 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                 me%dls1%nhnil = me%dls1%nhnil + 1
                 if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
                     msg = 'DLSODI-  Warning..Internal T (=R1) and H (=R2) are'
-                    call xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '      such that in the machine, T + H = T on the next step  '
-                    call xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '     (H = step size). Solver will continue anyway.'
-                    call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                    call me%xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                     if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
                         msg = 'DLSODI-  Above warning has been issued I1 times.  '
-                        call xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '     It will not be issued again for this problem.'
-                        call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                     endif
                 endif
             endif
@@ -11251,20 +11259,20 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
             case (2)
                 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
                 msg = 'DLSODI-  At T(=R1) and step size H(=R2), the error'
-                call xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      test failed repeatedly or with ABS(H) = HMIN'
-                call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -4
                 call compute_imxer()
                 return
             case (3)
                 !  KFLAG = -2.  Convergence failed repeatedly or with ABS(H) = HMIN. ----
                 msg = 'DLSODI-  At T (=R1) and step size H (=R2), the    '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      corrector convergence failed repeatedly     '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      or with ABS(H) = HMIN   '
-                call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -5
                 call compute_imxer()
                 return
@@ -11272,9 +11280,9 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
             case (5)
                 !  IRES = 3 returned by RES, despite retries by DSTODI. -----------------
                 msg = 'DLSODI-  At T (=R1) residual routine returned     '
-                call xerrwd(msg,50,206,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,206,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      error IRES = 3 repeatedly.        '
-                call xerrwd(msg,40,206,0,0,0,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,40,206,0,0,0,0,1,me%dls1%tn,0.0_wp)
                 Istate = -7
                 call error_return()
                 return
@@ -11329,18 +11337,18 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
             tolsf = tolsf*2.0_wp
             if ( me%dls1%nst==0 ) then
                 msg = 'DLSODI-  At start of problem, too much accuracy   '
-                call xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      requested for precision of machine..  See TOLSF (=R1) '
-                call xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
+                call me%xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
                 Rwork(14) = tolsf
                 call illegal_input()
                 return
             else
                 !  Too much accuracy requested for machine precision. -------------------
                 msg = 'DLSODI-  At T (=R1), too much accuracy requested  '
-                call xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      for precision of machine..  See TOLSF (=R2) '
-                call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
+                call me%xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
                 Rwork(14) = tolsf
                 Istate = -2
                 call error_return()
@@ -11413,9 +11421,9 @@ contains
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             msg = 'DLSODI-  Residual routine set its flag IRES       '
-            call xerrwd(msg,50,210,0,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,50,210,0,0,0,0,0,0.0_wp,0.0_wp)
             msg = '      to (I1) when called for final output.       '
-            call xerrwd(msg,50,210,0,1,ires,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,50,210,0,1,ires,0,0,0.0_wp,0.0_wp)
         endif
         call error_outputs()
     end subroutine error_return_with_ydoti
@@ -11442,25 +11450,25 @@ contains
 
     subroutine mf_illegal()   ! (label 900)
         msg = 'DLSODI-  MF (=I1) illegal.    '
-        call xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine mf_illegal
 
     subroutine tcrit_behind_tcur()   ! (label 1000)
         msg = 'DLSODI-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
-        call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
+        call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         call illegal_input()
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()   ! (label 1100)
         msg = 'DLSODI-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
-        call xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
+        call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         call illegal_input()
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()   ! (label 1200)
         msg = 'DLSODI-  Trouble in DINTDY.  ITASK = I1, TOUT = R1'
-        call xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
+        call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         !
         call illegal_input()
     end subroutine trouble_in_dintdy
@@ -13242,19 +13250,19 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
         !  is a negative ISTATE, the run is aborted (apparent infinite loop).
         ! -----------------------------------------------------------------------
         msg = 'DLSODIS- ISTATE (=I1) illegal.'
-        call xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
         if ( Istate>=0 ) then
             call illegal_input()
             return
         endif
         !
         msg = 'DLSODIS- Run aborted.. apparent infinite loop.    '
-        call xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
         return
     else
         if ( Itask<1 .or. Itask>5 ) then
             msg = 'DLSODIS- ITASK (=I1) illegal. '
-            call xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
             call illegal_input()
             return
         else
@@ -13263,7 +13271,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                 if ( Tout==T ) return
             elseif ( me%dls1%init==0 ) then
                 msg = 'DLSODIS-ISTATE .gt. 1 but DLSODIS not initialized.'
-                call xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
                 call illegal_input()
                 return
             endif
@@ -13281,14 +13289,14 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                 ! -----------------------------------------------------------------------
                 if ( Neq(1)<=0 ) then
                     msg = 'DLSODIS- NEQ (=I1) .lt. 1     '
-                    call xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
                     call illegal_input()
                     return
                 else
                     if ( Istate>1 ) then
                         if ( Neq(1)>me%dls1%n ) then
                             msg = 'DLSODIS- ISTATE = 3 and NEQ increased (I1 to I2). '
-                            call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         endif
@@ -13296,12 +13304,12 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                     me%dls1%n = Neq(1)
                     if ( Itol<1 .or. Itol>4 ) then
                         msg = 'DLSODIS- ITOL (=I1) illegal.  '
-                        call xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     elseif ( Iopt<0 .or. Iopt>1 ) then
                         msg = 'DLSODIS- IOPT (=I1) illegal.  '
-                        call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     else
@@ -13330,7 +13338,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                             me%dls1%maxord = Iwork(5)
                             if ( me%dls1%maxord<0 ) then
                                 msg = 'DLSODIS- MAXORD (=I1) .lt. 0  '
-                                call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             else
@@ -13339,7 +13347,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                 me%dls1%mxstep = Iwork(6)
                                 if ( me%dls1%mxstep<0 ) then
                                     msg = 'DLSODIS- MXSTEP (=I1) .lt. 0  '
-                                    call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
                                     call illegal_input()
                                     return
                                 else
@@ -13347,7 +13355,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                     me%dls1%mxhnil = Iwork(7)
                                     if ( me%dls1%mxhnil<0 ) then
                                         msg = 'DLSODIS- MXHNIL (=I1) .lt. 0  '
-                                        call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                                         call illegal_input()
                                         return
                                     else
@@ -13356,9 +13364,9 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                             h0 = Rwork(5)
                                             if ( (Tout-T)*h0<0.0_wp ) then
                                                 msg = 'DLSODIS- TOUT (=R1) behind T (=R2)      '
-                                                call xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
+                                                call me%xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
                                                 msg = '      Integration direction is given by H0 (=R1)  '
-                                                call xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
+                                                call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
                                                 call illegal_input()
                                                 return
                                             endif
@@ -13366,7 +13374,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         hmax = Rwork(6)
                                         if ( hmax<0.0_wp ) then
                                             msg = 'DLSODIS- HMAX (=R1) .lt. 0.0  '
-                                            call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
+                                            call me%xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
                                             call illegal_input()
                                             return
                                         else
@@ -13375,7 +13383,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                             me%dls1%hmin = Rwork(7)
                                             if ( me%dls1%hmin<0.0_wp ) then
                                                 msg = 'DLSODIS- HMIN (=R1) .lt. 0.0  '
-                                                call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
+                                                call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                                                 call illegal_input()
                                                 return
                                             endif
@@ -13399,12 +13407,12 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                             if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                             if ( rtoli<0.0_wp ) then
                                 msg = 'DLSODIS- RTOL(=I1) is R1 .lt. 0.0       '
-                                call xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
+                                call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
                                 call illegal_input()
                                 return
                             elseif ( atoli<0.0_wp ) then
                                 msg = 'DLSODIS- ATOL(=I1) is R1 .lt. 0.0       '
-                                call xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
+                                call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                                 call illegal_input()
                                 return
                             endif
@@ -13574,21 +13582,21 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                     case (2)
                                         !  DAINVGS failed because RES set IRES to 2 or 3. -----------------------
                                         msg = 'DLSODIS- Attempt to initialize dy/dt failed       '
-                                        call xerrwd(msg,50,209,0,0,0,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,50,209,0,0,0,0,0,0.0_wp,0.0_wp)
                                         msg = '      because residual routine set its error flag '
-                                        call xerrwd(msg,50,209,0,0,0,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,50,209,0,0,0,0,0,0.0_wp,0.0_wp)
                                         msg = '      to IRES = (I1)'
-                                        call xerrwd(msg,20,209,0,1,ier,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,20,209,0,1,ier,0,0,0.0_wp,0.0_wp)
                                         Istate = -8
                                         return
                                     case (3,4)
                                         !  DAINVGS failed because matrix A was singular. ------------------------
                                         msg = 'DLSODIS- Attempt to initialize dy/dt failed because matrix A'
-                                        call xerrwd(msg,60,208,0,0,0,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,60,208,0,0,0,0,0,0.0_wp,0.0_wp)
                                         msg = '     was singular.  CDRV returned zero pivot error flag.    '
-                                        call xerrwd(msg,60,208,0,0,0,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,60,208,0,0,0,0,0,0.0_wp,0.0_wp)
                                         msg = 'DAINVGS set its error flag to IER = (I1)'
-                                        call xerrwd(msg,40,208,0,1,ier,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,40,208,0,1,ier,0,0,0.0_wp,0.0_wp)
                                         Istate = -8
                                         return
                                     case default
@@ -13638,7 +13646,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                     w0 = max(abs(T),abs(Tout))
                                     if ( tdist<2.0_wp*me%dls1%uround*w0 ) then
                                         msg = 'DLSODIS- TOUT(=R1) too close to T(=R2) to start integration.'
-                                        call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
+                                        call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                                         call illegal_input()
                                         return
                                     else
@@ -13790,7 +13798,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                     tp = me%dls1%tn - me%dls1%hu*(1.0_wp+100.0_wp*me%dls1%uround)
                     if ( (tp-Tout)*me%dls1%h>0.0_wp ) then
                         msg = 'DLSODIS- ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
-                        call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
+                        call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
                         call illegal_input()
                         return
                     else
@@ -13875,9 +13883,9 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                 ! -----------------------------------------------------------------------
                 !  The maximum number of steps was taken before reaching TOUT. ----------
                 msg = 'DLSODIS- At current T (=R1), MXSTEP (=I1) steps   '
-                call xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      taken on this call before reaching TOUT     '
-                call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
                 Istate = -1
                 call error_return_with_ydoti()
                 return
@@ -13888,7 +13896,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                         !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
                         ewti = Rwork(me%dls1%lewt+i-1)
                         msg = 'DLSODIS- At T (=R1), EWT(I1) has become R2 .le. 0.'
-                        call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
+                        call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
                         Istate = -6
                         call error_return()
                         return
@@ -13905,16 +13913,16 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                 me%dls1%nhnil = me%dls1%nhnil + 1
                 if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
                     msg = 'DLSODIS- Warning..Internal T (=R1) and H (=R2) are'
-                    call xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '      such that in the machine, T + H = T on the next step  '
-                    call xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '     (H = step size). Solver will continue anyway.'
-                    call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                    call me%xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                     if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
                         msg = 'DLSODIS- Above warning has been issued I1 times.  '
-                        call xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '     It will not be issued again for this problem.'
-                        call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                     endif
                 endif
             endif
@@ -13933,20 +13941,20 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
             case (2)
                 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
                 msg = 'DLSODIS- At T (=R1) and step size H (=R2), the    '
-                call xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '     error test failed repeatedly or with ABS(H) = HMIN     '
-                call xerrwd(msg,60,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,60,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -4
                 call compute_imxer()
                 return
             case (3)
                 !  KFLAG = -2.  Convergence failed repeatedly or with ABS(H) = HMIN. ----
                 msg = 'DLSODIS- At T (=R1) and step size H (=R2), the    '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      corrector convergence failed repeatedly     '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      or with ABS(H) = HMIN   '
-                call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -5
                 call compute_imxer()
                 return
@@ -13954,20 +13962,20 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
             case (5)
                 !  IRES = 3 returned by RES, despite retries by DSTODI. -----------------
                 msg = 'DLSODIS- At T (=R1) residual routine returned     '
-                call xerrwd(msg,50,206,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,206,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '    error IRES = 3 repeatedly.'
-                call xerrwd(msg,30,206,1,0,0,0,0,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,30,206,1,0,0,0,0,me%dls1%tn,0.0_wp)
                 Istate = -7
                 call error_return()
                 return
             case (6)
                 !  KFLAG = -5.  Fatal error flag returned by DPRJIS or DSOLSS (CDRV). ---
                 msg = 'DLSODIS- At T (=R1) and step size H (=R2), a fatal'
-                call xerrwd(msg,50,207,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,207,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      error flag was returned by CDRV (by way of  '
-                call xerrwd(msg,50,207,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,207,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      Subroutine DPRJIS or DSOLSS)      '
-                call xerrwd(msg,40,207,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,40,207,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -9
                 call error_return_with_ydoti()
                 return
@@ -14023,18 +14031,18 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
             tolsf = tolsf*2.0_wp
             if ( me%dls1%nst==0 ) then
                 msg = 'DLSODIS- At start of problem, too much accuracy   '
-                call xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      requested for precision of machine..  See TOLSF (=R1) '
-                call xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
+                call me%xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
                 Rwork(14) = tolsf
                 call illegal_input()
                 return
             else
                 !  Too much accuracy requested for machine precision. -------------------
                 msg = 'DLSODIS- At T (=R1), too much accuracy requested  '
-                call xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      for precision of machine..  See TOLSF (=R2) '
-                call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
+                call me%xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
                 Rwork(14) = tolsf
                 Istate = -2
                 call error_return()
@@ -14112,9 +14120,9 @@ contains
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             msg = 'DLSODIS- Residual routine set its flag IRES       '
-            call xerrwd(msg,50,210,0,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,50,210,0,0,0,0,0,0.0_wp,0.0_wp)
             msg = '      to (I1) when called for final output.       '
-            call xerrwd(msg,50,210,0,1,ires,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,50,210,0,1,ires,0,0,0.0_wp,0.0_wp)
         endif
         call error_outputs()
     end subroutine error_return_with_ydoti
@@ -14146,117 +14154,117 @@ contains
 
     subroutine mf_illegal()   ! (label 900)
         msg = 'DLSODIS- MF (=I1) illegal.    '
-        call xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine mf_illegal
 
     subroutine rwork_insufficient()   ! (label 1000)
         msg = 'DLSODIS- RWORK length is insufficient to proceed. '
-        call xerrwd(msg,50,17,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,17,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
-        call xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine rwork_insufficient
 
     subroutine iwork_insufficient()   ! (label 1100)
         msg = 'DLSODIS- IWORK length is insufficient to proceed. '
-        call xerrwd(msg,50,18,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,18,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENIW (=I1), exceeds LIW (=I2)'
-        call xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine iwork_insufficient
 
     subroutine ewt_not_positive()   ! (label 1200)
         ewti = Rwork(me%dls1%lewt+i-1)
         msg = 'DLSODIS- EWT(I1) is R1 .le. 0.0         '
-        call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
+        call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
         call illegal_input()
     end subroutine ewt_not_positive
 
     subroutine tcrit_behind_tcur()   ! (label 1300)
         msg = 'DLSODIS- ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
-        call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
+        call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         call illegal_input()
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()   ! (label 1400)
         msg = 'DLSODIS- ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
-        call xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
+        call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         call illegal_input()
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()   ! (label 1500)
         msg = 'DLSODIS- Trouble in DINTDY.  ITASK = I1, TOUT = R1'
-        call xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
+        call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         call illegal_input()
     end subroutine trouble_in_dintdy
 
     subroutine rwork_insufficient_for_dprepi()   ! (label 1600)
         msg = 'DLSODIS- RWORK length insufficient (for Subroutine DPREPI). '
-        call xerrwd(msg,60,28,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,28,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
-        call xerrwd(msg,60,28,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,28,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine rwork_insufficient_for_dprepi
 
     subroutine rwork_insufficient_for_jgroup()   ! (label 1700)
         msg = 'DLSODIS- RWORK length insufficient (for Subroutine JGROUP). '
-        call xerrwd(msg,60,29,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,29,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
-        call xerrwd(msg,60,29,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,29,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine rwork_insufficient_for_jgroup
 
     subroutine rwork_insufficient_for_odrv()   ! (label 1800)
         msg = 'DLSODIS- RWORK length insufficient (for Subroutine ODRV).   '
-        call xerrwd(msg,60,30,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,30,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
-        call xerrwd(msg,60,30,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,30,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine rwork_insufficient_for_odrv
 
     subroutine odrv_error()   ! (label 1900)
         msg = 'DLSODIS- Error from ODRV in Yale Sparse Matrix Package.     '
-        call xerrwd(msg,60,31,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,31,0,0,0,0,0,0.0_wp,0.0_wp)
         imul = (me%dlss%iys-1)/me%dls1%n
         irem = me%dlss%iys - imul*me%dls1%n
         msg = '      At T (=R1), ODRV returned error flag = I1*NEQ + I2.   '
-        call xerrwd(msg,60,31,0,2,imul,irem,1,me%dls1%tn,0.0_wp)
+        call me%xerrwd(msg,60,31,0,2,imul,irem,1,me%dls1%tn,0.0_wp)
         call illegal_input()
     end subroutine odrv_error
 
     subroutine rwork_insufficient_for_cdrv()   ! (label 2000)
         msg = 'DLSODIS- RWORK length insufficient (for Subroutine CDRV).   '
-        call xerrwd(msg,60,32,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,32,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
-        call xerrwd(msg,60,32,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,32,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine rwork_insufficient_for_cdrv
 
     subroutine cdrv_error()   ! (label 2100)
         msg = 'DLSODIS- Error from CDRV in Yale Sparse Matrix Package.     '
-        call xerrwd(msg,60,33,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,33,0,0,0,0,0,0.0_wp,0.0_wp)
         imul = (me%dlss%iys-1)/me%dls1%n
         irem = me%dlss%iys - imul*me%dls1%n
         msg = '      At T (=R1), CDRV returned error flag = I1*NEQ + I2.   '
-        call xerrwd(msg,60,33,0,2,imul,irem,1,me%dls1%tn,0.0_wp)
+        call me%xerrwd(msg,60,33,0,2,imul,irem,1,me%dls1%tn,0.0_wp)
         if ( imul==2 ) then
             msg = '        Duplicate entry in sparsity structure descriptors.  '
-            call xerrwd(msg,60,33,0,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,60,33,0,0,0,0,0,0.0_wp,0.0_wp)
         endif
         if ( imul==3 .or. imul==6 ) then
             msg = '        Insufficient storage for NSFC (called by CDRV).     '
-            call xerrwd(msg,60,33,0,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,60,33,0,0,0,0,0,0.0_wp,0.0_wp)
         endif
         call illegal_input()
     end subroutine cdrv_error
 
     subroutine ires_error_in_dprepi()   ! (label 2200)
         msg = 'DLSODIS- At T (=R1) residual routine (called by DPREPI)     '
-        call xerrwd(msg,60,34,0,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,60,34,0,0,0,0,0,0.0_wp,0.0_wp)
         ier = -ipflag - 5
         msg = '     returned error IRES (=I1)'
-        call xerrwd(msg,30,34,0,1,ier,0,1,me%dls1%tn,0.0_wp)
+        call me%xerrwd(msg,30,34,0,1,ier,0,1,me%dls1%tn,0.0_wp)
         !
         call illegal_input()
     end subroutine ires_error_in_dprepi
@@ -15821,19 +15829,19 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
         !  is a negative ISTATE, the run is aborted (apparent infinite loop).
         ! -----------------------------------------------------------------------
         msg = 'DLSOIBT- ISTATE (=I1) illegal.'
-        call xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
         if ( Istate>=0 ) then
             call illegal_input()
             return
         endif
         !
         msg = 'DLSOIBT- Run aborted.. apparent infinite loop.    '
-        call xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
         return
     else
         if ( Itask<1 .or. Itask>5 ) then
             msg = 'DLSOIBT- ITASK (=I1) illegal. '
-            call xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
             call illegal_input()
             return
         else
@@ -15842,7 +15850,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                 if ( Tout==T ) return
             elseif ( me%dls1%init==0 ) then
                 msg = 'DLSOIBT- ISTATE.gt.1 but DLSOIBT not initialized. '
-                call xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
                 call illegal_input()
                 return
             endif
@@ -15858,14 +15866,14 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                 ! -----------------------------------------------------------------------
                 if ( Neq(1)<=0 ) then
                     msg = 'DLSOIBT- NEQ (=I1) .lt. 1     '
-                    call xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
                     call illegal_input()
                     return
                 else
                     if ( Istate>1 ) then
                         if ( Neq(1)>me%dls1%n ) then
                             msg = 'DLSOIBT- ISTATE = 3 and NEQ increased (I1 to I2). '
-                            call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         endif
@@ -15873,12 +15881,12 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                     me%dls1%n = Neq(1)
                     if ( Itol<1 .or. Itol>4 ) then
                         msg = 'DLSOIBT- ITOL (=I1) illegal.  '
-                        call xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     elseif ( Iopt<0 .or. Iopt>1 ) then
                         msg = 'DLSOIBT- IOPT (=I1) illegal.  '
-                        call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     else
@@ -15900,7 +15908,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                         endif
                         if ( nb<4 ) then
                             msg = 'DLSOIBT- NB (=I1) .lt. 4 illegal.       '
-                            call xerrwd(msg,40,10,0,1,nb,0,0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,40,10,0,1,nb,0,0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         else
@@ -15913,7 +15921,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                 me%dls1%maxord = Iwork(5)
                                 if ( me%dls1%maxord<0 ) then
                                     msg = 'DLSOIBT- MAXORD (=I1) .lt. 0  '
-                                    call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
                                     call illegal_input()
                                     return
                                 else
@@ -15922,7 +15930,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                     me%dls1%mxstep = Iwork(6)
                                     if ( me%dls1%mxstep<0 ) then
                                         msg = 'DLSOIBT- MXSTEP (=I1) .lt. 0  '
-                                        call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
                                         call illegal_input()
                                         return
                                     else
@@ -15930,7 +15938,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         me%dls1%mxhnil = Iwork(7)
                                         if ( me%dls1%mxhnil<0 ) then
                                             msg = 'DLSOIBT- MXHNIL (=I1) .lt. 0  '
-                                            call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                                            call me%xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                                             call illegal_input()
                                             return
                                         else
@@ -15939,9 +15947,9 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                                 h0 = Rwork(5)
                                                 if ( (Tout-T)*h0<0.0_wp ) then
                                                     msg = 'DLSOIBT- TOUT (=R1) behind T (=R2)      '
-                                                    call xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
+                                                    call me%xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
                                                     msg = '      Integration direction is given by H0 (=R1)  '
-                                                    call xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
+                                                    call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
                                                     call illegal_input()
                                                     return
                                                 endif
@@ -15949,7 +15957,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                             hmax = Rwork(6)
                                             if ( hmax<0.0_wp ) then
                                                 msg = 'DLSOIBT- HMAX (=R1) .lt. 0.0  '
-                                                call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
+                                                call me%xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
                                                 call illegal_input()
                                                 return
                                             else
@@ -15958,7 +15966,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                                 me%dls1%hmin = Rwork(7)
                                                 if ( me%dls1%hmin<0.0_wp ) then
                                                     msg = 'DLSOIBT- HMIN (=R1) .lt. 0.0  '
-                                                    call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
+                                                    call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                                                     call illegal_input()
                                                     return
                                                 endif
@@ -15994,12 +16002,12 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                             Iwork(18) = leniw
                             if ( lenrw>Lrw ) then
                                 msg = 'DLSOIBT- RWORK length needed, LENRW (=I1), exceeds LRW (=I2)'
-                                call xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             elseif ( leniw>Liw ) then
                                 msg = 'DLSOIBT- IWORK length needed, LENIW (=I1), exceeds LIW (=I2)'
-                                call xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             else
@@ -16011,12 +16019,12 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                     if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                     if ( rtoli<0.0_wp ) then
                                         msg = 'DLSOIBT- RTOL(=I1) is R1 .lt. 0.0       '
-                                        call xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
+                                        call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
                                         call illegal_input()
                                         return
                                     elseif ( atoli<0.0_wp ) then
                                         msg = 'DLSOIBT- ATOL(=I1) is R1 .lt. 0.0       '
-                                        call xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
+                                        call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                                         call illegal_input()
                                         return
                                     endif
@@ -16069,19 +16077,19 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                             !  DAIGBT failed because a diagonal block of A matrix was singular. -----
                                             ier = -ier
                                             msg = 'DLSOIBT- Attempt to initialize dy/dt failed:  Matrix A has a'
-                                            call xerrwd(msg,60,207,0,0,0,0,0,0.0_wp,0.0_wp)
+                                            call me%xerrwd(msg,60,207,0,0,0,0,0,0.0_wp,0.0_wp)
                                             msg = '      singular diagonal block, block no. = (I1)   '
-                                            call xerrwd(msg,50,207,0,1,ier,0,0,0.0_wp,0.0_wp)
+                                            call me%xerrwd(msg,50,207,0,1,ier,0,0,0.0_wp,0.0_wp)
                                             Istate = -8
                                             return
                                         elseif ( ier>0 ) then
                                             !  DAIGBT failed because RES set IRES to 2 or 3. ------------------------
                                             msg = 'DLSOIBT- Attempt to initialize dy/dt failed       '
-                                            call xerrwd(msg,50,208,0,0,0,0,0,0.0_wp,0.0_wp)
+                                            call me%xerrwd(msg,50,208,0,0,0,0,0,0.0_wp,0.0_wp)
                                             msg = '      because residual routine set its error flag '
-                                            call xerrwd(msg,50,208,0,0,0,0,0,0.0_wp,0.0_wp)
+                                            call me%xerrwd(msg,50,208,0,0,0,0,0,0.0_wp,0.0_wp)
                                             msg = '      to IRES = (I1)'
-                                            call xerrwd(msg,20,208,0,1,ier,0,0,0.0_wp,0.0_wp)
+                                            call me%xerrwd(msg,20,208,0,1,ier,0,0,0.0_wp,0.0_wp)
                                             Istate = -8
                                             return
                                         else
@@ -16098,7 +16106,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         if ( Rwork(i+me%dls1%lewt-1)<=0.0_wp ) then
                                             ewti = Rwork(me%dls1%lewt+i-1)
                                             msg = 'DLSOIBT- EWT(I1) is R1 .le. 0.0         '
-                                            call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
+                                            call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
                                             call illegal_input()
                                             return
                                         else
@@ -16126,7 +16134,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         w0 = max(abs(T),abs(Tout))
                                         if ( tdist<2.0_wp*me%dls1%uround*w0 ) then
                                             msg = 'DLSOIBT- TOUT(=R1) too close to T(=R2) to start integration.'
-                                            call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
+                                            call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                                             call illegal_input()
                                             return
                                         else
@@ -16205,7 +16213,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                     tp = me%dls1%tn - me%dls1%hu*(1.0_wp+100.0_wp*me%dls1%uround)
                     if ( (tp-Tout)*me%dls1%h>0.0_wp ) then
                         msg = 'DLSOIBT- ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
-                        call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
+                        call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
                         call illegal_input()
                         return
                     else
@@ -16290,9 +16298,9 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                 ! -----------------------------------------------------------------------
                 !  The maximum number of steps was taken before reaching TOUT. ----------
                 msg = 'DLSOIBT- At current T (=R1), MXSTEP (=I1) steps   '
-                call xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      taken on this call before reaching TOUT     '
-                call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
                 Istate = -1
                 call error_return_with_ydoti()
                 return
@@ -16303,7 +16311,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                         !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
                         ewti = Rwork(me%dls1%lewt+i-1)
                         msg = 'DLSOIBT- At T (=R1), EWT(I1) has become R2 .le. 0.'
-                        call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
+                        call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
                         Istate = -6
                         call error_return()
                         return
@@ -16320,16 +16328,16 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                 me%dls1%nhnil = me%dls1%nhnil + 1
                 if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
                     msg = 'DLSOIBT- Warning..Internal T (=R1) and H (=R2) are'
-                    call xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '      such that in the machine, T + H = T on the next step  '
-                    call xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '     (H = step size). Solver will continue anyway.'
-                    call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                    call me%xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                     if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
                         msg = 'DLSOIBT- Above warning has been issued I1 times.  '
-                        call xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '     It will not be issued again for this problem.'
-                        call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                     endif
                 endif
             endif
@@ -16346,20 +16354,20 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
             case (2)
                 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
                 msg = 'DLSOIBT- At T (=R1) and step size H (=R2), the    '
-                call xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = 'error test failed repeatedly or with ABS(H) = HMIN'
-                call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -4
                 call compute_imxer()
                 return
             case (3)
                 !  KFLAG = -2.  Convergence failed repeatedly or with ABS(H) = HMIN. ----
                 msg = 'DLSOIBT- At T (=R1) and step size H (=R2), the    '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      corrector convergence failed repeatedly     '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      or with ABS(H) = HMIN   '
-                call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -5
                 call compute_imxer()
                 return
@@ -16367,9 +16375,9 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
             case (5)
                 !  IRES = 3 returned by RES, despite retries by DSTODI.------------------
                 msg = 'DLSOIBT- At T (=R1) residual routine returned     '
-                call xerrwd(msg,50,206,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,206,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      error IRES = 3 repeatedly.        '
-                call xerrwd(msg,40,206,0,0,0,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,40,206,0,0,0,0,1,me%dls1%tn,0.0_wp)
                 Istate = -7
                 call error_return()
                 return
@@ -16424,18 +16432,18 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
             tolsf = tolsf*2.0_wp
             if ( me%dls1%nst==0 ) then
                 msg = 'DLSOIBT- At start of problem, too much accuracy   '
-                call xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      requested for precision of machine..  See TOLSF (=R1) '
-                call xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
+                call me%xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
                 Rwork(14) = tolsf
                 call illegal_input()
                 return
             else
                 !  Too much accuracy requested for machine precision. -------------------
                 msg = 'DLSOIBT- At T (=R1), too much accuracy requested  '
-                call xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      for precision of machine..  See TOLSF (=R2) '
-                call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
+                call me%xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
                 Rwork(14) = tolsf
                 Istate = -2
                 call error_return()
@@ -16508,9 +16516,9 @@ contains
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             msg = 'DLSOIBT- Residual routine set its flag IRES       '
-            call xerrwd(msg,50,210,0,0,0,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,50,210,0,0,0,0,0,0.0_wp,0.0_wp)
             msg = '      to (I1) when called for final output.       '
-            call xerrwd(msg,50,210,0,1,ires,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,50,210,0,1,ires,0,0,0.0_wp,0.0_wp)
         endif
         call error_outputs()
     end subroutine error_return_with_ydoti
@@ -16537,31 +16545,31 @@ contains
 
     subroutine mf_illegal()   ! (label 900)
         msg = 'DLSOIBT- MF (=I1) illegal.    '
-        call xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine mf_illegal
 
     subroutine mb_nb_illegal()   ! (label 1000)
         msg = 'DLSOIBT- MB (=I1) or NB (=I2) illegal.  '
-        call xerrwd(msg,40,9,0,2,mb,nb,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,40,9,0,2,mb,nb,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine mb_nb_illegal
 
     subroutine tcrit_behind_tcur()   ! (label 1100)
         msg = 'DLSOIBT- ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
-        call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
+        call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         call illegal_input()
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()   ! (label 1200)
         msg = 'DLSOIBT- ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
-        call xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
+        call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         call illegal_input()
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()   ! (label 1300)
         msg = 'DLSOIBT- Trouble in DINTDY.  ITASK = I1, TOUT = R1'
-        call xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
+        call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         !
         call illegal_input()
     end subroutine trouble_in_dintdy
@@ -18076,19 +18084,19 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
         !  is a negative ISTATE, the run is aborted (apparent infinite loop).
         ! -----------------------------------------------------------------------
         msg = 'DLSODKR-  ISTATE(=I1) illegal.'
-        call xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
         if ( Istate>=0 ) then
             call illegal_input()
             return
         endif
         !
         msg = 'DLSODKR-  Run aborted.. apparent infinite loop.   '
-        call xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
         return
     else
         if ( Itask<1 .or. Itask>5 ) then
             msg = 'DLSODKR-  ITASK (=I1) illegal.'
-            call xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
             call illegal_input()
             return
         else
@@ -18098,7 +18106,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 if ( Tout==T ) return
             elseif ( me%dls1%init==0 ) then
                 msg = 'DLSODKR- ISTATE.gt.1 but DLSODKR not initialized. '
-                call xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
                 call illegal_input()
                 return
             endif
@@ -18114,14 +18122,14 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 ! -----------------------------------------------------------------------
                 if ( Neq(1)<=0 ) then
                     msg = 'DLSODKR-  NEQ (=I1) .lt. 1    '
-                    call xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
                     call illegal_input()
                     return
                 else
                     if ( Istate/=1 ) then
                         if ( Neq(1)>me%dls1%n ) then
                             msg = 'DLSODKR-  ISTATE = 3 and NEQ increased (I1 to I2).'
-                            call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         endif
@@ -18129,12 +18137,12 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                     me%dls1%n = Neq(1)
                     if ( Itol<1 .or. Itol>4 ) then
                         msg = 'DLSODKR-  ITOL (=I1) illegal. '
-                        call xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     elseif ( Iopt<0 .or. Iopt>1 ) then
                         msg = 'DLSODKR-  IOPT (=I1) illegal. '
-                        call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     else
@@ -18157,16 +18165,16 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         if ( me%dls1%miter>=1 ) me%dlpk%jacflg = Iwork(4)
                         if ( Ng<0 ) then
                             msg = 'DLSODKR-  NG (=I1) .lt. 0     '
-                            call xerrwd(msg,30,30,0,1,Ng,0,0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,30,30,0,1,Ng,0,0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         else
                             if ( Istate/=1 ) then
                                 if ( me%dlsr%irfnd==0 .and. Ng/=me%dlsr%ngc ) then
                                     msg = 'DLSODKR-  NG changed (from I1 to I2) illegally,   '
-                                    call xerrwd(msg,50,31,0,0,0,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,50,31,0,0,0,0,0,0.0_wp,0.0_wp)
                                     msg = '      i.e. not immediately after a root was found.'
-                                    call xerrwd(msg,50,31,0,2,me%dlsr%ngc,Ng,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,50,31,0,2,me%dlsr%ngc,Ng,0,0.0_wp,0.0_wp)
                                     call illegal_input()
                                     return
                                 endif
@@ -18177,7 +18185,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 me%dls1%maxord = Iwork(5)
                                 if ( me%dls1%maxord<0 ) then
                                     msg = 'DLSODKR-  MAXORD (=I1) .lt. 0 '
-                                    call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
                                     call illegal_input()
                                     return
                                 else
@@ -18186,7 +18194,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     me%dls1%mxstep = Iwork(6)
                                     if ( me%dls1%mxstep<0 ) then
                                         msg = 'DLSODKR-  MXSTEP (=I1) .lt. 0 '
-                                        call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
                                         call illegal_input()
                                         return
                                     else
@@ -18194,7 +18202,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         me%dls1%mxhnil = Iwork(7)
                                         if ( me%dls1%mxhnil<0 ) then
                                             msg = 'DLSODKR-  MXHNIL (=I1) .lt. 0 '
-                                            call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                                            call me%xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                                             call illegal_input()
                                             return
                                         else
@@ -18203,9 +18211,9 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                 h0 = Rwork(5)
                                                 if ( (Tout-T)*h0<0.0_wp ) then
                                                     msg = 'DLSODKR-  TOUT (=R1) behind T (=R2)     '
-                                                    call xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
+                                                    call me%xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
                                                     msg = '      Integration direction is given by H0 (=R1)  '
-                                                    call xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
+                                                    call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
                                                     call illegal_input()
                                                     return
                                                 endif
@@ -18213,7 +18221,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                             hmax = Rwork(6)
                                             if ( hmax<0.0_wp ) then
                                                 msg = 'DLSODKR-  HMAX (=R1) .lt. 0.0 '
-                                                call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
+                                                call me%xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
                                                 call illegal_input()
                                                 return
                                             else
@@ -18222,7 +18230,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                 me%dls1%hmin = Rwork(7)
                                                 if ( me%dls1%hmin<0.0_wp ) then
                                                     msg = 'DLSODKR-  HMIN (=R1) .lt. 0.0 '
-                                                    call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
+                                                    call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                                                     call illegal_input()
                                                     return
                                                 else
@@ -18302,12 +18310,12 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                             Iwork(18) = leniw
                             if ( lenrw>Lrw ) then
                                 msg = 'DLSODKR-  RWORK length needed, LENRW(=I1), exceeds LRW(=I2) '
-                                call xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             elseif ( leniw>Liw ) then
                                 msg = 'DLSODKR-  IWORK length needed, LENIW(=I1), exceeds LIW(=I2) '
-                                call xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             else
@@ -18319,12 +18327,12 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                     if ( rtoli<0.0_wp ) then
                                         msg = 'DLSODKR-  RTOL(I1) is R1 .lt. 0.0       '
-                                        call xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
+                                        call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
                                         call illegal_input()
                                         return
                                     elseif ( atoli<0.0_wp ) then
                                         msg = 'DLSODKR-  ATOL(I1) is R1 .lt. 0.0       '
-                                        call xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
+                                        call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                                         call illegal_input()
                                         return
                                     endif
@@ -18389,7 +18397,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         if ( Rwork(i+me%dls1%lewt-1)<=0.0_wp ) then
                                             ewti = Rwork(me%dls1%lewt+i-1)
                                             msg = 'DLSODKR-  EWT(I1) is R1 .le. 0.0        '
-                                            call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
+                                            call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
                                             call illegal_input()
                                             return
                                         else
@@ -18404,7 +18412,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         me%dls1%nfe = me%dls1%nfe + niter
                                         if ( ier/=0 ) then
                                             msg = 'DLSODKR- TOUT(=R1) too close to T(=R2) to start integration.'
-                                            call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
+                                            call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                                             call illegal_input()
                                             return
                                         endif
@@ -18426,9 +18434,9 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                     Rwork(me%dlsr%lg1),Rwork(me%dlsr%lgx),Jroot,irt)
                                         if ( irt/=0 ) then   ! (a root at the initial point)
                                             msg = 'DLSODKR-  One or more components of g has a root  '
-                                            call xerrwd(msg,50,32,0,0,0,0,0,0.0_wp,0.0_wp)
+                                            call me%xerrwd(msg,50,32,0,0,0,0,0,0.0_wp,0.0_wp)
                                             msg = '      too near to the initial point.    '
-                                            call xerrwd(msg,40,32,0,0,0,0,0,0.0_wp,0.0_wp)
+                                            call me%xerrwd(msg,40,32,0,0,0,0,0,0.0_wp,0.0_wp)
                                             call illegal_input()
                                             return
                                         endif
@@ -18503,7 +18511,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                     tp = me%dls1%tn - me%dls1%hu*(1.0_wp+100.0_wp*me%dls1%uround)
                     if ( (tp-Tout)*me%dls1%h>0.0_wp ) then
                         msg = 'DLSODKR-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2) '
-                        call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
+                        call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
                         call illegal_input()
                         return
                     else
@@ -18596,9 +18604,9 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 ! -----------------------------------------------------------------------
                 !  The maximum number of steps was taken before reaching TOUT. ----------
                 msg = 'DLSODKR-  At current T (=R1), MXSTEP (=I1) steps  '
-                call xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      taken on this call before reaching TOUT     '
-                call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
                 Istate = -1
                 call error_return()
                 return
@@ -18618,27 +18626,27 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         if ( nwarn<=10 ) then
                             if ( lavd ) then
                                 msg = 'DLSODKR- Warning. Poor iterative algorithm performance seen '
-                                call xerrwd(msg,60,111,0,0,0,0,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,60,111,0,0,0,0,0,0.0_wp,0.0_wp)
                             endif
                             if ( lavd ) then
                                 msg = '      at T = R1 by average no. of linear iterations = R2    '
-                                call xerrwd(msg,60,111,0,0,0,0,2,me%dls1%tn,avdim)
+                                call me%xerrwd(msg,60,111,0,0,0,0,2,me%dls1%tn,avdim)
                             endif
                             if ( lcfn ) then
                                 msg = 'DLSODKR- Warning. Poor iterative algorithm performance seen '
-                                call xerrwd(msg,60,112,0,0,0,0,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,60,112,0,0,0,0,0,0.0_wp,0.0_wp)
                             endif
                             if ( lcfn ) then
                                 msg = '      at T = R1 by nonlinear convergence failure rate = R2  '
-                                call xerrwd(msg,60,112,0,0,0,0,2,me%dls1%tn,rcfn)
+                                call me%xerrwd(msg,60,112,0,0,0,0,2,me%dls1%tn,rcfn)
                             endif
                             if ( lcfl ) then
                                 msg = 'DLSODKR- Warning. Poor iterative algorithm performance seen '
-                                call xerrwd(msg,60,113,0,0,0,0,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,60,113,0,0,0,0,0,0.0_wp,0.0_wp)
                             endif
                             if ( lcfl ) then
                                 msg = '      at T = R1 by linear convergence failure rate = R2     '
-                                call xerrwd(msg,60,113,0,0,0,0,2,me%dls1%tn,rcfl)
+                                call me%xerrwd(msg,60,113,0,0,0,0,2,me%dls1%tn,rcfl)
                             endif
                         endif
                     endif
@@ -18649,7 +18657,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
                         ewti = Rwork(me%dls1%lewt+i-1)
                         msg = 'DLSODKR-  At T(=R1), EWT(I1) has become R2 .le. 0.'
-                        call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
+                        call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
                         Istate = -6
                         call error_return()
                         return
@@ -18666,16 +18674,16 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 me%dls1%nhnil = me%dls1%nhnil + 1
                 if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
                     msg = 'DLSODKR-  Warning.. Internal T(=R1) and H(=R2) are'
-                    call xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '      such that in the machine, T + H = T on the next step  '
-                    call xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '     (H = step size). Solver will continue anyway.'
-                    call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                    call me%xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                     if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
                         msg = 'DLSODKR-  Above warning has been issued I1 times. '
-                        call xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '     It will not be issued again for this problem.'
-                        call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                     endif
                 endif
             endif
@@ -18690,9 +18698,9 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             case (2)
                 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
                 msg = 'DLSODKR- At T(=R1) and step size H(=R2), the error'
-                call xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      test failed repeatedly or with ABS(H) = HMIN'
-                call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -4
                 !  Compute IMXER if relevant. -------------------------------------------
                 big = 0.0_wp
@@ -18710,20 +18718,20 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             case (3)
                 !  KFLAG = -2.  Convergence failed repeatedly or with ABS(H) = HMIN. ----
                 msg = 'DLSODKR-  At T (=R1) and step size H (=R2), the   '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      corrector convergence failed repeatedly     '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      or with ABS(H) = HMIN   '
-                call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -5
                 call error_return()
                 return
             case (4)
                 !  KFLAG = -3.  Unrecoverable error from PSOL. --------------------------
                 msg = 'DLSODKR-  At T (=R1) an unrecoverable error return'
-                call xerrwd(msg,50,206,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,206,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      was made from Subroutine PSOL     '
-                call xerrwd(msg,40,206,0,0,0,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,40,206,0,0,0,0,1,me%dls1%tn,0.0_wp)
                 Istate = -7
                 call error_return()
                 return
@@ -18792,18 +18800,18 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             tolsf = tolsf*2.0_wp
             if ( me%dls1%nst==0 ) then
                 msg = 'DLSODKR-  At start of problem, too much accuracy  '
-                call xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      requested for precision of machine..  See TOLSF (=R1) '
-                call xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
+                call me%xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
                 Rwork(14) = tolsf
                 call illegal_input()
                 return
             else
                 !  Too much accuracy requested for machine precision. -------------------
                 msg = 'DLSODKR-  At T (=R1), too much accuracy requested '
-                call xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      for precision of machine..  See TOLSF (=R2) '
-                call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
+                call me%xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
                 Rwork(14) = tolsf
                 Istate = -2
                 call error_return()
@@ -18883,25 +18891,25 @@ contains
 
     subroutine mf_illegal()   ! (label 600)
         msg = 'DLSODKR-  MF (=I1) illegal.   '
-        call xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine mf_illegal
 
     subroutine tcrit_behind_tcur()   ! (label 700)
         msg = 'DLSODKR-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)  '
-        call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
+        call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         call illegal_input()
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()   ! (label 800)
         msg = 'DLSODKR-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)  '
-        call xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
+        call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         call illegal_input()
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()   ! (label 900)
         msg = 'DLSODKR-  Trouble in DINTDY. ITASK = I1, TOUT = R1'
-        call xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
+        call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         !
         call illegal_input()
     end subroutine trouble_in_dintdy
@@ -20287,19 +20295,19 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
         !  is a negative ISTATE, the run is aborted (apparent infinite loop).
         ! -----------------------------------------------------------------------
         msg = 'DLSODPK-  ISTATE(=I1) illegal.'
-        call xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
         if ( Istate>=0 ) then
             call illegal_input()
             return
         endif
         !
         msg = 'DLSODPK-  Run aborted.. apparent infinite loop.   '
-        call xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
         return
     else
         if ( Itask<1 .or. Itask>5 ) then
             msg = 'DLSODPK-  ITASK (=I1) illegal.'
-            call xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
+            call me%xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
             call illegal_input()
             return
         else
@@ -20308,7 +20316,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 if ( Tout==T ) return
             elseif ( me%dls1%init==0 ) then
                 msg = 'DLSODPK-  ISTATE.gt.1 but DLSODPK not initialized.'
-                call xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
                 call illegal_input()
                 return
             endif
@@ -20323,14 +20331,14 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 ! -----------------------------------------------------------------------
                 if ( Neq(1)<=0 ) then
                     msg = 'DLSODPK-  NEQ (=I1) .lt. 1    '
-                    call xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
                     call illegal_input()
                     return
                 else
                     if ( Istate/=1 ) then
                         if ( Neq(1)>me%dls1%n ) then
                             msg = 'DLSODPK-  ISTATE = 3 and NEQ increased (I1 to I2).'
-                            call xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         endif
@@ -20338,12 +20346,12 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                     me%dls1%n = Neq(1)
                     if ( Itol<1 .or. Itol>4 ) then
                         msg = 'DLSODPK-  ITOL (=I1) illegal. '
-                        call xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     elseif ( Iopt<0 .or. Iopt>1 ) then
                         msg = 'DLSODPK-  IOPT (=I1) illegal. '
-                        call xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     else
@@ -20369,7 +20377,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                             me%dls1%maxord = Iwork(5)
                             if ( me%dls1%maxord<0 ) then
                                 msg = 'DLSODPK-  MAXORD (=I1) .lt. 0 '
-                                call xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
                             else
@@ -20378,7 +20386,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 me%dls1%mxstep = Iwork(6)
                                 if ( me%dls1%mxstep<0 ) then
                                     msg = 'DLSODPK-  MXSTEP (=I1) .lt. 0 '
-                                    call xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
+                                    call me%xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
                                     call illegal_input()
                                     return
                                 else
@@ -20386,7 +20394,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     me%dls1%mxhnil = Iwork(7)
                                     if ( me%dls1%mxhnil<0 ) then
                                         msg = 'DLSODPK-  MXHNIL (=I1) .lt. 0 '
-                                        call xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                                        call me%xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                                         call illegal_input()
                                         return
                                     else
@@ -20395,9 +20403,9 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                             h0 = Rwork(5)
                                             if ( (Tout-T)*h0<0.0_wp ) then
                                                 msg = 'DLSODPK-  TOUT (=R1) behind T (=R2)     '
-                                                call xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
+                                                call me%xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
                                                 msg = '      Integration direction is given by H0 (=R1)  '
-                                                call xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
+                                                call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
                                                 call illegal_input()
                                                 return
                                             endif
@@ -20405,7 +20413,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         hmax = Rwork(6)
                                         if ( hmax<0.0_wp ) then
                                             msg = 'DLSODPK-  HMAX (=R1) .lt. 0.0 '
-                                            call xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
+                                            call me%xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
                                             call illegal_input()
                                             return
                                         else
@@ -20414,7 +20422,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                             me%dls1%hmin = Rwork(7)
                                             if ( me%dls1%hmin<0.0_wp ) then
                                                 msg = 'DLSODPK-  HMIN (=R1) .lt. 0.0 '
-                                                call xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
+                                                call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                                                 call illegal_input()
                                                 return
                                             else
@@ -20479,12 +20487,12 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         Iwork(18) = leniw
                         if ( lenrw>Lrw ) then
                             msg = 'DLSODPK-  RWORK length needed, LENRW(=I1), exceeds LRW(=I2) '
-                            call xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         elseif ( leniw>Liw ) then
                             msg = 'DLSODPK-  IWORK length needed, LENIW(=I1), exceeds LIW(=I2) '
-                            call xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
+                            call me%xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         else
@@ -20496,12 +20504,12 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                 if ( rtoli<0.0_wp ) then
                                     msg = 'DLSODPK-  RTOL(I1) is R1 .lt. 0.0       '
-                                    call xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
+                                    call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
                                     call illegal_input()
                                     return
                                 elseif ( atoli<0.0_wp ) then
                                     msg = 'DLSODPK-  ATOL(I1) is R1 .lt. 0.0       '
-                                    call xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
+                                    call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                                     call illegal_input()
                                     return
                                 endif
@@ -20564,7 +20572,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     if ( Rwork(i+me%dls1%lewt-1)<=0.0_wp ) then
                                         ewti = Rwork(me%dls1%lewt+i-1)
                                         msg = 'DLSODPK-  EWT(I1) is R1 .le. 0.0        '
-                                        call xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
+                                        call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
                                         call illegal_input()
                                         return
                                     else
@@ -20592,7 +20600,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     w0 = max(abs(T),abs(Tout))
                                     if ( tdist<2.0_wp*me%dls1%uround*w0 ) then
                                         msg = 'DLSODPK- TOUT(=R1) too close to T(=R2) to start integration.'
-                                        call xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
+                                        call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                                         call illegal_input()
                                         return
                                     else
@@ -20673,7 +20681,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                     tp = me%dls1%tn - me%dls1%hu*(1.0_wp+100.0_wp*me%dls1%uround)
                     if ( (tp-Tout)*me%dls1%h>0.0_wp ) then
                         msg = 'DLSODPK-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2) '
-                        call xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
+                        call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
                         call illegal_input()
                         return
                     else
@@ -20759,9 +20767,9 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 ! -----------------------------------------------------------------------
                 !  The maximum number of steps was taken before reaching TOUT. ----------
                 msg = 'DLSODPK-  At current T (=R1), MXSTEP (=I1) steps  '
-                call xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      taken on this call before reaching TOUT     '
-                call xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
                 Istate = -1
                 call error_return()
                 return
@@ -20781,27 +20789,27 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         if ( nwarn<=10 ) then
                             if ( lavd ) then
                                 msg = 'DLSODPK- Warning. Poor iterative algorithm performance seen '
-                                call xerrwd(msg,60,111,0,0,0,0,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,60,111,0,0,0,0,0,0.0_wp,0.0_wp)
                             endif
                             if ( lavd ) then
                                 msg = '      at T = R1 by average no. of linear iterations = R2    '
-                                call xerrwd(msg,60,111,0,0,0,0,2,me%dls1%tn,avdim)
+                                call me%xerrwd(msg,60,111,0,0,0,0,2,me%dls1%tn,avdim)
                             endif
                             if ( lcfn ) then
                                 msg = 'DLSODPK- Warning. Poor iterative algorithm performance seen '
-                                call xerrwd(msg,60,112,0,0,0,0,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,60,112,0,0,0,0,0,0.0_wp,0.0_wp)
                             endif
                             if ( lcfn ) then
                                 msg = '      at T = R1 by nonlinear convergence failure rate = R2  '
-                                call xerrwd(msg,60,112,0,0,0,0,2,me%dls1%tn,rcfn)
+                                call me%xerrwd(msg,60,112,0,0,0,0,2,me%dls1%tn,rcfn)
                             endif
                             if ( lcfl ) then
                                 msg = 'DLSODPK- Warning. Poor iterative algorithm performance seen '
-                                call xerrwd(msg,60,113,0,0,0,0,0,0.0_wp,0.0_wp)
+                                call me%xerrwd(msg,60,113,0,0,0,0,0,0.0_wp,0.0_wp)
                             endif
                             if ( lcfl ) then
                                 msg = '      at T = R1 by linear convergence failure rate = R2     '
-                                call xerrwd(msg,60,113,0,0,0,0,2,me%dls1%tn,rcfl)
+                                call me%xerrwd(msg,60,113,0,0,0,0,2,me%dls1%tn,rcfl)
                             endif
                         endif
                     endif
@@ -20812,7 +20820,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
                         ewti = Rwork(me%dls1%lewt+i-1)
                         msg = 'DLSODPK-  At T (=R1), EWT(I1) has become R2.le.0. '
-                        call xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
+                        call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
                         Istate = -6
                         call error_return()
                         return
@@ -20829,16 +20837,16 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 me%dls1%nhnil = me%dls1%nhnil + 1
                 if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
                     msg = 'DLSODPK-  Warning..Internal T(=R1) and H(=R2) are '
-                    call xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '      such that in the machine, T + H = T on the next step  '
-                    call xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
+                    call me%xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '     (H = step size). Solver will continue anyway.'
-                    call xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                    call me%xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                     if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
                         msg = 'DLSODPK-  Above warning has been issued I1 times. '
-                        call xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '     It will not be issued again for this problem.'
-                        call xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
+                        call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                     endif
                 endif
             endif
@@ -20853,29 +20861,29 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             case (2)
                 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
                 msg = 'DLSODPK-  At T(=R1), step size H(=R2), the error  '
-                call xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      test failed repeatedly or with ABS(H) = HMIN'
-                call xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -4
                 call compute_imxer()
                 return
             case (3)
                 !  KFLAG = -2.  Convergence failed repeatedly or with ABS(H) = HMIN. ----
                 msg = 'DLSODPK-  At T (=R1) and step size H (=R2), the   '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      corrector convergence failed repeatedly     '
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      or with ABS(H) = HMIN   '
-                call xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
+                call me%xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -5
                 call compute_imxer()
                 return
             case (4)
                 !  KFLAG = -3.  Unrecoverable error from PSOL. --------------------------
                 msg = 'DLSODPK-  At T (=R1) an unrecoverable error return'
-                call xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      was made from Subroutine PSOL     '
-                call xerrwd(msg,40,205,0,0,0,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,40,205,0,0,0,0,1,me%dls1%tn,0.0_wp)
                 Istate = -7
                 call error_return()
                 return
@@ -20927,18 +20935,18 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             tolsf = tolsf*2.0_wp
             if ( me%dls1%nst==0 ) then
                 msg = 'DLSODPK-  At start of problem, too much accuracy  '
-                call xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      requested for precision of machine..  See TOLSF (=R1) '
-                call xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
+                call me%xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
                 Rwork(14) = tolsf
                 call illegal_input()
                 return
             else
                 !  Too much accuracy requested for machine precision. -------------------
                 msg = 'DLSODPK-  At T (=R1), too much accuracy requested '
-                call xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
+                call me%xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      for precision of machine..  See TOLSF (=R2) '
-                call xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
+                call me%xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
                 Rwork(14) = tolsf
                 Istate = -2
                 call error_return()
@@ -21026,25 +21034,25 @@ contains
 
     subroutine mf_illegal()   ! (label 700)
         msg = 'DLSODPK-  MF (=I1) illegal.   '
-        call xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
+        call me%xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine mf_illegal
 
     subroutine tcrit_behind_tcur()   ! (label 800)
         msg = 'DLSODPK-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)  '
-        call xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
+        call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         call illegal_input()
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()   ! (label 900)
         msg = 'DLSODPK-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)  '
-        call xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
+        call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         call illegal_input()
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()   ! (label 1000)
         msg = 'DLSODPK-  Trouble in DINTDY. ITASK = I1, TOUT = R1'
-        call xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
+        call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         !
         call illegal_input()
     end subroutine trouble_in_dintdy
