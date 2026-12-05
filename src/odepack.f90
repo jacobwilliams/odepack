@@ -9,6 +9,10 @@
 !!   and the stiff method (DLSODA).
 !! * [[lsodar_solver]]: DLSODA with root finding (DLSODAR).
 !! * [[lsodes_solver]]: dy/dt = f(t,y) with a sparse Jacobian (DLSODES).
+!! * [[lsodi_solver]]: A(t,y) dy/dt = g(t,y), linearly implicit, with full or
+!!   banded matrices (DLSODI).
+!! * [[lsoibt_solver]]: the same with block tridiagonal matrices (DLSOIBT).
+!! * [[lsodis_solver]]: the same with sparse matrices (DLSODIS).
 !! * [[lsodpk_solver]]: dy/dt = f(t,y) with preconditioned Krylov methods for
 !!   the linear systems (DLSODPK).
 !! * [[lsodkr_solver]]: the same with root finding, and switching between
@@ -27,9 +31,10 @@
 module odepack
 use odepack_kinds, only: wp
 use odepack_state, only: odepack_class
-use odepack_callbacks, only: ode_f, ode_jac, lsodes_jac, ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
+use odepack_callbacks, only: ode_f, ode_jac, lsodes_jac, ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, lsoibt_jac, &
+                             lsodis_adda, lsodis_jac, ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
 use odepack_core, only: dintdy
-use odepack_drivers, only: dlsode, dlsoda, dlsodar, dlsodes, dlsodpk, dlsodkr
+use odepack_drivers, only: dlsode, dlsoda, dlsodar, dlsodes, dlsodi, dlsoibt, dlsodis, dlsodpk, dlsodkr
 implicit none
 private
 
@@ -38,12 +43,17 @@ public :: wp
 ! status codes (the ISTATE values of the original calling sequence, where
 ! negative)
 integer, parameter, public :: ODE_SUCCESS = 0                !! the requested output was computed
+integer, parameter, public :: ODE_RES_STOP = 2               !! the implicit solvers: res set ires = 2 (call again to go on)
 integer, parameter, public :: ODE_ROOT = 1                   !! stopped at a root of g (see `roots`)
 integer, parameter, public :: ODE_TOO_MUCH_WORK = -1         !! MAX_STEPS steps were taken on this call
 integer, parameter, public :: ODE_TOO_MUCH_ACCURACY = -2     !! the tolerances are too small for the machine precision
 integer, parameter, public :: ODE_ILLEGAL_INPUT = -3         !! illegal input, or the solver was used incorrectly
 integer, parameter, public :: ODE_ERROR_TEST_FAILURES = -4   !! repeated error test failures (or with |h| = hmin)
 integer, parameter, public :: ODE_CONVERGENCE_FAILURES = -5  !! repeated corrector convergence failures (or with |h| = hmin)
+integer, parameter, public :: ODE_RES_ERROR = -7             !! the implicit solvers: res kept setting ires = 3
+integer, parameter, public :: ODE_INITIAL_YDOT_FAILED = -8   !! the implicit solvers: dy/dt could not be computed at
+                                                             !! the start (A singular, or an error from res)
+integer, parameter, public :: ODE_SPARSE_SOLVER_ERROR = -9   !! lsodis_solver: a fatal error of the sparse solver
 integer, parameter, public :: ODE_ZERO_ERROR_WEIGHT = -6     !! an error weight became zero (a pure relative tolerance, and y_i = 0)
 
 ! methods
@@ -60,6 +70,7 @@ integer, parameter, public :: ODE_DIAGONAL_JACOBIAN = 3     !! an internal diago
 integer, parameter, public :: ODE_SPARSITY_GIVEN = 0     !! given by the user (ia, ja)
 integer, parameter, public :: ODE_SPARSITY_FROM_JAC = 1  !! from calls of jac
 integer, parameter, public :: ODE_SPARSITY_FROM_F = 2    !! from calls of f
+integer, parameter, public :: ODE_SPARSITY_FROM_RES = 2  !! (lsodis_solver) from calls of res
 
 ! the Krylov methods (and ODE_FUNCTIONAL_ITERATION)
 integer, parameter, public :: ODE_SPIOM = 1             !! scaled preconditioned incomplete orthogonalization
@@ -154,6 +165,8 @@ contains
     procedure :: set_error
     procedure :: add_stats
     procedure :: setup_check
+    procedure :: reset_settings
+    procedure :: interrupt_status
     procedure(call_driver_interface), deferred :: call_driver
     procedure(work_sizes_interface), deferred :: work_sizes
     procedure(set_inputs_interface), deferred :: set_inputs
@@ -225,6 +238,80 @@ abstract interface
         integer, intent(in) :: j
         real(wp), intent(inout) :: pdj(:)
     end subroutine ode_sparse_jacobian
+    subroutine ode_residual(me, t, y, s, r, ires)
+        !! The implicit solvers: the residual r = g(t,y) - A(t,y)*s.
+        import :: ode_solver, wp
+        implicit none
+        class(ode_solver), intent(inout) :: me
+        real(wp), intent(in) :: t, y(:), s(:)
+        real(wp), intent(out) :: r(:)
+        integer, intent(inout) :: ires   !! in: 1 (the full residual is needed) or -1 (only
+                                         !! for dr/dy: terms that do not depend on y may be
+                                         !! left out); out: unchanged, or 2 (return now,
+                                         !! with ODE_RES_STOP), or 3 (an error, such as an
+                                         !! illegal y: a smaller step is tried)
+    end subroutine ode_residual
+    subroutine ode_add_a(me, t, y, ml, mu, p)
+        !! lsodi_solver: add A(t,y) to p: p(i,j) += a(i,j) (full), or
+        !! p(i-j+mu+1,j) += a(i,j) (banded).
+        import :: ode_solver, wp
+        implicit none
+        class(ode_solver), intent(inout) :: me
+        real(wp), intent(in) :: t, y(:)
+        integer, intent(in) :: ml, mu
+        real(wp), intent(inout) :: p(:,:)
+    end subroutine ode_add_a
+    subroutine ode_residual_jacobian(me, t, y, s, ml, mu, p)
+        !! lsodi_solver: dr/dy at (t,y,s), in p, full or banded (p is zero on
+        !! entry).
+        import :: ode_solver, wp
+        implicit none
+        class(ode_solver), intent(inout) :: me
+        real(wp), intent(in) :: t, y(:), s(:)
+        integer, intent(in) :: ml, mu
+        real(wp), intent(inout) :: p(:,:)
+    end subroutine ode_residual_jacobian
+    subroutine ode_block_add_a(me, t, y, mb, nb, pa, pb, pc)
+        !! lsoibt_solver: add the blocks of A(t,y) to pa (the diagonal blocks),
+        !! pb (the superdiagonal ones) and pc (the subdiagonal ones), each
+        !! (mb,mb,nb): row block k of A is pc(:,:,k), pa(:,:,k), pb(:,:,k) in
+        !! the columns of blocks k-1, k, k+1 (pc(:,:,1) is in block 3, and
+        !! pb(:,:,nb) in block nb-2).
+        import :: ode_solver, wp
+        implicit none
+        class(ode_solver), intent(inout) :: me
+        real(wp), intent(in) :: t, y(:)
+        integer, intent(in) :: mb, nb
+        real(wp), intent(inout) :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
+    end subroutine ode_block_add_a
+    subroutine ode_block_jacobian(me, t, y, s, mb, nb, pa, pb, pc)
+        !! lsoibt_solver: the blocks of dr/dy at (t,y,s), as in
+        !! ode_block_add_a (pa, pb and pc are zero on entry).
+        import :: ode_solver, wp
+        implicit none
+        class(ode_solver), intent(inout) :: me
+        real(wp), intent(in) :: t, y(:), s(:)
+        integer, intent(in) :: mb, nb
+        real(wp), intent(inout) :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
+    end subroutine ode_block_jacobian
+    subroutine ode_sparse_add_a(me, t, y, j, p)
+        !! lsodis_solver: add column j of A(t,y) to p.
+        import :: ode_solver, wp
+        implicit none
+        class(ode_solver), intent(inout) :: me
+        real(wp), intent(in) :: t, y(:)
+        integer, intent(in) :: j
+        real(wp), intent(inout) :: p(:)
+    end subroutine ode_sparse_add_a
+    subroutine ode_sparse_residual_jacobian(me, t, y, s, j, pdj)
+        !! lsodis_solver: column j of dr/dy at (t,y,s) (pdj is zero on entry).
+        import :: ode_solver, wp
+        implicit none
+        class(ode_solver), intent(inout) :: me
+        real(wp), intent(in) :: t, y(:), s(:)
+        integer, intent(in) :: j
+        real(wp), intent(inout) :: pdj(:)
+    end subroutine ode_sparse_residual_jacobian
     subroutine ode_preconditioner_setup(me, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
         !! Krylov solvers: compute and preprocess the data for the
         !! preconditioners, approximating I - hl0*df/dy, in wp and iwp.
@@ -265,6 +352,8 @@ abstract interface
                                             !! is tried) or < 0 (stop)
     end subroutine ode_preconditioner_solve
 end interface
+public :: ode_residual, ode_add_a, ode_residual_jacobian, ode_block_add_a, ode_block_jacobian
+public :: ode_sparse_add_a, ode_sparse_residual_jacobian
 public :: ode_rhs, ode_jacobian, ode_roots, ode_sparse_jacobian, ode_preconditioner_setup, ode_preconditioner_solve
 
 !> The root functions of a solver (DLSODAR, DLSODKR).
@@ -343,6 +432,79 @@ contains
     procedure :: add_stats => lsodes_add_stats
     procedure, public :: call_lsodes_jac => lsodes_call_lsodes_jac   ! (internal)
 end type lsodes_solver
+
+!> What the solvers for the linearly implicit A(t,y) dy/dt = g(t,y) share:
+!! the residual routine, and the initial dy/dt.
+type, abstract, extends(ode_solver), public :: implicit_solver
+    private
+    procedure(ode_residual), pointer, nopass :: res => null()  !! the residual
+    real(wp), allocatable :: ydoti(:)  !! YDOTI: the initial dy/dt (if given); the residual
+                                       !! after some failures
+    logical :: ydot_given = .false.    !! dy/dt at the start was given (ISTATE = 1, not 0)
+contains
+    private
+    procedure :: implicit_setup
+    procedure :: begin_call
+    procedure :: interrupt_status => implicit_interrupt_status
+    procedure, public :: set_initial_derivative
+    procedure, public :: call_ode_res => implicit_call_ode_res   ! (internal)
+end type implicit_solver
+
+!> DLSODI: A(t,y) dy/dt = g(t,y), with the Adams or BDF method, and full or
+!! banded matrices; dr/dy user-supplied or internal.
+type, extends(implicit_solver), public :: lsodi_solver
+    private
+    procedure(ode_add_a), pointer, nopass :: adda => null()
+    procedure(ode_residual_jacobian), pointer, nopass :: jac => null()  !! (optional)
+    integer :: mf = 0                  !! MF = 10*METH + MITER
+    logical :: banded = .false.
+    integer :: ml = 0, mu = 0
+contains
+    private
+    procedure, public :: initialize => lsodi_initialize
+    procedure :: call_driver => lsodi_call_driver
+    procedure :: work_sizes => lsodi_work_sizes
+    procedure :: set_inputs => lsodi_set_inputs
+    procedure, public :: call_lsodi_adda => lsodi_call_lsodi_adda   ! (internal)
+    procedure, public :: call_lsodi_jac => lsodi_call_lsodi_jac     ! (internal)
+end type lsodi_solver
+
+!> DLSOIBT: A(t,y) dy/dt = g(t,y), with block tridiagonal matrices.
+type, extends(implicit_solver), public :: lsoibt_solver
+    private
+    procedure(ode_block_add_a), pointer, nopass :: adda => null()
+    procedure(ode_block_jacobian), pointer, nopass :: jac => null()  !! (optional)
+    integer :: mf = 0                  !! MF = 10*METH + MITER
+    integer :: mb = 0, nb = 0          !! the block size, and the number of blocks
+contains
+    private
+    procedure, public :: initialize => lsoibt_initialize
+    procedure :: call_driver => lsoibt_call_driver
+    procedure :: work_sizes => lsoibt_work_sizes
+    procedure :: set_inputs => lsoibt_set_inputs
+    procedure, public :: call_lsoibt_adda => lsoibt_call_lsoibt_adda   ! (internal)
+    procedure, public :: call_lsoibt_jac => lsoibt_call_lsoibt_jac     ! (internal)
+end type lsoibt_solver
+
+!> DLSODIS: A(t,y) dy/dt = g(t,y), with sparse matrices.
+type, extends(implicit_solver), public :: lsodis_solver
+    private
+    procedure(ode_sparse_add_a), pointer, nopass :: adda => null()
+    procedure(ode_sparse_residual_jacobian), pointer, nopass :: jac => null()  !! (optional)
+    integer :: mf = 0                  !! MF = 100*MOSS + 10*METH + MITER
+    integer, allocatable :: ia(:), ja(:)  !! the structure of A (if given)
+    integer, allocatable :: ic(:), jc(:)  !! the structure of dr/dy (if given)
+    integer :: nnz = 0                 !! the estimate of the nonzeros, for the work space
+contains
+    private
+    procedure, public :: initialize => lsodis_initialize
+    procedure :: call_driver => lsodis_call_driver
+    procedure :: work_sizes => lsodis_work_sizes
+    procedure :: set_inputs => lsodis_set_inputs
+    procedure :: add_stats => lsodis_add_stats
+    procedure, public :: call_lsodis_adda => lsodis_call_lsodis_adda   ! (internal)
+    procedure, public :: call_lsodis_jac => lsodis_call_lsodis_jac     ! (internal)
+end type lsodis_solver
 
 !> DLSODPK: dy/dt = f(t,y), with the Adams or BDF method, and Newton
 !! iteration with a preconditioned Krylov method for the linear systems
@@ -675,7 +837,7 @@ subroutine run(me, tout, itask)
     if (istate == 2 .or. istate == 3) then
         me%changed = .false.
         me%istate = 2
-        if (istate == 3) me%istat = ODE_ROOT
+        if (istate == 3) me%istat = me%interrupt_status()
     else if (istate < 0) then
         me%istat = istate
         select case (istate)
@@ -691,6 +853,12 @@ subroutine run(me, tout, itask)
             me%msg = 'repeated corrector convergence failures, or with |h| = hmin'
         case (ODE_ZERO_ERROR_WEIGHT)
             me%msg = 'an error weight became zero'
+        case (ODE_RES_ERROR)
+            me%msg = 'res kept returning an error (ires = 3)'
+        case (ODE_INITIAL_YDOT_FAILED)
+            me%msg = 'the initial dy/dt could not be computed (A singular, or an error from res)'
+        case (ODE_SPARSE_SOLVER_ERROR)
+            me%msg = 'a fatal error of the sparse solver'
         case default
             me%msg = 'error'
         end select
@@ -711,6 +879,29 @@ subroutine setup_check(me)
     me%started = .false.
 end subroutine setup_check
 
+!> The common part of the setup: the number of equations, and all the
+!! settings back to their defaults.
+subroutine reset_settings(me, n)
+    class(ode_solver), intent(inout) :: me
+    integer, intent(in) :: n
+    me%n = n
+    if (allocated(me%rtol)) deallocate (me%rtol)
+    if (allocated(me%atol)) deallocate (me%atol)
+    me%h0 = 0.0_wp
+    me%hmin = 0.0_wp
+    me%hmax = 0.0_wp
+    me%max_order = 0
+    me%max_steps = 0
+    me%max_warnings = 0
+    me%use_tcrit = .false.
+end subroutine reset_settings
+
+!> The status of a return with ISTATE = 3: a root (DLSODAR, DLSODKR).
+pure integer function interrupt_status(me)
+    class(ode_solver), intent(in) :: me
+    interrupt_status = ODE_ROOT
+end function interrupt_status
+
 !> Record an error of the use of the solver.
 subroutine set_error(me, msg)
     class(ode_solver), intent(inout) :: me
@@ -729,7 +920,7 @@ subroutine setup(me, n, f, jac, ml, mu)
     procedure(ode_rhs) :: f
     procedure(ode_jacobian), optional :: jac
     integer, intent(in), optional :: ml, mu
-    me%n = n
+    call me%reset_settings(n)
     me%f => f
     me%jac => null()
     if (present(jac)) me%jac => jac
@@ -738,15 +929,6 @@ subroutine setup(me, n, f, jac, ml, mu)
     me%mu = 0
     if (present(ml)) me%ml = ml
     if (present(mu)) me%mu = mu
-    if (allocated(me%rtol)) deallocate (me%rtol)
-    if (allocated(me%atol)) deallocate (me%atol)
-    me%h0 = 0.0_wp
-    me%hmin = 0.0_wp
-    me%hmax = 0.0_wp
-    me%max_order = 0
-    me%max_steps = 0
-    me%max_warnings = 0
-    me%use_tcrit = .false.
     me%initialized = .true.
 end subroutine setup
 
@@ -1194,28 +1376,11 @@ end subroutine set_jacobian_threshold
 subroutine lsodes_work_sizes(me, lrw, liw)
     class(lsodes_solver), intent(in) :: me
     integer, intent(out) :: lrw, liw
-    integer, parameter :: lenrat = 2   ! (as in DLSODES)
-    integer :: meth, miter, moss, maxord, lwm, nnz
-    integer, parameter :: mord(2) = [12, 5]
+    integer :: meth, miter, moss
     moss = me%mf/100
     meth = (me%mf - 100*moss)/10
     miter = mod(me%mf, 10)
-    maxord = mord(meth)
-    if (me%max_order > 0) maxord = min(me%max_order, maxord)
-    nnz = me%nnz
-    if (nnz <= 0) nnz = min(me%n, 10)*me%n   ! (a guess)
-    nnz = 2*nnz                              ! (an allowance for the fill-in)
-    select case (miter)
-    case (1)
-        lwm = 2*nnz + 2*me%n + (nnz + 9*me%n)/lenrat
-    case (2)
-        lwm = 2*nnz + 2*me%n + (nnz + 10*me%n)/lenrat
-    case (3)
-        lwm = me%n + 2
-    case default
-        lwm = 0
-    end select
-    lrw = 20 + (maxord + 1)*me%n + 3*me%n + lwm
+    lrw = sparse_lrw(me%n, max_order(me, meth), miter, me%nnz)
     liw = 30
     if (moss == 0 .and. (miter == 1 .or. miter == 2)) liw = 31 + me%n + size(me%ja)
 end subroutine lsodes_work_sizes
@@ -1245,15 +1410,12 @@ subroutine lsodes_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     integer, allocatable, intent(inout) :: iwork(:)
     integer, intent(inout) :: istate
     integer :: istate0, k
-    real(wp), allocatable :: rw(:)
     istate0 = istate
     do k = 1, 30
         call dlsodes(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
                      rwork, size(rwork), iwork, size(iwork), no_sparse_jac, me%mf)
         if (.not. (istate == ODE_ILLEGAL_INPUT .and. iwork(17) > size(rwork))) exit
-        allocate (rw(max(iwork(17), size(rwork) + size(rwork)/2)), source=0.0_wp)
-        rw(1:size(rwork)) = rwork
-        call move_alloc(rw, rwork)
+        call enlarge(rwork, iwork(17))
         istate = istate0
     end do
 end subroutine lsodes_call_driver
@@ -1262,12 +1424,53 @@ end subroutine lsodes_call_driver
 subroutine lsodes_add_stats(me, st)
     class(lsodes_solver), intent(in) :: me
     type(ode_stats), intent(inout) :: st
-    st%nonzeros = me%iwork(19)
-    st%column_groups = me%iwork(20)
-    st%lu_decompositions = me%iwork(21)
-    st%nonzeros_l = me%iwork(25)
-    st%nonzeros_u = me%iwork(26)
+    call sparse_stats(me%iwork, st)
 end subroutine lsodes_add_stats
+
+!> The outputs of the sparse solvers (DLSODES, DLSODIS).
+pure subroutine sparse_stats(iwork, st)
+    integer, intent(in) :: iwork(:)
+    type(ode_stats), intent(inout) :: st
+    st%nonzeros = iwork(19)
+    st%column_groups = iwork(20)
+    st%lu_decompositions = iwork(21)
+    st%nonzeros_l = iwork(25)
+    st%nonzeros_u = iwork(26)
+end subroutine sparse_stats
+
+!> The RWORK length estimate of the sparse solvers (DLSODES, DLSODIS):
+!! their formula, with the estimated number of nonzeros (doubled, for the
+!! fill-in).
+pure integer function sparse_lrw(n, maxord, miter, nnz) result(lrw)
+    integer, intent(in) :: n, maxord, miter, nnz
+    integer, parameter :: lenrat = 2   ! (as in the drivers)
+    integer :: lwm, nz
+    nz = nnz
+    if (nz <= 0) nz = min(n, 10)*n   ! (a guess)
+    nz = 2*nz
+    select case (miter)
+    case (1)
+        lwm = 2*nz + 2*n + (nz + 9*n)/lenrat
+    case (2)
+        lwm = 2*nz + 2*n + (nz + 10*n)/lenrat
+    case (3)
+        lwm = n + 2
+    case default
+        lwm = 0
+    end select
+    lrw = 20 + (maxord + 1)*n + 3*n + lwm
+end function sparse_lrw
+
+!> Enlarge the real work space of a sparse solver (after it stopped with
+!! ISTATE = -3 and LENRW = iwork(17) > LRW).
+pure subroutine enlarge(rwork, lenrw)
+    real(wp), allocatable, intent(inout) :: rwork(:)
+    integer, intent(in) :: lenrw
+    real(wp), allocatable :: rw(:)
+    allocate (rw(max(lenrw, size(rwork) + size(rwork)/2)), source=0.0_wp)
+    rw(1:size(rwork)) = rwork
+    call move_alloc(rw, rwork)
+end subroutine enlarge
 
 !> JAC for the core: the user's jac, with the solver.
 recursive subroutine lsodes_call_lsodes_jac(me, jac, neq, t, y, j, ian, jan, pdj)
@@ -1277,6 +1480,472 @@ recursive subroutine lsodes_call_lsodes_jac(me, jac, neq, t, y, j, ian, jan, pdj
     real(wp) :: t, y(*), pdj(*)
     call me%sjac(me, t, y(1:me%n), j, pdj(1:me%n))
 end subroutine lsodes_call_lsodes_jac
+
+!*****************************************************************************
+! implicit_solver
+
+!> Common part of initialize: the problem, and the default settings.
+subroutine implicit_setup(me, n, res)
+    class(implicit_solver), intent(inout) :: me
+    integer, intent(in) :: n
+    procedure(ode_residual) :: res
+    call me%reset_settings(n)
+    me%res => res
+    if (allocated(me%ydoti)) deallocate (me%ydoti)
+    allocate (me%ydoti(n), source=0.0_wp)
+    me%ydot_given = .false.
+    me%initialized = .true.
+end subroutine implicit_setup
+
+!> Give dy/dt at the start (after start, before the first integrate or
+!! step). Otherwise it is computed, by solving A s = g(t0,y0), which needs
+!! A(t0,y0) to be nonsingular.
+subroutine set_initial_derivative(me, ydot0, status)
+    class(implicit_solver), intent(inout) :: me
+    real(wp), intent(in) :: ydot0(:)
+    integer, intent(out), optional :: status
+    me%istat = ODE_SUCCESS
+    me%msg = ''
+    if (.not. me%started .or. me%istate /= 1) then
+        call me%set_error('set_initial_derivative: only after start, before the integration')
+    else if (size(ydot0) /= me%n) then
+        call me%set_error('set_initial_derivative: size(ydot0) must be the number of equations')
+    else
+        me%ydoti = ydot0
+        me%ydot_given = .true.
+    end if
+    if (present(status)) status = me%istat
+end subroutine set_initial_derivative
+
+!> Before a call of the driver: the ISTATE of the first call (1 with dy/dt
+!! given, else 0), and YDOTI moved out of the object.
+subroutine begin_call(me, istate, ydoti)
+    class(implicit_solver), intent(inout) :: me
+    integer, intent(inout) :: istate
+    real(wp), allocatable, intent(out) :: ydoti(:)
+    if (istate == 1 .and. .not. me%ydot_given) istate = 0
+    call move_alloc(me%ydoti, ydoti)
+end subroutine begin_call
+
+!> A return with ISTATE = 3 means that res set ires = 2.
+pure integer function implicit_interrupt_status(me)
+    class(implicit_solver), intent(in) :: me
+    implicit_interrupt_status = ODE_RES_STOP
+end function implicit_interrupt_status
+
+!> RES for the core: the user's res, with the solver.
+recursive subroutine implicit_call_ode_res(me, res, neq, t, y, s, r, ires)
+    class(implicit_solver), intent(inout) :: me
+    procedure(ode_res) :: res
+    integer :: neq(*), ires
+    real(wp) :: t, y(*), s(*), r(*)
+    call me%res(me, t, y(1:me%n), s(1:me%n), r(1:me%n), ires)
+end subroutine implicit_call_ode_res
+
+!> The maximum order (as the drivers set it).
+pure integer function max_order(me, meth)
+    class(ode_solver), intent(in) :: me
+    integer, intent(in) :: meth
+    integer, parameter :: mord(2) = [12, 5]
+    max_order = mord(meth)
+    if (me%max_order > 0) max_order = min(me%max_order, max_order)
+end function max_order
+
+!*****************************************************************************
+! lsodi_solver
+
+!> Set up the problem (DLSODI): A(t,y) dy/dt = g(t,y), given the residual
+!! r = g - A*s, A (added by adda), and optionally dr/dy (jac). The matrices
+!! are banded if ml and mu are given.
+subroutine lsodi_initialize(me, n, res, adda, jac, method, jacobian, ml, mu, status)
+    class(lsodi_solver), intent(inout) :: me
+    integer, intent(in) :: n                               !! the number of equations
+    procedure(ode_residual) :: res                         !! the residual
+    procedure(ode_add_a) :: adda                           !! adds A
+    procedure(ode_residual_jacobian), optional :: jac      !! dr/dy
+    integer, intent(in), optional :: method                !! ODE_BDF (default) or ODE_ADAMS
+    integer, intent(in), optional :: jacobian              !! ODE_USER_JACOBIAN (default with jac)
+                                                           !! or ODE_INTERNAL_JACOBIAN
+    integer, intent(in), optional :: ml, mu                !! the band widths (banded matrices)
+    integer, intent(out), optional :: status
+    integer :: meth, miter
+    call me%setup_check()
+    meth = ODE_BDF
+    if (present(method)) meth = method
+    miter = merge(ODE_USER_JACOBIAN, ODE_INTERNAL_JACOBIAN, present(jac))
+    if (present(jacobian)) miter = jacobian
+    if (n < 1) then
+        call me%set_error('initialize: n must be at least 1')
+    else if (meth /= ODE_ADAMS .and. meth /= ODE_BDF) then
+        call me%set_error('initialize: method must be ODE_ADAMS or ODE_BDF')
+    else if (miter /= ODE_USER_JACOBIAN .and. miter /= ODE_INTERNAL_JACOBIAN) then
+        call me%set_error('initialize: jacobian must be ODE_USER_JACOBIAN or ODE_INTERNAL_JACOBIAN')
+    else if (miter == ODE_USER_JACOBIAN .and. .not. present(jac)) then
+        call me%set_error('initialize: jac is needed')
+    else if (present(ml) .neqv. present(mu)) then
+        call me%set_error('initialize: give both ml and mu, or neither')
+    end if
+    if (present(status)) status = me%istat
+    if (me%istat /= ODE_SUCCESS) return
+    me%banded = present(ml)
+    if (me%banded) miter = miter + 3
+    me%mf = 10*meth + miter
+    me%adda => adda
+    me%jac => null()
+    if (present(jac)) me%jac => jac
+    me%ml = 0
+    me%mu = 0
+    if (present(ml)) me%ml = ml
+    if (present(mu)) me%mu = mu
+    call me%implicit_setup(n, res)
+end subroutine lsodi_initialize
+
+!> The lengths of the work arrays (as DLSODI computes them).
+subroutine lsodi_work_sizes(me, lrw, liw)
+    class(lsodi_solver), intent(in) :: me
+    integer, intent(out) :: lrw, liw
+    integer :: lenwm
+    if (me%banded) then
+        lenwm = (2*me%ml + me%mu + 1)*me%n + 2
+    else
+        lenwm = me%n*me%n + 2
+    end if
+    lrw = 20 + (max_order(me, me%mf/10) + 1)*me%n + lenwm + 3*me%n
+    liw = 20 + me%n
+end subroutine lsodi_work_sizes
+
+!> DLSODI's conditional and optional inputs.
+subroutine lsodi_set_inputs(me)
+    class(lsodi_solver), intent(inout) :: me
+    me%iwork(5) = me%max_order
+    if (me%banded) then
+        me%iwork(1) = me%ml
+        me%iwork(2) = me%mu
+    end if
+end subroutine lsodi_set_inputs
+
+!> Call DLSODI.
+subroutine lsodi_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+    class(lsodi_solver), intent(inout) :: me
+    real(wp), intent(in) :: tout
+    integer, intent(in) :: itask
+    real(wp), intent(inout) :: y(:), t
+    real(wp), allocatable, intent(inout) :: rwork(:)
+    integer, allocatable, intent(inout) :: iwork(:)
+    integer, intent(inout) :: istate
+    real(wp), allocatable :: ydoti(:)
+    call me%begin_call(istate, ydoti)
+    call dlsodi(me, no_res, no_lsodi_adda, no_lsodi_jac, me%neq(), y, ydoti, t, tout, me%itol, me%rtol, &
+                me%atol, itask, istate, 1, rwork, size(rwork), iwork, size(iwork), me%mf)
+    call move_alloc(ydoti, me%ydoti)
+end subroutine lsodi_call_driver
+
+!> ADDA for the core: the user's adda, with the solver.
+recursive subroutine lsodi_call_lsodi_adda(me, adda, neq, t, y, ml, mu, p, nrowp)
+    class(lsodi_solver), intent(inout) :: me
+    procedure(lsodi_adda) :: adda
+    integer :: neq(*), ml, mu, nrowp
+    real(wp) :: t, y(*), p(nrowp, *)
+    if (me%banded) then
+        call me%adda(me, t, y(1:me%n), ml, mu, p(1:ml + mu + 1, 1:me%n))
+    else
+        call me%adda(me, t, y(1:me%n), ml, mu, p(1:me%n, 1:me%n))
+    end if
+end subroutine lsodi_call_lsodi_adda
+
+!> JAC for the core: the user's jac, with the solver.
+recursive subroutine lsodi_call_lsodi_jac(me, jac, neq, t, y, s, ml, mu, p, nrowp)
+    class(lsodi_solver), intent(inout) :: me
+    procedure(lsodi_jac) :: jac
+    integer :: neq(*), ml, mu, nrowp
+    real(wp) :: t, y(*), s(*), p(nrowp, *)
+    if (me%banded) then
+        call me%jac(me, t, y(1:me%n), s(1:me%n), ml, mu, p(1:ml + mu + 1, 1:me%n))
+    else
+        call me%jac(me, t, y(1:me%n), s(1:me%n), ml, mu, p(1:me%n, 1:me%n))
+    end if
+end subroutine lsodi_call_lsodi_jac
+
+!*****************************************************************************
+! lsoibt_solver
+
+!> Set up the problem (DLSOIBT): A(t,y) dy/dt = g(t,y) with nb blocks of
+!! mb equations (n = mb*nb), and A and dr/dy block tridiagonal.
+subroutine lsoibt_initialize(me, mb, nb, res, adda, jac, method, jacobian, status)
+    class(lsoibt_solver), intent(inout) :: me
+    integer, intent(in) :: mb                              !! the block size (at least 1)
+    integer, intent(in) :: nb                              !! the number of blocks (at least 4)
+    procedure(ode_residual) :: res                         !! the residual
+    procedure(ode_block_add_a) :: adda                     !! adds A
+    procedure(ode_block_jacobian), optional :: jac         !! dr/dy
+    integer, intent(in), optional :: method                !! ODE_BDF (default) or ODE_ADAMS
+    integer, intent(in), optional :: jacobian              !! ODE_USER_JACOBIAN (default with jac)
+                                                           !! or ODE_INTERNAL_JACOBIAN
+    integer, intent(out), optional :: status
+    integer :: meth, miter
+    call me%setup_check()
+    meth = ODE_BDF
+    if (present(method)) meth = method
+    miter = merge(ODE_USER_JACOBIAN, ODE_INTERNAL_JACOBIAN, present(jac))
+    if (present(jacobian)) miter = jacobian
+    if (mb < 1 .or. nb < 4) then
+        call me%set_error('initialize: mb must be at least 1, and nb at least 4')
+    else if (meth /= ODE_ADAMS .and. meth /= ODE_BDF) then
+        call me%set_error('initialize: method must be ODE_ADAMS or ODE_BDF')
+    else if (miter /= ODE_USER_JACOBIAN .and. miter /= ODE_INTERNAL_JACOBIAN) then
+        call me%set_error('initialize: jacobian must be ODE_USER_JACOBIAN or ODE_INTERNAL_JACOBIAN')
+    else if (miter == ODE_USER_JACOBIAN .and. .not. present(jac)) then
+        call me%set_error('initialize: jac is needed')
+    end if
+    if (present(status)) status = me%istat
+    if (me%istat /= ODE_SUCCESS) return
+    me%mf = 10*meth + miter
+    me%adda => adda
+    me%jac => null()
+    if (present(jac)) me%jac => jac
+    me%mb = mb
+    me%nb = nb
+    call me%implicit_setup(mb*nb, res)
+end subroutine lsoibt_initialize
+
+!> The lengths of the work arrays (as DLSOIBT computes them).
+subroutine lsoibt_work_sizes(me, lrw, liw)
+    class(lsoibt_solver), intent(in) :: me
+    integer, intent(out) :: lrw, liw
+    lrw = 20 + (max_order(me, me%mf/10) + 1)*me%n + 3*me%mb*me%mb*me%nb + 2 + 3*me%n
+    liw = 20 + me%n
+end subroutine lsoibt_work_sizes
+
+!> DLSOIBT's conditional and optional inputs.
+subroutine lsoibt_set_inputs(me)
+    class(lsoibt_solver), intent(inout) :: me
+    me%iwork(1) = me%mb
+    me%iwork(2) = me%nb
+    me%iwork(5) = me%max_order
+end subroutine lsoibt_set_inputs
+
+!> Call DLSOIBT.
+subroutine lsoibt_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+    class(lsoibt_solver), intent(inout) :: me
+    real(wp), intent(in) :: tout
+    integer, intent(in) :: itask
+    real(wp), intent(inout) :: y(:), t
+    real(wp), allocatable, intent(inout) :: rwork(:)
+    integer, allocatable, intent(inout) :: iwork(:)
+    integer, intent(inout) :: istate
+    real(wp), allocatable :: ydoti(:)
+    call me%begin_call(istate, ydoti)
+    call dlsoibt(me, no_res, no_lsoibt_adda, no_lsoibt_jac, me%neq(), y, ydoti, t, tout, me%itol, me%rtol, &
+                 me%atol, itask, istate, 1, rwork, size(rwork), iwork, size(iwork), me%mf)
+    call move_alloc(ydoti, me%ydoti)
+end subroutine lsoibt_call_driver
+
+!> ADDA for the core: the user's adda, with the solver.
+recursive subroutine lsoibt_call_lsoibt_adda(me, adda, neq, t, y, mb, nb, pa, pb, pc)
+    class(lsoibt_solver), intent(inout) :: me
+    procedure(lsoibt_adda) :: adda
+    integer :: neq(*), mb, nb
+    real(wp) :: t, y(*), pa(*), pb(*), pc(*)
+    call blocks(pa, pb, pc)
+contains
+    subroutine blocks(pa3, pb3, pc3)
+        real(wp) :: pa3(mb, mb, nb), pb3(mb, mb, nb), pc3(mb, mb, nb)
+        call me%adda(me, t, y(1:me%n), mb, nb, pa3, pb3, pc3)
+    end subroutine blocks
+end subroutine lsoibt_call_lsoibt_adda
+
+!> JAC for the core: the user's jac, with the solver.
+recursive subroutine lsoibt_call_lsoibt_jac(me, jac, neq, t, y, s, mb, nb, pa, pb, pc)
+    class(lsoibt_solver), intent(inout) :: me
+    procedure(lsoibt_jac) :: jac
+    integer :: neq(*), mb, nb
+    real(wp) :: t, y(*), s(*), pa(*), pb(*), pc(*)
+    call blocks(pa, pb, pc)
+contains
+    subroutine blocks(pa3, pb3, pc3)
+        real(wp) :: pa3(mb, mb, nb), pb3(mb, mb, nb), pc3(mb, mb, nb)
+        call me%jac(me, t, y(1:me%n), s(1:me%n), mb, nb, pa3, pb3, pc3)
+    end subroutine blocks
+end subroutine lsoibt_call_lsoibt_jac
+
+!*****************************************************************************
+! lsodis_solver
+
+!> Set up the problem (DLSODIS): A(t,y) dy/dt = g(t,y) with sparse
+!! matrices.
+!!
+!! The structure of A is given by ia and ja, or found from calls of adda;
+!! that of dr/dy is given by ic and jc (which needs ia and ja too), or found
+!! from calls of jac or of res (sparsity). Both are in compressed columns:
+!! the rows of the nonzeros of column j are ja(ia(j):ia(j+1)-1).
+subroutine lsodis_initialize(me, n, res, adda, jac, method, jacobian, sparsity, ia, ja, ic, jc, nnz, status)
+    class(lsodis_solver), intent(inout) :: me
+    integer, intent(in) :: n                                    !! the number of equations
+    procedure(ode_residual) :: res                              !! the residual
+    procedure(ode_sparse_add_a) :: adda                         !! adds the columns of A
+    procedure(ode_sparse_residual_jacobian), optional :: jac    !! the columns of dr/dy
+    integer, intent(in), optional :: method                     !! ODE_BDF (default) or ODE_ADAMS
+    integer, intent(in), optional :: jacobian                   !! ODE_USER_JACOBIAN (default with
+                                                                !! jac) or ODE_INTERNAL_JACOBIAN
+    integer, intent(in), optional :: sparsity                   !! of dr/dy: ODE_SPARSITY_GIVEN
+                                                                !! (default with ic and jc),
+                                                                !! ..._FROM_JAC (default with jac),
+                                                                !! or ..._FROM_RES
+    integer, intent(in), optional :: ia(:), ja(:)               !! the structure of A
+    integer, intent(in), optional :: ic(:), jc(:)               !! the structure of dr/dy
+    integer, intent(in), optional :: nnz                        !! an estimate of the number of
+                                                                !! nonzeros of A - c dr/dy (for the
+                                                                !! initial work space; it is
+                                                                !! enlarged if needed)
+    integer, intent(out), optional :: status
+    integer :: meth, miter, src, moss
+    logical :: a_given
+    call me%setup_check()
+    meth = ODE_BDF
+    if (present(method)) meth = method
+    miter = merge(ODE_USER_JACOBIAN, ODE_INTERNAL_JACOBIAN, present(jac))
+    if (present(jacobian)) miter = jacobian
+    a_given = present(ia) .and. present(ja)
+    if (present(ic) .and. present(jc)) then
+        src = ODE_SPARSITY_GIVEN
+    else
+        src = merge(ODE_SPARSITY_FROM_JAC, ODE_SPARSITY_FROM_RES, present(jac))
+    end if
+    if (present(sparsity)) src = sparsity
+    if (n < 1) then
+        call me%set_error('initialize: n must be at least 1')
+    else if (meth /= ODE_ADAMS .and. meth /= ODE_BDF) then
+        call me%set_error('initialize: method must be ODE_ADAMS or ODE_BDF')
+    else if (miter /= ODE_USER_JACOBIAN .and. miter /= ODE_INTERNAL_JACOBIAN) then
+        call me%set_error('initialize: jacobian must be ODE_USER_JACOBIAN or ODE_INTERNAL_JACOBIAN')
+    else if (src < 0 .or. src > 2) then
+        call me%set_error('initialize: illegal sparsity')
+    else if ((miter == ODE_USER_JACOBIAN .or. src == ODE_SPARSITY_FROM_JAC) .and. .not. present(jac)) then
+        call me%set_error('initialize: jac is needed')
+    else if (src == ODE_SPARSITY_GIVEN .and. .not. (a_given .and. present(ic) .and. present(jc))) then
+        call me%set_error('initialize: ia, ja, ic and jc are needed')
+    else if (a_given) then
+        if (.not. valid_structure(n, ia, ja)) &
+            call me%set_error('initialize: ia and ja are not a valid sparsity structure')
+    end if
+    if (me%istat == ODE_SUCCESS .and. src == ODE_SPARSITY_GIVEN) then
+        if (.not. valid_structure(n, ic, jc)) &
+            call me%set_error('initialize: ic and jc are not a valid sparsity structure')
+    end if
+    if (present(status)) status = me%istat
+    if (me%istat /= ODE_SUCCESS) return
+    select case (src)
+    case (ODE_SPARSITY_GIVEN)
+        moss = 0
+    case (ODE_SPARSITY_FROM_JAC)
+        moss = merge(3, 1, a_given)
+    case default
+        moss = merge(4, 2, a_given)
+    end select
+    me%mf = 100*moss + 10*meth + miter
+    me%adda => adda
+    me%jac => null()
+    if (present(jac)) me%jac => jac
+    if (allocated(me%ia)) deallocate (me%ia)
+    if (allocated(me%ja)) deallocate (me%ja)
+    if (allocated(me%ic)) deallocate (me%ic)
+    if (allocated(me%jc)) deallocate (me%jc)
+    me%nnz = 0
+    if (a_given) then
+        me%ia = ia
+        me%ja = ja(1:ia(n + 1) - 1)
+        me%nnz = size(me%ja)
+    end if
+    if (src == ODE_SPARSITY_GIVEN) then
+        me%ic = ic
+        me%jc = jc(1:ic(n + 1) - 1)
+        me%nnz = me%nnz + size(me%jc)
+    end if
+    if (present(nnz)) me%nnz = nnz
+    call me%implicit_setup(n, res)
+end subroutine lsodis_initialize
+
+!> The lengths of the work arrays. The real one is DLSODIS's formula with
+!! the estimated number of nonzeros, which is only a lower bound:
+!! call_driver enlarges it if the driver needs more.
+subroutine lsodis_work_sizes(me, lrw, liw)
+    class(lsodis_solver), intent(in) :: me
+    integer, intent(out) :: lrw, liw
+    integer :: moss, meth
+    moss = me%mf/100
+    meth = (me%mf - 100*moss)/10
+    lrw = sparse_lrw(me%n, max_order(me, meth), mod(me%mf, 10), me%nnz)
+    liw = 30
+    if (allocated(me%ja)) liw = 31 + me%n + size(me%ja)
+    if (allocated(me%jc)) liw = liw + 1 + me%n + size(me%jc)
+end subroutine lsodis_work_sizes
+
+!> DLSODIS's conditional and optional inputs.
+subroutine lsodis_set_inputs(me)
+    class(lsodis_solver), intent(inout) :: me
+    integer :: n, lc
+    n = me%n
+    me%iwork(5) = me%max_order
+    if (allocated(me%ia)) then
+        me%iwork(31:31 + n) = me%ia
+        me%iwork(32 + n:31 + n + size(me%ja)) = me%ja
+        if (allocated(me%ic)) then
+            lc = 31 + n + size(me%ja)
+            me%iwork(lc + 1:lc + n + 1) = me%ic
+            me%iwork(lc + n + 2:lc + n + 1 + size(me%jc)) = me%jc
+        end if
+    end if
+end subroutine lsodis_set_inputs
+
+!> Call DLSODIS. If the real work space is too small for the sparse matrix
+!! data (ISTATE = -3, with LENRW > LRW), it is enlarged and the call is
+!! repeated (DLSODIS has not started integrating then).
+subroutine lsodis_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+    class(lsodis_solver), intent(inout) :: me
+    real(wp), intent(in) :: tout
+    integer, intent(in) :: itask
+    real(wp), intent(inout) :: y(:), t
+    real(wp), allocatable, intent(inout) :: rwork(:)
+    integer, allocatable, intent(inout) :: iwork(:)
+    integer, intent(inout) :: istate
+    real(wp), allocatable :: ydoti(:)
+    integer :: istate0, k
+    call me%begin_call(istate, ydoti)
+    istate0 = istate
+    do k = 1, 30
+        call dlsodis(me, no_res, no_lsodis_adda, no_lsodis_jac, me%neq(), y, ydoti, t, tout, me%itol, &
+                     me%rtol, me%atol, itask, istate, 1, rwork, size(rwork), iwork, size(iwork), me%mf)
+        if (.not. (istate == ODE_ILLEGAL_INPUT .and. iwork(17) > size(rwork))) exit
+        call enlarge(rwork, iwork(17))
+        istate = istate0
+    end do
+    call move_alloc(ydoti, me%ydoti)
+end subroutine lsodis_call_driver
+
+!> DLSODIS's own outputs.
+subroutine lsodis_add_stats(me, st)
+    class(lsodis_solver), intent(in) :: me
+    type(ode_stats), intent(inout) :: st
+    call sparse_stats(me%iwork, st)
+end subroutine lsodis_add_stats
+
+!> ADDA for the core: the user's adda, with the solver.
+recursive subroutine lsodis_call_lsodis_adda(me, adda, neq, t, y, j, ia, ja, p)
+    class(lsodis_solver), intent(inout) :: me
+    procedure(lsodis_adda) :: adda
+    integer :: neq(*), j, ia(*), ja(*)
+    real(wp) :: t, y(*), p(*)
+    call me%adda(me, t, y(1:me%n), j, p(1:me%n))
+end subroutine lsodis_call_lsodis_adda
+
+!> JAC for the core: the user's jac, with the solver.
+recursive subroutine lsodis_call_lsodis_jac(me, jac, neq, t, y, s, j, ia, ja, pdj)
+    class(lsodis_solver), intent(inout) :: me
+    procedure(lsodis_jac) :: jac
+    integer :: neq(*), j, ia(*), ja(*)
+    real(wp) :: t, y(*), s(*), pdj(*)
+    call me%jac(me, t, y(1:me%n), s(1:me%n), j, pdj(1:me%n))
+end subroutine lsodis_call_lsodis_jac
 
 !*****************************************************************************
 ! lsodpk_solver
@@ -1551,6 +2220,48 @@ subroutine no_g(neq, t, y, ng, gout)
     real(wp) :: t, y(*), gout(*)
     error stop 'odepack: internal error (no_g called)'
 end subroutine no_g
+
+subroutine no_res(neq, t, y, s, r, ires)
+    integer :: neq(*), ires
+    real(wp) :: t, y(*), s(*), r(*)
+    error stop 'odepack: internal error (no_res called)'
+end subroutine no_res
+
+subroutine no_lsodi_adda(neq, t, y, ml, mu, p, nrowp)
+    integer :: neq(*), ml, mu, nrowp
+    real(wp) :: t, y(*), p(nrowp, *)
+    error stop 'odepack: internal error (no_lsodi_adda called)'
+end subroutine no_lsodi_adda
+
+subroutine no_lsodi_jac(neq, t, y, s, ml, mu, p, nrowp)
+    integer :: neq(*), ml, mu, nrowp
+    real(wp) :: t, y(*), s(*), p(nrowp, *)
+    error stop 'odepack: internal error (no_lsodi_jac called)'
+end subroutine no_lsodi_jac
+
+subroutine no_lsoibt_adda(neq, t, y, mb, nb, pa, pb, pc)
+    integer :: neq(*), mb, nb
+    real(wp) :: t, y(*), pa(*), pb(*), pc(*)
+    error stop 'odepack: internal error (no_lsoibt_adda called)'
+end subroutine no_lsoibt_adda
+
+subroutine no_lsoibt_jac(neq, t, y, s, mb, nb, pa, pb, pc)
+    integer :: neq(*), mb, nb
+    real(wp) :: t, y(*), s(*), pa(*), pb(*), pc(*)
+    error stop 'odepack: internal error (no_lsoibt_jac called)'
+end subroutine no_lsoibt_jac
+
+subroutine no_lsodis_adda(neq, t, y, j, ia, ja, p)
+    integer :: neq(*), j, ia(*), ja(*)
+    real(wp) :: t, y(*), p(*)
+    error stop 'odepack: internal error (no_lsodis_adda called)'
+end subroutine no_lsodis_adda
+
+subroutine no_lsodis_jac(neq, t, y, s, j, ia, ja, pdj)
+    integer :: neq(*), j, ia(*), ja(*)
+    real(wp) :: t, y(*), s(*), pdj(*)
+    error stop 'odepack: internal error (no_lsodis_jac called)'
+end subroutine no_lsodis_jac
 
 subroutine no_sparse_jac(neq, t, y, j, ian, jan, pdj)
     integer :: neq(*), j, ian(*), jan(*)

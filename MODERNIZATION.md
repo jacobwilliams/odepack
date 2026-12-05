@@ -425,7 +425,7 @@ solver object.
 |---|---|---|
 | 4a | All calls of user routines in the core go through `odepack_class`'s type-bound procedures; the user routine interfaces move to a module of their own (`odepack_callbacks`). | done |
 | 4b | `ode_solver` and `lsode_solver`, the `odepack` module; tests against the original calling sequence (same results). | done |
-| 4c | The other eight families. Done: `lsoda_solver`, `lsodar_solver`, `lsodpk_solver`, `lsodkr_solver`, `lsodes_solver`. | in progress |
+| 4c | The other eight families. | done |
 | 4d | `example/` and `test/` rewritten for the new API; `implicit-external = false`. | |
 | 4e | The solver's own work space; the shared real/integer storage of DLSODES and DLSODIS replaced by separate arrays (the end of the `c_f_pointer` views). | |
 | 4f | The user routines become procedure pointers in the solver state, called directly by the core (`me%f(me, t, y, ydot)`); the procedure arguments (`F`, `JAC`, `RES`, ...) threaded through the drivers, step routines and Jacobian routines, and the `call_<interface>` wrappers of 4a, are removed. The original calling sequences (`M_odepack`, for the compatibility harness) store the user's routines through adapters. | |
@@ -491,7 +491,7 @@ st = s%stats();  s%t();  s%y();  s%message()
   plus problem data in an extension, and the error statuses.
   `example/robertson.f90` is the DLSODE example with the new interface.
 
-Step 4c, so far:
+Step 4c:
 
 - `explicit_solver` (abstract, extends `ode_solver`) holds what the solvers
   for dy/dt = f(t,y) share: the user's `f` and `jac`, the band widths, and
@@ -553,6 +553,39 @@ Step 4c, so far:
   changed after the start (`ISTATE = 3`), and a work space that has to be
   enlarged) give bit-identical results and statistics with DLSODES. (It
   found bug 4.)
+- `implicit_solver` (abstract, extends `ode_solver`) holds what the
+  solvers for the linearly implicit A(t,y) dy/dt = g(t,y) share: the
+  residual `res(me, t, y, s, r, ires)` (r = g - A s), and the initial
+  dy/dt. By default it is computed (ISTATE = 0: A must be nonsingular at
+  the start); `set_initial_derivative(ydot0)` after `start` gives it
+  (ISTATE = 1). `ires = 2` from `res` returns `ODE_RES_STOP` (2; ISTATE =
+  3), and calling again goes on: the base type's `interrupt_status` gives
+  the status of an ISTATE = 3 return (`ODE_ROOT` otherwise). New error
+  statuses: `ODE_RES_ERROR` (-7), `ODE_INITIAL_YDOT_FAILED` (-8),
+  `ODE_SPARSE_SOLVER_ERROR` (-9).
+- `lsodi_solver` (DLSODI): `initialize(n, res, adda, jac, method,
+  jacobian, ml, mu)`; banded if `ml` and `mu` are given.
+  `adda(me, t, y, ml, mu, p)` adds A to `p`, and `jac(me, t, y, s, ml, mu,
+  p)` gives dr/dy, full (n,n) or banded (ml+mu+1,n) as in `lsode_solver`.
+- `lsoibt_solver` (DLSOIBT): `initialize(mb, nb, res, adda, jac, method,
+  jacobian)`, with `adda` and `jac` filling the blocks as
+  `pa(mb,mb,nb)`, `pb(...)`, `pc(...)` (rank 3, instead of the flat arrays
+  of the original).
+- `lsodis_solver` (DLSODIS): `initialize(n, res, adda, jac, method,
+  jacobian, sparsity, ia, ja, ic, jc, nnz)`. The structure of A is given
+  (`ia`, `ja`) or found from `adda`; that of dr/dy is given (`ic`, `jc`),
+  or found from `jac` or `res` (`ODE_SPARSITY_FROM_RES`): MOSS 0 to 4
+  follow. `adda(me, t, y, j, p)` adds column j of A, `jac(me, t, y, s, j,
+  pdj)` gives column j of dr/dy. The work space is enlarged as for
+  `lsodes_solver` (the shared code: `sparse_lrw`, `enlarge`,
+  `sparse_stats`).
+- `test/test_implicit_solver.f90`: 33 configurations of the three
+  families (full and banded, user and internal Jacobians, Adams, every
+  MOSS, a mass matrix, dy/dt given, one step at a time, a stop by `res`,
+  A singular at the start, an enlarged work space, MAXORD changed after
+  the start) give bit-identical results and statistics with DLSODI,
+  DLSOIBT and DLSODIS. (DLSODIS does not have bug 4: DPRJIS always
+  evaluates the matrix.)
 - `test/test_krylov_solver.f90`: 33 configurations (the thirteen MF/JPRE
   combinations of `dlsodpk_test` for both families; no preconditioner
   routines; the Krylov options and MAXORD; one step at a time; a root, also
