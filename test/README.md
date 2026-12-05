@@ -29,7 +29,7 @@ Tests that check their results:
    not use it (strides, transposed solves, banded pivoting, a singular
    matrix, the scaling of DNRM2).
  + test_regressions.f90: regression tests for the bugs listed in
-   ../MODERNIZATION.md (with the original calling sequences, where the bugs
+   ../docs/MODERNIZATION.md (with the original calling sequences, where the bugs
    were).
 
 Only the comparison tests and test_regressions use the original calling

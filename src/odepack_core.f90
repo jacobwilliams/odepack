@@ -6157,7 +6157,7 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,s
     me%dls1%jcur = 0
     me%dls1%icf = 0
     delp = 0.0_wp
-    ires = 1   ! (tested after a failure also when RES was not called: see bug 2 in MODERNIZATION.md)
+    ires = 1   ! (tested after a failure also when RES was not called: see bug 2 in docs/MODERNIZATION.md)
 
     if ( me%dls1%jstart>0 ) then
         ! a new step, continuing from the last one

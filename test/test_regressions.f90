@@ -1,5 +1,5 @@
 !> Regression tests for bugs found during the modernization
-!! (see MODERNIZATION.md).
+!! (see docs/MODERNIZATION.md).
 !!
 !! 1. DRCHEK (root finding in DLSODAR and DLSODKR), from the earlier f90
 !!    conversion: with ITASK = 2, 3 or 5 the end of the root search

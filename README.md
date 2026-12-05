@@ -29,7 +29,7 @@ This is ODEPACK in modern Fortran, with an object-oriented interface:
   of the Fortran 77 code (with its bundled BLAS/LINPACK routines), and a
   compatibility harness checks it against the original sources from netlib.
   A few bugs of the original were fixed along the way (see
-  [MODERNIZATION.md](MODERNIZATION.md)).
+  [docs/MODERNIZATION.md](docs/MODERNIZATION.md)).
 * Free-form modern Fortran: modules, `implicit none` and intents everywhere,
   no `GO TO`, no `EQUIVALENCE`, no shared real/integer storage, no legacy
   compiler flags.
@@ -248,7 +248,7 @@ sources ([src/odepack_dlsode.f90](src/odepack_dlsode.f90), ...).
   `ford.md`: `pixi run doc` (which builds fdoc from source the first time,
   into `build/fdoc`). CI publishes it to the `gh-pages` branch:
   <https://jacobwilliams.github.io/odepack/>.
-* [MODERNIZATION.md](MODERNIZATION.md): how the code was modernized, phase by
+* [docs/MODERNIZATION.md](docs/MODERNIZATION.md): how the code was modernized, phase by
   phase, the design of the new interface, and the bugs found and fixed.
 
 ## History and credits
@@ -263,7 +263,7 @@ conversion to free-form Fortran was done with the plusFORT/spag tools, which
 the plusFORT team kindly made available for the evaluation. The
 modernization since then (modules, the solver state in a derived type, the
 new interface, the compatibility harness) is described in
-[MODERNIZATION.md](MODERNIZATION.md).
+[docs/MODERNIZATION.md](docs/MODERNIZATION.md).
 
 Reference: A. C. Hindmarsh, "ODEPACK, A Systematized Collection of ODE
 Solvers," in Scientific Computing, R. S. Stepleman et al. (eds.),

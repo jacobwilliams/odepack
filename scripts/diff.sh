@@ -13,15 +13,15 @@ fpm run --profile release --flag -g  --compiler nvfortran
 ################################################################################
 IFORT(){
    [ -f ccout ] && rm -f ccout 
-  #fpm run --profile release --flag -g0   --compiler ifort     --verbose --example $NAME >output/ifort/$NAME.txt
-   fpm run                   --flag -cpp  --compiler ifort               --example $NAME >output/ifort/$NAME.txt
-   [ -f ccount ] && mv ccout output/ifort/ccout.txt
+  #fpm run --profile release --flag -g0   --compiler ifort     --verbose --example $NAME >docs/output/ifort/$NAME.txt
+   fpm run                   --flag -cpp  --compiler ifort               --example $NAME >docs/output/ifort/$NAME.txt
+   [ -f ccount ] && mv ccout docs/output/ifort/ccout.txt
 }
 ################################################################################
 NVFORTRAN(){
    [ -f ccout ] && rm -f ccout 
-   fpm run --profile release --flag -g  --compiler nvfortran --verbose --example $NAME >output/nvfortran/$NAME.txt
-   [ -f ccount ] && mv ccout output/nvfortran/ccout.txt
+   fpm run --profile release --flag -g  --compiler nvfortran --verbose --example $NAME >docs/output/nvfortran/$NAME.txt
+   [ -f ccount ] && mv ccout docs/output/nvfortran/ccout.txt
 }
 ################################################################################
 GFORTRAN(){
@@ -49,8 +49,8 @@ GFORTRAN(){
    fpm run \
       --flag -g  \
       --flag -std=legacy \
-      --compiler gfortran  --verbose --example $NAME >output/gfortran/$NAME.txt
-   [ -f ccount ] && mv ccout output/gfortran/ccout.txt
+      --compiler gfortran  --verbose --example $NAME >docs/output/gfortran/$NAME.txt
+   [ -f ccount ] && mv ccout docs/output/gfortran/ccout.txt
 }
 ################################################################################
 
@@ -60,5 +60,5 @@ do
    time NVFORTRAN
    time GFORTRAN
 done
-diff -r output/ifort output/ifort_original
+diff -r docs/output/ifort docs/output/ifort_original
 exit

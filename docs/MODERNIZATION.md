@@ -7,11 +7,11 @@ plan, the conversion steps done so far, and the bugs found in the original
 code.
 
 - **Reference version:** the original netlib ODEPACK, kept unmodified in
-  [compat/odepack](compat/odepack).
+  [compat/odepack](../compat/odepack).
 - **Equivalence checks:** after every step, these must pass:
   - `pixi run fpm test`, the tests in `test/`;
   - `pixi run compat`, which compares against the F77 code byte for byte
-    (see [compat/README.md](compat/README.md)).
+    (see [compat/README.md](../compat/README.md)).
 
 ## Decisions
 
@@ -726,10 +726,10 @@ Done:
 ### In the original ODEPACK code
 
 Each fix is also applied to the F77 code, in
-[compat/patches/odepack-bugfixes.patch](compat/patches/odepack-bugfixes.patch)
+[compat/patches/odepack-bugfixes.patch](../compat/patches/odepack-bugfixes.patch)
 (so the compatibility harness compares like with like; `UNPATCHED=1` compares
 against the original), and has a regression test in
-[test/test_regressions.f90](test/test_regressions.f90).
+[test/test_regressions.f90](../test/test_regressions.f90).
 
 1. **DLSODPK and DLSODKR computed `SQRT(N)` in single precision.**
    - **Code:** `SQRTN = SQRT(REAL(N))` (the default `REAL` is single
