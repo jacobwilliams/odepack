@@ -29,6 +29,7 @@
 !! call s%integrate(0.4_wp, y, status)
 !!```
 module odepack
+use, intrinsic :: iso_c_binding, only: c_loc, c_f_pointer
 use odepack_kinds, only: wp
 use odepack_state, only: odepack_class
 use odepack_callbacks, only: ode_f, ode_jac, lsodes_jac, ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, lsoibt_jac, &
@@ -426,6 +427,7 @@ contains
     private
     procedure, public :: initialize => lsodes_initialize
     procedure, public :: set_jacobian_threshold
+    procedure, public :: sparsity => lsodes_sparsity
     procedure :: call_driver => lsodes_call_driver
     procedure :: work_sizes => lsodes_work_sizes
     procedure :: set_inputs => lsodes_set_inputs
@@ -502,6 +504,7 @@ contains
     procedure :: work_sizes => lsodis_work_sizes
     procedure :: set_inputs => lsodis_set_inputs
     procedure :: add_stats => lsodis_add_stats
+    procedure, public :: sparsity => lsodis_sparsity
     procedure, public :: call_lsodis_adda => lsodis_call_lsodis_adda   ! (internal)
     procedure, public :: call_lsodis_jac => lsodis_call_lsodis_jac     ! (internal)
 end type lsodis_solver
@@ -1189,7 +1192,7 @@ subroutine set_roots(me, ng, g)
 end subroutine set_roots
 
 !> After a return with status ODE_ROOT: roots(i) is 1 if g_i has a root
-!! there, else 0.
+!! there, else 0 (all 0 after any other return).
 pure function roots(me) result(jroot)
     class(lsodar_solver), intent(in) :: me
     integer, allocatable :: jroot(:)
@@ -1235,6 +1238,7 @@ subroutine lsodar_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     integer, allocatable :: jroot(:)
     if (.not. allocated(me%r%jroot)) allocate (me%r%jroot(0))
     call move_alloc(me%r%jroot, jroot)
+    jroot = 0   ! (the drivers set JROOT only at a root)
     call dlsodar(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
                  rwork, size(rwork), iwork, size(iwork), no_jac, me%jt, no_g, me%r%ng, jroot)
     call move_alloc(jroot, me%r%jroot)
@@ -1420,6 +1424,21 @@ subroutine lsodes_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     end do
 end subroutine lsodes_call_driver
 
+!> The sparsity structure of the iteration matrix (after the first step,
+!! with a user or internal Jacobian): the rows of the nonzeros of column j
+!! are jan(ian(j):ian(j+1)-1).
+subroutine lsodes_sparsity(me, ian, jan)
+    class(lsodes_solver), intent(in) :: me
+    integer, allocatable, intent(out) :: ian(:), jan(:)
+    integer :: miter
+    miter = mod(me%mf, 10)
+    if (.not. allocated(me%iwork) .or. miter == 0 .or. miter == 3) then
+        allocate (ian(0), jan(0))
+        return
+    end if
+    call sparse_structure(me%rwork, me%iwork, me%n, ian, jan)
+end subroutine lsodes_sparsity
+
 !> DLSODES's own outputs.
 subroutine lsodes_add_stats(me, st)
     class(lsodes_solver), intent(in) :: me
@@ -1437,6 +1456,25 @@ pure subroutine sparse_stats(iwork, st)
     st%nonzeros_l = iwork(25)
     st%nonzeros_u = iwork(26)
 end subroutine sparse_stats
+
+!> The sparsity structure of the iteration matrix used by a sparse solver
+!! (IAN, JAN, in its work space): the rows of the nonzeros of column j are
+!! jan(ian(j):ian(j+1)-1). Empty before the structure is determined.
+subroutine sparse_structure(rwork, iwork, n, ian, jan)
+    real(wp), intent(in), target :: rwork(:)
+    integer, intent(in) :: iwork(:), n
+    integer, allocatable, intent(out) :: ian(:), jan(:)
+    integer, pointer :: iwk(:)
+    integer, parameter :: lenrat = storage_size(1.0_wp)/storage_size(1)
+    if (iwork(23) < 1 .or. iwork(24) < 1 .or. iwork(19) < 1) then
+        allocate (ian(0), jan(0))
+        return
+    end if
+    ! (the integer view of RWORK(21:), where the drivers keep them)
+    call c_f_pointer(c_loc(rwork(21)), iwk, [lenrat*(size(rwork) - 20)])
+    ian = iwk(iwork(23):iwork(23) + n)
+    jan = iwk(iwork(24):iwork(24) + iwork(19) - 1)
+end subroutine sparse_structure
 
 !> The RWORK length estimate of the sparse solvers (DLSODES, DLSODIS):
 !! their formula, with the estimated number of nonzeros (doubled, for the
@@ -1922,6 +1960,18 @@ subroutine lsodis_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     call move_alloc(ydoti, me%ydoti)
 end subroutine lsodis_call_driver
 
+!> The sparsity structure of the iteration matrix (after the first step):
+!! the rows of the nonzeros of column j are jan(ian(j):ian(j+1)-1).
+subroutine lsodis_sparsity(me, ian, jan)
+    class(lsodis_solver), intent(in) :: me
+    integer, allocatable, intent(out) :: ian(:), jan(:)
+    if (.not. allocated(me%iwork)) then
+        allocate (ian(0), jan(0))
+        return
+    end if
+    call sparse_structure(me%rwork, me%iwork, me%n, ian, jan)
+end subroutine lsodis_sparsity
+
 !> DLSODIS's own outputs.
 subroutine lsodis_add_stats(me, st)
     class(lsodis_solver), intent(in) :: me
@@ -2155,7 +2205,7 @@ subroutine lsodkr_set_roots(me, ng, g)
 end subroutine lsodkr_set_roots
 
 !> After a return with status ODE_ROOT: roots(i) is 1 if g_i has a root
-!! there, else 0.
+!! there, else 0 (all 0 after any other return).
 pure function lsodkr_roots(me) result(jroot)
     class(lsodkr_solver), intent(in) :: me
     integer, allocatable :: jroot(:)
@@ -2180,6 +2230,7 @@ subroutine lsodkr_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     integer, allocatable :: jroot(:)
     if (.not. allocated(me%r%jroot)) allocate (me%r%jroot(0))
     call move_alloc(me%r%jroot, jroot)
+    jroot = 0   ! (the drivers set JROOT only at a root)
     call dlsodkr(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
                  rwork, size(rwork), iwork, size(iwork), no_kr_jac, no_psol, me%mf, no_g, me%r%ng, jroot)
     call move_alloc(jroot, me%r%jroot)

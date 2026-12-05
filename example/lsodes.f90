@@ -27,275 +27,198 @@
 !! If the errors are too large, or other difficulty occurs,
 !! a warning message is printed.
 !! All output is on unit lout, which is data-loaded to 6 below.
+!!
+!! This version uses the odepack module (the object-oriented interface),
+!! with lsodes_solver; its output is that of the original demo.
+!! The original demo solved each case a second time with the work array
+!! lengths computed on the first run (LENRW, LENIW), as a check on these.
+!! The solver now sizes its work arrays itself, but the second run (to
+!! t = 1) is kept, and the lengths are printed as before. The structure
+!! descriptor arrays (IAN, JAN) are printed from the solver's sparsity().
 !-----------------------------------------------------------------------
 program lsodes
-use M_odepack
-use, intrinsic :: iso_c_binding, only: c_loc, c_f_pointer
+use odepack
 implicit none
-integer,parameter :: dp=kind(0.0d0)
-!
-real(kind=dp) :: atol , erm , ero , hu , rtol , t , tout
-integer :: i , igrid , iopt , iout , irun , istate , itask ,      &
-               & itol , j , k , l , leniw , lenrw , liw , lrw , m ,     &
-               & meth , mf , miter , moss , neq , nerr , nfe , nfea ,   &
-               & ngp , nje , nlu , nnz , nout , nqu , nst , nzl , nzu
-integer , dimension(10) :: ia
-integer , dimension(90) :: iwork
-integer , dimension(50) :: ja
-integer , save :: lout
-real(kind=dp) , dimension(1000), target :: rwork
-integer, pointer :: iwk(:)   ! integer view of rwork(21:), where DLSODES keeps IAN/JAN
-real(kind=dp) , dimension(9) :: y
-external fdem , jdem
-external ssout
-external edit
-!
-equivalence (ia(1),iwork(31))
-equivalence (ja(1),iwork(41))
-data lout/6/
-!
-! Write heading and set fixed parameters.
-      write (lout,                                                      &
-            &"(/,'Demonstration problem for the DLSODES package',/,/)")
-      nerr = 0
-      igrid = 3
-      neq = igrid**2
-      t = 0.0d0
-      itol = 1
-      rtol = 0.0d0
-      atol = 1.0d-5
-      itask = 1
-      iopt = 0
-      do i = 1 , neq
-         y(i) = i
-      enddo
-      ia(1) = 1
-      k = 1
-      do m = 1 , igrid
-         do l = 1 , igrid
-            j = l + (m-1)*igrid
-            if ( m>1 ) then
-               ja(k) = j - igrid
-               k = k + 1
-            endif
-            if ( l>1 ) then
-               ja(k) = j - 1
-               k = k + 1
-            endif
-            ja(k) = j
-            k = k + 1
-            if ( l<igrid ) then
-               ja(k) = j + 1
-               k = k + 1
-            endif
-            ia(j+1) = k
-         enddo
-      enddo
-      write (lout,99001) neq , t , rtol , atol , (y(i),i=1,neq)
-99001 format (' neq =',i4,5x,'t0 =',f4.1,5x,'rtol =',d12.3,5x,'atol =', &
-            & d12.3//' Initial y vector =  ',9f5.1)
-!
-! Loop over all relevant values of mf.
-      do moss = 0 , 2
-         do meth = 1 , 2
-            do miter = 0 , 3
-               if ( .not.((miter==0 .or. miter==3) .and. moss/=0) ) then
-                  mf = 100*moss + 10*meth + miter
-                  write (lout,99008)
-         ! First run: nominal work array lengths, 3 output points.
-                  irun = 1
-                  lrw = 1000
-                  liw = 90
-                  nout = 3
-                  do
-                     write (lout,99002) mf , lrw , liw
-99002                format (//'Run with mf =',i4,'.',5x,               &
-                            &'Input work lengths lrw, liw =',2i6/)
-                     do i = 1 , neq
-                        y(i) = i
-                     enddo
-                     t = 0.0d0
-                     tout = 1.0d0
-                     istate = 1
-                     ero = 0.0d0
-         ! Loop over output points.  Do output and accuracy check at each.
-                     do iout = 1 , nout
-                        call dlsodes(fdem,[neq],y,t,tout,itol,[rtol],[atol],  &
-                                   & itask,istate,iopt,rwork,lrw,iwork, &
-                                   & liw,jdem,mf)
-                        nst = iwork(11)
-                        hu = rwork(11)
-                        nqu = iwork(14)
-                        call edit(y,iout,erm)
-                        write (lout,99003) t , nst , hu , nqu , erm ,   &
-                             & (y(i),i=1,neq)
-99003                   format ('At t =',f5.1,3x,'nst =',i4,3x,'hu =',  &
-                              & d12.3,3x,'nqu =',i3,3x,' max. err. =',  &
-                              & d11.3/'  y array =    ',4d15.6/5d15.6)
-                        if ( istate<0 ) exit
-                        erm = erm/atol
-                        ero = max(ero,erm)
-                        if ( erm>100.0d0 ) then
-                           write (lout,99004)
-99004                      format (//                                   &
-                              &' Warning: error exceeds 100 * tolerance'&
-                             & //)
-                           nerr = nerr + 1
-                        endif
-                        tout = tout + 1.0d0
-                     enddo
-                     if ( istate<0 ) nerr = nerr + 1
-                     if ( irun==2 ) exit
-         ! Print final statistics (first run only)
-                     nst = iwork(11)
-                     nfe = iwork(12)
-                     nje = iwork(13)
-                     lenrw = iwork(17)
-                     leniw = iwork(18)
-                     nnz = iwork(19)
-                     ngp = iwork(20)
-                     nlu = iwork(21)
-                     nzl = iwork(25)
-                     nzu = iwork(26)
-                     nfea = nfe
-                     if ( miter==2 ) nfea = nfe - ngp*nje
-                     if ( miter==3 ) nfea = nfe - nje
-                     write (lout,99005) lenrw , leniw , nst , nfe ,     &
-                                      & nfea , nje , ero
-99005                format (/'Final statistics for this run:'/         &
-                            &' rwork size =',i4,'   iwork size =',      &
-                            &i4/' number of steps =',                   &
-                            &i5/' number of f-s   =',                   &
-                            &i5/' (excluding J-s) =',                   &
-                            &i5/' number of J-s   =',                   &
-                            &i5/' error overrun =',d10.2)
-                     if ( miter==1 .or. miter==2 ) write (lout,99006)   &
-                        & nnz , ngp , nlu , nzl , nzu
-99006                format (' number of nonzeros in J = ',             &
-                            &i5/' number of J index groups =',          &
-                            &i5/' number of LU decomp-s    =',          &
-                            &i5/' nonzeros in strict lower factor =',   &
-                            &i5/' nonzeros in strict upper factor =',i5)
-                     if ( istate<0 ) exit
-                     if ( miter==1 .or. miter==2 ) then
-                        call c_f_pointer(c_loc(rwork(21)), iwk, [2*(size(rwork)-20)])
-                        call ssout(neq,iwk,iwork,lout)
-                     endif
-         ! Return for second run: minimal work array lengths, 1 output point.
-                     irun = irun + 1
-                     lrw = lenrw
-                     liw = leniw
-                     nout = 1
-                  enddo
-               endif
-            enddo
-         enddo
-      enddo
-!
-      write (lout,99008)
-      write (lout,99007) nerr
-99007 format (//'Number of errors encountered =',i3)
-99008 format (//80('*'))
-end program lsodes
 
-subroutine fdem(neq,t,y,ydot)
-implicit none
-integer,parameter :: dp=kind(0.0d0)
-!
-integer :: neq
-real(kind=dp) :: t
-real(kind=dp) , dimension(neq) :: y
-real(kind=dp) , dimension(neq) :: ydot
-!
-integer :: i , j , l , m
-integer , save :: igrid
-!
-data igrid/3/
-      do i = 1 , neq
-         ydot(i) = 0.0d0
-      enddo
-      do m = 1 , igrid
-         do l = 1 , igrid
-            j = l + (m-1)*igrid
-            if ( m/=1 ) ydot(j-igrid) = ydot(j-igrid) + y(j)
-            if ( l/=1 ) ydot(j-1) = ydot(j-1) + y(j)
-            ydot(j) = ydot(j) - 4.0d0*y(j)
-            if ( l/=igrid ) ydot(j+1) = ydot(j+1) + y(j)
-         enddo
-      enddo
+integer, parameter :: igrid = 3, neq = igrid**2
+real(wp), parameter :: rtol = 0.0_wp, atol = 1.0e-5_wp
+
+type(lsodes_solver) :: s
+type(ode_stats) :: st
+real(wp) :: erm, ero, t, tout, y(neq)
+integer :: i, iout, irun, j, k, l, m, meth, mf, miter, moss, nerr, nfea, nout, lrw, liw, istat
+integer :: ia(neq + 1), ja(50)
+integer, allocatable :: ian(:), jan(:)
+
+write (*, "(/,'Demonstration problem for the DLSODES package',/,/)")
+nerr = 0
+y = [(real(i, wp), i=1, neq)]
+! the structure of A, by columns
+ia(1) = 1
+k = 1
+do m = 1, igrid
+    do l = 1, igrid
+        j = l + (m - 1)*igrid
+        if (m > 1) then
+            ja(k) = j - igrid
+            k = k + 1
+        end if
+        if (l > 1) then
+            ja(k) = j - 1
+            k = k + 1
+        end if
+        ja(k) = j
+        k = k + 1
+        if (l < igrid) then
+            ja(k) = j + 1
+            k = k + 1
+        end if
+        ia(j + 1) = k
+    end do
+end do
+write (*, 99001) neq, 0.0_wp, rtol, atol, (y(i), i=1, neq)
+99001 format(' neq =', i4, 5x, 't0 =', f4.1, 5x, 'rtol =', d12.3, 5x, 'atol =', &
+             d12.3//' Initial y vector =  ', 9f5.1)
+
+! Loop over all relevant methods.
+do moss = 0, 2
+    do meth = 1, 2
+        do miter = 0, 3
+            if ((miter == 0 .or. miter == 3) .and. moss /= 0) cycle
+            mf = 100*moss + 10*meth + miter
+            write (*, 99008)
+            ! First run: 3 output points.
+            irun = 1
+            lrw = 1000
+            liw = 90
+            nout = 3
+            do
+                write (*, 99002) mf, lrw, liw
+99002           format(//'Run with mf =', i4, '.', 5x, &
+                       'Input work lengths lrw, liw =', 2i6/)
+                if (moss == 0) then
+                    call s%initialize(neq, fdem, jdem, method=meth, jacobian=miter, ia=ia, ja=ja)
+                else
+                    call s%initialize(neq, fdem, jdem, method=meth, jacobian=miter, sparsity=moss)
+                end if
+                call s%set_tolerances(rtol, atol)
+                call s%start(0.0_wp, [(real(i, wp), i=1, neq)])
+                tout = 1.0_wp
+                ero = 0.0_wp
+                ! Loop over output points. Do output and accuracy check at each.
+                do iout = 1, nout
+                    call s%integrate(tout, y, istat)
+                    st = s%stats()
+                    t = s%t()
+                    call edit(y, iout, erm)
+                    write (*, 99003) t, st%steps, st%last_step, st%last_order, erm, (y(i), i=1, neq)
+99003               format('At t =', f5.1, 3x, 'nst =', i4, 3x, 'hu =', &
+                           d12.3, 3x, 'nqu =', i3, 3x, ' max. err. =', &
+                           d11.3/'  y array =    ', 4d15.6/5d15.6)
+                    if (istat < 0) exit
+                    erm = erm/atol
+                    ero = max(ero, erm)
+                    if (erm > 100.0_wp) then
+                        write (*, 99004)
+99004                   format(//' Warning: error exceeds 100 * tolerance'//)
+                        nerr = nerr + 1
+                    end if
+                    tout = tout + 1.0_wp
+                end do
+                if (istat < 0) nerr = nerr + 1
+                if (irun == 2) exit
+                ! Print final statistics (first run only).
+                st = s%stats()
+                nfea = st%f_evaluations
+                if (miter == 2) nfea = st%f_evaluations - st%column_groups*st%jacobian_evaluations
+                if (miter == 3) nfea = st%f_evaluations - st%jacobian_evaluations
+                write (*, 99005) st%real_work, st%integer_work, st%steps, st%f_evaluations, nfea, &
+                    st%jacobian_evaluations, ero
+99005           format(/'Final statistics for this run:'/ &
+                       ' rwork size =', i4, '   iwork size =', &
+                       i4/' number of steps =', &
+                       i5/' number of f-s   =', &
+                       i5/' (excluding J-s) =', &
+                       i5/' number of J-s   =', &
+                       i5/' error overrun =', d10.2)
+                if (miter == 1 .or. miter == 2) write (*, 99006) st%nonzeros, st%column_groups, &
+                    st%lu_decompositions, st%nonzeros_l, st%nonzeros_u
+99006           format(' number of nonzeros in J = ', &
+                       i5/' number of J index groups =', &
+                       i5/' number of LU decomp-s    =', &
+                       i5/' nonzeros in strict lower factor =', &
+                       i5/' nonzeros in strict upper factor =', i5)
+                if (istat < 0) exit
+                if (miter == 1 .or. miter == 2) then
+                    call s%sparsity(ian, jan)
+                    write (*, 99009) ian
+99009               format(/' structure descriptor array ian ='/(20i4))
+                    write (*, 99010) jan
+99010               format(/' structure descriptor array jan ='/(20i4))
+                end if
+                ! Second run: 1 output point.
+                irun = irun + 1
+                lrw = st%real_work
+                liw = st%integer_work
+                nout = 1
+            end do
+        end do
+    end do
+end do
+
+write (*, 99008)
+write (*, 99007) nerr
+99007 format(//'Number of errors encountered =', i3)
+99008 format(//80('*'))
+
+contains
+
+subroutine fdem(me, t, y, ydot)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    real(wp), intent(out) :: ydot(:)
+    integer :: j, l, m
+    ydot = 0.0_wp
+    do m = 1, igrid
+        do l = 1, igrid
+            j = l + (m - 1)*igrid
+            if (m /= 1) ydot(j - igrid) = ydot(j - igrid) + y(j)
+            if (l /= 1) ydot(j - 1) = ydot(j - 1) + y(j)
+            ydot(j) = ydot(j) - 4.0_wp*y(j)
+            if (l /= igrid) ydot(j + 1) = ydot(j + 1) + y(j)
+        end do
+    end do
 end subroutine fdem
 
-subroutine jdem(neq,t,y,j,ia,ja,pdj)
-implicit none
-integer,parameter :: dp=kind(0.0d0)
-!
-integer :: neq
-real(kind=dp) :: t
-real(kind=dp) , dimension(neq) :: y
-integer :: j
-integer , dimension(*) :: ia
-integer , dimension(*) :: ja
-real(kind=dp) , dimension(neq) :: pdj
-!
-integer , save :: igrid
-integer :: l , m
-!
-data igrid/3/
-      m = (j-1)/igrid + 1
-      l = j - (m-1)*igrid
-      pdj(j) = -4.0d0
-      if ( m/=1 ) pdj(j-igrid) = 1.0d0
-      if ( l/=1 ) pdj(j-1) = 1.0d0
-      if ( l/=igrid ) pdj(j+1) = 1.0d0
+subroutine jdem(me, t, y, j, pdj)
+    !! column j of the Jacobian
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    integer, intent(in) :: j
+    real(wp), intent(inout) :: pdj(:)
+    integer :: l, m
+    m = (j - 1)/igrid + 1
+    l = j - (m - 1)*igrid
+    pdj(j) = -4.0_wp
+    if (m /= 1) pdj(j - igrid) = 1.0_wp
+    if (l /= 1) pdj(j - 1) = 1.0_wp
+    if (l /= igrid) pdj(j + 1) = 1.0_wp
 end subroutine jdem
 
-subroutine edit(y,iout,erm)
-implicit none
-integer,parameter :: dp=kind(0.0d0)
-!
-real(kind=dp) , dimension(*) :: y
-integer :: iout
-real(kind=dp) :: erm
-!
-real(kind=dp) :: er
-integer :: i
-integer , save :: neq
-real(kind=dp) , dimension(9,3) , save :: yex
-!
-data neq/9/
-data yex/6.687279d-01 , 9.901910d-01 , 7.603061d-01 ,           &
- & 8.077979d-01 , 1.170226d+00 , 8.810605d-01 , 5.013331d-01 ,  &
- & 7.201389d-01 , 5.379644d-01 , 1.340488d-01 , 1.917157d-01 ,  &
- & 1.374034d-01 , 1.007882d-01 , 1.437868d-01 , 1.028010d-01 ,  &
- & 3.844343d-02 , 5.477593d-02 , 3.911435d-02 , 1.929166d-02 ,  &
- & 2.735444d-02 , 1.939611d-02 , 1.055981d-02 , 1.496753d-02 ,  &
- & 1.060897d-02 , 2.913689d-03 , 4.128975d-03 , 2.925977d-03/
-      erm = 0.0d0
-      do i = 1 , neq
-         er = abs(y(i)-yex(i,iout))
-         erm = max(erm,er)
-      enddo
-      end subroutine edit
+subroutine edit(y, iout, erm)
+    !! the maximum error of y at t = iout
+    real(wp), intent(in) :: y(:)
+    integer, intent(in) :: iout
+    real(wp), intent(out) :: erm
+    real(wp), parameter :: yex(9, 3) = reshape([ &
+        6.687279e-01_wp, 9.901910e-01_wp, 7.603061e-01_wp, &
+        8.077979e-01_wp, 1.170226e+00_wp, 8.810605e-01_wp, 5.013331e-01_wp, &
+        7.201389e-01_wp, 5.379644e-01_wp, 1.340488e-01_wp, 1.917157e-01_wp, &
+        1.374034e-01_wp, 1.007882e-01_wp, 1.437868e-01_wp, 1.028010e-01_wp, &
+        3.844343e-02_wp, 5.477593e-02_wp, 3.911435e-02_wp, 1.929166e-02_wp, &
+        2.735444e-02_wp, 1.939611e-02_wp, 1.055981e-02_wp, 1.496753e-02_wp, &
+        1.060897e-02_wp, 2.913689e-03_wp, 4.128975e-03_wp, 2.925977e-03_wp], [9, 3])
+    erm = maxval(abs(y(1:neq) - yex(1:neq, iout)))
+end subroutine edit
 
-subroutine ssout(neq,iwk,iwork,lout)
-implicit none
-!
-integer :: neq
-integer , dimension(*) :: iwk
-integer , dimension(*) :: iwork
-integer :: lout
-!
-integer :: i , i1 , i2 , ipian , ipjan , nnz
-!
-      ipian = iwork(23)
-      ipjan = iwork(24)
-      nnz = iwork(19)
-      i1 = ipian
-      i2 = i1 + neq
-      write (lout,99001) (iwk(i),i=i1,i2)
-99001 format (/' structure descriptor array ian ='/(20i4))
-      i1 = ipjan
-      i2 = i1 + nnz - 1
-      write (lout,99002) (iwk(i),i=i1,i2)
-99002 format (/' structure descriptor array jan ='/(20i4))
-end subroutine ssout
+end program lsodes

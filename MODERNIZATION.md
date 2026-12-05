@@ -426,7 +426,7 @@ solver object.
 | 4a | All calls of user routines in the core go through `odepack_class`'s type-bound procedures; the user routine interfaces move to a module of their own (`odepack_callbacks`). | done |
 | 4b | `ode_solver` and `lsode_solver`, the `odepack` module; tests against the original calling sequence (same results). | done |
 | 4c | The other eight families. | done |
-| 4d | `example/` and `test/` rewritten for the new API; `implicit-external = false`. | |
+| 4d | `example/` and `test/` rewritten for the new API; `implicit-external = false`. Done: `example/`. | in progress |
 | 4e | The solver's own work space; the shared real/integer storage of DLSODES and DLSODIS replaced by separate arrays (the end of the `c_f_pointer` views). | |
 | 4f | The user routines become procedure pointers in the solver state, called directly by the core (`me%f(me, t, y, ydot)`); the procedure arguments (`F`, `JAC`, `RES`, ...) threaded through the drivers, step routines and Jacobian routines, and the `call_<interface>` wrappers of 4a, are removed. The original calling sequences (`M_odepack`, for the compatibility harness) store the user's routines through adapters. | |
 
@@ -591,6 +591,30 @@ Step 4c:
   routines; the Krylov options and MAXORD; one step at a time; a root, also
   one step at a time) give bit-identical results and statistics with DLSODPK
   and DLSODKR.
+
+Step 4d, so far:
+
+- The nine ODEPACK demo programs in `example/` use the odepack module.
+  Each prints exactly what the original printed (checked by diffing the
+  outputs before and after; the frozen F77-style copies in `compat/demos`
+  are unchanged). Their original header documentation is kept, with a
+  note on the new interface; problem data passed in common blocks became
+  host variables of the program.
+- Where the originals reached into the work arrays, the solvers now give
+  what was needed: `lsodes_solver%sparsity(ian, jan)` and
+  `lsodis_solver%sparsity(ian, jan)` (the structure descriptors IAN, JAN,
+  from IWORK(23), IWORK(24)); the second run of the DLSODES demo (a check
+  of LENRW and LENIW) is kept, though the solver sizes its own arrays.
+- The DLSODPK and DLSODKR demos kept data after Y (an array of length
+  2*NEQ, the interaction rates) and in common blocks (q3, q4), relying on
+  the last call of F; these are program variables now. Their
+  preconditioners use the library's DGEFA, DGESL, DAXPY, DCOPY, DSCAL
+  (`odepack_linalg`) and DVNORM (`odepack_norms`), so the arithmetic is
+  that of the originals.
+- `lsodar_solver` and `lsodkr_solver` clear JROOT before each call of the
+  driver (which sets it only at a root), so `roots()` is all 0 after a
+  return that is not at a root.
+- `example/` is formatted with fformat too (`pixi run format`).
 
 ### Phase 5 -- error reporting
 
