@@ -11,6 +11,8 @@ compat = "bash compat/run.sh"
 test-threads = "fpm test test_threads --flag -fopenmp"
 format = "fformat src test example compat/difftest.F90"
 format-check = "fformat --check src test example compat/difftest.F90"
+fdoc-build = { cmd = "bash scripts/build_fdoc.sh", description = "Build fdoc (the documentation generator) from source, into build/fdoc" }
+doc = { cmd = "build/fdoc/bin/fdoc ford.md", depends-on = ["fdoc-build"], description = "Generate the API documentation with fdoc (into docs/fpm-ford)" }
 
 [dependencies]
 gfortran = ">=16.2.0,<16.3"

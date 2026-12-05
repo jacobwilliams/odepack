@@ -13,9 +13,6 @@ jobs:
       with:
         submodules: recursive
 
-    - name: Setup Graphviz
-      uses: ts-graphviz/setup-graphviz@v1
-
     # gfortran, fpm, ford and lcov all come from the pixi environment
     # (pixi.toml), the same toolchain as for local builds.  gfortran 16 is
     # required by the FVODE dev-dependency.
@@ -59,13 +56,22 @@ jobs:
     #     token: ${{ secrets.CODECOV_TOKEN }}
     #     fail_ci_if_error: true
 
-    # - name: Build documentation
-    #   run: pixi run ford ./ford.md
+    # fdoc (https://github.com/jacobwilliams/fdoc) is built from source, at
+    # the version set in scripts/build_fdoc.sh, until it is on conda-forge;
+    # the build is cached, so it is only redone when that version changes.
+    - name: Cache fdoc
+      uses: actions/cache@v4
+      with:
+        path: build/fdoc
+        key: fdoc-${{ runner.os }}-${{ hashFiles('scripts/build_fdoc.sh', 'pixi.lock') }}
 
-    # - name: Deploy Documentation
-    #   if: github.ref == 'refs/heads/master'
-    #   uses: JamesIves/github-pages-deploy-action@v4.7.3
-    #   with:
-    #     branch: gh-pages # The branch the action should deploy to.
-    #     folder: doc  # The folder the action should deploy.
-    #     single-commit: true
+    - name: Build documentation (fdoc)
+      run: pixi run doc
+
+    - name: Deploy Documentation
+      if: github.ref == 'refs/heads/master'
+      uses: JamesIves/github-pages-deploy-action@v4.7.3
+      with:
+        branch: gh-pages # The branch the action should deploy to.
+        folder: docs/fpm-ford  # The folder the action should deploy.
+        single-commit: true

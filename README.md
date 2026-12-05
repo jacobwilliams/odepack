@@ -188,8 +188,7 @@ The comments in [src/odepack.f90](src/odepack.f90) document every argument.
 ## Building
 
 The library is an [fpm](https://fpm.fortran-lang.org) package. With
-[pixi](https://pixi.sh), which provides gfortran, fpm, FORD and the
-formatter:
+[pixi](https://pixi.sh), which provides gfortran, fpm and the formatter:
 
 ```bash
 pixi run fpm build --profile release
@@ -197,6 +196,7 @@ pixi run test               # the tests (fpm test --profile release)
 pixi run test-threads       # the OpenMP test
 pixi run compat             # the comparison with the original Fortran 77 code
 pixi run format-check       # the formatting (fformat)
+pixi run doc                # the API documentation (fdoc), in docs/fpm-ford
 pixi run fpm run --example robertson
 ```
 
@@ -237,9 +237,11 @@ sources ([src/odepack_dlsode.f90](src/odepack_dlsode.f90), ...).
 
 ## Documentation
 
-* The API documentation can be generated with
-  [FORD](https://github.com/Fortran-FOSS-Programmers/ford):
-  `pixi run ford ford.md`.
+* The API documentation is generated with
+  [fdoc](https://github.com/jacobwilliams/fdoc), from the FORD project file
+  `ford.md`: `pixi run doc` (which builds fdoc from source the first time,
+  into `build/fdoc`). CI publishes it to the `gh-pages` branch:
+  <https://jacobwilliams.github.io/odepack/>.
 * [MODERNIZATION.md](MODERNIZATION.md): how the code was modernized, phase by
   phase, the design of the new interface, and the bugs found and fixed.
 
