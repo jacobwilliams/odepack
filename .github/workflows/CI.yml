@@ -49,13 +49,13 @@ jobs:
     #     token: ${{ secrets.CODECOV_TOKEN }}
     #     fail_ci_if_error: true
 
-    - name: Build documentation
-      run: pixi run ford ./ford.md
+    # - name: Build documentation
+    #   run: pixi run ford ./ford.md
 
-    - name: Deploy Documentation
-      if: github.ref == 'refs/heads/master'
-      uses: JamesIves/github-pages-deploy-action@v4.7.3
-      with:
-        branch: gh-pages # The branch the action should deploy to.
-        folder: doc  # The folder the action should deploy.
-        single-commit: true
+    # - name: Deploy Documentation
+    #   if: github.ref == 'refs/heads/master'
+    #   uses: JamesIves/github-pages-deploy-action@v4.7.3
+    #   with:
+    #     branch: gh-pages # The branch the action should deploy to.
+    #     folder: doc  # The folder the action should deploy.
+    #     single-commit: true
