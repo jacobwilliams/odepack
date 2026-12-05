@@ -22,6 +22,12 @@ Tests that check their results:
    (interleaved, nested, copied) give exactly the results of each run alone.
  + test_threads.f90: the same integrations in parallel OpenMP threads
    (`pixi run test-threads`; without OpenMP it runs serially).
+ + test_api.f90: the odepack module beyond the comparisons: wrong use of each
+   solver type (statuses and messages), the accessors before and after an
+   integration, and the run-time error statuses.
+ + test_linalg.f90: the bundled BLAS/LINPACK subset in the ways ODEPACK does
+   not use it (strides, transposed solves, banded pivoting, a singular
+   matrix, the scaling of DNRM2).
  + test_regressions.f90: regression tests for the bugs listed in
    ../MODERNIZATION.md (with the original calling sequences, where the bugs
    were).
