@@ -26,6 +26,9 @@ jobs:
     - name: Test
       run: pixi run fpm test --compiler gfortran --profile release --flag -std=legacy
 
+    - name: Compatibility tests (against the original ODEPACK code)
+      run: pixi run compat
+
     # - name: Create coverage report
     #   run: |
     #     # fpm builds each set of flags in its own build/gfortran_<hash>

@@ -9,7 +9,7 @@ author: Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams
 author_email: urbanjost@comcast.net
 github: https://github.com/jacobwilliams/odepack
 media_dir: docs/images
-exclude_dir: archive
+exclude_dir: compat
              FODDER
              example
 css: docs/local.css

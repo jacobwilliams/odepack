@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+#
+# Compatibility tests: compare the library in src/ against the original
+# ODEPACK F77 code from netlib (compat/odepack, never edited).
+#
+#   Each program in compat/demos is built against both libraries and run;
+#   the output (printed at full precision) and the exit codes must be
+#   byte-identical.
+#
+# usage:   pixi run compat          (or: pixi run bash compat/run.sh)
+#   env:   FC       compiler (default gfortran)
+#          DEMOS    space-separated list of demos to run (default: all)
+#          COVERAGE=1  build the modern library with gcov instrumentation and
+#                      write line coverage to compat/build/new/*.gcov
+
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+root="$(dirname "$here")"
+src=${SRC_DIR:-$root/src}   # (another source tree can be tested instead)
+FC=${FC:-gfortran}
+# -O0: no FMA contraction or reordering, so that restructured code gives
+# the same rounding as the original.
+FL=(-g -O0 -fno-range-check)
+B="$here/build"
+
+rm -rf "$B"
+mkdir -p "$B/orig" "$B/new" "$B/out"
+
+# --- original library (netlib ODEPACK) ---------------------------------------
+# -fno-automatic: static locals, as the F77 compilers of its time had.
+(cd "$B/orig" && "$FC" -std=legacy -w -fno-automatic "${FL[@]}" \
+    -c "$here"/odepack/opkdmain.f "$here"/odepack/opkda1.f "$here"/odepack/opkda2.f) || exit 1
+orig_objs=(opkdmain.o opkda1.o opkda2.o)
+
+# --- modern library ----------------------------------------------------------
+# The library sources, in compilation order.
+new_srcs=(M_odepack.f90)
+NFL=("${FL[@]}")
+if [ -n "${COVERAGE:-}" ]; then NFL+=(--coverage); fi
+new_objs=()
+(cd "$B/new" && for f in "${new_srcs[@]}"; do
+    "$FC" "${NFL[@]}" -std=legacy -w -I"$src" -c "$src/$f" || exit 1
+done) || exit 1
+for f in "${new_srcs[@]}"; do new_objs+=("${f%.f90}.o"); done
+
+link() {  # compile and link a demo; hide the macOS linker's duplicate -rpath noise
+    "$FC" "$@" 2> >(grep -v "duplicate -rpath" >&2)
+}
+
+run() {  # run with a 60 second time limit, and at most 20 MB of output
+    (ulimit -f 40960; perl -e 'alarm 60; exec @ARGV' "$@")
+}
+
+demos=${DEMOS:-$(cd "$here/demos" && ls *.F90 | sed 's/\.F90$//')}
+fail=0
+for d in $demos; do
+    (cd "$B/orig" && link "${FL[@]}" -std=legacy -w -cpp "$here/demos/$d.F90" \
+        "${orig_objs[@]}" -o "$d") || { echo "$d: BUILD FAILED (orig)"; fail=1; continue; }
+    (cd "$B/new" && link "${NFL[@]}" -std=legacy -w -cpp -DNEWLIB "$here/demos/$d.F90" \
+        "${new_objs[@]}" -o "$d") || { echo "$d: BUILD FAILED (new)"; fail=1; continue; }
+    (cd "$B/out" && run "$B/orig/$d" > "$d.orig" 2>&1); r1=$?
+    (cd "$B/out" && run "$B/new/$d"  > "$d.new"  2>&1); r2=$?
+    if cmp -s "$B/out/$d.orig" "$B/out/$d.new" && [ "$r1" = "$r2" ]; then
+        echo "$d: same  ($(wc -l < "$B/out/$d.new" | tr -d ' ') lines)"
+    else
+        echo "$d: DIFFERENT (rc=$r1/$r2)  diff $B/out/$d.orig $B/out/$d.new"
+        diff "$B/out/$d.orig" "$B/out/$d.new" | head -20
+        fail=1
+    fi
+done
+
+if [ -n "${COVERAGE:-}" ]; then
+    (cd "$B/new" && gcov "${new_objs[@]/%.o/.gcda}" > /dev/null 2>&1)
+    echo "coverage: $B/new/*.gcov"
+fi
+
+if [ $fail = 0 ]; then echo "All compatibility tests PASSED"; else echo "Compatibility tests FAILED"; fi
+exit $fail

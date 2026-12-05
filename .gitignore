@@ -39,3 +39,8 @@ FODDER/*
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+
+/fdoc
+
+# compatibility harness build
+compat/build/
