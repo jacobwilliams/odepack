@@ -16,6 +16,12 @@ type dlss01
                      ipjgp = 0, ipigp = 0, ipr = 0, ipc = 0, ipic = 0, ipisp = 0, iprsp = 0
     integer       :: ipa = 0, lenyh = 0, lenyhm = 0, lenwk = 0, lreq = 0, lrat = 0, lrest = 0, lwmin = 0, moss = 0, msbj = 0, &
                      nslj = 0, ngp = 0, nlu = 0, nnz = 0, nsp = 0, nzl = 0, nzu = 0
+    !> The integer work space of the sparse solvers (DLSODES, DLSODIS): their
+    !! IWK, which the original code kept in RWORK(LWM:) (LRAT integers per
+    !! real). It has the same layout: integer k of the original's view of
+    !! RWORK(LWM:) is iwk(k).
+    integer, allocatable :: iwk(:)
+    integer, allocatable :: iwk_sav(:)   !! (a copy saved by DSRCMS)
 end type dlss01
 
 type dlsa01
@@ -86,6 +92,7 @@ public :: dsrcma
 public :: dsrcms
 public :: dsrcom
 public :: dsrcpk
+public :: take_iwk, give_iwk, trim_iwk
 contains
 recursive function return_dls1_real(me)
     class(odepack_class), intent(inout) :: me   !! the solver state
@@ -598,6 +605,12 @@ recursive subroutine dsrcms (me,rsav, isav, job)
 
         isav( 1 + lenils) = me%dlss%iplost
         isav( 2 + lenils) = me%dlss%iesp
+        ! (the integer work space, which the original kept in RWORK)
+        if (allocated(me%dlss%iwk)) then
+            me%dlss%iwk_sav = me%dlss%iwk
+        else if (allocated(me%dlss%iwk_sav)) then
+            deallocate (me%dlss%iwk_sav)
+        end if
         isav( 3 + lenils) = me%dlss%istatc
         isav( 4 + lenils) = me%dlss%iys
         isav( 5 + lenils) = me%dlss%iba
@@ -677,6 +690,11 @@ recursive subroutine dsrcms (me,rsav, isav, job)
         me%dlss%nsp     =  isav(32 + lenils)
         me%dlss%nzl     =  isav(33 + lenils)
         me%dlss%nzu     =  isav(34 + lenils)
+        if (allocated(me%dlss%iwk_sav)) then
+            me%dlss%iwk = me%dlss%iwk_sav
+        else if (allocated(me%dlss%iwk)) then
+            deallocate (me%dlss%iwk)
+        end if
     case default
 
         write(*,*)'<ERROR>*dsrcms* unknown value for JOB=',job
@@ -988,5 +1006,43 @@ recursive subroutine call_krylov_psol(me, psol, neq, t, y, fty, wk, hl0, wpre, i
     real(wp) :: t, y(*), fty(*), wk(*), hl0, wpre(*), b(*)
     call psol(neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
 end subroutine call_krylov_psol
+
+!> The integer work space of the sparse solvers, with at least n elements
+!! (the contents kept, new elements 0), moved out of the solver state for a
+!! call (as an argument next to me, it must not stay in me). give_iwk puts
+!! it back.
+subroutine take_iwk(me, n, iwk)
+    class(odepack_class), intent(inout) :: me
+    integer, intent(in) :: n
+    integer, allocatable, intent(out) :: iwk(:)
+    integer, allocatable :: tmp(:)
+    if (.not. allocated(me%dlss%iwk)) allocate (me%dlss%iwk(0))
+    if (size(me%dlss%iwk) < n) then
+        allocate (tmp(n), source=0)
+        tmp(1:size(me%dlss%iwk)) = me%dlss%iwk
+        call move_alloc(tmp, me%dlss%iwk)
+    end if
+    call move_alloc(me%dlss%iwk, iwk)
+end subroutine take_iwk
+
+!> Shrink the integer work space to n elements (after the preprocessing,
+!! which needs all the space there is, the rest of the solution needs only
+!! LRAT*LENWK).
+subroutine trim_iwk(me, n)
+    class(odepack_class), intent(inout) :: me
+    integer, intent(in) :: n
+    integer, allocatable :: tmp(:)
+    if (.not. allocated(me%dlss%iwk)) return
+    if (size(me%dlss%iwk) <= n) return
+    tmp = me%dlss%iwk(1:n)
+    call move_alloc(tmp, me%dlss%iwk)
+end subroutine trim_iwk
+
+!> Put the integer work space back (after take_iwk).
+subroutine give_iwk(me, iwk)
+    class(odepack_class), intent(inout) :: me
+    integer, allocatable, intent(inout) :: iwk(:)
+    call move_alloc(iwk, me%dlss%iwk)
+end subroutine give_iwk
 
 end module odepack_state

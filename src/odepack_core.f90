@@ -767,15 +767,13 @@ end subroutine dintdy
 !! if there was trouble in Subroutine DPREP.
 !-----------------------------------------------------------------------
 recursive subroutine diprep(me,Neq,Y,Rwork,Lrw,Ia,Ja,Ipflag,f,jac)
-    use, intrinsic :: iso_c_binding, only: c_loc, c_f_pointer
 
     class(odepack_class), intent(inout) :: me   !! the solver state
     integer                     :: Neq(*)
     real(wp)               :: Y(*)
     integer,intent(in)          :: Lrw
-    real(wp),intent(inout),target :: Rwork(Lrw)
-    integer, pointer :: iwm(:)   !! the integer view of RWORK(LWM:), where the sparse
-                                 !! solver keeps its integer data (LRAT integers per real)
+    real(wp),intent(inout) :: Rwork(Lrw)
+    integer, allocatable :: iwm(:)   !! the integer work space of the sparse solvers
     integer, intent(in) :: Ia(*)
     integer, intent(in) :: Ja(*)
     integer,intent(inout)       :: Ipflag
@@ -804,7 +802,7 @@ recursive subroutine diprep(me,Neq,Y,Rwork,Lrw,Ia,Ja,Ipflag,f,jac)
     ! external         :: jac
     ! ===============================================
     !  Call DPREP to do matrix preprocessing operations. --------------------
-    call c_f_pointer(c_loc(Rwork(me%dls1%lwm)), iwm, [me%dlss%lrat*(Lrw-me%dls1%lwm+1)])
+    call take_iwk(me, me%dlss%lrat*(Lrw-me%dls1%lwm+1), iwm)
     call dprep(me,Neq,Y, &
              & Rwork(me%dls1%lyh),Rwork(me%dls1%lsavf),Rwork(me%dls1%lewt), Rwork(me%dls1%lacor), &
              & Ia,Ja, &
@@ -812,9 +810,11 @@ recursive subroutine diprep(me,Neq,Y,Rwork,Lrw,Ia,Ja,Ipflag,f,jac)
              & iwm, &
              & Ipflag, &
              & f,jac)
+    call give_iwk(me, iwm)
 
     me%dlss%lenwk = max(me%dlss%lreq,me%dlss%lwmin)
     if ( Ipflag<0 ) return
+    call trim_iwk(me, me%dlss%lrat*me%dlss%lenwk)
     !  If DPREP was successful, move YH to end of required space for WM. ----
     lyhn = me%dls1%lwm + me%dlss%lenwk
     if ( lyhn>me%dls1%lyh ) return
@@ -859,16 +859,14 @@ end subroutine diprep
 !! if there was trouble in Subroutine DPREPI.
 !-----------------------------------------------------------------------
 recursive subroutine diprepi(me,Neq,Y,S,Rwork,Lrw,Ia,Ja,Ic,Jc,Ipflag,res,jac,adda)
-    use, intrinsic :: iso_c_binding, only: c_loc, c_f_pointer
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
     integer                        :: Neq(*)
     real(wp)                  :: Y(*)
     real(wp)                  :: S(*)
     integer, intent(in)           :: Lrw
-    real(wp), intent(inout), target :: Rwork(Lrw)
-    integer, pointer :: iwm(:)   !! the integer view of RWORK(LWM:), where the sparse
-                                 !! solver keeps its integer data (LRAT integers per real)
+    real(wp), intent(inout) :: Rwork(Lrw)
+    integer, allocatable :: iwm(:)   !! the integer work space of the sparse solvers
     integer, intent(in) :: Ia(*)
     integer, intent(in) :: Ja(*)
     integer, intent(in) :: Ic(*)
@@ -883,13 +881,15 @@ recursive subroutine diprepi(me,Neq,Y,S,Rwork,Lrw,Ia,Ja,Ic,Jc,Ipflag,res,jac,add
     Ipflag = 0
 
     !  Call DPREPI to do matrix preprocessing operations. -------------------
-    call c_f_pointer(c_loc(Rwork(me%dls1%lwm)), iwm, [me%dlss%lrat*(Lrw-me%dls1%lwm+1)])
+    call take_iwk(me, me%dlss%lrat*(Lrw-me%dls1%lwm+1), iwm)
     call dprepi(me,Neq,Y,S,Rwork(me%dls1%lyh),Rwork(me%dls1%lsavf),Rwork(me%dls1%lewt), &
               & Rwork(me%dls1%lacor),Ia,Ja,Ic,Jc,Rwork(me%dls1%lwm),iwm, &
               & Ipflag,res,jac,adda)
+    call give_iwk(me, iwm)
 
     me%dlss%lenwk = max(me%dlss%lreq,me%dlss%lwmin)
     if ( Ipflag < 0 ) return
+    call trim_iwk(me, me%dlss%lrat*me%dlss%lenwk)
 
     !  If DPREPI was successful, move YH to end of required space for WM. ---
     lyhn = me%dls1%lwm + me%dlss%lenwk

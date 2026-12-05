@@ -8189,7 +8189,6 @@ end subroutine dlsodar
 !
 !!-----------------------------------------------------------------------
 recursive subroutine dlsodes(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Mf)
-    use, intrinsic :: iso_c_binding, only: c_loc, c_f_pointer
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
     !
@@ -8215,9 +8214,8 @@ recursive subroutine dlsodes(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
     integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
     character(60) :: msg
     integer, dimension(*) :: Neq
-    real(wp), intent(inout), dimension(Lrw), target :: Rwork
-    integer, pointer :: iwm(:)   !! the integer view of RWORK(LWM:), where the sparse
-                                 !! solver keeps its integer data (LRAT integers per real)
+    real(wp), intent(inout), dimension(Lrw) :: Rwork
+    integer, allocatable :: iwm(:)   !! the integer work space of the sparse solvers
     real(wp), intent(inout) :: T
     real(wp), intent(in) :: Tout
     !
@@ -8897,13 +8895,14 @@ recursive subroutine dlsodes(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
             ! -----------------------------------------------------------------------
             !     CALL DSTODE(NEQ,Y,YH,NYH,YH,EWT,SAVF,ACOR,WM,WM,f,JAC,DPRJS,DSOLSS)
             ! -----------------------------------------------------------------------
-            call c_f_pointer(c_loc(Rwork(me%dls1%lwm)), iwm, [me%dlss%lrat*(Lrw-me%dls1%lwm+1)])
+            call take_iwk(me, me%dlss%lrat*me%dlss%lenwk, iwm)
             call dstode(me,Neq,Y, &
                       & Rwork(me%dls1%lyh), &
                       & me%dls1%nyh, &
                       & Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor), &
                       & Rwork(me%dls1%lwm), iwm, &
                       & f,jac,dprjs,dsolss)
+            call give_iwk(me, iwm)
             kgo = 1 - me%dls1%kflag
             select case (kgo)
             case (2)
@@ -13162,7 +13161,6 @@ end subroutine dlsodi
 !()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
 !==================================================================================================================================!
 recursive subroutine dlsodis(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
-    use, intrinsic :: iso_c_binding, only: c_loc, c_f_pointer
 
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
@@ -13181,9 +13179,8 @@ recursive subroutine dlsodis(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,I
     integer, intent(inout) :: Istate
     integer, intent(in) :: Iopt
     integer, intent(in) :: Lrw
-    real(wp),intent(inout),target :: Rwork(Lrw)
-    integer, pointer :: iwm(:)   !! the integer view of RWORK(LWM:), where the sparse
-                                 !! solver keeps its integer data (LRAT integers per real)
+    real(wp),intent(inout) :: Rwork(Lrw)
+    integer, allocatable :: iwm(:)   !! the integer work space of the sparse solvers
     integer, intent(in) :: Liw
     integer,intent(inout)        :: Iwork(Liw)
     integer, intent(in) :: Mf
@@ -13559,8 +13556,9 @@ recursive subroutine dlsodis(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,I
                                 !  Compute initial dy/dt, if necessary, and load it into YH.-------------
                                 lyd0 = me%dls1%lyh + me%dls1%n
                                 if ( Istate==0 ) then
-                                    call c_f_pointer(c_loc(Rwork(me%dls1%lwm)), iwm, [me%dlss%lrat*(Lrw-me%dls1%lwm+1)])
+                                    call take_iwk(me, me%dlss%lrat*me%dlss%lenwk, iwm)
                                     call dainvgs(me,Neq,T,Y,Rwork(me%dls1%lwm),iwm,Rwork(me%dls1%lacor),Rwork(lyd0),ier,res,adda)
+                                    call give_iwk(me, iwm)
                                     me%dls1%nfe = me%dls1%nfe + 1
                                     igo = ier + 1
                                     select case (igo)
@@ -13916,10 +13914,11 @@ recursive subroutine dlsodis(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,I
             !                  ADDA,JAC,DPRJIS,DSOLSS)
             !  Note: SAVF in DSTODI occupies the same space as YDOTI in DLSODIS.
             ! -----------------------------------------------------------------------
-            call c_f_pointer(c_loc(Rwork(me%dls1%lwm)), iwm, [me%dlss%lrat*(Lrw-me%dls1%lwm+1)])
+            call take_iwk(me, me%dlss%lrat*me%dlss%lenwk, iwm)
             call dstodi(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
                       & Ydoti,Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),           &
                       & Rwork(me%dls1%lwm),iwm,res,adda,jac,dprjis,dsolss)
+            call give_iwk(me, iwm)
             kgo = 1 - me%dls1%kflag
             select case (kgo)
             case (2)

@@ -29,7 +29,6 @@
 !! call s%integrate(0.4_wp, y, status)
 !!```
 module odepack
-use, intrinsic :: iso_c_binding, only: c_loc, c_f_pointer
 use odepack_kinds, only: wp
 use odepack_state, only: odepack_class
 use odepack_callbacks, only: ode_f, ode_jac, lsodes_jac, ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, lsoibt_jac, &
@@ -1436,7 +1435,7 @@ subroutine lsodes_sparsity(me, ian, jan)
         allocate (ian(0), jan(0))
         return
     end if
-    call sparse_structure(me%rwork, me%iwork, me%n, ian, jan)
+    call sparse_structure(me, ian, jan)
 end subroutine lsodes_sparsity
 
 !> DLSODES's own outputs.
@@ -1458,22 +1457,24 @@ pure subroutine sparse_stats(iwork, st)
 end subroutine sparse_stats
 
 !> The sparsity structure of the iteration matrix used by a sparse solver
-!! (IAN, JAN, in its work space): the rows of the nonzeros of column j are
-!! jan(ian(j):ian(j+1)-1). Empty before the structure is determined.
-subroutine sparse_structure(rwork, iwork, n, ian, jan)
-    real(wp), intent(in), target :: rwork(:)
-    integer, intent(in) :: iwork(:), n
+!! (IAN, JAN, in its integer work space): the rows of the nonzeros of
+!! column j are jan(ian(j):ian(j+1)-1). Empty before the structure is
+!! determined.
+subroutine sparse_structure(me, ian, jan)
+    class(ode_solver), intent(in) :: me
     integer, allocatable, intent(out) :: ian(:), jan(:)
-    integer, pointer :: iwk(:)
-    integer, parameter :: lenrat = storage_size(1.0_wp)/storage_size(1)
-    if (iwork(23) < 1 .or. iwork(24) < 1 .or. iwork(19) < 1) then
+    if (.not. allocated(me%dlss%iwk)) then
         allocate (ian(0), jan(0))
         return
     end if
-    ! (the integer view of RWORK(21:), where the drivers keep them)
-    call c_f_pointer(c_loc(rwork(21)), iwk, [lenrat*(size(rwork) - 20)])
-    ian = iwk(iwork(23):iwork(23) + n)
-    jan = iwk(iwork(24):iwork(24) + iwork(19) - 1)
+    associate (iwork => me%iwork, iwk => me%dlss%iwk)
+        if (iwork(23) < 1 .or. iwork(24) < 1 .or. iwork(19) < 1) then
+            allocate (ian(0), jan(0))
+        else
+            ian = iwk(iwork(23):iwork(23) + me%n)
+            jan = iwk(iwork(24):iwork(24) + iwork(19) - 1)
+        end if
+    end associate
 end subroutine sparse_structure
 
 !> The RWORK length estimate of the sparse solvers (DLSODES, DLSODIS):
@@ -1969,7 +1970,7 @@ subroutine lsodis_sparsity(me, ian, jan)
         allocate (ian(0), jan(0))
         return
     end if
-    call sparse_structure(me%rwork, me%iwork, me%n, ian, jan)
+    call sparse_structure(me, ian, jan)
 end subroutine lsodis_sparsity
 
 !> DLSODIS's own outputs.

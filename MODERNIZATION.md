@@ -58,7 +58,7 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 | 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 672) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
 | 4 | Real modules instead of `include` files; explicit interfaces for every procedure argument that the library calls; no `-std=legacy`, no implicit typing (Phase 1). | done |
 | 5 | All state in a derived type: `odepack_class`, with `odepack_solver` binding the drivers; all routines `recursive`; tested with interleaved, nested, copied and parallel (OpenMP) solvers (Phase 2). | done |
-| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; no GO TO (nor any statement label) in the library; intents. To do: the shared real/integer storage in `RWORK` (with Phase 4). | in progress |
+| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; no GO TO (nor any statement label) in the library; intents; no shared real/integer storage (step 4e). | done |
 | 7 | Object-oriented API (Phase 4). | |
 | 8 | Thread-safe error reporting (Phase 5). | |
 
@@ -428,7 +428,7 @@ solver object.
 | 4b | `ode_solver` and `lsode_solver`, the `odepack` module; tests against the original calling sequence (same results). | done |
 | 4c | The other eight families. | done |
 | 4d | `example/` and `test/` rewritten for the new API; `implicit-external = false`. | done |
-| 4e | The solver's own work space; the shared real/integer storage of DLSODES and DLSODIS replaced by separate arrays (the end of the `c_f_pointer` views). | |
+| 4e | The solver's own work space; the shared real/integer storage of DLSODES and DLSODIS replaced by separate arrays (the end of the `c_f_pointer` views). | done |
 | 4f | The user routines become procedure pointers in the solver state, called directly by the core (`me%f(me, t, y, ydot)`); the procedure arguments (`F`, `JAC`, `RES`, ...) threaded through the drivers, step routines and Jacobian routines, and the `call_<interface>` wrappers of 4a, are removed. The original calling sequences (`M_odepack`, for the compatibility harness) store the user's routines through adapters. | |
 
 Step 4a: the 14 kinds of user routine (the interfaces `ode_f`, `ode_jac`,
@@ -628,6 +628,30 @@ Step 4d:
   original calling sequences.
 - `fpm.toml`: `implicit-external = false`. Nothing in the project calls a
   procedure without an explicit interface.
+
+Step 4e:
+
+- DLSODES and DLSODIS kept their integer data (the structure descriptors
+  IAN, JAN, the column groups, the orderings, and the integer part of the
+  Yale solver's work space) in RWORK(LWM:), LRAT = 2 integers per real, seen
+  through `c_f_pointer` views. The integer data now has its own array in
+  the solver state, `me%dlss%iwk`, with the same layout: integer k of the
+  old view of RWORK(LWM:) is `iwk(k)`. The integer and real data never
+  overlapped (each part of the work space is one or the other), so with
+  the same offsets nothing else changes: LENRW, LYH, IPIAN and IPJAN, the
+  storage checks of DPREP, ODRV and CDRV (and where they fail) are those of
+  the original, and the compatibility harness still matches byte for byte.
+- The array is as long as the old view during the sparse preprocessing
+  (which uses all the space it is given), then trimmed to LRAT*LENWK.
+  It is moved out of the state for the calls that use it
+  (`take_iwk`, `give_iwk`, `trim_iwk`), as an argument next to `me`.
+- DSRCMS also saves and restores it: in the original it stayed in the
+  user's RWORK when switching problems.
+- The one visible difference: IAN and JAN are no longer in RWORK, where
+  IWORK(23) and IWORK(24) pointed. The solver types give them with
+  `sparsity()`; `M_odepack` gives the integer array with `sparse_iwork()`,
+  which the harness copy of the DLSODES demo uses (under `NEWLIB` only).
+- No `c_f_pointer` (nor any other type punning) is left in the library.
 
 ### Phase 5 -- error reporting
 

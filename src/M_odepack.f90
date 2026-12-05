@@ -35,6 +35,7 @@ public :: dsrcar
 public :: dsrcms
 public :: dsrcpk
 public :: dsrckr
+public :: sparse_iwork
 public :: dewset
 public :: dvnorm
 public :: dmnorm
@@ -271,6 +272,18 @@ subroutine dsrcms(rsav,isav,job)
     integer, intent(in) :: job
     call state_dsrcms(legacy,rsav,isav,job)
 end subroutine dsrcms
+
+!> The integer work space of the built-in solver's DLSODES or DLSODIS: what
+!! the original code kept in RWORK(21:) (LRAT integers per real), where
+!! IWORK(23) and IWORK(24) point to the structure descriptors IAN and JAN.
+function sparse_iwork() result(iwk)
+    integer, allocatable :: iwk(:)
+    if (allocated(legacy%dlss%iwk)) then
+        iwk = legacy%dlss%iwk
+    else
+        allocate (iwk(0))
+    end if
+end function sparse_iwork
 
 !> DSRCPK: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcpk(rsav,isav,job)

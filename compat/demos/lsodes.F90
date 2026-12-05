@@ -182,8 +182,14 @@ data lout/6/
                             &i5/' nonzeros in strict lower factor =',   &
                             &i5/' nonzeros in strict upper factor =',i5)
                      if ( istate<0 ) exit
-                     if ( miter==1 .or. miter==2 )                      &
-                        & call ssout(neq,rwork(21),iwork,lout)
+                     if ( miter==1 .or. miter==2 ) then
+#ifdef NEWLIB
+                        ! (the integer work space is not in RWORK in src/)
+                        call ssout(neq,sparse_iwork(),iwork,lout)
+#else
+                        call ssout(neq,rwork(21),iwork,lout)
+#endif
+                     endif
          ! Return for second run: minimal work array lengths, 1 output point.
                      irun = irun + 1
                      lrw = lenrw
