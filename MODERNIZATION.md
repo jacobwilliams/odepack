@@ -58,7 +58,7 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 | 3 | Scenario harness `compat/difftest.F90` (519 scenarios) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
 | 4 | Real modules instead of `include` files; explicit interfaces for every procedure argument that the library calls; no `-std=legacy`, no implicit typing (Phase 1). | done |
 | 5 | All state in a derived type: `odepack_class`, with `odepack_solver` binding the drivers; all routines `recursive`; tested with interleaved, nested, copied and parallel (OpenMP) solvers (Phase 2). | done |
-| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals. | in progress |
+| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE. | in progress |
 | 7 | Object-oriented API (Phase 4). | |
 | 8 | Thread-safe error reporting (Phase 5). | |
 
@@ -242,6 +242,10 @@ that, so that problem data can be carried by extending the solver type.
   - Found: `SQRTN = SQRT(REAL(N))` in DLSODPK and DLSODKR (as in the F77
     code) takes the square root in single precision. Fixed separately, as
     bug 1 below.
+- **EQUIVALENCE.** The three left, in the minimum degree ordering routines
+  of the sparse package (MD: `VK`/`EK`; MDM, MDU: `VS`/`ES`), were two names
+  for one integer: a vertex, and the element it becomes. Each now has one
+  name (`vk`, `vs`), with a comment; same storage, same results.
 
 ### Phase 4 -- object-oriented API
 

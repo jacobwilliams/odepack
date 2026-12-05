@@ -514,9 +514,9 @@ integer,intent(inout) :: Next(*)
 integer               :: Mark(*)
 integer               :: Flag
 
-integer :: dmin, ek, k, tag, tail, vk
+integer :: dmin, k, tag, tail
+integer :: vk   !! vertex k, which becomes element k (formerly EK, an EQUIVALENCE alias)
 
-equivalence (vk,ek)
 
    !----initialization
    tag = 0
@@ -542,19 +542,19 @@ equivalence (vk,ek)
    !------number vertex vk, adjust tag, and tag vk
       k = k + 1
       Next(vk) = -k
-      Last(ek) = dmin - 1
-      tag = tag + Last(ek)
+      Last(vk) = dmin - 1
+      tag = tag + Last(vk)
       Mark(vk) = tag
    !
    !------form element ek from uneliminated neighbors of vk
       call mdm(vk,tail,V,L,Last,Next,Mark)
    !
    !------purge inactive elements and do mass elimination
-      call mdp(k,ek,tail,V,L,Head,Last,Next,Mark)
+      call mdp(k,vk,tail,V,L,Head,Last,Next,Mark)
    !
    !------update degrees of uneliminated vertices in ek
    !
-      call mdu(ek,dmin,V,L,Head,Last,Next,Mark)
+      call mdu(vk,dmin,V,L,Head,Last,Next,Mark)
    enddo
    !
    !----generate inverse permutation from permutation
@@ -678,9 +678,9 @@ integer,intent(in)    :: Last(*)
 integer,intent(in)    :: Next(*)
 integer,intent(inout) :: Mark(*)
 
-integer :: b, blp, blpmax, es, lb, ls, s, tag, vb, vs
+integer :: b, blp, blpmax, lb, ls, s, tag, vb
+integer :: vs   !! a vertex, or the element it has become (formerly also ES, an EQUIVALENCE alias)
 
-equivalence (vs,es)
    !
    !----initialize tag and list of uneliminated neighbors
    tag = Mark(Vk)
@@ -702,8 +702,8 @@ equivalence (vs,es)
    !
    !------if es is active element, then ...
    !--------for each vertex vb in boundary list of element es
-            lb = L(es)
-            blpmax = Last(es)
+            lb = L(vs)
+            blpmax = Last(vs)
             do blp = 1, blpmax
                b = lb
                lb = L(b)
@@ -720,7 +720,7 @@ equivalence (vs,es)
    !
    !--------mark es inactive
    !
-            Mark(es) = tag
+            Mark(vs) = tag
          else
    !
    !------if vs is uneliminated vertex, then tag and append to list of
@@ -874,9 +874,9 @@ integer,intent(inout) :: Last(*)
 integer,intent(inout) :: Next(*)
 integer,intent(inout) :: Mark(*)
 
-integer :: b, blp, blpmax, dvi, es, evi, i, ilp, ilpmax, s, tag, vb, vi, vs
+integer :: b, blp, blpmax, dvi, evi, i, ilp, ilpmax, s, tag, vb, vi
+integer :: vs   !! a vertex, or the element it has become (formerly also ES, an EQUIVALENCE alias)
 
-equivalence (vs,es)
    !
    !----initialize tag
    tag = Mark(Ek) - Last(Ek)
@@ -909,23 +909,23 @@ equivalence (vs,es)
    !
    !----------if es is active element, then expand
    !------------check for outmatched vertex
-               elseif ( Mark(es)<0 ) then
+               elseif ( Mark(vs)<0 ) then
    !
    !------else if vi is outmatched vertex, then adjust overlaps but do not
    !------compute degree
                   Last(vi) = 0
-                  Mark(es) = Mark(es) - 1
+                  Mark(vs) = Mark(vs) - 1
                   do
                      s = L(s)
                      if ( s==0 ) cycle MAIN
-                     es = V(s)
-                     if ( Mark(es)<0 ) Mark(es) = Mark(es) - 1
+                     vs = V(s)
+                     if ( Mark(vs)<0 ) Mark(vs) = Mark(vs) - 1
                   enddo
                else
    !
    !------------for each vertex vb in es
-                  b = es
-                  blpmax = Last(es)
+                  b = vs
+                  blpmax = Last(vs)
                   do blp = 1, blpmax
                      b = L(b)
                      vb = V(b)
