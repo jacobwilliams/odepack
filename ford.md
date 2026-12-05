@@ -20,7 +20,7 @@ extensions: f90
             inc
 proc_internals: true
 sort: permission-alpha
-graph: true
+graph: false
 favicon: docs/images/favicon.ico
 print_creation_date: true
 extra_mods: iso_fortran_env:https://gcc.gnu.org/onlinedocs/gfortran/ISO_005fFORTRAN_005fENV.html
