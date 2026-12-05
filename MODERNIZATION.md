@@ -123,6 +123,11 @@ explicit public list:
 | `odepack_core` | the shared state types, `dstode`/`dstoda`/`dstodi`/`dstodpk`/`dstoka`, the Jacobian and solve routines, `dcfode`, `dintdy`, `dewset`, the norms, the error handler |
 | `odepack_drivers` | the nine `DLSOD*` drivers and the `DSRC*` routines (the old-style API, internal) |
 
+(Since then: each driver has its own module and file, `odepack_dlsode` to
+`odepack_dlsodpk` (2000 to 2800 lines each, most of it documentation);
+`odepack_drivers` keeps `odepack_solver`, whose bindings call them, and
+re-exports the drivers.)
+
 - Each `.inc` file becomes the body of a module (or is moved into one); no
   `include` statements are left.
 - Abstract interfaces for every user routine (`f`, `jac`, `res`, `adda`,
