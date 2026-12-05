@@ -1,0 +1,87 @@
+--- a/opkdmain.f
++++ b/opkdmain.f
+@@ -3242,6 +3242,9 @@
+       GO TO (90, 628, 629, 630, 631, 632, 633), IPGO
+  90   IWORK(22) = LYH
+       IF (LENRW .GT. LRW) GO TO 617
++C The preprocessing overwrote the saved matrix P: have DPRJS evaluate
++C the Jacobian on the next step, instead of reusing P.
++      NSLJ = NST - MSBJ
+ C Set flag to signal parameter changes to DSTODE. ----------------------
+  92   JSTART = -1
+       IF (N .EQ. NYH) GO TO 200
+@@ -8475,7 +8478,7 @@
+         IF (ATOLI .LT. 0.0D0) GO TO 620
+  70     CONTINUE
+ C Load SQRT(N) and its reciprocal in Common. ---------------------------
+-      SQRTN = SQRT(REAL(N))
++      SQRTN = SQRT(DBLE(N))
+       RSQRTN = 1.0D0/SQRTN
+       IF (ISTATE .EQ. 1) GO TO 100
+ C If ISTATE = 3, set flag to signal parameter changes to DSTODPK. ------
+@@ -8643,9 +8646,9 @@
+       NSTD = NST - NSLAST
+       NNID = NNI - NNI0
+       IF (NSTD .LT. 10 .OR. NNID .EQ. 0) GO TO 255
+-      AVDIM = REAL(NLI - NLI0)/REAL(NNID)
+-      RCFN = REAL(NCFN - NCFN0)/REAL(NSTD)
+-      RCFL = REAL(NCFL - NCFL0)/REAL(NNID)
++      AVDIM = DBLE(NLI - NLI0)/DBLE(NNID)
++      RCFN = DBLE(NCFN - NCFN0)/DBLE(NSTD)
++      RCFL = DBLE(NCFL - NCFL0)/DBLE(NNID)
+       LAVD = AVDIM .GT. (MAXL - 0.05D0)
+       LCFN = RCFN .GT. 0.9D0
+       LCFL = RCFL .GT. 0.9D0
+@@ -10347,7 +10350,7 @@
+         IF (ATOLI .LT. 0.0D0) GO TO 620
+  70     CONTINUE
+ C Load SQRT(N) and its reciprocal in Common. ---------------------------
+-      SQRTN = SQRT(REAL(N))
++      SQRTN = SQRT(DBLE(N))
+       RSQRTN = 1.0D0/SQRTN
+       IF (ISTATE .EQ. 1) GO TO 100
+ C If ISTATE = 3, set flag to signal parameter changes to DSTOKA.--------
+@@ -10513,9 +10516,9 @@
+       NSTD = NST - NSLAST
+       NNID = NNI - NNI0
+       IF (NSTD .LT. 10 .OR. NNID .EQ. 0) GO TO 255
+-      AVDIM = REAL(NLI - NLI0)/REAL(NNID)
+-      RCFN = REAL(NCFN - NCFN0)/REAL(NSTD)
+-      RCFL = REAL(NCFL - NCFL0)/REAL(NNID)
++      AVDIM = DBLE(NLI - NLI0)/DBLE(NNID)
++      RCFN = DBLE(NCFN - NCFN0)/DBLE(NSTD)
++      RCFL = DBLE(NCFL - NCFL0)/DBLE(NNID)
+       LAVD = AVDIM .GT. (MAXL - 0.05D0)
+       LCFN = RCFN .GT. 0.9D0
+       LCFL = RCFL .GT. 0.9D0
+--- a/opkda1.f
++++ b/opkda1.f
+@@ -8524,6 +8524,8 @@
+       JCUR = 0
+       ICF = 0
+       DELP = 0.0D0
++C IRES is set here, as it is tested after 445 also when RES was not called.
++      IRES = 1
+       IF (JSTART .GT. 0) GO TO 200
+       IF (JSTART .EQ. -1) GO TO 100
+       IF (JSTART .EQ. -2) GO TO 160
+@@ -9702,7 +9704,8 @@
+         ERWT = 1.0D0/EWT(J)
+         Y(J) = YJ + SIGN(ERWT,YJ)
+         CALL RES (NEQ, TN, Y, S, RTEM, IER)
+-        IF (IER .GT. 1) RETURN
++C Like the other RES calls here: report the error (IPPER).
++        IF (IER .GT. 1) GO TO 370
+         Y(J) = YJ
+         DO 120 I = 1,N
+           LJFO = LENWK1 + I
+@@ -9765,7 +9768,8 @@
+         ERWT = 1.0D0/EWT(J)
+         Y(J) = YJ + SIGN(ERWT,YJ)
+         CALL RES (NEQ, TN, Y, S, RTEM, IER)
+-        IF (IER .GT. 1) RETURN
++C Like the other RES calls here: report the error (IPPER).
++        IF (IER .GT. 1) GO TO 370
+         Y(J) = YJ
+         KAMAX = IA(J+1) - 1
+         IF (KAMIN .GT. KAMAX) GO TO 225

@@ -41,618 +41,393 @@
 !! The problem is run for each of the 4 values of mf, and for two values
 !! of the tolerances.  Output is taken at t = .1, .2, .3, .4.
 !! Output is on unit lout, set to 6 in a data statement below.
+!!
+!! This version uses the odepack module (the object-oriented interface),
+!! with lsoibt_solver; its output is that of the original demo.
 !-----------------------------------------------------------------------
 program lsoibt
-use M_odepack
+use odepack
 implicit none
-integer,parameter :: dp=kind(0.0d0)
-!
-real(kind=dp) , dimension(3) :: eodsq
-integer :: ncomp , nip , nm1
-real(kind=dp) :: r6d
-common /par   / r6d , eodsq , ncomp , nip , nm1
-!
-real(kind=dp) :: abermx , atol , dx , errfac , rtol , t
-real(kind=dp) , dimension(3) , save :: eta
-real(kind=dp) , save :: hun , one , six , tinit , tlast , two
-integer :: i , io , istate , jtol , meth , mf , miter , neq , nerr , nint
-integer , save :: itol , liw , lout , lrw , nout
-integer , dimension(317) :: iwork
-real(kind=dp) , dimension(7447) :: rwork
-real(kind=dp) , dimension(2) , save :: tols
-real(kind=dp) , dimension(4) , save :: tout
-real(kind=dp) , dimension(297) :: y , ydoti
-external addabt , jacbt , res
-!
-! Pass problem parameters in the common block par.
-!
-! Set problem parameters and run parameters
-data eta/0.1d0 , 0.02d0 , 0.01d0/ , tinit/0.0d0/ , tlast/0.4d0/
-data one/1.0d0/ , two/2.0d0/ , six/6.0d0/ , hun/100.0d0/
-data tout/.10d0 , .20d0 , .30d0 , .40d0/
-data lout/6/ , nout/4/ , lrw/7447/ , liw/317/
-data itol/1/ , tols/1.0d-3 , 1.0d-6/
-!
-! Set mesh parameters nint, dxc etc.
-      nint = 100
-      ncomp = 3
-      dx = two/nint
-      r6d = one/(six*dx)
-      do i = 1 , ncomp
-         eodsq(i) = eta(i)/dx**2
-      enddo
-      nip = nint - 1
-      neq = ncomp*nip
-      nm1 = nip - 1
-      iwork(1) = ncomp
-      iwork(2) = nip
-!
-      nerr = 0
-!
-! Set the initial conditions (for output purposes only).
-      call setic(nint,ncomp,y)
-!
-      write (lout,99001)
-!
-99001 format (/20x,' Demonstration Problem for DLSOIBT'//10x,           &
-             &'Galerkin method solution of system of 3 PDEs:'//10x,     &
-             &'  u(i)   =  -(u(1)+u(2)+u(3)) u(i)   +  eta(i) u(i)',5x, &
-             &'(i=1,2,3)',/16x,'t',27x,'x',16x,'xx'//10x,               &
-             &'x interval is -1 to 1,  zero boundary conditions'/10x,   &
-             &'x discretized using piecewise linear basis functions')
-      write (lout,99002) (eta(i),i=1,ncomp) , tinit , tlast , nint ,    &
-                       & ncomp , nip , neq
-99002 format (/10x,'Fixed parameters are as follows:'/13x,              &
-             &'Diffusion coefficients are eta =',3d10.2/13x,'t0 = ',    &
-            & d12.5/13x,'tlast = ',d12.5/13x,                           &
-             &'Uniform mesh, number of intervals =',i4/13x,             &
-             &'Block size mb =',i2/13x,'Number of blocks nb =',i4/13x,  &
-             &'ODE system size neq =',i5//)
-      write (lout,99003)
-!
-99003 format (/'Initial profiles:'/)
-      call edit(y,ncomp,nip,lout)
-!
-! The jtol loop is over error tolerances.
-      do jtol = 1 , 2
-         rtol = tols(jtol)
-         atol = rtol
-!
-! The meth/miter loops cover 4 values of method flag mf.
-         do meth = 1 , 2
-            do miter = 1 , 2
-               mf = 10*meth + miter
-!
-! Set the initial conditions.
-               call setic(nint,ncomp,y)
-               t = tinit
-               istate = 0
-!
-               write (lout,99004) rtol , atol , mf
-!
-99004          format (////90('*')//'Run with rtol =',d9.1,'  atol =',  &
-                     & d9.1,'   mf =',i3///)
-!
-! Loop over output times for each case
-               do io = 1 , nout
-!
-                  call dlsoibt(res,addabt,jacbt,[neq],y,ydoti,t,tout(io), &
-                             & itol,[rtol],[atol],1,istate,0,rwork,lrw,     &
-                             & iwork,liw,mf)
-!
-                  write (lout,99005) t , rwork(11) , iwork(14) ,        &
-                                   & iwork(11)
-!
-99005             format (' At time t =',d12.5,'  current h =',d12.5,   &
-                         &'  current order =',i2,'  current nst =',i5/)
-                  if ( io==nout ) call edit(y,ncomp,nip,lout)
-!
-! If istate is not 2 on return, print message and go to next case.
-                  if ( istate/=2 ) then
-                     write (lout,99006) mf , t , istate
-!
-99006                format (//20x,'Final time reached for mf = ',i2,   &
-                            &' was t = ',d12.5/25x,'at which istate = ',&
-                           & i2//)
-                     nerr = nerr + 1
-                     goto 20
-                  endif
-!
-               enddo
-!
-! Print final statistics.
-               write (lout,99007) mf , iwork(11) , iwork(12) , iwork(13)&
-                                & , iwork(17) , iwork(18)
-!
-99007          format (//'Final statistics for mf = ',i2,':',i5,        &
-                      &' steps,',i6,' res,',i6,' jacobians,'/30x,       &
-                      &'rwork size =',i6,',  iwork size =',i6)
-!
-! Estimate final error and print result.
-               call maxerr(y,ncomp,nip,abermx)
-               errfac = abermx/tols(jtol)
-               if ( errfac<hun ) then
-                  write (lout,99008) errfac
-99008             format ('Final output is correct to within ',d9.2,    &
-                         &'  times local error tolerance. ')
-               else
-                  write (lout,99009) errfac
-99009             format ('Final output is wrong by ',d9.2,             &
-                         &'  times local error tolerance.')
-                  nerr = nerr + 1
-               endif
- 20         enddo
-         enddo
-      enddo
-!
-      write (lout,99010) nerr
-99010 format (//90('*')//'Run completed: ',i3,' errors encountered')
-!
-end program lsoibt
 
-subroutine setic(nint,mb,y)
-implicit none
-integer,parameter :: dp=kind(0.0d0)
-!
-integer :: nint
-integer :: mb
-real(kind=dp) , dimension(mb,*) :: y
-!
-real(kind=dp) , dimension(3) , save :: amp
-real(kind=dp) , save :: half , zero
-integer :: i , k , n14 , n34 , nip
-!
-      data zero/0.0d0/ , half/0.5d0/ , amp/0.2d0 , 0.3d0 , 0.5d0/
-!
-      nip = nint - 1
-      n14 = nint/4
-      n34 = 3*n14
-!
-      do k = 1 , n14 - 1
-         do i = 1 , mb
-            y(i,k) = zero
-         enddo
-      enddo
-!
-      do i = 1 , mb
-         y(i,n14) = half*amp(i)
-      enddo
-!
-      do k = n14 + 1 , n34 - 1
-         do i = 1 , mb
-            y(i,k) = amp(i)
-         enddo
-      enddo
-!
-      do i = 1 , mb
-         y(i,n34) = half*amp(i)
-      enddo
-!
-      do k = n34 + 1 , nip
-         do i = 1 , mb
-            y(i,k) = zero
-         enddo
-      enddo
-!
+integer, parameter :: nint = 100, ncomp = 3, nip = nint - 1, nm1 = nip - 1, neq = ncomp*nip
+integer, parameter :: nout = 4
+real(wp), parameter :: eta(ncomp) = [0.1_wp, 0.02_wp, 0.01_wp]
+real(wp), parameter :: tinit = 0.0_wp, tlast = 0.4_wp
+real(wp), parameter :: tout(nout) = [0.10_wp, 0.20_wp, 0.30_wp, 0.40_wp]
+real(wp), parameter :: tols(2) = [1.0e-3_wp, 1.0e-6_wp]
+
+type(lsoibt_solver) :: s
+type(ode_stats) :: st
+real(wp) :: eodsq(ncomp), r6d   ! the problem parameters
+real(wp) :: abermx, atol, dx, errfac, rtol, t, y(neq)
+integer :: i, io, jtol, meth, mf, miter, nerr, istat
+
+! The mesh parameters.
+dx = 2.0_wp/nint
+r6d = 1.0_wp/(6.0_wp*dx)
+do i = 1, ncomp
+    eodsq(i) = eta(i)/dx**2
+end do
+nerr = 0
+
+write (*, 99001)
+99001 format(/20x, ' Demonstration Problem for DLSOIBT'//10x, &
+             'Galerkin method solution of system of 3 PDEs:'//10x, &
+             '  u(i)   =  -(u(1)+u(2)+u(3)) u(i)   +  eta(i) u(i)', 5x, &
+             '(i=1,2,3)', /16x, 't', 27x, 'x', 16x, 'xx'//10x, &
+             'x interval is -1 to 1,  zero boundary conditions'/10x, &
+             'x discretized using piecewise linear basis functions')
+write (*, 99002) eta, tinit, tlast, nint, ncomp, nip, neq
+99002 format(/10x, 'Fixed parameters are as follows:'/13x, &
+             'Diffusion coefficients are eta =', 3d10.2/13x, 't0 = ', &
+             d12.5/13x, 'tlast = ', d12.5/13x, &
+             'Uniform mesh, number of intervals =', i4/13x, &
+             'Block size mb =', i2/13x, 'Number of blocks nb =', i4/13x, &
+             'ODE system size neq =', i5//)
+write (*, 99003)
+99003 format(/'Initial profiles:'/)
+call setic(y)
+call edit(y)
+
+! The jtol loop is over error tolerances.
+do jtol = 1, 2
+    rtol = tols(jtol)
+    atol = rtol
+    ! The meth/miter loops cover the 4 methods.
+    do meth = 1, 2
+        methods: do miter = 1, 2
+            mf = 10*meth + miter
+            call s%initialize(ncomp, nip, res, addabt, jacbt, method=meth, jacobian=miter)
+            call s%set_tolerances(rtol, atol)
+            call setic(y)
+            call s%start(tinit, y)   ! (dy/dt is computed)
+            write (*, 99004) rtol, atol, mf
+99004       format(////90('*')//'Run with rtol =', d9.1, '  atol =', &
+                   d9.1, '   mf =', i3///)
+            ! Loop over output times for each case
+            do io = 1, nout
+                call s%integrate(tout(io), y, istat)
+                st = s%stats()
+                t = s%t()
+                write (*, 99005) t, st%last_step, st%last_order, st%steps
+99005           format(' At time t =', d12.5, '  current h =', d12.5, &
+                       '  current order =', i2, '  current nst =', i5/)
+                if (io == nout) call edit(y)
+                ! If it failed, print a message and go to the next case.
+                if (istat /= ODE_SUCCESS) then
+                    write (*, 99006) mf, t, istat
+99006               format(//20x, 'Final time reached for mf = ', i2, &
+                           ' was t = ', d12.5/25x, 'at which istate = ', &
+                           i2//)
+                    nerr = nerr + 1
+                    cycle methods
+                end if
+            end do
+            ! Print final statistics.
+            write (*, 99007) mf, st%steps, st%f_evaluations, st%jacobian_evaluations, &
+                st%real_work, st%integer_work
+99007       format(//'Final statistics for mf = ', i2, ':', i5, &
+                   ' steps,', i6, ' res,', i6, ' jacobians,'/30x, &
+                   'rwork size =', i6, ',  iwork size =', i6)
+            ! Estimate the final error and print the result.
+            call maxerr(y, abermx)
+            errfac = abermx/tols(jtol)
+            if (errfac < 100.0_wp) then
+                write (*, 99008) errfac
+99008           format('Final output is correct to within ', d9.2, &
+                       '  times local error tolerance. ')
+            else
+                write (*, 99009) errfac
+99009           format('Final output is wrong by ', d9.2, &
+                       '  times local error tolerance.')
+                nerr = nerr + 1
+            end if
+        end do methods
+    end do
+end do
+
+write (*, 99010) nerr
+99010 format(//90('*')//'Run completed: ', i3, ' errors encountered')
+
+contains
+
+subroutine setic(y)
+    !! the initial profiles: square waves
+    real(wp), intent(out) :: y(ncomp, nip)
+    real(wp), parameter :: amp(ncomp) = [0.2_wp, 0.3_wp, 0.5_wp]
+    integer :: k, n14, n34
+    n14 = nint/4
+    n34 = 3*n14
+    do k = 1, nip
+        if (k < n14 .or. k > n34) then
+            y(:, k) = 0.0_wp
+        else if (k == n14 .or. k == n34) then
+            y(:, k) = 0.5_wp*amp
+        else
+            y(:, k) = amp
+        end if
+    end do
 end subroutine setic
 
-subroutine res(n,t,y,v,r,ires)
-implicit none
-integer,parameter :: dp=kind(0.0d0)
-!
-real(kind=dp) , dimension(3) :: eodsq
-integer :: ncomp , nip , nm1
-real(kind=dp) :: r6d
-common /par   / r6d , eodsq , ncomp , nip , nm1
-!
-integer :: n
-real(kind=dp) :: t
-real(kind=dp) , dimension(n) :: y
-real(kind=dp) , dimension(n) :: v
-real(kind=dp) , dimension(n) :: r
-integer :: ires
-!
-      call gfun(t,y,r,ncomp)
-      if ( ires==-1 ) return
-!
-      call subav(r,v,ncomp)
-!
+subroutine res(me, t, y, v, r, ires)
+    !! r = g(y) - A v
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:), v(:)
+    real(wp), intent(out) :: r(:)
+    integer, intent(inout) :: ires
+    call gfun(y, r)
+    if (ires == -1) return
+    call subav(r, v)
 end subroutine res
 
-subroutine gfun(t,y,g,mb)
-implicit none
-integer,parameter :: dp=kind(0.0d0)
-!
-real(kind=dp) , dimension(3) :: eodsq
-integer :: ncomp , nip , nm1
-real(kind=dp) :: r6d
-common /par   / r6d , eodsq , ncomp , nip , nm1
-!
-real(kind=dp) :: t
-integer :: mb
-real(kind=dp) , dimension(mb,*) :: y
-real(kind=dp) , dimension(mb,*) :: g
-!
-real(kind=dp) :: cc , cl , cr , dli , dri
-integer :: i , k
-real(kind=dp) , save :: two
-!
-data two/2.0d0/
-!
-! left-most interior point (k = 1)
-      cc = y(1,1) + y(2,1) + y(3,1)
-      cr = y(1,2) + y(2,2) + y(3,2)
-      do i = 1 , mb
-         dri = y(i,2) - y(i,1)
-         g(i,1) = -r6d*(two*cc*y(i,2)+cr*dri) + eodsq(i)*(dri-y(i,1))
-      enddo
-!
-! interior points k = 2 to nip-1
-      do k = 2 , nm1
-         cl = y(1,k-1) + y(2,k-1) + y(3,k-1)
-         cc = y(1,k) + y(2,k) + y(3,k)
-         cr = y(1,k+1) + y(2,k+1) + y(3,k+1)
-         do i = 1 , mb
-            dli = y(i,k) - y(i,k-1)
-            dri = y(i,k+1) - y(i,k)
-            g(i,k) = -r6d*(cl*dli+two*cc*(dli+dri)+cr*dri) + eodsq(i)   &
-                   & *(dri-dli)
-         enddo
-      enddo
-!
-! right-most interior point (k = nip)
-      cl = y(1,nm1) + y(2,nm1) + y(3,nm1)
-      cc = y(1,nip) + y(2,nip) + y(3,nip)
-      do i = 1 , mb
-         dli = y(i,nip) - y(i,nm1)
-         g(i,nip) = -r6d*(cl*dli-two*cc*y(i,nm1)) - eodsq(i)            &
-                  & *(y(i,nip)+dli)
-      enddo
-!
+subroutine gfun(y, g)
+    real(wp), intent(in) :: y(ncomp, nip)
+    real(wp), intent(out) :: g(ncomp, nip)
+    real(wp) :: cc, cl, cr, dli, dri
+    integer :: i, k
+    ! left-most interior point (k = 1)
+    cc = y(1, 1) + y(2, 1) + y(3, 1)
+    cr = y(1, 2) + y(2, 2) + y(3, 2)
+    do i = 1, ncomp
+        dri = y(i, 2) - y(i, 1)
+        g(i, 1) = -r6d*(2.0_wp*cc*y(i, 2) + cr*dri) + eodsq(i)*(dri - y(i, 1))
+    end do
+    ! interior points k = 2 to nip-1
+    do k = 2, nm1
+        cl = y(1, k - 1) + y(2, k - 1) + y(3, k - 1)
+        cc = y(1, k) + y(2, k) + y(3, k)
+        cr = y(1, k + 1) + y(2, k + 1) + y(3, k + 1)
+        do i = 1, ncomp
+            dli = y(i, k) - y(i, k - 1)
+            dri = y(i, k + 1) - y(i, k)
+            g(i, k) = -r6d*(cl*dli + 2.0_wp*cc*(dli + dri) + cr*dri) + eodsq(i)*(dri - dli)
+        end do
+    end do
+    ! right-most interior point (k = nip)
+    cl = y(1, nm1) + y(2, nm1) + y(3, nm1)
+    cc = y(1, nip) + y(2, nip) + y(3, nip)
+    do i = 1, ncomp
+        dli = y(i, nip) - y(i, nm1)
+        g(i, nip) = -r6d*(cl*dli - 2.0_wp*cc*y(i, nm1)) - eodsq(i)*(y(i, nip) + dli)
+    end do
 end subroutine gfun
 
-subroutine subav(r,v,mb)
-implicit none
-integer,parameter :: dp=kind(0.0d0)
-!
-real(kind=dp) , dimension(3) :: eodsq
-integer :: ncomp , nip , nm1
-real(kind=dp) :: r6d
-common /par   / r6d , eodsq , ncomp , nip , nm1
-!
-integer :: mb
-real(kind=dp) , dimension(mb,*) :: r
-real(kind=dp) , dimension(mb,*) :: v
-!
-real(kind=dp) :: aa1 , aa4
-real(kind=dp) , save :: four , one , six
-integer :: i , k
-!
-data one/1.0d0/ , four/4.0d0/ , six/6.0d0/
-!
-      aa1 = one/six
-      aa4 = four/six
-!
-      do i = 1 , mb
-         r(i,1) = r(i,1) - (aa4*v(i,1)+aa1*v(i,2))
-      enddo
-!
-      do k = 2 , nm1
-         do i = 1 , mb
-            r(i,k) = r(i,k) - (aa1*v(i,k-1)+aa4*v(i,k)+aa1*v(i,k+1))
-         enddo
-      enddo
-!
-      do i = 1 , mb
-         r(i,nip) = r(i,nip) - (aa1*v(i,nm1)+aa4*v(i,nip))
-      enddo
-!
+subroutine subav(r, v)
+    !! r = r - A v
+    real(wp), intent(inout) :: r(ncomp, nip)
+    real(wp), intent(in) :: v(ncomp, nip)
+    real(wp) :: aa1, aa4
+    integer :: i, k
+    aa1 = 1.0_wp/6.0_wp
+    aa4 = 4.0_wp/6.0_wp
+    do i = 1, ncomp
+        r(i, 1) = r(i, 1) - (aa4*v(i, 1) + aa1*v(i, 2))
+    end do
+    do k = 2, nm1
+        do i = 1, ncomp
+            r(i, k) = r(i, k) - (aa1*v(i, k - 1) + aa4*v(i, k) + aa1*v(i, k + 1))
+        end do
+    end do
+    do i = 1, ncomp
+        r(i, nip) = r(i, nip) - (aa1*v(i, nm1) + aa4*v(i, nip))
+    end do
 end subroutine subav
 
-subroutine addabt(n,t,y,mb,nb,pa,pb,pc)
-implicit none
-integer,parameter :: dp=kind(0.0d0)
-!
-integer :: n
-real(kind=dp) :: t
-integer :: mb
-integer :: nb
-real(kind=dp) , dimension(mb,nb) :: y
-real(kind=dp) , dimension(mb,mb,nb) :: pa
-real(kind=dp) , dimension(mb,mb,nb) :: pb
-real(kind=dp) , dimension(mb,mb,nb) :: pc
-!
-real(kind=dp) :: aa1 , aa4
-real(kind=dp) , save :: four , one , six
-integer :: i , k
-!
-data one/1.0d0/ , four/4.0d0/ , six/6.0d0/
-!
-      aa1 = one/six
-      aa4 = four/six
-      do k = 1 , nb
-         do i = 1 , mb
-            pa(i,i,k) = pa(i,i,k) + aa4
-         enddo
-         if ( k/=nb ) then
-            do i = 1 , mb
-               pb(i,i,k) = pb(i,i,k) + aa1
-            enddo
-         endif
-         if ( k/=1 ) then
-            do i = 1 , mb
-               pc(i,i,k) = pc(i,i,k) + aa1
-            enddo
-         endif
-      enddo
-!
+subroutine addabt(me, t, y, mb, nb, pa, pb, pc)
+    !! add the blocks of A
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    integer, intent(in) :: mb, nb
+    real(wp), intent(inout) :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
+    real(wp) :: aa1, aa4
+    integer :: i, k
+    aa1 = 1.0_wp/6.0_wp
+    aa4 = 4.0_wp/6.0_wp
+    do k = 1, nb
+        do i = 1, mb
+            pa(i, i, k) = pa(i, i, k) + aa4
+        end do
+        if (k /= nb) then
+            do i = 1, mb
+                pb(i, i, k) = pb(i, i, k) + aa1
+            end do
+        end if
+        if (k /= 1) then
+            do i = 1, mb
+                pc(i, i, k) = pc(i, i, k) + aa1
+            end do
+        end if
+    end do
 end subroutine addabt
 
-subroutine jacbt(n,t,y,s,mb,nb,pa,pb,pc)
-implicit none
-integer,parameter :: dp=kind(0.0d0)
-!
-real(kind=dp) , dimension(3) :: eodsq
-integer :: ncomp , nip , nm1
-real(kind=dp) :: r6d
-common /par   / r6d , eodsq , ncomp , nip , nm1
-!
-integer :: n
-real(kind=dp) :: t
-integer :: mb
-integer :: nb
-real(kind=dp) , dimension(mb,nb) :: y
-real(kind=dp) , dimension(n) :: s
-real(kind=dp) , dimension(mb,mb,nb) :: pa
-real(kind=dp) , dimension(mb,mb,nb) :: pb
-real(kind=dp) , dimension(mb,mb,nb) :: pc
-!
-real(kind=dp) :: cc , cl , cr , dlj , drj , paij , pbij , pcij ,   &
- & terma , termb , termc
-integer :: i , j , k
-real(kind=dp) , save :: two
-!
-data two/2.0d0/
-!
-! left-most interior point (k = 1)
-      cc = y(1,1) + y(2,1) + y(3,1)
-      cr = y(1,2) + y(2,2) + y(3,2)
-      terma = r6d*cr
-      termb = -r6d*(two*cc+cr)
-      do j = 1 , mb
-         drj = y(j,2) - y(j,1)
-         paij = -r6d*two*y(j,2)
-         pbij = -r6d*drj
-         do i = 1 , mb
-            pa(i,j,1) = paij
-            pb(i,j,1) = pbij
-         enddo
-         pa(j,j,1) = pa(j,j,1) + terma - two*eodsq(j)
-         pb(j,j,1) = pb(j,j,1) + termb + eodsq(j)
-      enddo
-!
-! interior points k = 2 to nip-1
-      do k = 2 , nm1
-         cl = y(1,k-1) + y(2,k-1) + y(3,k-1)
-         cc = y(1,k) + y(2,k) + y(3,k)
-         cr = y(1,k+1) + y(2,k+1) + y(3,k+1)
-         terma = r6d*(cr-cl)
-         termb = -r6d*(two*cc+cr)
-         termc = r6d*(two*cc+cl)
-         do j = 1 , mb
-            dlj = y(j,k) - y(j,k-1)
-            drj = y(j,k+1) - y(j,k)
-            paij = -r6d*two*(dlj+drj)
+subroutine jacbt(me, t, y, s, mb, nb, pa, pb, pc)
+    !! the blocks of dr/dy (= dg/dy)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:), s(:)
+    integer, intent(in) :: mb, nb
+    real(wp), intent(inout) :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
+    real(wp) :: yb(ncomp, nip)
+    real(wp) :: cc, cl, cr, dlj, drj, paij, pbij, pcij, terma, termb, termc
+    integer :: i, j, k
+    yb = reshape(y, [ncomp, nip])
+    ! left-most interior point (k = 1)
+    cc = yb(1, 1) + yb(2, 1) + yb(3, 1)
+    cr = yb(1, 2) + yb(2, 2) + yb(3, 2)
+    terma = r6d*cr
+    termb = -r6d*(2.0_wp*cc + cr)
+    do j = 1, mb
+        drj = yb(j, 2) - yb(j, 1)
+        paij = -r6d*2.0_wp*yb(j, 2)
+        pbij = -r6d*drj
+        do i = 1, mb
+            pa(i, j, 1) = paij
+            pb(i, j, 1) = pbij
+        end do
+        pa(j, j, 1) = pa(j, j, 1) + terma - 2.0_wp*eodsq(j)
+        pb(j, j, 1) = pb(j, j, 1) + termb + eodsq(j)
+    end do
+    ! interior points k = 2 to nip-1
+    do k = 2, nm1
+        cl = yb(1, k - 1) + yb(2, k - 1) + yb(3, k - 1)
+        cc = yb(1, k) + yb(2, k) + yb(3, k)
+        cr = yb(1, k + 1) + yb(2, k + 1) + yb(3, k + 1)
+        terma = r6d*(cr - cl)
+        termb = -r6d*(2.0_wp*cc + cr)
+        termc = r6d*(2.0_wp*cc + cl)
+        do j = 1, mb
+            dlj = yb(j, k) - yb(j, k - 1)
+            drj = yb(j, k + 1) - yb(j, k)
+            paij = -r6d*2.0_wp*(dlj + drj)
             pbij = -r6d*drj
             pcij = -r6d*dlj
-            do i = 1 , mb
-               pa(i,j,k) = paij
-               pb(i,j,k) = pbij
-               pc(i,j,k) = pcij
-            enddo
-            pa(j,j,k) = pa(j,j,k) + terma - two*eodsq(j)
-            pb(j,j,k) = pb(j,j,k) + termb + eodsq(j)
-            pc(j,j,k) = pc(j,j,k) + termc + eodsq(j)
-         enddo
-      enddo
-!
-! right-most interior point (k = nip)
-      cl = y(1,nm1) + y(2,nm1) + y(3,nm1)
-      cc = y(1,nip) + y(2,nip) + y(3,nip)
-      terma = -r6d*cl
-      termc = r6d*(two*cc+cl)
-      do j = 1 , mb
-         dlj = y(j,nip) - y(j,nm1)
-         paij = r6d*two*y(j,nm1)
-         pcij = -r6d*dlj
-         do i = 1 , mb
-            pa(i,j,nip) = paij
-            pc(i,j,nip) = pcij
-         enddo
-         pa(j,j,nip) = pa(j,j,nip) + terma - two*eodsq(j)
-         pc(j,j,nip) = pc(j,j,nip) + termc + eodsq(j)
-      enddo
-!
+            do i = 1, mb
+                pa(i, j, k) = paij
+                pb(i, j, k) = pbij
+                pc(i, j, k) = pcij
+            end do
+            pa(j, j, k) = pa(j, j, k) + terma - 2.0_wp*eodsq(j)
+            pb(j, j, k) = pb(j, j, k) + termb + eodsq(j)
+            pc(j, j, k) = pc(j, j, k) + termc + eodsq(j)
+        end do
+    end do
+    ! right-most interior point (k = nip)
+    cl = yb(1, nm1) + yb(2, nm1) + yb(3, nm1)
+    cc = yb(1, nip) + yb(2, nip) + yb(3, nip)
+    terma = -r6d*cl
+    termc = r6d*(2.0_wp*cc + cl)
+    do j = 1, mb
+        dlj = yb(j, nip) - yb(j, nm1)
+        paij = r6d*2.0_wp*yb(j, nm1)
+        pcij = -r6d*dlj
+        do i = 1, mb
+            pa(i, j, nip) = paij
+            pc(i, j, nip) = pcij
+        end do
+        pa(j, j, nip) = pa(j, j, nip) + terma - 2.0_wp*eodsq(j)
+        pc(j, j, nip) = pc(j, j, nip) + termc + eodsq(j)
+    end do
 end subroutine jacbt
 
-subroutine edit(y,mb,nip,lout)
-implicit none
-integer,parameter :: dp=kind(0.0d0)
-!
-integer :: mb
-integer :: nip
-real(kind=dp) , dimension(mb,nip) :: y
-integer :: lout
-!
-integer :: i , k
-!
-      do i = 1 , mb
-         write (lout,99001) i , (y(i,k),k=1,nip)
-!
-99001    format (' Values of PDE component i =',i3/15(7d12.4/))
-      enddo
-!
+subroutine edit(y)
+    real(wp), intent(in) :: y(ncomp, nip)
+    integer :: i
+    do i = 1, ncomp
+        write (*, 99001) i, y(i, :)
+99001   format(' Values of PDE component i =', i3/15(7d12.4/))
+    end do
 end subroutine edit
 
-subroutine maxerr(y,mb,nb,abermx)
-implicit none
-integer,parameter :: dp=kind(0.0d0)
-!
-integer :: mb
-integer :: nb
-real(kind=dp) , dimension(mb,nb) :: y
-real(kind=dp) :: abermx
-!
-real(kind=dp) :: ae1 , ae2 , ae3
-integer :: k
-real(kind=dp) , dimension(99) :: u1 , u2 , u3
-real(kind=dp) , dimension(16) , save :: u1a , u1b , u1c , u1d ,    &
-   & u1e , u1f , u2a , u2b , u2c , u2d , u2e , u2f , u3a , &
-   & u3b , u3c , u3d , u3e , u3f
-real(kind=dp) , dimension(3) , save :: u1g , u2g , u3g
-real(kind=dp) , save :: zero
-!
-equivalence (u1a(1),u1(1))
-equivalence (u1b(1),u1(17))
-equivalence (u1c(1),u1(33))
-equivalence (u1d(1),u1(49))
-equivalence (u1e(1),u1(65))
-equivalence (u1f(1),u1(81))
-equivalence (u1g(1),u1(97))
-equivalence (u2a(1),u2(1))
-equivalence (u2b(1),u2(17))
-equivalence (u2c(1),u2(33))
-equivalence (u2d(1),u2(49))
-equivalence (u2e(1),u2(65))
-equivalence (u2f(1),u2(81))
-equivalence (u2g(1),u2(97))
-equivalence (u3a(1),u3(1))
-equivalence (u3b(1),u3(17))
-equivalence (u3c(1),u3(33))
-equivalence (u3d(1),u3(49))
-equivalence (u3e(1),u3(65))
-equivalence (u3f(1),u3(81))
-equivalence (u3g(1),u3(97))
-!
-data u1a/1.70956682d-03 , 3.43398445d-03 , 5.18783349d-03 ,       &
-         & 6.98515842d-03 , 8.83921016d-03 , 1.07622016d-02 ,           &
-         & 1.27650806d-02 , 1.48573251d-02 , 1.70467655d-02 ,           &
-         & 1.93394396d-02 , 2.17394852d-02 , 2.42490773d-02 ,           &
-         & 2.68684152d-02 , 2.95957660d-02 , 3.24275691d-02 ,           &
-         & 3.53586054d-02/
-data u1b/3.83822285d-02 , 4.14906520d-02 , 4.46752791d-02 ,       &
-         & 4.79270545d-02 , 5.12368132d-02 , 5.45956048d-02 ,           &
-         & 5.79949684d-02 , 6.14271460d-02 , 6.48852271d-02 ,           &
-         & 6.83632267d-02 , 7.18561029d-02 , 7.53597274d-02 ,           &
-         & 7.88708192d-02 , 8.23868545d-02 , 8.59059616d-02 ,           &
-         & 8.94268082d-02/
-data u1c/9.29484864d-02 , 9.64703968d-02 , 9.99921344d-02 ,       &
-         & 1.03513375d-01 , 1.07033760d-01 , 1.10552783d-01 ,           &
-         & 1.14069668d-01 , 1.17583246d-01 , 1.21091827d-01 ,           &
-         & 1.24593066d-01 , 1.28083828d-01 , 1.31560049d-01 ,           &
-         & 1.35016617d-01 , 1.38447256d-01 , 1.41844451d-01 ,           &
-         & 1.45199401d-01/
-data u1d/1.48502033d-01 , 1.51741065d-01 , 1.54904135d-01 ,       &
-         & 1.57977973d-01 , 1.60948623d-01 , 1.63801670d-01 ,           &
-         & 1.66522463d-01 , 1.69096305d-01 , 1.71508595d-01 ,           &
-         & 1.73744902d-01 , 1.75790974d-01 , 1.77632682d-01 ,           &
-         & 1.79255895d-01 , 1.80646319d-01 , 1.81789276d-01 ,           &
-         & 1.82669470d-01/
-data u1e/1.83270725d-01 , 1.83575716d-01 , 1.83565712d-01 ,       &
-         & 1.83220322d-01 , 1.82517279d-01 , 1.81432251d-01 ,           &
-         & 1.79938706d-01 , 1.78007835d-01 , 1.75608540d-01 ,           &
-         & 1.72707519d-01 , 1.69269456d-01 , 1.65257378d-01 ,           &
-         & 1.60633244d-01 , 1.55358941d-01 , 1.49398029d-01 ,           &
-         & 1.42718981d-01/
-data u1f/1.35301474d-01 , 1.27148627d-01 , 1.18308730d-01 ,       &
-         & 1.08905085d-01 , 9.91559295d-02 , 8.93515884d-02 ,           &
-         & 7.97824293d-02 , 7.06663514d-02 , 6.21244732d-02 ,           &
-         & 5.41994827d-02 , 4.68848207d-02 , 4.01465202d-02 ,           &
-         & 3.39357642d-02 , 2.81954415d-02 , 2.28635569d-02 ,           &
-         & 1.78750916d-02/
-data u1g/1.31630892d-02 , 8.65933391d-03 , 4.29480447d-03/
-data u2a/7.17416019d-06 , 1.70782645d-05 , 3.31245126d-05 ,       &
-         & 6.01588363d-05 , 1.05339286d-04 , 1.79174771d-04 ,           &
-         & 2.96719122d-04 , 4.78862606d-04 , 7.53598916d-04 ,           &
-         & 1.15707860d-03 , 1.73420412d-03 , 2.53849668d-03 ,           &
-         & 3.63099110d-03 , 5.07800919d-03 , 6.94782549d-03 ,           &
-         & 9.30645443d-03/
-data u2b/1.22130079d-02 , 1.57152366d-02 , 1.98459102d-02 ,       &
-         & 2.46205841d-02 , 3.00370492d-02 , 3.60764461d-02 ,           &
-         & 4.27057301d-02 , 4.98809820d-02 , 5.75510102d-02 ,           &
-         & 6.56607602d-02 , 7.41541974d-02 , 8.29764928d-02 ,           &
-         & 9.20754824d-02 , 1.01402468d-01 , 1.10912474d-01 ,           &
-         & 1.20564094d-01/
-data u2c/1.30319039d-01 , 1.40141489d-01 , 1.49997326d-01 ,       &
-         & 1.59853293d-01 , 1.69676126d-01 , 1.79431680d-01 ,           &
-         & 1.89084097d-01 , 1.98595037d-01 , 2.07923034d-01 ,           &
-         & 2.17023055d-01 , 2.25846345d-01 , 2.34340694d-01 ,           &
-         & 2.42451240d-01 , 2.50121934d-01 , 2.57297724d-01 ,           &
-         & 2.63927433d-01/
-data u2d/2.69967170d-01 , 2.75383917d-01 , 2.80158840d-01 ,       &
-         & 2.84289739d-01 , 2.87792167d-01 , 2.90698875d-01 ,           &
-         & 2.93057586d-01 , 2.94927384d-01 , 2.96374262d-01 ,           &
-         & 2.97466488d-01 , 2.98270390d-01 , 2.98847025d-01 ,           &
-         & 2.99249945d-01 , 2.99524080d-01 , 2.99705593d-01 ,           &
-         & 2.99822450d-01/
-data u2e/2.99895431d-01 , 2.99939301d-01 , 2.99963931d-01 ,       &
-         & 2.99975129d-01 , 2.99974996d-01 , 2.99961526d-01 ,           &
-         & 2.99927041d-01 , 2.99854809d-01 , 2.99712769d-01 ,           &
-         & 2.99442742d-01 , 2.98942676d-01 , 2.98038511d-01 ,           &
-         & 2.96441259d-01 , 2.93684573d-01 , 2.89040478d-01 ,           &
-         & 2.81421884d-01/
-data u2f/2.69315148d-01 , 2.50874185d-01 , 2.24457680d-01 ,       &
-         & 1.89885662d-01 , 1.49894358d-01 , 1.09927672d-01 ,           &
-         & 7.54041273d-02 , 4.90259517d-02 , 3.06080023d-02 ,           &
-         & 1.85165524d-02 , 1.09104125d-02 , 6.27726960d-03 ,           &
-         & 3.53002680d-03 , 1.94049735d-03 , 1.04218859d-03 ,           &
-         & 5.45964314d-04/
-data u2g/2.77379128d-04 , 1.33343739d-04 , 5.32660444d-05/
-data u3a/1.86765383d-10 , 1.96772458d-09 , 1.19111389d-08 ,       &
-         & 5.54964761d-08 , 2.18340713d-07 , 7.55899524d-07 ,           &
-         & 2.35604385d-06 , 6.70801745d-06 , 1.76224112d-05 ,           &
-         & 4.30351929d-05 , 9.82592148d-05 , 2.10736217d-04 ,           &
-         & 4.26209304d-04 , 8.15657041d-04 , 1.48160943d-03 ,           &
-         & 2.56186555d-03/
-data u3b/4.22851247d-03 , 6.68078970d-03 , 1.01317466d-02 ,       &
-         & 1.47903961d-02 , 2.08424987d-02 , 2.84336008d-02 ,           &
-         & 3.76573037d-02 , 4.85502549d-02 , 6.10936693d-02 ,           &
-         & 7.52198901d-02 , 9.08218891d-02 , 1.07763660d-01 ,           &
-         & 1.25889931d-01 , 1.45034247d-01 , 1.65025016d-01 ,           &
-         & 1.85689556d-01/
-data u3c/2.06856371d-01 , 2.28356037d-01 , 2.50021072d-01 ,       &
-         & 2.71685149d-01 , 2.93181998d-01 , 3.14344301d-01 ,           &
-         & 3.35002907d-01 , 3.54986687d-01 , 3.74123404d-01 ,           &
-         & 3.92241969d-01 , 4.09176451d-01 , 4.24772089d-01 ,           &
-         & 4.38893320d-01 , 4.51433444d-01 , 4.62324969d-01 ,           &
-         & 4.71549073d-01/
-data u3d/4.79142163d-01 , 4.85197409d-01 , 4.89859810d-01 ,       &
-         & 4.93314543d-01 , 4.95770115d-01 , 4.97439231d-01 ,           &
-         & 4.98520996d-01 , 4.99187563d-01 , 4.99576941d-01 ,           &
-         & 4.99791928d-01 , 4.99903753d-01 , 4.99958343d-01 ,           &
-         & 4.99983239d-01 , 4.99993785d-01 , 4.99997902d-01 ,           &
-         & 4.99999367d-01/
-data u3e/4.99999835d-01 , 4.99999965d-01 , 4.99999995d-01 ,       &
-         & 5.00000000d-01 , 5.00000000d-01 , 4.99999997d-01 ,           &
-         & 4.99999976d-01 , 4.99999863d-01 , 4.99999315d-01 ,           &
-         & 4.99996914d-01 , 4.99987300d-01 , 4.99951740d-01 ,           &
-         & 4.99829328d-01 , 4.99435130d-01 , 4.98245007d-01 ,           &
-         & 4.94883400d-01/
-data u3f/4.86081966d-01 , 4.65174923d-01 , 4.21856650d-01 ,       &
-         & 3.47885738d-01 , 2.49649938d-01 , 1.51648615d-01 ,           &
-         & 7.80173239d-02 , 3.47983164d-02 , 1.38686441d-02 ,           &
-         & 5.05765688d-03 , 1.71052539d-03 , 5.38966324d-04 ,           &
-         & 1.57923694d-04 , 4.27352191d-05 , 1.05512005d-05 ,           &
-         & 2.33068621d-06/
-data u3g/4.45404604d-07 , 6.88336884d-08 , 7.23875975d-09/
-data zero/0.0d0/
-!
-      abermx = zero
-      do k = 1 , 99
-         ae1 = abs(y(1,k)-u1(k))
-         ae2 = abs(y(2,k)-u2(k))
-         ae3 = abs(y(3,k)-u3(k))
-         abermx = max(abermx,ae1,ae2,ae3)
-      enddo
-!
+subroutine maxerr(y, abermx)
+    !! the maximum error, against the correct solution at t = 0.4
+    real(wp), intent(in) :: y(ncomp, nip)
+    real(wp), intent(out) :: abermx
+    real(wp), parameter :: u1(99) = [ &
+        1.70956682e-03_wp, 3.43398445e-03_wp, 5.18783349e-03_wp, 6.98515842e-03_wp,&
+        8.83921016e-03_wp, 1.07622016e-02_wp, 1.27650806e-02_wp, 1.48573251e-02_wp,&
+        1.70467655e-02_wp, 1.93394396e-02_wp, 2.17394852e-02_wp, 2.42490773e-02_wp,&
+        2.68684152e-02_wp, 2.95957660e-02_wp, 3.24275691e-02_wp, 3.53586054e-02_wp,&
+        3.83822285e-02_wp, 4.14906520e-02_wp, 4.46752791e-02_wp, 4.79270545e-02_wp,&
+        5.12368132e-02_wp, 5.45956048e-02_wp, 5.79949684e-02_wp, 6.14271460e-02_wp,&
+        6.48852271e-02_wp, 6.83632267e-02_wp, 7.18561029e-02_wp, 7.53597274e-02_wp,&
+        7.88708192e-02_wp, 8.23868545e-02_wp, 8.59059616e-02_wp, 8.94268082e-02_wp,&
+        9.29484864e-02_wp, 9.64703968e-02_wp, 9.99921344e-02_wp, 1.03513375e-01_wp,&
+        1.07033760e-01_wp, 1.10552783e-01_wp, 1.14069668e-01_wp, 1.17583246e-01_wp,&
+        1.21091827e-01_wp, 1.24593066e-01_wp, 1.28083828e-01_wp, 1.31560049e-01_wp,&
+        1.35016617e-01_wp, 1.38447256e-01_wp, 1.41844451e-01_wp, 1.45199401e-01_wp,&
+        1.48502033e-01_wp, 1.51741065e-01_wp, 1.54904135e-01_wp, 1.57977973e-01_wp,&
+        1.60948623e-01_wp, 1.63801670e-01_wp, 1.66522463e-01_wp, 1.69096305e-01_wp,&
+        1.71508595e-01_wp, 1.73744902e-01_wp, 1.75790974e-01_wp, 1.77632682e-01_wp,&
+        1.79255895e-01_wp, 1.80646319e-01_wp, 1.81789276e-01_wp, 1.82669470e-01_wp,&
+        1.83270725e-01_wp, 1.83575716e-01_wp, 1.83565712e-01_wp, 1.83220322e-01_wp,&
+        1.82517279e-01_wp, 1.81432251e-01_wp, 1.79938706e-01_wp, 1.78007835e-01_wp,&
+        1.75608540e-01_wp, 1.72707519e-01_wp, 1.69269456e-01_wp, 1.65257378e-01_wp,&
+        1.60633244e-01_wp, 1.55358941e-01_wp, 1.49398029e-01_wp, 1.42718981e-01_wp,&
+        1.35301474e-01_wp, 1.27148627e-01_wp, 1.18308730e-01_wp, 1.08905085e-01_wp,&
+        9.91559295e-02_wp, 8.93515884e-02_wp, 7.97824293e-02_wp, 7.06663514e-02_wp,&
+        6.21244732e-02_wp, 5.41994827e-02_wp, 4.68848207e-02_wp, 4.01465202e-02_wp,&
+        3.39357642e-02_wp, 2.81954415e-02_wp, 2.28635569e-02_wp, 1.78750916e-02_wp,&
+        1.31630892e-02_wp, 8.65933391e-03_wp, 4.29480447e-03_wp]
+    real(wp), parameter :: u2(99) = [ &
+        7.17416019e-06_wp, 1.70782645e-05_wp, 3.31245126e-05_wp, 6.01588363e-05_wp,&
+        1.05339286e-04_wp, 1.79174771e-04_wp, 2.96719122e-04_wp, 4.78862606e-04_wp,&
+        7.53598916e-04_wp, 1.15707860e-03_wp, 1.73420412e-03_wp, 2.53849668e-03_wp,&
+        3.63099110e-03_wp, 5.07800919e-03_wp, 6.94782549e-03_wp, 9.30645443e-03_wp,&
+        1.22130079e-02_wp, 1.57152366e-02_wp, 1.98459102e-02_wp, 2.46205841e-02_wp,&
+        3.00370492e-02_wp, 3.60764461e-02_wp, 4.27057301e-02_wp, 4.98809820e-02_wp,&
+        5.75510102e-02_wp, 6.56607602e-02_wp, 7.41541974e-02_wp, 8.29764928e-02_wp,&
+        9.20754824e-02_wp, 1.01402468e-01_wp, 1.10912474e-01_wp, 1.20564094e-01_wp,&
+        1.30319039e-01_wp, 1.40141489e-01_wp, 1.49997326e-01_wp, 1.59853293e-01_wp,&
+        1.69676126e-01_wp, 1.79431680e-01_wp, 1.89084097e-01_wp, 1.98595037e-01_wp,&
+        2.07923034e-01_wp, 2.17023055e-01_wp, 2.25846345e-01_wp, 2.34340694e-01_wp,&
+        2.42451240e-01_wp, 2.50121934e-01_wp, 2.57297724e-01_wp, 2.63927433e-01_wp,&
+        2.69967170e-01_wp, 2.75383917e-01_wp, 2.80158840e-01_wp, 2.84289739e-01_wp,&
+        2.87792167e-01_wp, 2.90698875e-01_wp, 2.93057586e-01_wp, 2.94927384e-01_wp,&
+        2.96374262e-01_wp, 2.97466488e-01_wp, 2.98270390e-01_wp, 2.98847025e-01_wp,&
+        2.99249945e-01_wp, 2.99524080e-01_wp, 2.99705593e-01_wp, 2.99822450e-01_wp,&
+        2.99895431e-01_wp, 2.99939301e-01_wp, 2.99963931e-01_wp, 2.99975129e-01_wp,&
+        2.99974996e-01_wp, 2.99961526e-01_wp, 2.99927041e-01_wp, 2.99854809e-01_wp,&
+        2.99712769e-01_wp, 2.99442742e-01_wp, 2.98942676e-01_wp, 2.98038511e-01_wp,&
+        2.96441259e-01_wp, 2.93684573e-01_wp, 2.89040478e-01_wp, 2.81421884e-01_wp,&
+        2.69315148e-01_wp, 2.50874185e-01_wp, 2.24457680e-01_wp, 1.89885662e-01_wp,&
+        1.49894358e-01_wp, 1.09927672e-01_wp, 7.54041273e-02_wp, 4.90259517e-02_wp,&
+        3.06080023e-02_wp, 1.85165524e-02_wp, 1.09104125e-02_wp, 6.27726960e-03_wp,&
+        3.53002680e-03_wp, 1.94049735e-03_wp, 1.04218859e-03_wp, 5.45964314e-04_wp,&
+        2.77379128e-04_wp, 1.33343739e-04_wp, 5.32660444e-05_wp]
+    real(wp), parameter :: u3(99) = [ &
+        1.86765383e-10_wp, 1.96772458e-09_wp, 1.19111389e-08_wp, 5.54964761e-08_wp,&
+        2.18340713e-07_wp, 7.55899524e-07_wp, 2.35604385e-06_wp, 6.70801745e-06_wp,&
+        1.76224112e-05_wp, 4.30351929e-05_wp, 9.82592148e-05_wp, 2.10736217e-04_wp,&
+        4.26209304e-04_wp, 8.15657041e-04_wp, 1.48160943e-03_wp, 2.56186555e-03_wp,&
+        4.22851247e-03_wp, 6.68078970e-03_wp, 1.01317466e-02_wp, 1.47903961e-02_wp,&
+        2.08424987e-02_wp, 2.84336008e-02_wp, 3.76573037e-02_wp, 4.85502549e-02_wp,&
+        6.10936693e-02_wp, 7.52198901e-02_wp, 9.08218891e-02_wp, 1.07763660e-01_wp,&
+        1.25889931e-01_wp, 1.45034247e-01_wp, 1.65025016e-01_wp, 1.85689556e-01_wp,&
+        2.06856371e-01_wp, 2.28356037e-01_wp, 2.50021072e-01_wp, 2.71685149e-01_wp,&
+        2.93181998e-01_wp, 3.14344301e-01_wp, 3.35002907e-01_wp, 3.54986687e-01_wp,&
+        3.74123404e-01_wp, 3.92241969e-01_wp, 4.09176451e-01_wp, 4.24772089e-01_wp,&
+        4.38893320e-01_wp, 4.51433444e-01_wp, 4.62324969e-01_wp, 4.71549073e-01_wp,&
+        4.79142163e-01_wp, 4.85197409e-01_wp, 4.89859810e-01_wp, 4.93314543e-01_wp,&
+        4.95770115e-01_wp, 4.97439231e-01_wp, 4.98520996e-01_wp, 4.99187563e-01_wp,&
+        4.99576941e-01_wp, 4.99791928e-01_wp, 4.99903753e-01_wp, 4.99958343e-01_wp,&
+        4.99983239e-01_wp, 4.99993785e-01_wp, 4.99997902e-01_wp, 4.99999367e-01_wp,&
+        4.99999835e-01_wp, 4.99999965e-01_wp, 4.99999995e-01_wp, 5.00000000e-01_wp,&
+        5.00000000e-01_wp, 4.99999997e-01_wp, 4.99999976e-01_wp, 4.99999863e-01_wp,&
+        4.99999315e-01_wp, 4.99996914e-01_wp, 4.99987300e-01_wp, 4.99951740e-01_wp,&
+        4.99829328e-01_wp, 4.99435130e-01_wp, 4.98245007e-01_wp, 4.94883400e-01_wp,&
+        4.86081966e-01_wp, 4.65174923e-01_wp, 4.21856650e-01_wp, 3.47885738e-01_wp,&
+        2.49649938e-01_wp, 1.51648615e-01_wp, 7.80173239e-02_wp, 3.47983164e-02_wp,&
+        1.38686441e-02_wp, 5.05765688e-03_wp, 1.71052539e-03_wp, 5.38966324e-04_wp,&
+        1.57923694e-04_wp, 4.27352191e-05_wp, 1.05512005e-05_wp, 2.33068621e-06_wp,&
+        4.45404604e-07_wp, 6.88336884e-08_wp, 7.23875975e-09_wp]
+    real(wp) :: ae1, ae2, ae3
+    integer :: k
+    abermx = 0.0_wp
+    do k = 1, nip
+        ae1 = abs(y(1, k) - u1(k))
+        ae2 = abs(y(2, k) - u2(k))
+        ae3 = abs(y(3, k) - u3(k))
+        abermx = max(abermx, ae1, ae2, ae3)
+    end do
 end subroutine maxerr
+
+end program lsoibt

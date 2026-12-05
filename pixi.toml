@@ -6,6 +6,11 @@ platforms = ["osx-arm64", "linux-64", "osx-64", "win-64"]
 version = "0.1.0"
 
 [tasks]
+test = "fpm test --profile release"
+compat = "bash compat/run.sh"
+test-threads = "fpm test test_threads --flag -fopenmp"
+format = "fformat src test example compat/difftest.F90"
+format-check = "fformat --check src test example compat/difftest.F90"
 
 [dependencies]
 gfortran = ">=16.2.0,<16.3"
@@ -14,3 +19,4 @@ ford = ">=7.0.13,<8"
 lcov = ">=2.5,<3"
 numpy = ">=2.5.5,<3"
 matplotlib = ">=3.11.2,<4"
+fformat = ">=1.2.0,<2"

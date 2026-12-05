@@ -4,6 +4,7 @@ jobs:
 
   Build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # (a hung solver fails the job instead of running for 6 hours)
     permissions:
       contents: write
     steps:
@@ -24,7 +25,16 @@ jobs:
         cache: true
 
     - name: Test
-      run: pixi run fpm test --compiler gfortran --profile release --flag -std=legacy
+      run: pixi run fpm test --compiler gfortran --profile release
+
+    - name: Compatibility tests (against the original ODEPACK code)
+      run: pixi run compat
+
+    - name: Thread safety test (OpenMP)
+      run: pixi run test-threads
+
+    - name: Formatting (fformat)
+      run: pixi run format-check
 
     # - name: Create coverage report
     #   run: |

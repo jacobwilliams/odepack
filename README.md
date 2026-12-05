@@ -1,172 +1,281 @@
-<!--
-see more recent:
-
-   https://computing.llnl.gov/projects/odepack
-
-might have test cases:
-
-   https://people.sc.fsu.edu/~jburkardt/f77_src/odepack/odepack.html
-
-markdown references
-
-   https://michelf.ca/projects/php-markdown/extra
--->
-
 ![ODEPACK](docs/images/odepack.png)
-============
 
-# module ODEPACK
+# ODEPACK for modern Fortran
 
-This is a WIP(Work In Progress) to evaluate the effort required and
-feasibility of updating older Fortran code from the netlib repository
-using a combination of the commercial plusFORT/spag software and GNU
-utilities as well as conventional manual refactoring.
+[ODEPACK](https://computing.llnl.gov/projects/odepack) is Alan Hindmarsh's
+collection of nine solvers for the initial value problem for ordinary
+differential equations: LSODE and its variants, for stiff and nonstiff
+systems, explicit (dy/dt = f(t,y)) or linearly implicit
+(A(t,y) dy/dt = g(t,y)), with full, banded, sparse, block tridiagonal or
+Krylov (matrix-free) linear algebra, and root finding.
 
-Many thanks to plusFORT for making an evaluation copy available for
-several months to the Fortran Community. The plusFORT tools were crucial
-to this study and unmatched in my experience for removing deprecated
-syntax from pre-f2003 code.
+This is ODEPACK in modern Fortran, with an object-oriented interface:
 
-This began with [ODEPACK](https://computing.llnl.gov/projects/odepack)
+* **One solver type per family** (`lsode_solver`, `lsoda_solver`, ...) in the
+  module `odepack`. The user routines take the solver object and
+  assumed-shape arrays; the solver sizes and owns its work space.
+* **Thread-safe**: no COMMON blocks, `SAVE` variables or other global state.
+  Any number of solvers can be used at the same time, nested, copied, or in
+  parallel threads.
+* **Never prints or stops** unless asked: errors are status codes, and the
+  ODEPACK messages are recorded in the solver.
+* **The same results as the original**, bit for bit: the computation is that
+  of the Fortran 77 code (with its bundled BLAS/LINPACK routines), and a
+  compatibility harness checks it against the original sources from netlib.
+  A few bugs of the original were fixed along the way (see
+  [MODERNIZATION.md](MODERNIZATION.md)).
+* Free-form modern Fortran: modules, `implicit none` and intents everywhere,
+  no `GO TO`, no `EQUIVALENCE`, no shared real/integer storage, no legacy
+  compiler flags.
 
-the ODEPACK package has been selected as a significant code that is well
-documented and structured for its vintage, and available on the netlib
-site and covered by a public domain license.
+## Example
 
-#### preliminary targets for phase I:
+The Robertson chemical kinetics problem (stiff), from the DLSODE
+documentation ([example/robertson.f90](example/robertson.f90)):
 
- + remove obsolescent syntax (trying plusFORT and spag)
- + able to build using fpm(1)  (the Fortran Package Manager)
-   - in debug mode (ongoing)
-   - with ifort, gfortran, nvfortran
- + text viewable in ford(1) and extractable as markup that can run through pandoc(1) (ongoing)
- + available on github (or equivalent)
- + no common blocks
- + no equivalences
- + build as a (single?) module M_odepack (ongoing)
- + complete set of unit tests (tests currently only use the original examples)
+```fortran
+program robertson
+use odepack
+implicit none
 
-The originally bundled subset of BLAS/LAPACK routines are
-being included in the module.  In production, this might not be done in
-order to be able to easily call external optimized versions.
+type(lsode_solver) :: s
+type(ode_stats) :: st
+real(wp) :: y(3), tout
+integer :: k, status
 
-The biggest hinderance is some storage used for both INTEGER and DOUBLE
-PRECISION values.
+call s%initialize(3, f, jac=jac, method=ODE_BDF)
+call s%set_tolerances(1.0e-4_wp, [1.0e-6_wp, 1.0e-10_wp, 1.0e-6_wp])
+call s%start(0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp])
 
-One take-away is how critical unit tests are to enable rapid development
-(which so far this package does not have)
+tout = 0.4_wp
+do k = 1, 12
+    call s%integrate(tout, y, status)
+    if (status /= ODE_SUCCESS) error stop s%message()
+    write (*, '(A,ES11.4,A,3ES14.6)') ' At t =', tout, '   y =', y
+    tout = tout*10.0_wp
+end do
 
-The initial pass was done just using the original sample programs as
-unit tests. This may have allowed for introduction of errors as this
-is a WIP but the original samples run with the same output as the original.
+st = s%stats()
+write (*, '(/A,I4,A,I4,A,I4)') ' No. steps =', st%steps, ',  No. f-s =', st%f_evaluations, &
+    ',  No. J-s =', st%jacobian_evaluations
 
-plusFORT was invaluable and reduced the effort by an estimated 85
-percent. The results have been encouraging enough to inspire completing
-the transformation.
+contains
 
-### Phase II ?
+subroutine f(me, t, y, ydot)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    real(wp), intent(out) :: ydot(:)
+    ydot(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
+    ydot(3) = 3.0e7_wp*y(2)*y(2)
+    ydot(2) = -ydot(1) - ydot(3)
+end subroutine f
 
-Some of the goals of phase I are incomplete, but The results of this first
-pass were significant enough that this project will hopefully continue.
+subroutine jac(me, t, y, ml, mu, pd)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    integer, intent(in) :: ml, mu
+    real(wp), intent(inout) :: pd(:,:)
+    pd(1, 1) = -0.04_wp
+    pd(1, 2) = 1.0e4_wp*y(3)
+    pd(1, 3) = 1.0e4_wp*y(2)
+    pd(2, 1) = 0.04_wp
+    pd(2, 3) = -pd(1, 3)
+    pd(3, 2) = 6.0e7_wp*y(2)
+    pd(2, 2) = -pd(1, 2) - pd(3, 2)
+end subroutine jac
 
-A complete unit test suite is required to allow development to proceed
-rapidily. Contributions, especially from current ODEPACK users are
-particularly welcome.
-
-Another major issue is the remaining non-standard code.  Non-standard (but
-at the time de-facto fortran standard) such as equivalencing different
-types, creating scratch space that is used as different numeric types,
-and treating scalars as arrays and vice-versa as well as passing the same
-arrays or values multiple times are the most time-consuming usages to
-correct to standard-conforming, particularly since spag(1) had already
-done an excellent job with updating the pre-f2003 code. spag(1) is not
-(currently?) sufficient by itself to automate the additional refactoring
-desired, which includes using post-f95 features and code restructuring,
-so the remaining work requires manual recoding.
-
-The type-mismatch issues have not been eliminated enough to include all
-the routines in the module, so  those in the files "M_da1/dprep.inc"
-"M_da1/dainvgs.inc" "M_da1/dprepi.inc" "M_da1/dstodi.inc" and
-"M_da1_/dstode.inc" still require being built without an interface
-definition.
-
-### building with fpm(1)
-
-This version of ODEPACK already builds with an included make(1) file
-and as an fpm(1) package with the current options:
-```bash
- fpm run                     --compiler nvfortran --example '*'
- fpm run --profile release   --compiler ifort     --example '*'
- # gfortran for production
- fpm run --profile release --flag -fallow-argument-mismatch --compiler gfortran  --example '*'
- # gfortran for debug
- fpm run --profile debug --flag -fallow-argument-mismatch --flag -std=f2018 --compiler gfortran  --example '*' --verbose
-```
-### building with make(1)
-```bash
-
-cd src
-# gfortran
-make clean
-make gfortran
-make run
-make test
-
-# ifort
-make clean
-make ifort
-make run
-make test
-
-# nvfortran
-make clean
-make nvfortran
-make run
-make test
-```
-### To rebuild the documentation with ford(1), use
-
-```bash
- ford ford.md
+end program robertson
 ```
 
-The code is far more readable after having been refactored by
-a combination of using spag(1) from the plusFORT package and manual
-editing, and is believed as useable as the original.
+## The solvers
 
-There are a few notes in src/M_odepack.f90 concerning continuing issues.
+| Type | Original | Problem and method |
+|---|---|---|
+| `lsode_solver` | DLSODE | dy/dt = f(t,y); Adams (nonstiff) or BDF (stiff); full, banded or diagonal Jacobian, user-supplied or internal, or functional iteration |
+| `lsoda_solver` | DLSODA | as DLSODE, switching automatically between Adams and BDF |
+| `lsodar_solver` | DLSODAR | DLSODA, also finding the roots of functions g(t,y) |
+| `lsodes_solver` | DLSODES | DLSODE with a sparse Jacobian; its structure given, or found from calls of `jac` or `f` |
+| `lsodpk_solver` | DLSODPK | DLSODE with preconditioned Krylov methods (SPIOM, SPIGMR, PCG, PCGS) for the linear systems |
+| `lsodkr_solver` | DLSODKR | DLSODPK with root finding, also switching between functional and Newton iteration |
+| `lsodi_solver` | DLSODI | A(t,y) dy/dt = g(t,y) (given as the residual r = g - A s), full or banded matrices |
+| `lsoibt_solver` | DLSOIBT | as DLSODI, with block tridiagonal matrices |
+| `lsodis_solver` | DLSODIS | as DLSODI, with sparse matrices |
 
-Current users of ODEPACK are encouraged to try this version and provide
-feedback.
+## Using a solver
 
-Hopefully as a community we can complete creating a new maintained
-production-quality version of this venerable and still-valuable package.
+All the solvers share the methods of the base type `ode_solver`:
 
-### Documentation
+| | |
+|---|---|
+| `initialize(n, ...)` | the problem: its size and user routines, and the method (each type has its own arguments; see below). Resets all the settings. |
+| `set_tolerances(rtol, atol)` | relative and absolute tolerances, scalars or vectors |
+| `set_step(h0, hmin, hmax)` | the initial step size, and bounds on it |
+| `set_limits(max_order, max_steps, max_warnings)` | the maximum order, steps per call, and t + h = t warnings |
+| `set_tcrit(tcrit)`, `clear_tcrit()` | a point that the integration must not go past |
+| `start(t0, y0)` | start an integration |
+| `integrate(tout, y, status)` | integrate to `tout`, returning y(tout) |
+| `step(tout, y, status)` | take one step (towards `tout`) |
+| `interpolate(t, k, dky)` | the k-th derivative of y at t, in the last step |
+| `t()`, `y()`, `stats()` | the current t and y, and the statistics (`ode_stats`: steps, evaluations, orders, step sizes, work space, and each family's own counters) |
+| `status()`, `message()` | the status of the last call, and a description of it |
+| `messages()`, `set_message_printing(on, unit)` | the ODEPACK messages of the last call (also warnings), and whether they are printed |
 
-The ongoing API documentation for the current `master` branch can
-be found [here](https://jacobwilliams.github.io/odepack/).
-This is generated by processing the source files with
-[FORD](https://github.com/Fortran-FOSS-Programmers/ford).
+Settings changed after `start` apply from the next call, as ISTATE = 3 did.
+After an error the integration can go on from where it stopped.
 
-#### Solvers for explicitly given systems.
-Links to the solver-specific documenation for the main procedures (as described below):
+**Status codes.** `ODE_SUCCESS` (0); `ODE_ROOT` (1, `lsodar_solver` and
+`lsodkr_solver`: stopped at a root, see `roots()`); `ODE_RES_STOP` (2, the
+implicit solvers: `res` set `ires = 2`). Errors are negative, with the
+values of ISTATE: `ODE_TOO_MUCH_WORK`, `ODE_TOO_MUCH_ACCURACY`,
+`ODE_ILLEGAL_INPUT`, `ODE_ERROR_TEST_FAILURES`,
+`ODE_CONVERGENCE_FAILURES`, `ODE_ZERO_ERROR_WEIGHT`, `ODE_RES_ERROR`,
+`ODE_INITIAL_YDOT_FAILED`, `ODE_SPARSE_SOLVER_ERROR`. Calling a solver the
+wrong way (for example, `integrate` before `start`) is `ODE_ILLEGAL_INPUT`
+too.
 
-   + [dlsoda](https://jacobwilliams.github.io/odepack/proc/dlsoda.html)
-   + [dlsodar](https://jacobwilliams.github.io/odepack/proc/dlsodar.html)
-   + [dlsode](https://jacobwilliams.github.io/odepack/proc/dlsode.html)
-   + [dlsodes](https://jacobwilliams.github.io/odepack/proc/dlsodes.html)
-   + [dlsodi](https://jacobwilliams.github.io/odepack/proc/dlsodi.html)
-   + [dlsodis](https://jacobwilliams.github.io/odepack/proc/dlsodis.html)
-   + [dlsodkr](https://jacobwilliams.github.io/odepack/proc/dlsodkr.html)
-   + [dlsodpk](https://jacobwilliams.github.io/odepack/proc/dlsodpk.html)
-   + [dlsoibt](https://jacobwilliams.github.io/odepack/proc/dlsoibt.html)
+**User routines.** Their interfaces are given in the module (`ode_rhs`,
+`ode_jacobian`, `ode_roots`, `ode_sparse_jacobian`, `ode_residual`,
+`ode_add_a`, `ode_residual_jacobian`, `ode_block_add_a`,
+`ode_block_jacobian`, `ode_sparse_add_a`, `ode_sparse_residual_jacobian`,
+`ode_preconditioner_setup`, `ode_preconditioner_solve`). Each takes the
+solver as its first argument, `class(ode_solver)`, so a problem can keep
+its data in an extension of the solver type:
 
-Here is an overview primarily from the original documentation  ...
+```fortran
+type, extends(lsode_solver) :: decay_solver
+    real(wp) :: k = 1.0_wp      ! the rate
+end type decay_solver
+...
+subroutine decay(me, t, y, ydot)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    real(wp), intent(out) :: ydot(:)
+    select type (me)
+    class is (decay_solver)
+        ydot = -me%k*y
+    end select
+end subroutine decay
+```
 
---------------------------------------------------------------------------------
+**The families' own settings:**
 
-## Brief Description of ODEPACK - A Systematized Collection of ODE Solvers (Double Precision Version)
+* `lsode_solver%initialize(n, f, jac, method, jacobian, ml, mu)`: `method`
+  is `ODE_ADAMS` or `ODE_BDF`; `jacobian` is `ODE_USER_JACOBIAN`,
+  `ODE_INTERNAL_JACOBIAN`, `ODE_DIAGONAL_JACOBIAN` or
+  `ODE_FUNCTIONAL_ITERATION`; the Jacobian is banded if `ml` and `mu` are
+  given (`pd(i-j+mu+1, j)` = df_i/dy_j).
+* `lsoda_solver%initialize(n, f, jac, jacobian, ml, mu)` (a user-supplied or
+  internal Jacobian, full or banded), `set_max_orders(nonstiff, stiff)`;
+  `stats()` also gives the method used and where it last switched. `lsodar_solver` adds
+  `set_roots(ng, g)` and `roots()`.
+* `lsodes_solver%initialize(n, f, jac, method, jacobian, sparsity, ia, ja,
+  nnz)`: the structure of the Jacobian given in compressed columns
+  (`ia`, `ja`) or found from calls of `jac` or `f` (`ODE_SPARSITY_*`);
+  `set_jacobian_threshold(seth)`; `sparsity(ian, jan)` gives the structure
+  used. The work space is enlarged as needed.
+* `lsodpk_solver%initialize(n, f, psetup, psol, method, krylov,
+  preconditioning, lwp, liwp)`, with `set_krylov_options(maxl, kmp, delt)`;
+  `lsodkr_solver` adds `set_roots` and `roots()`.
+* `lsodi_solver%initialize(n, res, adda, jac, method, jacobian, ml, mu)`,
+  `lsoibt_solver%initialize(mb, nb, res, adda, jac, method, jacobian)` and
+  `lsodis_solver%initialize(n, res, adda, jac, method, jacobian, sparsity,
+  ia, ja, ic, jc, nnz)`. The initial dy/dt is computed (A must be
+  nonsingular at the start), or given with `set_initial_derivative(ydot0)`
+  after `start`.
+
+The comments in [src/odepack.f90](src/odepack.f90) document every argument.
+
+## Building
+
+The library is an [fpm](https://fpm.fortran-lang.org) package. With
+[pixi](https://pixi.sh), which provides gfortran, fpm, FORD and the
+formatter:
+
+```bash
+pixi run fpm build --profile release
+pixi run test               # the tests (fpm test --profile release)
+pixi run test-threads       # the OpenMP test
+pixi run compat             # the comparison with the original Fortran 77 code
+pixi run format-check       # the formatting (fformat)
+pixi run fpm run --example robertson
+```
+
+Or with fpm alone: `fpm build`, `fpm test`, `fpm run --example '*'`. To use
+it in another fpm project:
+
+```toml
+[dependencies]
+odepack = { git = "https://github.com/jacobwilliams/odepack.git" }
+```
+
+## Examples and tests
+
+* [example/](example): the nine demonstration programs of ODEPACK (one per
+  solver), using the solver types, and `robertson.f90`.
+* [test/](test): the examples of the original documentation, and tests that
+  check each solver type against the original calling sequence (bit for
+  bit), the Krylov solvers against exact solutions, several solvers at once
+  and in threads, and the bugs fixed. See [test/README.md](test/README.md).
+* [compat/](compat): the compatibility harness. It builds the original
+  ODEPACK sources from netlib (unmodified, plus a patch with the bug fixes)
+  and this library, runs the nine demos and 672 scenarios for the driver
+  logic and error paths with both, and compares the output byte for byte.
+  See [compat/README.md](compat/README.md).
+
+## The original calling sequences
+
+The nine drivers with their original calling sequences (`DLSODE(F, NEQ, Y,
+T, TOUT, ...)`, with `RWORK`, `IWORK` and `ISTATE`) are kept in the module
+`M_odepack`, for the compatibility harness and for existing code. They give
+the same results as the original. Unlike the original, they keep their
+state in a solver object instead of COMMON blocks, and they never stop the
+program. The plain routines (`dlsode`, ...) share one built-in solver, as
+the original shared its COMMON blocks; the same routines as type-bound
+procedures of your own `odepack_solver` objects (`call s%dlsode(...)`) are
+independent, and thread-safe. Their documentation is that of ODEPACK, in the
+sources ([src/odepack_dlsode.f90](src/odepack_dlsode.f90), ...).
+
+## Documentation
+
+* The API documentation can be generated with
+  [FORD](https://github.com/Fortran-FOSS-Programmers/ford):
+  `pixi run ford ford.md`.
+* [MODERNIZATION.md](MODERNIZATION.md): how the code was modernized, phase by
+  phase, the design of the new interface, and the bugs found and fixed.
+
+## History and credits
+
+ODEPACK was written by Alan C. Hindmarsh at Lawrence Livermore National
+Laboratory, several of the solvers jointly with others: LSODES with A. H.
+Sherman, LSODA and LSODAR with L. R. Petzold, LSODPK and LSODKR with P. N.
+Brown, LSODI with J. F. Painter, LSOIBT with C. S. Kenney, and LSODIS with
+S. Balsdon. The double precision version from
+[netlib](https://netlib.org/odepack/) is the starting point here. A first
+conversion to free-form Fortran was done with the plusFORT/spag tools, which
+the plusFORT team kindly made available for the evaluation. The
+modernization since then (modules, the solver state in a derived type, the
+new interface, the compatibility harness) is described in
+[MODERNIZATION.md](MODERNIZATION.md).
+
+Reference: A. C. Hindmarsh, "ODEPACK, A Systematized Collection of ODE
+Solvers," in Scientific Computing, R. S. Stepleman et al. (eds.),
+North-Holland, Amsterdam, 1983 (vol. 1 of IMACS Transactions on Scientific
+Computation), pp. 55-64.
+
+## License
+
+ODEPACK has been declared to be in the public domain; see
+[LICENSE](LICENSE).
+
+## Appendix: the original description of ODEPACK
+
+The description below is that of the original Fortran 77 package (with a
+few notes from the first conversion). Its usage documentation applies to
+the original calling sequences (`M_odepack`); its installation notes (part
+III: the matrix routines, the message package, the non-standard code) no
+longer apply to this version.
+
+### Brief Description of ODEPACK - A Systematized Collection of ODE Solvers (Double Precision Version)
 
 ```text
 Alan C. Hindmarsh
@@ -393,7 +502,7 @@ The second auxiliary source file directory M_da1/ includes a set of five
 routines -- XERRWD, XSETUN, XSETF, IXSAV, IUMACH -- which handle error
 messages from the solvers.
 
-These routines are slated for elimination and replacement with a 
+These routines are slated for elimination and replacement with a
 more intuitive interface.
 
 This set is in fact a reduced version (sufficient for the needs of
@@ -413,7 +522,7 @@ Subroutine XERRWD.
    occur in Subroutine DLSODES (to DSTODE), in DIPREP (to DPREP),
    in Subroutine DLSODIS (to DSTODI), and in DIPREPI (to DPREPI).
    Another such call occurs in the DLSODES demonstration program,
-   from the main program to Subroutine SSOUT.  
+   from the main program to Subroutine SSOUT.
 
    This is done in order
    to use work space in an efficient manner, as the same space is
@@ -421,7 +530,7 @@ Subroutine XERRWD.
    space.  If your compiler does not accept this feature, one possible
    way to get the desired result is to compile the called routines
    and calling routines in separate jobs, and then combine the binary
-   modules in an appropriate manner. 
+   modules in an appropriate manner.
 
    If this procedure is still not
    acceptable under your system, it will be necessary to radically
