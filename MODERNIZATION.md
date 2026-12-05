@@ -425,7 +425,7 @@ solver object.
 |---|---|---|
 | 4a | All calls of user routines in the core go through `odepack_class`'s type-bound procedures; the user routine interfaces move to a module of their own (`odepack_callbacks`). | done |
 | 4b | `ode_solver` and `lsode_solver`, the `odepack` module; tests against the original calling sequence (same results). | done |
-| 4c | The other eight families. | |
+| 4c | The other eight families. Done: `lsoda_solver`, `lsodar_solver`. | in progress |
 | 4d | `example/` and `test/` rewritten for the new API; `implicit-external = false`. | |
 | 4e | The solver's own work space; the shared real/integer storage of DLSODES and DLSODIS replaced by separate arrays (the end of the `c_f_pointer` views). | |
 | 4f | The user routines become procedure pointers in the solver state, called directly by the core (`me%f(me, t, y, ydot)`); the procedure arguments (`F`, `JAC`, `RES`, ...) threaded through the drivers, step routines and Jacobian routines, and the `call_<interface>` wrappers of 4a, are removed. The original calling sequences (`M_odepack`, for the compatibility harness) store the user's routines through adapters. | |
@@ -490,6 +490,28 @@ st = s%stats();  s%t();  s%y();  s%message()
   `interpolate`) give bit-identical results and statistics with DLSODE;
   plus problem data in an extension, and the error statuses.
   `example/robertson.f90` is the DLSODE example with the new interface.
+
+Step 4c, so far:
+
+- `explicit_solver` (abstract, extends `ode_solver`) holds what the solvers
+  for dy/dt = f(t,y) share: the user's `f` and `jac`, the band widths, and
+  the calls of these from the core. `lsode_solver` extends it.
+- `lsoda_solver` (DLSODA): `initialize(n, f, jac, jacobian, ml, mu)` (a
+  user or internal Jacobian, full or banded: JT), `set_max_orders(nonstiff,
+  stiff)` (MXORDN, MXORDS; otherwise `set_limits`' `max_order` for both),
+  `set_print_switches` (IXPR). `stats()` also gives `method_used`,
+  `next_method`, `t_switch`.
+- `lsodar_solver` (DLSODAR) extends it: `set_roots(ng, g)` with
+  `g(me, t, y, gout)`; `integrate` and `step` return `ODE_ROOT` (1) at a
+  root, `roots()` is JROOT, and calling again goes on. `stats()` also gives
+  `g_evaluations`.
+- Each family sets its own slots of IWORK (IWORK(5) is MAXORD for DLSODE but
+  IXPR for DLSODA) and adds its own statistics (`add_stats`).
+- `test/test_lsoda_solver.f90`: eleven configurations (user and internal,
+  full and banded Jacobians; van der Pol with mu = 100, which switches
+  methods; the maximum orders; TCRIT; one step at a time; roots, also one
+  step at a time) give bit-identical results, statistics and JROOT with
+  DLSODA and DLSODAR.
 
 ### Phase 5 -- error reporting
 

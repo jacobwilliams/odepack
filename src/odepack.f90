@@ -5,6 +5,9 @@
 !!
 !! * [[lsode_solver]]: dy/dt = f(t,y), stiff (BDF) or nonstiff (Adams), with
 !!   a full, banded or diagonal Jacobian, user-supplied or internal (DLSODE).
+!! * [[lsoda_solver]]: the same, switching automatically between the nonstiff
+!!   and the stiff method (DLSODA).
+!! * [[lsodar_solver]]: DLSODA with root finding (DLSODAR).
 !!
 !! The user routines receive the solver object: to give them problem data,
 !! extend the solver type, and use `select type` in the routines.
@@ -19,9 +22,9 @@
 module odepack
 use odepack_kinds, only: wp
 use odepack_state, only: odepack_class
-use odepack_callbacks, only: ode_f, ode_jac
+use odepack_callbacks, only: ode_f, ode_jac, ode_g
 use odepack_core, only: dintdy
-use odepack_drivers, only: dlsode
+use odepack_drivers, only: dlsode, dlsoda, dlsodar
 implicit none
 private
 
@@ -30,6 +33,7 @@ public :: wp
 ! status codes (the ISTATE values of the original calling sequence, where
 ! negative)
 integer, parameter, public :: ODE_SUCCESS = 0                !! the requested output was computed
+integer, parameter, public :: ODE_ROOT = 1                   !! stopped at a root of g (see `roots`)
 integer, parameter, public :: ODE_TOO_MUCH_WORK = -1         !! MAX_STEPS steps were taken on this call
 integer, parameter, public :: ODE_TOO_MUCH_ACCURACY = -2     !! the tolerances are too small for the machine precision
 integer, parameter, public :: ODE_ILLEGAL_INPUT = -3         !! illegal input, or the solver was used incorrectly
@@ -62,6 +66,10 @@ type, public :: ode_stats
                                          !! with the largest weighted local error
     integer :: real_work = 0             !! the length of the real work space used
     integer :: integer_work = 0          !! the length of the integer work space used
+    integer :: g_evaluations = 0         !! number of evaluations of g (root finding)
+    integer :: method_used = 0           !! the method of the last step (DLSODA(R): ODE_ADAMS or ODE_BDF)
+    integer :: next_method = 0           !! the method for the next step (DLSODA(R))
+    real(wp) :: t_switch = 0.0_wp        !! where the last method switch was made (DLSODA(R))
 end type ode_stats
 
 !> What all the solvers have in common.
@@ -108,6 +116,8 @@ contains
     procedure :: neq
     procedure :: run
     procedure :: set_error
+    procedure :: add_stats
+    procedure :: setup_check
     procedure(call_driver_interface), deferred :: call_driver
     procedure(work_sizes_interface), deferred :: work_sizes
     procedure(set_inputs_interface), deferred :: set_inputs
@@ -158,28 +168,83 @@ abstract interface
         integer, intent(in) :: ml, mu   !! the band widths (banded Jacobian only)
         real(wp), intent(inout) :: pd(:,:)
     end subroutine ode_jacobian
+    subroutine ode_roots(me, t, y, gout)
+        !! the functions g(t,y) whose roots are found
+        import :: ode_solver, wp
+        implicit none
+        class(ode_solver), intent(inout) :: me
+        real(wp), intent(in) :: t
+        real(wp), intent(in) :: y(:)
+        real(wp), intent(out) :: gout(:)
+    end subroutine ode_roots
 end interface
-public :: ode_rhs, ode_jacobian
+public :: ode_rhs, ode_jacobian, ode_roots
 
-!> DLSODE: dy/dt = f(t,y), with the Adams or the BDF method, and a full,
-!! banded or diagonal Jacobian, user-supplied or internal.
-type, extends(ode_solver), public :: lsode_solver
+!> The solvers for dy/dt = f(t,y): the derivatives f, and a full or banded
+!! Jacobian.
+type, abstract, extends(ode_solver), public :: explicit_solver
     private
     procedure(ode_rhs), pointer, nopass :: f => null()        !! the derivatives
     procedure(ode_jacobian), pointer, nopass :: jac => null()  !! the Jacobian (optional)
-    integer :: mf = 0                  !! MF = 10*METH + MITER
+    logical :: banded = .false.        !! the Jacobian is banded
     integer :: ml = 0, mu = 0          !! band widths (banded Jacobian)
+contains
+    private
+    ! (internal: the calls of the user's routines from the core; public, as
+    ! the procedures they override are)
+    procedure :: setup
+    procedure, public :: call_ode_f => explicit_call_ode_f
+    procedure, public :: call_ode_jac => explicit_call_ode_jac
+end type explicit_solver
+
+!> DLSODE: dy/dt = f(t,y), with the Adams or the BDF method, and a full,
+!! banded or diagonal Jacobian, user-supplied or internal.
+type, extends(explicit_solver), public :: lsode_solver
+    private
+    integer :: mf = 0                  !! MF = 10*METH + MITER
 contains
     private
     procedure, public :: initialize => lsode_initialize
     procedure :: call_driver => lsode_call_driver
     procedure :: work_sizes => lsode_work_sizes
     procedure :: set_inputs => lsode_set_inputs
-    ! (internal: the calls of the user's routines from the core; public, as
-    ! the procedures they override are)
-    procedure, public :: call_ode_f => lsode_call_ode_f
-    procedure, public :: call_ode_jac => lsode_call_ode_jac
 end type lsode_solver
+
+!> DLSODA: dy/dt = f(t,y), switching automatically between the nonstiff
+!! (Adams) and the stiff (BDF) method; a full or banded Jacobian,
+!! user-supplied or internal, for the stiff method.
+type, extends(explicit_solver), public :: lsoda_solver
+    private
+    integer :: jt = 0                  !! JT: the kind of Jacobian
+    integer :: mxordn = 0              !! maximum order of the nonstiff method (0: 12)
+    integer :: mxords = 0              !! maximum order of the stiff method (0: 5)
+    logical :: ixpr = .false.          !! print a message at each method switch
+contains
+    private
+    procedure, public :: initialize => lsoda_initialize
+    procedure, public :: set_max_orders
+    procedure, public :: set_print_switches
+    procedure :: call_driver => lsoda_call_driver
+    procedure :: work_sizes => lsoda_work_sizes
+    procedure :: set_inputs => lsoda_set_inputs
+    procedure :: add_stats => lsoda_add_stats
+end type lsoda_solver
+
+!> DLSODAR: DLSODA, also finding the roots of functions g(t,y).
+type, extends(lsoda_solver), public :: lsodar_solver
+    private
+    procedure(ode_roots), pointer, nopass :: g => null()  !! the root functions
+    integer :: ng = 0                    !! the number of root functions
+    integer, allocatable :: jroot(:)     !! JROOT: which have a root
+contains
+    private
+    procedure, public :: set_roots
+    procedure, public :: roots
+    procedure :: call_driver => lsodar_call_driver
+    procedure :: work_sizes => lsodar_work_sizes
+    procedure :: add_stats => lsodar_add_stats
+    procedure, public :: call_ode_g => lsodar_call_ode_g   ! (internal)
+end type lsodar_solver
 
 contains
 
@@ -384,7 +449,14 @@ function stats(me) result(st)
     st%next_step = me%rwork(12)
     st%tcur = me%rwork(13)
     st%tolsf = me%rwork(14)
+    call me%add_stats(st)
 end function stats
+
+!> The family's own statistics (none by default).
+subroutine add_stats(me, st)
+    class(ode_solver), intent(in) :: me
+    type(ode_stats), intent(inout) :: st
+end subroutine add_stats
 
 !> The status of the last call (ODE_SUCCESS or one of the error codes).
 pure integer function solver_status(me)
@@ -431,7 +503,6 @@ subroutine run(me, tout, itask)
         me%rwork(5) = me%h0
         me%rwork(6) = me%hmax
         me%rwork(7) = me%hmin
-        me%iwork(5) = me%max_order
         me%iwork(6) = me%max_steps
         me%iwork(7) = me%max_warnings
         call me%set_inputs()
@@ -449,9 +520,10 @@ subroutine run(me, tout, itask)
     call move_alloc(rw, me%rwork)
     call move_alloc(iw, me%iwork)
     me%tv = t
-    if (istate == 2) then
+    if (istate == 2 .or. istate == 3) then
         me%changed = .false.
         me%istate = 2
+        if (istate == 3) me%istat = ODE_ROOT
     else if (istate < 0) then
         me%istat = istate
         select case (istate)
@@ -478,6 +550,15 @@ subroutine run(me, tout, itask)
     end if
 end subroutine run
 
+!> The common start of initialize: reset the status.
+subroutine setup_check(me)
+    class(ode_solver), intent(inout) :: me
+    me%istat = ODE_SUCCESS
+    me%msg = ''
+    me%initialized = .false.
+    me%started = .false.
+end subroutine setup_check
+
 !> Record an error of the use of the solver.
 subroutine set_error(me, msg)
     class(ode_solver), intent(inout) :: me
@@ -485,6 +566,60 @@ subroutine set_error(me, msg)
     me%istat = ODE_ILLEGAL_INPUT
     me%msg = msg
 end subroutine set_error
+
+!*****************************************************************************
+! explicit_solver
+
+!> Common part of initialize: the problem, and the default settings.
+subroutine setup(me, n, f, jac, ml, mu)
+    class(explicit_solver), intent(inout) :: me
+    integer, intent(in) :: n
+    procedure(ode_rhs) :: f
+    procedure(ode_jacobian), optional :: jac
+    integer, intent(in), optional :: ml, mu
+    me%n = n
+    me%f => f
+    me%jac => null()
+    if (present(jac)) me%jac => jac
+    me%banded = present(ml)
+    me%ml = 0
+    me%mu = 0
+    if (present(ml)) me%ml = ml
+    if (present(mu)) me%mu = mu
+    if (allocated(me%rtol)) deallocate (me%rtol)
+    if (allocated(me%atol)) deallocate (me%atol)
+    me%h0 = 0.0_wp
+    me%hmin = 0.0_wp
+    me%hmax = 0.0_wp
+    me%max_order = 0
+    me%max_steps = 0
+    me%max_warnings = 0
+    me%use_tcrit = .false.
+    me%initialized = .true.
+end subroutine setup
+
+!> F for the core: the user's f, with the solver.
+recursive subroutine explicit_call_ode_f(me, f, neq, t, y, ydot)
+    class(explicit_solver), intent(inout) :: me
+    procedure(ode_f) :: f
+    integer :: neq(*)
+    real(wp) :: t, y(*), ydot(*)
+    call me%f(me, t, y(1:me%n), ydot(1:me%n))
+end subroutine explicit_call_ode_f
+
+!> JAC for the core: the user's jac, with the solver; pd(nrowpd,*) is passed
+!! as pd(n,n) (full) or pd(ml+mu+1,n) (banded).
+recursive subroutine explicit_call_ode_jac(me, jac, neq, t, y, ml, mu, pd, nrowpd)
+    class(explicit_solver), intent(inout) :: me
+    procedure(ode_jac) :: jac
+    integer :: neq(*), ml, mu, nrowpd
+    real(wp) :: t, y(*), pd(nrowpd,*)
+    if (me%banded) then
+        call me%jac(me, t, y(1:me%n), ml, mu, pd(1:ml + mu + 1, 1:me%n))
+    else
+        call me%jac(me, t, y(1:me%n), ml, mu, pd(1:me%n, 1:me%n))
+    end if
+end subroutine explicit_call_ode_jac
 
 !*****************************************************************************
 ! lsode_solver
@@ -503,10 +638,7 @@ subroutine lsode_initialize(me, n, f, jac, method, jacobian, ml, mu, status)
     integer, intent(in), optional :: ml, mu           !! band widths: a banded Jacobian
     integer, intent(out), optional :: status
     integer :: meth, miter
-    me%istat = ODE_SUCCESS
-    me%msg = ''
-    me%initialized = .false.
-    me%started = .false.
+    call me%setup_check()
     meth = ODE_BDF
     if (present(method)) meth = method
     miter = merge(ODE_USER_JACOBIAN, ODE_INTERNAL_JACOBIAN, present(jac))
@@ -526,28 +658,9 @@ subroutine lsode_initialize(me, n, f, jac, method, jacobian, ml, mu, status)
     end if
     if (present(status)) status = me%istat
     if (me%istat /= ODE_SUCCESS) return
-    me%ml = 0
-    me%mu = 0
-    if (present(ml)) then
-        miter = miter + 3   ! (4: user banded, 5: internal banded)
-        me%ml = ml
-        me%mu = mu
-    end if
-    me%n = n
+    if (present(ml)) miter = miter + 3   ! (4: user banded, 5: internal banded)
     me%mf = 10*meth + miter
-    me%f => f
-    me%jac => null()
-    if (present(jac)) me%jac => jac
-    if (allocated(me%rtol)) deallocate (me%rtol)
-    if (allocated(me%atol)) deallocate (me%atol)
-    me%h0 = 0.0_wp
-    me%hmin = 0.0_wp
-    me%hmax = 0.0_wp
-    me%max_order = 0
-    me%max_steps = 0
-    me%max_warnings = 0
-    me%use_tcrit = .false.
-    me%initialized = .true.
+    call me%setup(n, f, jac, ml, mu)
 end subroutine lsode_initialize
 
 !> The lengths of DLSODE's work arrays (as DLSODE computes them).
@@ -574,9 +687,10 @@ subroutine lsode_work_sizes(me, lrw, liw)
     liw = merge(20, 20 + me%n, miter == 0 .or. miter == 3)
 end subroutine lsode_work_sizes
 
-!> DLSODE's conditional inputs: the band widths.
+!> DLSODE's conditional inputs: the maximum order, the band widths.
 subroutine lsode_set_inputs(me)
     class(lsode_solver), intent(inout) :: me
+    me%iwork(5) = me%max_order
     if (mod(me%mf, 10) >= 4) then
         me%iwork(1) = me%ml
         me%iwork(2) = me%mu
@@ -594,28 +708,201 @@ subroutine lsode_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
                 rwork, size(rwork), iwork, size(iwork), no_jac, me%mf)
 end subroutine lsode_call_driver
 
-!> F for DLSODE: the user's f, with the solver.
-recursive subroutine lsode_call_ode_f(me, f, neq, t, y, ydot)
-    class(lsode_solver), intent(inout) :: me
-    procedure(ode_f) :: f
-    integer :: neq(*)
-    real(wp) :: t, y(*), ydot(*)
-    call me%f(me, t, y(1:me%n), ydot(1:me%n))
-end subroutine lsode_call_ode_f
 
-!> JAC for DLSODE: the user's jac, with the solver; pd(nrowpd,*) is passed as
-!! pd(n,n) (full) or pd(ml+mu+1,n) (banded).
-recursive subroutine lsode_call_ode_jac(me, jac, neq, t, y, ml, mu, pd, nrowpd)
-    class(lsode_solver), intent(inout) :: me
-    procedure(ode_jac) :: jac
-    integer :: neq(*), ml, mu, nrowpd
-    real(wp) :: t, y(*), pd(nrowpd,*)
-    if (mod(me%mf, 10) >= 4) then
-        call me%jac(me, t, y(1:me%n), ml, mu, pd(1:ml + mu + 1, 1:me%n))
-    else
-        call me%jac(me, t, y(1:me%n), ml, mu, pd(1:me%n, 1:me%n))
+
+!*****************************************************************************
+! lsoda_solver
+
+!> Set up the problem (DLSODA). The Jacobian is used by the stiff method.
+subroutine lsoda_initialize(me, n, f, jac, jacobian, ml, mu, status)
+    class(lsoda_solver), intent(inout) :: me
+    integer, intent(in) :: n                          !! the number of equations
+    procedure(ode_rhs) :: f                           !! the derivatives
+    procedure(ode_jacobian), optional :: jac          !! the Jacobian
+    integer, intent(in), optional :: jacobian         !! ODE_USER_JACOBIAN (default if jac is
+                                                      !! given) or ODE_INTERNAL_JACOBIAN
+    integer, intent(in), optional :: ml, mu           !! band widths: a banded Jacobian
+    integer, intent(out), optional :: status
+    integer :: kind
+    call me%setup_check()
+    kind = merge(ODE_USER_JACOBIAN, ODE_INTERNAL_JACOBIAN, present(jac))
+    if (present(jacobian)) kind = jacobian
+    if (n < 1) then
+        call me%set_error('initialize: n must be at least 1')
+    else if (kind /= ODE_USER_JACOBIAN .and. kind /= ODE_INTERNAL_JACOBIAN) then
+        call me%set_error('initialize: jacobian must be ODE_USER_JACOBIAN or ODE_INTERNAL_JACOBIAN')
+    else if (kind == ODE_USER_JACOBIAN .and. .not. present(jac)) then
+        call me%set_error('initialize: jac is needed for ODE_USER_JACOBIAN')
+    else if (present(ml) .neqv. present(mu)) then
+        call me%set_error('initialize: give both ml and mu for a banded Jacobian')
     end if
-end subroutine lsode_call_ode_jac
+    if (present(status)) status = me%istat
+    if (me%istat /= ODE_SUCCESS) return
+    ! JT: 1 user full, 2 internal full, 4 user banded, 5 internal banded
+    me%jt = kind
+    if (present(ml)) me%jt = kind + 3
+    me%mxordn = 0
+    me%mxords = 0
+    me%ixpr = .false.
+    call me%setup(n, f, jac, ml, mu)
+end subroutine lsoda_initialize
+
+!> The maximum orders of the two methods (0 for the default). Without
+!! these, the maximum order of set_limits (if any) is used for both.
+subroutine set_max_orders(me, nonstiff, stiff)
+    class(lsoda_solver), intent(inout) :: me
+    integer, intent(in), optional :: nonstiff   !! of the Adams method (at most 12, the default)
+    integer, intent(in), optional :: stiff      !! of the BDF method (at most 5, the default)
+    if (present(nonstiff)) me%mxordn = nonstiff
+    if (present(stiff)) me%mxords = stiff
+    me%changed = .true.
+end subroutine set_max_orders
+
+!> Print a message at each method switch (IXPR).
+subroutine set_print_switches(me, on)
+    class(lsoda_solver), intent(inout) :: me
+    logical, intent(in) :: on
+    me%ixpr = on
+    me%changed = .true.
+end subroutine set_print_switches
+
+!> The maximum orders used (MXORDN, MXORDS).
+subroutine lsoda_orders(me, mxordn, mxords)
+    class(lsoda_solver), intent(in) :: me
+    integer, intent(out) :: mxordn, mxords
+    mxordn = me%max_order
+    mxords = me%max_order
+    if (me%mxordn > 0) mxordn = me%mxordn
+    if (me%mxords > 0) mxords = me%mxords
+end subroutine lsoda_orders
+
+!> The lengths of the work arrays (as DLSODA computes them; ng root functions).
+subroutine lsoda_sizes(me, ng, lrw, liw)
+    class(lsoda_solver), intent(in) :: me
+    integer, intent(in) :: ng
+    integer, intent(out) :: lrw, liw
+    integer :: mxordn, mxords, lenwm
+    call lsoda_orders(me, mxordn, mxords)
+    if (mxordn <= 0) mxordn = 12
+    if (mxords <= 0) mxords = 5
+    mxordn = min(mxordn, 12)
+    mxords = min(mxords, 5)
+    if (me%banded) then
+        lenwm = (2*me%ml + me%mu + 1)*me%n + 2
+    else
+        lenwm = me%n*me%n + 2
+    end if
+    lrw = 20 + 3*ng + max((mxordn + 1)*me%n, (mxords + 1)*me%n + lenwm) + 3*me%n
+    liw = 20 + me%n
+end subroutine lsoda_sizes
+
+subroutine lsoda_work_sizes(me, lrw, liw)
+    class(lsoda_solver), intent(in) :: me
+    integer, intent(out) :: lrw, liw
+    call lsoda_sizes(me, 0, lrw, liw)
+end subroutine lsoda_work_sizes
+
+!> DLSODA's conditional and optional inputs: IXPR, the maximum orders, the
+!! band widths.
+subroutine lsoda_set_inputs(me)
+    class(lsoda_solver), intent(inout) :: me
+    integer :: mxordn, mxords
+    call lsoda_orders(me, mxordn, mxords)
+    me%iwork(5) = merge(1, 0, me%ixpr)
+    me%iwork(8) = mxordn
+    me%iwork(9) = mxords
+    if (me%banded) then
+        me%iwork(1) = me%ml
+        me%iwork(2) = me%mu
+    end if
+end subroutine lsoda_set_inputs
+
+!> Call DLSODA.
+subroutine lsoda_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+    class(lsoda_solver), intent(inout) :: me
+    real(wp), intent(in) :: tout
+    integer, intent(in) :: itask
+    real(wp), intent(inout) :: y(:), t, rwork(:)
+    integer, intent(inout) :: iwork(:), istate
+    call dlsoda(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
+                rwork, size(rwork), iwork, size(iwork), no_jac, me%jt)
+end subroutine lsoda_call_driver
+
+!> DLSODA's own outputs: the methods, and the last switch.
+subroutine lsoda_add_stats(me, st)
+    class(lsoda_solver), intent(in) :: me
+    type(ode_stats), intent(inout) :: st
+    st%method_used = me%iwork(19)
+    st%next_method = me%iwork(20)
+    st%t_switch = me%rwork(15)
+end subroutine lsoda_add_stats
+
+!*****************************************************************************
+! lsodar_solver
+
+!> The root functions: g(t,y), with ng components. A change of these after
+!! start applies from the next call.
+subroutine set_roots(me, ng, g)
+    class(lsodar_solver), intent(inout) :: me
+    integer, intent(in) :: ng                     !! the number of functions
+    procedure(ode_roots), optional :: g           !! the functions (needed if ng > 0)
+    me%ng = max(ng, 0)
+    me%g => null()
+    if (present(g)) me%g => g
+    if (allocated(me%jroot)) deallocate (me%jroot)
+    allocate (me%jroot(me%ng), source=0)
+    me%changed = .true.
+end subroutine set_roots
+
+!> After a return with status ODE_ROOT: roots(i) is 1 if g_i has a root
+!! there, else 0.
+pure function roots(me) result(jroot)
+    class(lsodar_solver), intent(in) :: me
+    integer, allocatable :: jroot(:)
+    if (allocated(me%jroot)) then
+        jroot = me%jroot
+    else
+        allocate (jroot(0))
+    end if
+end function roots
+
+subroutine lsodar_work_sizes(me, lrw, liw)
+    class(lsodar_solver), intent(in) :: me
+    integer, intent(out) :: lrw, liw
+    call lsoda_sizes(me, me%ng, lrw, liw)
+end subroutine lsodar_work_sizes
+
+!> Call DLSODAR.
+subroutine lsodar_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+    class(lsodar_solver), intent(inout) :: me
+    real(wp), intent(in) :: tout
+    integer, intent(in) :: itask
+    real(wp), intent(inout) :: y(:), t, rwork(:)
+    integer, intent(inout) :: iwork(:), istate
+    integer, allocatable :: jroot(:)
+    if (.not. allocated(me%jroot)) allocate (me%jroot(0))
+    call move_alloc(me%jroot, jroot)
+    call dlsodar(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
+                 rwork, size(rwork), iwork, size(iwork), no_jac, me%jt, no_g, me%ng, jroot)
+    call move_alloc(jroot, me%jroot)
+end subroutine lsodar_call_driver
+
+!> DLSODAR's own outputs: also the number of evaluations of g.
+subroutine lsodar_add_stats(me, st)
+    class(lsodar_solver), intent(in) :: me
+    type(ode_stats), intent(inout) :: st
+    call lsoda_add_stats(me, st)
+    st%g_evaluations = me%iwork(10)
+end subroutine lsodar_add_stats
+
+!> G for the core: the user's g, with the solver.
+recursive subroutine lsodar_call_ode_g(me, g, neq, t, y, ng, gout)
+    class(lsodar_solver), intent(inout) :: me
+    procedure(ode_g) :: g
+    integer :: neq(*), ng
+    real(wp) :: t, y(*), gout(*)
+    call me%g(me, t, y(1:me%n), gout(1:ng))
+end subroutine lsodar_call_ode_g
 
 !*****************************************************************************
 ! the user routines passed to the drivers: never called (the solver types
@@ -626,6 +913,12 @@ subroutine no_f(neq, t, y, ydot)
     real(wp) :: t, y(*), ydot(*)
     error stop 'odepack: internal error (no_f called)'
 end subroutine no_f
+
+subroutine no_g(neq, t, y, ng, gout)
+    integer :: neq(*), ng
+    real(wp) :: t, y(*), gout(*)
+    error stop 'odepack: internal error (no_g called)'
+end subroutine no_g
 
 subroutine no_jac(neq, t, y, ml, mu, pd, nrowpd)
     integer :: neq(*), ml, mu, nrowpd
