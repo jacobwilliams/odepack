@@ -25,6 +25,8 @@
 !          (DLSODIS); too little work space for each configuration
 !   62-66  continuation calls answered from the last step, and stop-condition
 !          errors; MU or MF illegal; abort on ISTATE < 0; NEQ reduced
+!   67-68  DLSODA(R): work space too small for the stiff method; root
+!          drivers: two roots in one step
 !   71-    standard runs with further method flags (per driver)
 !
 ! Problems: 1 Robertson chemical kinetics (stiff, 3 equations)
@@ -88,6 +90,7 @@ module difftest_mod
     ! problem settings
     real(wp) :: amass(nmax) = 0.0_wp   !! diagonal of A for the implicit drivers
     real(wp) :: groff = 0.0_wp         !! offset of the first root function
+    logical :: close_roots = .false.   !! the second root function nearly equal to the first
     integer :: fail_after = -1         !! if > 0, RES, JAC or PSOL fail after so many calls
     integer :: fail_ires = 3           !! the IRES that RES returns then
 
@@ -371,6 +374,7 @@ contains
         case (3)
             gout(1) = y(n/2) - 0.5_wp - groff
             if (ng > 1) gout(2) = y(1) - 0.1_wp
+            if (ng > 1 .and. close_roots) gout(2) = y(n/2) - 0.5_wp - 1.0e-7_wp
         case (5)
             gout(1) = y(1) - 0.5_wp
             if (ng > 1) gout(2) = y(2) - 0.25_wp
@@ -645,6 +649,7 @@ contains
             amass(i) = 1.0_wp + 0.1_wp*real(i, wp)
         end do
         groff = 0.0_wp
+        close_roots = .false.
         fail_after = -1
         fail_ires = 3
         if (s%drv == 'lsodar') s%ng = 2
@@ -1225,6 +1230,54 @@ contains
             s%istate = 3
             call run_to(tt(2:2))
 
+        case (67)  ! DLSODA(R): work space enough for the nonstiff method,
+                   ! not for the stiff one (a warning, then ISTATE = -7 at the
+                   ! switch); MXORDS < 0
+            if (.not. is_lsoda()) then
+                write (*, '(A)') 'NA'
+                return
+            end if
+            call setup_with(d, 3, 2, 0)
+            s%lrw = 400
+            call run_to(touts(3))
+            call setup_with(d, 3, 2, 0)
+            s%liw = 25
+            call run_to(touts(3))
+            call setup(d, 1)
+            s%iopt = 1
+            s%iwork(9) = -1
+            call run_to(tt(1:1))
+
+        case (68)  ! root finding drivers: two roots in the same step, the
+                   ! second found at the start of the next call; with
+                   ! ITASK = 1, 2 and 5
+            if (s%drv /= 'lsodar' .and. s%drv /= 'lsodkr') then
+                write (*, '(A)') 'NA'
+                return
+            end if
+            do k = 1, 3
+                call setup(d, 4)
+                tt = touts(s%iprob)
+                s%ng = 2
+                close_roots = .true.
+                if (k == 1) then
+                    call run_to(tt)
+                else if (k == 2) then
+                    call run_steps(tt(3), 300)
+                else
+                    s%rwork(1) = tt(3)
+                    s%itask = 5
+                    s%tout = tt(3)
+                    do n0 = 1, 300
+                        call call_solver()
+                        call report()
+                        if (s%istate < 0) exit
+                        if (s%istate == 3) s%istate = 2
+                        if (s%t >= tt(3)) exit
+                    end do
+                end if
+            end do
+
         case (55, 56)  ! repeated error test failures (problem 5); with
                        ! HMIN (56), until the step size is HMIN
             call base_config(d, 1, iprob, mf, kv)
@@ -1248,6 +1301,7 @@ contains
             end if
             call setup_with(d, 4, 2, 0)
             s%iopt = 1
+            s%iwork(5) = 1       ! (IXPR: print the method switches)
             s%iwork(6) = 50000   ! (MXSTEP: Adams at order 1 needs many steps)
             s%iwork(8) = 1
             call run_to(touts(4))
@@ -1338,7 +1392,7 @@ program difftest
             do c = 1, 29
                 write (*, '(I0)') 100*d + c
             end do
-            do c = 30, 66
+            do c = 30, 68
                 write (*, '(I0)') 100*d + c
             end do
             do c = 71, 64 + nconfigs(d)
