@@ -376,6 +376,11 @@ operations described above.)
 3.  P. N. Brown and A. C. Hindmarsh, "[Reduced Storage Matrix Methods
      in Stiff ODE Systems](https://computation.llnl.gov/casc/nsde/pubs/u95088.pdf)," J. Appl. Math. & Comp., 31 (1989), pp.40-91.
 
+### Other Adams-type solvers
+
+* [FVODE](https://github.com/jacobwilliams/fvode)
+* [DDEABM](https://github.com/jacobwilliams/ddeabm)
+
 ---------------------------------------------------------------------------
 
 ### I. Summary of the ODEPACK Solvers
