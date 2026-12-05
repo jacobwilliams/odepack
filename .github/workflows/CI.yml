@@ -33,28 +33,16 @@ jobs:
     - name: Formatting (fformat)
       run: pixi run format-check
 
-    # - name: Create coverage report
-    #   run: |
-    #     # fpm builds each set of flags in its own build/gfortran_<hash>
-    #     # directory, with the same object file names; collect only the
-    #     # coverage build (the one with .gcno files), before any other build.
-    #     mkdir -p ${{ env.COV_DIR }}
-    #     covdir=$(dirname $(dirname $(find build -name '*.gcno' -path 'build/gfortran_*' | head -1)))
-    #     mv "$covdir"/*/* ${{ env.COV_DIR }}
-    #     pixi run lcov --capture --initial --base-directory . --directory ${{ env.COV_DIR }} --output-file ${{ env.COV_DIR }}/coverage.base --ignore-errors inconsistent
-    #     pixi run lcov --capture           --base-directory . --directory ${{ env.COV_DIR }} --output-file ${{ env.COV_DIR }}/coverage.capture --ignore-errors inconsistent
-    #     pixi run lcov --add-tracefile ${{ env.COV_DIR }}/coverage.base --add-tracefile ${{ env.COV_DIR }}/coverage.capture --output-file ${{ env.COV_DIR }}/coverage.all --ignore-errors inconsistent
-    #     # only the library: drop the tests and the dependencies
-    #     pixi run lcov --remove ${{ env.COV_DIR }}/coverage.all '*/test/*' '*/build/dependencies/*' --output-file ${{ env.COV_DIR }}/coverage.info --ignore-errors inconsistent,unused
-    #   env:
-    #     COV_DIR: build/coverage
+    # line coverage of the library by the tests (scripts/coverage.sh)
+    - name: Coverage
+      run: pixi run coverage
 
-    # - name: Upload coverage report
-    #   uses: codecov/codecov-action@v5
-    #   with:
-    #     files: build/coverage/coverage.info
-    #     token: ${{ secrets.CODECOV_TOKEN }}
-    #     fail_ci_if_error: true
+    - name: Upload coverage report
+      uses: codecov/codecov-action@v5
+      with:
+        files: build/coverage/coverage.info
+        token: ${{ secrets.CODECOV_TOKEN }}
+        fail_ci_if_error: true
 
     # fdoc (https://github.com/jacobwilliams/fdoc) is built from source, at
     # the version set in scripts/build_fdoc.sh, until it is on conda-forge;
