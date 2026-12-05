@@ -2,76 +2,11 @@
 !! DLSODKR with the original calling sequence: the same problems and
 !! settings must give exactly the same results and statistics. The problem
 !! is the heat equation of heat_problem, with its Jacobi preconditioner.
-module krylov_test_problems
-use odepack, only: wp, ode_solver
-use heat_problem, only: n, fheat, jac_heat_kr, psol_heat, g_heat
-implicit none
-private
-public :: heat, heat_psetup, heat_psol, heat_g
-contains
-
-subroutine heat(me, t, y, ydot)
-    class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
-    real(wp) :: yc(n)
-    yc = y
-    call fheat([n], t, yc, ydot)
-end subroutine heat
-
-subroutine heat_psetup(me, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
-    class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t
-    real(wp), intent(inout) :: y(:)
-    real(wp), intent(in) :: ysv(:), rewt(:), fty(:)
-    real(wp), intent(inout) :: v(:)
-    real(wp), intent(in) :: hl0
-    integer, intent(in) :: jok
-    real(wp), intent(inout) :: wpre(:)
-    integer, intent(inout) :: iwp(:)
-    integer, intent(out) :: ier
-    real(wp) :: tc, ysvc(n), rewtc(n), ftyc(n)
-    tc = t
-    ysvc = ysv
-    rewtc = rewt
-    ftyc = fty
-    call jac_heat_kr(fheat, [n], tc, y, ysvc, rewtc, ftyc, v, hl0, jok, wpre, iwp, ier)
-end subroutine heat_psetup
-
-subroutine heat_psol(me, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
-    class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), fty(:)
-    real(wp), intent(inout) :: wk(:)
-    real(wp), intent(in) :: hl0
-    real(wp), intent(inout) :: wpre(:)
-    integer, intent(inout) :: iwp(:)
-    real(wp), intent(inout) :: b(:)
-    integer, intent(in) :: lr
-    integer, intent(out) :: ier
-    real(wp) :: tc, yc(n), ftyc(n)
-    tc = t
-    yc = y
-    ftyc = fty
-    call psol_heat([n], tc, yc, ftyc, wk, hl0, wpre, iwp, b, lr, ier)
-end subroutine heat_psol
-
-subroutine heat_g(me, t, y, gout)
-    class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: gout(:)
-    real(wp) :: tc, yc(n)
-    tc = t
-    yc = y
-    call g_heat([n], tc, yc, size(gout), gout)
-end subroutine heat_g
-
-end module krylov_test_problems
-
 program test_krylov_solver
 use odepack
 use M_odepack, only: dlsodpk, dlsodkr
-use heat_problem, only: n, jpre, y0, fheat, jac_heat, jac_heat_kr, psol_heat, g_heat
-use krylov_test_problems
+use heat_problem, only: n, jpre, y0, fheat, jac_heat, jac_heat_kr, psol_heat, g_heat, heat, heat_psetup, &
+                        heat_psol, heat_g
 implicit none
 
 integer, parameter :: ncase = 13

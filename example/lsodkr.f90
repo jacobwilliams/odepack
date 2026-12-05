@@ -140,7 +140,7 @@ end do outer
 
 ! Print final statistics.
 st = s%stats()
-avdim = real(st%linear_iterations)/real(st%nonlinear_iterations)   ! (in default real, as in the original)
+avdim = real(st%linear_iterations, wp)/real(st%nonlinear_iterations, wp)
 write (*, 99006) st%real_work, st%integer_work, st%steps, st%functional_steps, st%f_evaluations, &
     st%g_evaluations, st%jacobian_evaluations, st%jacobian_data_evaluations, st%psol_calls, &
     st%nonlinear_iterations, st%linear_iterations, avdim, st%nonlinear_failures, st%linear_failures

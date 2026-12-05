@@ -1,95 +1,74 @@
+!> The example of the DLSODAR documentation (the Robertson chemical
+!! kinetics problem, with two root functions), with lsodar_solver.
 program dlsodar_ex
-use m_odepack
+use odepack
 implicit none
-external fex
-external gex
-external jdum
-integer,parameter :: dp = kind(0.0d0)
 
-real(kind=dp),dimension(3)   ::  atol,y
-integer                      ::  iopt,iout,istate,itask,itol,jt,liw,lrw,neq,ng
-integer,dimension(23)        ::  iwork
-integer,dimension(2)         ::  jroot
-real(kind=dp)                ::  rtol,t,tout
-real(kind=dp),dimension(76)  ::  rwork
+type(lsodar_solver) :: s
+type(ode_stats) :: st
+real(wp) :: rtol, t, tout, y(3)
+real(wp) :: atol(3)
+integer :: iout, istat, jroot(2)
 
 call reference()
 
-neq = 3
-y(1) = 1.
-y(2) = 0.
-y(3) = 0.
-t = 0.
-tout = .4
-itol = 2
-rtol = 1.D-4
-atol(1) = 1.D-6
-atol(2) = 1.D-10
-atol(3) = 1.D-6
-itask = 1
-istate = 1
-iopt = 0
-lrw = 76
-liw = 23
-jt = 2
-ng = 2
-do iout = 1,12
+rtol = 1.0e-4_wp
+atol(1) = 1.0e-6_wp
+atol(2) = 1.0e-10_wp
+atol(3) = 1.0e-6_wp
+call s%initialize(3, fex, jacobian=ODE_INTERNAL_JACOBIAN)   ! (JT = 2)
+call s%set_tolerances(rtol, atol)
+call s%set_roots(2, gex)
+y(1) = 1.0_wp
+y(2) = 0.0_wp
+y(3) = 0.0_wp
+t = 0.0_wp
+call s%start(t, y)
+tout = 0.4_wp
+do iout = 1, 12
     do
-        call dlsodar(fex,[neq],y,t,tout,itol,[rtol],atol,itask,istate,    &
-                   & iopt,rwork,lrw,iwork,liw,jdum,jt,gex,ng,jroot)
-        write (6,99010) t,y(1),y(2),y(3)
-99010   format (' At t =',d12.4,'   Y =',3D14.6)
-        if ( istate<0 ) then
-            write (6,99020) istate
-99020       format (///' Error halt.. ISTATE =',i3)
+        call s%integrate(tout, y, istat)
+        t = s%t()
+        write (6, 99010) t, y(1), y(2), y(3)
+99010   format(' At t =', d12.4, '   Y =', 3D14.6)
+        if (istat < 0) then
+            write (6, 99020) istat
+99020       format(///' Error halt.. ISTATE =', i3)
             stop 1
-        elseif ( istate==2 ) then
-            tout = tout*10.
+        else if (istat == ODE_SUCCESS) then
+            tout = tout*10.0_wp
             exit
         else
-            write (6,99030) jroot(1),jroot(2)
-99030       format (5x,' The above line is a root,  JROOT =',2I5)
-            istate = 2
-        endif
-    enddo
-enddo
-write (6,99040) iwork(11),iwork(12),iwork(13),iwork(10),        &
-  & iwork(19),rwork(15)
-99040 format (/' No. steps =',i4,'  No. f-s =',i4,'  No. J-s =',i4,     &
-             &'  No. g-s =',i4/' Method last used =',i2,                &
-             &'   Last switch was at t =',d12.4)
+            jroot = s%roots()
+            write (6, 99030) jroot(1), jroot(2)
+99030       format(5x, ' The above line is a root,  JROOT =', 2I5)
+        end if
+    end do
+end do
+st = s%stats()
+write (6, 99040) st%steps, st%f_evaluations, st%jacobian_evaluations, st%g_evaluations, &
+    st%method_used, st%t_switch
+99040 format(/' No. steps =', i4, '  No. f-s =', i4, '  No. J-s =', i4, &
+             '  No. g-s =', i4/' Method last used =', i2, &
+             '   Last switch was at t =', d12.4)
 
-end program dlsodar_ex
+contains
 
-subroutine jdum()
-    implicit none
-end subroutine jdum
-
-subroutine fex(Neq,T,Y,Ydot)
-    implicit none
-    integer,parameter                         ::  dp = kind(0.0d0)
-    integer                                   ::  Neq
-    real(kind=dp)                             ::  T
-    real(kind=dp),intent(in),dimension(3)     ::  Y
-    real(kind=dp),intent(inout),dimension(3)  ::  Ydot
-
-    Ydot(1) = -.04*Y(1) + 1.D4*Y(2)*Y(3)
-    Ydot(3) = 3.D7*Y(2)*Y(2)
-    Ydot(2) = -Ydot(1) - Ydot(3)
+subroutine fex(me, t, y, ydot)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    real(wp), intent(out) :: ydot(:)
+    ydot(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
+    ydot(3) = 3.0e7_wp*y(2)*y(2)
+    ydot(2) = -ydot(1) - ydot(3)
 end subroutine fex
 
-subroutine gex(Neq,T,Y,Ng,Gout)
-    implicit none
-
-    integer                                 ::  Neq
-    integer,parameter                       ::  dp = kind(0.0d0)
-    real(kind=dp)                           ::  T
-    real(kind=dp),intent(in),dimension(3)   ::  Y
-    integer                                 ::  Ng
-    real(kind=dp),intent(out),dimension(2)  ::  Gout
-
-    Gout(1) = Y(1) - 1.D-4
-    Gout(2) = Y(3) - 1.D-2
+subroutine gex(me, t, y, gout)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    real(wp), intent(out) :: gout(:)
+    gout(1) = y(1) - 1.0e-4_wp
+    gout(2) = y(3) - 1.0e-2_wp
 end subroutine gex
 
 subroutine reference()
@@ -125,3 +104,5 @@ subroutine reference()
     write(*,'(a)') (trim(original(i)),i=1,size(original))
     write(*,'(a)') ' >NOW IT PRODUCES'
 end subroutine reference
+
+end program dlsodar_ex

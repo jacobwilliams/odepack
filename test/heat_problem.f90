@@ -7,10 +7,15 @@
 !! y_i(t) = exp(lambda t) y_i(0), with lambda = -4 c sin^2(pi/(2(n+1))).
 !!
 !! The preconditioner is the Jacobi (diagonal) one, 1/(1 - hl0*J(i,i)).
+!!
+!! The routines are given with the original interfaces (fheat, jac_heat,
+!! jac_heat_kr, psol_heat, g_heat) and with those of the odepack module
+!! (heat, heat_psetup, heat_psol, heat_g, which call the former).
 module heat_problem
+use odepack, only: wp, ode_solver
 implicit none
 private
-integer, parameter, public :: wp = kind(1.0d0)
+public :: wp
 integer, parameter, public :: n = 20
 real(wp), parameter :: pi = acos(-1.0_wp)
 real(wp), parameter :: c = real(n + 1, wp)**2
@@ -18,6 +23,7 @@ real(wp), parameter, public :: lambda = -4.0_wp*c*sin(pi/real(2*(n + 1), wp))**2
 integer, public :: jpre = 1       !! the preconditioner type in use
 real(wp), parameter, public :: groot_level = 0.5_wp   !! root: y(n/2) = groot_level
 public :: y0, exact, fheat, jac_heat, jac_heat_kr, psol_heat, g_heat, root_time
+public :: heat, heat_psetup, heat_psol, heat_g
 contains
 
 function y0()
@@ -86,5 +92,62 @@ subroutine g_heat(neq, t, y, ng, gout)
     real(wp) :: t, y(*), gout(*)
     gout(1) = y(n/2) - groot_level
 end subroutine g_heat
+
+! the interfaces of the odepack module
+
+subroutine heat(me, t, y, ydot)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    real(wp), intent(out) :: ydot(:)
+    real(wp) :: yc(n)
+    yc = y
+    call fheat([n], t, yc, ydot)
+end subroutine heat
+
+subroutine heat_psetup(me, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t
+    real(wp), intent(inout) :: y(:)
+    real(wp), intent(in) :: ysv(:), rewt(:), fty(:)
+    real(wp), intent(inout) :: v(:)
+    real(wp), intent(in) :: hl0
+    integer, intent(in) :: jok
+    real(wp), intent(inout) :: wpre(:)
+    integer, intent(inout) :: iwp(:)
+    integer, intent(out) :: ier
+    real(wp) :: tc, ysvc(n), rewtc(n), ftyc(n)
+    tc = t
+    ysvc = ysv
+    rewtc = rewt
+    ftyc = fty
+    call jac_heat_kr(fheat, [n], tc, y, ysvc, rewtc, ftyc, v, hl0, jok, wpre, iwp, ier)
+end subroutine heat_psetup
+
+subroutine heat_psol(me, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:), fty(:)
+    real(wp), intent(inout) :: wk(:)
+    real(wp), intent(in) :: hl0
+    real(wp), intent(inout) :: wpre(:)
+    integer, intent(inout) :: iwp(:)
+    real(wp), intent(inout) :: b(:)
+    integer, intent(in) :: lr
+    integer, intent(out) :: ier
+    real(wp) :: tc, yc(n), ftyc(n)
+    tc = t
+    yc = y
+    ftyc = fty
+    call psol_heat([n], tc, yc, ftyc, wk, hl0, wpre, iwp, b, lr, ier)
+end subroutine heat_psol
+
+subroutine heat_g(me, t, y, gout)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    real(wp), intent(out) :: gout(:)
+    real(wp) :: tc, yc(n)
+    tc = t
+    yc = y
+    call g_heat([n], tc, yc, size(gout), gout)
+end subroutine heat_g
 
 end module heat_problem

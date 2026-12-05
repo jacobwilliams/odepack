@@ -1,182 +1,148 @@
+!> The example of the DLSODES documentation (a chemical kinetics problem
+!! with 12 species and a sparse Jacobian), with lsodes_solver.
 program dlsodes_ex
-use m_odepack
+use odepack
 implicit none
-external fex
-external jex
 
-integer,parameter  ::  dp = kind(0.0d0)
-real(kind=dp)      ::  atol,rtol,t,tout
-integer            ::  i,iopt,iout,istate,itask,itol,leniw,lenrw,  &
-                     & mf,neq,nfe,nje,nlu,nnz,nnzlu,nst
-integer,dimension(30)         ::  iwork
-integer,save                  ::  liw,lrw
-real(kind=dp),dimension(500)  ::  rwork
-real(kind=dp),dimension(12)   ::  y
-
-data lrw/500/,liw/30/
+integer, parameter :: neq = 12
+type(lsodes_solver) :: s
+type(ode_stats) :: st
+real(wp) :: atol, rtol, t, tout, y(neq)
+integer :: i, iout, nnzlu, istat
 
 call reference()
 
-neq = 12
-do i = 1,neq
-    y(i) = 0.0D0
-enddo
-y(1) = 1.0D0
-t = 0.0D0
-tout = 0.1D0
-itol = 1
-rtol = 1.0D-4
-atol = 1.0D-6
-itask = 1
-istate = 1
-iopt = 0
-mf = 121
-do iout = 1,5
-    call dlsodes(fex,[neq],y,t,tout,itol,[rtol],[atol],itask,istate,iopt,&
-               & rwork,lrw,iwork,liw,jex,mf)
-    write (6,99010) t,iwork(11),rwork(11),(y(i),i=1,neq)
-99010 format (//' At t =',d11.3,4x,' No. steps =',i5,4x,' Last step =', &
-            & d11.3/'  Y array =  ',4D14.5/13x,4D14.5/13x,4D14.5)
-    if ( istate<0 ) then
-        write (6,99020) istate
-99020   format (///' Error halt.. ISTATE =',i3)
+rtol = 1.0e-4_wp
+atol = 1.0e-6_wp
+! (MF = 121: the structure from calls of jac, which also gives the Jacobian)
+call s%initialize(neq, fex, jex, method=ODE_BDF, jacobian=ODE_USER_JACOBIAN, sparsity=ODE_SPARSITY_FROM_JAC)
+call s%set_tolerances(rtol, atol)
+do i = 1, neq
+    y(i) = 0.0_wp
+end do
+y(1) = 1.0_wp
+call s%start(0.0_wp, y)
+tout = 0.1_wp
+do iout = 1, 5
+    call s%integrate(tout, y, istat)
+    st = s%stats()
+    t = s%t()
+    write (6, 99010) t, st%steps, st%last_step, (y(i), i=1, neq)
+99010 format(//' At t =', d11.3, 4x, ' No. steps =', i5, 4x, ' Last step =', &
+             d11.3/'  Y array =  ', 4D14.5/13x, 4D14.5/13x, 4D14.5)
+    if (istat < 0) then
+        write (6, 99020) istat
+99020   format(///' Error halt.. ISTATE =', i3)
         stop 1
     else
-        tout = tout*10.0D0
-    endif
-enddo
-lenrw = iwork(17)
-leniw = iwork(18)
-nst = iwork(11)
-nfe = iwork(12)
-nje = iwork(13)
-nlu = iwork(21)
-nnz = iwork(19)
-nnzlu = iwork(25) + iwork(26) + neq
-write (6,99030) lenrw,leniw,nst,nfe,nje,nlu,nnz,nnzlu
-99030 format (//' Required RWORK size =',i4,'   IWORK size =',          &
-             &i4/' No. steps =',i4,'   No. f-s =',i4,'   No. J-s =',i4, &
-             &'   No. LU-s =',i4/' No. of nonzeros in J =',i5,          &
-             &'   No. of nonzeros in LU =',i5)
+        tout = tout*10.0_wp
+    end if
+end do
+st = s%stats()
+nnzlu = st%nonzeros_l + st%nonzeros_u + neq
+write (6, 99030) st%real_work, st%integer_work, st%steps, st%f_evaluations, st%jacobian_evaluations, &
+    st%lu_decompositions, st%nonzeros, nnzlu
+99030 format(//' Required RWORK size =', i4, '   IWORK size =', &
+             i4/' No. steps =', i4, '   No. f-s =', i4, '   No. J-s =', i4, &
+             '   No. LU-s =', i4/' No. of nonzeros in J =', i5, &
+             '   No. of nonzeros in LU =', i5)
 
-end program dlsodes_ex
+contains
 
-subroutine fex(Neq,T,Y,Ydot)
-    implicit none
-
-    integer,parameter :: dp = kind(0.0d0)
-    integer                                  ::  Neq
-    real(kind=dp)                            ::  T
-    real(kind=dp),intent(in),dimension(12)   ::  Y
-    real(kind=dp),intent(out),dimension(12)  ::  Ydot
-
-    real(kind=dp),save :: rk1,rk10,rk11,rk12,rk13,rk14,rk15, &
-                        & rk16,rk17,rk2,rk3,rk4,rk5,rk6,rk7 ,&
-                        & rk8,rk9
-    real,save          :: rk18,rk19,rk20
-
-    data rk1/0.1D0/,rk2/10.0D0/,rk3/50.0D0/,rk4/2.5D0/,rk5/0.1D0/,&
-      & rk6/10.0D0/,rk7/50.0D0/,rk8/2.5D0/,rk9/50.0D0/,            &
-      & rk10/5.0D0/,rk11/50.0D0/,rk12/50.0D0/,rk13/50.0D0/,        &
-      & rk14/30.0D0/,rk15/100.0D0/,rk16/2.5D0/,rk17/100.0D0/,      &
-      & rk18/2.5D0/,rk19/50.0D0/,rk20/50.0D0/
-    Ydot(1) = -rk1*Y(1)
-    Ydot(2) = rk1*Y(1) + rk11*rk14*Y(4) + rk19*rk14*Y(5) - rk3*Y(2)*Y(3)    &
-            & - rk15*Y(2)*Y(12) - rk2*Y(2)
-    Ydot(3) = rk2*Y(2) - rk5*Y(3) - rk3*Y(2)*Y(3) - rk7*Y(10)*Y(3)          &
-            & + rk11*rk14*Y(4) + rk12*rk14*Y(6)
-    Ydot(4) = rk3*Y(2)*Y(3) - rk11*rk14*Y(4) - rk4*Y(4)
-    Ydot(5) = rk15*Y(2)*Y(12) - rk19*rk14*Y(5) - rk16*Y(5)
-    Ydot(6) = rk7*Y(10)*Y(3) - rk12*rk14*Y(6) - rk8*Y(6)
-    Ydot(7) = rk17*Y(10)*Y(12) - rk20*rk14*Y(7) - rk18*Y(7)
-    Ydot(8) = rk9*Y(10) - rk13*rk14*Y(8) - rk10*Y(8)
-    Ydot(9) = rk4*Y(4) + rk16*Y(5) + rk8*Y(6) + rk18*Y(7)
-    Ydot(10) = rk5*Y(3) + rk12*rk14*Y(6) + rk20*rk14*Y(7) + rk13*rk14*Y(8)  &
-             & - rk7*Y(10)*Y(3) - rk17*Y(10)*Y(12) - rk6*Y(10) - rk9*Y(10)
-    Ydot(11) = rk10*Y(8)
-    Ydot(12) = rk6*Y(10) + rk19*rk14*Y(5) + rk20*rk14*Y(7) - rk15*Y(2)*Y(12)&
-             & - rk17*Y(10)*Y(12)
+subroutine fex(me, t, y, ydot)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    real(wp), intent(out) :: ydot(:)
+    real(wp), parameter :: rk1 = 0.1_wp, rk2 = 10.0_wp, rk3 = 50.0_wp, rk4 = 2.5_wp, rk5 = 0.1_wp, &
+                           rk6 = 10.0_wp, rk7 = 50.0_wp, rk8 = 2.5_wp, rk9 = 50.0_wp, rk10 = 5.0_wp, &
+                           rk11 = 50.0_wp, rk12 = 50.0_wp, rk13 = 50.0_wp, rk14 = 30.0_wp, &
+                           rk15 = 100.0_wp, rk16 = 2.5_wp, rk17 = 100.0_wp
+    real(wp), parameter :: rk18 = 2.5_wp, rk19 = 50.0_wp, rk20 = 50.0_wp
+    ydot(1) = -rk1*y(1)
+    ydot(2) = rk1*y(1) + rk11*rk14*y(4) + rk19*rk14*y(5) - rk3*y(2)*y(3)    &
+            & - rk15*y(2)*y(12) - rk2*y(2)
+    ydot(3) = rk2*y(2) - rk5*y(3) - rk3*y(2)*y(3) - rk7*y(10)*y(3)          &
+            & + rk11*rk14*y(4) + rk12*rk14*y(6)
+    ydot(4) = rk3*y(2)*y(3) - rk11*rk14*y(4) - rk4*y(4)
+    ydot(5) = rk15*y(2)*y(12) - rk19*rk14*y(5) - rk16*y(5)
+    ydot(6) = rk7*y(10)*y(3) - rk12*rk14*y(6) - rk8*y(6)
+    ydot(7) = rk17*y(10)*y(12) - rk20*rk14*y(7) - rk18*y(7)
+    ydot(8) = rk9*y(10) - rk13*rk14*y(8) - rk10*y(8)
+    ydot(9) = rk4*y(4) + rk16*y(5) + rk8*y(6) + rk18*y(7)
+    ydot(10) = rk5*y(3) + rk12*rk14*y(6) + rk20*rk14*y(7) + rk13*rk14*y(8)  &
+             & - rk7*y(10)*y(3) - rk17*y(10)*y(12) - rk6*y(10) - rk9*y(10)
+    ydot(11) = rk10*y(8)
+    ydot(12) = rk6*y(10) + rk19*rk14*y(5) + rk20*rk14*y(7) - rk15*y(2)*y(12)&
+             & - rk17*y(10)*y(12)
 end subroutine fex
 
-subroutine jex(Neq,T,Y,J,Ia,Ja,Pdj)
-    implicit none
-    !
-    integer,parameter                        ::  dp = kind(0.0d0)
-    integer                                  ::  Neq
-    real(kind=dp)                            ::  T
-    real(kind=dp),intent(in),dimension(12)   ::  Y
-    integer,intent(in)                       ::  J
-    integer,dimension(*)                     ::  Ia
-    integer,dimension(*)                     ::  Ja
-    real(kind=dp),intent(out),dimension(12)  ::  Pdj
-    !
-    real(kind=dp),save :: rk1,rk10,rk11,rk12,rk13,rk14,rk15, &
-                        & rk16,rk17,rk2,rk3,rk4,rk5,rk6,rk7 ,&
-                        & rk8,rk9
-    real,save :: rk18,rk19,rk20
-    !
-    data rk1/0.1D0/,rk2/10.0D0/,rk3/50.0D0/,rk4/2.5D0/,rk5/0.1D0/,&
-      & rk6/10.0D0/,rk7/50.0D0/,rk8/2.5D0/,rk9/50.0D0/,            &
-      & rk10/5.0D0/,rk11/50.0D0/,rk12/50.0D0/,rk13/50.0D0/,        &
-      & rk14/30.0D0/,rk15/100.0D0/,rk16/2.5D0/,rk17/100.0D0/,      &
-      & rk18/2.5D0/,rk19/50.0D0/,rk20/50.0D0/
-    select case (J)
+subroutine jex(me, t, y, j, pdj)
+    !! column j of the Jacobian
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    integer, intent(in) :: j
+    real(wp), intent(inout) :: pdj(:)
+    real(wp), parameter :: rk1 = 0.1_wp, rk2 = 10.0_wp, rk3 = 50.0_wp, rk4 = 2.5_wp, rk5 = 0.1_wp, &
+                           rk6 = 10.0_wp, rk7 = 50.0_wp, rk8 = 2.5_wp, rk9 = 50.0_wp, rk10 = 5.0_wp, &
+                           rk11 = 50.0_wp, rk12 = 50.0_wp, rk13 = 50.0_wp, rk14 = 30.0_wp, &
+                           rk15 = 100.0_wp, rk16 = 2.5_wp, rk17 = 100.0_wp
+    real(wp), parameter :: rk18 = 2.5_wp, rk19 = 50.0_wp, rk20 = 50.0_wp
+    select case (j)
     case (2)
-        Pdj(2) = -rk3*Y(3) - rk15*Y(12) - rk2
-        Pdj(3) = rk2 - rk3*Y(3)
-        Pdj(4) = rk3*Y(3)
-        Pdj(5) = rk15*Y(12)
-        Pdj(12) = -rk15*Y(12)
+        pdj(2) = -rk3*y(3) - rk15*y(12) - rk2
+        pdj(3) = rk2 - rk3*y(3)
+        pdj(4) = rk3*y(3)
+        pdj(5) = rk15*y(12)
+        pdj(12) = -rk15*y(12)
     case (3)
-        Pdj(2) = -rk3*Y(2)
-        Pdj(3) = -rk5 - rk3*Y(2) - rk7*Y(10)
-        Pdj(4) = rk3*Y(2)
-        Pdj(6) = rk7*Y(10)
-        Pdj(10) = rk5 - rk7*Y(10)
+        pdj(2) = -rk3*y(2)
+        pdj(3) = -rk5 - rk3*y(2) - rk7*y(10)
+        pdj(4) = rk3*y(2)
+        pdj(6) = rk7*y(10)
+        pdj(10) = rk5 - rk7*y(10)
     case (4)
-        Pdj(2) = rk11*rk14
-        Pdj(3) = rk11*rk14
-        Pdj(4) = -rk11*rk14 - rk4
-        Pdj(9) = rk4
+        pdj(2) = rk11*rk14
+        pdj(3) = rk11*rk14
+        pdj(4) = -rk11*rk14 - rk4
+        pdj(9) = rk4
     case (5)
-        Pdj(2) = rk19*rk14
-        Pdj(5) = -rk19*rk14 - rk16
-        Pdj(9) = rk16
-        Pdj(12) = rk19*rk14
+        pdj(2) = rk19*rk14
+        pdj(5) = -rk19*rk14 - rk16
+        pdj(9) = rk16
+        pdj(12) = rk19*rk14
     case (6)
-        Pdj(3) = rk12*rk14
-        Pdj(6) = -rk12*rk14 - rk8
-        Pdj(9) = rk8
-        Pdj(10) = rk12*rk14
+        pdj(3) = rk12*rk14
+        pdj(6) = -rk12*rk14 - rk8
+        pdj(9) = rk8
+        pdj(10) = rk12*rk14
     case (7)
-        Pdj(7) = -rk20*rk14 - rk18
-        Pdj(9) = rk18
-        Pdj(10) = rk20*rk14
-        Pdj(12) = rk20*rk14
+        pdj(7) = -rk20*rk14 - rk18
+        pdj(9) = rk18
+        pdj(10) = rk20*rk14
+        pdj(12) = rk20*rk14
     case (8)
-        Pdj(8) = -rk13*rk14 - rk10
-        Pdj(10) = rk13*rk14
-        Pdj(11) = rk10
+        pdj(8) = -rk13*rk14 - rk10
+        pdj(10) = rk13*rk14
+        pdj(11) = rk10
     case (9)
     case (10)
-        Pdj(3) = -rk7*Y(3)
-        Pdj(6) = rk7*Y(3)
-        Pdj(7) = rk17*Y(12)
-        Pdj(8) = rk9
-        Pdj(10) = -rk7*Y(3) - rk17*Y(12) - rk6 - rk9
-        Pdj(12) = rk6 - rk17*Y(12)
+        pdj(3) = -rk7*y(3)
+        pdj(6) = rk7*y(3)
+        pdj(7) = rk17*y(12)
+        pdj(8) = rk9
+        pdj(10) = -rk7*y(3) - rk17*y(12) - rk6 - rk9
+        pdj(12) = rk6 - rk17*y(12)
     case (11)
     case (12)
-        Pdj(2) = -rk15*Y(2)
-        Pdj(5) = rk15*Y(2)
-        Pdj(7) = rk17*Y(10)
-        Pdj(10) = -rk17*Y(10)
-        Pdj(12) = -rk15*Y(2) - rk17*Y(10)
+        pdj(2) = -rk15*y(2)
+        pdj(5) = rk15*y(2)
+        pdj(7) = rk17*y(10)
+        pdj(10) = -rk17*y(10)
+        pdj(12) = -rk15*y(2) - rk17*y(10)
     case default
-        Pdj(1) = -rk1
-        Pdj(2) = rk1
+        pdj(1) = -rk1
+        pdj(2) = rk1
     endselect
-
 end subroutine jex
 
 subroutine reference()
@@ -227,3 +193,5 @@ subroutine reference()
     write(*,'(a)') (trim(original(i)),i=1,size(original))
     write(*,'(a)') ' >NOW IT PRODUCES'
 end subroutine reference
+
+end program dlsodes_ex

@@ -1,110 +1,87 @@
+!> The example of the DLSODI documentation (the Robertson chemical kinetics
+!! problem, as a differential-algebraic system), with lsodi_solver.
 program dlsodi_ex
-use m_odepack
+use odepack
 implicit none
-external aplusp
-external dgbydy
-external resid
 
-integer,parameter            ::  dp = kind(0.0d0)
-real(kind=dp),dimension(3)   ::  atol,y,ydoti
-integer                      ::  iopt,iout,istate,itask,itol,liw,lrw,mf,neq
-integer,dimension(23)        ::  iwork
-real(kind=dp)                ::  rtol,t,tout
-real(kind=dp),dimension(58)  ::  rwork
+type(lsodi_solver) :: s
+type(ode_stats) :: st
+real(wp) :: rtol, t, tout, y(3), ydoti(3)
+real(wp) :: atol(3)
+integer :: iout, istat
 
 call reference()
 
-neq = 3
-y(1) = 1.
-y(2) = 0.
-y(3) = 0.
-ydoti(1) = -.04
-ydoti(2) = .04
-ydoti(3) = 0.
-t = 0.
-tout = .4
-itol = 2
-rtol = 1.D-4
-atol(1) = 1.D-6
-atol(2) = 1.D-10
-atol(3) = 1.D-6
-itask = 1
-istate = 1
-iopt = 0
-lrw = 58
-liw = 23
-mf = 21
-do iout = 1,12
-    call dlsodi(resid,aplusp,dgbydy,[neq],y,ydoti,t,tout,itol,[rtol],    &
-              & atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
-    write (6,99010) t,y(1),y(2),y(3)
-99010 format (' At t =',d12.4,'   Y =',3D14.6)
-    if ( istate<0 ) then
-        write (6,99020) istate
-99020   format (///' Error halt.. ISTATE =',i3)
+rtol = 1.0e-4_wp
+atol(1) = 1.0e-6_wp
+atol(2) = 1.0e-10_wp
+atol(3) = 1.0e-6_wp
+call s%initialize(3, resid, aplusp, dgbydy, method=ODE_BDF, jacobian=ODE_USER_JACOBIAN)   ! (MF = 21)
+call s%set_tolerances(rtol, atol)
+y(1) = 1.0_wp
+y(2) = 0.0_wp
+y(3) = 0.0_wp
+ydoti(1) = -0.04_wp
+ydoti(2) = 0.04_wp
+ydoti(3) = 0.0_wp
+t = 0.0_wp
+call s%start(t, y)
+call s%set_initial_derivative(ydoti)   ! (ISTATE = 1)
+tout = 0.4_wp
+do iout = 1, 12
+    call s%integrate(tout, y, istat)
+    t = s%t()
+    write (6, 99010) t, y(1), y(2), y(3)
+99010 format(' At t =', d12.4, '   Y =', 3D14.6)
+    if (istat < 0) then
+        write (6, 99020) istat
+99020   format(///' Error halt.. ISTATE =', i3)
         stop 1
     else
-        tout = tout*10.
-    endif
-enddo
-write (6,99030) iwork(11),iwork(12),iwork(13)
-99030 format (/' No. steps =',i4,'  No. r-s =',i4,'  No. J-s =',i4)
+        tout = tout*10.0_wp
+    end if
+end do
+st = s%stats()
+write (6, 99030) st%steps, st%f_evaluations, st%jacobian_evaluations
+99030 format(/' No. steps =', i4, '  No. r-s =', i4, '  No. J-s =', i4)
 
-end program dlsodi_ex
+contains
 
-subroutine resid(Neq,T,Y,S,R,Ires)
-    implicit none
-    integer,parameter :: dp = kind(0.0d0)
-
-    integer                                 ::  Neq
-    real(kind=dp)                           ::  T
-    real(kind=dp),intent(in),dimension(3)   ::  Y
-    real(kind=dp),intent(in),dimension(3)   ::  S
-    real(kind=dp),intent(out),dimension(3)  ::  R
-    integer                                 ::  Ires
-
-    R(1) = -.04*Y(1) + 1.D4*Y(2)*Y(3) - S(1)
-    R(2) = .04*Y(1) - 1.D4*Y(2)*Y(3) - 3.D7*Y(2)*Y(2) - S(2)
-    R(3) = Y(1) + Y(2) + Y(3) - 1.
+subroutine resid(me, t, y, s, r, ires)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:), s(:)
+    real(wp), intent(out) :: r(:)
+    integer, intent(inout) :: ires
+    r(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3) - s(1)
+    r(2) = 0.04_wp*y(1) - 1.0e4_wp*y(2)*y(3) - 3.0e7_wp*y(2)*y(2) - s(2)
+    r(3) = y(1) + y(2) + y(3) - 1.0_wp
 end subroutine resid
 
-subroutine aplusp(Neq,T,Y,Ml,Mu,P,Nrowp)
-    implicit none
-    integer,parameter :: dp = kind(0.0d0)
-
-    integer                                         ::  Neq
-    real(kind=dp)                                   ::  T
-    real(kind=dp),dimension(3)                      ::  Y
-    integer                                         ::  Ml
-    integer                                         ::  Mu
-    integer,intent(in)                              ::  Nrowp
-    real(kind=dp),intent(inout),dimension(Nrowp,3)  ::  P
-
-    P(1,1) = P(1,1) + 1.
-    P(2,2) = P(2,2) + 1.
+subroutine aplusp(me, t, y, ml, mu, p)
+    !! add A to p
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    integer, intent(in) :: ml, mu
+    real(wp), intent(inout) :: p(:,:)
+    p(1, 1) = p(1, 1) + 1.0_wp
+    p(2, 2) = p(2, 2) + 1.0_wp
 end subroutine aplusp
 
-subroutine dgbydy(Neq,T,Y,S,Ml,Mu,P,Nrowp)
-    implicit none
-    integer,parameter                             ::  dp = kind(0.0d0)
-    integer                                       ::  Neq
-    real(kind=dp)                                 ::  T
-    real(kind=dp),intent(in),dimension(3)         ::  Y
-    real(kind=dp),dimension(3)                    ::  S
-    integer                                       ::  Ml
-    integer                                       ::  Mu
-    integer,intent(in)                            ::  Nrowp
-    real(kind=dp),intent(out),dimension(Nrowp,3)  ::  P
-
-    P(1,1) = -.04
-    P(1,2) = 1.D4*Y(3)
-    P(1,3) = 1.D4*Y(2)
-    P(2,1) = .04
-    P(2,2) = -1.D4*Y(3) - 6.D7*Y(2)
-    P(2,3) = -1.D4*Y(2)
-    P(3,1) = 1.
-    P(3,2) = 1.
-    P(3,3) = 1.
+subroutine dgbydy(me, t, y, s, ml, mu, p)
+    !! dr/dy (= dg/dy)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:), s(:)
+    integer, intent(in) :: ml, mu
+    real(wp), intent(inout) :: p(:,:)
+    p(1, 1) = -0.04_wp
+    p(1, 2) = 1.0e4_wp*y(3)
+    p(1, 3) = 1.0e4_wp*y(2)
+    p(2, 1) = 0.04_wp
+    p(2, 2) = -1.0e4_wp*y(3) - 6.0e7_wp*y(2)
+    p(2, 3) = -1.0e4_wp*y(2)
+    p(3, 1) = 1.0_wp
+    p(3, 2) = 1.0_wp
+    p(3, 3) = 1.0_wp
 end subroutine dgbydy
 
 subroutine reference()
@@ -136,3 +113,5 @@ subroutine reference()
     write(*,'(a)') (trim(original(i)),i=1,size(original))
     write(*,'(a)') ' >NOW IT PRODUCES'
 end subroutine reference
+
+end program dlsodi_ex

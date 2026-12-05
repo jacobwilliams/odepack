@@ -203,10 +203,9 @@ do k = 1, size(mfs)
         avdim = 0.0_wp
         rcfn = 0.0_wp
         rcfl = 0.0_wp
-        ! (in default real, as in the original)
-        if (nnidif > 0) avdim = real(nlidif)/real(nnidif)
-        if (nsdif > 0) rcfn = real(nfndif)/real(nsdif)
-        if (nnidif > 0) rcfl = real(nfldif)/real(nnidif)
+        if (nnidif > 0) avdim = real(nlidif, wp)/real(nnidif, wp)
+        if (nsdif > 0) rcfn = real(nfndif, wp)/real(nsdif, wp)
+        if (nnidif > 0) rcfl = real(nfldif, wp)/real(nnidif, wp)
         write (*, 99005) t, nst, st%f_evaluations, nni, nli, st%jacobian_evaluations, &
             st%last_order, st%last_step, avdim, rcfn, rcfl
 99005   format(d10.2, i5, i6, 3i5, i4, 2d11.2, d10.2, d12.2)
@@ -222,7 +221,7 @@ do k = 1, size(mfs)
     end do
 
     st = s%stats()
-    if (st%nonlinear_iterations > 0) avdim = real(st%linear_iterations)/real(st%nonlinear_iterations)
+    if (st%nonlinear_iterations > 0) avdim = real(st%linear_iterations, wp)/real(st%nonlinear_iterations, wp)
     write (*, 99007) st%real_work, st%integer_work, st%steps, st%f_evaluations, &
         st%jacobian_evaluations, st%psol_calls, st%nonlinear_iterations, st%linear_iterations, &
         avdim, st%nonlinear_failures, st%linear_failures

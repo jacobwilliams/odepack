@@ -169,7 +169,8 @@ explicit public list:
   -Werror=implicit-interface`. `fpm.toml` still has
   `implicit-external = true`, only for the examples and tests, whose F77
   style programs call their own helper routines as externals (30 calls in
-  15 files); they are rewritten in Phase 4.
+  15 files); they are rewritten in Phase 4 (and since step 4d,
+  `implicit-external = false`).
 
 ### Phase 2 -- state in a derived type
 
@@ -426,7 +427,7 @@ solver object.
 | 4a | All calls of user routines in the core go through `odepack_class`'s type-bound procedures; the user routine interfaces move to a module of their own (`odepack_callbacks`). | done |
 | 4b | `ode_solver` and `lsode_solver`, the `odepack` module; tests against the original calling sequence (same results). | done |
 | 4c | The other eight families. | done |
-| 4d | `example/` and `test/` rewritten for the new API; `implicit-external = false`. Done: `example/`. | in progress |
+| 4d | `example/` and `test/` rewritten for the new API; `implicit-external = false`. | done |
 | 4e | The solver's own work space; the shared real/integer storage of DLSODES and DLSODIS replaced by separate arrays (the end of the `c_f_pointer` views). | |
 | 4f | The user routines become procedure pointers in the solver state, called directly by the core (`me%f(me, t, y, ydot)`); the procedure arguments (`F`, `JAC`, `RES`, ...) threaded through the drivers, step routines and Jacobian routines, and the `call_<interface>` wrappers of 4a, are removed. The original calling sequences (`M_odepack`, for the compatibility harness) store the user's routines through adapters. | |
 
@@ -592,7 +593,7 @@ Step 4c:
   one step at a time) give bit-identical results and statistics with DLSODPK
   and DLSODKR.
 
-Step 4d, so far:
+Step 4d:
 
 - The nine ODEPACK demo programs in `example/` use the odepack module.
   Each prints exactly what the original printed (checked by diffing the
@@ -615,6 +616,18 @@ Step 4d, so far:
   driver (which sets it only at a root), so `roots()` is all 0 after a
   return that is not at a root.
 - `example/` is formatted with fformat too (`pixi run format`).
+- The documentation examples in `test/` (`d*_ex.f90`) use the odepack module
+  too, and still print the documented output first. All real constants of
+  the examples and demos are `wp` constants now; some of the originals had
+  default real ones (`-.04*Y(1)`, `DATA ETA/0.05/`), so the results of
+  `dlsoda_ex`, `dlsodar_ex` and `dlsodi_ex` changed in the last digits, at
+  late times in components below their tolerances.
+- `dlsodpk_test`, `dlsodkr_test`, `test_instances` and `test_threads` use
+  the solver types; `heat_problem` gives the heat equation with both
+  interfaces. Only the comparison tests and `test_regressions` use the
+  original calling sequences.
+- `fpm.toml`: `implicit-external = false`. Nothing in the project calls a
+  procedure without an explicit interface.
 
 ### Phase 5 -- error reporting
 

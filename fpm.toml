@@ -20,6 +20,4 @@ auto-executables = false
 
 [fortran]
 implicit-typing = false   # (every module has implicit none)
-implicit-external = true   # only for the F77-style examples and tests (until they are
-                          # rewritten for the new API); the library itself is built with
-                          # -Werror=implicit-interface by compat/run.sh
+implicit-external = false   # (every procedure called has an explicit interface)
