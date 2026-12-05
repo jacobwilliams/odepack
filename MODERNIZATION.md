@@ -424,10 +424,11 @@ solver object.
 | # | Step | Status |
 |---|---|---|
 | 4a | All calls of user routines in the core go through `odepack_class`'s type-bound procedures; the user routine interfaces move to a module of their own (`odepack_callbacks`). | done |
-| 4b | `ode_solver` and `lsode_solver`, the `odepack` module; tests against the original calling sequence (same results). | |
+| 4b | `ode_solver` and `lsode_solver`, the `odepack` module; tests against the original calling sequence (same results). | done |
 | 4c | The other eight families. | |
 | 4d | `example/` and `test/` rewritten for the new API; `implicit-external = false`. | |
 | 4e | The solver's own work space; the shared real/integer storage of DLSODES and DLSODIS replaced by separate arrays (the end of the `c_f_pointer` views). | |
+| 4f | The user routines become procedure pointers in the solver state, called directly by the core (`me%f(me, t, y, ydot)`); the procedure arguments (`F`, `JAC`, `RES`, ...) threaded through the drivers, step routines and Jacobian routines, and the `call_<interface>` wrappers of 4a, are removed. The original calling sequences (`M_odepack`, for the compatibility harness) store the user's routines through adapters. | |
 
 Step 4a: the 14 kinds of user routine (the interfaces `ode_f`, `ode_jac`,
 `lsodes_jac`, `ode_res`, the `ADDA`/`JAC` pairs of DLSODI, DLSOIBT and
@@ -437,6 +438,58 @@ routine passed. All 101 calls of user routines in the core, the Krylov
 routines and the drivers go through them, and DAIGBT, DAINVG, DLHIN and
 DUSOL, which call user routines, now take the solver state too. The
 drivers' `call_f`/`call_res` helpers are gone.
+
+The `call_<interface>` wrappers are the smallest change that keeps every
+result identical; the end state is step 4f: procedure pointers in the
+solver state, called directly by the core, so the procedure arguments no
+longer need to be passed through every routine. (Two alternatives were
+rejected: a module variable holding the current solver, which is global
+state again; and internal procedures passed as the callbacks, which with
+gfortran need trampolines on an executable stack.)
+
+Step 4b: the module `odepack` (`src/odepack.f90`), with `ode_solver` and
+`lsode_solver`:
+
+```fortran
+type(lsode_solver) :: s
+call s%initialize(3, f, jac=jac, method=ODE_BDF)  ! or ODE_ADAMS; jacobian=ODE_USER_JACOBIAN,
+                                                  ! ODE_INTERNAL_JACOBIAN, ODE_DIAGONAL_JACOBIAN,
+                                                  ! ODE_FUNCTIONAL_ITERATION; ml=, mu= (banded)
+call s%set_tolerances(1.0e-4_wp, [1.0e-6_wp, 1.0e-10_wp, 1.0e-6_wp])  ! scalars or vectors
+call s%set_step(h0=, hmin=, hmax=);  call s%set_limits(max_order=, max_steps=, max_warnings=)
+call s%set_tcrit(tcrit)                  ! (then integrate/step do not go past tcrit)
+call s%start(0.0_wp, y0)
+call s%integrate(tout, y, status)        ! or s%step(tout, y, status): one step
+call s%interpolate(t, k, dky)            ! the k-th derivative in the last step
+st = s%stats();  s%t();  s%y();  s%message()
+```
+
+- `f(me, t, y, ydot)` and `jac(me, t, y, ml, mu, pd)` take
+  `class(ode_solver)` and assumed-shape arrays; a banded Jacobian is
+  `pd(ml+mu+1, n)`, with df_i/dy_j in `pd(i-j+mu+1, j)`. Problem data:
+  extend `lsode_solver`, and `select type` in the routines.
+- `status` is `ODE_SUCCESS` (0) or a negative code (the ISTATE values:
+  `ODE_TOO_MUCH_WORK`, `ODE_TOO_MUCH_ACCURACY`, `ODE_ILLEGAL_INPUT`,
+  `ODE_ERROR_TEST_FAILURES`, `ODE_CONVERGENCE_FAILURES`,
+  `ODE_ZERO_ERROR_WEIGHT`), with `message()`. Wrong use (e.g. `integrate`
+  before `start`) is `ODE_ILLEGAL_INPUT`, nothing printed. After a failure
+  the integration can go on. (The ODEPACK error messages are still
+  printed: Phase 5.)
+- Changing a setting after `start` is passed on as ISTATE = 3.
+- The solver allocates the work arrays (with DLSODE's own formula), and
+  always passes the optional inputs (IOPT = 1, 0 meaning the default, as
+  DLSODE reads them).
+- The drivers now take `class(odepack_class)` (the plain state), so the
+  solver types extend it without the legacy drivers as methods;
+  `odepack_solver` keeps them as one-line wrappers. The overrides of the
+  `call_<interface>` procedures are public, as those are (they are
+  internal).
+- `test/test_lsode_solver.f90`: twelve configurations (the three methods of
+  Jacobian, banded and full, Adams with functional iteration, TCRIT, one
+  step at a time, the optional inputs, new tolerances after the start,
+  `interpolate`) give bit-identical results and statistics with DLSODE;
+  plus problem data in an extension, and the error statuses.
+  `example/robertson.f90` is the DLSODE example with the new interface.
 
 ### Phase 5 -- error reporting
 
