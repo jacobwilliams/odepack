@@ -61,7 +61,7 @@ contains
 !! In addition, this routine uses the Common variables TN, N, NFE.
 !
 !-----------------------------------------------------------------------
-recursive subroutine datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
+recursive subroutine datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,W)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
     integer                     :: Neq(*)
@@ -71,7 +71,6 @@ recursive subroutine datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
     real(wp), intent(in) :: Wght(*)
     real(wp),intent(in)    :: Hl0
     real(wp)               :: Wk(*)
-    procedure(ode_f) :: f
     real(wp),intent(inout) :: W(*)
 
     real(wp) :: fac, pnrm, rpnrm
@@ -86,7 +85,7 @@ recursive subroutine datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
         Y(i) = W(i) + P(i)*rpnrm
     enddo
 
-    call me%call_ode_f(f, Neq,me%dls1%tn,Y,Wk)
+    call me%call_ode_f(Neq,me%dls1%tn,Y,Wk)
 
     me%dls1%nfe = me%dls1%nfe + 1
     !X!call dcopy(dls1%n,W,1,Y,1)
@@ -180,7 +179,7 @@ end subroutine datp
 !!
 !! In addition, this routine uses the Common variables TN, N, NFE.
 !-----------------------------------------------------------------------
-recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,f,psol,Z,Vtem,wpre,Iwp,Hl0,Jpre,Ier,Npsl)
+recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,Z,Vtem,wpre,Iwp,Hl0,Jpre,Ier,Npsl)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
     integer                     :: Neq(*)
@@ -189,8 +188,6 @@ recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,f,psol,Z,Vtem,wpre,Iwp,Hl0,J
     real(wp),intent(in)    :: V(*)
     real(wp),intent(in)    :: Wght(*)
     real(wp)               :: Ftem(*)
-    procedure(ode_f) :: f
-    procedure(krylov_psol) :: psol
     real(wp),intent(inout) :: Z(*)
     real(wp),intent(inout) :: Vtem(*)
     real(wp),intent(inout) :: wpre(*)
@@ -213,7 +210,7 @@ recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,f,psol,Z,Vtem,wpre,Iwp,Hl0,J
     if ( Jpre>=2 ) then
 
         !  JPRE = 2 or 3.  Apply inverse of right preconditioner to VTEM.
-        call me%call_krylov_psol(psol, Neq,me%dls1%tn,Y,Savf,Ftem,Hl0,wpre,Iwp,Vtem,2,Ier)
+        call me%call_krylov_psol(Neq,me%dls1%tn,Y,Savf,Ftem,Hl0,wpre,Iwp,Vtem,2,Ier)
         Npsl = Npsl + 1
 
         if ( Ier/=0 ) return
@@ -249,7 +246,7 @@ recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,f,psol,Z,Vtem,wpre,Iwp,Hl0,J
     endif
 
     !  For all JPRE, call F with incremented Y argument, and restore Y.
-    call me%call_ode_f(f, Neq,me%dls1%tn,Y,Ftem)
+    call me%call_ode_f(Neq,me%dls1%tn,Y,Ftem)
     me%dls1%nfe = me%dls1%nfe + 1
     !X!call dcopy(dls1%n,Z,1,Y,1)
     Y(1:me%dls1%n) = Z(1:me%dls1%n)!X!
@@ -264,7 +261,7 @@ recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,f,psol,Z,Vtem,wpre,Iwp,Hl0,J
 
     !  Apply inverse of left preconditioner to Z, if nontrivial.
     if ( Jpre/=0 .and. Jpre/=2 ) then
-        call me%call_krylov_psol(psol, Neq,me%dls1%tn,Y,Savf,Ftem,Hl0,wpre,Iwp,Z,1,Ier)
+        call me%call_krylov_psol(Neq,me%dls1%tn,Y,Savf,Ftem,Hl0,wpre,Iwp,Z,1,Ier)
         Npsl = Npsl + 1
         if ( Ier/=0 ) return
     endif
@@ -1035,7 +1032,7 @@ end subroutine dhels
 !!               -1 means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,V,Hes,Ipvt,Liom,wpre,Iwp,Wk,Iflag)
+recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mnewt,Npsl,X,V,Hes,Ipvt,Liom,wpre,Iwp,Wk,Iflag)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
     integer , dimension(*) :: Neq
@@ -1051,7 +1048,6 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
     real(wp) :: Hl0
     integer, intent(inout) :: Jpre
     integer , intent(in) :: Mnewt
-    external :: f
     !
     real(wp) :: bnrm , bnrm0 , prod , rho , snormw , tem
     real(wp) , intent(inout) , dimension(Maxl,Maxl) :: Hes
@@ -1061,7 +1057,6 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
     integer , dimension(*), intent(inout) :: Ipvt
     real(wp) , dimension(N,*) :: V
     real(wp) , dimension(*) :: Wk , wpre , X
-    procedure(krylov_psol) :: psol
        !
     Iflag = 0
     Liom = 0
@@ -1079,7 +1074,7 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
         !  Apply inverse of left preconditioner to vector b. --------------------
         ier = 0
         if ( Jpre/=0 .and. Jpre/=2 ) then
-            call me%call_krylov_psol(psol, Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,B,1,ier)
+            call me%call_krylov_psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,B,1,ier)
             Npsl = 1
             if ( ier/=0 ) then
                 !  This block handles error returns forced by routine PSOL.
@@ -1115,7 +1110,7 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
             !  Call routine DORTHOG to orthogonalize the new vector vnew = V(*,l+1).
             !  Call routine DHEFA to update the factors of HES.
             !-----------------------------------------------------------------------
-            call datv(me,Neq,Y,Savf,V(1,ll),Wght,X,f,psol,V(1,ll+1),Wk,wpre,Iwp,Hl0,Jpre,ier,Npsl)
+            call datv(me,Neq,Y,Savf,V(1,ll),Wght,X,V(1,ll+1),Wk,wpre,Iwp,Hl0,Jpre,ier,Npsl)
             if ( ier/=0 ) then
                 !  This block handles error returns forced by routine PSOL.
                 if ( ier<0 ) Iflag = -1
@@ -1206,7 +1201,7 @@ contains
             X(i) = X(i)/Wght(i)
         enddo
         if ( Jpre<=1 ) return
-        call me%call_krylov_psol(psol, Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,X,2,ier)
+        call me%call_krylov_psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,X,2,ier)
         Npsl = Npsl + 1
         if ( ier==0 ) return
         !-----------------------------------------------------------------------
@@ -1364,7 +1359,7 @@ end subroutine dspiom
 !!     -1 | means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,V,Hes,Q,Lgmr,wpre,Iwp, &
+recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0,Jpre,Mnewt,Npsl,X,V,Hes,Q,Lgmr,wpre,Iwp, &
                              Wk,Dl,Iflag)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
@@ -1382,8 +1377,6 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
     real(wp)               :: Hl0
     integer, intent(inout) :: Jpre
     integer,intent(in)          :: Mnewt
-    external :: f
-    procedure(krylov_psol) :: psol
     integer,intent(out)         :: Npsl
     real(wp),intent(inout) :: X(*)
     real(wp),intent(inout) :: V(N,*)
@@ -1417,7 +1410,7 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
         !  Apply inverse of left preconditioner to vector b. --------------------
         ier = 0
         if ( Jpre/=0 .and. Jpre/=2 ) then
-            call me%call_krylov_psol(psol, Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,B,1,ier)
+            call me%call_krylov_psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,B,1,ier)
             Npsl = 1
             if ( ier/=0 ) then
                 !-----------------------------------------------------------------------
@@ -1455,7 +1448,7 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
             !  Call routine DORTHOG to orthogonalize the new vector VNEW = V(*,LL+1).
             !  Call routine DHEQR to update the factors of HES.
             !-----------------------------------------------------------------------
-            call datv(me,Neq,Y,Savf,V(1,ll),Wght,X,f,psol,V(1,ll+1),Wk,wpre,Iwp,Hl0,Jpre,ier,Npsl)
+            call datv(me,Neq,Y,Savf,V(1,ll),Wght,X,V(1,ll+1),Wk,wpre,Iwp,Hl0,Jpre,ier,Npsl)
             if ( ier/=0 ) then
                   !-----------------------------------------------------------------------
                   !  This block handles error returns forced by routine PSOL.
@@ -1565,7 +1558,7 @@ contains
             X(i) = X(i)/Wght(i)
         enddo
         if ( Jpre<=1 ) return
-        call me%call_krylov_psol(psol, Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,X,2,ier)
+        call me%call_krylov_psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,X,2,ier)
         Npsl = Npsl + 1
         if ( ier/=0 ) then
                  !-----------------------------------------------------------------------
@@ -1688,7 +1681,7 @@ end subroutine dspigmr
 !!               -1 means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,P,W,Z,Lpcg,wpre,Iwp,Wk,Iflag)
+recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,Npsl,X,P,W,Z,Lpcg,wpre,Iwp,Wk,Iflag)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
     integer                      :: Neq(*)
@@ -1703,8 +1696,6 @@ recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,
     real(wp)                :: Hl0
     integer,intent(in)           :: Jpre
     integer,intent(in)           :: Mnewt
-    external :: f
-    procedure(krylov_psol) :: psol
     integer,intent(out)          :: Npsl
     real(wp),intent(inout)  :: X(*)
     real(wp),intent(inout)  :: P(*)
@@ -1743,7 +1734,7 @@ recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,
         Z(1:N) = R(1:N)!X!
         ier = 0
         if ( Jpre/=0 ) then
-            call me%call_krylov_psol(psol, Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,Z,3,ier)
+            call me%call_krylov_psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,Z,3,ier)
             Npsl = Npsl + 1
             if ( ier/=0 ) then
                 !-----------------------------------------------------------------------
@@ -1774,7 +1765,7 @@ recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,
         !-----------------------------------------------------------------------
         !   Call DATP to compute A*p and return the answer in W.
         !-----------------------------------------------------------------------
-        call datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
+        call datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,W)
         !
         ptw = ddot(N,P,1,W,1)
         if ( ptw==0.0_wp ) then
@@ -1907,7 +1898,7 @@ end subroutine dpcg
 !!               -1 means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f,psol,Npsl,X,P,W,Z,Lpcg,wpre,Iwp,Wk,Iflag)
+recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,Npsl,X,P,W,Z,Lpcg,wpre,Iwp,Wk,Iflag)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
     integer , dimension(*) :: Neq
@@ -1922,7 +1913,6 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f
     real(wp) :: Hl0
     integer , intent(in) :: Jpre
     integer , intent(in) :: Mnewt
-    external :: f
     !
     real(wp) :: alpha , beta , bnrm , ptw , rnrm , ztr , ztr0
     integer :: i , ier
@@ -1930,7 +1920,6 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f
     integer , dimension(*) :: Iwp
     real(wp) , intent(inout) , dimension(*) :: P , W , Wk , wpre , X , Z
     !
-    procedure(krylov_psol) :: psol
        !
     Iflag = 0
     Npsl = 0
@@ -1957,7 +1946,7 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f
         Z(1:N) = R(1:N) !X!
         ier = 0
         if ( Jpre/=0 ) then
-            call me%call_krylov_psol(psol, Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,Z,3,ier)
+            call me%call_krylov_psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,Z,3,ier)
             Npsl = Npsl + 1
             if ( ier/=0 ) then
                   !-----------------------------------------------------------------------
@@ -1992,7 +1981,7 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,f
         !-----------------------------------------------------------------------
         !   Call DATP to compute A*p and return the answer in W.
         !-----------------------------------------------------------------------
-        call datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,f,W)
+        call datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,W)
         !
         ptw = 0.0_wp
         do i = 1 , N
@@ -2106,7 +2095,7 @@ end subroutine dpcgs
 !!               -1 means there was a nonrecoverable error in PSOL.
 !!
 !-----------------------------------------------------------------------
-recursive subroutine dusol(me,Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,psol,Npsl,X,wpre,Iwp,Wk,Iflag)
+recursive subroutine dusol(me,Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,Npsl,X,wpre,Iwp,Wk,Iflag)
     class(odepack_class), intent(inout) :: me   !! the solver state
     !
     integer , dimension(*) :: Neq
@@ -2119,7 +2108,6 @@ recursive subroutine dusol(me,Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,psol,Npsl,X
     real(wp) , intent(in) :: Delta
     real(wp) :: Hl0
     integer , intent(in) :: Mnewt
-    procedure(krylov_psol) :: psol
     !
     real(wp) :: bnrm
     integer :: i , ier
@@ -2137,7 +2125,7 @@ recursive subroutine dusol(me,Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,psol,Npsl,X
     if ( bnrm>Delta ) then
         !  Make call to PSOL and copy result from B to X. -----------------------
         ier = 0
-        call me%call_krylov_psol(psol, Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,B,0,ier)
+        call me%call_krylov_psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,B,0,ier)
         Npsl = 1
         if ( ier/=0 ) then
             !-----------------------------------------------------------------------

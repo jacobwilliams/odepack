@@ -59,7 +59,9 @@ recursive subroutine solver_dlsode(me, f,neq,y,t,tout,itol,rtol,atol,itask,istat
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
-    call dlsode(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
+    me%user_ode_f => f
+    me%user_ode_jac => jac
+    call dlsode(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine solver_dlsode
 
 !> DLSODA for this solver (the original calling sequence).
@@ -78,7 +80,9 @@ recursive subroutine solver_dlsoda(me, f,neq,y,t,tout,itol,rtol,atol,itask,istat
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
-    call dlsoda(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
+    me%user_ode_f => f
+    me%user_ode_jac => jac
+    call dlsoda(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jt)
 end subroutine solver_dlsoda
 
 !> DLSODAR for this solver (the original calling sequence).
@@ -99,7 +103,10 @@ recursive subroutine solver_dlsodar(me, f,neq,y,t,tout,itol,rtol,atol,itask,ista
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
-    call dlsodar(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt,g,ng,jroot)
+    me%user_ode_f => f
+    me%user_ode_jac => jac
+    me%user_ode_g => g
+    call dlsodar(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jt,ng,jroot)
 end subroutine solver_dlsodar
 
 !> DLSODES for this solver (the original calling sequence).
@@ -119,7 +126,9 @@ recursive subroutine solver_dlsodes(me, f,neq,y,t,tout,itol,rtol,atol,itask,ista
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
-    call dlsodes(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
+    me%user_ode_f => f
+    me%user_lsodes_jac => jac
+    call dlsodes(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine solver_dlsodes
 
 !> DLSODI for this solver (the original calling sequence).
@@ -138,7 +147,10 @@ recursive subroutine solver_dlsodi(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rtol
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
-    call dlsodi(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+    me%user_ode_res => res
+    me%user_lsodi_adda => adda
+    me%user_lsodi_jac => jac
+    call dlsodi(me,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine solver_dlsodi
 
 !> DLSODIS for this solver (the original calling sequence).
@@ -158,7 +170,10 @@ recursive subroutine solver_dlsodis(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rto
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
-    call dlsodis(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+    me%user_ode_res => res
+    me%user_lsodis_adda => adda
+    me%user_lsodis_jac => jac
+    call dlsodis(me,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine solver_dlsodis
 
 !> DLSOIBT for this solver (the original calling sequence).
@@ -177,7 +192,10 @@ recursive subroutine solver_dlsoibt(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rto
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
-    call dlsoibt(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+    me%user_ode_res => res
+    me%user_lsoibt_adda => adda
+    me%user_lsoibt_jac => jac
+    call dlsoibt(me,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine solver_dlsoibt
 
 !> DLSODPK for this solver (the original calling sequence).
@@ -196,7 +214,10 @@ recursive subroutine solver_dlsodpk(me, f,neq,y,t,tout,itol,rtol,atol,itask,ista
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
-    call dlsodpk(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf)
+    me%user_ode_f => f
+    me%user_lsodpk_jac => jac
+    me%user_krylov_psol => psol
+    call dlsodpk(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
 end subroutine solver_dlsodpk
 
 !> DLSODKR for this solver (the original calling sequence).
@@ -217,7 +238,11 @@ recursive subroutine solver_dlsodkr(me, f,neq,y,t,tout,itol,rtol,atol,itask,ista
     real(wp), intent(in) :: tout
     real(wp), intent(in) :: rtol(*)
     real(wp), intent(in) :: atol(*)
-    call dlsodkr(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf,g,ng,jroot)
+    me%user_ode_f => f
+    me%user_lsodkr_jac => jac
+    me%user_krylov_psol => psol
+    me%user_ode_g => g
+    call dlsodkr(me,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf,ng,jroot)
 end subroutine solver_dlsodkr
 !----------------------------------------------------------------------------------------------------------------------------------!
 !==================================================================================================================================!
@@ -1570,14 +1595,12 @@ end subroutine solver_dlsodkr
 !
 ! **End
 !
-recursive subroutine dlsode(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Mf)
+recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
     real(wp), dimension(*) :: Y
     real(wp), dimension(*), intent(in) :: Atol
     real(wp), dimension(*), intent(in) :: Rtol
-    external f
-    external jac
     real(wp) :: atoli, ayi, ewti, h0, hmax, hmx, rh, rtoli, sum, tcrit, tdist, tnext, tol, tolsf, tp, w0
     integer :: i, i1, i2, iflag, imxer, kgo, leniw, lenrw, lenwm, lf0, ml, mu
     logical :: ihit
@@ -1866,7 +1889,7 @@ recursive subroutine dlsode(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,R
                                 me%dls1%mxncf = 10
                                 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                                 lf0 = me%dls1%lyh + me%dls1%nyh
-                                call me%call_ode_f(f, Neq,T,Y,Rwork(lf0))
+                                call me%call_ode_f(Neq,T,Y,Rwork(lf0))
                                 me%dls1%nfe = 1
                                 !  Load the initial value vector in YH. ---------------------------------
                                 do i = 1, me%dls1%n
@@ -2118,7 +2141,7 @@ recursive subroutine dlsode(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,R
             ! -----------------------------------------------------------------------
             call dstode(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
                       & Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),Rwork(me%dls1%lwm), &
-                      & Iwork(me%dls1%liwm),f,jac,dprepj,dsolsy)
+                      & Iwork(me%dls1%liwm),dprepj,dsolsy)
             kgo = 1 - me%dls1%kflag
             select case (kgo)
             case (2)
@@ -3526,11 +3549,10 @@ end subroutine dlsode
 !            interrupt/restart feature.
 !  20031112  Added SAVE statements for data-loaded constants.
 ! -----------------------------------------------------------------------
-recursive subroutine dlsoda(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Jt)
+recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Jt)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
-    external                    :: f
     integer                     :: Neq(*)
     real(wp)               :: Y(*)
     real(wp),intent(inout) :: T
@@ -3545,7 +3567,6 @@ recursive subroutine dlsoda(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,R
     real(wp),intent(inout) :: Rwork(Lrw)
     integer, intent(in) :: Liw
     integer,intent(inout)       :: Iwork(Liw)
-    external                    :: jac
     integer, intent(in) :: Jt
 
     real(wp) :: atoli, ayi, big, ewti, h0, hmax, hmx, rh, rtoli, &
@@ -3886,7 +3907,7 @@ recursive subroutine dlsoda(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,R
             me%dls1%mxncf = 10
             !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
             lf0 = me%dls1%lyh + me%dls1%nyh
-            call me%call_ode_f(f, Neq,T,Y,Rwork(lf0))
+            call me%call_ode_f(Neq,T,Y,Rwork(lf0))
             me%dls1%nfe = 1
             !  Load the initial value vector in YH. ---------------------------------
             do i = 1, me%dls1%n
@@ -4148,7 +4169,7 @@ recursive subroutine dlsoda(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,R
             ! -----------------------------------------------------------------------
             call dstoda(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
                       & Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),Rwork(me%dls1%lwm), &
-                      & Iwork(me%dls1%liwm),f,jac,dprja,dsolsy)
+                      & Iwork(me%dls1%liwm),dprja,dsolsy)
             kgo = 1 - me%dls1%kflag
             select case (kgo)
             case (2)
@@ -5755,13 +5776,10 @@ end subroutine dlsoda
 !  20031112  Added SAVE statements for data-loaded constants.
 !
 !!-----------------------------------------------------------------------
-recursive subroutine dlsodar(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Jt,g,Ng,Jroot)
+recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Jt,Ng,Jroot)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
-    external f
-    external g
-    external jac
     real(wp), dimension(*) :: Y
     real(wp), dimension(*), intent(in) :: Atol
     real(wp), dimension(*), intent(in) :: Rtol
@@ -6158,7 +6176,7 @@ recursive subroutine dlsodar(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                                     me%dls1%mxncf = 10
                                     !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                                     lf0 = me%dls1%lyh + me%dls1%nyh
-                                    call me%call_ode_f(f, Neq,T,Y,Rwork(lf0))
+                                    call me%call_ode_f(Neq,T,Y,Rwork(lf0))
                                     me%dls1%nfe = 1
                                     !  Load the initial value vector in YH. ---------------------------------
                                     do i = 1, me%dls1%n
@@ -6244,7 +6262,7 @@ recursive subroutine dlsodar(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                                     me%dlsr%toutc = Tout
                                     first_step = .true.   ! (skip Block D, and the EWT update before the first step)
                                     if ( me%dlsr%ngc/=0 ) then
-                                        call drchek(me,1,g,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0), &
+                                        call drchek(me,1,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0), &
                                                     Rwork(me%dlsr%lg1),Rwork(me%dlsr%lgx),Jroot,irt)
                                         if ( irt/=0 ) then   ! (a root at the initial point)
                                             msg = 'DLSODAR-  One or more components of g has a root  '
@@ -6291,7 +6309,7 @@ recursive subroutine dlsodar(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                 irfp = me%dlsr%irfnd
                 if ( me%dlsr%ngc/=0 ) then
                     if ( Itask==1 .or. Itask==4 ) me%dlsr%toutc = Tout
-                    call drchek(me,2,g,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1), &
+                    call drchek(me,2,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1), &
                                 Rwork(me%dlsr%lgx),Jroot,irt)
                     if ( irt==1 ) then
                         me%dlsr%irfnd = 1
@@ -6463,7 +6481,7 @@ recursive subroutine dlsodar(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
             ! -----------------------------------------------------------------------
             call dstoda(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
                       & Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),Rwork(me%dls1%lwm), &
-                      & Iwork(me%dls1%liwm),f,jac,dprja,dsolsy)
+                      & Iwork(me%dls1%liwm),dprja,dsolsy)
             kgo = 1 - me%dls1%kflag
             select case (kgo)
             case (2)
@@ -6521,7 +6539,7 @@ recursive subroutine dlsodar(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                 endif
                 !
                 if ( me%dlsr%ngc/=0 ) then
-                    call drchek(me,3,g,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1), &
+                    call drchek(me,3,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1), &
                                 Rwork(me%dlsr%lgx),Jroot,irt)
                     if ( irt==1 ) then
                         me%dlsr%irfnd = 1
@@ -8188,12 +8206,10 @@ end subroutine dlsodar
 !  All the others are subroutines.
 !
 !!-----------------------------------------------------------------------
-recursive subroutine dlsodes(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,Mf)
+recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
     !
-    external f
-    external jac
     real(wp), dimension(*) :: Y
     real(wp), dimension(*), intent(in) :: Atol
     real(wp), dimension(*), intent(in) :: Rtol
@@ -8520,7 +8536,7 @@ recursive subroutine dlsodes(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                             enddo
                             !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                             lf0 = me%dls1%lyh + me%dls1%nyh
-                            call me%call_ode_f(f, Neq,T,Y,Rwork(lf0))
+                            call me%call_ode_f(Neq,T,Y,Rwork(lf0))
                             me%dls1%nfe = 1
                             !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
                             call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
@@ -8534,7 +8550,7 @@ recursive subroutine dlsodes(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                             if ( me%dls1%miter/=0 .and. me%dls1%miter/=3 ) then
                                 !  DIPREP and DPREP do sparse matrix preprocessing if MITER = 1 or 2. ---
                                 me%dls1%lacor = min(me%dls1%lacor,Lrw)
-                                call diprep(me,Neq,Y,Rwork,Lrw,Iwork(lia),Iwork(lja),ipflag,f,jac)
+                                call diprep(me,Neq,Y,Rwork,Lrw,Iwork(lia),Iwork(lja),ipflag)
                                 lenrw = me%dls1%lwm - 1 + me%dlss%lenwk + me%dlss%lrest
                                 Iwork(17) = lenrw
                                 if ( ipflag/=-1 ) Iwork(23) = me%dlss%ipian
@@ -8696,7 +8712,7 @@ recursive subroutine dlsodes(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                                 me%dls1%lsavf = min(me%dls1%lsavf,Lrw)
                                 me%dls1%lewt = min(me%dls1%lewt,Lrw)
                                 me%dls1%lacor = min(me%dls1%lacor,Lrw)
-                                call diprep(me,Neq,Y,Rwork,Lrw,Iwork(lia),Iwork(lja),ipflag,f,jac)
+                                call diprep(me,Neq,Y,Rwork,Lrw,Iwork(lia),Iwork(lja),ipflag)
                                 lenrw = me%dls1%lwm - 1 + me%dlss%lenwk + me%dlss%lrest
                                 Iwork(17) = lenrw
                                 if ( ipflag/=-1 ) Iwork(23) = me%dlss%ipian
@@ -8900,8 +8916,7 @@ recursive subroutine dlsodes(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                       & Rwork(me%dls1%lyh), &
                       & me%dls1%nyh, &
                       & Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor), &
-                      & Rwork(me%dls1%lwm), iwm, &
-                      & f,jac,dprjs,dsolss)
+                      & Rwork(me%dls1%lwm), iwm,dprjs,dsolss)
             call give_iwk(me, iwm)
             kgo = 1 - me%dls1%kflag
             select case (kgo)
@@ -10648,12 +10663,9 @@ end subroutine dlsodes
 !  All the others are subroutines.
 !
 !!-----------------------------------------------------------------------
-recursive subroutine dlsodi(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
+recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
-    external adda
-    external jac
-    external res
     real(wp), intent(in) :: Atol(*)
     real(wp), intent(in) :: Rtol(*)
     real(wp) :: Y(*)
@@ -10957,7 +10969,7 @@ recursive subroutine dlsodi(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,It
                                 else
                                     !  DLSODI must compute initial dy/dt (LYD0 points to YH(*,2)). ----------
 
-                                    call dainvg(me,res,adda,Neq,T,Y,Rwork(lyd0),me%dls1%miter,ml,mu,Rwork(lp),Iwork(21),ier)
+                                    call dainvg(me,Neq,T,Y,Rwork(lyd0),me%dls1%miter,ml,mu,Rwork(lp),Iwork(21),ier)
                                     me%dls1%nfe = me%dls1%nfe + 1
                                     if ( ier<0 ) then
                                         !  DAINVG failed because matrix A was singular. -------------------------
@@ -11233,7 +11245,7 @@ recursive subroutine dlsodi(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,It
             ! -----------------------------------------------------------------------
             call dstodi(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
                       & Ydoti,Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),           &
-                      & Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),res,adda,jac,dprepji,dsolsy)
+                      & Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),dprepji,dsolsy)
             kgo = 1 - me%dls1%kflag
             select case (kgo)
             case (2)
@@ -11397,7 +11409,7 @@ contains
             Y(i) = Rwork(i+me%dls1%lyh-1)
         enddo
         ires = 1
-        call me%call_ode_res(res, Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
+        call me%call_ode_res(Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             msg = 'DLSODI-  Residual routine set its flag IRES       '
@@ -13160,13 +13172,10 @@ end subroutine dlsodi
 !==================================================================================================================================!
 !()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()!
 !==================================================================================================================================!
-recursive subroutine dlsodis(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
+recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
-    external res
-    external adda
-    external jac
     integer                      :: Neq(*)
     real(wp)                :: Y(*)
     real(wp)                :: Ydoti(*)
@@ -13519,7 +13528,7 @@ recursive subroutine dlsodis(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,I
                             enddo
                             !  Call DIPREPI and DPREPI to do sparse matrix preprocessing.------------
                             me%dls1%lacor = min(me%dls1%lacor,Lrw)
-                            call diprepi(me,Neq,Y,Ydoti,Rwork,Lrw,Iwork(lia),Iwork(lja),Iwork(lic),Iwork(ljc),ipflag,res,jac,adda)
+                            call diprepi(me,Neq,Y,Ydoti,Rwork,Lrw,Iwork(lia),Iwork(lja),Iwork(lic),Iwork(ljc),ipflag)
                             lenrw = me%dls1%lwm - 1 + me%dlss%lenwk + me%dlss%lrest
                             Iwork(17) = lenrw
                             if ( ipflag/=-1 ) Iwork(23) = me%dlss%ipian
@@ -13557,7 +13566,7 @@ recursive subroutine dlsodis(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,I
                                 lyd0 = me%dls1%lyh + me%dls1%n
                                 if ( Istate==0 ) then
                                     call take_iwk(me, me%dlss%lrat*me%dlss%lenwk, iwm)
-                                    call dainvgs(me,Neq,T,Y,Rwork(me%dls1%lwm),iwm,Rwork(me%dls1%lacor),Rwork(lyd0),ier,res,adda)
+                                    call dainvgs(me,Neq,T,Y,Rwork(me%dls1%lwm),iwm,Rwork(me%dls1%lacor),Rwork(lyd0),ier)
                                     call give_iwk(me, iwm)
                                     me%dls1%nfe = me%dls1%nfe + 1
                                     igo = ier + 1
@@ -13707,7 +13716,7 @@ recursive subroutine dlsodis(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,I
                             me%dls1%lsavf = min(me%dls1%lsavf,Lrw)
                             me%dls1%lewt = min(me%dls1%lewt,Lrw)
                             me%dls1%lacor = min(me%dls1%lacor,Lrw)
-                            call diprepi(me,Neq,Y,Ydoti,Rwork,Lrw,Iwork(lia),Iwork(lja),Iwork(lic),Iwork(ljc),ipflag,res,jac,adda)
+                            call diprepi(me,Neq,Y,Ydoti,Rwork,Lrw,Iwork(lia),Iwork(lja),Iwork(lic),Iwork(ljc),ipflag)
                             lenrw = me%dls1%lwm - 1 + me%dlss%lenwk + me%dlss%lrest
                             Iwork(17) = lenrw
                             if ( ipflag/=-1 ) Iwork(23) = me%dlss%ipian
@@ -13917,7 +13926,7 @@ recursive subroutine dlsodis(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,I
             call take_iwk(me, me%dlss%lrat*me%dlss%lenwk, iwm)
             call dstodi(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
                       & Ydoti,Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),           &
-                      & Rwork(me%dls1%lwm),iwm,res,adda,jac,dprjis,dsolss)
+                      & Rwork(me%dls1%lwm),iwm,dprjis,dsolss)
             call give_iwk(me, iwm)
             kgo = 1 - me%dls1%kflag
             select case (kgo)
@@ -14099,7 +14108,7 @@ contains
             Y(i) = Rwork(i+me%dls1%lyh-1)
         enddo
         ires = 1
-        call me%call_ode_res(res, Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
+        call me%call_ode_res(Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             msg = 'DLSODIS- Residual routine set its flag IRES       '
@@ -15756,13 +15765,10 @@ end subroutine dlsodis
 !  All the others are subroutines.
 !
 !!-----------------------------------------------------------------------
-recursive subroutine dlsoibt(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
+recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
-    external adda
-    external jac
-    external res
     real(wp), dimension(*) :: Y, Ydoti
     real(wp), dimension(*), intent(in) :: Atol
     real(wp), dimension(*), intent(in) :: Rtol
@@ -16057,7 +16063,7 @@ recursive subroutine dlsoibt(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,I
                                         enddo
                                     else
                                         !  DLSOIBT must compute initial dy/dt (LYD0 points to YH(*,2)). ---------
-                                        call daigbt(me,res,adda,Neq,T,Y,Rwork(lyd0),mb,nb,Rwork(lp),Iwork(21),ier)
+                                        call daigbt(me,Neq,T,Y,Rwork(lyd0),mb,nb,Rwork(lp),Iwork(21),ier)
                                         me%dls1%nfe = me%dls1%nfe + 1
                                         if ( ier<0 ) then
                                             !  DAIGBT failed because a diagonal block of A matrix was singular. -----
@@ -16334,7 +16340,7 @@ recursive subroutine dlsoibt(me,res,adda,jac,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,I
             ! -----------------------------------------------------------------------
             call dstodi(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
                       & Ydoti,Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),           &
-                      & Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),res,adda,jac,dpjibt,dslsbt)
+                      & Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),dpjibt,dslsbt)
             kgo = 1 - me%dls1%kflag
             select case (kgo)
             case (2)
@@ -16498,7 +16504,7 @@ contains
             Y(i) = Rwork(i+me%dls1%lyh-1)
         enddo
         ires = 1
-        call me%call_ode_res(res, Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
+        call me%call_ode_res(Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
             msg = 'DLSOIBT- Residual routine set its flag IRES       '
@@ -18005,14 +18011,10 @@ end subroutine dlsoibt
 !  routines.  All the others are subroutines.
 !
 !------------------------------------------------------------------------
-recursive subroutine dlsodkr(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,psol,Mf,g,Ng,Jroot)
+recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf,Ng,Jroot)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
-    external f
-    external g
-    external jac
-    external psol
     real(wp), dimension(*) :: Y
     real(wp), dimension(*), intent(in) :: Atol
     real(wp), dimension(*), intent(in) :: Rtol
@@ -18373,7 +18375,7 @@ recursive subroutine dlsodkr(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                                     me%dls%njev = 0
                                     !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                                     lf0 = me%dls1%lyh + me%dls1%nyh
-                                    call me%call_ode_f(f, Neq,T,Y,Rwork(lf0))
+                                    call me%call_ode_f(Neq,T,Y,Rwork(lf0))
                                     me%dls1%nfe = 1
                                     !  Load the initial value vector in YH. ---------------------------------
                                     do i = 1, me%dls1%n
@@ -18396,8 +18398,8 @@ recursive subroutine dlsodkr(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                                     enddo
                                     if ( h0==0.0_wp ) then
                                         !  Call DLHIN to set initial step size H0 to be attempted. --------------
-                                        call dlhin(me,Neq,me%dls1%n,T,Rwork(me%dls1%lyh),Rwork(lf0), &
-                                                 & f,Tout,me%dls1%uround,Rwork(me%dls1%lewt),Itol,Atol,Y,     &
+                                        call dlhin(me,Neq,me%dls1%n,T,Rwork(me%dls1%lyh),Rwork(lf0),Tout,me%dls1%uround, &
+                                                   Rwork(me%dls1%lewt),Itol,Atol,Y,     &
                                                  & Rwork(me%dls1%lacor),h0,niter,ier)
                                         me%dls1%nfe = me%dls1%nfe + niter
                                         if ( ier/=0 ) then
@@ -18420,7 +18422,7 @@ recursive subroutine dlsodkr(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                                     me%dlsr%toutc = Tout
                                     first_step = .true.   ! (skip Block D, and the EWT update before the first step)
                                     if ( me%dlsr%ngc/=0 ) then
-                                        call drchek(me,1,g,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0), &
+                                        call drchek(me,1,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0), &
                                                     Rwork(me%dlsr%lg1),Rwork(me%dlsr%lgx),Jroot,irt)
                                         if ( irt/=0 ) then   ! (a root at the initial point)
                                             msg = 'DLSODKR-  One or more components of g has a root  '
@@ -18473,7 +18475,7 @@ recursive subroutine dlsodkr(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                 irfp = me%dlsr%irfnd
                 if ( me%dlsr%ngc/=0 ) then
                     if ( Itask==1 .or. Itask==4 ) me%dlsr%toutc = Tout
-                    call drchek(me,2,g,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1), &
+                    call drchek(me,2,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1), &
                                 Rwork(me%dlsr%lgx),Jroot,irt)
                     if ( irt==1 ) then
                         me%dlsr%irfnd = 1
@@ -18682,7 +18684,7 @@ recursive subroutine dlsodkr(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
             ! -----------------------------------------------------------------------
             call dstoka(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
                       & Rwork(me%dls1%lsavf),Rwork(me%dlpk%lsavx),Rwork(me%dls1%lacor)&
-                      & ,Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),f,jac,psol)
+                      & ,Rwork(me%dls1%lwm),Iwork(me%dls1%liwm))
             kgo = 1 - me%dls1%kflag
             select case (kgo)
             case (2)
@@ -18736,7 +18738,7 @@ recursive subroutine dlsodkr(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                 me%dls1%init = 1
                 !
                 if ( me%dlsr%ngc/=0 ) then
-                    call drchek(me,3,g,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1), &
+                    call drchek(me,3,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1), &
                                 Rwork(me%dlsr%lgx),Jroot,irt)
                     if ( irt==1 ) then
                         me%dlsr%irfnd = 1
@@ -20225,13 +20227,10 @@ end subroutine dlsodkr
 !  routines.  All the others are subroutines.
 !
 !!-----------------------------------------------------------------------
-recursive subroutine dlsodpk(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,jac,psol,Mf)
+recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
-    external f
-    external jac
-    external psol
     real(wp), dimension(*) :: Y
     real(wp), dimension(*), intent(in) :: Atol
     real(wp), dimension(*), intent(in) :: Rtol
@@ -20551,7 +20550,7 @@ recursive subroutine dlsodpk(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
                                 me%dlpk%ncfl = 0
                                 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                                 lf0 = me%dls1%lyh + me%dls1%nyh
-                                call me%call_ode_f(f, Neq,T,Y,Rwork(lf0))
+                                call me%call_ode_f(Neq,T,Y,Rwork(lf0))
                                 me%dls1%nfe = 1
                                 !  Load the initial value vector in YH. ---------------------------------
                                 do i = 1, me%dls1%n
@@ -20848,7 +20847,7 @@ recursive subroutine dlsodpk(me,f,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,
             ! -----------------------------------------------------------------------
             call dstodpk(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
                        & Rwork(me%dls1%lsavf),Rwork(me%dlpk%lsavx),                &
-                       & Rwork(me%dls1%lacor),Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),f,jac,psol)
+                       & Rwork(me%dls1%lacor),Rwork(me%dls1%lwm),Iwork(me%dls1%liwm))
             kgo = 1 - me%dls1%kflag
             select case (kgo)
             case (2)

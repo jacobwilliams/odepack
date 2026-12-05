@@ -20,7 +20,7 @@ public :: pjac_explicit, pjac_implicit, slvs_any
 abstract interface
 
     !> PJAC of DSTODE and DSTODA: DPREPJ, DPRJS, DPRJA
-    subroutine pjac_explicit(me, neq, y, yh, nyh, ewt, ftem, savf, wm, iwm, f, jac)
+    subroutine pjac_explicit(me, neq, y, yh, nyh, ewt, ftem, savf, wm, iwm)
         import :: wp, odepack_class
         implicit none
         class(odepack_class), intent(inout) :: me
@@ -33,11 +33,10 @@ abstract interface
         real(wp), intent(in) :: savf(*)
         real(wp), intent(inout) :: wm(*)
         integer :: iwm(*)
-        external :: f, jac
     end subroutine pjac_explicit
 
     !> PJAC of DSTODI: DPREPJI, DPJIBT, DPRJIS
-    subroutine pjac_implicit(me, neq, y, yh, nyh, ewt, rtem, savr, s, wm, iwm, res, jac, adda)
+    subroutine pjac_implicit(me, neq, y, yh, nyh, ewt, rtem, savr, s, wm, iwm)
         import :: wp, odepack_class
         implicit none
         class(odepack_class), intent(inout) :: me
@@ -51,7 +50,6 @@ abstract interface
         real(wp) :: s(*)
         real(wp), intent(inout) :: wm(*)
         integer :: iwm(*)
-        external :: res, jac, adda
     end subroutine pjac_implicit
 
     !> SLVS of the step routines: DSOLSY, DSOLSS, DSLSBT

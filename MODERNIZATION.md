@@ -429,7 +429,7 @@ solver object.
 | 4c | The other eight families. | done |
 | 4d | `example/` and `test/` rewritten for the new API; `implicit-external = false`. | done |
 | 4e | The solver's own work space; the shared real/integer storage of DLSODES and DLSODIS replaced by separate arrays (the end of the `c_f_pointer` views). | done |
-| 4f | The user routines become procedure pointers in the solver state, called directly by the core (`me%f(me, t, y, ydot)`); the procedure arguments (`F`, `JAC`, `RES`, ...) threaded through the drivers, step routines and Jacobian routines, and the `call_<interface>` wrappers of 4a, are removed. The original calling sequences (`M_odepack`, for the compatibility harness) store the user's routines through adapters. | |
+| 4f | The user routines are no longer arguments of the drivers, step routines and Jacobian routines: the core calls them through the solver state (`me%call_<interface>(...)`, without the routine), and the original calling sequences (`M_odepack`) store the user's routines in procedure pointers of the state. | done |
 
 Step 4a: the 14 kinds of user routine (the interfaces `ode_f`, `ode_jac`,
 `lsodes_jac`, `ode_res`, the `ADDA`/`JAC` pairs of DLSODI, DLSOIBT and
@@ -652,6 +652,38 @@ Step 4e:
   `sparsity()`; `M_odepack` gives the integer array with `sparse_iwork()`,
   which the harness copy of the DLSODES demo uses (under `NEWLIB` only).
 - No `c_f_pointer` (nor any other type punning) is left in the library.
+
+Step 4f:
+
+- The procedure arguments for the user routines (`F`, `JAC`, `RES`,
+  `ADDA`, `G`, `PSOL`) are gone from the drivers, the step routines, the
+  Jacobian and preconditioner routines, DAINVG(S), DAIGBT, DLHIN, DRCHEK,
+  the Krylov routines and the internal interfaces (`pjac_explicit`, ...):
+  the core calls `me%call_<interface>(<the original arguments>)`. (The
+  internal `PJAC`/`SLVS` procedure arguments of the step routines stay.)
+  Done by a script, as in 4a: every dummy argument that is a user routine
+  was removed from the header, the declarations and every call passing it.
+- `odepack_class` has a procedure pointer per kind of user routine,
+  `user_<interface>`, with the original interfaces; `call_<interface>`
+  calls it by default. The legacy wrappers (`odepack_solver`'s `dlsode` and
+  the others, which `M_odepack` uses) store the routines given in these
+  pointers, then call the driver. For the Krylov JACs, which get F as an
+  argument, `me%user_ode_f` is passed.
+- The solver types of the odepack module override `call_<interface>` (as
+  since 4b), and call their own pointers (with `class(ode_solver)`
+  interfaces). The plan was for the core to call pointers directly, but a
+  pointer declared in the core (which only knows `odepack_class`) cannot
+  hold routines taking `class(ode_solver)` (the dummy types must be the
+  same), so the call goes through the type-bound procedure.
+- The `no_f`, `no_jac`, ... stubs (passed to the drivers by the solver
+  types) are gone.
+- gfortran 16 rejects a call through a `nopass` procedure pointer
+  component of a polymorphic object when an argument is an assumed-size
+  array ("the upper bound in the last dimension must appear"); the
+  `call_<interface>` procedures copy the pointer to a local one and call
+  that.
+- The documentation of the drivers still describes the original calling
+  sequences, which are those of `M_odepack`.
 
 ### Phase 5 -- error reporting
 

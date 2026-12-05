@@ -935,9 +935,8 @@ subroutine setup(me, n, f, jac, ml, mu)
 end subroutine setup
 
 !> F for the core: the user's f, with the solver.
-recursive subroutine explicit_call_ode_f(me, f, neq, t, y, ydot)
+recursive subroutine explicit_call_ode_f(me, neq, t, y, ydot)
     class(explicit_solver), intent(inout) :: me
-    procedure(ode_f) :: f
     integer :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     call me%f(me, t, y(1:me%n), ydot(1:me%n))
@@ -945,9 +944,8 @@ end subroutine explicit_call_ode_f
 
 !> JAC for the core: the user's jac, with the solver; pd(nrowpd,*) is passed
 !! as pd(n,n) (full) or pd(ml+mu+1,n) (banded).
-recursive subroutine explicit_call_ode_jac(me, jac, neq, t, y, ml, mu, pd, nrowpd)
+recursive subroutine explicit_call_ode_jac(me, neq, t, y, ml, mu, pd, nrowpd)
     class(explicit_solver), intent(inout) :: me
-    procedure(ode_jac) :: jac
     integer :: neq(*), ml, mu, nrowpd
     real(wp) :: t, y(*), pd(nrowpd,*)
     if (me%banded) then
@@ -1042,11 +1040,9 @@ subroutine lsode_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     real(wp), allocatable, intent(inout) :: rwork(:)
     integer, allocatable, intent(inout) :: iwork(:)
     integer, intent(inout) :: istate
-    call dlsode(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
-                rwork, size(rwork), iwork, size(iwork), no_jac, me%mf)
+    call dlsode(me, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
+                rwork, size(rwork), iwork, size(iwork), me%mf)
 end subroutine lsode_call_driver
-
-
 
 !*****************************************************************************
 ! lsoda_solver
@@ -1164,8 +1160,8 @@ subroutine lsoda_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     real(wp), allocatable, intent(inout) :: rwork(:)
     integer, allocatable, intent(inout) :: iwork(:)
     integer, intent(inout) :: istate
-    call dlsoda(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
-                rwork, size(rwork), iwork, size(iwork), no_jac, me%jt)
+    call dlsoda(me, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
+                rwork, size(rwork), iwork, size(iwork), me%jt)
 end subroutine lsoda_call_driver
 
 !> DLSODA's own outputs: the methods, and the last switch.
@@ -1238,8 +1234,8 @@ subroutine lsodar_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     if (.not. allocated(me%r%jroot)) allocate (me%r%jroot(0))
     call move_alloc(me%r%jroot, jroot)
     jroot = 0   ! (the drivers set JROOT only at a root)
-    call dlsodar(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
-                 rwork, size(rwork), iwork, size(iwork), no_jac, me%jt, no_g, me%r%ng, jroot)
+    call dlsodar(me, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
+                 rwork, size(rwork), iwork, size(iwork), me%jt, me%r%ng, jroot)
     call move_alloc(jroot, me%r%jroot)
 end subroutine lsodar_call_driver
 
@@ -1252,14 +1248,12 @@ subroutine lsodar_add_stats(me, st)
 end subroutine lsodar_add_stats
 
 !> G for the core: the user's g, with the solver.
-recursive subroutine lsodar_call_ode_g(me, g, neq, t, y, ng, gout)
+recursive subroutine lsodar_call_ode_g(me, neq, t, y, ng, gout)
     class(lsodar_solver), intent(inout) :: me
-    procedure(ode_g) :: g
     integer :: neq(*), ng
     real(wp) :: t, y(*), gout(*)
     call me%r%g(me, t, y(1:me%n), gout(1:ng))
 end subroutine lsodar_call_ode_g
-
 
 !*****************************************************************************
 ! lsodes_solver
@@ -1415,8 +1409,8 @@ subroutine lsodes_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     integer :: istate0, k
     istate0 = istate
     do k = 1, 30
-        call dlsodes(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
-                     rwork, size(rwork), iwork, size(iwork), no_sparse_jac, me%mf)
+        call dlsodes(me, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
+                     rwork, size(rwork), iwork, size(iwork), me%mf)
         if (.not. (istate == ODE_ILLEGAL_INPUT .and. iwork(17) > size(rwork))) exit
         call enlarge(rwork, iwork(17))
         istate = istate0
@@ -1512,9 +1506,8 @@ pure subroutine enlarge(rwork, lenrw)
 end subroutine enlarge
 
 !> JAC for the core: the user's jac, with the solver.
-recursive subroutine lsodes_call_lsodes_jac(me, jac, neq, t, y, j, ian, jan, pdj)
+recursive subroutine lsodes_call_lsodes_jac(me, neq, t, y, j, ian, jan, pdj)
     class(lsodes_solver), intent(inout) :: me
-    procedure(lsodes_jac) :: jac
     integer :: neq(*), j, ian(*), jan(*)
     real(wp) :: t, y(*), pdj(*)
     call me%sjac(me, t, y(1:me%n), j, pdj(1:me%n))
@@ -1573,9 +1566,8 @@ pure integer function implicit_interrupt_status(me)
 end function implicit_interrupt_status
 
 !> RES for the core: the user's res, with the solver.
-recursive subroutine implicit_call_ode_res(me, res, neq, t, y, s, r, ires)
+recursive subroutine implicit_call_ode_res(me, neq, t, y, s, r, ires)
     class(implicit_solver), intent(inout) :: me
-    procedure(ode_res) :: res
     integer :: neq(*), ires
     real(wp) :: t, y(*), s(*), r(*)
     call me%res(me, t, y(1:me%n), s(1:me%n), r(1:me%n), ires)
@@ -1674,15 +1666,14 @@ subroutine lsodi_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     integer, intent(inout) :: istate
     real(wp), allocatable :: ydoti(:)
     call me%begin_call(istate, ydoti)
-    call dlsodi(me, no_res, no_lsodi_adda, no_lsodi_jac, me%neq(), y, ydoti, t, tout, me%itol, me%rtol, &
+    call dlsodi(me, me%neq(), y, ydoti, t, tout, me%itol, me%rtol, &
                 me%atol, itask, istate, 1, rwork, size(rwork), iwork, size(iwork), me%mf)
     call move_alloc(ydoti, me%ydoti)
 end subroutine lsodi_call_driver
 
 !> ADDA for the core: the user's adda, with the solver.
-recursive subroutine lsodi_call_lsodi_adda(me, adda, neq, t, y, ml, mu, p, nrowp)
+recursive subroutine lsodi_call_lsodi_adda(me, neq, t, y, ml, mu, p, nrowp)
     class(lsodi_solver), intent(inout) :: me
-    procedure(lsodi_adda) :: adda
     integer :: neq(*), ml, mu, nrowp
     real(wp) :: t, y(*), p(nrowp, *)
     if (me%banded) then
@@ -1693,9 +1684,8 @@ recursive subroutine lsodi_call_lsodi_adda(me, adda, neq, t, y, ml, mu, p, nrowp
 end subroutine lsodi_call_lsodi_adda
 
 !> JAC for the core: the user's jac, with the solver.
-recursive subroutine lsodi_call_lsodi_jac(me, jac, neq, t, y, s, ml, mu, p, nrowp)
+recursive subroutine lsodi_call_lsodi_jac(me, neq, t, y, s, ml, mu, p, nrowp)
     class(lsodi_solver), intent(inout) :: me
-    procedure(lsodi_jac) :: jac
     integer :: neq(*), ml, mu, nrowp
     real(wp) :: t, y(*), s(*), p(nrowp, *)
     if (me%banded) then
@@ -1774,15 +1764,14 @@ subroutine lsoibt_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     integer, intent(inout) :: istate
     real(wp), allocatable :: ydoti(:)
     call me%begin_call(istate, ydoti)
-    call dlsoibt(me, no_res, no_lsoibt_adda, no_lsoibt_jac, me%neq(), y, ydoti, t, tout, me%itol, me%rtol, &
+    call dlsoibt(me, me%neq(), y, ydoti, t, tout, me%itol, me%rtol, &
                  me%atol, itask, istate, 1, rwork, size(rwork), iwork, size(iwork), me%mf)
     call move_alloc(ydoti, me%ydoti)
 end subroutine lsoibt_call_driver
 
 !> ADDA for the core: the user's adda, with the solver.
-recursive subroutine lsoibt_call_lsoibt_adda(me, adda, neq, t, y, mb, nb, pa, pb, pc)
+recursive subroutine lsoibt_call_lsoibt_adda(me, neq, t, y, mb, nb, pa, pb, pc)
     class(lsoibt_solver), intent(inout) :: me
-    procedure(lsoibt_adda) :: adda
     integer :: neq(*), mb, nb
     real(wp) :: t, y(*), pa(*), pb(*), pc(*)
     call blocks(pa, pb, pc)
@@ -1794,9 +1783,8 @@ contains
 end subroutine lsoibt_call_lsoibt_adda
 
 !> JAC for the core: the user's jac, with the solver.
-recursive subroutine lsoibt_call_lsoibt_jac(me, jac, neq, t, y, s, mb, nb, pa, pb, pc)
+recursive subroutine lsoibt_call_lsoibt_jac(me, neq, t, y, s, mb, nb, pa, pb, pc)
     class(lsoibt_solver), intent(inout) :: me
-    procedure(lsoibt_jac) :: jac
     integer :: neq(*), mb, nb
     real(wp) :: t, y(*), s(*), pa(*), pb(*), pc(*)
     call blocks(pa, pb, pc)
@@ -1952,7 +1940,7 @@ subroutine lsodis_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     call me%begin_call(istate, ydoti)
     istate0 = istate
     do k = 1, 30
-        call dlsodis(me, no_res, no_lsodis_adda, no_lsodis_jac, me%neq(), y, ydoti, t, tout, me%itol, &
+        call dlsodis(me, me%neq(), y, ydoti, t, tout, me%itol, &
                      me%rtol, me%atol, itask, istate, 1, rwork, size(rwork), iwork, size(iwork), me%mf)
         if (.not. (istate == ODE_ILLEGAL_INPUT .and. iwork(17) > size(rwork))) exit
         call enlarge(rwork, iwork(17))
@@ -1981,18 +1969,16 @@ subroutine lsodis_add_stats(me, st)
 end subroutine lsodis_add_stats
 
 !> ADDA for the core: the user's adda, with the solver.
-recursive subroutine lsodis_call_lsodis_adda(me, adda, neq, t, y, j, ia, ja, p)
+recursive subroutine lsodis_call_lsodis_adda(me, neq, t, y, j, ia, ja, p)
     class(lsodis_solver), intent(inout) :: me
-    procedure(lsodis_adda) :: adda
     integer :: neq(*), j, ia(*), ja(*)
     real(wp) :: t, y(*), p(*)
     call me%adda(me, t, y(1:me%n), j, p(1:me%n))
 end subroutine lsodis_call_lsodis_adda
 
 !> JAC for the core: the user's jac, with the solver.
-recursive subroutine lsodis_call_lsodis_jac(me, jac, neq, t, y, s, j, ia, ja, pdj)
+recursive subroutine lsodis_call_lsodis_jac(me, neq, t, y, s, j, ia, ja, pdj)
     class(lsodis_solver), intent(inout) :: me
-    procedure(lsodis_jac) :: jac
     integer :: neq(*), j, ia(*), ja(*)
     real(wp) :: t, y(*), s(*), pdj(*)
     call me%jac(me, t, y(1:me%n), s(1:me%n), j, pdj(1:me%n))
@@ -2139,8 +2125,8 @@ subroutine lsodpk_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     real(wp), allocatable, intent(inout) :: rwork(:)
     integer, allocatable, intent(inout) :: iwork(:)
     integer, intent(inout) :: istate
-    call dlsodpk(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
-                 rwork, size(rwork), iwork, size(iwork), no_pk_jac, no_psol, me%mf)
+    call dlsodpk(me, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
+                 rwork, size(rwork), iwork, size(iwork), me%mf)
 end subroutine lsodpk_call_driver
 
 !> The Krylov solvers' own outputs.
@@ -2156,10 +2142,8 @@ end subroutine lsodpk_add_stats
 
 !> JAC for the core (DLSODPK): the user's psetup, with the solver (JOK = -1:
 !! evaluate).
-recursive subroutine lsodpk_call_lsodpk_jac(me, jac, f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
+recursive subroutine lsodpk_call_lsodpk_jac(me, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
     class(lsodpk_solver), intent(inout) :: me
-    procedure(lsodpk_jac) :: jac
-    external :: f
     integer :: neq(*), iwp(*), ier
     real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
     integer :: n
@@ -2169,10 +2153,8 @@ recursive subroutine lsodpk_call_lsodpk_jac(me, jac, f, neq, t, y, ysv, rewt, ft
 end subroutine lsodpk_call_lsodpk_jac
 
 !> JAC for the core (DLSODKR): the user's psetup, with the solver.
-recursive subroutine lsodpk_call_lsodkr_jac(me, jac, f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
+recursive subroutine lsodpk_call_lsodkr_jac(me, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
     class(lsodpk_solver), intent(inout) :: me
-    procedure(lsodkr_jac) :: jac
-    external :: f
     integer :: neq(*), jok, iwp(*), ier
     real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
     integer :: n
@@ -2182,9 +2164,8 @@ recursive subroutine lsodpk_call_lsodkr_jac(me, jac, f, neq, t, y, ysv, rewt, ft
 end subroutine lsodpk_call_lsodkr_jac
 
 !> PSOL for the core: the user's psol, with the solver.
-recursive subroutine lsodpk_call_krylov_psol(me, psol, neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+recursive subroutine lsodpk_call_krylov_psol(me, neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
     class(lsodpk_solver), intent(inout) :: me
-    procedure(krylov_psol) :: psol
     integer :: neq(*), iwp(*), lr, ier
     real(wp) :: t, y(*), fty(*), wk(*), hl0, wpre(*), b(*)
     integer :: n
@@ -2232,8 +2213,8 @@ subroutine lsodkr_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     if (.not. allocated(me%r%jroot)) allocate (me%r%jroot(0))
     call move_alloc(me%r%jroot, jroot)
     jroot = 0   ! (the drivers set JROOT only at a root)
-    call dlsodkr(me, no_f, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
-                 rwork, size(rwork), iwork, size(iwork), no_kr_jac, no_psol, me%mf, no_g, me%r%ng, jroot)
+    call dlsodkr(me, me%neq(), y, t, tout, me%itol, me%rtol, me%atol, itask, istate, 1, &
+                 rwork, size(rwork), iwork, size(iwork), me%mf, me%r%ng, jroot)
     call move_alloc(jroot, me%r%jroot)
 end subroutine lsodkr_call_driver
 
@@ -2249,9 +2230,8 @@ subroutine lsodkr_add_stats(me, st)
 end subroutine lsodkr_add_stats
 
 !> G for the core: the user's g, with the solver.
-recursive subroutine lsodkr_call_ode_g(me, g, neq, t, y, ng, gout)
+recursive subroutine lsodkr_call_ode_g(me, neq, t, y, ng, gout)
     class(lsodkr_solver), intent(inout) :: me
-    procedure(ode_g) :: g
     integer :: neq(*), ng
     real(wp) :: t, y(*), gout(*)
     call me%r%g(me, t, y(1:me%n), gout(1:ng))
@@ -2260,91 +2240,5 @@ end subroutine lsodkr_call_ode_g
 !*****************************************************************************
 ! the user routines passed to the drivers: never called (the solver types
 ! call the user's routines instead)
-
-subroutine no_f(neq, t, y, ydot)
-    integer :: neq(*)
-    real(wp) :: t, y(*), ydot(*)
-    error stop 'odepack: internal error (no_f called)'
-end subroutine no_f
-
-subroutine no_g(neq, t, y, ng, gout)
-    integer :: neq(*), ng
-    real(wp) :: t, y(*), gout(*)
-    error stop 'odepack: internal error (no_g called)'
-end subroutine no_g
-
-subroutine no_res(neq, t, y, s, r, ires)
-    integer :: neq(*), ires
-    real(wp) :: t, y(*), s(*), r(*)
-    error stop 'odepack: internal error (no_res called)'
-end subroutine no_res
-
-subroutine no_lsodi_adda(neq, t, y, ml, mu, p, nrowp)
-    integer :: neq(*), ml, mu, nrowp
-    real(wp) :: t, y(*), p(nrowp, *)
-    error stop 'odepack: internal error (no_lsodi_adda called)'
-end subroutine no_lsodi_adda
-
-subroutine no_lsodi_jac(neq, t, y, s, ml, mu, p, nrowp)
-    integer :: neq(*), ml, mu, nrowp
-    real(wp) :: t, y(*), s(*), p(nrowp, *)
-    error stop 'odepack: internal error (no_lsodi_jac called)'
-end subroutine no_lsodi_jac
-
-subroutine no_lsoibt_adda(neq, t, y, mb, nb, pa, pb, pc)
-    integer :: neq(*), mb, nb
-    real(wp) :: t, y(*), pa(*), pb(*), pc(*)
-    error stop 'odepack: internal error (no_lsoibt_adda called)'
-end subroutine no_lsoibt_adda
-
-subroutine no_lsoibt_jac(neq, t, y, s, mb, nb, pa, pb, pc)
-    integer :: neq(*), mb, nb
-    real(wp) :: t, y(*), s(*), pa(*), pb(*), pc(*)
-    error stop 'odepack: internal error (no_lsoibt_jac called)'
-end subroutine no_lsoibt_jac
-
-subroutine no_lsodis_adda(neq, t, y, j, ia, ja, p)
-    integer :: neq(*), j, ia(*), ja(*)
-    real(wp) :: t, y(*), p(*)
-    error stop 'odepack: internal error (no_lsodis_adda called)'
-end subroutine no_lsodis_adda
-
-subroutine no_lsodis_jac(neq, t, y, s, j, ia, ja, pdj)
-    integer :: neq(*), j, ia(*), ja(*)
-    real(wp) :: t, y(*), s(*), pdj(*)
-    error stop 'odepack: internal error (no_lsodis_jac called)'
-end subroutine no_lsodis_jac
-
-subroutine no_sparse_jac(neq, t, y, j, ian, jan, pdj)
-    integer :: neq(*), j, ian(*), jan(*)
-    real(wp) :: t, y(*), pdj(*)
-    error stop 'odepack: internal error (no_sparse_jac called)'
-end subroutine no_sparse_jac
-
-subroutine no_pk_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
-    external :: f
-    integer :: neq(*), iwp(*), ier
-    real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
-    error stop 'odepack: internal error (no_pk_jac called)'
-end subroutine no_pk_jac
-
-subroutine no_kr_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
-    external :: f
-    integer :: neq(*), jok, iwp(*), ier
-    real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
-    error stop 'odepack: internal error (no_kr_jac called)'
-end subroutine no_kr_jac
-
-subroutine no_psol(neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
-    integer :: neq(*), iwp(*), lr, ier
-    real(wp) :: t, y(*), fty(*), wk(*), hl0, wpre(*), b(*)
-    error stop 'odepack: internal error (no_psol called)'
-end subroutine no_psol
-
-subroutine no_jac(neq, t, y, ml, mu, pd, nrowpd)
-    integer :: neq(*), ml, mu, nrowpd
-    real(wp) :: t, y(*), pd(nrowpd,*)
-    error stop 'odepack: internal error (no_jac called)'
-end subroutine no_jac
 
 end module odepack
