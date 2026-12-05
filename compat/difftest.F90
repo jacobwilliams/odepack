@@ -16,6 +16,8 @@
 !          failing user routines, roots, message control, abort,
 !          too little work space
 !   30-51  illegal input
+!   52-56  ISTATE = 3 with a new method, or with a new H and order;
+!          repeated convergence and error test failures
 !   71-    standard runs with further method flags (per driver)
 !
 ! Problems: 1 Robertson chemical kinetics (stiff, 3 equations)
@@ -23,6 +25,8 @@
 !           3 diffusion with a quadratic sink (stiff, 20 equations,
 !             tridiagonal Jacobian)
 !           4 van der Pol, mu = 100 (stiff in parts)
+!           5 y' = -y + 1e100 sin(1e300 t) (4 equations): no step size passes
+!             the error test, for repeated error test failures
 ! For the implicit drivers (DLSODI, DLSOIBT, DLSODIS) each problem is
 ! written as A*dy/dt = f(t,y) with a constant diagonal A.
 !
@@ -142,6 +146,10 @@ contains
                 if (i < n) yr = y(i + 1)
                 f(i) = c*(yl - 2.0_wp*y(i) + yr) - y(i)**2
             end do
+        case (5)
+            do i = 1, n
+                f(i) = -y(i) + 1.0e100_wp*sin(1.0e300_wp*t)
+            end do
         end select
     end subroutine rhs
 
@@ -174,13 +182,24 @@ contains
                 if (i > 1) pd(i, i - 1) = c
                 if (i < n) pd(i, i + 1) = c
             end do
+        case (5)
+            do i = 1, n
+                pd(i, i) = -1.0_wp
+            end do
         end select
     end subroutine dfdy
 
     logical function nonzero(i, j)
         !! the sparsity pattern of df/dy
         integer, intent(in) :: i, j
-        nonzero = (s%iprob /= 3) .or. (abs(i - j) <= 1)
+        select case (s%iprob)
+        case (3)
+            nonzero = abs(i - j) <= 1
+        case (5)
+            nonzero = i == j
+        case default
+            nonzero = .true.
+        end select
     end function nonzero
 
     !=========================================================================
@@ -335,6 +354,9 @@ contains
         case (3)
             gout(1) = y(n/2) - 0.5_wp - groff
             if (ng > 1) gout(2) = y(1) - 0.1_wp
+        case (5)
+            gout(1) = y(1) - 0.5_wp
+            if (ng > 1) gout(2) = y(2) - 0.25_wp
         end select
     end subroutine groot
 
@@ -528,6 +550,7 @@ contains
         case (2); tt = [1.0_wp, 2.0_wp, 4.0_wp, 7.0_wp, 10.0_wp]
         case (3); tt = [0.01_wp, 0.03_wp, 0.1_wp, 0.3_wp, 1.0_wp]
         case (4); tt = [10.0_wp, 50.0_wp, 100.0_wp, 150.0_wp, 200.0_wp]
+        case (5); tt = [1.0e-3_wp, 1.0e-2_wp, 0.1_wp, 1.0_wp]
         end select
     end function touts
 
@@ -582,6 +605,12 @@ contains
             s%itol = 1
             s%rtol(1) = 1.0e-6_wp
             s%atol(1) = 1.0e-8_wp
+        case (5)
+            n = 4
+            s%y(1:n) = 1.0_wp
+            s%itol = 1
+            s%rtol(1) = 0.0_wp      ! (absolute: Y grows huge)
+            s%atol(1) = 1.0e-10_wp
         end select
         s%n = n
         s%neq(1) = n
@@ -1008,6 +1037,53 @@ contains
         case (30:51)
             call illegal(d, c)
 
+        case (52)  ! ISTATE = 3 with the other method (BDF <-> Adams)
+            if (is_lsoda()) then
+                write (*, '(A)') 'NA'
+                return
+            end if
+            call run_to(tt(1:2))
+            if (mod(s%mf/10, 10) == 2) then
+                s%mf = s%mf - 10
+            else
+                s%mf = s%mf + 10
+            end if
+            s%istate = 3
+            call run_to(tt(3:))
+
+        case (53)  ! ISTATE = 3 with a new H (TCRIT inside the next step)
+                   ! and a lower maximum order at the same time
+            call run_to(tt(1:3))
+            s%itask = 4
+            s%rwork(1) = s%rwork(13) + 0.5_wp*s%rwork(12)   ! TCUR + HCUR/2
+            s%iopt = 1
+            call set_maxord(1)
+            s%istate = 3
+            call run_to([s%rwork(1)])
+            s%itask = 1
+            call run_to(tt(4:))
+
+        case (54)  ! repeated corrector convergence failures (MXNCF):
+                   ! functional iteration on a stiff problem, from a huge H0
+            if (is_implicit()) then
+                write (*, '(A)') 'NA'
+                return
+            end if
+            if (.not. is_lsoda()) s%mf = 10
+            s%iopt = 1
+            s%rwork(5) = tt(size(tt))
+            call run_to(tt)
+
+        case (55, 56)  ! repeated error test failures (problem 5); with
+                       ! HMIN (56), until the step size is HMIN
+            call base_config(d, 1, iprob, mf, kv)
+            if (s%drv == 'lsoibt') kv = 1
+            call setup_with(d, 5, mf, kv)
+            s%iopt = 1
+            s%rwork(5) = 1.0_wp
+            if (c == 56) s%rwork(7) = 1.0e-3_wp
+            call run_to(touts(5))
+
         case default
             write (*, '(A)') 'NA'
         end select
@@ -1086,7 +1162,7 @@ program difftest
             do c = 1, 29
                 write (*, '(I0)') 100*d + c
             end do
-            do c = 30, 51
+            do c = 30, 56
                 write (*, '(I0)') 100*d + c
             end do
             do c = 71, 64 + nconfigs(d)

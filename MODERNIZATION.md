@@ -55,10 +55,10 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 |---|---|---|
 | 1 | Builds with fpm and gfortran 16 (pixi), debug and release profiles, with `implicit-typing` and `implicit-external` allowed for now. | done |
 | 2 | Compatibility harness: netlib sources in `compat/odepack`, the nine demos at full precision, `pixi run compat` in CI. | done |
-| 3 | Scenario harness `compat/difftest.F90` (519 scenarios) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
+| 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 564) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
 | 4 | Real modules instead of `include` files; explicit interfaces for every procedure argument that the library calls; no `-std=legacy`, no implicit typing (Phase 1). | done |
 | 5 | All state in a derived type: `odepack_class`, with `odepack_solver` binding the drivers; all routines `recursive`; tested with interleaved, nested, copied and parallel (OpenMP) solvers (Phase 2). | done |
-| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE. | in progress |
+| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; structured DSTODE. | in progress |
 | 7 | Object-oriented API (Phase 4). | |
 | 8 | Thread-safe error reporting (Phase 5). | |
 
@@ -75,7 +75,8 @@ Done.
 - The demos alone covered the numerical core well, but only about 35% of
   each driver. For example, a change to DSTODE's handling of new parameters
   on an `ISTATE = 3` call went unnoticed.
-- So `compat/difftest.F90`, like divalib's, runs 519 scenarios: for each of
+- So `compat/difftest.F90`, like divalib's, runs 519 scenarios (564 since
+  Phase 3c): for each of
   the nine drivers, 6 base configurations plus 3 to 14 more method flags,
   and the same 49 cases:
   - `ITOL = 3, 4`; `ITASK = 2..5` with `TCRIT`; the optional inputs
@@ -246,6 +247,26 @@ that, so that problem data can be carried by extending the solver type.
   of the sparse package (MD: `VK`/`EK`; MDM, MDU: `VS`/`ES`), were two names
   for one integer: a vertex, and the element it becomes. Each now has one
   name (`vk`, `vs`), with a comment; same storage, same results.
+- **Structured control flow** (one routine at a time; before each, its
+  uncovered lines are checked and scenarios added where needed):
+  - **DSTODE** (31 GO TOs): an `ATTEMPT` loop (one try of a step with the
+    current H and order) around a `CORRECTOR` loop and its `ITERATION`
+    loop, with internal procedures for the blocks that were reached from
+    several places: `set_coefficients` (label 100), `new_h_from_caller`
+    (200), `rescale` (300), `predict` (the Pascal triangle product, and its
+    inverse, written out three times before), `new_order_and_step` (900 to
+    1100), `new_order` and `finish` (1200, 1300). The `JSTART` cases are
+    taken in the original order, and negated comparisons are written as
+    `.not.(...)`, so they branch the same way with a NaN.
+  - New scenarios for it, for all drivers (cases 52-56, 45 scenarios): an
+    `ISTATE = 3` call that changes the method (BDF/Adams); one that changes
+    H (`TCRIT` inside the next step) and lowers the maximum order at the
+    same time; `MXNCF` convergence failures (functional iteration on a
+    stiff problem from a huge `H0`); 10 consecutive error test failures,
+    and the failure at `HMIN` (new problem 5, y' = -y + 1e100 sin(1e300 t),
+    with an absolute tolerance: no step size passes the error test).
+  - Not covered: the two exits for an unrecoverable error in PJAC or SLVS
+    (`KFLAG = -3`); the dense and banded solvers never report one.
 
 ### Phase 4 -- object-oriented API
 
