@@ -55,10 +55,10 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 |---|---|---|
 | 1 | Builds with fpm and gfortran 16 (pixi), debug and release profiles, with `implicit-typing` and `implicit-external` allowed for now. | done |
 | 2 | Compatibility harness: netlib sources in `compat/odepack`, the nine demos at full precision, `pixi run compat` in CI. | done |
-| 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 591) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
+| 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 609) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
 | 4 | Real modules instead of `include` files; explicit interfaces for every procedure argument that the library calls; no `-std=legacy`, no implicit typing (Phase 1). | done |
 | 5 | All state in a derived type: `odepack_class`, with `odepack_solver` binding the drivers; all routines `recursive`; tested with interleaved, nested, copied and parallel (OpenMP) solvers (Phase 2). | done |
-| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; structured step routines (DSTODE, DSTODI, DSTODA, DSTODPK, DSTOKA). | in progress |
+| 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; no GO TO in the core (step routines, DPREP, DPREPI); the drivers remain. | in progress |
 | 7 | Object-oriented API (Phase 4). | |
 | 8 | Thread-safe error reporting (Phase 5). | |
 
@@ -75,7 +75,7 @@ Done.
 - The demos alone covered the numerical core well, but only about 35% of
   each driver. For example, a change to DSTODE's handling of new parameters
   on an `ISTATE = 3` call went unnoticed.
-- So `compat/difftest.F90`, like divalib's, runs 519 scenarios (591 since
+- So `compat/difftest.F90`, like divalib's, runs 519 scenarios (609 since
   Phase 3c): for each of
   the nine drivers, 6 base configurations plus 3 to 14 more method flags,
   and the same 49 cases:
@@ -303,6 +303,18 @@ that, so that problem data can be carried by extending the solver type.
     and functional iterations do not converge, so the error test is never
     reached; these exits are the same as in DSTODE and DSTODA, where they
     are covered.
+  - **DPREP** (7 GO TOs) and **DPREPI** (31): the sparse preprocessing of
+    DLSODES and DLSODIS. The structure determination is one internal
+    function per method (`MOSS`): from IA/JA (and IC/JC), from JAC (and
+    ADDA), or from difference quotients with F or RES; then the common part
+    (column grouping, ordering, symbolic factorization) with named exits
+    for the storage failures. Bug 3 below was found in DPREPI.
+    New scenarios: case 60 (DLSODIS: RES failing during the structure
+    determination, for each MOSS = 1..4, at several calls) and case 61
+    (too little work space for each configuration of DLSODES and DLSODIS).
+    Not covered: the storage failures inside DPREP and DPREPI (IPPER < 0);
+    for these small problems the drivers' own minimum length is already
+    enough.
 
 ### Phase 4 -- object-oriented API
 
@@ -364,6 +376,22 @@ against the original), and has a regression test in
      sparse factorization runs out of storage, which the preprocessing
      prevents. Found while restructuring DSTODI (in the recursive code the
      value would be stack garbage, not even the previous call's).
+
+3. **DPREPI ignored an error from RES during the structure determination.**
+   - **Code:** with `MOSS = 2` or `4`, the structure of the iteration
+     matrix is found from N + 1 calls to RES. After each call in that loop,
+     `IF (IER .GT. 1) RETURN`: the routine returned without setting its
+     error flag `IPPER`, which the caller (DIPREPI) had set to 0, so the
+     solver went on with a half-built structure. The other three RES calls
+     in DPREPI go to label 370, which sets `IPPER = -IER - 5`.
+   - **Effect:** instead of stopping with "residual routine (called by
+     DPREPI) returned error IRES" (`ISTATE = -3`), DLSODIS integrated with a
+     wrong sparsity structure, and failed later with an unrelated message,
+     or not at all.
+   - **Fix:** `GO TO 370` there too (in `src/`, the `res_error` status).
+   - **Tests:** scenario 760 differs from the unpatched code;
+     `test/test_regressions.f90` checks that DLSODIS stops with
+     `ISTATE = -3` (it fails with the unfixed code).
 
 ### In the earlier f90 conversion in this repository
 

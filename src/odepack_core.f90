@@ -1517,8 +1517,8 @@ integer,intent(out)          :: Ipper
 procedure(ode_f) :: f
 procedure(lsodes_jac) :: jac
 
-real(wp) :: dq, dyj, erwt, fac, yj
-integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, jfound, k, kmax, kmin, knew, ldif, lenigp, liwk, maxg, np1, nzsut
+real(wp) :: erwt, fac
+integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, ldif, lenigp, liwk, maxg, np1, nzsut
 
 me%dlss%ibian = me%dlss%lrat*2
 me%dlss%ipian = me%dlss%ibian + 1
@@ -1530,127 +1530,32 @@ if ( me%dlss%ipjan+me%dls1%n-1>liwk ) then
    call wrapup400()
    return
 endif
+!  The structure of the Jacobian (IAN/JAN) comes from IA/JA (MOSS = 0),
+!  from NEQ calls to JAC (MOSS = 1), or from NEQ+1 calls to F (MOSS = 2).
 if ( me%dlss%moss/=0 ) then
-!
    if ( me%dlss%istatc/=3 ) then
-!  ISTATE = 1 and MOSS .ne. 0.  Perturb Y for structure determination. --
+      !  ISTATE = 1 and MOSS .ne. 0.  Perturb Y for structure determination.
       do i = 1, me%dls1%n
          erwt = 1.0_wp/Ewt(i)
          fac = 1.0_wp + 1.0_wp/(i+1.0_wp)
          Y(i) = Y(i) + fac*sign(erwt,Y(i))
       enddo
-      if ( me%dlss%moss==1 ) goto 100
-      if ( me%dlss%moss==2 ) goto 200
    endif
-!
-!  ISTATE = 3 and MOSS .ne. 0.  Load Y from YH(*,1). --------------------
-   do i = 1, me%dls1%n
-      Y(i) = Yh(i)
-   enddo
-   if ( me%dlss%moss==1 ) goto 100
-   if ( me%dlss%moss==2 ) goto 200
-endif
-!
-!  MOSS = 0.  Process user's IA,JA.  Add diagonal entries if necessary. -
-knew = me%dlss%ipjan
-kmin = Ia(1)
-Iwk(me%dlss%ipian) = 1
-do j = 1, me%dls1%n
-   jfound = 0
-   kmax = Ia(j+1) - 1
-   if ( kmin<=kmax ) then
-      do k = kmin, kmax
-         i = Ja(k)
-         if ( i==j ) jfound = 1
-         if ( knew>liwk ) then
-            call wrapup400()
-            return
-         endif
-         Iwk(knew) = i
-         knew = knew + 1
+   if ( me%dlss%istatc==3 .or. (me%dlss%moss/=1 .and. me%dlss%moss/=2) ) then
+      !  ISTATE = 3 and MOSS .ne. 0.  Load Y from YH(*,1).
+      do i = 1, me%dls1%n
+         Y(i) = Yh(i)
       enddo
-      if ( jfound==1 ) goto 50
    endif
-   if ( knew>liwk ) then
-      call wrapup400()
-      return
-   endif
-   Iwk(knew) = j
-   knew = knew + 1
- 50   continue
-   Iwk(me%dlss%ipian+j) = knew + 1 - me%dlss%ipjan
-   kmin = kmax + 1
-enddo
-goto 300
-!
-!  MOSS = 1.  Compute structure from user-supplied Jacobian routine JAC.
-!  A dummy call to F allows user to create temporaries for use in JAC. --
- 100  continue
-call f(Neq,me%dls1%tn,Y,Savf)
-k = me%dlss%ipjan
-Iwk(me%dlss%ipian) = 1
-do j = 1, me%dls1%n
-   if ( k>liwk )then
-      call wrapup400()
-      return
-   endif
-   Iwk(k) = j
-   k = k + 1
-   do i = 1, me%dls1%n
-      Savf(i) = 0.0_wp
-   enddo
-   call jac(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savf)
-   do i = 1, me%dls1%n
-      if ( abs(Savf(i))>me%dlss%seth ) then
-         if ( i/=j ) then
-            if ( k>liwk ) then
-               call wrapup400()
-               return
-            endif
-            Iwk(k) = i
-            k = k + 1
-         endif
-      endif
-   enddo
-   Iwk(me%dlss%ipian+j) = k + 1 - me%dlss%ipjan
-enddo
-goto 300
-!
-!  MOSS = 2.  Compute structure from results of N + 1 calls to F. -------
- 200  continue
-k = me%dlss%ipjan
-Iwk(me%dlss%ipian) = 1
-call f(Neq,me%dls1%tn,Y,Savf)
-do j = 1, me%dls1%n
-   if ( k>liwk ) then
-      call wrapup400()
-      return
-   endif
-   Iwk(k) = j
-   k = k + 1
-   yj = Y(j)
-   erwt = 1.0_wp/Ewt(j)
-   dyj = sign(erwt,yj)
-   Y(j) = yj + dyj
-   call f(Neq,me%dls1%tn,Y,Ftem)
-   Y(j) = yj
-   do i = 1, me%dls1%n
-      dq = (Ftem(i)-Savf(i))/dyj
-      if ( abs(dq)>me%dlss%seth ) then
-         if ( i/=j ) then
-            if ( k>liwk ) then
-               call wrapup400()
-               return
-            endif
-            Iwk(k) = i
-            k = k + 1
-         endif
-      endif
-   enddo
-   Iwk(me%dlss%ipian+j) = k + 1 - me%dlss%ipjan
-enddo
-!
- 300  continue
+endif
+select case (me%dlss%moss)
+case (1)
+   if ( .not.structure_from_jac() ) return
+case (2)
+   if ( .not.structure_from_f() ) return
+case default
+   if ( .not.structure_from_ia_ja() ) return
+endselect
 if ( me%dlss%moss/=0 .and. me%dlss%istatc==1 ) then
 !  If ISTATE = 1 and MOSS .ne. 0, restore Y from YH. --------------------
    do i = 1, me%dls1%n
@@ -1758,6 +1663,119 @@ endif
 
 contains
 
+logical function structure_from_ia_ja() result(ok)
+   !! MOSS = 0: the structure given by IA/JA, with diagonal entries added
+   !! where missing
+   integer :: i, j, jfound, k, kmax, kmin, knew
+   ok = .false.
+   knew = me%dlss%ipjan
+   kmin = Ia(1)
+   Iwk(me%dlss%ipian) = 1
+   do j = 1, me%dls1%n
+      jfound = 0
+      kmax = Ia(j+1) - 1
+      if ( kmin<=kmax ) then
+         do k = kmin, kmax
+            i = Ja(k)
+            if ( i==j ) jfound = 1
+            if ( knew>liwk ) then
+               call wrapup400()
+               return
+            endif
+            Iwk(knew) = i
+            knew = knew + 1
+         enddo
+      endif
+      if ( jfound/=1 ) then
+         if ( knew>liwk ) then
+            call wrapup400()
+            return
+         endif
+         Iwk(knew) = j
+         knew = knew + 1
+      endif
+      Iwk(me%dlss%ipian+j) = knew + 1 - me%dlss%ipjan
+      kmin = kmax + 1
+   enddo
+   ok = .true.
+end function structure_from_ia_ja
+
+logical function structure_from_jac() result(ok)
+   !! MOSS = 1: the structure from NEQ calls to JAC (the elements larger
+   !! than SETH), with the diagonal
+   integer :: i, j, k
+   ok = .false.
+   call f(Neq,me%dls1%tn,Y,Savf)
+   k = me%dlss%ipjan
+   Iwk(me%dlss%ipian) = 1
+   do j = 1, me%dls1%n
+      if ( k>liwk )then
+         call wrapup400()
+         return
+      endif
+      Iwk(k) = j
+      k = k + 1
+      do i = 1, me%dls1%n
+         Savf(i) = 0.0_wp
+      enddo
+      call jac(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savf)
+      do i = 1, me%dls1%n
+         if ( abs(Savf(i))>me%dlss%seth ) then
+            if ( i/=j ) then
+               if ( k>liwk ) then
+                  call wrapup400()
+                  return
+               endif
+               Iwk(k) = i
+               k = k + 1
+            endif
+         endif
+      enddo
+      Iwk(me%dlss%ipian+j) = k + 1 - me%dlss%ipjan
+   enddo
+   ok = .true.
+end function structure_from_jac
+
+logical function structure_from_f() result(ok)
+   !! MOSS = 2: the structure from NEQ+1 calls to F (the difference
+   !! quotients larger than SETH), with the diagonal
+   integer :: i, j, k
+   real(wp) :: dq, dyj, erwt, yj
+   ok = .false.
+   k = me%dlss%ipjan
+   Iwk(me%dlss%ipian) = 1
+   call f(Neq,me%dls1%tn,Y,Savf)
+   do j = 1, me%dls1%n
+      if ( k>liwk ) then
+         call wrapup400()
+         return
+      endif
+      Iwk(k) = j
+      k = k + 1
+      yj = Y(j)
+      erwt = 1.0_wp/Ewt(j)
+      dyj = sign(erwt,yj)
+      Y(j) = yj + dyj
+      call f(Neq,me%dls1%tn,Y,Ftem)
+      Y(j) = yj
+      do i = 1, me%dls1%n
+         dq = (Ftem(i)-Savf(i))/dyj
+         if ( abs(dq)>me%dlss%seth ) then
+            if ( i/=j ) then
+               if ( k>liwk ) then
+                  call wrapup400()
+                  return
+               endif
+               Iwk(k) = i
+               k = k + 1
+            endif
+         endif
+      enddo
+      Iwk(me%dlss%ipian+j) = k + 1 - me%dlss%ipjan
+   enddo
+   ok = .true.
+end function structure_from_f
+
 recursive subroutine wrapup400()
    Ipper = -1
    me%dlss%lreq = 2 + (2*me%dls1%n+1)/me%dlss%lrat
@@ -1864,7 +1882,6 @@ end subroutine dprep
 recursive subroutine dprepi(me,Neq,Y,S,Yh,Savr,Ewt,Rtem,Ia,Ja,Ic,Jc,Wk,Iwk,Ipper,res,jac,adda)
 implicit none
 class(odepack_class), intent(inout) :: me   !! the solver state
-!
 integer                     :: Neq(*)
 real(wp),intent(inout) :: Y(*)
 real(wp)               :: S(*)
@@ -1883,9 +1900,12 @@ procedure(ode_res) :: res
 procedure(lsodis_jac) :: jac
 procedure(lsodis_adda) :: adda
 
-real(wp) :: erwt, fac, yj
-integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcmin, knew, ldif, lenigp, lenwk1, &
- & liwk, ljfo, maxg, np1, nzsut
+real(wp) :: erwt, fac
+integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, ldif, lenigp, lenwk1, liwk, maxg, np1, nzsut, status
+! the results of the structure determination:
+integer, parameter :: ok = 0          !! done
+integer, parameter :: full = 1        !! not enough storage (IPPER = -1)
+integer, parameter :: res_error = 2   !! RES returned IER > 1 (IPPER = -IER - 5)
 
    me%dlss%ibian = me%dlss%lrat*2
    me%dlss%ipian = me%dlss%ibian + 1
@@ -1896,9 +1916,15 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
    liwk = me%dlss%lenwk*me%dlss%lrat
    if ( me%dlss%moss==0 ) liwk = liwk - me%dls1%n
    if ( me%dlss%moss==1 .or. me%dlss%moss==2 ) liwk = lenwk1*me%dlss%lrat
-   if ( me%dlss%ipjan+me%dls1%n-1>liwk ) goto 600
+   if ( me%dlss%ipjan+me%dls1%n-1>liwk ) then
+      call not_enough_storage()
+      return
+   endif
+   !  The structure (IAN/JAN) of the iteration matrix comes from IA/JA and
+   !  IC/JC (MOSS = 0), from JAC and ADDA (MOSS = 1), from RES and ADDA
+   !  (MOSS = 2), from IA/JA and JAC (MOSS = 3), or from IA/JA and RES
+   !  (MOSS = 4).
    if ( me%dlss%moss/=0 ) then
-      !
       if ( me%dlss%istatc/=3 ) then
          !  ISTATE = 1 and MOSS .ne. 0.  Perturb Y for structure determination.
          !  Initialize S with random nonzero elements for structure determination.
@@ -1908,216 +1934,39 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
             Y(i) = Y(i) + fac*sign(erwt,Y(i))
             S(i) = 1.0_wp + fac*erwt
          enddo
-         select case (me%dlss%moss)
-         case (1)
-            goto 100
-         case (2)
-            goto 200
-         case (3)
-            goto 300
-         case (4)
-            goto 400
-         case default
-         endselect
       endif
-      !
-      !  ISTATE = 3 and MOSS .ne. 0. Load Y from YH(*,1) and S from YH(*,2). --
-      do i = 1, me%dls1%n
-         Y(i) = Yh(i)
-         S(i) = Yh(me%dls1%n+i)
-      enddo
-      select case (me%dlss%moss)
-      case (1)
-         goto 100
-      case (2)
-         goto 200
-      case (3)
-         goto 300
-      case (4)
-         goto 400
-      case default
-      endselect
+      if ( me%dlss%istatc==3 .or. me%dlss%moss<1 .or. me%dlss%moss>4 ) then
+         !  ISTATE = 3 and MOSS .ne. 0. Load Y from YH(*,1) and S from YH(*,2).
+         do i = 1, me%dls1%n
+            Y(i) = Yh(i)
+            S(i) = Yh(me%dls1%n+i)
+         enddo
+      endif
    endif
-   !
-   !  MOSS = 0. Process user's IA,JA and IC,JC. ----------------------------
-   knew = me%dlss%ipjan
-   kamin = Ia(1)
-   kcmin = Ic(1)
-   Iwk(me%dlss%ipian) = 1
-   do j = 1, me%dls1%n
-      do i = 1, me%dls1%n
-         Iwk(liwk+i) = 0
-      enddo
-      kamax = Ia(j+1) - 1
-      if ( kamin<=kamax ) then
-         do k = kamin, kamax
-            i = Ja(k)
-            Iwk(liwk+i) = 1
-            if ( knew>liwk ) goto 600
-            Iwk(knew) = i
-            knew = knew + 1
-         enddo
-      endif
-      kamin = kamax + 1
-      kcmax = Ic(j+1) - 1
-      if ( kcmin<=kcmax ) then
-         do k = kcmin, kcmax
-            i = Jc(k)
-            if ( Iwk(liwk+i)==0 ) then
-               if ( knew>liwk ) goto 600
-               Iwk(knew) = i
-               knew = knew + 1
-            endif
-         enddo
-      endif
-      Iwk(me%dlss%ipian+j) = knew + 1 - me%dlss%ipjan
-      kcmin = kcmax + 1
-   enddo
-   goto 500
-   !
-   !  MOSS = 1. Compute structure from user-supplied Jacobian routine JAC. -
-   !  A dummy call to RES allows user to create temporaries for use in JAC.
-    100  continue
-   ier = 1
-   call res(Neq,me%dls1%tn,Y,S,Savr,ier)
-   if ( ier>1 ) goto 1000
-   do i = 1, me%dls1%n
-      Savr(i) = 0.0_wp
-      Wk(lenwk1+i) = 0.0_wp
-   enddo
-   k = me%dlss%ipjan
-   Iwk(me%dlss%ipian) = 1
-   do j = 1, me%dls1%n
-      call adda(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk(lenwk1+1))
-      call jac(Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savr)
-      do i = 1, me%dls1%n
-         ljfo = lenwk1 + i
-         if ( Wk(ljfo)==0.0_wp ) then
-            if ( Savr(i)==0.0_wp ) cycle
-            Savr(i) = 0.0_wp
-         else
-            Wk(ljfo) = 0.0_wp
-            Savr(i) = 0.0_wp
-         endif
-         if ( k>liwk ) goto 600
-         Iwk(k) = i
-         k = k + 1
-      enddo
-      Iwk(me%dlss%ipian+j) = k + 1 - me%dlss%ipjan
-   enddo
-   goto 500
-   !
-   !  MOSS = 2. Compute structure from results of N + 1 calls to RES. ------
-    200  continue
-   do i = 1, me%dls1%n
-      Wk(lenwk1+i) = 0.0_wp
-   enddo
-   k = me%dlss%ipjan
-   Iwk(me%dlss%ipian) = 1
-   ier = -1
-   if ( me%dls1%miter==1 ) ier = 1
-   call res(Neq,me%dls1%tn,Y,S,Savr,ier)
-   if ( ier>1 ) goto 1000
-   do j = 1, me%dls1%n
-      call adda(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk(lenwk1+1))
-      yj = Y(j)
-      erwt = 1.0_wp/Ewt(j)
-      Y(j) = yj + sign(erwt,yj)
-      call res(Neq,me%dls1%tn,Y,S,Rtem,ier)
-      if ( ier>1 ) return
-      Y(j) = yj
-      do i = 1, me%dls1%n
-         ljfo = lenwk1 + i
-         if ( Wk(ljfo)/=0.0_wp ) then
-            Wk(ljfo) = 0.0_wp
-         elseif ( Rtem(i)==Savr(i) ) then
-            cycle
-         endif
-         if ( k>liwk ) goto 600
-         Iwk(k) = i
-         k = k + 1
-      enddo
-      Iwk(me%dlss%ipian+j) = k + 1 - me%dlss%ipjan
-   enddo
-   goto 500
-   !
-   !  MOSS = 3. Compute structure from the user's IA/JA and JAC routine. ---
-   !  A dummy call to RES allows user to create temporaries for use in JAC.
-    300  continue
-   ier = 1
-   call res(Neq,me%dls1%tn,Y,S,Savr,ier)
-   if ( ier>1 ) goto 1000
-   do i = 1, me%dls1%n
-      Savr(i) = 0.0_wp
-   enddo
-   knew = me%dlss%ipjan
-   kamin = Ia(1)
-   Iwk(me%dlss%ipian) = 1
-   do j = 1, me%dls1%n
-      call jac(Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savr)
-      kamax = Ia(j+1) - 1
-      if ( kamin<=kamax ) then
-         do k = kamin, kamax
-            i = Ja(k)
-            Savr(i) = 0.0_wp
-            if ( knew>liwk ) goto 600
-            Iwk(knew) = i
-            knew = knew + 1
-         enddo
-      endif
-      kamin = kamax + 1
-      do i = 1, me%dls1%n
-         if ( Savr(i)/=0.0_wp ) then
-            Savr(i) = 0.0_wp
-            if ( knew>liwk ) goto 600
-            Iwk(knew) = i
-            knew = knew + 1
-         endif
-      enddo
-      Iwk(me%dlss%ipian+j) = knew + 1 - me%dlss%ipjan
-   enddo
-   goto 500
-   !
-   !  MOSS = 4. Compute structure from user's IA/JA and N + 1 RES calls. ---
-    400  continue
-   knew = me%dlss%ipjan
-   kamin = Ia(1)
-   Iwk(me%dlss%ipian) = 1
-   ier = -1
-   if ( me%dls1%miter==1 ) ier = 1
-   call res(Neq,me%dls1%tn,Y,S,Savr,ier)
-   if ( ier>1 ) goto 1000
-   do j = 1, me%dls1%n
-      yj = Y(j)
-      erwt = 1.0_wp/Ewt(j)
-      Y(j) = yj + sign(erwt,yj)
-      call res(Neq,me%dls1%tn,Y,S,Rtem,ier)
-      if ( ier>1 ) return
-      Y(j) = yj
-      kamax = Ia(j+1) - 1
-      if ( kamin<=kamax ) then
-         do k = kamin, kamax
-            i = Ja(k)
-            Rtem(i) = Savr(i)
-            if ( knew>liwk ) goto 600
-            Iwk(knew) = i
-            knew = knew + 1
-         enddo
-      endif
-      kamin = kamax + 1
-      do i = 1, me%dls1%n
-         if ( Rtem(i)/=Savr(i) ) then
-            if ( knew>liwk ) goto 600
-            Iwk(knew) = i
-            knew = knew + 1
-         endif
-      enddo
-      Iwk(me%dlss%ipian+j) = knew + 1 - me%dlss%ipjan
-   enddo
-   !
-    500  continue
+   select case (me%dlss%moss)
+   case (1)
+      status = structure_from_jac_adda()
+   case (2)
+      status = structure_from_res_adda()
+   case (3)
+      status = structure_from_ia_ja_jac()
+   case (4)
+      status = structure_from_ia_ja_res()
+   case default
+      status = structure_from_ia_ja_ic_jc()
+   endselect
+   select case (status)
+   case (full)
+      call not_enough_storage()
+      return
+   case (res_error)
+      Ipper = -ier - 5
+      me%dlss%lreq = 2 + (2*me%dls1%n+1)/me%dlss%lrat
+      return
+   endselect
+
+   !  If ISTATE = 0 or 1 and MOSS .ne. 0, restore Y from YH.
    if ( me%dlss%moss/=0 .and. me%dlss%istatc/=3 ) then
-   !  If ISTATE = 0 or 1 and MOSS .ne. 0, restore Y from YH. ---------------
       do i = 1, me%dls1%n
          Y(i) = Yh(i)
       enddo
@@ -2128,9 +1977,7 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
    lenigp = 0
    me%dlss%ipigp = me%dlss%ipjan + me%dlss%nnz
    if ( me%dls1%miter==2 ) then
-   !
-   !  Compute grouping of column indices (MITER = 2). ----------------------
-   !
+      !  Compute grouping of column indices (MITER = 2).
       maxg = np1
       me%dlss%ipjgp = me%dlss%ipjan + me%dlss%nnz
       me%dlss%ibjgp = me%dlss%ipjgp - 1
@@ -2138,20 +1985,28 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
       iptt1 = me%dlss%ipigp + np1
       iptt2 = iptt1 + me%dls1%n
       me%dlss%lreq = iptt2 + me%dls1%n - 1
-      if ( me%dlss%lreq>liwk ) goto 700
+      if ( me%dlss%lreq>liwk ) then
+         call not_enough_storage_for_jgroup()
+         return
+      endif
       call jgroup(me%dls1%n,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),maxg,me%dlss%ngp,Iwk(me%dlss%ipigp),Iwk(me%dlss%ipjgp),Iwk(iptt1),Iwk(iptt2),ier)
-      if ( ier/=0 ) goto 700
+      if ( ier/=0 ) then
+         call not_enough_storage_for_jgroup()
+         return
+      endif
       lenigp = me%dlss%ngp + 1
    endif
-   !
-   !  Compute new ordering of rows/columns of Jacobian. --------------------
+   !  Compute new ordering of rows/columns of Jacobian.
    me%dlss%ipr = me%dlss%ipigp + lenigp
    me%dlss%ipc = me%dlss%ipr
    me%dlss%ipic = me%dlss%ipc + me%dls1%n
    me%dlss%ipisp = me%dlss%ipic + me%dls1%n
    me%dlss%iprsp = (me%dlss%ipisp-2)/me%dlss%lrat + 2
    me%dlss%iesp = me%dlss%lenwk + 1 - me%dlss%iprsp
-   if ( me%dlss%iesp<0 ) goto 800
+   if ( me%dlss%iesp<0 ) then
+      call not_enough_storage_for_odrv()
+      return
+   endif
    ibr = me%dlss%ipr - 1
    do i = 1, me%dls1%n
       Iwk(ibr+i) = i
@@ -2159,75 +2014,298 @@ integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, j, k, kamax, kamin, kcmax, kcm
    me%dlss%nsp = liwk + 1 - me%dlss%ipisp
    call odrv(me%dls1%n,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk,Iwk(me%dlss%ipr),Iwk(me%dlss%ipic),me%dlss%nsp,Iwk(me%dlss%ipisp),1,me%dlss%iys)
    if ( me%dlss%iys==11*me%dls1%n+1 ) then
-   !
       Ipper = -4
       return
-   else
-      if ( me%dlss%iys/=0 ) goto 800
-   !
-   !  Reorder JAN and do symbolic LU factorization of matrix. --------------
-      me%dlss%ipa = me%dlss%lenwk + 1 - me%dlss%nnz
-      me%dlss%nsp = me%dlss%ipa - me%dlss%iprsp
-      me%dlss%lreq = max(12*me%dls1%n/me%dlss%lrat,6*me%dls1%n/me%dlss%lrat+2*me%dls1%n+me%dlss%nnz) + 3
-      me%dlss%lreq = me%dlss%lreq + me%dlss%iprsp - 1 + me%dlss%nnz
-      if ( me%dlss%lreq>me%dlss%lenwk ) goto 900
-      me%dlss%iba = me%dlss%ipa - 1
-      do i = 1, me%dlss%nnz
-         Wk(me%dlss%iba+i) = 0.0_wp
-      enddo
-      me%dlss%ipisp = me%dlss%lrat*(me%dlss%iprsp-1) + 1
-      call cdrv(me%dls1%n,Iwk(me%dlss%ipr),Iwk(me%dlss%ipc),Iwk(me%dlss%ipic),Iwk(me%dlss%ipian), &
-       & Iwk(me%dlss%ipjan),Wk(me%dlss%ipa),Wk(me%dlss%ipa), &
-       & Wk(me%dlss%ipa),me%dlss%nsp,Iwk(me%dlss%ipisp),Wk(me%dlss%iprsp),me%dlss%iesp,5,me%dlss%iys)
-      me%dlss%lreq = me%dlss%lenwk - me%dlss%iesp
-      if ( me%dlss%iys==10*me%dls1%n+1 ) goto 900
-      if ( me%dlss%iys/=0 ) then
-   !
-         Ipper = -6
-         me%dlss%lreq = me%dlss%lenwk
-         return
-      else
-         ipil = me%dlss%ipisp
-         ipiu = ipil + 2*me%dls1%n + 1
-         me%dlss%nzu = Iwk(ipil+me%dls1%n) - Iwk(ipil)
-         me%dlss%nzl = Iwk(ipiu+me%dls1%n) - Iwk(ipiu)
-         if ( me%dlss%lrat<=1 ) then
-            call adjlr(me%dls1%n,Iwk(me%dlss%ipisp),ldif)
-            me%dlss%lreq = me%dlss%lreq + ldif
+   endif
+   if ( me%dlss%iys/=0 ) then
+      call not_enough_storage_for_odrv()
+      return
+   endif
+   !  Reorder JAN and do symbolic LU factorization of matrix.
+   me%dlss%ipa = me%dlss%lenwk + 1 - me%dlss%nnz
+   me%dlss%nsp = me%dlss%ipa - me%dlss%iprsp
+   me%dlss%lreq = max(12*me%dls1%n/me%dlss%lrat,6*me%dls1%n/me%dlss%lrat+2*me%dls1%n+me%dlss%nnz) + 3
+   me%dlss%lreq = me%dlss%lreq + me%dlss%iprsp - 1 + me%dlss%nnz
+   if ( me%dlss%lreq>me%dlss%lenwk ) then
+      Ipper = -5
+      return
+   endif
+   me%dlss%iba = me%dlss%ipa - 1
+   do i = 1, me%dlss%nnz
+      Wk(me%dlss%iba+i) = 0.0_wp
+   enddo
+   me%dlss%ipisp = me%dlss%lrat*(me%dlss%iprsp-1) + 1
+   call cdrv(me%dls1%n,Iwk(me%dlss%ipr),Iwk(me%dlss%ipc),Iwk(me%dlss%ipic),Iwk(me%dlss%ipian), &
+    & Iwk(me%dlss%ipjan),Wk(me%dlss%ipa),Wk(me%dlss%ipa), &
+    & Wk(me%dlss%ipa),me%dlss%nsp,Iwk(me%dlss%ipisp),Wk(me%dlss%iprsp),me%dlss%iesp,5,me%dlss%iys)
+   me%dlss%lreq = me%dlss%lenwk - me%dlss%iesp
+   if ( me%dlss%iys==10*me%dls1%n+1 ) then
+      Ipper = -5
+      return
+   endif
+   if ( me%dlss%iys/=0 ) then
+      Ipper = -6
+      me%dlss%lreq = me%dlss%lenwk
+      return
+   endif
+   ipil = me%dlss%ipisp
+   ipiu = ipil + 2*me%dls1%n + 1
+   me%dlss%nzu = Iwk(ipil+me%dls1%n) - Iwk(ipil)
+   me%dlss%nzl = Iwk(ipiu+me%dls1%n) - Iwk(ipiu)
+   if ( me%dlss%lrat<=1 ) then
+      call adjlr(me%dls1%n,Iwk(me%dlss%ipisp),ldif)
+      me%dlss%lreq = me%dlss%lreq + ldif
+   endif
+   if ( me%dlss%lrat==2 .and. me%dlss%nnz==me%dls1%n ) me%dlss%lreq = me%dlss%lreq + 1
+   me%dlss%nsp = me%dlss%nsp + me%dlss%lreq - me%dlss%lenwk
+   me%dlss%ipa = me%dlss%lreq + 1 - me%dlss%nnz
+   me%dlss%iba = me%dlss%ipa - 1
+   Ipper = 0
+
+contains
+
+   subroutine not_enough_storage()
+      !! IPPER = -1: not enough storage for the structure (LREQ is a
+      !! lower bound for what is needed)
+      Ipper = -1
+      me%dlss%lreq = 2 + (2*me%dls1%n+1)/me%dlss%lrat
+      me%dlss%lreq = max(me%dlss%lenwk+1,me%dlss%lreq)
+   end subroutine not_enough_storage
+
+   subroutine not_enough_storage_for_jgroup()
+      !! IPPER = -2: not enough storage for the column grouping (JGROUP)
+      Ipper = -2
+      me%dlss%lreq = (me%dlss%lreq-1)/me%dlss%lrat + 1
+   end subroutine not_enough_storage_for_jgroup
+
+   subroutine not_enough_storage_for_odrv()
+      !! IPPER = -3: not enough storage for the reordering (ODRV)
+      Ipper = -3
+      call cntnzu(me%dls1%n,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),nzsut)
+      me%dlss%lreq = me%dlss%lenwk - me%dlss%iesp + (3*me%dls1%n+4*nzsut-1)/me%dlss%lrat + 1
+   end subroutine not_enough_storage_for_odrv
+
+   integer function structure_from_ia_ja_ic_jc() result(status)
+      !! MOSS = 0: the union of the structures of A (IA/JA) and dr/dy (IC/JC)
+      integer :: i, j, k, kamax, kamin, kcmax, kcmin, knew
+      status = full
+      knew = me%dlss%ipjan
+      kamin = Ia(1)
+      kcmin = Ic(1)
+      Iwk(me%dlss%ipian) = 1
+      do j = 1, me%dls1%n
+         do i = 1, me%dls1%n
+            Iwk(liwk+i) = 0
+         enddo
+         kamax = Ia(j+1) - 1
+         if ( kamin<=kamax ) then
+            do k = kamin, kamax
+               i = Ja(k)
+               Iwk(liwk+i) = 1
+               if ( knew>liwk ) return
+               Iwk(knew) = i
+               knew = knew + 1
+            enddo
          endif
-         if ( me%dlss%lrat==2 .and. me%dlss%nnz==me%dls1%n ) me%dlss%lreq = me%dlss%lreq + 1
-         me%dlss%nsp = me%dlss%nsp + me%dlss%lreq - me%dlss%lenwk
-         me%dlss%ipa = me%dlss%lreq + 1 - me%dlss%nnz
-         me%dlss%iba = me%dlss%ipa - 1
-         Ipper = 0
+         kamin = kamax + 1
+         kcmax = Ic(j+1) - 1
+         if ( kcmin<=kcmax ) then
+            do k = kcmin, kcmax
+               i = Jc(k)
+               if ( Iwk(liwk+i)==0 ) then
+                  if ( knew>liwk ) return
+                  Iwk(knew) = i
+                  knew = knew + 1
+               endif
+            enddo
+         endif
+         Iwk(me%dlss%ipian+j) = knew + 1 - me%dlss%ipjan
+         kcmin = kcmax + 1
+      enddo
+      status = ok
+   end function structure_from_ia_ja_ic_jc
+
+   integer function structure_from_jac_adda() result(status)
+      !! MOSS = 1: the structure from the user-supplied JAC and ADDA.
+      !! A dummy call to RES allows the user to create temporaries for JAC.
+      integer :: i, j, k, ljfo
+      ier = 1
+      call res(Neq,me%dls1%tn,Y,S,Savr,ier)
+      if ( ier>1 ) then
+         status = res_error
          return
       endif
-   endif
-   !
-    600  continue
-   Ipper = -1
-   me%dlss%lreq = 2 + (2*me%dls1%n+1)/me%dlss%lrat
-   me%dlss%lreq = max(me%dlss%lenwk+1,me%dlss%lreq)
-   return
-   !
-    700  continue
-   Ipper = -2
-   me%dlss%lreq = (me%dlss%lreq-1)/me%dlss%lrat + 1
-   return
-   !
-    800  continue
-   Ipper = -3
-   call cntnzu(me%dls1%n,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),nzsut)
-   me%dlss%lreq = me%dlss%lenwk - me%dlss%iesp + (3*me%dls1%n+4*nzsut-1)/me%dlss%lrat + 1
-   return
-   !
-    900  continue
-   Ipper = -5
-   return
-   !
-    1000 continue
-   Ipper = -ier - 5
-   me%dlss%lreq = 2 + (2*me%dls1%n+1)/me%dlss%lrat
+      status = full
+      do i = 1, me%dls1%n
+         Savr(i) = 0.0_wp
+         Wk(lenwk1+i) = 0.0_wp
+      enddo
+      k = me%dlss%ipjan
+      Iwk(me%dlss%ipian) = 1
+      do j = 1, me%dls1%n
+         call adda(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk(lenwk1+1))
+         call jac(Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savr)
+         do i = 1, me%dls1%n
+            ljfo = lenwk1 + i
+            if ( Wk(ljfo)==0.0_wp ) then
+               if ( Savr(i)==0.0_wp ) cycle
+               Savr(i) = 0.0_wp
+            else
+               Wk(ljfo) = 0.0_wp
+               Savr(i) = 0.0_wp
+            endif
+            if ( k>liwk ) return
+            Iwk(k) = i
+            k = k + 1
+         enddo
+         Iwk(me%dlss%ipian+j) = k + 1 - me%dlss%ipjan
+      enddo
+      status = ok
+   end function structure_from_jac_adda
+
+   integer function structure_from_res_adda() result(status)
+      !! MOSS = 2: the structure from N + 1 calls to RES, and ADDA
+      integer :: i, j, k, ljfo
+      real(wp) :: erwt, yj
+      do i = 1, me%dls1%n
+         Wk(lenwk1+i) = 0.0_wp
+      enddo
+      k = me%dlss%ipjan
+      Iwk(me%dlss%ipian) = 1
+      ier = -1
+      if ( me%dls1%miter==1 ) ier = 1
+      call res(Neq,me%dls1%tn,Y,S,Savr,ier)
+      if ( ier>1 ) then
+         status = res_error
+         return
+      endif
+      do j = 1, me%dls1%n
+         call adda(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk(lenwk1+1))
+         yj = Y(j)
+         erwt = 1.0_wp/Ewt(j)
+         Y(j) = yj + sign(erwt,yj)
+         call res(Neq,me%dls1%tn,Y,S,Rtem,ier)
+         if ( ier>1 ) then
+            status = res_error   ! (bug 3: the original returned without IPPER)
+            return
+         endif
+         Y(j) = yj
+         do i = 1, me%dls1%n
+            ljfo = lenwk1 + i
+            if ( Wk(ljfo)/=0.0_wp ) then
+               Wk(ljfo) = 0.0_wp
+            elseif ( Rtem(i)==Savr(i) ) then
+               cycle
+            endif
+            if ( k>liwk ) then
+               status = full
+               return
+            endif
+            Iwk(k) = i
+            k = k + 1
+         enddo
+         Iwk(me%dlss%ipian+j) = k + 1 - me%dlss%ipjan
+      enddo
+      status = ok
+   end function structure_from_res_adda
+
+   integer function structure_from_ia_ja_jac() result(status)
+      !! MOSS = 3: the structure of A from IA/JA, and of dr/dy from JAC.
+      !! A dummy call to RES allows the user to create temporaries for JAC.
+      integer :: i, j, k, kamax, kamin, knew
+      ier = 1
+      call res(Neq,me%dls1%tn,Y,S,Savr,ier)
+      if ( ier>1 ) then
+         status = res_error
+         return
+      endif
+      status = full
+      do i = 1, me%dls1%n
+         Savr(i) = 0.0_wp
+      enddo
+      knew = me%dlss%ipjan
+      kamin = Ia(1)
+      Iwk(me%dlss%ipian) = 1
+      do j = 1, me%dls1%n
+         call jac(Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savr)
+         kamax = Ia(j+1) - 1
+         if ( kamin<=kamax ) then
+            do k = kamin, kamax
+               i = Ja(k)
+               Savr(i) = 0.0_wp
+               if ( knew>liwk ) return
+               Iwk(knew) = i
+               knew = knew + 1
+            enddo
+         endif
+         kamin = kamax + 1
+         do i = 1, me%dls1%n
+            if ( Savr(i)/=0.0_wp ) then
+               Savr(i) = 0.0_wp
+               if ( knew>liwk ) return
+               Iwk(knew) = i
+               knew = knew + 1
+            endif
+         enddo
+         Iwk(me%dlss%ipian+j) = knew + 1 - me%dlss%ipjan
+      enddo
+      status = ok
+   end function structure_from_ia_ja_jac
+
+   integer function structure_from_ia_ja_res() result(status)
+      !! MOSS = 4: the structure of A from IA/JA, and of dr/dy from N + 1
+      !! calls to RES
+      integer :: i, j, k, kamax, kamin, knew
+      real(wp) :: erwt, yj
+      knew = me%dlss%ipjan
+      kamin = Ia(1)
+      Iwk(me%dlss%ipian) = 1
+      ier = -1
+      if ( me%dls1%miter==1 ) ier = 1
+      call res(Neq,me%dls1%tn,Y,S,Savr,ier)
+      if ( ier>1 ) then
+         status = res_error
+         return
+      endif
+      do j = 1, me%dls1%n
+         yj = Y(j)
+         erwt = 1.0_wp/Ewt(j)
+         Y(j) = yj + sign(erwt,yj)
+         call res(Neq,me%dls1%tn,Y,S,Rtem,ier)
+         if ( ier>1 ) then
+            status = res_error   ! (bug 3: the original returned without IPPER)
+            return
+         endif
+         Y(j) = yj
+         kamax = Ia(j+1) - 1
+         if ( kamin<=kamax ) then
+            do k = kamin, kamax
+               i = Ja(k)
+               Rtem(i) = Savr(i)
+               if ( knew>liwk ) then
+                  status = full
+                  return
+               endif
+               Iwk(knew) = i
+               knew = knew + 1
+            enddo
+         endif
+         kamin = kamax + 1
+         do i = 1, me%dls1%n
+            if ( Rtem(i)/=Savr(i) ) then
+               if ( knew>liwk ) then
+                  status = full
+                  return
+               endif
+               Iwk(knew) = i
+               knew = knew + 1
+            endif
+         enddo
+         Iwk(me%dlss%ipian+j) = knew + 1 - me%dlss%ipjan
+      enddo
+      status = ok
+   end function structure_from_ia_ja_res
+
 end subroutine dprepi
 
 !----------------------------------------------------------------------------------------------------------------------------------!

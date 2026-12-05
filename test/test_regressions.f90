@@ -10,12 +10,20 @@
 !!    (in the original code). SQRTN and RSQRTN scale the error weights in
 !!    the Krylov iterations. Checked: they are sqrt(N) and 1/sqrt(N) in
 !!    double precision, with N = 20, where the two differ.
+!! 3. DPREPI (DLSODIS) ignored an error from RES in the loops that compute
+!!    the structure from RES calls (MOSS = 2 or 4), and went on with a
+!!    half-built structure. Checked: with MF = 222 and RES returning
+!!    IRES = 2 on its third call (in that loop), DLSODIS stops at once with
+!!    ISTATE = -3.
 module regressions_problem
     implicit none
     private
     integer, parameter, public :: wp = kind(1.0d0)
     real(wp), parameter, public :: troot = log(2.0_wp)
     public :: fdecay, gdecay, jac_dummy, jac_kr_dummy, psol_dummy, fdecay_n
+    public :: res_count, adda_unit, jac_is_dummy
+    integer, public :: nres = 0          !! calls of res_count
+    integer, public :: res_fail_at = -1  !! res_count returns IRES = 2 at this call
 contains
     subroutine fdecay(neq, t, y, ydot)
         integer :: neq(*)
@@ -27,6 +35,28 @@ contains
         real(wp) :: t, y(*), ydot(*)
         ydot(1:neq(1)) = -y(1:neq(1))
     end subroutine fdecay_n
+    subroutine res_count(neq, t, y, s, r, ires)
+        !! r = -y - s (A = I), counting the calls
+        integer :: neq(*), ires
+        real(wp) :: t, y(*), s(*), r(*)
+        nres = nres + 1
+        if (nres == res_fail_at) then
+            ires = 2
+            return
+        end if
+        r(1:neq(1)) = -y(1:neq(1))
+        if (ires == -1) return
+        r(1:neq(1)) = r(1:neq(1)) - s(1:neq(1))
+    end subroutine res_count
+    subroutine adda_unit(neq, t, y, j, ia, ja, p)
+        integer :: neq(*), j, ia(*), ja(*)
+        real(wp) :: t, y(*), p(*)
+        p(j) = p(j) + 1.0_wp
+    end subroutine adda_unit
+    subroutine jac_is_dummy(neq, t, y, s, j, ia, ja, pdj)
+        integer :: neq(*), j, ia(*), ja(*)
+        real(wp) :: t, y(*), s(*), pdj(*)
+    end subroutine jac_is_dummy
     subroutine gdecay(neq, t, y, ng, gout)
         integer :: neq(*), ng
         real(wp) :: t, y(*), gout(*)
@@ -51,7 +81,7 @@ contains
 end module regressions_problem
 
 program test_regressions
-    use M_odepack, only: dlsodar, dlsodkr, odepack_solver
+    use M_odepack, only: dlsodar, dlsodkr, dlsodis, odepack_solver
     use regressions_problem
     implicit none
 
@@ -61,6 +91,7 @@ program test_regressions
     call check('dlsodkr')
     call check_sqrtn('dlsodpk')
     call check_sqrtn('dlsodkr')
+    call check_dprepi_res_error()
     if (nfail > 0) error stop 'test_regressions: FAILED'
     write (*, '(A)') 'test_regressions: all cases passed'
 
@@ -84,6 +115,22 @@ contains
                          gdecay, 1, jroot)
         end select
     end subroutine integrate
+
+    subroutine check_dprepi_res_error()
+        !! bug 3: RES failing in DPREPI's structure loop (MOSS = 2)
+        integer, parameter :: n = 3
+        real(wp) :: y(n), ydoti(n), t, tout, rwork(2000)
+        integer :: iwork(500), istate
+        y = 1.0_wp; ydoti = -1.0_wp; t = 0.0_wp; tout = 1.0_wp
+        istate = 1; rwork = 0.0_wp; iwork = 0
+        nres = 0
+        res_fail_at = 3
+        call dlsodis(res_count, adda_unit, jac_is_dummy, [n], y, ydoti, t, tout, 1, [1.0e-6_wp], &
+                     [1.0e-8_wp], 1, istate, 0, rwork, size(rwork), iwork, size(iwork), 222)
+        res_fail_at = -1
+        call expect('dlsodis: RES error in the structure determination stops it', &
+                    istate == -3 .and. t == 0.0_wp .and. nres == 3)
+    end subroutine check_dprepi_res_error
 
     subroutine check_sqrtn(solver)
         !! SQRTN and RSQRTN in double precision (bug 2)

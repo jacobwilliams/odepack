@@ -21,6 +21,8 @@
 !   57     RES returning IRES = 2 or 3 at each kind of call (implicit drivers)
 !   58-59  method switching in DLSODA(R): BDF above MXORDN; error at roundoff
 !          with a stability-limited step (problem 6)
+!   60-61  sparse drivers: RES failing during the structure determination
+!          (DLSODIS); too little work space for each configuration
 !   71-    standard runs with further method flags (per driver)
 !
 ! Problems: 1 Robertson chemical kinetics (stiff, 3 equations)
@@ -1123,6 +1125,46 @@ contains
                 end do
             end do
 
+        case (60)  ! DLSODIS: RES fails during the structure determination,
+                   ! for each MOSS = 1..4, at several calls
+            if (s%drv /= 'lsodis') then
+                write (*, '(A)') 'NA'
+                return
+            end if
+            do kv = 1, nconfigs(d)
+                call base_config(d, kv, iprob, mf, n0)
+                if (mf/100 == 0) cycle
+                do k = 1, 22
+                    if (k > 6 .and. mod(k, 5) /= 0 .and. k /= 21 .and. k /= 22) cycle
+                    call setup(d, kv)
+                    tt = touts(s%iprob)
+                    fail_after = k
+                    fail_ires = 2 + mod(k, 2)
+                    write (*, '(A2,1X,3I4)') 'FA', mf, k, fail_ires
+                    call run_to(tt(1:1))
+                end do
+            end do
+
+        case (61)  ! the sparse drivers: too little work space, for each
+                   ! configuration (each way of getting the structure)
+            if (s%drv /= 'lsodes' .and. s%drv /= 'lsodis') then
+                write (*, '(A)') 'NA'
+                return
+            end if
+            do kv = 1, nconfigs(d)
+                call setup(d, kv)
+                tt = touts(s%iprob)
+                s%lrw = 20
+                call run_to(tt(1:1))
+                n0 = s%iwork(17)
+                do k = 0, 30
+                    call setup(d, kv)
+                    s%lrw = n0 + 4*k
+                    write (*, '(A2,1X,2I6)') 'LR', s%mf, s%lrw
+                    call run_to(tt(1:1))
+                end do
+            end do
+
         case (55, 56)  ! repeated error test failures (problem 5); with
                        ! HMIN (56), until the step size is HMIN
             call base_config(d, 1, iprob, mf, kv)
@@ -1236,7 +1278,7 @@ program difftest
             do c = 1, 29
                 write (*, '(I0)') 100*d + c
             end do
-            do c = 30, 59
+            do c = 30, 61
                 write (*, '(I0)') 100*d + c
             end do
             do c = 71, 64 + nconfigs(d)
