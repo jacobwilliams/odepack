@@ -1,4 +1,9 @@
-![ODEPACK](docs/images/odepack.png)
+![ODEPACK](https://raw.githubusercontent.com/jacobwilliams/odepack/master/docs/images/odepack.png)
+
+[![Language](https://img.shields.io/badge/-Fortran-734f96?logo=fortran&logoColor=white)](https://github.com/topics/fortran)
+![Build Status](https://github.com/jacobwilliams/odepack/actions/workflows/CI.yml/badge.svg?branch=master)
+[![codecov](https://codecov.io/gh/jacobwilliams/odepack/branch/master/graph/badge.svg)](https://codecov.io/gh/jacobwilliams/odepack)
+
 
 # ODEPACK for modern Fortran
 
