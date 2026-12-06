@@ -41,6 +41,11 @@ jobs:
     - name: Build in single precision (REAL32)
       run: pixi run build-real32
 
+    # (only that the benchmarks build and run: the timings of a CI runner
+    # are not meaningful)
+    - name: Benchmarks (smoke test)
+      run: pixi run bench-quick
+
     - name: Formatting (fformat)
       run: pixi run format-check
 

@@ -21,3 +21,9 @@ auto-executables = false
 [fortran]
 implicit-typing = false   # (every module has implicit none)
 implicit-external = false   # (every procedure called has an explicit interface)
+
+# the benchmarks (bench/odepack_bench.f90): pixi run bench
+[[example]]
+name = "odepack_bench"
+source-dir = "bench"
+main = "odepack_bench.f90"

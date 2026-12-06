@@ -12,8 +12,12 @@ test-threads = "fpm test test_threads --flag -fopenmp"
 # the real kind: real64 by default, -DREAL32 or -DREAL128 (src/odepack_kinds.F90)
 build-real32 = { cmd = "fpm build --profile release --flag -DREAL32", description = "Build everything in single precision (real32)" }
 test-real128 = { cmd = "fpm test --profile release --flag -DREAL128", description = "Run the tests in quadruple precision (real128)" }
-format = "fformat src test example compat/difftest.F90"
-format-check = "fformat --check src test example compat/difftest.F90"
+format = "fformat src test example bench compat/difftest.F90"
+format-check = "fformat --check src test example bench compat/difftest.F90"
+# the benchmarks (bench/odepack_bench.f90); compare two result files with
+# python bench/compare.py BASE.csv NEW.csv
+bench = { cmd = "mkdir -p build/bench && fpm run --example odepack_bench --profile release -- --csv build/bench/results.csv", description = "Run the benchmarks (release build); results also in build/bench/results.csv" }
+bench-quick = { cmd = "fpm run --example odepack_bench --profile release -- --quick", description = "The benchmarks, the smallest size of each problem only (a smoke test)" }
 coverage = { cmd = "bash scripts/coverage.sh", description = "Line coverage of src/ by the tests and the compatibility harness (all three stages), in build/coverage/coverage.info" }
 test-coverage = { cmd = "bash scripts/coverage.sh tests", description = "The tests, built with --coverage" }
 compat-coverage = { cmd = "bash scripts/coverage.sh compat", description = "The compatibility harness, with the library built with --coverage" }

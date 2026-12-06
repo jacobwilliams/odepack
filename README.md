@@ -203,6 +203,7 @@ pixi run test-threads       # the OpenMP test
 pixi run compat             # the comparison with the original Fortran 77 code
 pixi run format-check       # the formatting (fformat)
 pixi run doc                # the API documentation (fdoc), in docs/fpm-ford
+pixi run bench              # the benchmarks (also in build/bench/results.csv)
 pixi run fpm run --example robertson
 ```
 
@@ -233,6 +234,15 @@ odepack = { git = "https://github.com/jacobwilliams/odepack.git" }
   and this library, runs the nine demos and 672 scenarios for the driver
   logic and error paths with both, and compares the output byte for byte.
   See [compat/README.md](compat/README.md).
+* [bench/](bench): the benchmarks. Stiff and nonstiff problems of several
+  kinds and sizes (Robertson, HIRES, Van der Pol, the 1-D Brusselator with
+  full and banded Jacobians, and a 2-D reaction-diffusion problem with the
+  sparse, banded and Krylov solvers), each timed over repeated integrations,
+  with the work done and a checksum of the result. `pixi run bench` writes
+  the results to `build/bench/results.csv`; `python bench/compare.py
+  BASE.csv NEW.csv` compares two such files (the speedup of each case, and
+  any change in the work done or the result). `pixi run bench-quick` runs
+  the smallest size of each problem only.
 
 ## The original calling sequences
 
