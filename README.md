@@ -204,6 +204,7 @@ pixi run compat             # the comparison with the original Fortran 77 code
 pixi run format-check       # the formatting (fformat)
 pixi run doc                # the API documentation (fdoc), in docs/fpm-ford
 pixi run bench              # the benchmarks (also in build/bench/results.csv)
+pixi run bench-scipy        # the lsoda benchmarks, compared with SciPy's LSODA
 pixi run test-lapack        # the tests, with the dense LU done by LAPACK
 pixi run fpm run --example robertson
 ```
@@ -265,6 +266,33 @@ odepack = { git = "https://github.com/jacobwilliams/odepack.git" }
   BASE.csv NEW.csv` compares two such files (the speedup of each case, and
   any change in the work done or the result). `pixi run bench-quick` runs
   the smallest size of each problem only.
+
+  The `lsoda_*` cases run the same problems with `lsoda_solver`, and
+  [bench/scipy_lsoda.py](bench/scipy_lsoda.py) runs them with SciPy's
+  LSODA (`scipy.integrate.odeint`, or `solve_ivp` with `--interface
+  solve_ivp`), with vectorized NumPy right-hand sides and Jacobians;
+  `pixi run bench-scipy` runs both and compares them. The two take the
+  same steps (the same counts of steps and evaluations, and the same
+  result); on an Apple M1 (SciPy 1.18.1, `odeint`) the median times are:
+
+  | case | n | SciPy (s) | this library (s) | speedup |
+  |---|---:|---:|---:|---:|
+  | robertson | 3 | 3.2e-4 | 4.0e-5 | 8.1 |
+  | hires | 8 | 1.6e-3 | 6.8e-5 | 23.8 |
+  | vdp1000 | 2 | 1.1e-3 | 1.3e-4 | 8.6 |
+  | dense | 50 | 1.8e-3 | 5.6e-4 | 3.3 |
+  | dense | 100 | 3.6e-3 | 2.1e-3 | 1.7 |
+  | dense | 250 | 2.5e-2 | 2.5e-2 | 1.0 |
+  | bruss1d_band | 1000 | 9.4e-3 | 4.1e-3 | 2.3 |
+  | diff2d_band | 400 | 4.3e-3 | 8.7e-4 | 5.0 |
+  | diff2d_band | 2500 | 3.9e-2 | 2.2e-2 | 1.8 |
+
+  The difference is mostly the cost of calling the Python f and Jacobian
+  (on the small problems, nearly all of SciPy's time); as n grows, the
+  linear algebra takes over and the two converge. With `-DUSE_LAPACK
+  -DLAPACK_MIN_N=128` and Accelerate, dense(250) takes 1.45e-2 s (1.7x
+  faster than SciPy, whose LAPACK here is OpenBLAS); n = 50 and 100 are
+  faster with the bundled LINPACK.
 
 ## The original calling sequences
 

@@ -22,6 +22,8 @@ format-check = "fformat --check src test example bench compat/difftest.F90"
 # python bench/compare.py BASE.csv NEW.csv
 bench = { cmd = "mkdir -p build/bench && fpm run --example odepack_bench --profile release -- --csv build/bench/results.csv", description = "Run the benchmarks (release build); results also in build/bench/results.csv" }
 bench-quick = { cmd = "fpm run --example odepack_bench --profile release -- --quick", description = "The benchmarks, the smallest size of each problem only (a smoke test)" }
+# the lsoda_* cases, here and with SciPy's LSODA (bench/scipy_lsoda.py), compared
+bench-scipy = { cmd = "mkdir -p build/bench && fpm run --example odepack_bench --profile release -- --csv build/bench/lsoda-fortran.csv lsoda_ && python bench/scipy_lsoda.py --csv build/bench/lsoda-scipy.csv && python bench/compare.py build/bench/lsoda-scipy.csv build/bench/lsoda-fortran.csv", description = "The lsoda_* benchmarks with this library and with SciPy's LSODA, and the speedup (base: SciPy)" }
 coverage = { cmd = "bash scripts/coverage.sh", description = "Line coverage of src/ by the tests and the compatibility harness (all three stages), in build/coverage/coverage.info" }
 test-coverage = { cmd = "bash scripts/coverage.sh tests", description = "The tests, built with --coverage" }
 compat-coverage = { cmd = "bash scripts/coverage.sh compat", description = "The compatibility harness, with the library built with --coverage" }
@@ -39,3 +41,4 @@ matplotlib = ">=3.11.2,<4"
 fformat = ">=1.2.0,<2"
 liblapack = ">=3.11.0,<4"
 libblas = ">=3.11.0,<4"
+scipy = ">=1.18.1,<2"

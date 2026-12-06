@@ -13,6 +13,10 @@
 !! * diff2d_sparse, diff2d_band, diff2d_krylov: 2-D reaction-diffusion on an
 !!   m x m grid, n = m^2 (lsodes with the sparsity given; lsode banded with
 !!   ml = mu = m; lsodpk, GMRES with a Jacobi preconditioner).
+!! * lsoda_*: robertson, hires, vdp1000, dense, bruss1d_band and diff2d_band
+!!   again, all with lsoda (the same Jacobians, banded or full, and
+!!   tolerances as above): the cases of bench/scipy_lsoda.py, which runs
+!!   them with SciPy's LSODA (`pixi run bench-scipy` compares the two).
 !!
 !! Each case is repeated until it has run for at least the minimum time (and
 !! at least 3 times); the best and the median time of one integration are
@@ -59,6 +63,7 @@ real(wp) :: cd = 0.0_wp     !! diff2d: D (m+1)^2
 integer :: k
 integer, parameter :: dense_sizes(5) = [50, 100, 250, 500, 1000], bruss_band(2) = [500, 5000]   ! (nd, nb)
 integer, parameter :: diff_sizes(3) = [20, 50, 100], diff_band(3) = [20, 50, 100]          ! (m)
+integer, parameter :: lsoda_dense(3) = [50, 100, 250], lsoda_bruss(1) = [500], lsoda_diff(2) = [20, 50]
 
 call command_line()
 if (min_time < 0.0_wp) min_time = merge(0.05_wp, 0.5_wp, quick)
@@ -100,6 +105,22 @@ end do
 do k = 1, merge(1, size(diff_sizes), quick)
     m = diff_sizes(k)
     call bench('diff2d_krylov', m*m, run_diff_krylov)
+end do
+! the same problems with lsoda (see bench/scipy_lsoda.py)
+call bench('lsoda_robertson', 3, run_lsoda_robertson)
+call bench('lsoda_hires', 8, run_lsoda_hires)
+call bench('lsoda_vdp1000', 2, run_vdp)
+do k = 1, merge(1, size(lsoda_dense), quick)
+    call setup_dense(lsoda_dense(k))
+    call bench('lsoda_dense', nd, run_lsoda_dense)
+end do
+do k = 1, size(lsoda_bruss)
+    nb = lsoda_bruss(k)
+    call bench('lsoda_bruss1d_band', 2*nb, run_lsoda_bruss_band)
+end do
+do k = 1, merge(1, size(lsoda_diff), quick)
+    m = lsoda_diff(k)
+    call bench('lsoda_diff2d_band', m*m, run_lsoda_diff_band)
 end do
 
 if (csv /= -1) close (csv)
@@ -505,6 +526,54 @@ subroutine run_diff_krylov(y, st)
     call s%set_tolerances(1.0e-6_wp, 1.0e-8_wp)
     call solve(s, 0.0_wp, y0_diff(), 10.0_wp, y, st)
 end subroutine run_diff_krylov
+
+!*****************************************************************************
+! lsoda_*: the problems above with lsoda (it chooses between Adams and BDF)
+
+subroutine run_lsoda_robertson(y, st)
+    real(wp), allocatable, intent(out) :: y(:)
+    type(ode_stats), intent(out) :: st
+    type(lsoda_solver) :: s
+    call s%initialize(3, f_rober, jac=jac_rober)
+    call s%set_tolerances(1.0e-4_wp, [1.0e-6_wp, 1.0e-10_wp, 1.0e-6_wp])
+    call solve(s, 0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp], 4.0e10_wp, y, st)
+end subroutine run_lsoda_robertson
+
+subroutine run_lsoda_hires(y, st)
+    real(wp), allocatable, intent(out) :: y(:)
+    type(ode_stats), intent(out) :: st
+    type(lsoda_solver) :: s
+    call s%initialize(8, f_hires, jacobian=ODE_INTERNAL_JACOBIAN)
+    call s%set_tolerances(1.0e-6_wp, 1.0e-8_wp)
+    call solve(s, 0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp, 0.0_wp, 0.0_wp, 0.0_wp, 0.0_wp, 0.0057_wp], 321.8122_wp, y, st)
+end subroutine run_lsoda_hires
+
+subroutine run_lsoda_dense(y, st)
+    real(wp), allocatable, intent(out) :: y(:)
+    type(ode_stats), intent(out) :: st
+    type(lsoda_solver) :: s
+    call s%initialize(nd, f_dense, jac=jac_dense)
+    call s%set_tolerances(1.0e-6_wp, 1.0e-6_wp)
+    call solve(s, 0.0_wp, spread(0.0_wp, 1, nd), 10.0_wp, y, st)
+end subroutine run_lsoda_dense
+
+subroutine run_lsoda_bruss_band(y, st)
+    real(wp), allocatable, intent(out) :: y(:)
+    type(ode_stats), intent(out) :: st
+    type(lsoda_solver) :: s
+    call s%initialize(2*nb, f_bruss, jac=jac_bruss, ml=2, mu=2)
+    call s%set_tolerances(1.0e-6_wp, 1.0e-6_wp)
+    call solve(s, 0.0_wp, y0_bruss(), 10.0_wp, y, st)
+end subroutine run_lsoda_bruss_band
+
+subroutine run_lsoda_diff_band(y, st)
+    real(wp), allocatable, intent(out) :: y(:)
+    type(ode_stats), intent(out) :: st
+    type(lsoda_solver) :: s
+    call s%initialize(m*m, f_diff, jacobian=ODE_INTERNAL_JACOBIAN, ml=m, mu=m)
+    call s%set_tolerances(1.0e-6_wp, 1.0e-8_wp)
+    call solve(s, 0.0_wp, y0_diff(), 10.0_wp, y, st)
+end subroutine run_lsoda_diff_band
 
 function y0_diff() result(y)
     real(wp) :: y(m*m)
