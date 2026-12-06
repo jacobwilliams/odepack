@@ -21,10 +21,9 @@ contains
 !!
 !!  _DLSODE_ solves the initial-value problem for stiff or
 !!  nonstiff systems of first-order ODE's,
-!!```text
-!!   dy/dt = f(t,y),   or, in component form,
-!!   dy(i)/dt = f(i) = f(i,t,y(1),y(2),...,y(N)),  i=1,...,N.
-!!```
+!!$$ \frac{dy}{dt} = f(t,y), $$
+!! or, in component form,
+!!$$ \frac{dy_i}{dt} = f_i = f_i(t, y_1, y_2, \ldots, y_N), \quad i = 1, \ldots, N. $$
 !!
 !!  **NOTE**: The "Usage" and "Arguments" sections treat only a subset of
 !!  available options, in condensed fashion.  The options
@@ -87,9 +86,7 @@ contains
 !!     DOUBLE PRECISION  T, Y(*), YDOT(*)
 !!```
 !! The inputs are NEQ, T, Y.  F is to set
-!!```text
-!!      YDOT(i) = f(i,T,Y(1),Y(2),...,Y(NEQ)), i = 1, ..., NEQ .
-!!```
+!!$$ \mathrm{YDOT}(i) = f_i(T, Y(1), Y(2), \ldots, Y(\mathrm{NEQ})), \quad i = 1, \ldots, \mathrm{NEQ}. $$
 !!
 !! NEQ (intent IN)
 !!
@@ -134,10 +131,10 @@ contains
 !!
 !! The estimated local error in Y(i) will be controlled
 !! so as to be roughly less (in magnitude) than
-!!```text
-!!    EWT(i) = RTOL*ABS(Y(i)) + ATOL     if ITOL = 1, or
-!!    EWT(i) = RTOL*ABS(Y(i)) + ATOL(i)  if ITOL = 2.
-!!```
+!!$$ \mathrm{EWT}(i) = \begin{cases}
+!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL} & \text{if ITOL = 1, or} \\
+!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL}(i) & \text{if ITOL = 2.}
+!!   \end{cases} $$
 !!
 !! Thus the local error test passes if, in each
 !! component, either the absolute error is less than
@@ -203,11 +200,11 @@ contains
 !! RWORK (WORK)
 !!
 !! : Real work array of length at least:
-!!```text
-!!       20 + 16*NEQ                    for MF = 10,
-!!       22 +  9*NEQ + NEQ**2           for MF = 21 or 22,
-!!       22 + 10*NEQ + (2*ML + MU)*NEQ  for MF = 24 or 25.
-!!```
+!!$$ \begin{cases}
+!!   20 + 16\,\mathrm{NEQ} & \text{for MF = 10,} \\
+!!   22 + 9\,\mathrm{NEQ} + \mathrm{NEQ}^2 & \text{for MF = 21 or 22,} \\
+!!   22 + 10\,\mathrm{NEQ} + (2\,\mathrm{ML} + \mathrm{MU})\,\mathrm{NEQ} & \text{for MF = 24 or 25.}
+!!   \end{cases} $$
 !!
 !! LRW (intent IN)
 !!
@@ -217,10 +214,10 @@ contains
 !! IWORK (WORK)
 !!
 !! : Integer work array of length at least:
-!!```text
-!!       20        for MF = 10,
-!!       20 + NEQ  for MF = 21, 22, 24, or 25.
-!!```
+!!$$ \begin{cases}
+!!   20 & \text{for MF = 10,} \\
+!!   20 + \mathrm{NEQ} & \text{for MF = 21, 22, 24, or 25.}
+!!   \end{cases} $$
 !!
 !! If MF = 24 or 25, input in IWORK(1),IWORK(2) the
 !! lower and upper Jacobian half-bandwidths ML,MU.
@@ -284,14 +281,9 @@ contains
 !!### Long Description
 !!   DLSODE solves the initial value problem for stiff or nonstiff
 !!   systems of first-order ODE's,
-!!```text
-!!        dy/dt = f(t,y) ,
-!!```
+!!$$ \frac{dy}{dt} = f(t,y), $$
 !!   or, in component form,
-!!```text
-!!        dy(i)/dt = f(i) = f(i,t,y(1),y(2),...,y(NEQ))
-!!                                                  (i = 1, ..., NEQ) .
-!!```
+!!$$ \frac{dy_i}{dt} = f_i = f_i(t, y_1, y_2, \ldots, y_{\mathrm{NEQ}}), \quad i = 1, \ldots, \mathrm{NEQ}. $$
 !!   DLSODE is a package based on the GEAR and GEARB packages, and on
 !!   the October 23, 1978, version of the tentative ODEPACK user
 !!   interface standard, with minor modifications.
@@ -358,11 +350,11 @@ contains
 !!   The following is a simple example problem, with the coding needed
 !!   for its solution by DLSODE. The problem is from chemical kinetics,
 !!   and consists of the following three rate equations:
-!!```text
-!!        dy1/dt = -.04*y1 + 1.E4*y2*y3
-!!        dy2/dt = .04*y1 - 1.E4*y2*y3 - 3.E7*y2**2
-!!        dy3/dt = 3.E7*y2**2
-!!```
+!!$$ \begin{aligned}
+!!   \frac{dy_1}{dt} &= -0.04\,y_1 + 10^4\,y_2 y_3 \\
+!!   \frac{dy_2}{dt} &= 0.04\,y_1 - 10^4\,y_2 y_3 - 3 \times 10^7\,y_2^2 \\
+!!   \frac{dy_3}{dt} &= 3 \times 10^7\,y_2^2
+!!   \end{aligned} $$
 !!   on the interval from t = 0.0 to t = 4.E10, with initial conditions
 !!   y1 = 1.0, y2 = y3 = 0. The problem is stiff.
 !!
@@ -666,15 +658,15 @@ contains
 !!  control the vector e = (e(i)) of estimated local errors
 !!  in Y, according to an inequality of the form
 !!
-!!         rms-norm of ( e(i)/EWT(i) ) <= 1,
+!!$$ \text{rms-norm of } \left(\frac{e(i)}{\mathrm{EWT}(i)}\right) \le 1, $$
 !!
 !!  where
 !!
-!!         EWT(i) = RTOL(i)\*ABS(Y(i)) + ATOL(i),
+!!$$ \mathrm{EWT}(i) = \mathrm{RTOL}(i)\,|Y(i)| + \mathrm{ATOL}(i), $$
 !!
 !!  and the rms-norm (root-mean-square norm) here is
 !!
-!!         rms-norm(v) = SQRT(sum v(i)\*\*2 / NEQ).
+!!$$ \text{rms-norm}(v) = \sqrt{\frac{1}{\mathrm{NEQ}} \sum_{i=1}^{\mathrm{NEQ}} v_i^2}. $$
 !!
 !!  Here EWT = (EWT(i)) is a vector of weights which must
 !!  always be positive, and the values of RTOL and ATOL
@@ -826,34 +818,30 @@ contains
 !!
 !!  : real working array (double precision).  The length of
 !!  RWORK must be at least
-!!```text
-!!        20 + NYH*(MAXORD + 1) + 3*NEQ + LWM
-!!```
+!!$$ 20 + \mathrm{NYH}\,(\mathrm{MAXORD} + 1) + 3\,\mathrm{NEQ} + \mathrm{LWM} $$
 !!  where
-!!```text
-!!          NYH = the initial value of NEQ,
-!!       MAXORD = 12 (if METH = 1) or 5 (if METH = 2) (unless a
-!!                smaller value is given as an optional input),
-!!          LWM = 0           if MITER = 0,
-!!          LWM = NEQ**2 + 2  if MITER = 1 or 2,
-!!          LWM = NEQ + 2     if MITER = 3, and
-!!          LWM = (2*ML + MU + 1)*NEQ + 2
-!!                                   if MITER = 4 or 5.
-!!          (See the MF description below for METH and MITER.)
-!!```
+!!$$ \begin{aligned}
+!!   \mathrm{NYH} &= \text{the initial value of NEQ,} \\
+!!   \mathrm{MAXORD} &= 12 \text{ (if METH = 1) or 5 (if METH = 2), unless a smaller value is given as an optional input,} \\
+!!   \mathrm{LWM} &= \begin{cases} 0 & \text{if MITER = 0,} \\
+!!   \mathrm{NEQ}^2 + 2 & \text{if MITER = 1 or 2,} \\
+!!   \mathrm{NEQ} + 2 & \text{if MITER = 3, and} \\
+!!   (2\,\mathrm{ML} + \mathrm{MU} + 1)\,\mathrm{NEQ} + 2 & \text{if MITER = 4 or 5.} \end{cases}
+!!   \end{aligned} $$
+!! (See the MF description below for METH and MITER.)
 !!
 !!  Thus if MAXORD has its default value and NEQ is constant,
 !!  this length is:
-!!```text
-!!              20 + 16*NEQ                    for MF = 10,
-!!              22 + 16*NEQ + NEQ**2           for MF = 11 or 12,
-!!              22 + 17*NEQ                    for MF = 13,
-!!              22 + 17*NEQ + (2*ML + MU)*NEQ  for MF = 14 or 15,
-!!              20 +  9*NEQ                    for MF = 20,
-!!              22 +  9*NEQ + NEQ**2           for MF = 21 or 22,
-!!              22 + 10*NEQ                    for MF = 23,
-!!              22 + 10*NEQ + (2*ML + MU)*NEQ  for MF = 24 or 25.
-!!```
+!!$$ \begin{cases}
+!!   20 + 16\,\mathrm{NEQ} & \text{for MF = 10,} \\
+!!   22 + 16\,\mathrm{NEQ} + \mathrm{NEQ}^2 & \text{for MF = 11 or 12,} \\
+!!   22 + 17\,\mathrm{NEQ} & \text{for MF = 13,} \\
+!!   22 + 17\,\mathrm{NEQ} + (2\,\mathrm{ML} + \mathrm{MU})\,\mathrm{NEQ} & \text{for MF = 14 or 15,} \\
+!!   20 + 9\,\mathrm{NEQ} & \text{for MF = 20,} \\
+!!   22 + 9\,\mathrm{NEQ} + \mathrm{NEQ}^2 & \text{for MF = 21 or 22,} \\
+!!   22 + 10\,\mathrm{NEQ} & \text{for MF = 23,} \\
+!!   22 + 10\,\mathrm{NEQ} + (2\,\mathrm{ML} + \mathrm{MU})\,\mathrm{NEQ} & \text{for MF = 24 or 25.}
+!!   \end{cases} $$
 !!
 !!  The first 20 words of RWORK are reserved for conditional
 !!  and optional inputs and optional outputs.
@@ -956,9 +944,7 @@ contains
 !!  : The method flag.  Used only for input.  The legal values
 !!  of MF are 10, 11, 12, 13, 14, 15, 20, 21, 22, 23, 24,
 !!  and 25.  MF has decimal digits METH and MITER:
-!!```text
-!!         MF = 10*METH + MITER .
-!!```
+!!$$ \mathrm{MF} = 10\,\mathrm{METH} + \mathrm{MITER}. $$
 !!  METH indicates the basic linear multistep method:
 !!
 !!   value  | description
@@ -1239,15 +1225,16 @@ contains
 !!
 !!  DVNORM is a real function routine which computes the weighted
 !!  root-mean-square norm of a vector v:
-!!```text
-!!        d = DVNORM (n, v, w)
-!!
-!!     where:
-!!     n = the length of the vector,
-!!     v = real array of length n containing the vector,
-!!     w = real array of length n containing weights,
-!!     d = SQRT( (1/n) * sum(v(i)*w(i))**2 ).
-!!```
+!! ```text
+!!    D = DVNORM (N, V, W)
+!! ```
+!! where:
+!!$$ \begin{aligned}
+!!   N &= \text{the length of the vector,} \\
+!!   V &= \text{real array of length N containing the vector,} \\
+!!   W &= \text{real array of length N containing weights,} \\
+!!   D &= \sqrt{\frac{1}{N} \sum_{i=1}^{N} \bigl(V(i)\,W(i)\bigr)^2}.
+!!   \end{aligned} $$
 !!  DVNORM is called with n = NEQ and with w(i) = 1.0/EWT(i), where
 !!  EWT is as set by subroutine DEWSET.
 !!

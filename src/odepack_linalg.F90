@@ -347,7 +347,7 @@ end subroutine dcopy
 !!
 !!### DESCRIPTION
 !!   Returns the dot product of double precision DX and DY.
-!!   DDOT = sum for I = 0 to N-1 of  DX(LX+I*INCX) * DY(LY+I*INCY),
+!!$$ \mathrm{DDOT} = \sum_{I=0}^{N-1} \mathrm{DX}(\mathrm{LX}+I \cdot \mathrm{INCX}) \, \mathrm{DY}(\mathrm{LY}+I \cdot \mathrm{INCY}), $$
 !!   where LX = 1 if INCX .GE. 0, else LX = 1+(1-N)*INCX, and LY is
 !!   defined in a similar way using INCY.
 !!
@@ -1189,7 +1189,7 @@ end subroutine dgesl
 !!   Euclidean norm of the N-vector stored in DX with storage
 !!   increment INCX, so that
 !!
-!!        DNRM2 := sqrt( x'*x )
+!!$$ \mathrm{DNRM2} = \sqrt{x^T x} $$
 !!
 !!### INPUT
 !!

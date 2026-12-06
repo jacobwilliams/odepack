@@ -21,17 +21,14 @@ contains
 !!
 !! _DLSODAR_ solves the initial value problem for stiff or nonstiff
 !! systems of first order ODEs of the form
-!!```text
-!!     dy/dt = f(t,y),  or, in component form,
-!!     dy(i)/dt = f(i) = f(i,t,y(1),y(2),...,y(NEQ)) (i = 1,...,NEQ).
-!!```
+!!$$ \frac{dy}{dt} = f(t,y), $$
+!! or, in component form,
+!!$$ \frac{dy_i}{dt} = f_i = f_i(t, y_1, y_2, \ldots, y_{\mathrm{NEQ}}), \quad i = 1, \ldots, \mathrm{NEQ}. $$
 !! with Automatic method switching for stiff and nonstiff problems,
 !! and with Root-finding.
 !!
 !! At the same time, it locates the roots of any of a set of functions
-!!```text
-!!     g(i) = g(i,t,y(1),...,y(NEQ))  (i = 1,...,ng).
-!!```
+!!$$ g_i = g_i(t, y_1, \ldots, y_{\mathrm{NEQ}}), \quad i = 1, \ldots, \mathrm{ng}. $$
 !! This a variant version of the _DLSODE_ package.  It differs from it
 !! in two ways:
 !!
@@ -116,10 +113,10 @@ contains
 !! : absolute tolerance parameter (scalar or array).
 !! the estimated local error in y(i) will be controlled so as
 !! to be less than
-!!```text
-!!       EWT(i) = RTOL*ABS(Y(i)) + ATOL     if ITOL = 1, or
-!!       EWT(i) = RTOL*ABS(Y(i)) + ATOL(i)  if ITOL = 2.
-!!```
+!!$$ \mathrm{EWT}(i) = \begin{cases}
+!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL} & \text{if ITOL = 1, or} \\
+!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL}(i) & \text{if ITOL = 2.}
+!!   \end{cases} $$
 !! Thus the local error test passes if, in each component,
 !! either the absolute error is less than ATOL (or ATOL(i)),
 !! or the relative error is less than RTOL.
@@ -143,9 +140,7 @@ contains
 !! RWORK
 !!
 !! : real work array of length at least:
-!!```text
-!!      22 + NEQ * MAX(16, NEQ + 9) + 3*NG.
-!!```
+!!$$ 22 + \mathrm{NEQ} \cdot \max(16, \mathrm{NEQ} + 9) + 3\,\mathrm{NG}. $$
 !! See also Paragraph F below.
 !!
 !! LRW
@@ -259,11 +254,11 @@ contains
 !! The following is a simple example problem, with the coding
 !! needed for its solution by DLSODAR.  The problem is from chemical
 !! kinetics, and consists of the following three rate equations:
-!!```text
-!!     dy1/dt = -.04*y1 + 1.e4*y2*y3
-!!     dy2/dt = .04*y1 - 1.e4*y2*y3 - 3.e7*y2**2
-!!     dy3/dt = 3.e7*y2**2
-!!```
+!!$$ \begin{aligned}
+!!   \frac{dy_1}{dt} &= -0.04\,y_1 + 10^4\,y_2 y_3 \\
+!!   \frac{dy_2}{dt} &= 0.04\,y_1 - 10^4\,y_2 y_3 - 3 \times 10^7\,y_2^2 \\
+!!   \frac{dy_3}{dt} &= 3 \times 10^7\,y_2^2
+!!   \end{aligned} $$
 !! on the interval from t = 0.0 to t = 4.e10, with initial conditions
 !! y1 = 1.0, y2 = y3 = 0.  The problem is stiff.
 !!
@@ -756,23 +751,27 @@ contains
 !!
 !!   If NEQ is constant and the maximum method orders have
 !!   their default values, then
-!!```text
-!!             LRN = 20 + 16*NEQ + 3*NG,
-!!             LRS = 22 + 9*NEQ + NEQ**2 + 3*NG           (JT = 1 or 2),
-!!             LRS = 22 + 10*NEQ + (2*ML+MU)*NEQ + 3*NG   (JT = 4 or 5).
-!!          Under any other conditions, LRN and LRS are given by:
-!!             LRN = 20 + NYH*(MXORDN+1) + 3*NEQ + 3*NG,
-!!             LRS = 20 + NYH*(MXORDS+1) + 3*NEQ + LMAT + 3*NG,
-!!          where
-!!             NYH    = the initial value of NEQ,
-!!             MXORDN = 12, unless a smaller value is given as an
-!!                      optional input,
-!!             MXORDS = 5, unless a smaller value is given as an
-!!                      optional input,
-!!             LMAT   = length of matrix work space:
-!!             LMAT   = NEQ**2 + 2              if JT = 1 or 2,
-!!             LMAT   = (2*ML + MU + 1)*NEQ + 2 if JT = 4 or 5.
-!!```
+!!$$ \begin{aligned}
+!!   \mathrm{LRN} &= 20 + 16\,\mathrm{NEQ} + 3\,\mathrm{NG}, \\
+!!   \mathrm{LRS} &= \begin{cases}
+!!      22 + 9\,\mathrm{NEQ} + \mathrm{NEQ}^2 + 3\,\mathrm{NG} & \text{if JT = 1 or 2,} \\
+!!      22 + 10\,\mathrm{NEQ} + (2\,\mathrm{ML} + \mathrm{MU})\,\mathrm{NEQ} + 3\,\mathrm{NG} & \text{if JT = 4 or 5.}
+!!      \end{cases}
+!!   \end{aligned} $$
+!! Under any other conditions, LRN and LRS are given by
+!!$$ \begin{aligned}
+!!   \mathrm{LRN} &= 20 + \mathrm{NYH}\,(\mathrm{MXORDN} + 1) + 3\,\mathrm{NEQ} + 3\,\mathrm{NG}, \\
+!!   \mathrm{LRS} &= 20 + \mathrm{NYH}\,(\mathrm{MXORDS} + 1) + 3\,\mathrm{NEQ} + \mathrm{LMAT} + 3\,\mathrm{NG},
+!!   \end{aligned} $$
+!! where
+!!$$ \begin{aligned}
+!!   \mathrm{NYH} &= \text{the initial value of NEQ,} \\
+!!   \mathrm{MXORDN} &= 12 \text{, unless a smaller value is given as an optional input,} \\
+!!   \mathrm{MXORDS} &= 5 \text{, unless a smaller value is given as an optional input,} \\
+!!   \mathrm{LMAT} &= \text{the length of the matrix work space:} \\
+!!   \mathrm{LMAT} &= \begin{cases} \mathrm{NEQ}^2 + 2 & \text{if JT = 1 or 2,} \\
+!!   (2\,\mathrm{ML} + \mathrm{MU} + 1)\,\mathrm{NEQ} + 2 & \text{if JT = 4 or 5.} \end{cases}
+!!   \end{aligned} $$
 !!#### Dynamic Length Case
 !! If the length of RWORK is to be dynamic, then it should
 !! be at least LRN or LRS, as defined above, depending on the

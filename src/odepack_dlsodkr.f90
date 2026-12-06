@@ -25,14 +25,11 @@ contains
 !!
 !! DLSODKR solves the initial value problem for stiff or nonstiff
 !! systems of first order ODEs,
-!!```text
-!!     dy/dt = f(t,y),  or, in component form,
-!!     dy(i)/dt = f(i) = f(i,t,y(1),y(2),...,y(NEQ)) (i = 1,...,NEQ).
-!!```
+!!$$ \frac{dy}{dt} = f(t,y), $$
+!! or, in component form,
+!!$$ \frac{dy_i}{dt} = f_i = f_i(t, y_1, y_2, \ldots, y_{\mathrm{NEQ}}), \quad i = 1, \ldots, \mathrm{NEQ}. $$
 !! At the same time, it locates the roots of any of a set of functions
-!!```text
-!!     g(i) = g(i,t,y(1),...,y(NEQ))  (i = 1,...,ng).
-!!```
+!!$$ g_i = g_i(t, y_1, \ldots, y_{\mathrm{NEQ}}), \quad i = 1, \ldots, \mathrm{ng}. $$
 !!
 !!   This version is in double precision.
 !!
@@ -63,9 +60,7 @@ contains
 !!### Introduction to the Krylov methods in DLSODKR:
 !!
 !! The linear systems that must be solved have the form
-!!```text
-!!   A * x  = b,  where  A = identity - hl0 * (df/dy) .
-!!```
+!!$$ A x = b, \quad \text{where} \quad A = I - \mathrm{hl0}\,\frac{\partial f}{\partial y}. $$
 !! Here hl0 is a scalar, and df/dy is the Jacobian matrix of partial
 !! derivatives of f (NEQ by NEQ).
 !!
@@ -270,8 +265,7 @@ contains
 !! : absolute tolerance parameter (scalar or array).
 !!   The estimated local error in y(i) will be controlled so as
 !!   to be roughly less (in magnitude) than
-!!             EWT(i) = RTOL\*ABS(Y(i)) + ATOL     if ITOL = 1, or
-!!             EWT(i) = RTOL\*ABS(Y(i)) + ATOL(i)  if ITOL = 2.
+!!$$ \mathrm{EWT}(i) = \begin{cases} \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL} & \text{if ITOL} = 1, \text{ or} \\ \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL}(i) & \text{if ITOL} = 2. \end{cases} $$
 !!   Thus the local error test passes if, in each component,
 !!   either the absolute error is less than ATOL (or ATOL(i)),
 !!   or the relative error is less than RTOL.
@@ -295,13 +289,13 @@ contains
 !! RWORK
 !!
 !! : real work array of length at least:
-!!```text
-!!        20 + 16*NEQ + 3*NG           for MF = 10,
-!!        45 + 17*NEQ + 3*NG + LWP     for MF = 21,
-!!        61 + 17*NEQ + 3*NG + LWP     for MF = 22,
-!!        20 + 15*NEQ + 3*NG + LWP     for MF = 23 or 24,
-!!        20 + 12*NEQ + 3*NG + LWP     for MF = 29.
-!!```
+!!$$ \begin{cases}
+!!   20 + 16\,\mathrm{NEQ} + 3\,\mathrm{NG} & \text{for MF = 10,} \\
+!!   45 + 17\,\mathrm{NEQ} + 3\,\mathrm{NG} + \mathrm{LWP} & \text{for MF = 21,} \\
+!!   61 + 17\,\mathrm{NEQ} + 3\,\mathrm{NG} + \mathrm{LWP} & \text{for MF = 22,} \\
+!!   20 + 15\,\mathrm{NEQ} + 3\,\mathrm{NG} + \mathrm{LWP} & \text{for MF = 23 or 24,} \\
+!!   20 + 12\,\mathrm{NEQ} + 3\,\mathrm{NG} + \mathrm{LWP} & \text{for MF = 29.}
+!!   \end{cases} $$
 !!
 !! LRW
 !!
@@ -310,11 +304,11 @@ contains
 !! IWORK
 !!
 !! : integer work array of length at least:
-!!```text
-!!        30            for MF = 10,
-!!        35 + LIWP     for MF = 21,
-!!        30 + LIWP     for MF = 22, 23, 24, or 29.
-!!```
+!!$$ \begin{cases}
+!!   30 & \text{for MF = 10,} \\
+!!   35 + \mathrm{LIWP} & \text{for MF = 21,} \\
+!!   30 + \mathrm{LIWP} & \text{for MF = 22, 23, 24, or 29.}
+!!   \end{cases} $$
 !!
 !! LIW
 !!
@@ -560,12 +554,10 @@ contains
 !! the error control performed by the solver.  The solver will
 !! control the vector E = (E(i)) of estimated local errors
 !! in y, according to an inequality of the form
-!!```text
-!!                    RMS-norm of ( E(i)/EWT(i) )   .le.   1,
-!!        where       EWT(i) = RTOL(i)*ABS(Y(i)) + ATOL(i),
-!!```
+!!$$ \text{RMS-norm}\left(\frac{E(i)}{\mathrm{EWT}(i)}\right) \le 1, \quad \text{where} \quad \mathrm{EWT}(i) = \mathrm{RTOL}(i)\,|Y(i)| + \mathrm{ATOL}(i), $$
 !! and the RMS-norm (root-mean-square norm) here is
-!! RMS-norm(v) = SQRT(sum v(i)\*\*2 / NEQ).  Here EWT = (EWT(i))
+!!$$ \text{RMS-norm}(v) = \sqrt{\frac{1}{\mathrm{NEQ}} \sum_{i=1}^{\mathrm{NEQ}} v_i^2} $$
+!! Here EWT = (EWT(i))
 !! is a vector of weights which must always be positive, and
 !! the values of RTOL and ATOL should all be non-negative.
 !! The following table gives the types (scalar/array) of
@@ -720,37 +712,37 @@ contains
 !! RWORK
 !!
 !! : a real working array (double precision).
-!!```text
-!!      The length of RWORK must be at least
-!!         20 + NYH*(MAXORD+1) + 3*NEQ + 3*NG + LENLS + LWP    where
-!!      NYH    = the initial value of NEQ,
-!!      MAXORD = 12 (if METH = 1) or 5 (if METH = 2) (unless a
-!!               smaller value is given as an optional input),
-!!      LENLS = length of work space for linear system (Krylov)
-!!              method, excluding preconditioning:
-!!        LENLS = 0                               if MITER = 0,
-!!        LENLS = NEQ*(MAXL+3) + MAXL**2          if MITER = 1,
-!!        LENLS = NEQ*(MAXL+3+MIN(1,MAXL-KMP))
-!!             + (MAXL+3)*MAXL + 1                if MITER = 2,
-!!        LENLS = 6*NEQ                           if MITER = 3 or 4,
-!!        LENLS = 3*NEQ                           if MITER = 9.
-!!      (See the MF description for METH and MITER, and the
-!!      list of optional inputs for MAXL and KMP.)
-!!      LWP = length of real user work space for preconditioning
-!!      (see JAC/PSOL).
-!!      Thus if default values are used and NEQ is constant,
-!!      this length is:
-!!         20 + 16*NEQ + 3*NG           for MF = 10,
-!!         45 + 24*NEQ + 3*NG + LWP     for MF = 11,
-!!         61 + 24*NEQ + 3*NG + LWP     for MF = 12,
-!!         20 + 22*NEQ + 3*NG + LWP     for MF = 13 or 14,
-!!         20 + 19*NEQ + 3*NG + LWP     for MF = 19,
-!!         20 + 9*NEQ + 3*NG            for MF = 20,
-!!         45 + 17*NEQ + 3*NG + LWP     for MF = 21,
-!!         61 + 17*NEQ + 3*NG + LWP     for MF = 22,
-!!         20 + 15*NEQ + 3*NG + LWP     for MF = 23 or 24,
-!!         20 + 12*NEQ + 3*NG + LWP     for MF = 29.
-!!```
+!! The length of RWORK must be at least
+!!$$ 20 + \mathrm{NYH}\,(\mathrm{MAXORD} + 1) + 3\,\mathrm{NEQ} + 3\,\mathrm{NG} + \mathrm{LENLS} + \mathrm{LWP}, $$
+!! where
+!!$$ \begin{aligned}
+!!   \mathrm{NYH} &= \text{the initial value of NEQ,} \\
+!!   \mathrm{MAXORD} &= 12 \text{ (if METH = 1) or 5 (if METH = 2), unless a smaller value is given as an optional input,} \\
+!!   \mathrm{LENLS} &= \text{the length of the work space for the linear system (Krylov) method, excluding preconditioning:} \\
+!!   \mathrm{LENLS} &= \begin{cases} 0 & \text{if MITER = 0,} \\
+!!   \mathrm{NEQ}\,(\mathrm{MAXL} + 3) + \mathrm{MAXL}^2 & \text{if MITER = 1,} \\
+!!   \mathrm{NEQ}\,(\mathrm{MAXL} + 3 + \min(1, \mathrm{MAXL} - \mathrm{KMP})) + (\mathrm{MAXL} + 3)\,\mathrm{MAXL} + 1 & \text{if MITER = 2,} \\
+!!   6\,\mathrm{NEQ} & \text{if MITER = 3 or 4,} \\
+!!   3\,\mathrm{NEQ} & \text{if MITER = 9.} \end{cases}
+!!   \end{aligned} $$
+!! (See the MF description for METH and MITER, and the
+!! list of optional inputs for MAXL and KMP.)
+!! LWP = length of real user work space for preconditioning
+!! (see JAC/PSOL).
+!! Thus if default values are used and NEQ is constant,
+!! this length is
+!!$$ \begin{cases}
+!!   20 + 16\,\mathrm{NEQ} + 3\,\mathrm{NG} & \text{for MF = 10,} \\
+!!   45 + 24\,\mathrm{NEQ} + 3\,\mathrm{NG} + \mathrm{LWP} & \text{for MF = 11,} \\
+!!   61 + 24\,\mathrm{NEQ} + 3\,\mathrm{NG} + \mathrm{LWP} & \text{for MF = 12,} \\
+!!   20 + 22\,\mathrm{NEQ} + 3\,\mathrm{NG} + \mathrm{LWP} & \text{for MF = 13 or 14,} \\
+!!   20 + 19\,\mathrm{NEQ} + 3\,\mathrm{NG} + \mathrm{LWP} & \text{for MF = 19,} \\
+!!   20 + 9\,\mathrm{NEQ} + 3\,\mathrm{NG} & \text{for MF = 20,} \\
+!!   45 + 17\,\mathrm{NEQ} + 3\,\mathrm{NG} + \mathrm{LWP} & \text{for MF = 21,} \\
+!!   61 + 17\,\mathrm{NEQ} + 3\,\mathrm{NG} + \mathrm{LWP} & \text{for MF = 22,} \\
+!!   20 + 15\,\mathrm{NEQ} + 3\,\mathrm{NG} + \mathrm{LWP} & \text{for MF = 23 or 24,} \\
+!!   20 + 12\,\mathrm{NEQ} + 3\,\mathrm{NG} + \mathrm{LWP} & \text{for MF = 29.}
+!!   \end{cases} $$
 !! The first 20 words of RWORK are reserved for conditional
 !! and optional inputs and optional outputs.
 !!
@@ -1342,14 +1334,16 @@ contains
 !! (b) DVNORM()
 !! The following is a real function routine which computes the weighted
 !! root-mean-square norm of a vector v:
-!!```text
-!!     D = DVNORM (N, V, W)
+!! ```text
+!!    D = DVNORM (N, V, W)
+!! ```
 !! where:
-!!   N = the length of the vector,
-!!   V = real array of length N containing the vector,
-!!   W = real array of length N containing weights,
-!!   D = SQRT( (1/N) * sum(V(i)*W(i))**2 ).
-!!```
+!!$$ \begin{aligned}
+!!   N &= \text{the length of the vector,} \\
+!!   V &= \text{real array of length N containing the vector,} \\
+!!   W &= \text{real array of length N containing weights,} \\
+!!   D &= \sqrt{\frac{1}{N} \sum_{i=1}^{N} \bigl(V(i)\,W(i)\bigr)^2}.
+!!   \end{aligned} $$
 !! DVNORM is called with N = NEQ and with W(i) = 1.0/EWT(i), where
 !! EWT is as set by Subroutine DEWSET.
 !!

@@ -80,21 +80,17 @@ end subroutine adjlr
 !!   thus, the number of entries in the i-th row is given by
 !!   ia(i+1) - ia(i),  the nonzero entries of the i-th row are stored
 !!   consecutively in
-!!```text
-!!            a(ia(i)),  a(ia(i)+1),  ..., a(ia(i+1)-1),
-!!```
+!!$$ a(ia(i)),\ a(ia(i)+1),\ \ldots,\ a(ia(i+1)-1), $$
 !!   and the corresponding column indices are stored consecutively in
-!!```text
-!!            ja(ia(i)), ja(ia(i)+1), ..., ja(ia(i+1)-1).
-!!```
+!!$$ ja(ia(i)),\ ja(ia(i)+1),\ \ldots,\ ja(ia(i+1)-1). $$
 !!   for example, the 5 by 5 matrix
-!!```text
-!!                ( 1. 0. 2. 0. 0.)
-!!                ( 0. 3. 0. 0. 0.)
-!!            m = ( 0. 4. 5. 6. 0.)
-!!                ( 0. 0. 0. 7. 0.)
-!!                ( 0. 0. 0. 8. 9.)
-!!```
+!!$$ m = \begin{pmatrix}
+!!   1 & 0 & 2 & 0 & 0 \\
+!!   0 & 3 & 0 & 0 & 0 \\
+!!   0 & 4 & 5 & 6 & 0 \\
+!!   0 & 0 & 0 & 7 & 0 \\
+!!   0 & 0 & 0 & 8 & 9
+!!   \end{pmatrix} $$
 !!   would be stored as
 !!```text
 !!               - 1  2  3  4  5  6  7  8  9
@@ -1346,13 +1342,13 @@ end subroutine nntc
 !!            ja(ia(i)), ja(ia(i)+1), ..., ja(ia(i+1)-1).
 !!
 !!    for example, the 5 by 5 matrix
-!!```text
-!!                ( 1. 0. 2. 0. 0.)
-!!                ( 0. 3. 0. 0. 0.)
-!!            m = ( 0. 4. 5. 6. 0.)
-!!                ( 0. 0. 0. 7. 0.)
-!!                ( 0. 0. 0. 8. 9.)
-!!```
+!!$$ m = \begin{pmatrix}
+!!   1 & 0 & 2 & 0 & 0 \\
+!!   0 & 3 & 0 & 0 & 0 \\
+!!   0 & 4 & 5 & 6 & 0 \\
+!!   0 & 0 & 0 & 7 & 0 \\
+!!   0 & 0 & 0 & 8 & 9
+!!   \end{pmatrix} $$
 !!    would be stored as
 !!```text
 !!               - 1  2  3  4  5  6  7  8  9
@@ -1379,13 +1375,13 @@ end subroutine nntc
 !!    head of the kth row (column), then iju(k) (ijl(k)) points to the
 !!    start of that tail portion.  for example, the nonzero structure of
 !!    the strict upper triangular part of the matrix
-!!```text
-!!            d 0 x x x
-!!            0 d 0 x x
-!!            0 0 d x 0
-!!            0 0 0 d x
-!!            0 0 0 0 d
-!!```
+!!$$ \begin{pmatrix}
+!!   d & 0 & x & x & x \\
+!!   0 & d & 0 & x & x \\
+!!   0 & 0 & d & x & 0 \\
+!!   0 & 0 & 0 & d & x \\
+!!   0 & 0 & 0 & 0 & d
+!!   \end{pmatrix} $$
 !!    would be represented as
 !!```text
 !!                - 1 2 3 4 5 6
@@ -2040,22 +2036,18 @@ end subroutine nsfc
 !!   the first location following the last element in the last row.
 !!   thus, the number of entries in the i-th row is  ia(i+1) - ia(i),
 !!   the nonzero entries in the i-th row are stored consecutively in
-!!```text
-!!            a(ia(i)),  a(ia(i)+1),  ..., a(ia(i+1)-1),
-!!```
+!!$$ a(ia(i)),\ a(ia(i)+1),\ \ldots,\ a(ia(i+1)-1), $$
 !!   and the corresponding column indices are stored consecutively in
-!!```text
-!!            ja(ia(i)), ja(ia(i)+1), ..., ja(ia(i+1)-1).
-!!```
+!!$$ ja(ia(i)),\ ja(ia(i)+1),\ \ldots,\ ja(ia(i+1)-1). $$
 !!   when the coefficient matrix is symmetric, only the nonzero entries
 !!   in the upper triangle need be stored.  for example, the matrix
-!!```text
-!!             ( 1  0  2  3  0 )
-!!             ( 0  4  0  0  0 )
-!!         m = ( 2  0  5  6  0 )
-!!             ( 3  0  6  7  8 )
-!!             ( 0  0  0  8  9 )
-!!```
+!!$$ m = \begin{pmatrix}
+!!   1 & 0 & 2 & 3 & 0 \\
+!!   0 & 4 & 0 & 0 & 0 \\
+!!   2 & 0 & 5 & 6 & 0 \\
+!!   3 & 0 & 6 & 7 & 8 \\
+!!   0 & 0 & 0 & 8 & 9
+!!   \end{pmatrix} $$
 !!   could be stored as
 !!```text
 !!            - 1  2  3  4  5  6  7  8  9 10 11 12 13

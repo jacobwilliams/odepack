@@ -20,7 +20,7 @@ contains
 !!  of the vector of length N contained in the array V, with weights
 !!  contained in the array W of length N:
 !!
-!!        DVNORM = SQRT( (1/N) * SUM( V(i)*W(i) )**2 )
+!!$$ \mathrm{DVNORM} = \sqrt{\frac{1}{N} \sum_{i=1}^{N} \left( V(i)\,W(i) \right)^2} $$
 !!
 !-----------------------------------------------------------------------
 ! ### SUBSIDIARY
@@ -55,7 +55,7 @@ end function dvnorm
 !! This function routine computes the weighted max-norm
 !! of the vector of length N contained in the array V, with weights
 !! contained in the array w of length N:
-!!   DMNORM = MAX(i=1,...,N) ABS(V(i))*W(i)
+!!$$ \mathrm{DMNORM} = \max_{i=1,\ldots,N} |V(i)|\,W(i) $$
 pure recursive function dmnorm (n, v, w)
     integer,intent(in)       :: n
     real(wp),intent(in) :: v(n)
@@ -80,7 +80,7 @@ end function dmnorm
 !! stored in the array A, that is consistent with the weighted max-norm
 !! on vectors, with weights stored in the array W:
 !!
-!!     DFNORM = MAX(i=1,...,N) ( W(i) * Sum(j=1,...,N) ABS(a(i,j))/W(j) )
+!!$$ \mathrm{DFNORM} = \max_{i=1,\ldots,N} \left( W(i) \sum_{j=1}^{N} \frac{|a(i,j)|}{W(j)} \right) $$
 pure recursive function dfnorm (n, a, w)
     integer,intent(in)       :: n
     real(wp),intent(in) :: a(n,n)
@@ -107,10 +107,10 @@ end function dfnorm
 !! stored in the array A, that is consistent with the weighted max-norm
 !! on vectors, with weights stored in the array W.
 !! ML and MU are the lower and upper half-bandwidths of the matrix.
-!! NRA is the first dimension of the A array, NRA .ge. ML+MU+1.
+!! NRA is the first dimension of the A array, \( \mathrm{NRA} \ge \mathrm{ML}+\mathrm{MU}+1 \).
 !! In terms of the matrix elements a(i,j), the norm is given by:
 !!
-!!     DBNORM = MAX(i=1,...,N) ( W(i) * Sum(j=1,...,N) ABS(a(i,j))/W(j) )
+!!$$ \mathrm{DBNORM} = \max_{i=1,\ldots,N} \left( W(i) \sum_{j=1}^{N} \frac{|a(i,j)|}{W(j)} \right) $$
 !!
 pure recursive function dbnorm (n, a, nra, ml, mu, w)
     integer,intent(in)       :: n
@@ -160,7 +160,7 @@ end function dbnorm
 !!### DESCRIPTION
 !!  This subroutine sets the error weight vector EWT according to
 !!
-!!       EWT(i) = RTOL(i)*ABS(YCUR(i)) + ATOL(i),  i = 1,...,N,
+!!$$ \mathrm{EWT}(i) = \mathrm{RTOL}(i)\,|\mathrm{YCUR}(i)| + \mathrm{ATOL}(i), \quad i = 1,\ldots,N, $$
 !!
 !!  with the subscript on RTOL and/or ATOL possibly replaced by 1 above,
 !!  depending on the value of ITOL.

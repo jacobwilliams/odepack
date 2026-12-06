@@ -21,17 +21,10 @@ contains
 !!
 !! DLSODI solves the initial value problem for linearly implicit
 !! systems of first order ODEs,
-!!```text
-!!     A(t,y) * dy/dt = g(t,y),  where A(t,y) is a square matrix,
-!!```
+!!$$ A(t,y)\,\frac{dy}{dt} = g(t,y), $$
+!! where A(t,y) is a square matrix,
 !! or, in component form,
-!!```text
-!!     ( a   * ( dy / dt ))  + ... +  ( a     * ( dy   / dt ))  =
-!!        i,1      1                     i,NEQ      NEQ
-!!
-!!      =   g ( t, y, y ,..., y    )   ( i = 1,...,NEQ )
-!!           i      1   2       NEQ
-!!```
+!!$$ \sum_{j=1}^{\mathrm{NEQ}} a_{i,j}\,\frac{dy_j}{dt} = g_i(t, y_1, y_2, \ldots, y_{\mathrm{NEQ}}), \quad i = 1, \ldots, \mathrm{NEQ}. $$
 !!
 !! If A is singular, this is a differential-algebraic system.
 !! This version is in double precision.
@@ -52,9 +45,7 @@ contains
 !!               DOUBLE PRECISION T, Y(*), S(*), R(*)
 !!```
 !! which computes the residual function
-!!```text
-!!     r = g(t,y)  -  A(t,y) * s ,
-!!```
+!!$$ r = g(t,y) - A(t,y)\,s, $$
 !! as a function of t and the vectors y and s.  (s is an internally
 !! generated approximation to dy/dt.)  The arrays Y and S are inputs
 !! to the RES routine and should not be altered.  The residual
@@ -196,10 +187,10 @@ contains
 !! : absolute tolerance parameter (scalar or array).
 !! the estimated local error in y(i) will be controlled so as
 !! to be roughly less (in magnitude) than
-!!```text
-!!       EWT(i) = RTOL*ABS(Y(i)) + ATOL     if ITOL = 1, or
-!!       EWT(i) = RTOL*ABS(Y(i)) + ATOL(i)  if ITOL = 2.
-!!```
+!!$$ \mathrm{EWT}(i) = \begin{cases}
+!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL} & \text{if ITOL = 1, or} \\
+!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL}(i) & \text{if ITOL = 2.}
+!!   \end{cases} $$
 !! Thus the local error test passes if, in each component,
 !! either the absolute error is less than ATOL (or ATOL(i)),
 !! or the relative error is less than RTOL.
@@ -227,10 +218,10 @@ contains
 !! RWORK
 !!
 !! : real work array of length at least:
-!!```text
-!!       22 +  9*NEQ + NEQ**2           for MF = 21 or 22,
-!!       22 + 10*NEQ + (2*ML + MU)*NEQ  for MF = 24 or 25.
-!!```
+!!$$ \begin{cases}
+!!   22 + 9\,\mathrm{NEQ} + \mathrm{NEQ}^2 & \text{for MF = 21 or 22,} \\
+!!   22 + 10\,\mathrm{NEQ} + (2\,\mathrm{ML} + \mathrm{MU})\,\mathrm{NEQ} & \text{for MF = 24 or 25.}
+!!   \end{cases} $$
 !! LRW
 !!
 !! : declared length of RWORK (in user's dimension).
@@ -305,15 +296,13 @@ contains
 !! The following is a simple example problem, with the coding
 !! needed for its solution by DLSODI.  The problem is from chemical
 !! kinetics, and consists of the following three equations:
-!!```text
-!!     dy1/dt = -.04*y1 + 1.e4*y2*y3
-!!     dy2/dt = .04*y1 - 1.e4*y2*y3 - 3.e7*y2**2
-!!       0.   = y1 + y2 + y3 - 1.
-!!```
+!!$$ \begin{aligned}
+!!   \frac{dy_1}{dt} &= -0.04\,y_1 + 10^4\,y_2 y_3 \\
+!!   \frac{dy_2}{dt} &= 0.04\,y_1 - 10^4\,y_2 y_3 - 3 \times 10^7\,y_2^2 \\
+!!   0 &= y_1 + y_2 + y_3 - 1
+!!   \end{aligned} $$
 !! on the interval from t = 0.0 to t = 4.e10, with initial conditions
-!!```text
-!! y1 = 1.0, y2 = y3 = 0.
-!!```
+!!$$ y_1 = 1, \quad y_2 = y_3 = 0. $$
 !!
 !! The following coding solves this problem with DLSODI, using MF = 21
 !! and printing results at t = .4, 4., ..., 4.e10.  It uses
@@ -504,9 +493,7 @@ contains
 !!
 !! : the name of the user-supplied subroutine which supplies
 !! the residual vector for the ODE system, defined by
-!!```text
-!!                r = g(t,y) - A(t,y) * s
-!!```
+!!$$ r = g(t,y) - A(t,y)\,s $$
 !! as a function of the scalar t and the vectors
 !! s and y (s approximates dy/dt).  This subroutine
 !! is to have the form
@@ -581,15 +568,10 @@ contains
 !! where NEQ, T, Y, ML, MU, and NROWP are input and P is
 !! output.  Y is an array of length NEQ, and the matrix P is
 !! stored in an NROWP by NEQ array.
-!!```text
-!! In the full matrix case ( MITER = 1 or 2) ADDA should
-!! add  A    to P(i,j).  ML and MU are ignored.
-!!       i,j
+!! In the full matrix case (MITER = 1 or 2) ADDA should add \( A_{i,j} \) to P(i,j).
+!! ML and MU are ignored.
 !!
-!! In the band matrix case ( MITER = 4 or 5) ADDA should
-!! add  A    to  P(i-j+MU+1,j).
-!!       i,j
-!!```
+!! In the band matrix case (MITER = 4 or 5) ADDA should add \( A_{i,j} \) to P(i-j+MU+1,j).
 !! See JAC for details on this band storage form.
 !!
 !! ADDA must be declared External in the calling program.
@@ -769,14 +751,9 @@ contains
 !! the error control performed by the solver.  The solver will
 !! control the vector E = (E(i)) of estimated local errors
 !! in y, according to an inequality of the form
-!!```text
-!!                      RMS-norm of ( E(i)/EWT(i) )   .le.   1,
-!!          where       EWT(i) = RTOL(i)*ABS(Y(i)) + ATOL(i),
-!!```
+!!$$ \text{RMS-norm}\left(\frac{E(i)}{\mathrm{EWT}(i)}\right) \le 1, \quad \text{where} \quad \mathrm{EWT}(i) = \mathrm{RTOL}(i)\,|Y(i)| + \mathrm{ATOL}(i), $$
 !! and the RMS-norm (root-mean-square norm) here is
-!!```text
-!! RMS-norm(v) = SQRT(sum v(i)**2 / NEQ)
-!!```
+!!$$ \text{RMS-norm}(v) = \sqrt{\frac{1}{\mathrm{NEQ}} \sum_{i=1}^{\mathrm{NEQ}} v(i)^2} $$
 !! Here EWT = (EWT(i))
 !! is a vector of weights which must always be positive, and
 !! the values of RTOL and ATOL should all be non-negative.
@@ -948,24 +925,24 @@ contains
 !!
 !! : a real working array (double precision).
 !! The length of RWORK must be at least
-!!```text
-!!             20 + NYH*(MAXORD + 1) + 3*NEQ + LENWM    where
-!!          NYH    = the initial value of NEQ,
-!!          MAXORD = 12 (if METH = 1) or 5 (if METH = 2) (unless a
-!!                   smaller value is given as an optional input),
-!!          LENWM   = NEQ**2 + 2    if MITER is 1 or 2, and
-!!          LENWM   = (2*ML+MU+1)*NEQ + 2 if MITER is 4 or 5.
-!!```
+!!$$ 20 + \mathrm{NYH}\,(\mathrm{MAXORD} + 1) + 3\,\mathrm{NEQ} + \mathrm{LENWM}, $$
+!! where
+!!$$ \begin{aligned}
+!!   \mathrm{NYH} &= \text{the initial value of NEQ,} \\
+!!   \mathrm{MAXORD} &= 12 \text{ (if METH = 1) or 5 (if METH = 2), unless a smaller value is given as an optional input,} \\
+!!   \mathrm{LENWM} &= \begin{cases} \mathrm{NEQ}^2 + 2 & \text{if MITER is 1 or 2, and} \\
+!!   (2\,\mathrm{ML} + \mathrm{MU} + 1)\,\mathrm{NEQ} + 2 & \text{if MITER is 4 or 5.} \end{cases}
+!!   \end{aligned} $$
 !!
 !! (See MF description for the definition of METH and MITER.)
 !! Thus if MAXORD has its default value and NEQ is constant,
 !! this length is
-!!```text
-!!             22 + 16*NEQ + NEQ**2         for MF = 11 or 12,
-!!             22 + 17*NEQ + (2*ML+MU)*NEQ  for MF = 14 or 15,
-!!             22 +  9*NEQ + NEQ**2         for MF = 21 or 22,
-!!             22 + 10*NEQ + (2*ML+MU)*NEQ  for MF = 24 or 25.
-!!```
+!!$$ \begin{cases}
+!!   22 + 16\,\mathrm{NEQ} + \mathrm{NEQ}^2 & \text{for MF = 11 or 12,} \\
+!!   22 + 17\,\mathrm{NEQ} + (2\,\mathrm{ML} + \mathrm{MU})\,\mathrm{NEQ} & \text{for MF = 14 or 15,} \\
+!!   22 + 9\,\mathrm{NEQ} + \mathrm{NEQ}^2 & \text{for MF = 21 or 22,} \\
+!!   22 + 10\,\mathrm{NEQ} + (2\,\mathrm{ML} + \mathrm{MU})\,\mathrm{NEQ} & \text{for MF = 24 or 25.}
+!!   \end{cases} $$
 !! The first 20 words of RWORK are reserved for conditional
 !! and optional inputs and optional outputs.
 !!
@@ -1342,14 +1319,16 @@ contains
 !!#### (b) DVNORM()
 !! The following is a real function routine which computes the weighted
 !! root-mean-square norm of a vector v:
-!!```text
-!!     D = DVNORM (N, V, W)
+!! ```text
+!!    D = DVNORM (N, V, W)
+!! ```
 !! where:
-!!   N = the length of the vector,
-!!   V = real array of length N containing the vector,
-!!   W = real array of length N containing weights,
-!!   D = SQRT( (1/N) * sum(V(i)*W(i))**2 ).
-!!```
+!!$$ \begin{aligned}
+!!   N &= \text{the length of the vector,} \\
+!!   V &= \text{real array of length N containing the vector,} \\
+!!   W &= \text{real array of length N containing weights,} \\
+!!   D &= \sqrt{\frac{1}{N} \sum_{i=1}^{N} \bigl(V(i)\,W(i)\bigr)^2}.
+!!   \end{aligned} $$
 !! DVNORM is called with N = NEQ and with W(i) = 1.0/EWT(i), where
 !! EWT is as set by Subroutine DEWSET.
 !!

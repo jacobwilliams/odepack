@@ -24,17 +24,10 @@ contains
 !!
 !! DLSOIBT solves the initial value problem for linearly implicit
 !! systems of first order ODEs,
-!!```text
-!!     A(t,y) * dy/dt = g(t,y),  where A(t,y) is a square matrix,
-!!```
+!!$$ A(t,y)\,\frac{dy}{dt} = g(t,y), $$
+!! where A(t,y) is a square matrix,
 !! or, in component form,
-!!```text
-!!     ( a   * ( dy / dt ))  + ... +  ( a     * ( dy   / dt ))  =
-!!        i,1      1                     i,NEQ      NEQ
-!!
-!!      =   g ( t, y, y ,..., y    )   ( i = 1,...,NEQ )
-!!           i      1   2       NEQ
-!!```
+!!$$ \sum_{j=1}^{\mathrm{NEQ}} a_{i,j}\,\frac{dy_j}{dt} = g_i(t, y_1, y_2, \ldots, y_{\mathrm{NEQ}}), \quad i = 1, \ldots, \mathrm{NEQ}. $$
 !! If A is singular, this is a differential-algebraic system.
 !!
 !! DLSOIBT is a variant version of the DLSODI package, for the case where
@@ -58,9 +51,7 @@ contains
 !!               DOUBLE PRECISION T, Y(*), S(*), R(*)
 !!```
 !! which computes the residual function
-!!```text
-!!     r = g(t,y)  -  A(t,y) * s
-!!```
+!!$$ r = g(t,y) - A(t,y)\,s $$
 !! as a function of t and the vectors y and s.  (s is an internally
 !! generated approximation to dy/dt.)  The arrays Y and S are inputs
 !! to the RES routine and should not be altered.  The residual
@@ -76,7 +67,7 @@ contains
 !!        MB = block size, MB .ge. 1, and
 !!        NB = number of blocks in each direction, NB .ge. 4,
 !!
-!! with MB\*NB = NEQ.  In each of the NB block-rows of the matrix P
+!! with \( \mathrm{MB} \cdot \mathrm{NB} = \mathrm{NEQ} \).  In each of the NB block-rows of the matrix P
 !! (each consisting of MB consecutive rows), the nonzero elements are
 !! to lie in three consecutive MB by MB blocks.  In block-rows
 !! 2 through NB - 1, these are centered about the main diagonal.
@@ -234,10 +225,10 @@ contains
 !! : absolute tolerance parameter (scalar or array).
 !! the estimated local error in y(i) will be controlled so as
 !! to be roughly less (in magnitude) than
-!!```text
-!!             EWT(i) = RTOL*ABS(Y(i)) + ATOL     if ITOL = 1, or
-!!             EWT(i) = RTOL*ABS(Y(i)) + ATOL(i)  if ITOL = 2.
-!!```
+!!$$ \mathrm{EWT}(i) = \begin{cases}
+!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL} & \text{if ITOL = 1, or} \\
+!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL}(i) & \text{if ITOL = 2.}
+!!   \end{cases} $$
 !! Thus the local error test passes if, in each component,
 !! either the absolute error is less than ATOL (or ATOL(i)),
 !! or the relative error is less than RTOL.
@@ -274,7 +265,7 @@ contains
 !! : integer work array of length at least 20 + NEQ.
 !! Input in IWORK(1) the block size MB and in IWORK(2) the
 !! number NB of blocks in each direction along the matrix A.
-!! These must satisfy  MB .ge. 1, NB .ge. 4, and MB\*NB = NEQ.
+!! These must satisfy  \( \mathrm{MB} \ge 1 \), \( \mathrm{NB} \ge 4 \), and \( \mathrm{MB} \cdot \mathrm{NB} = \mathrm{NEQ} \).
 !!
 !! LIW
 !!
@@ -336,26 +327,29 @@ contains
 !! The following is an example problem, with the coding needed
 !! for its solution by DLSOIBT.  The problem comes from the partial
 !! differential equation (the Burgers equation)
-!!```text
-!!   du/dt  =  - u * du/dx  +  eta * d**2 u/dx**2,   eta = .05,
-!! on -1 .le. x .le. 1.  The boundary conditions are
-!!   du/dx = 0  at x = -1 and at x = 1.
+!!$$ \frac{\partial u}{\partial t} = -u\,\frac{\partial u}{\partial x} + \eta\,\frac{\partial^2 u}{\partial x^2}, \quad \eta = 0.05, $$
+!! on \( -1 \le x \le 1 \).  The boundary conditions are
+!!$$ \frac{\partial u}{\partial x} = 0 \quad \text{at } x = -1 \text{ and at } x = 1. $$
 !! The initial profile is a square wave,
-!!   u = 1 in ABS(x) .lt. .5,  u = .5 at ABS(x) = .5,  u = 0 elsewhere.
+!!$$ u = \begin{cases}
+!!   1 & \text{in } |x| < 0.5, \\
+!!   0.5 & \text{at } |x| = 0.5, \\
+!!   0 & \text{elsewhere.}
+!!   \end{cases} $$
 !! The PDE is discretized in x by a simplified Galerkin method,
 !! using piecewise linear basis functions, on a grid of 40 intervals.
 !! The equations at x = -1 and 1 use a 3-point difference approximation
-!! for the right-hand side.  The result is a system A * dy/dt = g(y),
-!! of size NEQ = 41, where y(i) is the approximation to u at x = x(i),
-!! with x(i) = -1 + (i-1)*delx, delx = 2/(NEQ-1) = .05.  The individual
+!! for the right-hand side.  The result is a system \( A\,dy/dt = g(y) \),
+!! of size NEQ = 41, where \( y_i \) is the approximation to u at \( x = x_i \),
+!! with \( x_i = -1 + (i-1)\,\mathrm{delx} \), \( \mathrm{delx} = 2/(\mathrm{NEQ}-1) = 0.05 \).  The individual
 !! equations in the system are
-!!   dy(1)/dt = ( y(3) - 2*y(2) + y(1) ) * eta / delx**2,
-!!   dy(NEQ)/dt = ( y(NEQ-2) - 2*y(NEQ-1) + y(NEQ) ) * eta / delx**2,
-!! and for i = 2, 3, ..., NEQ-1,
-!!   (1/6) dy(i-1)/dt + (4/6) dy(i)/dt + (1/6) dy(i+1)/dt
-!!       = ( y(i-1)**2 - y(i+1)**2 ) / (4*delx)
-!!         + ( y(i+1) - 2*y(i) + y(i-1) ) * eta / delx**2.
-!!```
+!!$$ \begin{aligned}
+!!   \frac{dy_1}{dt} &= (y_3 - 2 y_2 + y_1)\,\frac{\eta}{\mathrm{delx}^2}, \\
+!!   \frac{dy_{\mathrm{NEQ}}}{dt} &= (y_{\mathrm{NEQ}-2} - 2 y_{\mathrm{NEQ}-1} + y_{\mathrm{NEQ}})\,\frac{\eta}{\mathrm{delx}^2},
+!!   \end{aligned} $$
+!! and for \( i = 2, 3, \ldots, \mathrm{NEQ}-1 \),
+!!$$ \tfrac16 \frac{dy_{i-1}}{dt} + \tfrac46 \frac{dy_i}{dt} + \tfrac16 \frac{dy_{i+1}}{dt}
+!!   = \frac{y_{i-1}^2 - y_{i+1}^2}{4\,\mathrm{delx}} + (y_{i+1} - 2 y_i + y_{i-1})\,\frac{\eta}{\mathrm{delx}^2}. $$
 !! The following coding solves the problem with MF = 21, with output
 !! of solution statistics at t = .1, .2, .3, and .4, and of the
 !! solution vector at t = .4.  Here the block size is just MB = 1.
@@ -568,9 +562,7 @@ contains
 !!
 !! : the name of the user-supplied subroutine which supplies
 !! the residual vector for the ODE system, defined by
-!!```text
-!!            r = g(t,y) - A(t,y) * s
-!!```
+!!$$ r = g(t,y) - A(t,y)\,s $$
 !! as a function of the scalar t and the vectors
 !! s and y (s approximates dy/dt).  This subroutine
 !! is to have the form
@@ -860,12 +852,10 @@ contains
 !! the error control performed by the solver.  The solver will
 !! control the vector E = (E(i)) of estimated local errors
 !! in y, according to an inequality of the form
-!!```text
-!!                      RMS-norm of ( E(i)/EWT(i) )   .le.   1,
-!!          where       EWT(i) = RTOL(i)*ABS(Y(i)) + ATOL(i),
-!!```
+!!$$ \text{RMS-norm}\left(\frac{E(i)}{\mathrm{EWT}(i)}\right) \le 1, \quad \text{where} \quad \mathrm{EWT}(i) = \mathrm{RTOL}(i)\,|Y(i)| + \mathrm{ATOL}(i), $$
 !! and the RMS-norm (root-mean-square norm) here is
-!! RMS-norm(v) = SQRT(sum v(i)**2 / NEQ).  Here EWT = (EWT(i))
+!!$$ \text{RMS-norm}(v) = \sqrt{\frac{1}{\mathrm{NEQ}} \sum_{i=1}^{\mathrm{NEQ}} v_i^2} $$
+!! Here EWT = (EWT(i))
 !! is a vector of weights which must always be positive, and
 !! the values of RTOL and ATOL should all be non-negative.
 !! The following table gives the types (scalar/array) of
@@ -1035,18 +1025,20 @@ contains
 !!
 !! : a real working array (double precision).
 !! The length of RWORK must be at least
-!!```text
-!!             20 + NYH*(MAXORD + 1) + 3*NEQ + LENWM    where
-!!          NYH    = the initial value of NEQ,
-!!          MAXORD = 12 (if METH = 1) or 5 (if METH = 2) (unless a
-!!                   smaller value is given as an optional input),
-!!          LENWM  = 3*MB*MB*NB + 2.
-!!          (See MF description for the definition of METH.)
+!!$$ 20 + \mathrm{NYH}\,(\mathrm{MAXORD} + 1) + 3\,\mathrm{NEQ} + \mathrm{LENWM}, $$
+!! where
+!!$$ \begin{aligned}
+!!   \mathrm{NYH} &= \text{the initial value of NEQ,} \\
+!!   \mathrm{MAXORD} &= 12 \text{ (if METH = 1) or 5 (if METH = 2), unless a smaller value is given as an optional input,} \\
+!!   \mathrm{LENWM} &= 3\,\mathrm{MB}^2\,\mathrm{NB} + 2.
+!!   \end{aligned} $$
+!! (See MF description for the definition of METH.)
 !! Thus if MAXORD has its default value and NEQ is constant,
 !! this length is
-!!             22 + 16*NEQ + 3*MB*MB*NB     for MF = 11 or 12,
-!!             22 + 9*NEQ + 3*MB*MB*NB      for MF = 21 or 22.
-!!```text
+!!$$ \begin{cases}
+!!   22 + 16\,\mathrm{NEQ} + 3\,\mathrm{MB}^2\,\mathrm{NB} & \text{for MF = 11 or 12,} \\
+!!   22 + 9\,\mathrm{NEQ} + 3\,\mathrm{MB}^2\,\mathrm{NB} & \text{for MF = 21 or 22.}
+!!   \end{cases} $$
 !! The first 20 words of RWORK are reserved for conditional
 !! and optional inputs and optional outputs.
 !!
@@ -1071,7 +1063,7 @@ contains
 !! inputs to DLSOIBT:
 !!            IWORK(1) = MB = block size
 !!            IWORK(2) = NB = number of blocks in the main diagonal
-!! These must satisfy  MB .ge. 1, NB .ge. 4, and MB\*NB = NEQ.
+!! These must satisfy  \( \mathrm{MB} \ge 1 \), \( \mathrm{NB} \ge 4 \), and \( \mathrm{MB} \cdot \mathrm{NB} = \mathrm{NEQ} \).
 !!
 !! LIW
 !!
@@ -1416,12 +1408,12 @@ contains
 !!     D = DVNORM (N, V, W)
 !!```
 !! where:
-!!```text
-!!   N = the length of the vector,
-!!   V = real array of length N containing the vector,
-!!   W = real array of length N containing weights,
-!!   D = SQRT( (1/N) * sum(V(i)*W(i))**2 ).
-!!```
+!!$$ \begin{aligned}
+!!   N &= \text{the length of the vector,} \\
+!!   V &= \text{real array of length N containing the vector,} \\
+!!   W &= \text{real array of length N containing weights,} \\
+!!   D &= \sqrt{\frac{1}{N} \sum_{i=1}^{N} \bigl(V(i)\,W(i)\bigr)^2}.
+!!   \end{aligned} $$
 !! DVNORM is called with N = NEQ and with W(i) = 1.0/EWT(i), where
 !! EWT is as set by Subroutine DEWSET.
 !!

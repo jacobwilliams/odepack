@@ -314,7 +314,7 @@ end subroutine datv
 !! VNEW
 !!
 !! : the new vector orthogonal to V(*,i0) to V(*,LL),
-!! where i0 = MAX(1, LL-KMP+1).
+!! where \( i_0 = \max(1, \mathrm{LL}-\mathrm{KMP}+1) \).
 !!
 !! HES
 !!
@@ -1753,8 +1753,8 @@ end subroutine dpcg
 !! This routine computes the solution to the system A*x = b using a
 !! scaled preconditioned version of the Conjugate Gradient algorithm.
 !!
-!! It is assumed here that the scaled matrix D**-1 * A * D and the
-!! scaled preconditioner D**-1 * M * D are close to being
+!! It is assumed here that the scaled matrix \( D^{-1} A D \) and the
+!! scaled preconditioner \( D^{-1} M D \) are close to being
 !! symmetric positive definite.
 !!
 !!### On entry

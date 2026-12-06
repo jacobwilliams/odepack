@@ -22,18 +22,11 @@ contains
 !! _DLSODIS_ solves the initial value problem for linearly implicit
 !! systems of first order ODEs,
 !!
-!!```text
-!!     A(t,y) * dy/dt = g(t,y),  where A(t,y) is a square matrix,
-!!```
+!!$$ A(t,y)\,\frac{dy}{dt} = g(t,y), $$
+!! where A(t,y) is a square matrix,
 !! or, in component form,
 !!
-!!```text
-!!     ( a   * ( dy / dt ))  + ... +  ( a     * ( dy   / dt ))  =
-!!        i,1      1                     i,NEQ      NEQ
-!!
-!!      =   g ( t, y, y ,..., y    )   ( i = 1,...,NEQ )
-!!           i      1   2       NEQ
-!!```
+!!$$ \sum_{j=1}^{\mathrm{NEQ}} a_{i,j}\,\frac{dy_j}{dt} = g_i(t, y_1, y_2, \ldots, y_{\mathrm{NEQ}}), \quad i = 1, \ldots, \mathrm{NEQ}. $$
 !!
 !! If A is singular, this is a differential-algebraic system.
 !!
@@ -59,9 +52,7 @@ contains
 !!                DOUBLE PRECISION T, Y(*), S(*), R(*)
 !!```
 !! which computes the residual function
-!!```text
-!!      r = g(t,y)  -  A(t,y) * s ,
-!!```
+!!$$ r = g(t,y) - A(t,y)\,s, $$
 !! as a function of t and the vectors y and s.  (s is an internally
 !! generated approximation to dy/dt.)  The arrays Y and S are inputs
 !! to the RES routine and should not be altered.  The residual
@@ -186,10 +177,10 @@ contains
 !! : absolute tolerance parameter (scalar or array).
 !! The estimated local error in y(i) will be controlled so as
 !! to be roughly less (in magnitude) than
-!!```text
-!!        EWT(i) = RTOL*ABS(Y(i)) + ATOL     if ITOL = 1, or
-!!        EWT(i) = RTOL*ABS(Y(i)) + ATOL(i)  if ITOL = 2.
-!!```
+!!$$ \mathrm{EWT}(i) = \begin{cases}
+!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL} & \text{if ITOL = 1, or} \\
+!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL}(i) & \text{if ITOL = 2.}
+!!   \end{cases} $$
 !! Thus the local error test passes if, in each component,
 !! either the absolute error is less than ATOL (or ATOL(i)),
 !! or the relative error is less than RTOL.
@@ -214,9 +205,7 @@ contains
 !! RWORK
 !!
 !! : real work array of length at least:
-!!```text
-!!             20 + (2 + 1./LENRAT)*NNZ + (11 + 9./LENRAT)*NEQ
-!!```
+!!$$ 20 + \left(2 + \frac{1}{\mathrm{LENRAT}}\right)\mathrm{NNZ} + \left(11 + \frac{9}{\mathrm{LENRAT}}\right)\mathrm{NEQ} $$
 !! where:
 !!```text
 !!          NNZ    = the number of nonzero elements in the sparse
@@ -308,28 +297,31 @@ contains
 !! The following is an example problem, with the coding needed
 !! for its solution by DLSODIS.  The problem comes from the partial
 !! differential equation (the Burgers equation)
-!!```text
-!!   du/dt  =  - u * du/dx  +  eta * d**2 u/dx**2,   eta = .05,
-!! on -1 .le. x .le. 1.  The boundary conditions are periodic:
-!!   u(-1,t) = u(1,t)  and  du/dx(-1,t) = du/dx(1,t)
+!!$$ \frac{\partial u}{\partial t} = -u\,\frac{\partial u}{\partial x} + \eta\,\frac{\partial^2 u}{\partial x^2}, \quad \eta = 0.05, $$
+!! on \( -1 \le x \le 1 \).  The boundary conditions are periodic:
+!!$$ u(-1,t) = u(1,t) \quad \text{and} \quad \frac{\partial u}{\partial x}(-1,t) = \frac{\partial u}{\partial x}(1,t). $$
 !! The initial profile is a square wave,
-!!   u = 1 in ABS(x) .lt. .5,  u = .5 at ABS(x) = .5,  u = 0 elsewhere.
+!!$$ u = \begin{cases}
+!!   1 & \text{in } |x| < 0.5, \\
+!!   0.5 & \text{at } |x| = 0.5, \\
+!!   0 & \text{elsewhere.}
+!!   \end{cases} $$
 !! The PDE is discretized in x by a simplified Galerkin method,
 !! using piecewise linear basis functions, on a grid of 40 intervals.
-!! The result is a system A * dy/dt = g(y), of size NEQ = 40,
-!! where y(i) is the approximation to u at x = x(i), with
-!! x(i) = -1 + (i-1)*delx, delx = 2/NEQ = .05.
-!! The individual equations in the system are (in order):
-!!  (1/6)dy(NEQ)/dt+(4/6)dy(1)/dt+(1/6)dy(2)/dt
-!!       = r4d*(y(NEQ)**2-y(2)**2)+eodsq*(y(2)-2*y(1)+y(NEQ))
-!! for i = 2,3,...,nm1,
-!!  (1/6)dy(i-1)/dt+(4/6)dy(i)/dt+(1/6)dy(i+1)/dt
-!!       = r4d*(y(i-1)**2-y(i+1)**2)+eodsq*(y(i+1)-2*y(i)+y(i-1))
+!! The result is a system \( A\,dy/dt = g(y) \), of size NEQ = 40,
+!! where \( y_i \) is the approximation to u at \( x = x_i \), with
+!! \( x_i = -1 + (i-1)\,\mathrm{delx} \), \( \mathrm{delx} = 2/\mathrm{NEQ} = 0.05 \).
+!! The individual equations in the system are (in order)
+!!$$ \tfrac16 \frac{dy_{\mathrm{NEQ}}}{dt} + \tfrac46 \frac{dy_1}{dt} + \tfrac16 \frac{dy_2}{dt}
+!!   = \mathrm{r4d}\,(y_{\mathrm{NEQ}}^2 - y_2^2) + \mathrm{eodsq}\,(y_2 - 2 y_1 + y_{\mathrm{NEQ}}), $$
+!! for \( i = 2, 3, \ldots, \mathrm{nm1} \),
+!!$$ \tfrac16 \frac{dy_{i-1}}{dt} + \tfrac46 \frac{dy_i}{dt} + \tfrac16 \frac{dy_{i+1}}{dt}
+!!   = \mathrm{r4d}\,(y_{i-1}^2 - y_{i+1}^2) + \mathrm{eodsq}\,(y_{i+1} - 2 y_i + y_{i-1}), $$
 !! and finally
-!!  (1/6)dy(nm1)/dt+(4/6)dy(NEQ)/dt+(1/6)dy(1)/dt
-!!       = r4d*(y(nm1)**2-y(1)**2)+eodsq*(y(1)-2*y(NEQ)+y(nm1))
-!! where r4d = 1/(4*delx), eodsq = eta/delx**2 and nm1 = NEQ-1.
-!!```
+!!$$ \tfrac16 \frac{dy_{\mathrm{nm1}}}{dt} + \tfrac46 \frac{dy_{\mathrm{NEQ}}}{dt} + \tfrac16 \frac{dy_1}{dt}
+!!   = \mathrm{r4d}\,(y_{\mathrm{nm1}}^2 - y_1^2) + \mathrm{eodsq}\,(y_1 - 2 y_{\mathrm{NEQ}} + y_{\mathrm{nm1}}), $$
+!! where \( \mathrm{r4d} = 1/(4\,\mathrm{delx}) \), \( \mathrm{eodsq} = \eta/\mathrm{delx}^2 \) and
+!! \( \mathrm{nm1} = \mathrm{NEQ} - 1 \).
 !! The following coding solves the problem with MF = 121, with output
 !! of solution statistics at t = .1, .2, .3, and .4, and of the
 !! solution vector at t = .4.  Optional outputs (run statistics) are
@@ -562,9 +554,7 @@ contains
 !!
 !! : the name of the user-supplied subroutine which supplies
 !! the residual vector for the ODE system, defined by
-!!```text
-!!            r = g(t,y) - A(t,y) * s
-!!```
+!!$$ r = g(t,y) - A(t,y)\,s $$
 !! as a function of the scalar t and the vectors
 !! s and y (s approximates dy/dt).  This subroutine
 !! is to have the form
@@ -819,12 +809,10 @@ contains
 !! the error control performed by the solver.  The solver will
 !! control the vector E = (E(i)) of estimated local errors
 !! in y, according to an inequality of the form
-!!```text
-!!                      RMS-norm of ( E(i)/EWT(i) )   .le.   1,
-!!          where       EWT(i) = RTOL(i)*ABS(Y(i)) + ATOL(i),
-!!```
+!!$$ \text{RMS-norm}\left(\frac{E(i)}{\mathrm{EWT}(i)}\right) \le 1, \quad \text{where} \quad \mathrm{EWT}(i) = \mathrm{RTOL}(i)\,|Y(i)| + \mathrm{ATOL}(i), $$
 !! and the RMS-norm (root-mean-square norm) here is
-!! RMS-norm(v) = SQRT(sum v(i)\*\*2 / NEQ).  Here EWT = (EWT(i))
+!!$$ \text{RMS-norm}(v) = \sqrt{\frac{1}{\mathrm{NEQ}} \sum_{i=1}^{\mathrm{NEQ}} v_i^2} $$
+!! Here EWT = (EWT(i))
 !! is a vector of weights which must always be positive, and
 !! the values of RTOL and ATOL should all be non-negative.
 !! The following table gives the types (scalar/array) of
@@ -1026,17 +1014,14 @@ contains
 !! and integer work space.
 !!
 !! The length of RWORK (in real words) must be at least
-!!```text
-!!             20 + NYH*(MAXORD + 1) + 3*NEQ + LWM
-!!```
+!!$$ 20 + \mathrm{NYH}\,(\mathrm{MAXORD} + 1) + 3\,\mathrm{NEQ} + \mathrm{LWM} $$
 !! where
-!!```text
-!!          NYH    = the initial value of NEQ,
-!!          MAXORD = 12 (if METH = 1) or 5 (if METH = 2) (unless a
-!!                   smaller value is given as an optional input),
-!!          LWM = 2*NNZ + 2*NEQ + (NNZ+9*NEQ)/LENRAT   if MITER = 1,
-!!          LWM = 2*NNZ + 2*NEQ + (NNZ+10*NEQ)/LENRAT  if MITER = 2.
-!!```
+!!$$ \begin{aligned}
+!!   \mathrm{NYH} &= \text{the initial value of NEQ,} \\
+!!   \mathrm{MAXORD} &= 12 \text{ (if METH = 1) or 5 (if METH = 2), unless a smaller value is given as an optional input,} \\
+!!   \mathrm{LWM} &= \begin{cases} 2\,\mathrm{NNZ} + 2\,\mathrm{NEQ} + (\mathrm{NNZ} + 9\,\mathrm{NEQ})/\mathrm{LENRAT} & \text{if MITER = 1,} \\
+!!   2\,\mathrm{NNZ} + 2\,\mathrm{NEQ} + (\mathrm{NNZ} + 10\,\mathrm{NEQ})/\mathrm{LENRAT} & \text{if MITER = 2.} \end{cases}
+!!   \end{aligned} $$
 !! in the above formulas,
 !!```text
 !!          NNZ    = number of nonzero elements in the iteration matrix
@@ -1048,10 +1033,10 @@ contains
 !!```
 !! Thus if MAXORD has its default value and NEQ is constant,
 !! the minimum length of RWORK is:
-!!```text
-!!             20 + 16*NEQ + LWM  for MF = 11, 111, 311, 12, 212, 412,
-!!             20 +  9*NEQ + LWM  for MF = 21, 121, 321, 22, 222, 422.
-!!```
+!!$$ \begin{cases}
+!!   20 + 16\,\mathrm{NEQ} + \mathrm{LWM} & \text{for MF = 11, 111, 311, 12, 212, 412,} \\
+!!   20 + 9\,\mathrm{NEQ} + \mathrm{LWM} & \text{for MF = 21, 121, 321, 22, 222, 422.}
+!!   \end{cases} $$
 !! The above formula for LWM is only a crude lower bound.
 !! The required length of RWORK cannot be readily predicted
 !! in general, as it depends on the sparsity structure
@@ -1074,11 +1059,11 @@ contains
 !! IWORK
 !!
 !! : an integer work array.  The length of IWORK must be at least
-!!```text
-!!      32 + 2*NEQ + NZA + NZC   for MOSS = 0,
-!!      30                       for MOSS = 1 or 2,
-!!      31 + NEQ + NZA           for MOSS = 3 or 4.
-!!```
+!!$$ \begin{cases}
+!!   32 + 2\,\mathrm{NEQ} + \mathrm{NZA} + \mathrm{NZC} & \text{for MOSS = 0,} \\
+!!   30 & \text{for MOSS = 1 or 2,} \\
+!!   31 + \mathrm{NEQ} + \mathrm{NZA} & \text{for MOSS = 3 or 4.}
+!!   \end{cases} $$
 !! (NZA is the number of nonzero elements in matrix A, and
 !! NZC is the number of nonzero elements in dr/dy.)
 !!
@@ -1101,7 +1086,7 @@ contains
 !! values of the row index i in column j where a nonzero
 !! element may occur are given by
 !!
-!!      i = JA(k),  where   IA(j) .le. k .lt. IA(j+1).
+!!$$ i = \mathrm{JA}(k), \quad \text{where} \quad \mathrm{IA}(j) \le k < \mathrm{IA}(j+1). $$
 !!
 !! If NZA is the total number of nonzero locations assumed,
 !! then the length of the JA array is NZA, and IA(NEQ+1) must
@@ -1137,9 +1122,7 @@ contains
 !! : the method flag.  Used only for input.
 !! MF has three decimal digits-- MOSS, METH, and MITER.
 !! For standard options:
-!!```text
-!!       MF = 100*MOSS + 10*METH + MITER.
-!!```
+!!$$ \mathrm{MF} = 100\,\mathrm{MOSS} + 10\,\mathrm{METH} + \mathrm{MITER}. $$
 !! MOSS indicates the method to be used to obtain the sparsity
 !! structure of the Jacobian matrix:
 !!
@@ -1559,12 +1542,12 @@ contains
 !!     D = DVNORM (N, V, W)
 !!```
 !! where:
-!!```text
-!!   N = the length of the vector,
-!!   V = real array of length N containing the vector,
-!!   W = real array of length N containing weights,
-!!   D = SQRT( (1/N) * sum(V(i)*W(i))**2 ).
-!!```
+!!$$ \begin{aligned}
+!!   N &= \text{the length of the vector,} \\
+!!   V &= \text{real array of length N containing the vector,} \\
+!!   W &= \text{real array of length N containing weights,} \\
+!!   D &= \sqrt{\frac{1}{N} \sum_{i=1}^{N} \bigl(V(i)\,W(i)\bigr)^2}.
+!!   \end{aligned} $$
 !! DVNORM is called with N = NEQ and with W(i) = 1.0/EWT(i), where
 !! EWT is as set by Subroutine DEWSET.
 !!

@@ -21,10 +21,9 @@ contains
 !!
 !! DLSODES solves the initial value problem for stiff or nonstiff
 !! systems of first order ODEs,
-!!```text
-!!     dy/dt = f(t,y),  or, in component form,
-!!     dy(i)/dt = f(i) = f(i,t,y(1),y(2),...,y(NEQ)) (i = 1,...,NEQ).
-!!```
+!!$$ \frac{dy}{dt} = f(t,y), $$
+!! or, in component form,
+!!$$ \frac{dy_i}{dt} = f_i = f_i(t, y_1, y_2, \ldots, y_{\mathrm{NEQ}}), \quad i = 1, \ldots, \mathrm{NEQ}. $$
 !! DLSODES is a variant of the DLSODE package, and is intended for
 !! problems in which the Jacobian matrix df/dy has an arbitrary
 !! sparse structure (when the problem is stiff).
@@ -112,10 +111,10 @@ contains
 !! : absolute tolerance parameter (scalar or array).
 !! The estimated local error in Y(i) will be controlled so as
 !! to be roughly less (in magnitude) than
-!!```text
-!!       EWT(i) = RTOL*ABS(Y(i)) + ATOL     if ITOL = 1, or
-!!       EWT(i) = RTOL*ABS(Y(i)) + ATOL(i)  if ITOL = 2.
-!!```
+!!$$ \mathrm{EWT}(i) = \begin{cases}
+!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL} & \text{if ITOL = 1, or} \\
+!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL}(i) & \text{if ITOL = 2.}
+!!   \end{cases} $$
 !! Thus the local error test passes if, in each component,
 !! either the absolute error is less than ATOL (or ATOL(i)),
 !! or the relative error is less than RTOL.
@@ -139,11 +138,10 @@ contains
 !! RWORK
 !!
 !! : real work array of length at least:
-!!```text
-!!     20 + 16*NEQ            for MF = 10,
-!!     20 + (2 + 1./LENRAT)*NNZ + (11 + 9./LENRAT)*NEQ
-!!                            for MF = 121 or 222,
-!!```
+!!$$ \begin{cases}
+!!   20 + 16\,\mathrm{NEQ} & \text{for MF = 10,} \\
+!!   20 + \left(2 + \frac{1}{\mathrm{LENRAT}}\right)\mathrm{NNZ} + \left(11 + \frac{9}{\mathrm{LENRAT}}\right)\mathrm{NEQ} & \text{for MF = 121 or 222,}
+!!   \end{cases} $$
 !!  where:
 !!
 !!   argument | description
@@ -235,30 +233,25 @@ contains
 !! The following is a simple example problem, with the coding
 !! needed for its solution by DLSODES.  The problem is from chemical
 !! kinetics, and consists of the following 12 rate equations:
-!!```text
-!!    dy1/dt  = -rk1*y1
-!!    dy2/dt  = rk1*y1 + rk11*rk14*y4 + rk19*rk14*y5
-!!                - rk3*y2*y3 - rk15*y2*y12 - rk2*y2
-!!    dy3/dt  = rk2*y2 - rk5*y3 - rk3*y2*y3 - rk7*y10*y3
-!!                + rk11*rk14*y4 + rk12*rk14*y6
-!!    dy4/dt  = rk3*y2*y3 - rk11*rk14*y4 - rk4*y4
-!!    dy5/dt  = rk15*y2*y12 - rk19*rk14*y5 - rk16*y5
-!!    dy6/dt  = rk7*y10*y3 - rk12*rk14*y6 - rk8*y6
-!!    dy7/dt  = rk17*y10*y12 - rk20*rk14*y7 - rk18*y7
-!!    dy8/dt  = rk9*y10 - rk13*rk14*y8 - rk10*y8
-!!    dy9/dt  = rk4*y4 + rk16*y5 + rk8*y6 + rk18*y7
-!!    dy10/dt = rk5*y3 + rk12*rk14*y6 + rk20*rk14*y7
-!!                + rk13*rk14*y8 - rk7*y10*y3 - rk17*y10*y12
-!!                - rk6*y10 - rk9*y10
-!!    dy11/dt = rk10*y8
-!!    dy12/dt = rk6*y10 + rk19*rk14*y5 + rk20*rk14*y7
-!!                - rk15*y2*y12 - rk17*y10*y12
-!!
-!! with rk1 = rk5 = 0.1,  rk4 = rk8 = rk16 = rk18 = 2.5,
-!!      rk10 = 5.0,  rk2 = rk6 = 10.0,  rk14 = 30.0,
-!!      rk3 = rk7 = rk9 = rk11 = rk12 = rk13 = rk19 = rk20 = 50.0,
-!!      rk15 = rk17 = 100.0.
-!!```
+!!$$ \begin{aligned}
+!!   \frac{dy_1}{dt} &= -\mathrm{rk}_1 y_1 \\
+!!   \frac{dy_2}{dt} &= \mathrm{rk}_1 y_1 + \mathrm{rk}_{11} \mathrm{rk}_{14} y_4 + \mathrm{rk}_{19} \mathrm{rk}_{14} y_5 - \mathrm{rk}_3 y_2 y_3 - \mathrm{rk}_{15} y_2 y_{12} - \mathrm{rk}_2 y_2 \\
+!!   \frac{dy_3}{dt} &= \mathrm{rk}_2 y_2 - \mathrm{rk}_5 y_3 - \mathrm{rk}_3 y_2 y_3 - \mathrm{rk}_7 y_{10} y_3 + \mathrm{rk}_{11} \mathrm{rk}_{14} y_4 + \mathrm{rk}_{12} \mathrm{rk}_{14} y_6 \\
+!!   \frac{dy_4}{dt} &= \mathrm{rk}_3 y_2 y_3 - \mathrm{rk}_{11} \mathrm{rk}_{14} y_4 - \mathrm{rk}_4 y_4 \\
+!!   \frac{dy_5}{dt} &= \mathrm{rk}_{15} y_2 y_{12} - \mathrm{rk}_{19} \mathrm{rk}_{14} y_5 - \mathrm{rk}_{16} y_5 \\
+!!   \frac{dy_6}{dt} &= \mathrm{rk}_7 y_{10} y_3 - \mathrm{rk}_{12} \mathrm{rk}_{14} y_6 - \mathrm{rk}_8 y_6 \\
+!!   \frac{dy_7}{dt} &= \mathrm{rk}_{17} y_{10} y_{12} - \mathrm{rk}_{20} \mathrm{rk}_{14} y_7 - \mathrm{rk}_{18} y_7 \\
+!!   \frac{dy_8}{dt} &= \mathrm{rk}_9 y_{10} - \mathrm{rk}_{13} \mathrm{rk}_{14} y_8 - \mathrm{rk}_{10} y_8 \\
+!!   \frac{dy_9}{dt} &= \mathrm{rk}_4 y_4 + \mathrm{rk}_{16} y_5 + \mathrm{rk}_8 y_6 + \mathrm{rk}_{18} y_7 \\
+!!   \frac{dy_{10}}{dt} &= \mathrm{rk}_5 y_3 + \mathrm{rk}_{12} \mathrm{rk}_{14} y_6 + \mathrm{rk}_{20} \mathrm{rk}_{14} y_7 + \mathrm{rk}_{13} \mathrm{rk}_{14} y_8 - \mathrm{rk}_7 y_{10} y_3 - \mathrm{rk}_{17} y_{10} y_{12} - \mathrm{rk}_6 y_{10} - \mathrm{rk}_9 y_{10} \\
+!!   \frac{dy_{11}}{dt} &= \mathrm{rk}_{10} y_8 \\
+!!   \frac{dy_{12}}{dt} &= \mathrm{rk}_6 y_{10} + \mathrm{rk}_{19} \mathrm{rk}_{14} y_5 + \mathrm{rk}_{20} \mathrm{rk}_{14} y_7 - \mathrm{rk}_{15} y_2 y_{12} - \mathrm{rk}_{17} y_{10} y_{12}
+!!   \end{aligned} $$
+!! with
+!!$$ \begin{aligned}
+!!   \mathrm{rk}_1 &= \mathrm{rk}_5 = 0.1, \quad \mathrm{rk}_4 = \mathrm{rk}_8 = \mathrm{rk}_{16} = \mathrm{rk}_{18} = 2.5, \quad \mathrm{rk}_{10} = 5.0, \quad \mathrm{rk}_2 = \mathrm{rk}_6 = 10.0, \quad \mathrm{rk}_{14} = 30.0, \\
+!!   \mathrm{rk}_3 &= \mathrm{rk}_7 = \mathrm{rk}_9 = \mathrm{rk}_{11} = \mathrm{rk}_{12} = \mathrm{rk}_{13} = \mathrm{rk}_{19} = \mathrm{rk}_{20} = 50.0, \quad \mathrm{rk}_{15} = \mathrm{rk}_{17} = 100.0.
+!!   \end{aligned} $$
 !!
 !! The t interval is from 0 to 1000, and the initial conditions
 !! are y1 = 1, y2 = y3 = ... = y12 = 0.  The problem is stiff.
@@ -642,12 +635,10 @@ contains
 !! the error control performed by the solver.  The solver will
 !! control the vector E = (E(i)) of estimated local errors
 !! in y, according to an inequality of the form
-!!```text
-!!                      RMS-norm of ( E(i)/EWT(i) )   .le.   1,
-!!          where       EWT(i) = RTOL(i)*ABS(Y(i)) + ATOL(i),
-!!```
+!!$$ \text{RMS-norm}\left(\frac{E(i)}{\mathrm{EWT}(i)}\right) \le 1, \quad \text{where} \quad \mathrm{EWT}(i) = \mathrm{RTOL}(i)\,|Y(i)| + \mathrm{ATOL}(i), $$
 !! and the RMS-norm (root-mean-square norm) here is
-!! RMS-norm(v) = SQRT(sum v(i)\*\*2 / NEQ).  Here EWT = (EWT(i))
+!!$$ \text{RMS-norm}(v) = \sqrt{\frac{1}{\mathrm{NEQ}} \sum_{i=1}^{\mathrm{NEQ}} v_i^2} $$
+!! Here EWT = (EWT(i))
 !! is a vector of weights which must always be positive, and
 !! the values of RTOL and ATOL should all be non-negative.
 !! The following table gives the types (scalar/array) of
@@ -812,16 +803,16 @@ contains
 !! : a work array used for a mixture of real (double precision)
 !! and integer work space.
 !! The length of RWORK (in real words) must be at least
-!!```text
-!!             20 + NYH*(MAXORD + 1) + 3*NEQ + LWM    where
-!!          NYH    = the initial value of NEQ,
-!!          MAXORD = 12 (if METH = 1) or 5 (if METH = 2) (unless a
-!!                   smaller value is given as an optional input),
-!!          LWM = 0                                    if MITER = 0,
-!!          LWM = 2*NNZ + 2*NEQ + (NNZ+9*NEQ)/LENRAT   if MITER = 1,
-!!          LWM = 2*NNZ + 2*NEQ + (NNZ+10*NEQ)/LENRAT  if MITER = 2,
-!!          LWM = NEQ + 2                              if MITER = 3.
-!!```
+!!$$ 20 + \mathrm{NYH}\,(\mathrm{MAXORD} + 1) + 3\,\mathrm{NEQ} + \mathrm{LWM}, $$
+!! where
+!!$$ \begin{aligned}
+!!   \mathrm{NYH} &= \text{the initial value of NEQ,} \\
+!!   \mathrm{MAXORD} &= 12 \text{ (if METH = 1) or 5 (if METH = 2), unless a smaller value is given as an optional input,} \\
+!!   \mathrm{LWM} &= \begin{cases} 0 & \text{if MITER = 0,} \\
+!!   2\,\mathrm{NNZ} + 2\,\mathrm{NEQ} + (\mathrm{NNZ} + 9\,\mathrm{NEQ})/\mathrm{LENRAT} & \text{if MITER = 1,} \\
+!!   2\,\mathrm{NNZ} + 2\,\mathrm{NEQ} + (\mathrm{NNZ} + 10\,\mathrm{NEQ})/\mathrm{LENRAT} & \text{if MITER = 2,} \\
+!!   \mathrm{NEQ} + 2 & \text{if MITER = 3.} \end{cases}
+!!   \end{aligned} $$
 !! In the above formulas,
 !!```text
 !!          NNZ    = number of nonzero elements in the Jacobian matrix.
@@ -831,14 +822,14 @@ contains
 !!```
 !! Thus if MAXORD has its default value and NEQ is constant,
 !! the minimum length of RWORK is:
-!!```text
-!!             20 + 16*NEQ        for MF = 10,
-!!             20 + 16*NEQ + LWM  for MF = 11, 111, 211, 12, 112, 212,
-!!             22 + 17*NEQ        for MF = 13,
-!!             20 +  9*NEQ        for MF = 20,
-!!             20 +  9*NEQ + LWM  for MF = 21, 121, 221, 22, 122, 222,
-!!             22 + 10*NEQ        for MF = 23.
-!!```
+!!$$ \begin{cases}
+!!   20 + 16\,\mathrm{NEQ} & \text{for MF = 10,} \\
+!!   20 + 16\,\mathrm{NEQ} + \mathrm{LWM} & \text{for MF = 11, 111, 211, 12, 112, 212,} \\
+!!   22 + 17\,\mathrm{NEQ} & \text{for MF = 13,} \\
+!!   20 + 9\,\mathrm{NEQ} & \text{for MF = 20,} \\
+!!   20 + 9\,\mathrm{NEQ} + \mathrm{LWM} & \text{for MF = 21, 121, 221, 22, 122, 222,} \\
+!!   22 + 10\,\mathrm{NEQ} & \text{for MF = 23.}
+!!   \end{cases} $$
 !! If MITER = 1 or 2, the above formula for LWM is only a
 !! crude lower bound.  The required length of RWORK cannot
 !! be readily predicted in general, as it depends on the
@@ -887,7 +878,7 @@ contains
 !! values of the row index i in column j where a nonzero
 !! element may occur are given by
 !!
-!!       i = JA(k),  where   IA(j) .le. k .lt. IA(j+1).
+!!$$ i = \mathrm{JA}(k), \quad \text{where} \quad \mathrm{IA}(j) \le k < \mathrm{IA}(j+1). $$
 !!
 !! If NNZ is the total number of nonzero locations assumed,
 !! then the length of the JA array is NNZ, and IA(NEQ+1) must
@@ -948,9 +939,7 @@ contains
 !!
 !! : the method flag.  Used only for input.
 !! MF has three decimal digits-- MOSS, METH, MITER--
-!!```text
-!!       MF = 100*MOSS + 10*METH + MITER.
-!!```
+!!$$ \mathrm{MF} = 100\,\mathrm{MOSS} + 10\,\mathrm{METH} + \mathrm{MITER}. $$
 !! MOSS indicates the method to be used to obtain the sparsity
 !! structure of the Jacobian matrix if MITER = 1 or 2:
 
@@ -1345,14 +1334,16 @@ contains
 !!#### (b) DVNORM.
 !! The following is a real function routine which computes the weighted
 !! root-mean-square norm of a vector v:
-!!```text
-!!     D = DVNORM (N, V, W)
+!! ```text
+!!    D = DVNORM (N, V, W)
+!! ```
 !! where
-!!   N = the length of the vector,
-!!   V = real array of length N containing the vector,
-!!   W = real array of length N containing weights,
-!!   D = SQRT( (1/N) * sum(V(i)*W(i))**2 ).
-!!```
+!!$$ \begin{aligned}
+!!   N &= \text{the length of the vector,} \\
+!!   V &= \text{real array of length N containing the vector,} \\
+!!   W &= \text{real array of length N containing weights,} \\
+!!   D &= \sqrt{\frac{1}{N} \sum_{i=1}^{N} \bigl(V(i)\,W(i)\bigr)^2}.
+!!   \end{aligned} $$
 !! DVNORM is called with N = NEQ and with W(i) = 1.0/EWT(i), where
 !! EWT is as set by Subroutine DEWSET.
 !!

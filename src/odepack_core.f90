@@ -324,10 +324,10 @@ end subroutine dainvgs
 !!   ELCO
 !!
 !!   : The ELCO array contains the basic method coefficients.
-!!   The coefficients el(i), 1 .le. i .le. nq+1, for the method of
+!!   The coefficients el(i), \( 1 \le i \le nq+1 \), for the method of
 !!   order nq are stored in ELCO(i,nq).  They are given by a genetrating
 !!   polynomial, i.e.,
-!!       l(x) = el(1) + el(2)*x + ... + el(nq+1)*x**nq.
+!!$$ l(x) = \mathrm{el}(1) + \mathrm{el}(2)\,x + \cdots + \mathrm{el}(nq+1)\,x^{nq}. $$
 !!   For the implicit Adams methods, l(x) is given by
 !!       dl/dx = (x+1)*(x+2)*...*(x+nq-1)/factorial(nq-1),    l(-1) = 0.
 !!   For the BDF methods, l(x) is given by
@@ -911,7 +911,7 @@ end subroutine diprepi
 !!
 !! First we check that TOUT - T0 differs significantly from zero.  Then
 !! an iteration is done to approximate the initial second derivative
-!! and this is used to define H from WRMS-norm(H**2 * yddot / 2) = 1.
+!! and this is used to define H from \( \text{WRMS-norm}(H^2 \, \ddot{y} / 2) = 1 \).
 !! A bias factor of 1/2 is applied to the resulting h.
 !! The sign of H0 is inferred from the initial values of TOUT and T0.
 !!
@@ -4462,7 +4462,7 @@ end subroutine dsolsy
 !! : an NYH by LMAX array containing the dependent variables
 !! and their approximate scaled derivatives, where
 !! LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate
-!! j-th derivative of y(i), scaled by H**j/factorial(j)
+!! j-th derivative of y(i), scaled by \( H^j/j! \)
 !! (j = 0,1,...,NQ).  On entry for the first step, the first
 !! two columns of YH must be set from the initial values.
 !!
@@ -4547,7 +4547,7 @@ end subroutine dsolsy
 !!              -2  corrector convergence could not be achieved.
 !!              -3  fatal error in PJAC or SLVS.
 !! A return with KFLAG = -1 or -2 means either
-!! ABS(H) = HMIN or 10 consecutive failures occurred.
+!! \( |H| = \mathrm{HMIN} \) or 10 consecutive failures occurred.
 !! On a return with KFLAG negative, the values of TN and
 !! the YH array are as of the beginning of the last
 !! step, and H is the last step size attempted.
@@ -5294,7 +5294,7 @@ end subroutine dstoda
 !!  : an NYH by LMAX array containing the dependent variables
 !!  and their approximate scaled derivatives, where
 !!  LMAX = dls1%MAXORD + 1.  YH(i,j+1) contains the approximate
-!!  j-th derivative of y(i), scaled by dls1%h**j/factorial(j)
+!!  j-th derivative of y(i), scaled by \( H^j/j! \) (H = dls1%h)
 !!  (j = 0,1,...,NQ).  on entry for the first step, the first
 !!  two columns of YH must be set from the initial values.
 !!
@@ -5985,7 +5985,7 @@ end subroutine dstode
 !! LMAX
 !!
 !! : MAXORD + 1.  YH(i,j+1) contains the approximate
-!! j-th derivative of y(i), scaled by H**j/factorial(j)
+!! j-th derivative of y(i), scaled by \( H^j/j! \)
 !! (j = 0,1,...,NQ).  On entry for the first step, the first
 !! two columns of YH must be set from the initial values.
 !!
@@ -6659,7 +6659,7 @@ end subroutine dstodi
 !! : an NYH by LMAX array containing the dependent variables
 !! and their approximate scaled derivatives, where
 !! LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate
-!! j-th derivative of y(i), scaled by H**j/factorial(j)
+!! j-th derivative of y(i), scaled by \( H^j/j! \)
 !! (j = 0,1,...,NQ).  On entry for the first step, the first
 !! two columns of YH must be set from the initial values.
 !!
@@ -6744,7 +6744,7 @@ end subroutine dstodi
 !!             -3  fatal error in DPKSET or DSOLPK.
 !!
 !! A return with KFLAG = -1 or -2 means either
-!! ABS(H) = HMIN or 10 consecutive failures occurred.
+!! \( |H| = \mathrm{HMIN} \) or 10 consecutive failures occurred.
 !! On a return with KFLAG negative, the values of TN and
 !! the YH array are as of the beginning of the last
 !! step, and H is the last step size attempted.
@@ -7327,7 +7327,7 @@ end subroutine dstodpk
 !! : an NYH by LMAX array containing the dependent variables
 !! and their approximate scaled derivatives, where
 !! LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate
-!! j-th derivative of y(i), scaled by H**j/factorial(j)
+!! j-th derivative of y(i), scaled by \( H^j/j! \)
 !! (j = 0,1,...,NQ).  On entry for the first step, the first
 !! two columns of YH must be set from the initial values.
 !!
@@ -7416,7 +7416,7 @@ end subroutine dstodpk
 !!               -3  fatal error in DSETPK or DSOLPK.
 !!
 !! A return with KFLAG = -1 or -2 means either
-!! ABS(H) = HMIN or 10 consecutive failures occurred.
+!! \( |H| = \mathrm{HMIN} \) or 10 consecutive failures occurred.
 !! On a return with KFLAG negative, the values of TN and
 !! the YH array are as of the beginning of the last
 !! step, and H is the last step size attempted.
