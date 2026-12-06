@@ -36,6 +36,36 @@ public :: dstodi
 public :: dstodpk
 public :: dstoka
 contains
+!*****************************************************************************
+!> Multiply YH by the Pascal triangle matrix (sgn = +1: the prediction of
+!! the step routines), or by its inverse (sgn = -1: undo the prediction).
+!!
+!! These are the loops of the original over YH as a one-dimensional array
+!! (YH1, which it passed as a separate argument occupying the same space as
+!! YH; here YH itself, by sequence association): one loop per order, over
+!! all the columns that it updates, rather than one loop per column, which
+!! for a small N is mostly loop overhead.
+pure subroutine pascal(nyh, nq, nqnyh, sgn, yh1)
+    integer, intent(in) :: nyh                   !! the leading dimension of YH
+    integer, intent(in) :: nq                    !! the current order
+    integer, intent(in) :: nqnyh                 !! NQ*NYH
+    integer, intent(in) :: sgn                   !! +1: predict; -1: undo the prediction
+    real(wp), intent(inout) :: yh1(nqnyh + nyh)  !! YH, columns 1 to NQ+1
+    integer :: i, i1, jb
+    i1 = nqnyh + 1
+    do jb = 1, nq
+        i1 = i1 - nyh
+        if ( sgn>0 ) then
+            do i = i1, nqnyh
+                yh1(i) = yh1(i) + yh1(i+nyh)
+            end do
+        else
+            do i = i1, nqnyh
+                yh1(i) = yh1(i) - yh1(i+nyh)
+            end do
+        end if
+    end do
+end subroutine pascal
 
 !-----------------------------------------------------------------------
 !>
@@ -5044,20 +5074,7 @@ contains
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
         integer, intent(in) :: sgn
-        !! (column by column, in the order of the original loops over YH as
-        !! a one-dimensional array, YH1, which was passed as a separate
-        !! argument occupying the same space as YH: not allowed in Fortran)
-        integer :: j, jb, last
-        last = me%dls1%nqnyh/Nyh   ! (the column of order nq)
-        do jb = 1, me%dls1%nq
-            do j = last - jb + 1, last
-                if ( sgn>0 ) then
-                    Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
-                else
-                    Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
-                end if
-            end do
-        end do
+        call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
     end subroutine predict
 
     logical function switch_method() result(switch)
@@ -5852,20 +5869,7 @@ contains
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
         integer, intent(in) :: sgn
-        !! (column by column, in the order of the original loops over YH as
-        !! a one-dimensional array, YH1, which was passed as a separate
-        !! argument occupying the same space as YH: not allowed in Fortran)
-        integer :: j, jb, last
-        last = me%dls1%nqnyh/Nyh   ! (the column of order nq)
-        do jb = 1, me%dls1%nq
-            do j = last - jb + 1, last
-                if ( sgn>0 ) then
-                    Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
-                else
-                    Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
-                end if
-            end do
-        end do
+        call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
     end subroutine predict
 
     logical function new_order_and_step() result(retry)
@@ -6519,20 +6523,7 @@ contains
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
         integer, intent(in) :: sgn
-        !! (column by column, in the order of the original loops over YH as
-        !! a one-dimensional array, YH1, which was passed as a separate
-        !! argument occupying the same space as YH: not allowed in Fortran)
-        integer :: j, jb, last
-        last = me%dls1%nqnyh/Nyh   ! (the column of order nq)
-        do jb = 1, me%dls1%nq
-            do j = last - jb + 1, last
-                if ( sgn>0 ) then
-                    Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
-                else
-                    Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
-                end if
-            end do
-        end do
+        call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
     end subroutine predict
 
     logical function new_order_and_step() result(retry)
@@ -7200,20 +7191,7 @@ contains
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
         integer, intent(in) :: sgn
-        !! (column by column, in the order of the original loops over YH as
-        !! a one-dimensional array, YH1, which was passed as a separate
-        !! argument occupying the same space as YH: not allowed in Fortran)
-        integer :: j, jb, last
-        last = me%dls1%nqnyh/Nyh   ! (the column of order nq)
-        do jb = 1, me%dls1%nq
-            do j = last - jb + 1, last
-                if ( sgn>0 ) then
-                    Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
-                else
-                    Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
-                end if
-            end do
-        end do
+        call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
     end subroutine predict
 
     logical function new_order_and_step() result(retry)
@@ -7920,20 +7898,7 @@ contains
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
         integer, intent(in) :: sgn
-        !! (column by column, in the order of the original loops over YH as
-        !! a one-dimensional array, YH1, which was passed as a separate
-        !! argument occupying the same space as YH: not allowed in Fortran)
-        integer :: j, jb, last
-        last = me%dls1%nqnyh/Nyh   ! (the column of order nq)
-        do jb = 1, me%dls1%nq
-            do j = last - jb + 1, last
-                if ( sgn>0 ) then
-                    Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
-                else
-                    Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
-                end if
-            end do
-        end do
+        call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
     end subroutine predict
 
     logical function new_order_and_step() result(retry)

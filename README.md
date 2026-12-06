@@ -280,7 +280,7 @@ odepack = { git = "https://github.com/jacobwilliams/odepack.git" }
   |---|---:|---:|---:|---:|
   | robertson | 3 | 3.2e-4 | 4.0e-5 | 8.1 |
   | hires | 8 | 1.6e-3 | 6.8e-5 | 23.8 |
-  | vdp1000 | 2 | 1.1e-3 | 1.3e-4 | 8.6 |
+  | vdp1000 | 2 | 1.1e-3 | 1.1e-4 | 9.8 |
   | dense | 50 | 1.8e-3 | 5.6e-4 | 3.3 |
   | dense | 100 | 3.6e-3 | 2.1e-3 | 1.7 |
   | dense | 250 | 2.5e-2 | 2.5e-2 | 1.0 |
@@ -312,12 +312,12 @@ odepack = { git = "https://github.com/jacobwilliams/odepack.git" }
 
   | case | n | libsoda-cxx (s) | this library (s) | speedup |
   |---|---:|---:|---:|---:|
-  | robertson_fd | 3 | 3.7e-5 | 4.0e-5 | 0.92 |
-  | hires | 8 | 7.1e-5 | 6.6e-5 | 1.07 |
-  | vdp1000 | 2 | 1.2e-4 | 1.3e-4 | 0.93 |
-  | dense_fd | 50 | 1.1e-3 | 9.5e-4 | 1.14 |
-  | dense_fd | 100 | 5.8e-3 | 4.4e-3 | 1.33 |
-  | dense_fd | 250 | 8.6e-2 | 6.6e-2 | 1.31 |
+  | robertson_fd | 3 | 3.7e-5 | 3.8e-5 | 0.98 |
+  | hires | 8 | 7.3e-5 | 6.5e-5 | 1.13 |
+  | vdp1000 | 2 | 1.2e-4 | 1.1e-4 | 1.04 |
+  | dense_fd | 50 | 1.1e-3 | 9.7e-4 | 1.14 |
+  | dense_fd | 100 | 6.0e-3 | 4.4e-3 | 1.34 |
+  | dense_fd | 250 | 8.9e-2 | 6.7e-2 | 1.33 |
 
   On the small problems the two are the same, within the noise of the
   measurement; on the larger ones, the linear algebra here (column-major
