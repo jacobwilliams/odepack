@@ -1,4 +1,4 @@
-!> DLSOIBT: DLSODI with block tridiagonal matrices
+!> DLSODI with block tridiagonal matrices
 !! (the driver, with its original calling sequence; the solver state is its
 !! first argument).
 module odepack_dlsoibt

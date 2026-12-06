@@ -308,24 +308,24 @@ subroutine dsrcms(rsav,isav,job)
 end subroutine dsrcms
 
 !-----------------------------------------------------------------------
-!> XSETF: messages printed (MFLAG = 1, the default) or not (0), for the
-!! built-in solver. (Each solver object has its own setting, mesflg.)
+!> Whether the built-in solver prints its messages (MFLAG = 1, the default)
+!! or not (0). (Each solver object has its own setting, mesflg.)
 subroutine xsetf(mflag)
     integer, intent(in) :: mflag
     if (mflag == 0 .or. mflag == 1) legacy%mesflg = mflag
 end subroutine xsetf
 
 !-----------------------------------------------------------------------
-!> XSETUN: the unit the messages of the built-in solver are printed on
-!! (LUN > 0; default: the standard output).
+!> The unit the built-in solver prints its messages on (LUN > 0; default:
+!! the standard output).
 subroutine xsetun(lun)
     integer, intent(in) :: lun
     if (lun > 0) legacy%lunit = lun
 end subroutine xsetun
 
 !-----------------------------------------------------------------------
-!> XERRWD: a message, as the built-in solver writes them (it never stops
-!! the program).
+!> Write a message, as the built-in solver writes them (it never stops the
+!! program).
 subroutine xerrwd(msg, nmes, nerr, level, ni, i1, i2, nr, r1, r2)
     character(len=*), intent(in) :: msg
     integer, intent(in) :: nmes, nerr, level, ni, i1, i2, nr

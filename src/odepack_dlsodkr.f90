@@ -1,4 +1,4 @@
-!> DLSODKR: DLSODPK with root finding and switching between functional and Newton iteration
+!> DLSODPK with root finding and switching between functional and Newton iteration
 !! (the driver, with its original calling sequence; the solver state is its
 !! first argument).
 module odepack_dlsodkr

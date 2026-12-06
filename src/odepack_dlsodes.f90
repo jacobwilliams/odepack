@@ -1,4 +1,4 @@
-!> DLSODES: DLSODE with sparse Jacobians
+!> DLSODE with sparse Jacobians
 !! (the driver, with its original calling sequence; the solver state is its
 !! first argument).
 module odepack_dlsodes

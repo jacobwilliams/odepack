@@ -1,4 +1,4 @@
-!> DLSODPK: dy/dt = f(t,y), with preconditioned Krylov methods for the linear systems
+!> Solver for dy/dt = f(t,y), with preconditioned Krylov methods for the linear systems
 !! (the driver, with its original calling sequence; the solver state is its
 !! first argument).
 module odepack_dlsodpk

@@ -115,7 +115,7 @@ type, public :: ode_stats
     integer :: nonlinear_failures = 0    !! Krylov solvers: nonlinear convergence failures
     integer :: linear_failures = 0       !! Krylov solvers: linear convergence failures
     integer :: functional_steps = 0      !! DLSODKR: steps with functional iteration
-    integer :: jacobian_data_evaluations = 0  !! DLSODKR: evaluations of the preconditioner data
+    integer :: jacobian_data_evaluations = 0  !! `DLSODKR`: evaluations of the preconditioner data
                                               !! (jacobian_evaluations: of the preconditioners)
 end type ode_stats
 
@@ -232,7 +232,7 @@ abstract interface
         real(wp), intent(out) :: gout(:)
     end subroutine ode_roots
     subroutine ode_sparse_jacobian(me, t, y, j, pdj)
-        !! lsodes_solver: column j of df/dy (only its nonzeros need be set:
+        !! `lsodes_solver`: column j of df/dy (only its nonzeros need be set:
         !! pdj is zero on entry).
         import :: ode_solver, wp
         implicit none
@@ -248,14 +248,14 @@ abstract interface
         class(ode_solver), intent(inout) :: me
         real(wp), intent(in) :: t, y(:), s(:)
         real(wp), intent(out) :: r(:)
-        integer, intent(inout) :: ires   !! in: 1 (the full residual is needed) or -1 (only
+        integer, intent(inout) :: ires   !! on input, 1 (the full residual is needed) or -1 (only
                                          !! for dr/dy: terms that do not depend on y may be
-                                         !! left out); out: unchanged, or 2 (return now,
+                                         !! left out); on output, unchanged, or 2 (return now,
                                          !! with ODE_RES_STOP), or 3 (an error, such as an
                                          !! illegal y: a smaller step is tried)
     end subroutine ode_residual
     subroutine ode_add_a(me, t, y, ml, mu, p)
-        !! lsodi_solver: add A(t,y) to p: p(i,j) += a(i,j) (full), or
+        !! `lsodi_solver`: add A(t,y) to p: p(i,j) += a(i,j) (full), or
         !! p(i-j+mu+1,j) += a(i,j) (banded).
         import :: ode_solver, wp
         implicit none
@@ -265,7 +265,7 @@ abstract interface
         real(wp), intent(inout) :: p(:,:)
     end subroutine ode_add_a
     subroutine ode_residual_jacobian(me, t, y, s, ml, mu, p)
-        !! lsodi_solver: dr/dy at (t,y,s), in p, full or banded (p is zero on
+        !! `lsodi_solver`: dr/dy at (t,y,s), in p, full or banded (p is zero on
         !! entry).
         import :: ode_solver, wp
         implicit none
@@ -275,7 +275,7 @@ abstract interface
         real(wp), intent(inout) :: p(:,:)
     end subroutine ode_residual_jacobian
     subroutine ode_block_add_a(me, t, y, mb, nb, pa, pb, pc)
-        !! lsoibt_solver: add the blocks of A(t,y) to pa (the diagonal blocks),
+        !! `lsoibt_solver`: add the blocks of A(t,y) to pa (the diagonal blocks),
         !! pb (the superdiagonal ones) and pc (the subdiagonal ones), each
         !! (mb,mb,nb): row block k of A is pc(:,:,k), pa(:,:,k), pb(:,:,k) in
         !! the columns of blocks k-1, k, k+1 (pc(:,:,1) is in block 3, and
@@ -288,7 +288,7 @@ abstract interface
         real(wp), intent(inout) :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
     end subroutine ode_block_add_a
     subroutine ode_block_jacobian(me, t, y, s, mb, nb, pa, pb, pc)
-        !! lsoibt_solver: the blocks of dr/dy at (t,y,s), as in
+        !! `lsoibt_solver`: the blocks of dr/dy at (t,y,s), as in
         !! ode_block_add_a (pa, pb and pc are zero on entry).
         import :: ode_solver, wp
         implicit none
@@ -328,7 +328,7 @@ abstract interface
         real(wp), intent(in) :: fty(:)     !! f(t,y)
         real(wp), intent(inout) :: v(:)    !! work space
         real(wp), intent(in) :: hl0        !! the scalar in I - hl0*df/dy
-        integer, intent(in) :: jok          !! 1: saved Jacobian data may be used
+        integer, intent(in) :: jok          !! jok = 1: saved Jacobian data may be used
                                             !! (DLSODKR); -1: it must be evaluated
         real(wp), intent(inout) :: wpre(:)   !! the preconditioner data (lwp)
         integer, intent(inout) :: iwp(:)    !! the preconditioner data (liwp)
@@ -383,7 +383,7 @@ contains
     procedure, public :: call_ode_jac => explicit_call_ode_jac
 end type explicit_solver
 
-!> DLSODE: dy/dt = f(t,y), with the Adams or the BDF method, and a full,
+!> Solver for dy/dt = f(t,y), with the Adams or the BDF method, and a full,
 !! banded or diagonal Jacobian, user-supplied or internal.
 type, extends(explicit_solver), public :: lsode_solver
     private
@@ -396,7 +396,7 @@ contains
     procedure :: set_inputs => lsode_set_inputs
 end type lsode_solver
 
-!> DLSODA: dy/dt = f(t,y), switching automatically between the nonstiff
+!> Solver for dy/dt = f(t,y), switching automatically between the nonstiff
 !! (Adams) and the stiff (BDF) method; a full or banded Jacobian,
 !! user-supplied or internal, for the stiff method.
 type, extends(explicit_solver), public :: lsoda_solver
@@ -416,7 +416,7 @@ contains
     procedure :: add_stats => lsoda_add_stats
 end type lsoda_solver
 
-!> DLSODES: dy/dt = f(t,y), with the Adams or BDF method, and sparse
+!> Solver for dy/dt = f(t,y), with the Adams or BDF method, and sparse
 !! matrix methods for the linear systems.
 type, extends(explicit_solver), public :: lsodes_solver
     private
@@ -442,7 +442,7 @@ end type lsodes_solver
 type, abstract, extends(ode_solver), public :: implicit_solver
     private
     procedure(ode_residual), pointer, nopass :: res => null()  !! the residual
-    real(wp), allocatable :: ydoti(:)  !! YDOTI: the initial dy/dt (if given); the residual
+    real(wp), allocatable :: ydoti(:)  !! the initial dy/dt (if given); the residual
                                        !! after some failures
     logical :: ydot_given = .false.    !! dy/dt at the start was given (ISTATE = 1, not 0)
 contains
@@ -454,8 +454,8 @@ contains
     procedure, public :: call_ode_res => implicit_call_ode_res   ! (internal)
 end type implicit_solver
 
-!> DLSODI: A(t,y) dy/dt = g(t,y), with the Adams or BDF method, and full or
-!! banded matrices; dr/dy user-supplied or internal.
+!> Solver for A(t,y) dy/dt = g(t,y), with the Adams or BDF method, and full
+!! or banded matrices; dr/dy user-supplied or internal.
 type, extends(implicit_solver), public :: lsodi_solver
     private
     procedure(ode_add_a), pointer, nopass :: adda => null()
@@ -473,7 +473,7 @@ contains
     procedure, public :: call_lsodi_jac => lsodi_call_lsodi_jac     ! (internal)
 end type lsodi_solver
 
-!> DLSOIBT: A(t,y) dy/dt = g(t,y), with block tridiagonal matrices.
+!> Solver for A(t,y) dy/dt = g(t,y), with block tridiagonal matrices.
 type, extends(implicit_solver), public :: lsoibt_solver
     private
     procedure(ode_block_add_a), pointer, nopass :: adda => null()
@@ -490,7 +490,7 @@ contains
     procedure, public :: call_lsoibt_jac => lsoibt_call_lsoibt_jac     ! (internal)
 end type lsoibt_solver
 
-!> DLSODIS: A(t,y) dy/dt = g(t,y), with sparse matrices.
+!> Solver for A(t,y) dy/dt = g(t,y), with sparse matrices.
 type, extends(implicit_solver), public :: lsodis_solver
     private
     procedure(ode_sparse_add_a), pointer, nopass :: adda => null()
@@ -511,7 +511,7 @@ contains
     procedure, public :: call_lsodis_jac => lsodis_call_lsodis_jac     ! (internal)
 end type lsodis_solver
 
-!> DLSODPK: dy/dt = f(t,y), with the Adams or BDF method, and Newton
+!> Solver for dy/dt = f(t,y), with the Adams or BDF method, and Newton
 !! iteration with a preconditioned Krylov method for the linear systems
 !! (or functional iteration).
 type, extends(explicit_solver), public :: lsodpk_solver
@@ -536,7 +536,7 @@ contains
     procedure, public :: call_krylov_psol => lsodpk_call_krylov_psol ! (internal)
 end type lsodpk_solver
 
-!> DLSODKR: DLSODPK with root finding, which also switches automatically
+!> lsodpk_solver with root finding, which also switches automatically
 !! between functional iteration and Newton iteration.
 type, extends(lsodpk_solver), public :: lsodkr_solver
     private
@@ -551,7 +551,7 @@ contains
     procedure, public :: call_ode_g => lsodkr_call_ode_g   ! (internal)
 end type lsodkr_solver
 
-!> DLSODAR: DLSODA, also finding the roots of functions g(t,y).
+!> lsoda_solver, also finding the roots of functions g(t,y).
 type, extends(lsoda_solver), public :: lsodar_solver
     private
     type(root_set) :: r                  !! the root functions

@@ -1,4 +1,4 @@
-!> DLSODAR: DLSODA with root finding
+!> DLSODA with root finding
 !! (the driver, with its original calling sequence; the solver state is its
 !! first argument).
 module odepack_dlsodar

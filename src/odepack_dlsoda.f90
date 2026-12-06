@@ -1,4 +1,4 @@
-!> DLSODA: DLSODE with automatic switching between the nonstiff and stiff methods
+!> DLSODE with automatic switching between the nonstiff and stiff methods
 !! (the driver, with its original calling sequence; the solver state is its
 !! first argument).
 module odepack_dlsoda

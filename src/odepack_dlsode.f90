@@ -1,4 +1,4 @@
-!> DLSODE: dy/dt = f(t,y), with the Adams or BDF method, and full, banded or diagonal Jacobians
+!> Solver for dy/dt = f(t,y), with the Adams or BDF method, and full, banded or diagonal Jacobians
 !! (the driver, with its original calling sequence; the solver state is its
 !! first argument).
 module odepack_dlsode

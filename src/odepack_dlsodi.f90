@@ -1,4 +1,4 @@
-!> DLSODI: linearly implicit systems A(t,y) dy/dt = g(t,y), with full or banded matrices
+!> Linearly implicit systems A(t,y) dy/dt = g(t,y), with full or banded matrices
 !! (the driver, with its original calling sequence; the solver state is its
 !! first argument).
 module odepack_dlsodi

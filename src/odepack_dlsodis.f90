@@ -1,4 +1,4 @@
-!> DLSODIS: DLSODI with sparse matrices
+!> DLSODI with sparse matrices
 !! (the driver, with its original calling sequence; the solver state is its
 !! first argument).
 module odepack_dlsodis
