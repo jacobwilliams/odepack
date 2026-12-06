@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dlsoda &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/m_odepack.f90.html">M_odepack.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/m_odepack.html">M_odepack</a></div>
+<h1><span class="kind">subroutine</span>dlsoda</h1>
+<div class="sig"><span class="k">subroutine</span> dlsoda(f, neq, y, t, <span class="intent attr-in" title="intent(in)">tout</span>, <span class="intent attr-in" title="intent(in)">itol</span>, <span class="intent attr-in" title="intent(in)">rtol</span>, <span class="intent attr-in" title="intent(in)">atol</span>, <span class="intent attr-in" title="intent(in)">itask</span>, <span class="intent attr-inout" title="intent(inout)">istate</span>, <span class="intent attr-in" title="intent(in)">iopt</span>, rwork, <span class="intent attr-in" title="intent(in)">lrw</span>, iwork, <span class="intent attr-in" title="intent(in)">liw</span>, jac, <span class="intent attr-in" title="intent(in)">jt</span>)</div>
+<div class="doc">
+<p>DLSODA with the original calling sequence, on the built-in solver.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-f"><td class="name">f</td><td class="type">procedure(<a href="../interface/ode_f.html">ode_f</a>)</td><td></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-neq"><td class="name">neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-y"><td class="name">y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-t"><td class="name">t</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-tout"><td class="name">tout</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-itol"><td class="name">itol</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-rtol"><td class="name">rtol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-atol"><td class="name">atol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-itask"><td class="name">itask</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-istate"><td class="name">istate</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-iopt"><td class="name">iopt</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-rwork"><td class="name">rwork</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(lrw)</span></td><td></td></tr>
+<tr id="variable-lrw"><td class="name">lrw</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-iwork"><td class="name">iwork</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(liw)</span></td><td></td></tr>
+<tr id="variable-liw"><td class="name">liw</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-jac"><td class="name">jac</td><td class="type">procedure(<a href="../interface/ode_jac.html">ode_jac</a>)</td><td></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-jt"><td class="name">jt</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+</tbody>
+</table>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../type/odepack_solver.html#boundprocedure-dlsoda">dlsoda</a></li></ul>
+<div class="graph"><svg width="844pt" height="230pt"
+ viewBox="0 0 844 230" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 225.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-141.6" width="54" height="21.6"/><text x="27" y="-126.1">dlsoda</text></a><a href="../proc/solver_dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-141.6" width="200.1" height="21.6"/><text x="242.8" y="-126.1" fill="white">solver_dlsoda</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-141.6H195.5V-120H97.2A7.2,7.2 0 0 1 90,-127.2V-134.4A7.2,7.2 0 0 1 97.2,-141.6Z"/><text x="142.7" y="-126.1" fill="white">odepack_solver</text></a><path d="M55,-130.8C62.8,-130.8 71.9,-130.8 81.5,-130.8"/><polygon fill="#8a93a5" points="81.2,-133.3 88.2,-130.8 81.2,-128.4"/><a href="../proc/clear_messages.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="326.1" y="-161.6" width="209.5" height="21.6"/><text x="481" y="-146.1" fill="white">clear_messages</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M333.3,-161.6H426.5V-140H333.3A7.2,7.2 0 0 1 326.1,-147.2V-154.4A7.2,7.2 0 0 1 333.3,-161.6Z"/><text x="376.3" y="-146.1" fill="white">odepack_class</text></a><path d="M290.6,-139.1C299.5,-139.9 308.5,-140.6 317.6,-141.4"/><polygon fill="#8a93a5" points="317.1,-143.8 324.3,-142 317.5,-138.9"/><a href="../proc/dlsoda~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="403.8" y="-121.6" width="54" height="21.6"/><text x="430.8" y="-106.1">dlsoda</text></a><path d="M290.6,-122.5C327.7,-119.3 367.6,-116 395.1,-113.7"/><polygon fill="#8a93a5" points="395.3,-116.2 402,-113.1 394.8,-111.3"/><a href="../proc/xerrwd~2.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="581.7" y="-221.6" width="153.8" height="21.6"/><text x="708.8" y="-206.1" fill="white">xerrwd</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M588.9,-221.6H682.1V-200H588.9A7.2,7.2 0 0 1 581.7,-207.2V-214.4A7.2,7.2 0 0 1 588.9,-221.6Z"/><text x="631.9" y="-206.1" fill="white">odepack_class</text></a><path d="M457.9,-110.1C480.4,-110.8 512.7,-114.8 535.5,-130.8 561,-148.6 546.4,-172.5 571.5,-190.8 574.2,-192.8 577.1,-194.6 580.1,-196.2"/><polygon fill="#8a93a5" points="578.6,-198.2 586,-199 580.7,-193.7"/><a href="../proc/call_ode_f.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="571.5" y="-181.6" width="174.1" height="21.6"/><text x="708.8" y="-166.1" fill="white">call_ode_f</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M578.7,-181.6H671.9V-160H578.7A7.2,7.2 0 0 1 571.5,-167.2V-174.4A7.2,7.2 0 0 1 578.7,-181.6Z"/><text x="621.7" y="-166.1" fill="white">odepack_class</text></a><path d="M458,-113.5C479.3,-116.3 510,-121.5 535.5,-130.8 552.7,-137.1 554.4,-144.2 571.5,-150.8 577.8,-153.2 584.4,-155.4 591.2,-157.3"/><polygon fill="#8a93a5" points="590.2,-159.6 597.6,-159.1 591.5,-154.9"/><a href="../proc/dewset.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="630.8" y="-141.6" width="55.6" height="21.6"/><text x="658.6" y="-126.1">dewset</text></a><path d="M458.1,-113.1C498.7,-116.7 576.4,-123.6 622,-127.6"/><polygon fill="#8a93a5" points="621.6,-130.1 628.8,-128.3 622.1,-125.2"/><a href="../proc/dmnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="627.5" y="-101.6" width="62.1" height="21.6"/><text x="658.6" y="-86.1">dmnorm</text></a><path d="M458.1,-108.5C497.8,-105 573,-98.3 618.9,-94.2"/><polygon fill="#8a93a5" points="618.8,-96.7 625.6,-93.6 618.4,-91.8"/><a href="../proc/dintdy~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="631.6" y="-61.6" width="54" height="21.6"/><text x="658.6" y="-46.1">dintdy</text></a><path d="M458.2,-102.8C486.2,-94.4 531.8,-81.1 571.5,-70.8 588.5,-66.4 607.4,-62 623.2,-58.4"/><polygon fill="#8a93a5" points="623.4,-60.8 629.6,-56.9 622.3,-56.1"/><a href="../proc/dstoda.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="631.6" y="-21.6" width="54" height="21.6"/><text x="658.6" y="-6.1">dstoda</text></a><path d="M447.8,-99.6C473,-82.3 523.9,-49.5 571.5,-30.8 588.1,-24.3 607.2,-19.6 623.3,-16.4"/><polygon fill="#8a93a5" points="623.5,-18.8 629.9,-15.1 622.5,-14"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.6" y="-21.6" width="54" height="21.6"/><text x="808.6" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M686,-10.8C710.3,-10.8 746.5,-10.8 773.1,-10.8"/><polygon fill="#8a93a5" points="772.8,-13.3 779.8,-10.8 772.8,-8.4"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">subroutine</span> dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
+    <span class="k">procedure</span>(ode_f) :: f
+    <span class="k">procedure</span>(ode_jac) :: jac
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask
+    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: jt
+    <span class="k">integer</span> :: neq(*), iwork(liw)
+    <span class="k">real</span>(wp) :: y(*), t, rwork(lrw)
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*)
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)
+    <span class="k">call</span> legacy%dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
+<span class="k">end</span> <span class="k">subroutine</span> dlsoda</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

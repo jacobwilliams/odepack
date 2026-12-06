@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dgbfa &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_linalg.f90.html">odepack_linalg.F90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_linalg.html">odepack_linalg</a></div>
+<h1><span class="kind">subroutine</span>dgbfa<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dgbfa(<span class="intent attr-inout" title="intent(inout)">Abd</span>, <span class="intent attr-in" title="intent(in)">Lda</span>, <span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-in" title="intent(in)">Ml</span>, <span class="intent attr-in" title="intent(in)">Mu</span>, <span class="intent attr-inout" title="intent(inout)">Ipvt</span>, <span class="intent attr-out" title="intent(out)">Info</span>)</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-abd"><td class="name">Abd</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Lda,*)</span></td><td></td></tr>
+<tr id="variable-lda"><td class="name">Lda</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-n"><td class="name">N</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-ml"><td class="name">Ml</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-mu"><td class="name">Mu</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-ipvt"><td class="name">Ipvt</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-info"><td class="name">Info</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+<h3 id="name">NAME</h3>
+<p>dgbfa(3f) - [M_odepack::matrix] Factor a band matrix using Gaussian
+   elimination.</p>
+<div class="codehilite"><pre><code>subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
+real(kind=dp),intent(inout) :: Abd(Lda,*)
+integer,intent(in)    :: Lda
+integer,intent(in)    :: N
+integer,intent(in)    :: Ml
+integer,intent(in)    :: Mu
+integer,intent(inout) :: Ipvt(*)
+integer,intent(out)   :: Info
+</code></pre></div>
+<h3 id="description">DESCRIPTION</h3>
+<p>DGBFA factors a double precision band matrix by elimination.</p>
+<p>DGBFA is usually called by DGBCO, but it can be called
+   directly with a saving in time if  RCOND  is not needed.</p>
+<h3 id="on-entry">On Entry</h3>
+<dl>
+<dt>ABD</dt>
+<dd>contains the matrix in band storage.  The columns
+of the matrix are stored in the columns of  ABD  and
+the diagonals of the matrix are stored in rows
+ML+1 through 2*ML+MU+1 of  ABD .
+See the comments below for details.</dd>
+</dl>
+<dl>
+<dt>LDA</dt>
+<dd>the leading dimension of the array  ABD .
+LDA must be .GE. 2*ML + MU + 1 .</dd>
+</dl>
+<dl>
+<dt>N</dt>
+<dd>the order of the original matrix.</dd>
+</dl>
+<dl>
+<dt>ML</dt>
+<dd>number of diagonals below the main diagonal.
+0 .LE. ML &lt;  N .</dd>
+</dl>
+<dl>
+<dt>MU</dt>
+<dd>number of diagonals above the main diagonal.
+0 .LE. MU &lt;  N .
+More efficient if  ML .LE. MU .</dd>
+</dl>
+<h3 id="on-return">On Return</h3>
+<dl>
+<dt>ABD</dt>
+<dd>an upper triangular matrix in band storage and
+the multipliers which were used to obtain it.
+The factorization can be written  A = L*U  where
+L  is a product of permutation and unit lower
+triangular matrices and  U  is upper triangular.</dd>
+</dl>
+<dl>
+<dt>IPVT</dt>
+<dd>an integer vector of pivot indices.</dd>
+</dl>
+<p>INFO</p>
+<div class="codehilite"><pre><code>    = 0  normal value.
+    = K  if  U(K,K) .EQ. 0.0 .  This is not an error
+         condition for this subroutine, but it does
+         indicate that DGBSL will divide by zero if
+         called.  Use  RCOND  in DGBCO for a reliable
+         indication of singularity.
+</code></pre></div>
+<h4 id="band-storage">Band Storage</h4>
+<p>If  A  is a band matrix, the following program segment
+   will set up the input.</p>
+<div class="codehilite"><pre><code>   ML = (band width below the diagonal)
+   MU = (band width above the diagonal)
+   M = ML + MU + 1
+   DO J = 1, N
+        I1 = MAX(1, J-MU)
+        I2 = MIN(N, J+ML)
+        DO I = I1, I2
+            K = I - J + M
+            ABD(K,J) = A(I,J)
+        end do
+   end do
+</code></pre></div>
+<p>This uses rows ML+1 through 2<em>ML+MU+1 of ABD.
+   In addition, the first ML rows in ABD are used for
+   elements generated during the triangularization.
+   The total number of rows needed in ABD is 2</em>ML+MU+1.
+   The ML+MU by ML+MU upper left triangle and the
+   ML by ML lower right triangle are not referenced.</p>
+<h3 id="references">REFERENCES</h3>
+<p>J. J. Dongarra, J. R. Bunch, C. B. Moler, and G. W.
+   Stewart, LINPACK Users&rsquo; Guide, SIAM, 1979.</p>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../proc/idamax.html">idamax</a></li><li><a href="../proc/dscal.html">dscal</a></li><li><a href="../proc/daxpy.html">daxpy</a></li></ul>
+<div class="graph"><svg width="154pt" height="110pt"
+ viewBox="0 0 154 110" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 105.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dgbfa.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-61.6" width="54" height="21.6"/><text x="27" y="-46.1">dgbfa</text></a><a href="../proc/idamax.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="90" y="-101.6" width="56.3" height="21.6"/><text x="118.2" y="-86.1">idamax</text></a><path d="M54.3,-62.6C63.7,-66.8 74.4,-71.6 84.3,-76.1"/><polygon fill="#8a93a5" points="83.2,-78.3 90.6,-78.9 85.2,-73.8"/><a href="../proc/dscal.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="91.2" y="-61.6" width="54" height="21.6"/><text x="118.2" y="-46.1">dscal</text></a><path d="M54.7,-50.8C63.5,-50.8 73.3,-50.8 82.5,-50.8"/><polygon fill="#8a93a5" points="82.2,-53.3 89.2,-50.8 82.2,-48.4"/><a href="../proc/daxpy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="91.2" y="-21.6" width="54" height="21.6"/><text x="118.2" y="-6.1">daxpy</text></a><path d="M54.3,-39C63.7,-34.8 74.4,-30 84.3,-25.5"/><polygon fill="#8a93a5" points="85.2,-27.8 90.6,-22.7 83.2,-23.3"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dainvg.html">dainvg</a></li><li><a href="../proc/dprepj.html">dprepj</a></li><li><a href="../proc/dprepji.html">dprepji</a></li><li><a href="../proc/dprja.html">dprja</a></li></ul>
+<div class="graph"><svg width="564pt" height="150pt"
+ viewBox="0 0 564 150" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 145.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dgbfa.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-81.6" width="54" height="21.6"/><text x="27" y="-66.1">dgbfa</text></a><a href="../proc/dainvg.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-141.6" width="54" height="21.6"/><text x="117" y="-126.1">dainvg</text></a><path d="M99.4,-119.5C86.1,-110.4 67.1,-97.5 52.1,-87.2"/><polygon fill="#8a93a5" points="53.5,-85.2 46.3,-83.3 50.7,-89.3"/><a href="../proc/dprepj.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-101.6" width="54" height="21.6"/><text x="117" y="-86.1">dprepj</text></a><path d="M89.6,-84.8C81.3,-82.9 72,-80.8 63.2,-78.8"/><polygon fill="#8a93a5" points="63.8,-76.4 56.5,-77.3 62.8,-81.2"/><a href="../proc/dprepji.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-61.6" width="54" height="21.6"/><text x="117" y="-46.1">dprepji</text></a><path d="M89.6,-56.8C81.3,-58.7 72,-60.8 63.2,-62.8"/><polygon fill="#8a93a5" points="62.8,-60.4 56.5,-64.3 63.8,-65.2"/><a href="../proc/dprja.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-21.6" width="54" height="21.6"/><text x="117" y="-6.1">dprja</text></a><path d="M99.4,-22.1C86.1,-31.2 67.1,-44.1 52.1,-54.4"/><polygon fill="#8a93a5" points="50.7,-52.3 46.3,-58.3 53.5,-56.4"/><a href="../proc/dlsodi~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="180" y="-141.6" width="54" height="21.6"/><text x="207" y="-126.1">dlsodi</text></a><path d="M179.6,-130.8C171.2,-130.8 161.7,-130.8 152.7,-130.8"/><polygon fill="#8a93a5" points="152.9,-128.4 145.9,-130.8 152.9,-133.3"/><a href="../proc/solver_dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="270" y="-141.6" width="195.7" height="21.6"/><text x="420.6" y="-126.1" fill="white">solver_dlsodi</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M277.2,-141.6H375.5V-120H277.2A7.2,7.2 0 0 1 270,-127.2V-134.4A7.2,7.2 0 0 1 277.2,-141.6Z"/><text x="322.7" y="-126.1" fill="white">odepack_solver</text></a><path d="M269.9,-130.8C260.2,-130.8 250.9,-130.8 242.5,-130.8"/><polygon fill="#8a93a5" points="242.7,-128.4 235.7,-130.8 242.7,-133.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="501.7" y="-141.6" width="54" height="21.6"/><text x="528.7" y="-126.1" fill="white">...</text><path stroke-dasharray="5,2" d="M501.5,-130.8C493.6,-130.8 484.4,-130.8 474.5,-130.8"/><polygon fill="#8a93a5" points="474.7,-128.4 467.7,-130.8 474.7,-133.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
+    <span class="c">!</span>
+    <span class="k">integer</span> , <span class="k">intent</span>(in) :: Lda
+    <span class="k">real</span>(wp) , <span class="k">intent</span>(inout) :: Abd(Lda,*)
+    <span class="k">integer</span> , <span class="k">intent</span>(in) :: N
+    <span class="k">integer</span> , <span class="k">intent</span>(in) :: Ml
+    <span class="k">integer</span> , <span class="k">intent</span>(in) :: Mu
+    <span class="k">integer</span> , <span class="k">intent</span>(inout) :: Ipvt(*)
+    <span class="k">integer</span> , <span class="k">intent</span>(out) :: Info
+    <span class="c">!</span>
+    <span class="k">integer</span> :: i , i0 , j , j0 , j1 , ju , jz , k , kp1 , l , lm , m , mm , nm1
+    <span class="k">real</span>(wp) :: t
+    <span class="c">!</span>
+    m = Ml + Mu + <span class="n">1</span>
+    Info = <span class="n">0</span>
+    <span class="c">!</span>
+    <span class="c">!      ZERO INITIAL FILL-IN COLUMNS</span>
+    <span class="c">!</span>
+    j0 = Mu + <span class="n">2</span>
+    j1 = <span class="k">min</span>(N,m) - <span class="n">1</span>
+    <span class="k">if</span> ( j1&gt;=j0 ) <span class="k">then</span>
+        <span class="k">do</span> jz = j0 , j1
+            i0 = m + <span class="n">1</span> - jz
+            <span class="k">do</span> i = i0 , Ml
+                Abd(i,jz) = <span class="n">0.0_wp</span>
+            <span class="k">end</span> <span class="k">do</span>
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">end</span> <span class="k">if</span>
+    jz = j1
+    ju = <span class="n">0</span>
+    <span class="c">!</span>
+    <span class="c">!      GAUSSIAN ELIMINATION WITH PARTIAL PIVOTING</span>
+    <span class="c">!</span>
+    nm1 = N - <span class="n">1</span>
+    <span class="k">if</span> ( nm1&gt;=<span class="n">1</span> ) <span class="k">then</span>
+        <span class="k">do</span> k = <span class="n">1</span> , nm1
+            kp1 = k + <span class="n">1</span>
+            <span class="c">!</span>
+            <span class="c">!         ZERO NEXT FILL-IN COLUMN</span>
+            <span class="c">!</span>
+            jz = jz + <span class="n">1</span>
+            <span class="k">if</span> ( jz&lt;=N ) <span class="k">then</span>
+                <span class="k">if</span> ( Ml&gt;=<span class="n">1</span> ) <span class="k">then</span>
+                    <span class="k">do</span> i = <span class="n">1</span> , Ml
+                        Abd(i,jz) = <span class="n">0.0_wp</span>
+                    <span class="k">end</span> <span class="k">do</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="c">!</span>
+            <span class="c">!         FIND L = PIVOT INDEX</span>
+            <span class="c">!</span>
+            lm = <span class="k">min</span>(Ml,N-k)
+            l = idamax(lm+<span class="n">1</span>,Abd(m,k),<span class="n">1</span>) + m - <span class="n">1</span>
+            Ipvt(k) = l + k - m
+            <span class="c">!</span>
+            <span class="c">!         ZERO PIVOT IMPLIES THIS COLUMN ALREADY TRIANGULARIZED</span>
+            <span class="c">!</span>
+            <span class="k">if</span> ( Abd(l,k)==<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                Info = k
+            <span class="k">else</span>
+                <span class="c">!</span>
+                <span class="c">!            INTERCHANGE IF NECESSARY</span>
+                <span class="c">!</span>
+                <span class="k">if</span> ( l/=m ) <span class="k">then</span>
+                    t = Abd(l,k)
+                    Abd(l,k) = Abd(m,k)
+                    Abd(m,k) = t
+                <span class="k">end</span> <span class="k">if</span>
+                <span class="c">!</span>
+                <span class="c">!            COMPUTE MULTIPLIERS</span>
+                <span class="c">!</span>
+                t = -<span class="n">1.0_wp</span>/Abd(m,k)
+                <span class="k">call</span> dscal(lm,t,Abd(m+<span class="n">1</span>,k),<span class="n">1</span>)
+                <span class="c">!</span>
+                <span class="c">!            ROW ELIMINATION WITH COLUMN INDEXING</span>
+                <span class="c">!</span>
+                ju = <span class="k">min</span>(<span class="k">max</span>(ju,Mu+Ipvt(k)),N)
+                mm = m
+                <span class="k">if</span> ( ju&gt;=kp1 ) <span class="k">then</span>
+                    <span class="k">do</span> j = kp1 , ju
+                        l = l - <span class="n">1</span>
+                        mm = mm - <span class="n">1</span>
+                        t = Abd(l,j)
+                        <span class="k">if</span> ( l/=mm ) <span class="k">then</span>
+                            Abd(l,j) = Abd(mm,j)
+                            Abd(mm,j) = t
+                        <span class="k">end</span> <span class="k">if</span>
+                        <span class="k">call</span> daxpy(lm,t,Abd(m+<span class="n">1</span>,k),<span class="n">1</span>,Abd(mm+<span class="n">1</span>,j),<span class="n">1</span>)
+                    <span class="k">end</span> <span class="k">do</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">end</span> <span class="k">if</span>
+    Ipvt(N) = N
+    <span class="k">if</span> ( Abd(m,N)==<span class="n">0.0_wp</span> ) Info = N
+<span class="k">end</span> <span class="k">subroutine</span> dgbfa</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

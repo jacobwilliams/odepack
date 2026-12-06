@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drchek &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_core.f90.html">odepack_core.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_core.html">odepack_core</a></div>
+<h1><span class="kind">subroutine</span>drchek<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> drchek(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-in" title="intent(in)">Job</span>, Neq, Y, <span class="intent attr-in" title="intent(in)">Yh</span>, <span class="intent attr-in" title="intent(in)">Nyh</span>, G0, G1, Gx, <span class="intent attr-inout" title="intent(inout)">Jroot</span>, <span class="intent attr-out" title="intent(out)">Irt</span>)</div>
+<div class="doc">
+<p>This routine checks for the presence of a root in the vicinity of
+the current T, in a manner depending on the input flag JOB.  It calls
+Subroutine DROOTS to locate the root as precisely as possible.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-job"><td class="name">Job</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-neq"><td class="name">Neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-yh"><td class="name">Yh</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Nyh,*)</span></td><td></td></tr>
+<tr id="variable-nyh"><td class="name">Nyh</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-g0"><td class="name">G0</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-g1"><td class="name">G1</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-gx"><td class="name">Gx</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-jroot"><td class="name">Jroot</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-irt"><td class="name">Irt</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<p>In addition to variables described previously, DRCHEK
+uses the following for communication:</p>
+<dl>
+<dt>JOB</dt>
+<dd>integer flag indicating type of call:</dd>
+</dl>
+<table>
+<thead>
+<tr>
+<th>JOB</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>means the problem is being initialized, and DRCHEK</td>
+</tr>
+<tr>
+<td>is to look for a root at or very near the initial T.</td>
+<td></td>
+</tr>
+<tr>
+<td>!</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>means a continuation call to the solver was just</td>
+</tr>
+<tr>
+<td>made, and DRCHEK is to check for a root in the</td>
+<td></td>
+</tr>
+<tr>
+<td>relevant part of the step dlsr taken.</td>
+<td></td>
+</tr>
+<tr>
+<td>!</td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>means a successful step was just taken, and DRCHEK</td>
+</tr>
+<tr>
+<td>is to look for a root in the interval of the step.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<dl>
+<dt>G0</dt>
+<dd>array of length NG, containing the value of g at T = T0.
+G0 is input for JOB .ge. 2, and output in all cases.</dd>
+</dl>
+<dl>
+<dt>G1,GX</dt>
+<dd>arrays of length NG for work space.</dd>
+</dl>
+<dl>
+<dt>IRT</dt>
+<dd>completion flag:</dd>
+</dl>
+<table>
+<thead>
+<tr>
+<th>IRT</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>means no root was found.</td>
+</tr>
+<tr>
+<td>-1</td>
+<td>means JOB = 1 and a root was found too near to T.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>means a legitimate root was found (JOB = 2 or 3).</td>
+</tr>
+</tbody>
+</table>
+<p>On return, T0 is the root location, and Y is the
+corresponding solution vector.</p>
+<dl>
+<dt>T0</dt>
+<dd>value of T at one endpoint of interval of interest.  Only
+roots beyond T0 in the direction of integration are sought.</dd>
+</dl>
+<p>T0 is input if JOB .ge. 2, and output in all cases.</p>
+<p>T0 is updated by DRCHEK, whether a root is found or not.</p>
+<dl>
+<dt>TLAST</dt>
+<dd>dlsr value of T returned by the solver (input only).</dd>
+</dl>
+<dl>
+<dt>TOUTC</dt>
+<dd>copy of TOUT (input only).</dd>
+</dl>
+<dl>
+<dt>IRFND</dt>
+<dd>input flag showing whether the dlsr step taken had a root.
+IRFND = 1 if it did, = 0 if not.</dd>
+</dl>
+<dl>
+<dt>ITASKC</dt>
+<dd>copy of ITASK (input only).</dd>
+</dl>
+<dl>
+<dt>NGC</dt>
+<dd>copy of NG (input only).</dd>
+</dl>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../proc/dintdy~2.html">dintdy</a></li><li><a href="../type/odepack_class.html#boundprocedure-call_ode_g">call_ode_g</a></li><li>droots</li></ul>
+<div class="graph"><svg width="465pt" height="70pt"
+ viewBox="0 0 465 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/drchek.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">drchek</text></a><a href="../proc/dintdy~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="151.8" y="-61.6" width="54" height="21.6"/><text x="178.8" y="-46.1">dintdy</text></a><path d="M54.8,-34.4C79.5,-37.7 116.3,-42.6 143.2,-46.2"/><polygon fill="#8a93a5" points="142.8,-48.6 150,-47.1 143.4,-43.7"/><a href="../proc/call_ode_g.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-21.6" width="177.7" height="21.6"/><text x="229" y="-6.1" fill="white">call_ode_g</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-21.6H190.4V0H97.2A7.2,7.2 0 0 1 90,-7.2V-14.4A7.2,7.2 0 0 1 97.2,-21.6Z"/><text x="140.2" y="-6.1" fill="white">odepack_class</text></a><path d="M54.8,-27.2C63.7,-26 74.3,-24.6 85.3,-23.1"/><polygon fill="#8a93a5" points="85.4,-25.6 92,-22.3 84.7,-20.8"/><a href="../proc/xerrwd~2.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="303.7" y="-61.6" width="153.8" height="21.6"/><text x="430.8" y="-46.1" fill="white">xerrwd</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M310.9,-61.6H404.1V-40H310.9A7.2,7.2 0 0 1 303.7,-47.2V-54.4A7.2,7.2 0 0 1 310.9,-61.6Z"/><text x="353.9" y="-46.1" fill="white">odepack_class</text></a><path d="M206,-50.8C228.8,-50.8 263.2,-50.8 295.4,-50.8"/><polygon fill="#8a93a5" points="295,-53.3 302,-50.8 295,-48.4"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dlsodar~2.html">dlsodar</a></li><li><a href="../proc/dlsodkr~2.html">dlsodkr</a></li></ul>
+<div class="graph"><svg width="488pt" height="70pt"
+ viewBox="0 0 488 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/drchek.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">drchek</text></a><a href="../proc/dlsodar~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-61.6" width="57" height="21.6"/><text x="118.5" y="-46.1">dlsodar</text></a><path d="M89.7,-44.6C81.3,-42.7 71.9,-40.6 63.1,-38.7"/><polygon fill="#8a93a5" points="63.7,-36.3 56.4,-37.1 62.7,-41.1"/><a href="../proc/dlsodkr~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90.4" y="-21.6" width="56.3" height="21.6"/><text x="118.5" y="-6.1">dlsodkr</text></a><path d="M90.2,-16.9C81.6,-18.8 72,-21 63,-23"/><polygon fill="#8a93a5" points="62.6,-20.5 56.3,-24.5 63.7,-25.3"/><a href="../proc/solver_dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="183" y="-61.6" width="204.4" height="21.6"/><text x="338" y="-46.1" fill="white">solver_dlsodar</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M190.2,-61.6H288.5V-40H190.2A7.2,7.2 0 0 1 183,-47.2V-54.4A7.2,7.2 0 0 1 190.2,-61.6Z"/><text x="235.8" y="-46.1" fill="white">odepack_solver</text></a><path d="M182.7,-50.8C173.3,-50.8 164.2,-50.8 156,-50.8"/><polygon fill="#8a93a5" points="156,-48.4 149,-50.8 156,-53.3"/><a href="../proc/solver_dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="183.4" y="-21.6" width="203.7" height="21.6"/><text x="338" y="-6.1" fill="white">solver_dlsodkr</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M190.6,-21.6H288.9V0H190.6A7.2,7.2 0 0 1 183.4,-7.2V-14.4A7.2,7.2 0 0 1 190.6,-21.6Z"/><text x="236.1" y="-6.1" fill="white">odepack_solver</text></a><path d="M183.2,-10.8C173.4,-10.8 164,-10.8 155.6,-10.8"/><polygon fill="#8a93a5" points="155.6,-8.4 148.6,-10.8 155.6,-13.3"/><a href="../proc/dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="423.4" y="-61.6" width="57" height="21.6"/><text x="452" y="-46.1">dlsodar</text></a><path d="M423,-50.8C415.1,-50.8 405.9,-50.8 396.1,-50.8"/><polygon fill="#8a93a5" points="396.3,-48.4 389.3,-50.8 396.3,-53.3"/><a href="../proc/dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="423.8" y="-21.6" width="56.3" height="21.6"/><text x="452" y="-6.1">dlsodkr</text></a><path d="M423.4,-10.8C415.3,-10.8 405.9,-10.8 395.9,-10.8"/><polygon fill="#8a93a5" points="396,-8.4 389,-10.8 396,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> drchek(me,Job,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
+    <span class="c">!</span>
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver state</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Job
+    <span class="k">integer</span>             :: Neq(*)
+    <span class="k">real</span>(wp)       :: Y(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(in)  :: Nyh
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Yh(Nyh,*)
+    <span class="k">real</span>(wp)       :: G0(*)
+    <span class="k">real</span>(wp)       :: G1(*)
+    <span class="k">real</span>(wp)       :: Gx(*)
+    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: Jroot(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(out) :: Irt
+
+    <span class="k">real</span>(wp)       :: hming, t1, temp1, temp2, x
+    <span class="k">integer</span>             :: i, iflag, jflag
+    <span class="k">logical</span>             :: zroot
+
+    Irt = <span class="n">0</span>
+    <span class="k">do</span> i = <span class="n">1</span>, me%dlsr%ngc
+        Jroot(i) = <span class="n">0</span>
+    <span class="k">end</span> <span class="k">do</span>
+    hming = (<span class="k">abs</span>(me%dls1%tn)+<span class="k">abs</span>(me%dls1%h))*me%dls1%uround*<span class="n">100.0_wp</span>
+
+    <span class="k">select</span> <span class="k">case</span> (Job)
+    <span class="k">case</span> (<span class="n">2</span>)
+
+        <span class="k">if</span> ( me%dlsr%irfnd/=<span class="n">0</span> ) <span class="k">then</span>
+            <span class="c">!  If a root was found on the previous step, evaluate G0 = g(T0). -------</span>
+            <span class="k">call</span> dintdy(me,me%dlsr%t0,<span class="n">0</span>,Yh,Nyh,Y,iflag)
+            <span class="k">call</span> me%call_ode_g(Neq,me%dlsr%t0,Y,me%dlsr%ngc,G0)
+            me%dlsr%nge = me%dlsr%nge + <span class="n">1</span>
+            zroot = <span class="k">.false.</span>
+            <span class="k">do</span> i = <span class="n">1</span>, me%dlsr%ngc
+                <span class="k">if</span> ( <span class="k">abs</span>(G0(i))&lt;=<span class="n">0.0_wp</span> ) zroot = <span class="k">.true.</span>
+            <span class="k">end</span> <span class="k">do</span>
+            <span class="k">if</span> ( zroot ) <span class="k">then</span>
+                <span class="c">!  g has a zero at T0.  Look at g at T + (small increment). -------------</span>
+                temp1 = <span class="k">sign</span>(hming,me%dls1%h)
+                me%dlsr%t0 = me%dlsr%t0 + temp1
+                <span class="k">if</span> ( (me%dlsr%t0-me%dls1%tn)*me%dls1%h&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                    <span class="k">call</span> dintdy(me,me%dlsr%t0,<span class="n">0</span>,Yh,Nyh,Y,iflag)
+                <span class="k">else</span>
+                    temp2 = temp1/me%dls1%h
+                    <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                        Y(i) = Y(i) + temp2*Yh(i,<span class="n">2</span>)
+                    <span class="k">end</span> <span class="k">do</span>
+                <span class="k">end</span> <span class="k">if</span>
+                <span class="k">call</span> me%call_ode_g(Neq,me%dlsr%t0,Y,me%dlsr%ngc,G0)
+                me%dlsr%nge = me%dlsr%nge + <span class="n">1</span>
+                zroot = <span class="k">.false.</span>
+                <span class="k">do</span> i = <span class="n">1</span>, me%dlsr%ngc
+                    <span class="k">if</span> ( <span class="k">abs</span>(G0(i))&lt;=<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                        Jroot(i) = <span class="n">1</span>
+                        zroot = <span class="k">.true.</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                <span class="k">end</span> <span class="k">do</span>
+                <span class="k">if</span> ( zroot ) <span class="k">then</span>
+                    <span class="c">!  g has a zero at T0 and also close to T0.  Return root. ---------------</span>
+                    Irt = <span class="n">1</span>
+                    <span class="k">return</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="c">!  G0 has no zero components.  Proceed to check relevant interval. ------</span>
+        <span class="k">if</span> ( me%dls1%tn==me%dlsr%tlast ) <span class="k">then</span>
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">case</span> (<span class="n">3</span>)
+    <span class="k">case</span> default
+        <span class="c">!</span>
+        <span class="c">!  Evaluate g at initial T, and check for zero values. ------------------</span>
+        me%dlsr%t0 = me%dls1%tn
+        <span class="k">call</span> me%call_ode_g(Neq,me%dlsr%t0,Y,me%dlsr%ngc,G0)
+        me%dlsr%nge = <span class="n">1</span>
+        zroot = <span class="k">.false.</span>
+        <span class="k">do</span> i = <span class="n">1</span>, me%dlsr%ngc
+            <span class="k">if</span> ( <span class="k">abs</span>(G0(i))&lt;=<span class="n">0.0_wp</span> ) zroot = <span class="k">.true.</span>
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="k">if</span> ( zroot ) <span class="k">then</span>
+            <span class="c">!  g has a zero at T.  Look at g at T + (small increment). --------------</span>
+            temp2 = <span class="k">max</span>(hming/<span class="k">abs</span>(me%dls1%h),<span class="n">0.1_wp</span>)
+            temp1 = temp2*me%dls1%h
+            me%dlsr%t0 = me%dlsr%t0 + temp1
+            <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                Y(i) = Y(i) + temp2*Yh(i,<span class="n">2</span>)
+            <span class="k">end</span> <span class="k">do</span>
+            <span class="k">call</span> me%call_ode_g(Neq,me%dlsr%t0,Y,me%dlsr%ngc,G0)
+            me%dlsr%nge = me%dlsr%nge + <span class="n">1</span>
+            zroot = <span class="k">.false.</span>
+            <span class="k">do</span> i = <span class="n">1</span>, me%dlsr%ngc
+                <span class="k">if</span> ( <span class="k">abs</span>(G0(i))&lt;=<span class="n">0.0_wp</span> ) zroot = <span class="k">.true.</span>
+            <span class="k">end</span> <span class="k">do</span>
+            <span class="k">if</span> ( zroot ) <span class="k">then</span>
+                <span class="c">!  g has a zero at T and also close to T.  Take error return. -----------</span>
+                Irt = -<span class="n">1</span>
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">end</span> <span class="k">if</span>
+
+        <span class="k">return</span>
+    endselect
+    <span class="c">!</span>
+    <span class="c">!  Set T1 to TN or TOUTC, whichever comes first, and get g at T1. -------</span>
+    <span class="k">if</span> ( me%dlsr%itaskc/=<span class="n">2</span> <span class="k">.and.</span> me%dlsr%itaskc/=<span class="n">3</span> <span class="k">.and.</span> me%dlsr%itaskc/=<span class="n">5</span> <span class="k">.and.</span> &amp;
+         (me%dlsr%toutc-me%dls1%tn)*me%dls1%h&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+        <span class="c">! TOUT is inside the last step: check for roots up to TOUT only</span>
+        t1 = me%dlsr%toutc
+        <span class="k">if</span> ( (t1-me%dlsr%t0)*me%dls1%h&lt;=<span class="n">0.0_wp</span> ) <span class="k">then</span>
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">call</span> dintdy(me,t1,<span class="n">0</span>,Yh,Nyh,Y,iflag)
+    <span class="k">else</span>
+        t1 = me%dls1%tn
+        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+            Y(i) = Yh(i,<span class="n">1</span>)
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">call</span> me%call_ode_g(Neq,t1,Y,me%dlsr%ngc,G1)
+    me%dlsr%nge = me%dlsr%nge + <span class="n">1</span>
+    <span class="c">!  Call DROOTS to search for root in interval from T0 to T1. ------------</span>
+    jflag = <span class="n">0</span>
+    <span class="k">do</span>
+        <span class="k">call</span> droots(me,me%dlsr%ngc,hming,jflag,me%dlsr%t0,t1,G0,G1,Gx,x,Jroot)
+        <span class="k">if</span> ( jflag&gt;<span class="n">1</span> ) <span class="k">then</span>
+            me%dlsr%t0 = x
+            <span class="c">!X!call dcopy(dlsr%ngc,Gx,1,G0,1)</span>
+            G0(<span class="n">1</span>:me%dlsr%ngc) = Gx(<span class="n">1</span>:me%dlsr%ngc)<span class="c">!X!</span>
+            <span class="k">if</span> ( jflag/=<span class="n">4</span> ) <span class="k">exit</span>
+            <span class="k">return</span>
+        <span class="k">else</span>
+            <span class="k">call</span> dintdy(me,x,<span class="n">0</span>,Yh,Nyh,Y,iflag)
+            <span class="k">call</span> me%call_ode_g(Neq,x,Y,me%dlsr%ngc,Gx)
+            me%dlsr%nge = me%dlsr%nge + <span class="n">1</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span> <span class="k">do</span>
+    <span class="c">!  Found a root.  Interpolate to X and return. --------------------------</span>
+    <span class="k">call</span> dintdy(me,x,<span class="n">0</span>,Yh,Nyh,Y,iflag)
+    Irt = <span class="n">1</span>
+
+<span class="k">end</span> <span class="k">subroutine</span> drchek</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

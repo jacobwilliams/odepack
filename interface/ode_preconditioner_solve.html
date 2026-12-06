@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ode_preconditioner_solve &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a class="here" href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><ul data-list="absint"></ul>
+<h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack.f90.html">odepack.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack.html">odepack</a></div>
+<h1><span class="kind">abstract interface</span>ode_preconditioner_solve</h1>
+<div class="sig"><span class="k">subroutine</span> ode_preconditioner_solve(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-in" title="intent(in)">t</span>, <span class="intent attr-in" title="intent(in)">y</span>, <span class="intent attr-in" title="intent(in)">fty</span>, <span class="intent attr-inout" title="intent(inout)">wk</span>, <span class="intent attr-in" title="intent(in)">hl0</span>, <span class="intent attr-inout" title="intent(inout)">wpre</span>, <span class="intent attr-inout" title="intent(inout)">iwp</span>, <span class="intent attr-inout" title="intent(inout)">b</span>, <span class="intent attr-in" title="intent(in)">lr</span>, <span class="intent attr-out" title="intent(out)">ier</span>)</div>
+<div class="doc">
+<p>Krylov solvers: solve P x = b, with P the left (lr = 1) or right
+(lr = 2) preconditioner, the preconditioner P (lr = 3, PCG and
+PCGS), or an approximation of I - hl0*df/dy (lr = 0,
+ODE_PRECONDITIONER_ONLY); x is returned in b.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/ode_solver.html">ode_solver</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-t"><td class="name">t</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-y"><td class="name">y</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(:)</span></td><td></td></tr>
+<tr id="variable-fty"><td class="name">fty</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(:)</span></td><td><p>f(t,y)</p></td></tr>
+<tr id="variable-wk"><td class="name">wk</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(:)</span></td><td><p>work space</p></td></tr>
+<tr id="variable-hl0"><td class="name">hl0</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-wpre"><td class="name">wpre</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(:)</span></td><td><p>the preconditioner data (lwp)</p></td></tr>
+<tr id="variable-iwp"><td class="name">iwp</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(:)</span></td><td><p>the preconditioner data (liwp)</p></td></tr>
+<tr id="variable-b"><td class="name">b</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(:)</span></td><td><p>the right-hand side, then the solution</p></td></tr>
+<tr id="variable-lr"><td class="name">lr</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-ier"><td class="name">ier</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td><p>0, &gt; 0 (a recoverable error: a smaller step
+is tried) or &lt; 0 (stop)</p></td></tr>
+</tbody>
+</table>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code>    <span class="k">subroutine</span> ode_preconditioner_solve(me, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+        <span class="d">!! Krylov solvers: solve P x = b, with P the left (lr = 1) or right</span>
+        <span class="d">!! (lr = 2) preconditioner, the preconditioner P (lr = 3, PCG and</span>
+        <span class="d">!! PCGS), or an approximation of I - hl0*df/dy (lr = 0,</span>
+        <span class="d">!! ODE_PRECONDITIONER_ONLY); x is returned in b.</span>
+        <span class="k">import</span> :: ode_solver, wp
+        <span class="k">implicit</span> <span class="k">none</span>
+        <span class="k">class</span>(ode_solver), <span class="k">intent</span>(inout) :: me
+        <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: t
+        <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: y(:)
+        <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: fty(:)     <span class="d">!! f(t,y)</span>
+        <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: wk(:)   <span class="d">!! work space</span>
+        <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: hl0
+        <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: wpre(:)   <span class="d">!! the preconditioner data (lwp)</span>
+        <span class="k">integer</span>, <span class="k">intent</span>(inout) :: iwp(:)    <span class="d">!! the preconditioner data (liwp)</span>
+        <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: b(:)    <span class="d">!! the right-hand side, then the solution</span>
+        <span class="k">integer</span>, <span class="k">intent</span>(in) :: lr
+        <span class="k">integer</span>, <span class="k">intent</span>(out) :: ier         <span class="d">!! 0, &gt; 0 (a recoverable error: a smaller step</span>
+                                            <span class="d">!! is tried) or &lt; 0 (stop)</span>
+    <span class="k">end</span> <span class="k">subroutine</span> ode_preconditioner_solve</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

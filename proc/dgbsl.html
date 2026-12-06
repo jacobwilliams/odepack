@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dgbsl &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_linalg.f90.html">odepack_linalg.F90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_linalg.html">odepack_linalg</a></div>
+<h1><span class="kind">subroutine</span>dgbsl<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dgbsl(<span class="intent attr-in" title="intent(in)">Abd</span>, <span class="intent attr-in" title="intent(in)">Lda</span>, <span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-in" title="intent(in)">Ml</span>, <span class="intent attr-in" title="intent(in)">Mu</span>, <span class="intent attr-in" title="intent(in)">Ipvt</span>, <span class="intent attr-inout" title="intent(inout)">B</span>, <span class="intent attr-in" title="intent(in)">Job</span>)</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-abd"><td class="name">Abd</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Lda,*)</span></td><td></td></tr>
+<tr id="variable-lda"><td class="name">Lda</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-n"><td class="name">N</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-ml"><td class="name">Ml</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-mu"><td class="name">Mu</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-ipvt"><td class="name">Ipvt</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-b"><td class="name">B</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-job"><td class="name">Job</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+<h3 id="name">NAME</h3>
+<p>dgbsl(3f) - [M_odepack::Matrix] Solve the real band system A<em>X=B or
+              TRANS(A)</em>X=B using the factors computed by DGBCO(3f) or DGBFA().</p>
+<h3 id="synopsis">SYNOPSIS</h3>
+<div class="codehilite"><pre><code>     subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
+
+     integer,intent(in)          :: Lda
+     real(kind=dp)               :: Abd(Lda,*)
+     integer,intent(in)          :: N
+     integer,intent(in)          :: Ml
+     integer,intent(in)          :: Mu
+     integer,intent(in)          :: Ipvt(*)
+     real(kind=dp),intent(inout) :: B(*)
+     integer,intent(in)          :: Job
+</code></pre></div>
+<h3 id="description">DESCRIPTION</h3>
+<div class="codehilite"><pre><code> DGBSL solves the double precision band system
+
+      A * X = B  or  TRANS(A) * X = B
+
+ using the factors computed by DGBCO or DGBFA.
+
+ To compute  INVERSE(A) * C  where  C  is a matrix
+ with  P  columns
+
+       CALL DGBCO(ABD,LDA,N,ML,MU,IPVT,RCOND,Z)
+       IF (RCOND is too small) GO TO ...
+       DO J = 1, P
+          CALL DGBSL(ABD,LDA,N,ML,MU,IPVT,C(1,J),0)
+       end do
+</code></pre></div>
+<h3 id="error-condition">Error Condition</h3>
+<div class="codehilite"><pre><code> A division by zero will occur if the input factor contains a
+ zero on the diagonal.  Technically this indicates singularity
+ but it is often caused by improper arguments or improper
+ setting of LDA .  It will not occur if the subroutines are
+ called correctly and if DGBCO has set RCOND .GT. 0.0
+ or DGBFA has set INFO .EQ. 0 .
+</code></pre></div>
+<h3 id="on-entry">ON ENTRY</h3>
+<dl>
+<dt>ABD</dt>
+<dd>the output from DGBCO(3f) or DGBFA(3f).</dd>
+</dl>
+<dl>
+<dt>LDA</dt>
+<dd>the leading dimension of the array ABD .</dd>
+</dl>
+<dl>
+<dt>N</dt>
+<dd>the order of the original matrix.</dd>
+</dl>
+<dl>
+<dt>ML</dt>
+<dd>number of diagonals below the main diagonal.</dd>
+</dl>
+<dl>
+<dt>MU</dt>
+<dd>number of diagonals above the main diagonal.</dd>
+</dl>
+<dl>
+<dt>IPVT</dt>
+<dd>the pivot vector from DGBCO(3f) or DGBFA(3f).</dd>
+</dl>
+<dl>
+<dt>B</dt>
+<dd>the right hand side vector.</dd>
+</dl>
+<p>JOB
+   :
+        = 0         to solve  A<em>X = B ,
+        = nonzero   to solve  TRANS(A)</em>X = B , where
+                            TRANS(A)  is the transpose.</p>
+<h3 id="on-return">ON RETURN</h3>
+<dl>
+<dt>B</dt>
+<dd>the solution vector  X .</dd>
+</dl>
+<h3 id="references">REFERENCES</h3>
+<p>J. J. Dongarra, J. R. Bunch, C. B. Moler, and G. W.
+   Stewart, LINPACK Users&rsquo; Guide, SIAM, 1979.</p>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../proc/ddot.html">ddot</a></li><li><a href="../proc/daxpy.html">daxpy</a></li></ul>
+<div class="graph"><svg width="152pt" height="70pt"
+ viewBox="0 0 152 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dgbsl.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">dgbsl</text></a><a href="../proc/ddot.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="90" y="-61.6" width="54" height="21.6"/><text x="117" y="-46.1">ddot</text></a><path d="M54.9,-36.9C63.2,-38.8 72.6,-40.9 81.4,-42.9"/><polygon fill="#8a93a5" points="80.7,-45.3 88.1,-44.5 81.8,-40.5"/><a href="../proc/daxpy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-21.6" width="54" height="21.6"/><text x="117" y="-6.1">daxpy</text></a><path d="M54.9,-24.7C63.2,-22.8 72.6,-20.7 81.4,-18.7"/><polygon fill="#8a93a5" points="81.8,-21.1 88.1,-17.1 80.7,-16.3"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dainvg.html">dainvg</a></li><li><a href="../proc/dsolsy.html">dsolsy</a></li></ul>
+<div class="graph"><svg width="564pt" height="70pt"
+ viewBox="0 0 564 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dgbsl.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">dgbsl</text></a><a href="../proc/dainvg.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-61.6" width="54" height="21.6"/><text x="117" y="-46.1">dainvg</text></a><path d="M89.6,-44.8C81.3,-42.9 72,-40.8 63.2,-38.8"/><polygon fill="#8a93a5" points="63.8,-36.4 56.5,-37.3 62.8,-41.2"/><a href="../proc/dsolsy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-21.6" width="54" height="21.6"/><text x="117" y="-6.1">dsolsy</text></a><path d="M89.6,-16.8C81.3,-18.7 72,-20.8 63.2,-22.8"/><polygon fill="#8a93a5" points="62.8,-20.4 56.5,-24.3 63.8,-25.2"/><a href="../proc/dlsodi~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="180" y="-61.6" width="54" height="21.6"/><text x="207" y="-46.1">dlsodi</text></a><path d="M179.6,-50.8C171.2,-50.8 161.7,-50.8 152.7,-50.8"/><polygon fill="#8a93a5" points="152.9,-48.4 145.9,-50.8 152.9,-53.3"/><a href="../proc/solver_dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="270" y="-61.6" width="195.7" height="21.6"/><text x="420.6" y="-46.1" fill="white">solver_dlsodi</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M277.2,-61.6H375.5V-40H277.2A7.2,7.2 0 0 1 270,-47.2V-54.4A7.2,7.2 0 0 1 277.2,-61.6Z"/><text x="322.7" y="-46.1" fill="white">odepack_solver</text></a><path d="M269.9,-50.8C260.2,-50.8 250.9,-50.8 242.5,-50.8"/><polygon fill="#8a93a5" points="242.7,-48.4 235.7,-50.8 242.7,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="501.7" y="-61.6" width="54" height="21.6"/><text x="528.7" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M501.5,-50.8C493.6,-50.8 484.4,-50.8 474.5,-50.8"/><polygon fill="#8a93a5" points="474.7,-48.4 467.7,-50.8 474.7,-53.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
+    <span class="c">!</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Lda
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Abd(Lda,*)
+    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: N
+    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Ml
+    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Mu
+    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Ipvt(*)
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: B(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Job
+    <span class="c">!</span>
+    <span class="k">integer</span> :: k,kb,l,la,lb,lm,m,nm1
+    <span class="k">real</span>(wp) :: t
+    <span class="c">!</span>
+    m = Mu + Ml + <span class="n">1</span>
+    nm1 = N - <span class="n">1</span>
+    <span class="k">if</span> ( Job/=<span class="n">0</span> ) <span class="k">then</span>
+        <span class="c">!</span>
+        <span class="c">!         JOB = NONZERO, SOLVE  TRANS(A) * X = B</span>
+        <span class="c">!         FIRST SOLVE  TRANS(U)*Y = B</span>
+        <span class="c">!</span>
+        <span class="k">do</span> k = <span class="n">1</span> , N
+            lm = <span class="k">min</span>(k,m) - <span class="n">1</span>
+            la = m - lm
+            lb = k - lm
+            t = ddot(lm,Abd(la,k),<span class="n">1</span>,B(lb),<span class="n">1</span>)
+            B(k) = (B(k)-t)/Abd(m,k)
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="c">!</span>
+        <span class="c">!         NOW SOLVE TRANS(L)*X = Y</span>
+        <span class="c">!</span>
+        <span class="k">if</span> ( Ml/=<span class="n">0</span> ) <span class="k">then</span>
+            <span class="k">if</span> ( nm1&gt;=<span class="n">1</span> ) <span class="k">then</span>
+                <span class="k">do</span> kb = <span class="n">1</span> , nm1
+                    k = N - kb
+                    lm = <span class="k">min</span>(Ml,N-k)
+                    B(k) = B(k) + ddot(lm,Abd(m+<span class="n">1</span>,k),<span class="n">1</span>,B(k+<span class="n">1</span>),<span class="n">1</span>)
+                    l = Ipvt(k)
+                    <span class="k">if</span> ( l==k ) <span class="k">cycle</span>
+                    t = B(l)
+                    B(l) = B(k)
+                    B(k) = t
+                <span class="k">end</span> <span class="k">do</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">else</span>
+        <span class="c">!</span>
+        <span class="c">!         JOB = 0 , SOLVE  A * X = B</span>
+        <span class="c">!         FIRST SOLVE L*Y = B</span>
+        <span class="c">!</span>
+        <span class="k">if</span> ( Ml/=<span class="n">0</span> ) <span class="k">then</span>
+            <span class="k">if</span> ( nm1&gt;=<span class="n">1</span> ) <span class="k">then</span>
+                <span class="k">do</span> k = <span class="n">1</span> , nm1
+                    lm = <span class="k">min</span>(Ml,N-k)
+                    l = Ipvt(k)
+                    t = B(l)
+                    <span class="k">if</span> ( l/=k ) <span class="k">then</span>
+                        B(l) = B(k)
+                        B(k) = t
+                    <span class="k">end</span> <span class="k">if</span>
+                    <span class="k">call</span> daxpy(lm,t,Abd(m+<span class="n">1</span>,k),<span class="n">1</span>,B(k+<span class="n">1</span>),<span class="n">1</span>)
+                <span class="k">end</span> <span class="k">do</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="c">!</span>
+        <span class="c">!         NOW SOLVE  U*X = Y</span>
+        <span class="c">!</span>
+        <span class="k">do</span> kb = <span class="n">1</span> , N
+            k = N + <span class="n">1</span> - kb
+            B(k) = B(k)/Abd(m,k)
+            lm = <span class="k">min</span>(k,m) - <span class="n">1</span>
+            la = m - lm
+            lb = k - lm
+            t = -B(k)
+            <span class="k">call</span> daxpy(lm,t,Abd(la,k),<span class="n">1</span>,B(lb),<span class="n">1</span>)
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">end</span> <span class="k">if</span>
+<span class="k">end</span> <span class="k">subroutine</span> dgbsl</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

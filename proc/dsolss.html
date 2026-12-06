@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dsolss &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_core.f90.html">odepack_core.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_core.html">odepack_core</a></div>
+<h1><span class="kind">subroutine</span>dsolss<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dsolss(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-inout" title="intent(inout)">Wk</span>, <span class="intent attr-inout" title="intent(inout)">Iwk</span>, <span class="intent attr-inout" title="intent(inout)">X</span>, <span class="intent attr-in" title="intent(in)">Tem</span>)</div>
+<div class="doc">
+<p>This routine manages the solution of the linear system arising from
+a chord iteration.  It is called if MITER .ne. 0.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-wk"><td class="name">Wk</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-iwk"><td class="name">Iwk</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-x"><td class="name">X</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-tem"><td class="name">Tem</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<p>If MITER is 1 or 2, it calls CDRV to accomplish this.</p>
+<p>If MITER = 3 it updates the coefficient H*EL0 in the diagonal
+matrix, and then computes the solution.
+communication with DSOLSS uses the following variables:</p>
+<dl>
+<dt>WK</dt>
+<dd>real work space containing the inverse diagonal matrix if
+MITER = 3 and the LU decomposition of the matrix otherwise.
+Storage of matrix elements starts at WK(3).
+WK also contains the following matrix-related data:</dd>
+</dl>
+<div class="codehilite"><pre><code>    WK(1) = SQRT(UROUND) (not used here),
+    WK(2) = HL0, the previous value of H*EL0, used if MITER = 3.
+</code></pre></div>
+<dl>
+<dt>IWK</dt>
+<dd>integer work space for matrix-related data, assumed to
+be equivalenced to WK.  In addition, WK(IPRSP) and IWK(IPISP)
+are assumed to have identical locations.</dd>
+</dl>
+<dl>
+<dt>X</dt>
+<dd>the right-hand side vector on input, and the solution vector
+on output, of length N.</dd>
+</dl>
+<dl>
+<dt>TEM</dt>
+<dd>vector of work space of length N, not used in this version.</dd>
+</dl>
+<dl>
+<dt>IERSL</dt>
+<dd>output flag (in Common).</dd>
+</dl>
+<div class="codehilite"><pre><code>       IERSL = 0  if no trouble occurred.
+       IERSL = -1 if CDRV returned an error flag (MITER = 1 or 2).
+                  This should never occur and is considered fatal.
+       IERSL = 1  if a singular matrix arose with MITER = 3.
+</code></pre></div>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../proc/cdrv.html">cdrv</a></li></ul>
+<div class="graph"><svg width="242pt" height="30pt"
+ viewBox="0 0 242 30" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 25.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dsolss.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-21.6" width="54" height="21.6"/><text x="27" y="-6.1">dsolss</text></a><a href="../proc/cdrv.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-21.6" width="54" height="21.6"/><text x="117" y="-6.1">cdrv</text></a><path d="M54.9,-10.8C63.1,-10.8 72.4,-10.8 81.1,-10.8"/><polygon fill="#8a93a5" points="81.1,-13.3 88.1,-10.8 81.1,-8.4"/><a href="../proc/nsfc.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="180" y="-21.6" width="54" height="21.6"/><text x="207" y="-6.1">nsfc</text></a><path d="M144.4,-10.8C152.8,-10.8 162.3,-10.8 171.3,-10.8"/><polygon fill="#8a93a5" points="171.1,-13.3 178.1,-10.8 171.1,-8.4"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dsolss(me,Wk,Iwk,X,Tem)
+    <span class="c">!</span>
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver state</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Wk(*)
+    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: Iwk(*)
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: X(*)
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Tem(*)
+    <span class="c">!</span>
+    <span class="k">real</span>(wp) :: di, hl0, phl0, r
+    <span class="k">integer</span> :: i
+       <span class="c">!</span>
+    me%dls1%iersl = <span class="n">0</span>
+    <span class="k">select</span> <span class="k">case</span> (me%dls1%miter)
+    <span class="k">case</span> (<span class="n">3</span>)
+        <span class="c">!</span>
+        phl0 = Wk(<span class="n">2</span>)
+        hl0 = me%dls1%h*me%dls1%el0
+        Wk(<span class="n">2</span>) = hl0
+        <span class="k">if</span> ( hl0/=phl0 ) <span class="k">then</span>
+            r = hl0/phl0
+            <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                di = <span class="n">1.0_wp</span> - r*(<span class="n">1.0_wp</span>-<span class="n">1.0_wp</span>/Wk(i+<span class="n">2</span>))
+                <span class="k">if</span> ( <span class="k">abs</span>(di)==<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                    me%dls1%iersl = <span class="n">1</span>
+                    <span class="k">return</span>
+                <span class="k">else</span>
+                    Wk(i+<span class="n">2</span>) = <span class="n">1.0_wp</span>/di
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">do</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">case</span> default
+        <span class="k">call</span> cdrv(me%dls1%n,Iwk(me%dlss%ipr),Iwk(me%dlss%ipc),Iwk(me%dlss%ipic),Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan), &amp;
+                  Wk(me%dlss%ipa),X,X,me%dlss%nsp,&amp;
+                &amp; Iwk(me%dlss%ipisp),Wk(me%dlss%iprsp),me%dlss%iesp,<span class="n">4</span>,me%dls1%iersl)
+        <span class="k">if</span> ( me%dls1%iersl/=<span class="n">0</span> ) me%dls1%iersl = -<span class="n">1</span>
+        <span class="k">return</span>
+    endselect
+
+    <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+        X(i) = Wk(i+<span class="n">2</span>)*X(i)
+    <span class="k">end</span> <span class="k">do</span>
+
+<span class="k">end</span> <span class="k">subroutine</span> dsolss</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

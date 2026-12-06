@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odrv &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_sparse.f90.html">odepack_sparse.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_sparse.html">odepack_sparse</a></div>
+<h1><span class="kind">subroutine</span>odrv<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> odrv(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-inout" title="intent(inout)">Ia</span>, <span class="intent attr-inout" title="intent(inout)">Ja</span>, <span class="intent attr-inout" title="intent(inout)">A</span>, <span class="intent attr-inout" title="intent(inout)">P</span>, <span class="intent attr-inout" title="intent(inout)">Ip</span>, <span class="intent attr-in" title="intent(in)">Nsp</span>, <span class="intent attr-inout" title="intent(inout)">Isp</span>, <span class="intent attr-in" title="intent(in)">Path</span>, <span class="intent attr-inout" title="intent(inout)">Flag</span>)</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-n"><td class="name">N</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-ia"><td class="name">Ia</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ja"><td class="name">Ja</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-a"><td class="name">A</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-p"><td class="name">P</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ip"><td class="name">Ip</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-nsp"><td class="name">Nsp</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-isp"><td class="name">Isp</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-path"><td class="name">Path</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-flag"><td class="name">Flag</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+<h3 id="name">Name</h3>
+<p>odrv(3f) [M_odepack] - driver for sparse matrix reordering routines</p>
+<h3 id="description">Description</h3>
+<p>odrv finds a minimum degree ordering of the rows and columns
+   of a matrix m stored in (ia,ja,a) format (see below).  for the
+   reordered matrix, the work and storage required to perform
+   gaussian elimination is (usually) significantly less.</p>
+<p>note.. odrv and its subordinate routines have been modified to
+   compute orderings for general matrices, not necessarily having any
+   symmetry.  the miminum degree ordering is computed for the
+   structure of the symmetric matrix  m + m-transpose.
+   modifications to the original odrv module have been made in
+   the coding in subroutine mdi, and in the initial comments in
+   subroutines odrv and md.</p>
+<p>if only the nonzero entries in the upper triangle of m are being
+   stored, then odrv symmetrically reorders (ia,ja,a), (optionally)
+   with the diagonal entries placed first in each row.  this is to
+   ensure that if m(i,j) will be in the upper triangle of m with
+   respect to the new ordering, then m(i,j) is stored in row i (and
+   thus m(j,i) is not stored),  whereas if m(i,j) will be in the
+   strict lower triangle of m, then m(j,i) is stored in row j (and
+   thus m(i,j) is not stored).</p>
+<h3 id="storage-of-sparse-matrices">storage of sparse matrices</h3>
+<p>the nonzero entries of the matrix m are stored row-by-row in the
+   array a.  to identify the individual nonzero entries in each row,
+   we need to know in which column each entry lies.  these column
+   indices are stored in the array ja.  i.e., if  a(k) = m(i,j),  then
+   ja(k) = j.  to identify the individual rows, we need to know where
+   each row starts.  these row pointers are stored in the array ia.
+   i.e., if m(i,j) is the first nonzero entry (stored) in the i-th row
+   and  a(k) = m(i,j),  then  ia(i) = k.  moreover, ia(n+1) points to
+   the first location following the last element in the last row.
+   thus, the number of entries in the i-th row is  ia(i+1) - ia(i),
+   the nonzero entries in the i-th row are stored consecutively in
+
+<script type="math/tex; mode=display"> a(ia(i)),\ a(ia(i)+1),\ \ldots,\ a(ia(i+1)-1), </script>
+
+   and the corresponding column indices are stored consecutively in
+
+<script type="math/tex; mode=display"> ja(ia(i)),\ ja(ia(i)+1),\ \ldots,\ ja(ia(i+1)-1). </script>
+
+   when the coefficient matrix is symmetric, only the nonzero entries
+   in the upper triangle need be stored.  for example, the matrix
+
+<script type="math/tex; mode=display"> m = \begin{pmatrix}
+   1 & 0 & 2 & 3 & 0 \\
+   0 & 4 & 0 & 0 & 0 \\
+   2 & 0 & 5 & 6 & 0 \\
+   3 & 0 & 6 & 7 & 8 \\
+   0 & 0 & 0 & 8 & 9
+   \end{pmatrix} </script>
+
+   could be stored as</p>
+<div class="codehilite"><pre><code class="language-text">            - 1  2  3  4  5  6  7  8  9 10 11 12 13
+         ---+--------------------------------------
+         ia - 1  4  5  8 12 14
+         ja - 1  3  4  2  1  3  4  1  3  4  5  4  5
+          a - 1  2  3  4  2  5  6  3  6  7  8  8  9
+</code></pre></div>
+<p>or (symmetrically) as</p>
+<div class="codehilite"><pre><code class="language-text">            - 1  2  3  4  5  6  7  8  9
+         ---+--------------------------
+         ia - 1  4  5  7  9 10
+         ja - 1  3  4  2  3  4  4  5  5
+          a - 1  2  3  4  5  6  7  8  9          .
+</code></pre></div>
+<h3 id="parameters">parameters</h3>
+<div class="codehilite"><pre><code class="language-text">    n    - order of the matrix
+
+    ia   - integer one-dimensional array containing pointers to delimit
+           rows in ja and a.  dimension = n+1
+
+    ja   - integer one-dimensional array containing the column indices
+           corresponding to the elements of a.  dimension = number of
+           nonzero entries in (the upper triangle of) m
+
+    a    - real one-dimensional array containing the nonzero entries in
+           (the upper triangle of) m, stored by rows.  dimension =
+           number of nonzero entries in (the upper triangle of) m
+
+    p    - integer one-dimensional array used to return the permutation
+           of the rows and columns of m corresponding to the minimum
+           degree ordering.  dimension = n
+
+    ip   - integer one-dimensional array used to return the inverse of
+           the permutation returned in p.  dimension = n
+
+    nsp  - declared dimension of the one-dimensional array isp.  nsp
+           must be at least  3n+4k,  where k is the number of nonzeroes
+           in the strict upper triangle of m
+
+    isp  - integer one-dimensional array used for working storage.
+           dimension = nsp
+
+    path - integer path specification.  values and their meanings are -
+             1  find minimum degree ordering only
+             2  find minimum degree ordering and reorder symmetrically
+                  stored matrix (used when only the nonzero entries in
+                  the upper triangle of m are being stored)
+             3  reorder symmetrically stored matrix as specified by
+                  input permutation (used when an ordering has already
+                  been determined and only the nonzero entries in the
+                  upper triangle of m are being stored)
+             4  same as 2 but put diagonal entries at start of each row
+             5  same as 3 but put diagonal entries at start of each row
+
+    flag - integer error flag.  values and their meanings are -
+               0    no errors detected
+              9n+k  insufficient storage in md
+             10n+1  insufficient storage in odrv
+             11n+1  illegal path specification
+</code></pre></div>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li>md</li><li>sro</li></ul>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dprep.html">dprep</a></li><li><a href="../proc/dprepi.html">dprepi</a></li></ul>
+<div class="graph"><svg width="427pt" height="70pt"
+ viewBox="0 0 427 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/odrv.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">odrv</text></a><a href="../proc/dprep.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-61.6" width="54" height="21.6"/><text x="117" y="-46.1">dprep</text></a><path d="M89.6,-44.8C81.3,-42.9 72,-40.8 63.2,-38.8"/><polygon fill="#8a93a5" points="63.8,-36.4 56.5,-37.3 62.8,-41.2"/><a href="../proc/dprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-21.6" width="54" height="21.6"/><text x="117" y="-6.1">dprepi</text></a><path d="M89.6,-16.8C81.3,-18.7 72,-20.8 63.2,-22.8"/><polygon fill="#8a93a5" points="62.8,-20.4 56.5,-24.3 63.8,-25.2"/><a href="../proc/diprep.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="180" y="-61.6" width="54" height="21.6"/><text x="207" y="-46.1">diprep</text></a><path d="M179.6,-50.8C171.2,-50.8 161.7,-50.8 152.7,-50.8"/><polygon fill="#8a93a5" points="152.9,-48.4 145.9,-50.8 152.9,-53.3"/><a href="../proc/diprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="180" y="-21.6" width="54" height="21.6"/><text x="207" y="-6.1">diprepi</text></a><path d="M179.6,-10.8C171.2,-10.8 161.7,-10.8 152.7,-10.8"/><polygon fill="#8a93a5" points="152.9,-8.4 145.9,-10.8 152.9,-13.3"/><a href="../proc/dlsodes~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="270" y="-61.6" width="59.2" height="21.6"/><text x="299.6" y="-46.1">dlsodes</text></a><path d="M269.7,-50.8C261.1,-50.8 251.7,-50.8 242.8,-50.8"/><polygon fill="#8a93a5" points="243,-48.4 236,-50.8 243,-53.3"/><a href="../proc/dlsodis~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="272.2" y="-21.6" width="54.9" height="21.6"/><text x="299.6" y="-6.1">dlsodis</text></a><path d="M271.9,-10.8C262.7,-10.8 252.3,-10.8 242.5,-10.8"/><polygon fill="#8a93a5" points="242.7,-8.4 235.7,-10.8 242.7,-13.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="365.2" y="-61.6" width="54" height="21.6"/><text x="392.2" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M365,-50.8C356.6,-50.8 347.1,-50.8 338.1,-50.8"/><polygon fill="#8a93a5" points="338.1,-48.4 331.1,-50.8 338.1,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="365.2" y="-21.6" width="54" height="21.6"/><text x="392.2" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M365,-10.8C355.9,-10.8 345.5,-10.8 335.7,-10.8"/><polygon fill="#8a93a5" points="335.9,-8.4 328.9,-10.8 335.9,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> odrv(N,Ia,Ja,A,P,Ip,Nsp,Isp,Path,Flag)
+
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: N
+    <span class="k">integer</span>,        <span class="k">dimension</span>(*), <span class="k">intent</span>(inout) :: Ia
+    <span class="k">integer</span>,        <span class="k">dimension</span>(*), <span class="k">intent</span>(inout) :: Ja
+    <span class="k">real</span>(wp),  <span class="k">dimension</span>(*), <span class="k">intent</span>(inout) :: A
+    <span class="k">integer</span>,        <span class="k">dimension</span>(*), <span class="k">intent</span>(inout) :: P
+    <span class="k">integer</span>,        <span class="k">dimension</span>(*), <span class="k">intent</span>(inout) :: Ip
+    <span class="k">integer</span>,        <span class="k">intent</span>(in)     :: Nsp
+    <span class="k">integer</span>,        <span class="k">dimension</span>(*), <span class="k">intent</span>(inout) :: Isp
+    <span class="k">integer</span>,        <span class="k">intent</span>(in)     :: Path
+    <span class="k">integer</span>,        <span class="k">intent</span>(inout)  :: Flag
+
+    <span class="k">logical</span> :: dflag
+    <span class="k">integer</span> :: head, l, <span class="k">max</span>, next, q, tmp, v
+
+    <span class="c">!----initialize error flag and validate path specification</span>
+    Flag = <span class="n">0</span>
+
+    <span class="k">if</span> ( Path&lt;<span class="n">1</span> <span class="k">.or.</span> <span class="n">5</span>&lt;Path ) <span class="k">then</span>
+
+        <span class="c">!  ** error -- illegal path specified</span>
+        Flag = <span class="n">11</span>*N + <span class="n">1</span>
+        <span class="k">return</span>
+
+    <span class="k">else</span>
+
+        <span class="c">!----allocate storage and find minimum degree ordering</span>
+        <span class="k">if</span> ( (Path-<span class="n">1</span>)*(Path-<span class="n">2</span>)*(Path-<span class="n">4</span>)==<span class="n">0</span> ) <span class="k">then</span>
+            <span class="k">max</span> = (Nsp-N)/<span class="n">2</span>
+            v = <span class="n">1</span>
+            l = v + <span class="k">max</span>
+            head = l + <span class="k">max</span>
+            next = head + N
+            <span class="k">if</span> ( <span class="k">max</span>&lt;N ) <span class="k">then</span>
+                Flag = <span class="n">10</span>*N + <span class="n">1</span>
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+
+            <span class="c">! (MARK, the last argument, was ISP(V) too: the same array as V,</span>
+            <span class="c">! whose first N elements md uses for it. Passing one array as</span>
+            <span class="c">! two arguments that are both changed is not allowed in</span>
+            <span class="c">! Fortran, so it has storage of its own.)</span>
+            <span class="k">block</span>
+                <span class="k">integer</span>, <span class="k">allocatable</span> :: mark(:)
+                <span class="k">allocate</span> (mark(N))
+                <span class="k">call</span> md(N,Ia,Ja,<span class="k">max</span>,Isp(v),Isp(l),Isp(head),P,Ip,mark,Flag)
+            <span class="k">end</span> <span class="k">block</span>
+
+            <span class="c">!  ** error -- error detected in md</span>
+            <span class="k">if</span> ( Flag/=<span class="n">0</span> ) <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+
+        <span class="c">!----allocate storage and symmetrically reorder matrix</span>
+        <span class="k">if</span> ( (Path-<span class="n">2</span>)*(Path-<span class="n">3</span>)*(Path-<span class="n">4</span>)*(Path-<span class="n">5</span>)==<span class="n">0</span> ) <span class="k">then</span>
+            tmp = (Nsp+<span class="n">1</span>) - N
+            q = tmp - (Ia(N+<span class="n">1</span>)-<span class="n">1</span>)
+            <span class="k">if</span> ( q&lt;<span class="n">1</span> ) <span class="k">then</span>
+                Flag = <span class="n">10</span>*N + <span class="n">1</span>
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+
+            dflag = Path==<span class="n">4</span> <span class="k">.or.</span> Path==<span class="n">5</span>
+            <span class="k">call</span> sro(N,Ip,Ia,Ja,A,Isp(tmp),Isp(q),dflag)
+        <span class="k">end</span> <span class="k">if</span>
+
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+    <span class="c">!  ** error -- insufficient storage</span>
+    Flag = <span class="n">10</span>*N + <span class="n">1</span>
+
+<span class="k">end</span> <span class="k">subroutine</span> odrv</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

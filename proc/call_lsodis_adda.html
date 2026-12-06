@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>call_lsodis_adda &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_state.f90.html">odepack_state.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_state.html">odepack_state</a></div>
+<h1><span class="kind">subroutine</span>call_lsodis_adda<span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodis_adda(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, j, ia, ja, p)</div>
+<div class="doc">
+<p>Call the user routine with interface lsodis_adda (by default: the stored routine, user_<interface>).</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-neq"><td class="name">neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-t"><td class="name">t</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-y"><td class="name">y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-j"><td class="name">j</td><td class="type">integer</td><td></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-ia"><td class="name">ia</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ja"><td class="name">ja</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-p"><td class="name">p</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+</tbody>
+</table>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dainvgs.html">dainvgs</a></li><li><a href="../proc/dprepi.html">dprepi</a></li><li><a href="../proc/dprjis.html">dprjis</a></li></ul>
+<div class="graph"><svg width="823pt" height="109pt"
+ viewBox="0 0 823 109" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 104.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/call_lsodis_adda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="0" y="-61.6" width="210.9" height="21.6"/><text x="155.7" y="-46.1" fill="white">call_lsodis_adda</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M7.2,-61.6H100.4V-40H7.2A7.2,7.2 0 0 1 0,-47.2V-54.4A7.2,7.2 0 0 1 7.2,-61.6Z"/><text x="50.2" y="-46.1" fill="white">odepack_class</text></a><rect fill="none" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-61.6" width="210.9" height="21.6"/><a href="../proc/dainvgs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="336.9" y="-100.6" width="59.2" height="21.6"/><text x="366.5" y="-85.1">dainvgs</text></a><path d="M336.6,-85.4C302,-80.2 242.8,-71.3 193,-63.8"/><polygon fill="#8a93a5" points="193.6,-61.4 186.3,-62.8 192.9,-66.3"/><a href="../proc/dprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="246.9" y="-61.6" width="54" height="21.6"/><text x="273.9" y="-46.1">dprepi</text></a><path d="M246.5,-50.8C238.7,-50.8 229.7,-50.8 219.9,-50.8"/><polygon fill="#8a93a5" points="220.1,-48.4 213.1,-50.8 220.1,-53.3"/><a href="../proc/dprjis.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="246.9" y="-21.6" width="54" height="21.6"/><text x="273.9" y="-6.1">dprjis</text></a><path d="M246.5,-17.1C224.3,-22.5 191.8,-30.3 163.7,-37"/><polygon fill="#8a93a5" points="163.2,-34.6 157,-38.7 164.4,-39.4"/><a href="../proc/dlsodis~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="432.1" y="-80.6" width="54.9" height="21.6"/><text x="459.6" y="-65.1">dlsodis</text></a><path d="M431.7,-75.7C423.2,-77.6 413.7,-79.7 404.6,-81.7"/><polygon fill="#8a93a5" points="404.2,-79.2 397.9,-83.1 405.2,-84"/><a href="../proc/diprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="339.5" y="-60.6" width="54" height="21.6"/><text x="366.5" y="-45.1">diprepi</text></a><path d="M431.7,-63.9C422.4,-61.9 411.8,-59.5 401.9,-57.4"/><polygon fill="#8a93a5" points="402.7,-55 395.3,-55.9 401.6,-59.8"/><path d="M339.3,-50.1C330.1,-50.2 319.6,-50.3 309.8,-50.4"/><polygon fill="#8a93a5" points="309.9,-48 302.9,-50.5 309.9,-52.9"/><a href="../proc/solver_dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="523" y="-80.6" width="202.2" height="21.6"/><text x="676.8" y="-65.1" fill="white">solver_dlsodis</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M530.2,-80.6H628.5V-59H530.2A7.2,7.2 0 0 1 523,-66.2V-73.4A7.2,7.2 0 0 1 530.2,-80.6Z"/><text x="575.7" y="-65.1" fill="white">odepack_solver</text></a><path d="M522.9,-69.8C513.2,-69.8 503.9,-69.8 495.6,-69.8"/><polygon fill="#8a93a5" points="495.8,-67.4 488.8,-69.8 495.8,-72.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="761.2" y="-80.6" width="54" height="21.6"/><text x="788.2" y="-65.1" fill="white">...</text><path stroke-dasharray="5,2" d="M760.8,-69.8C752.9,-69.8 743.7,-69.8 733.8,-69.8"/><polygon fill="#8a93a5" points="733.9,-67.4 726.9,-69.8 733.9,-72.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodis_adda(me, neq, t, y, j, ia, ja, p)
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me
+    <span class="k">integer</span> :: neq(*), j, ia(*), ja(*)
+    <span class="k">real</span>(wp) :: t, y(*), p(*)
+    <span class="k">procedure</span>(lsodis_adda), <span class="k">pointer</span> :: routine
+    routine =&gt; me%user_lsodis_adda   <span class="c">! (gfortran: not called through the component)</span>
+    <span class="k">call</span> routine(neq, t, y, j, ia, ja, p)
+<span class="k">end</span> <span class="k">subroutine</span> call_lsodis_adda</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

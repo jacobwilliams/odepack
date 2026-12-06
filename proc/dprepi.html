@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dprepi &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_core.f90.html">odepack_core.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_core.html">odepack_core</a></div>
+<h1><span class="kind">subroutine</span>dprepi<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dprepi(<span class="intent attr-inout" title="intent(inout)">me</span>, Neq, <span class="intent attr-inout" title="intent(inout)">Y</span>, S, <span class="intent attr-in" title="intent(in)">Yh</span>, <span class="intent attr-inout" title="intent(inout)">Savr</span>, <span class="intent attr-in" title="intent(in)">Ewt</span>, <span class="intent attr-inout" title="intent(inout)">Rtem</span>, <span class="intent attr-in" title="intent(in)">Ia</span>, <span class="intent attr-in" title="intent(in)">Ja</span>, <span class="intent attr-in" title="intent(in)">Ic</span>, <span class="intent attr-in" title="intent(in)">Jc</span>, <span class="intent attr-inout" title="intent(inout)">Wk</span>, <span class="intent attr-inout" title="intent(inout)">Iwk</span>, <span class="intent attr-out" title="intent(out)">Ipper</span>)</div>
+<div class="doc">
+<p>This routine performs preprocessing related to the sparse linear
+systems that must be solved.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">Neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-s"><td class="name">S</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-yh"><td class="name">Yh</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-savr"><td class="name">Savr</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ewt"><td class="name">Ewt</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-rtem"><td class="name">Rtem</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ia"><td class="name">Ia</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ja"><td class="name">Ja</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ic"><td class="name">Ic</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-jc"><td class="name">Jc</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-wk"><td class="name">Wk</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-iwk"><td class="name">Iwk</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ipper"><td class="name">Ipper</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<p>The operations that are performed here are:</p>
+<ul>
+<li>compute sparseness structure of the iteration matrix
+     P = A - con*J  according to MOSS,</li>
+<li>compute grouping of column indices (MITER = 2),</li>
+<li>compute a new ordering of rows and columns of the matrix,</li>
+<li>reorder JA corresponding to the new ordering,</li>
+<li>perform a symbolic LU factorization of the matrix, and</li>
+<li>set pointers for segments of the IWK/WK array.</li>
+</ul>
+<p>In addition to variables described previously, DPREPI uses the
+following for communication:</p>
+<dl>
+<dt>YH</dt>
+<dd>the history array.  Only the first column, containing the
+current Y vector, is used.  Used only if MOSS .ne. 0.</dd>
+</dl>
+<dl>
+<dt>S</dt>
+<dd>array of length NEQ, identical to YDOTI in the driver, used
+only if MOSS .ne. 0.</dd>
+</dl>
+<dl>
+<dt>SAVR</dt>
+<dd>a work array of length NEQ, used only if MOSS .ne. 0.</dd>
+</dl>
+<dl>
+<dt>EWT</dt>
+<dd>array of length NEQ containing (inverted) error weights.
+Used only if MOSS = 2 or 4 or if ISTATE = MOSS = 1.</dd>
+</dl>
+<dl>
+<dt>RTEM</dt>
+<dd>a work array of length NEQ, identical to ACOR in the driver,
+used only if MOSS = 2 or 4.</dd>
+</dl>
+<dl>
+<dt>WK</dt>
+<dd>a real work array of length LENWK, identical to WM in
+the driver.</dd>
+</dl>
+<dl>
+<dt>IWK</dt>
+<dd>integer work array, assumed to occupy the same space as WK.</dd>
+</dl>
+<dl>
+<dt>LENWK</dt>
+<dd>the length of the work arrays WK and IWK.</dd>
+</dl>
+<dl>
+<dt>ISTATC</dt>
+<dd>a copy of the driver input argument ISTATE (= 1 on the
+first call, = 3 on a continuation call).</dd>
+</dl>
+<dl>
+<dt>IYS</dt>
+<dd>flag value from ODRV or CDRV.</dd>
+</dl>
+<dl>
+<dt>IPPER</dt>
+<dd>output error flag, with the following values and meanings:
+=   0  no error.
+=  -1  insufficient storage for internal structure pointers.
+=  -2  insufficient storage for JGROUP.
+=  -3  insufficient storage for ODRV.
+=  -4  other error flag from ODRV (should never occur).
+=  -5  insufficient storage for CDRV.
+=  -6  other error flag from CDRV.
+=  -7  if the RES routine returned error flag IRES = IER = 2.
+=  -8  if the RES routine returned error flag IRES = IER = 3.</dd>
+</dl>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li>not_enough_storage</li><li>structure_from_jac_adda</li><li>structure_from_res_adda</li><li>structure_from_ia_ja_jac</li><li>structure_from_ia_ja_res</li><li>structure_from_ia_ja_ic_jc</li><li>not_enough_storage_for_jgroup</li><li><a href="../proc/jgroup.html">jgroup</a></li><li>not_enough_storage_for_odrv</li><li><a href="../proc/odrv.html">odrv</a></li><li><a href="../proc/cdrv.html">cdrv</a></li><li><a href="../proc/adjlr.html">adjlr</a></li></ul>
+<div class="graph"><svg width="399pt" height="310pt"
+ viewBox="0 0 399 310" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 305.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-161.6" width="54" height="21.6"/><text x="27" y="-146.1">dprepi</text></a><a href="../proc/call_ode_res.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="101.2" y="-301.6" width="188.5" height="21.6"/><text x="245.7" y="-286.1" fill="white">call_ode_res</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M108.4,-301.6H201.6V-280H108.4A7.2,7.2 0 0 1 101.2,-287.2V-294.4A7.2,7.2 0 0 1 108.4,-301.6Z"/><text x="151.4" y="-286.1" fill="white">odepack_class</text></a><path d="M30.5,-162.6C36.2,-187 53,-243.2 90,-270.8 92.4,-272.6 95,-274.3 97.6,-275.8"/><polygon fill="#8a93a5" points="96.2,-277.8 103.5,-278.9 98.4,-273.5"/><a href="../proc/call_lsodis_adda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-261.6" width="210.9" height="21.6"/><text x="245.7" y="-246.1" fill="white">call_lsodis_adda</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-261.6H190.4V-240H97.2A7.2,7.2 0 0 1 90,-247.2V-254.4A7.2,7.2 0 0 1 97.2,-261.6Z"/><text x="140.2" y="-246.1" fill="white">odepack_class</text></a><path d="M33.6,-162.5C42.7,-180.3 62.6,-214 90,-230.8 93.4,-232.9 96.9,-234.7 100.5,-236.4"/><polygon fill="#8a93a5" points="99.4,-238.6 106.8,-239 101.3,-234"/><a href="../proc/call_lsodis_jac.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="96.2" y="-221.6" width="198.6" height="21.6"/><text x="245.7" y="-206.1" fill="white">call_lsodis_jac</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M103.4,-221.6H196.5V-200H103.4A7.2,7.2 0 0 1 96.2,-207.2V-214.4A7.2,7.2 0 0 1 103.4,-221.6Z"/><text x="146.3" y="-206.1" fill="white">odepack_class</text></a><path d="M42.4,-162.4C54.4,-171.5 72.4,-183.7 90,-190.8 96.2,-193.3 102.8,-195.5 109.5,-197.4"/><polygon fill="#8a93a5" points="108.5,-199.7 115.9,-199.1 109.7,-194.9"/><a href="../proc/jgroup.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="168.5" y="-181.6" width="54" height="21.6"/><text x="195.5" y="-166.1">jgroup</text></a><path d="M54.7,-154C83.2,-157.4 128.4,-162.9 159.6,-166.6"/><polygon fill="#8a93a5" points="159.3,-169 166.6,-167.4 159.9,-164.2"/><a href="../proc/cntnzu.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="168.5" y="-141.6" width="54" height="21.6"/><text x="195.5" y="-126.1">cntnzu</text></a><path d="M54.7,-147.6C83.2,-144.2 128.4,-138.7 159.6,-135"/><polygon fill="#8a93a5" points="159.9,-137.4 166.6,-134.2 159.3,-132.6"/><a href="../proc/odrv.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="168.5" y="-101.6" width="54" height="21.6"/><text x="195.5" y="-86.1">odrv</text></a><path d="M42.4,-139.2C54.4,-130.1 72.4,-117.9 90,-110.8 112.4,-101.8 139.3,-96.8 160.1,-94"/><polygon fill="#8a93a5" points="160.2,-96.5 166.9,-93.2 159.6,-91.6"/><a href="../proc/cdrv.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="168.5" y="-61.6" width="54" height="21.6"/><text x="195.5" y="-46.1">cdrv</text></a><path d="M33.6,-139.1C42.7,-121.3 62.6,-87.6 90,-70.8 111,-57.9 138.4,-53 159.9,-51.3"/><polygon fill="#8a93a5" points="159.8,-53.8 166.6,-50.9 159.5,-48.9"/><a href="../proc/adjlr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="168.5" y="-21.6" width="54" height="21.6"/><text x="195.5" y="-6.1">adjlr</text></a><path d="M30.5,-139C36.2,-114.6 53,-58.4 90,-30.8 110,-15.9 138,-11.1 159.9,-10"/><polygon fill="#8a93a5" points="159.9,-12.4 166.8,-9.7 159.7,-7.5"/><a href="../proc/nsfc.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="336.9" y="-61.6" width="54" height="21.6"/><text x="363.9" y="-46.1">nsfc</text></a><path d="M222.8,-50.8C251.3,-50.8 296.8,-50.8 328.2,-50.8"/><polygon fill="#8a93a5" points="328.2,-53.3 335.2,-50.8 328.2,-48.4"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/diprepi.html">diprepi</a></li></ul>
+<div class="graph"><svg width="571pt" height="30pt"
+ viewBox="0 0 571 30" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 25.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-21.6" width="54" height="21.6"/><text x="27" y="-6.1">dprepi</text></a><a href="../proc/diprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-21.6" width="54" height="21.6"/><text x="117" y="-6.1">diprepi</text></a><path d="M89.6,-10.8C81.4,-10.8 72.2,-10.8 63.5,-10.8"/><polygon fill="#8a93a5" points="63.5,-8.4 56.5,-10.8 63.5,-13.3"/><a href="../proc/dlsodis~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="180" y="-21.6" width="54.9" height="21.6"/><text x="207.4" y="-6.1">dlsodis</text></a><path d="M179.9,-10.8C171.3,-10.8 161.7,-10.8 152.7,-10.8"/><polygon fill="#8a93a5" points="152.7,-8.4 145.7,-10.8 152.7,-13.3"/><a href="../proc/solver_dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="270.9" y="-21.6" width="202.2" height="21.6"/><text x="424.7" y="-6.1" fill="white">solver_dlsodis</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M278.1,-21.6H376.3V0H278.1A7.2,7.2 0 0 1 270.9,-7.2V-14.4A7.2,7.2 0 0 1 278.1,-21.6Z"/><text x="323.6" y="-6.1" fill="white">odepack_solver</text></a><path d="M270.8,-10.8C261.1,-10.8 251.8,-10.8 243.5,-10.8"/><polygon fill="#8a93a5" points="243.7,-8.4 236.7,-10.8 243.7,-13.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="509.1" y="-21.6" width="54" height="21.6"/><text x="536.1" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M508.7,-10.8C500.8,-10.8 491.5,-10.8 481.7,-10.8"/><polygon fill="#8a93a5" points="481.8,-8.4 474.8,-10.8 481.8,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dprepi(me,Neq,Y,S,Yh,Savr,Ewt,Rtem,Ia,Ja,Ic,Jc,Wk,Iwk,Ipper)
+    <span class="k">implicit</span> <span class="k">none</span>
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver state</span>
+    <span class="k">integer</span>                     :: Neq(*)
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Y(*)
+    <span class="k">real</span>(wp)               :: S(*)
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in)    :: Yh(*)
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Savr(*)
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in)    :: Ewt(*)
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Rtem(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Ia(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Ja(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Ic(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Jc(*)
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Wk(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(inout)       :: Iwk(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(out)         :: Ipper
+
+    <span class="k">real</span>(wp) :: erwt, fac
+    <span class="k">integer</span> :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, ldif, lenigp, lenwk1, liwk, maxg, np1, nzsut, status
+    <span class="c">! the results of the structure determination:</span>
+    <span class="k">integer</span>, <span class="k">parameter</span> :: ok = <span class="n">0</span>          <span class="d">!! done</span>
+    <span class="k">integer</span>, <span class="k">parameter</span> :: full = <span class="n">1</span>        <span class="d">!! not enough storage (IPPER = -1)</span>
+    <span class="k">integer</span>, <span class="k">parameter</span> :: res_error = <span class="n">2</span>   <span class="d">!! RES returned IER &gt; 1 (IPPER = -IER - 5)</span>
+
+    me%dlss%ibian = me%dlss%lrat*<span class="n">2</span>
+    me%dlss%ipian = me%dlss%ibian + <span class="n">1</span>
+    np1 = me%dls1%n + <span class="n">1</span>
+    me%dlss%ipjan = me%dlss%ipian + np1
+    me%dlss%ibjan = me%dlss%ipjan - <span class="n">1</span>
+    lenwk1 = me%dlss%lenwk - me%dls1%n
+    liwk = me%dlss%lenwk*me%dlss%lrat
+    <span class="k">if</span> ( me%dlss%moss==<span class="n">0</span> ) liwk = liwk - me%dls1%n
+    <span class="k">if</span> ( me%dlss%moss==<span class="n">1</span> <span class="k">.or.</span> me%dlss%moss==<span class="n">2</span> ) liwk = lenwk1*me%dlss%lrat
+    <span class="k">if</span> ( me%dlss%ipjan+me%dls1%n-<span class="n">1</span>&gt;liwk ) <span class="k">then</span>
+        <span class="k">call</span> not_enough_storage()
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="c">!  The structure (IAN/JAN) of the iteration matrix comes from IA/JA and</span>
+    <span class="c">!  IC/JC (MOSS = 0), from JAC and ADDA (MOSS = 1), from RES and ADDA</span>
+    <span class="c">!  (MOSS = 2), from IA/JA and JAC (MOSS = 3), or from IA/JA and RES</span>
+    <span class="c">!  (MOSS = 4).</span>
+    <span class="k">if</span> ( me%dlss%moss/=<span class="n">0</span> ) <span class="k">then</span>
+        <span class="k">if</span> ( me%dlss%istatc/=<span class="n">3</span> ) <span class="k">then</span>
+            <span class="c">!  ISTATE = 1 and MOSS .ne. 0.  Perturb Y for structure determination.</span>
+            <span class="c">!  Initialize S with random nonzero elements for structure determination.</span>
+            <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                erwt = <span class="n">1.0_wp</span>/Ewt(i)
+                fac = <span class="n">1.0_wp</span> + <span class="n">1.0_wp</span>/(i+<span class="n">1.0_wp</span>)
+                Y(i) = Y(i) + fac*<span class="k">sign</span>(erwt,Y(i))
+                S(i) = <span class="n">1.0_wp</span> + fac*erwt
+            <span class="k">end</span> <span class="k">do</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">if</span> ( me%dlss%istatc==<span class="n">3</span> <span class="k">.or.</span> me%dlss%moss&lt;<span class="n">1</span> <span class="k">.or.</span> me%dlss%moss&gt;<span class="n">4</span> ) <span class="k">then</span>
+            <span class="c">!  ISTATE = 3 and MOSS .ne. 0. Load Y from YH(*,1) and S from YH(*,2).</span>
+            <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                Y(i) = Yh(i)
+                S(i) = Yh(me%dls1%n+i)
+            <span class="k">end</span> <span class="k">do</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">select</span> <span class="k">case</span> (me%dlss%moss)
+    <span class="k">case</span> (<span class="n">1</span>)
+        status = structure_from_jac_adda()
+    <span class="k">case</span> (<span class="n">2</span>)
+        status = structure_from_res_adda()
+    <span class="k">case</span> (<span class="n">3</span>)
+        status = structure_from_ia_ja_jac()
+    <span class="k">case</span> (<span class="n">4</span>)
+        status = structure_from_ia_ja_res()
+    <span class="k">case</span> default
+        status = structure_from_ia_ja_ic_jc()
+    endselect
+    <span class="k">select</span> <span class="k">case</span> (status)
+    <span class="k">case</span> (full)
+        <span class="k">call</span> not_enough_storage()
+        <span class="k">return</span>
+    <span class="k">case</span> (res_error)
+        Ipper = -ier - <span class="n">5</span>
+        me%dlss%lreq = <span class="n">2</span> + (<span class="n">2</span>*me%dls1%n+<span class="n">1</span>)/me%dlss%lrat
+        <span class="k">return</span>
+    endselect
+
+    <span class="c">!  If ISTATE = 0 or 1 and MOSS .ne. 0, restore Y from YH.</span>
+    <span class="k">if</span> ( me%dlss%moss/=<span class="n">0</span> <span class="k">.and.</span> me%dlss%istatc/=<span class="n">3</span> ) <span class="k">then</span>
+        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+            Y(i) = Yh(i)
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">end</span> <span class="k">if</span>
+    me%dlss%nnz = Iwk(me%dlss%ipian+me%dls1%n) - <span class="n">1</span>
+    Ipper = <span class="n">0</span>
+    me%dlss%ngp = <span class="n">0</span>
+    lenigp = <span class="n">0</span>
+    me%dlss%ipigp = me%dlss%ipjan + me%dlss%nnz
+    <span class="k">if</span> ( me%dls1%miter==<span class="n">2</span> ) <span class="k">then</span>
+        <span class="c">!  Compute grouping of column indices (MITER = 2).</span>
+        maxg = np1
+        me%dlss%ipjgp = me%dlss%ipjan + me%dlss%nnz
+        me%dlss%ibjgp = me%dlss%ipjgp - <span class="n">1</span>
+        me%dlss%ipigp = me%dlss%ipjgp + me%dls1%n
+        iptt1 = me%dlss%ipigp + np1
+        iptt2 = iptt1 + me%dls1%n
+        me%dlss%lreq = iptt2 + me%dls1%n - <span class="n">1</span>
+        <span class="k">if</span> ( me%dlss%lreq&gt;liwk ) <span class="k">then</span>
+            <span class="k">call</span> not_enough_storage_for_jgroup()
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">call</span> jgroup(me%dls1%n,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),maxg,me%dlss%ngp,Iwk(me%dlss%ipigp),Iwk(me%dlss%ipjgp), &amp;
+                    Iwk(iptt1),Iwk(iptt2),ier)
+        <span class="k">if</span> ( ier/=<span class="n">0</span> ) <span class="k">then</span>
+            <span class="k">call</span> not_enough_storage_for_jgroup()
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+        lenigp = me%dlss%ngp + <span class="n">1</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="c">!  Compute new ordering of rows/columns of Jacobian.</span>
+    me%dlss%ipr = me%dlss%ipigp + lenigp
+    me%dlss%ipc = me%dlss%ipr
+    me%dlss%ipic = me%dlss%ipc + me%dls1%n
+    me%dlss%ipisp = me%dlss%ipic + me%dls1%n
+    me%dlss%iprsp = (me%dlss%ipisp-<span class="n">2</span>)/me%dlss%lrat + <span class="n">2</span>
+    me%dlss%iesp = me%dlss%lenwk + <span class="n">1</span> - me%dlss%iprsp
+    <span class="k">if</span> ( me%dlss%iesp&lt;<span class="n">0</span> ) <span class="k">then</span>
+        <span class="k">call</span> not_enough_storage_for_odrv()
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+    ibr = me%dlss%ipr - <span class="n">1</span>
+    <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+        Iwk(ibr+i) = i
+    <span class="k">end</span> <span class="k">do</span>
+    me%dlss%nsp = liwk + <span class="n">1</span> - me%dlss%ipisp
+    <span class="k">call</span> odrv(me%dls1%n,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk,Iwk(me%dlss%ipr),Iwk(me%dlss%ipic),me%dlss%nsp, &amp;
+              Iwk(me%dlss%ipisp),<span class="n">1</span>,me%dlss%iys)
+    <span class="k">if</span> ( me%dlss%iys==<span class="n">11</span>*me%dls1%n+<span class="n">1</span> ) <span class="k">then</span>
+        Ipper = -<span class="n">4</span>
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> ( me%dlss%iys/=<span class="n">0</span> ) <span class="k">then</span>
+        <span class="k">call</span> not_enough_storage_for_odrv()
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="c">!  Reorder JAN and do symbolic LU factorization of matrix.</span>
+    me%dlss%ipa = me%dlss%lenwk + <span class="n">1</span> - me%dlss%nnz
+    me%dlss%nsp = me%dlss%ipa - me%dlss%iprsp
+    me%dlss%lreq = <span class="k">max</span>(<span class="n">12</span>*me%dls1%n/me%dlss%lrat,<span class="n">6</span>*me%dls1%n/me%dlss%lrat+<span class="n">2</span>*me%dls1%n+me%dlss%nnz) + <span class="n">3</span>
+    me%dlss%lreq = me%dlss%lreq + me%dlss%iprsp - <span class="n">1</span> + me%dlss%nnz
+    <span class="k">if</span> ( me%dlss%lreq&gt;me%dlss%lenwk ) <span class="k">then</span>
+        Ipper = -<span class="n">5</span>
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+    me%dlss%iba = me%dlss%ipa - <span class="n">1</span>
+    <span class="k">do</span> i = <span class="n">1</span>, me%dlss%nnz
+        Wk(me%dlss%iba+i) = <span class="n">0.0_wp</span>
+    <span class="k">end</span> <span class="k">do</span>
+    me%dlss%ipisp = me%dlss%lrat*(me%dlss%iprsp-<span class="n">1</span>) + <span class="n">1</span>
+    <span class="k">call</span> cdrv(me%dls1%n,Iwk(me%dlss%ipr),Iwk(me%dlss%ipc),Iwk(me%dlss%ipic),Iwk(me%dlss%ipian), &amp;
+            &amp; Iwk(me%dlss%ipjan),Wk(me%dlss%ipa),Wk(me%dlss%ipa), &amp;
+            &amp; Wk(me%dlss%ipa),me%dlss%nsp,Iwk(me%dlss%ipisp),Wk(me%dlss%iprsp),me%dlss%iesp,<span class="n">5</span>,me%dlss%iys)
+    me%dlss%lreq = me%dlss%lenwk - me%dlss%iesp
+    <span class="k">if</span> ( me%dlss%iys==<span class="n">10</span>*me%dls1%n+<span class="n">1</span> ) <span class="k">then</span>
+        Ipper = -<span class="n">5</span>
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> ( me%dlss%iys/=<span class="n">0</span> ) <span class="k">then</span>
+        Ipper = -<span class="n">6</span>
+        me%dlss%lreq = me%dlss%lenwk
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+    ipil = me%dlss%ipisp
+    ipiu = ipil + <span class="n">2</span>*me%dls1%n + <span class="n">1</span>
+    me%dlss%nzu = Iwk(ipil+me%dls1%n) - Iwk(ipil)
+    me%dlss%nzl = Iwk(ipiu+me%dls1%n) - Iwk(ipiu)
+    <span class="k">if</span> ( me%dlss%lrat&lt;=<span class="n">1</span> ) <span class="k">then</span>
+        <span class="k">call</span> adjlr(me%dls1%n,Iwk(me%dlss%ipisp),ldif)
+        me%dlss%lreq = me%dlss%lreq + ldif
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> ( me%dlss%lrat==<span class="n">2</span> <span class="k">.and.</span> me%dlss%nnz==me%dls1%n ) me%dlss%lreq = me%dlss%lreq + <span class="n">1</span>
+    me%dlss%nsp = me%dlss%nsp + me%dlss%lreq - me%dlss%lenwk
+    me%dlss%ipa = me%dlss%lreq + <span class="n">1</span> - me%dlss%nnz
+    me%dlss%iba = me%dlss%ipa - <span class="n">1</span>
+    Ipper = <span class="n">0</span>
+
+<span class="k">contains</span>
+
+    <span class="k">subroutine</span> not_enough_storage()
+        <span class="d">!! IPPER = -1: not enough storage for the structure (LREQ is a</span>
+        <span class="d">!! lower bound for what is needed)</span>
+        Ipper = -<span class="n">1</span>
+        me%dlss%lreq = <span class="n">2</span> + (<span class="n">2</span>*me%dls1%n+<span class="n">1</span>)/me%dlss%lrat
+        me%dlss%lreq = <span class="k">max</span>(me%dlss%lenwk+<span class="n">1</span>,me%dlss%lreq)
+    <span class="k">end</span> <span class="k">subroutine</span> not_enough_storage
+
+    <span class="k">subroutine</span> not_enough_storage_for_jgroup()
+        <span class="d">!! IPPER = -2: not enough storage for the column grouping (JGROUP)</span>
+        Ipper = -<span class="n">2</span>
+        me%dlss%lreq = (me%dlss%lreq-<span class="n">1</span>)/me%dlss%lrat + <span class="n">1</span>
+    <span class="k">end</span> <span class="k">subroutine</span> not_enough_storage_for_jgroup
+
+    <span class="k">subroutine</span> not_enough_storage_for_odrv()
+        <span class="d">!! IPPER = -3: not enough storage for the reordering (ODRV)</span>
+        Ipper = -<span class="n">3</span>
+        <span class="k">call</span> cntnzu(me%dls1%n,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),nzsut)
+        me%dlss%lreq = me%dlss%lenwk - me%dlss%iesp + (<span class="n">3</span>*me%dls1%n+<span class="n">4</span>*nzsut-<span class="n">1</span>)/me%dlss%lrat + <span class="n">1</span>
+    <span class="k">end</span> <span class="k">subroutine</span> not_enough_storage_for_odrv
+
+    <span class="k">integer</span> <span class="k">function</span> structure_from_ia_ja_ic_jc() <span class="k">result</span>(status)
+        <span class="d">!! MOSS = 0: the union of the structures of A (IA/JA) and dr/dy (IC/JC)</span>
+        <span class="k">integer</span> :: i, j, k, kamax, kamin, kcmax, kcmin, knew
+        status = full
+        knew = me%dlss%ipjan
+        kamin = Ia(<span class="n">1</span>)
+        kcmin = Ic(<span class="n">1</span>)
+        Iwk(me%dlss%ipian) = <span class="n">1</span>
+        <span class="k">do</span> j = <span class="n">1</span>, me%dls1%n
+            <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                Iwk(liwk+i) = <span class="n">0</span>
+            <span class="k">end</span> <span class="k">do</span>
+            kamax = Ia(j+<span class="n">1</span>) - <span class="n">1</span>
+            <span class="k">if</span> ( kamin&lt;=kamax ) <span class="k">then</span>
+                <span class="k">do</span> k = kamin, kamax
+                    i = Ja(k)
+                    Iwk(liwk+i) = <span class="n">1</span>
+                    <span class="k">if</span> ( knew&gt;liwk ) <span class="k">return</span>
+                    Iwk(knew) = i
+                    knew = knew + <span class="n">1</span>
+                <span class="k">end</span> <span class="k">do</span>
+            <span class="k">end</span> <span class="k">if</span>
+            kamin = kamax + <span class="n">1</span>
+            kcmax = Ic(j+<span class="n">1</span>) - <span class="n">1</span>
+            <span class="k">if</span> ( kcmin&lt;=kcmax ) <span class="k">then</span>
+                <span class="k">do</span> k = kcmin, kcmax
+                    i = Jc(k)
+                    <span class="k">if</span> ( Iwk(liwk+i)==<span class="n">0</span> ) <span class="k">then</span>
+                        <span class="k">if</span> ( knew&gt;liwk ) <span class="k">return</span>
+                        Iwk(knew) = i
+                        knew = knew + <span class="n">1</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                <span class="k">end</span> <span class="k">do</span>
+            <span class="k">end</span> <span class="k">if</span>
+            Iwk(me%dlss%ipian+j) = knew + <span class="n">1</span> - me%dlss%ipjan
+            kcmin = kcmax + <span class="n">1</span>
+        <span class="k">end</span> <span class="k">do</span>
+        status = ok
+    <span class="k">end</span> <span class="k">function</span> structure_from_ia_ja_ic_jc
+
+    <span class="k">integer</span> <span class="k">function</span> structure_from_jac_adda() <span class="k">result</span>(status)
+        <span class="d">!! MOSS = 1: the structure from the user-supplied JAC and ADDA.</span>
+        <span class="d">!! A dummy call to RES allows the user to create temporaries for JAC.</span>
+        <span class="k">integer</span> :: i, j, k, ljfo
+        ier = <span class="n">1</span>
+        <span class="k">call</span> me%call_ode_res(Neq,me%dls1%tn,Y,S,Savr,ier)
+        <span class="k">if</span> ( ier&gt;<span class="n">1</span> ) <span class="k">then</span>
+            status = res_error
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+        status = full
+        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+            Savr(i) = <span class="n">0.0_wp</span>
+            Wk(lenwk1+i) = <span class="n">0.0_wp</span>
+        <span class="k">end</span> <span class="k">do</span>
+        k = me%dlss%ipjan
+        Iwk(me%dlss%ipian) = <span class="n">1</span>
+        <span class="k">do</span> j = <span class="n">1</span>, me%dls1%n
+            <span class="k">call</span> me%call_lsodis_adda(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk(lenwk1+<span class="n">1</span>))
+            <span class="k">call</span> me%call_lsodis_jac(Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savr)
+            <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                ljfo = lenwk1 + i
+                <span class="k">if</span> ( Wk(ljfo)==<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                    <span class="k">if</span> ( Savr(i)==<span class="n">0.0_wp</span> ) <span class="k">cycle</span>
+                    Savr(i) = <span class="n">0.0_wp</span>
+                <span class="k">else</span>
+                    Wk(ljfo) = <span class="n">0.0_wp</span>
+                    Savr(i) = <span class="n">0.0_wp</span>
+                <span class="k">end</span> <span class="k">if</span>
+                <span class="k">if</span> ( k&gt;liwk ) <span class="k">return</span>
+                Iwk(k) = i
+                k = k + <span class="n">1</span>
+            <span class="k">end</span> <span class="k">do</span>
+            Iwk(me%dlss%ipian+j) = k + <span class="n">1</span> - me%dlss%ipjan
+        <span class="k">end</span> <span class="k">do</span>
+        status = ok
+    <span class="k">end</span> <span class="k">function</span> structure_from_jac_adda
+
+    <span class="k">integer</span> <span class="k">function</span> structure_from_res_adda() <span class="k">result</span>(status)
+        <span class="d">!! MOSS = 2: the structure from N + 1 calls to RES, and ADDA</span>
+        <span class="k">integer</span> :: i, j, k, ljfo
+        <span class="k">real</span>(wp) :: erwt, yj
+        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+            Wk(lenwk1+i) = <span class="n">0.0_wp</span>
+        <span class="k">end</span> <span class="k">do</span>
+        k = me%dlss%ipjan
+        Iwk(me%dlss%ipian) = <span class="n">1</span>
+        ier = -<span class="n">1</span>
+        <span class="k">if</span> ( me%dls1%miter==<span class="n">1</span> ) ier = <span class="n">1</span>
+        <span class="k">call</span> me%call_ode_res(Neq,me%dls1%tn,Y,S,Savr,ier)
+        <span class="k">if</span> ( ier&gt;<span class="n">1</span> ) <span class="k">then</span>
+            status = res_error
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">do</span> j = <span class="n">1</span>, me%dls1%n
+            <span class="k">call</span> me%call_lsodis_adda(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk(lenwk1+<span class="n">1</span>))
+            yj = Y(j)
+            erwt = <span class="n">1.0_wp</span>/Ewt(j)
+            Y(j) = yj + <span class="k">sign</span>(erwt,yj)
+            <span class="k">call</span> me%call_ode_res(Neq,me%dls1%tn,Y,S,Rtem,ier)
+            <span class="k">if</span> ( ier&gt;<span class="n">1</span> ) <span class="k">then</span>
+                status = res_error   <span class="c">! (bug 3: the original returned without IPPER)</span>
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            Y(j) = yj
+            <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                ljfo = lenwk1 + i
+                <span class="k">if</span> ( Wk(ljfo)/=<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                    Wk(ljfo) = <span class="n">0.0_wp</span>
+                <span class="k">elseif</span> ( Rtem(i)==Savr(i) ) <span class="k">then</span>
+                    <span class="k">cycle</span>
+                <span class="k">end</span> <span class="k">if</span>
+                <span class="k">if</span> ( k&gt;liwk ) <span class="k">then</span>
+                    status = full
+                    <span class="k">return</span>
+                <span class="k">end</span> <span class="k">if</span>
+                Iwk(k) = i
+                k = k + <span class="n">1</span>
+            <span class="k">end</span> <span class="k">do</span>
+            Iwk(me%dlss%ipian+j) = k + <span class="n">1</span> - me%dlss%ipjan
+        <span class="k">end</span> <span class="k">do</span>
+        status = ok
+    <span class="k">end</span> <span class="k">function</span> structure_from_res_adda
+
+    <span class="k">integer</span> <span class="k">function</span> structure_from_ia_ja_jac() <span class="k">result</span>(status)
+        <span class="d">!! MOSS = 3: the structure of A from IA/JA, and of dr/dy from JAC.</span>
+        <span class="d">!! A dummy call to RES allows the user to create temporaries for JAC.</span>
+        <span class="k">integer</span> :: i, j, k, kamax, kamin, knew
+        ier = <span class="n">1</span>
+        <span class="k">call</span> me%call_ode_res(Neq,me%dls1%tn,Y,S,Savr,ier)
+        <span class="k">if</span> ( ier&gt;<span class="n">1</span> ) <span class="k">then</span>
+            status = res_error
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+        status = full
+        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+            Savr(i) = <span class="n">0.0_wp</span>
+        <span class="k">end</span> <span class="k">do</span>
+        knew = me%dlss%ipjan
+        kamin = Ia(<span class="n">1</span>)
+        Iwk(me%dlss%ipian) = <span class="n">1</span>
+        <span class="k">do</span> j = <span class="n">1</span>, me%dls1%n
+            <span class="k">call</span> me%call_lsodis_jac(Neq,me%dls1%tn,Y,S,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Savr)
+            kamax = Ia(j+<span class="n">1</span>) - <span class="n">1</span>
+            <span class="k">if</span> ( kamin&lt;=kamax ) <span class="k">then</span>
+                <span class="k">do</span> k = kamin, kamax
+                    i = Ja(k)
+                    Savr(i) = <span class="n">0.0_wp</span>
+                    <span class="k">if</span> ( knew&gt;liwk ) <span class="k">return</span>
+                    Iwk(knew) = i
+                    knew = knew + <span class="n">1</span>
+                <span class="k">end</span> <span class="k">do</span>
+            <span class="k">end</span> <span class="k">if</span>
+            kamin = kamax + <span class="n">1</span>
+            <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                <span class="k">if</span> ( Savr(i)/=<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                    Savr(i) = <span class="n">0.0_wp</span>
+                    <span class="k">if</span> ( knew&gt;liwk ) <span class="k">return</span>
+                    Iwk(knew) = i
+                    knew = knew + <span class="n">1</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">do</span>
+            Iwk(me%dlss%ipian+j) = knew + <span class="n">1</span> - me%dlss%ipjan
+        <span class="k">end</span> <span class="k">do</span>
+        status = ok
+    <span class="k">end</span> <span class="k">function</span> structure_from_ia_ja_jac
+
+    <span class="k">integer</span> <span class="k">function</span> structure_from_ia_ja_res() <span class="k">result</span>(status)
+        <span class="d">!! MOSS = 4: the structure of A from IA/JA, and of dr/dy from N + 1</span>
+        <span class="d">!! calls to RES</span>
+        <span class="k">integer</span> :: i, j, k, kamax, kamin, knew
+        <span class="k">real</span>(wp) :: erwt, yj
+        knew = me%dlss%ipjan
+        kamin = Ia(<span class="n">1</span>)
+        Iwk(me%dlss%ipian) = <span class="n">1</span>
+        ier = -<span class="n">1</span>
+        <span class="k">if</span> ( me%dls1%miter==<span class="n">1</span> ) ier = <span class="n">1</span>
+        <span class="k">call</span> me%call_ode_res(Neq,me%dls1%tn,Y,S,Savr,ier)
+        <span class="k">if</span> ( ier&gt;<span class="n">1</span> ) <span class="k">then</span>
+            status = res_error
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">do</span> j = <span class="n">1</span>, me%dls1%n
+            yj = Y(j)
+            erwt = <span class="n">1.0_wp</span>/Ewt(j)
+            Y(j) = yj + <span class="k">sign</span>(erwt,yj)
+            <span class="k">call</span> me%call_ode_res(Neq,me%dls1%tn,Y,S,Rtem,ier)
+            <span class="k">if</span> ( ier&gt;<span class="n">1</span> ) <span class="k">then</span>
+                status = res_error   <span class="c">! (bug 3: the original returned without IPPER)</span>
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            Y(j) = yj
+            kamax = Ia(j+<span class="n">1</span>) - <span class="n">1</span>
+            <span class="k">if</span> ( kamin&lt;=kamax ) <span class="k">then</span>
+                <span class="k">do</span> k = kamin, kamax
+                    i = Ja(k)
+                    Rtem(i) = Savr(i)
+                    <span class="k">if</span> ( knew&gt;liwk ) <span class="k">then</span>
+                        status = full
+                        <span class="k">return</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                    Iwk(knew) = i
+                    knew = knew + <span class="n">1</span>
+                <span class="k">end</span> <span class="k">do</span>
+            <span class="k">end</span> <span class="k">if</span>
+            kamin = kamax + <span class="n">1</span>
+            <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                <span class="k">if</span> ( Rtem(i)/=Savr(i) ) <span class="k">then</span>
+                    <span class="k">if</span> ( knew&gt;liwk ) <span class="k">then</span>
+                        status = full
+                        <span class="k">return</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                    Iwk(knew) = i
+                    knew = knew + <span class="n">1</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">do</span>
+            Iwk(me%dlss%ipian+j) = knew + <span class="n">1</span> - me%dlss%ipjan
+        <span class="k">end</span> <span class="k">do</span>
+        status = ok
+    <span class="k">end</span> <span class="k">function</span> structure_from_ia_ja_res
+
+<span class="k">end</span> <span class="k">subroutine</span> dprepi</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

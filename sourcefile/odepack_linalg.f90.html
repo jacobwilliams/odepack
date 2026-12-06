@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack_linalg.F90 &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a class="here" href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4><a href="../lists/files.html">Source Files</a></h4><ul data-list="files"></ul>
+<h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<h1><span class="kind">file</span>odepack_linalg.F90</h1>
+<h2 id="contents">Contents</h2>
+<div class="item" id="module-odepack_linalg"><h3><a href="../module/odepack_linalg.html">odepack_linalg</a><span class="attr attr-private">private</span></h3>
+<p>The subset of BLAS and LINPACK used by ODEPACK.</p>
+</div>
+<h2 id="files-this-one-depends-on">Files this one depends on</h2>
+<div class="graph"><svg width="298pt" height="30pt"
+ viewBox="0 0 298 30" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 25.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_linalg.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="163.1" y="-21.6" width="127.1" height="21.6"/><text x="226.7" y="-6.1">odepack_linalg.F90</text></a><a href="../sourcefile/odepack_kinds.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="0" y="-21.6" width="127.1" height="21.6"/><text x="63.6" y="-6.1">odepack_kinds.F90</text></a><path d="M162.5,-10.8C153.8,-10.8 144.8,-10.8 136,-10.8"/><polygon fill="#8a93a5" points="136.1,-8.4 129.1,-10.8 136.1,-13.3"/></g>
+</svg>
+</div>
+<h2 id="files-that-depend-on-this-one">Files that depend on this one</h2>
+<div class="graph"><svg width="931pt" height="497pt"
+ viewBox="0 0 931 497" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 492.7)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_linalg.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-198.6" width="127.1" height="21.6"/><text x="63.6" y="-183.1">odepack_linalg.F90</text></a><a href="../sourcefile/m_odepack.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="820.1" y="-276.6" width="103.3" height="21.6"/><text x="871.7" y="-261.1">M_odepack.f90</text></a><path d="M717.3,-444.8C620.8,-489 576.9,-506.5 479.3,-464.8 423.8,-441.1 445.2,-374.6 385.4,-366.8"/><a href="../sourcefile/odepack_core.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="325.6" y="-198.6" width="117.8" height="21.6"/><text x="384.4" y="-183.1">odepack_core.f90</text></a><path d="M865.8,-276.7C850.1,-309.6 797.7,-408.7 719.3,-444.8"/><path d="M717.3,-444.8C711.1,-447.6 484.6,-391.1 479.3,-386.8 421,-339.2 396.8,-246.9 388.8,-207"/><polygon fill="#8a93a5" points="391.2,-206.8 387.5,-200.4 386.4,-207.7"/><a href="../sourcefile/odepack_drivers.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="652.6" y="-237.6" width="131.5" height="21.6"/><text x="718.3" y="-222.1">odepack_drivers.f90</text></a><path d="M826.9,-254.5C809.5,-250 789.3,-244.8 771.2,-240.2"/><polygon fill="#8a93a5" points="771.9,-237.8 764.5,-238.4 770.6,-242.6"/><path d="M367.7,-176.6C340.4,-158.3 281.6,-124.4 227.4,-128.8"/><a href="../sourcefile/odepack_krylov.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="163.1" y="-198.6" width="126.4" height="21.6"/><text x="226.4" y="-183.1">odepack_krylov.f90</text></a><path d="M325.3,-187.8C316.5,-187.8 307.3,-187.8 298.2,-187.8"/><polygon fill="#8a93a5" points="298.5,-185.4 291.5,-187.8 298.5,-190.3"/><a href="../sourcefile/odepack_dlsoda.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="482.6" y="-455.6" width="130.8" height="21.6"/><text x="547.9" y="-440.1">odepack_dlsoda.f90</text></a><path d="M514.9,-433.5C503.5,-429.2 490.7,-424.1 479.3,-418.8 436.1,-398.6 432.7,-373 385.4,-366.8"/><path d="M500.6,-433.6C492.8,-430.1 485.3,-425.6 479.3,-419.8 463,-404 410.8,-259.5 392.2,-206.9"/><polygon fill="#8a93a5" points="394.5,-206.2 389.9,-200.4 389.9,-207.8"/><a href="../sourcefile/odepack_dlsodar.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="480.4" y="-377.6" width="135.1" height="21.6"/><text x="547.9" y="-362.1">odepack_dlsodar.f90</text></a><path d="M479.9,-370.7C450.8,-371.4 416.3,-370.8 385.4,-366.8"/><path d="M494.4,-355.7C489,-353.3 483.8,-350.3 479.3,-346.8 431.3,-309.4 402.9,-240 391.4,-206.6"/><polygon fill="#8a93a5" points="393.8,-206.3 389.3,-200.4 389.2,-207.8"/><a href="../sourcefile/odepack_dlsode.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="482.6" y="-297.6" width="130.8" height="21.6"/><text x="547.9" y="-282.1">odepack_dlsode.f90</text></a><path d="M502.3,-298.1C494.5,-300.6 486.6,-303.5 479.3,-306.8 434.3,-327.4 434.5,-373.2 385.4,-366.8"/><path d="M499.7,-275.6C492.7,-273.1 485.7,-270.2 479.3,-266.8 448.7,-250.4 419,-222.8 401.5,-205"/><polygon fill="#8a93a5" points="403.3,-203.3 396.7,-200 399.8,-206.7"/><a href="../sourcefile/odepack_dlsodes.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="479.3" y="-337.6" width="137.3" height="21.6"/><text x="547.9" y="-322.1">odepack_dlsodes.f90</text></a><path d="M507.9,-338.1C464,-350.4 397.5,-368.4 385.4,-366.8"/><path d="M496.2,-315.6C490.3,-313.2 484.5,-310.3 479.3,-306.8 440.2,-280.3 409.8,-232.5 395.1,-206.3"/><polygon fill="#8a93a5" points="397.3,-205.2 391.8,-200.2 393,-207.5"/><a href="../sourcefile/odepack_dlsodi.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="484.7" y="-257.6" width="126.4" height="21.6"/><text x="547.9" y="-242.1">odepack_dlsodi.f90</text></a><path d="M497.6,-258C491.2,-260.4 484.9,-263.3 479.3,-266.8 427.4,-298.8 446.4,-365.4 385.4,-366.8"/><path d="M383.4,-366.8C252.2,-369.8 124.9,-251.2 80.9,-205.4"/><polygon fill="#8a93a5" points="82.8,-204 76.2,-200.6 79.3,-207.4"/><path d="M516.2,-235.6C490,-226 452.3,-212.2 424,-201.9"/><polygon fill="#8a93a5" points="425.2,-199.7 417.8,-199.6 423.5,-204.3"/><a href="../sourcefile/odepack_dlsodis.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="481.5" y="-139.6" width="132.9" height="21.6"/><text x="547.9" y="-124.1">odepack_dlsodis.f90</text></a><path d="M481.1,-125.3C451.7,-124.7 416.8,-125.1 385.4,-128.8"/><path d="M506.3,-140.1C497.4,-142.7 488,-145.7 479.3,-148.8 458.5,-156.2 435.6,-165.7 417.6,-173.4"/><polygon fill="#8a93a5" points="417.1,-171 411.6,-176 419,-175.5"/><a href="../sourcefile/odepack_dlsodkr.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="480.8" y="-179.6" width="134.4" height="21.6"/><text x="547.9" y="-164.1">odepack_dlsodkr.f90</text></a><path d="M507.9,-157.6C464.1,-145.3 397.6,-127.4 385.4,-128.8"/><path d="M480.3,-176.6C470.9,-177.7 461.2,-178.9 451.8,-180"/><polygon fill="#8a93a5" points="451.8,-177.5 445.2,-180.8 452.4,-182.4"/><a href="../sourcefile/odepack_dlsodpk.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="479.3" y="-61.6" width="137.3" height="21.6"/><text x="547.9" y="-46.1">odepack_dlsodpk.f90</text></a><path d="M525.8,-62C485.5,-83.2 400.4,-127 385.4,-128.8"/><path d="M502.5,-62C494.2,-65.4 486,-70 479.3,-75.8 453.8,-98 465.1,-117 443.3,-142.8 433.9,-153.9 421.4,-164 410.5,-171.9"/><polygon fill="#8a93a5" points="409.1,-169.8 404.7,-175.8 411.9,-173.8"/><a href="../sourcefile/odepack_dlsoibt.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="482.9" y="-21.6" width="130" height="21.6"/><text x="547.9" y="-6.1">odepack_dlsoibt.f90</text></a><path d="M497.6,-22.1C491.2,-24.5 485,-27.4 479.3,-30.8 427.8,-62.2 445.3,-121.8 385.4,-128.8"/><path d="M383.4,-128.8C314.5,-136.9 296.5,-123.1 227.4,-128.8"/><path d="M225.4,-128.8C176.6,-132.8 124.1,-156 92.8,-172.1"/><polygon fill="#8a93a5" points="91.7,-169.9 86.7,-175.3 94,-174.3"/><path d="M491.6,-22C487.1,-24.4 482.9,-27.3 479.3,-30.8 441.9,-67.3 473.3,-100 443.3,-142.8 435.2,-154.3 423.3,-164.3 412.4,-171.9"/><polygon fill="#8a93a5" points="411.1,-169.8 406.7,-175.7 413.8,-173.9"/><path d="M162.7,-187.8C154.1,-187.8 145.2,-187.8 136.4,-187.8"/><polygon fill="#8a93a5" points="136.6,-185.4 129.6,-187.8 136.6,-190.3"/><a href="../sourcefile/odepack.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="829.1" y="-197.6" width="85.2" height="21.6"/><text x="871.7" y="-182.1">odepack.f90</text></a><path d="M851.7,-175.6C793.8,-143.2 615.5,-54.7 479.3,-108.8 458.9,-116.9 460,-128.5 443.3,-142.8 431.6,-152.8 418.1,-163.4 407,-171.8"/><polygon fill="#8a93a5" points="405.8,-169.6 401.7,-175.8 408.8,-173.5"/><path d="M828.9,-197.8C810.7,-202.7 789.2,-208.3 770,-213.4"/><polygon fill="#8a93a5" points="769.6,-211 763.5,-215.1 770.9,-215.7"/><path d="M652.1,-219.1C594.4,-212.4 510.4,-202.5 452.2,-195.6"/><polygon fill="#8a93a5" points="452.5,-193.2 445.3,-194.8 452,-198.1"/><path d="M711.7,-238C697.9,-265.3 660.1,-336.4 616.6,-386.8 603,-402.5 585.1,-417.7 571.1,-428.5"/><polygon fill="#8a93a5" points="569.9,-426.4 565.8,-432.6 572.9,-430.3"/><path d="M711.1,-237.9C697.3,-261.6 661.6,-317.3 616.6,-346.8 613.5,-348.8 610.2,-350.6 606.8,-352.3"/><polygon fill="#8a93a5" points="606,-349.9 600.6,-355 608,-354.4"/><path d="M691,-238C670.9,-246.4 642.2,-257.9 616.6,-266.8 610.3,-269 603.6,-271.1 596.9,-273.2"/><polygon fill="#8a93a5" points="596.6,-270.7 590.6,-275.1 598.1,-275.4"/><path d="M706.3,-238C688.7,-255.2 652.8,-288 616.6,-306.8 612.4,-309 608,-310.9 603.4,-312.7"/><polygon fill="#8a93a5" points="602.9,-310.3 597.1,-315 604.6,-314.9"/><path d="M652.2,-234.5C641.6,-235.8 630.6,-237.1 619.8,-238.4"/><polygon fill="#8a93a5" points="619.8,-235.9 613.2,-239.2 620.4,-240.8"/><path d="M705.9,-215.6C688.2,-198.8 652.4,-167.1 616.6,-148.8 612.3,-146.6 607.8,-144.6 603.2,-142.8"/><polygon fill="#8a93a5" points="604.2,-140.6 596.7,-140.5 602.5,-145.2"/><path d="M684.9,-215.6C657.7,-206.3 618.8,-192.9 589.6,-182.8"/><polygon fill="#8a93a5" points="590.4,-180.5 583,-180.5 588.8,-185.1"/><path d="M708.7,-215.6C691.9,-194 653.3,-145.6 616.6,-108.8 601.7,-93.8 583.4,-78.3 569.6,-67.1"/><polygon fill="#8a93a5" points="571.4,-65.4 564.4,-62.9 568.3,-69.2"/><path d="M714.8,-215.5C706.9,-182.1 678.8,-82.3 616.6,-30.8 614.5,-29 612.2,-27.4 609.8,-26"/><polygon fill="#8a93a5" points="611.1,-23.9 603.7,-22.7 608.7,-28.2"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<pre class="source"><code><a class="ln" id="ln-1" href="#ln-1"></a><span class="d">!&gt; The subset of BLAS and LINPACK used by ODEPACK.</span>
+<a class="ln" id="ln-2" href="#ln-2"></a><span class="d">!!</span>
+<a class="ln" id="ln-3" href="#ln-3"></a><span class="d">!! With `-DUSE_LAPACK`, the dense LU factorization and solve (DGEFA, DGESL)</span>
+<a class="ln" id="ln-4" href="#ln-4"></a><span class="d">!! of matrices of order N &gt;= LAPACK_MIN_N (default 256; set it with</span>
+<a class="ln" id="ln-5" href="#ln-5"></a><span class="d">!! `-DLAPACK_MIN_N=128`, for example) call LAPACK instead (xGETRF, xGETRS: D</span>
+<a class="ln" id="ln-6" href="#ln-6"></a><span class="d">!! or S by the real kind), from an external LAPACK and BLAS (link them, e.g.</span>
+<a class="ln" id="ln-7" href="#ln-7"></a><span class="d">!! `--link-flag "-llapack -lblas"`). The pivots are the same, but the factors</span>
+<a class="ln" id="ln-8" href="#ln-8"></a><span class="d">!! are stored differently: they are only for DGESL of the same build (which</span>
+<a class="ln" id="ln-9" href="#ln-9"></a><span class="d">!! makes the same choice, by N). The smaller matrices, and the banded ones</span>
+<a class="ln" id="ln-10" href="#ln-10"></a><span class="d">!! (DGBFA, DGBSL), stay with LINPACK, which is faster for them (see the</span>
+<a class="ln" id="ln-11" href="#ln-11"></a><span class="d">!! benchmarks, bench/). LAPACK has no quadruple precision: `-DUSE_LAPACK`</span>
+<a class="ln" id="ln-12" href="#ln-12"></a><span class="d">!! cannot be combined with `-DREAL128`.</span>
+<a class="ln" id="ln-13" href="#ln-13"></a><span class="k">module</span> odepack_linalg
+<a class="ln" id="ln-14" href="#ln-14"></a><span class="k">use</span> odepack_kinds, <span class="k">only</span>: wp
+<a class="ln" id="ln-15" href="#ln-15"></a><span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-16" href="#ln-16"></a><span class="k">private</span>
+<a class="ln" id="ln-17" href="#ln-17"></a><span class="k">public</span> :: daxpy
+<a class="ln" id="ln-18" href="#ln-18"></a><span class="k">public</span> :: dcopy
+<a class="ln" id="ln-19" href="#ln-19"></a><span class="k">public</span> :: ddot
+<a class="ln" id="ln-20" href="#ln-20"></a><span class="k">public</span> :: dgbfa
+<a class="ln" id="ln-21" href="#ln-21"></a><span class="k">public</span> :: dgbsl
+<a class="ln" id="ln-22" href="#ln-22"></a><span class="k">public</span> :: dgefa
+<a class="ln" id="ln-23" href="#ln-23"></a><span class="k">public</span> :: dgesl
+<a class="ln" id="ln-24" href="#ln-24"></a><span class="k">public</span> :: dnrm2
+<a class="ln" id="ln-25" href="#ln-25"></a><span class="k">public</span> :: dscal
+<a class="ln" id="ln-26" href="#ln-26"></a><span class="k">public</span> :: idamax
+<a class="ln" id="ln-27" href="#ln-27"></a>
+<a class="ln" id="ln-28" href="#ln-28"></a><span class="p">#ifdef USE_LAPACK</span>
+<a class="ln" id="ln-29" href="#ln-29"></a><span class="p">#ifndef LAPACK_MIN_N</span>
+<a class="ln" id="ln-30" href="#ln-30"></a><span class="p">#define LAPACK_MIN_N 256</span>
+<a class="ln" id="ln-31" href="#ln-31"></a><span class="p">#endif</span>
+<a class="ln" id="ln-32" href="#ln-32"></a><span class="p">#ifdef REAL128</span>
+<a class="ln" id="ln-33" href="#ln-33"></a><span class="p">#error "USE_LAPACK: LAPACK has no quadruple precision (REAL128)"</span>
+<a class="ln" id="ln-34" href="#ln-34"></a><span class="p">#endif</span>
+<a class="ln" id="ln-35" href="#ln-35"></a><span class="p">#ifdef REAL32</span>
+<a class="ln" id="ln-36" href="#ln-36"></a><span class="p">#define lapack_getrf sgetrf</span>
+<a class="ln" id="ln-37" href="#ln-37"></a><span class="p">#define lapack_getrs sgetrs</span>
+<a class="ln" id="ln-38" href="#ln-38"></a><span class="p">#else</span>
+<a class="ln" id="ln-39" href="#ln-39"></a><span class="p">#define lapack_getrf dgetrf</span>
+<a class="ln" id="ln-40" href="#ln-40"></a><span class="p">#define lapack_getrs dgetrs</span>
+<a class="ln" id="ln-41" href="#ln-41"></a><span class="p">#endif</span>
+<a class="ln" id="ln-42" href="#ln-42"></a><span class="k">interface</span>
+<a class="ln" id="ln-43" href="#ln-43"></a>    <span class="c">! the LAPACK routines (LU factorization with partial pivoting, and the</span>
+<a class="ln" id="ln-44" href="#ln-44"></a>    <span class="c">! solves with the factors), of the real kind wp</span>
+<a class="ln" id="ln-45" href="#ln-45"></a>    <span class="k">subroutine</span> lapack_getrf(m, n, a, lda, ipiv, info)
+<a class="ln" id="ln-46" href="#ln-46"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-47" href="#ln-47"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-48" href="#ln-48"></a>        <span class="k">integer</span>, <span class="k">intent</span>(in) :: m, n, lda
+<a class="ln" id="ln-49" href="#ln-49"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: a(lda,*)
+<a class="ln" id="ln-50" href="#ln-50"></a>        <span class="k">integer</span>, <span class="k">intent</span>(out) :: ipiv(*), info
+<a class="ln" id="ln-51" href="#ln-51"></a>    <span class="k">end</span> <span class="k">subroutine</span> lapack_getrf
+<a class="ln" id="ln-52" href="#ln-52"></a>    <span class="k">subroutine</span> lapack_getrs(trans, n, nrhs, a, lda, ipiv, b, ldb, info)
+<a class="ln" id="ln-53" href="#ln-53"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-54" href="#ln-54"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-55" href="#ln-55"></a>        <span class="k">character</span>(<span class="k">len</span>=<span class="n">1</span>), <span class="k">intent</span>(in) :: trans
+<a class="ln" id="ln-56" href="#ln-56"></a>        <span class="k">integer</span>, <span class="k">intent</span>(in) :: n, nrhs, lda, ldb
+<a class="ln" id="ln-57" href="#ln-57"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: a(lda,*)
+<a class="ln" id="ln-58" href="#ln-58"></a>        <span class="k">integer</span>, <span class="k">intent</span>(in) :: ipiv(*)
+<a class="ln" id="ln-59" href="#ln-59"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: b(ldb,*)
+<a class="ln" id="ln-60" href="#ln-60"></a>        <span class="k">integer</span>, <span class="k">intent</span>(out) :: info
+<a class="ln" id="ln-61" href="#ln-61"></a>    <span class="k">end</span> <span class="k">subroutine</span> lapack_getrs
+<a class="ln" id="ln-62" href="#ln-62"></a><span class="k">end</span> <span class="k">interface</span>
+<a class="ln" id="ln-63" href="#ln-63"></a><span class="p">#endif</span>
+<a class="ln" id="ln-64" href="#ln-64"></a>
+<a class="ln" id="ln-65" href="#ln-65"></a><span class="k">contains</span>
+<a class="ln" id="ln-66" href="#ln-66"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-67" href="#ln-67"></a><span class="d">!!### NAME</span>
+<a class="ln" id="ln-68" href="#ln-68"></a><span class="d">!!   daxpy(3f) - [M_odepack::matrix] Compute a constant times a vector plus a vector.</span>
+<a class="ln" id="ln-69" href="#ln-69"></a><span class="d">!!</span>
+<a class="ln" id="ln-70" href="#ln-70"></a><span class="d">!!### SYNOPSIS</span>
+<a class="ln" id="ln-71" href="#ln-71"></a><span class="d">!!    subroutine daxpy(N,Da,Dx,Incx,Dy,Incy)</span>
+<a class="ln" id="ln-72" href="#ln-72"></a><span class="d">!!    integer,intent(in)          :: N</span>
+<a class="ln" id="ln-73" href="#ln-73"></a><span class="d">!!    real(kind=dp),intent(in)    :: Da</span>
+<a class="ln" id="ln-74" href="#ln-74"></a><span class="d">!!    real(kind=dp),intent(in)    :: Dx(*)</span>
+<a class="ln" id="ln-75" href="#ln-75"></a><span class="d">!!    integer,intent(in)          :: Incx</span>
+<a class="ln" id="ln-76" href="#ln-76"></a><span class="d">!!    real(kind=dp),intent(inout) :: Dy(*)</span>
+<a class="ln" id="ln-77" href="#ln-77"></a><span class="d">!!    integer,intent(in)          :: Incy</span>
+<a class="ln" id="ln-78" href="#ln-78"></a><span class="d">!!</span>
+<a class="ln" id="ln-79" href="#ln-79"></a><span class="d">!!### DESCRIPTION</span>
+<a class="ln" id="ln-80" href="#ln-80"></a><span class="d">!!</span>
+<a class="ln" id="ln-81" href="#ln-81"></a><span class="d">!!   daxpy(3f) computes a constant times a vector plus a vector.</span>
+<a class="ln" id="ln-82" href="#ln-82"></a><span class="d">!!   It uses unrolled loops for increments equal to one.</span>
+<a class="ln" id="ln-83" href="#ln-83"></a><span class="d">!!</span>
+<a class="ln" id="ln-84" href="#ln-84"></a><span class="d">!!   Overwrite double precision DY with double precision DA*DX + DY.</span>
+<a class="ln" id="ln-85" href="#ln-85"></a><span class="d">!!   For I = 0 to N-1, replace  DY(LY+I*INCY) with</span>
+<a class="ln" id="ln-86" href="#ln-86"></a><span class="d">!!   DA*DX(LX+I*INCX) + DY(LY+I*INCY),</span>
+<a class="ln" id="ln-87" href="#ln-87"></a><span class="d">!!</span>
+<a class="ln" id="ln-88" href="#ln-88"></a><span class="d">!!   where LX = 1 if INCX .GE. 0, else LX = 1+(1-N)*INCX, and LY is</span>
+<a class="ln" id="ln-89" href="#ln-89"></a><span class="d">!!   defined in a similar way using INCY.</span>
+<a class="ln" id="ln-90" href="#ln-90"></a><span class="d">!!</span>
+<a class="ln" id="ln-91" href="#ln-91"></a><span class="d">!!### INPUT OPTIONS</span>
+<a class="ln" id="ln-92" href="#ln-92"></a><span class="d">!!</span>
+<a class="ln" id="ln-93" href="#ln-93"></a><span class="d">!!   N</span>
+<a class="ln" id="ln-94" href="#ln-94"></a><span class="d">!!</span>
+<a class="ln" id="ln-95" href="#ln-95"></a><span class="d">!!   :   number of elements in input vector(s)</span>
+<a class="ln" id="ln-96" href="#ln-96"></a><span class="d">!!</span>
+<a class="ln" id="ln-97" href="#ln-97"></a><span class="d">!!   DA</span>
+<a class="ln" id="ln-98" href="#ln-98"></a><span class="d">!!</span>
+<a class="ln" id="ln-99" href="#ln-99"></a><span class="d">!!   :   double precision scalar multiplier</span>
+<a class="ln" id="ln-100" href="#ln-100"></a><span class="d">!!</span>
+<a class="ln" id="ln-101" href="#ln-101"></a><span class="d">!!   DX</span>
+<a class="ln" id="ln-102" href="#ln-102"></a><span class="d">!!</span>
+<a class="ln" id="ln-103" href="#ln-103"></a><span class="d">!!   :   double precision vector with N elements</span>
+<a class="ln" id="ln-104" href="#ln-104"></a><span class="d">!!</span>
+<a class="ln" id="ln-105" href="#ln-105"></a><span class="d">!!   INCX</span>
+<a class="ln" id="ln-106" href="#ln-106"></a><span class="d">!!</span>
+<a class="ln" id="ln-107" href="#ln-107"></a><span class="d">!!   :   storage spacing between elements of DX</span>
+<a class="ln" id="ln-108" href="#ln-108"></a><span class="d">!!</span>
+<a class="ln" id="ln-109" href="#ln-109"></a><span class="d">!!   DY</span>
+<a class="ln" id="ln-110" href="#ln-110"></a><span class="d">!!</span>
+<a class="ln" id="ln-111" href="#ln-111"></a><span class="d">!!   :   double precision vector with N elements</span>
+<a class="ln" id="ln-112" href="#ln-112"></a><span class="d">!!</span>
+<a class="ln" id="ln-113" href="#ln-113"></a><span class="d">!!   INCY</span>
+<a class="ln" id="ln-114" href="#ln-114"></a><span class="d">!!</span>
+<a class="ln" id="ln-115" href="#ln-115"></a><span class="d">!!   :   storage spacing between elements of DY</span>
+<a class="ln" id="ln-116" href="#ln-116"></a><span class="d">!!</span>
+<a class="ln" id="ln-117" href="#ln-117"></a><span class="d">!!### RETURNS</span>
+<a class="ln" id="ln-118" href="#ln-118"></a><span class="d">!!   DY</span>
+<a class="ln" id="ln-119" href="#ln-119"></a><span class="d">!!</span>
+<a class="ln" id="ln-120" href="#ln-120"></a><span class="d">!!   :   double precision result (unchanged if N .LE. 0)</span>
+<a class="ln" id="ln-121" href="#ln-121"></a><span class="d">!!</span>
+<a class="ln" id="ln-122" href="#ln-122"></a><span class="d">!!### REFERENCES</span>
+<a class="ln" id="ln-123" href="#ln-123"></a><span class="d">!!####  B L A S  Subprogram</span>
+<a class="ln" id="ln-124" href="#ln-124"></a><span class="d">!!   C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.</span>
+<a class="ln" id="ln-125" href="#ln-125"></a><span class="d">!!   Krogh, Basic linear algebra subprograms for Fortran</span>
+<a class="ln" id="ln-126" href="#ln-126"></a><span class="d">!!   usage, Algorithm No. 539, Transactions on Mathematical</span>
+<a class="ln" id="ln-127" href="#ln-127"></a><span class="d">!!   Software 5, 3 (September 1979), pp. 308-323.</span>
+<a class="ln" id="ln-128" href="#ln-128"></a><span class="d">!!</span>
+<a class="ln" id="ln-129" href="#ln-129"></a><span class="c">! ### BEGIN PROLOGUE  DAXPY</span>
+<a class="ln" id="ln-130" href="#ln-130"></a><span class="c">! ### CATEGORY  D1A7</span>
+<a class="ln" id="ln-131" href="#ln-131"></a><span class="c">! ### TYPE      DOUBLE PRECISION (SAXPY-S, DAXPY-D, CAXPY-C)</span>
+<a class="ln" id="ln-132" href="#ln-132"></a><span class="c">! ### KEYWORDS  BLAS, LINEAR ALGEBRA, TRIAD, VECTOR</span>
+<a class="ln" id="ln-133" href="#ln-133"></a><span class="c">! ### AUTHOR  Lawson, C. L., (JPL)</span>
+<a class="ln" id="ln-134" href="#ln-134"></a><span class="c">!             Hanson, R. J., (SNLA)</span>
+<a class="ln" id="ln-135" href="#ln-135"></a><span class="c">!             Kincaid, D. R., (U. of Texas)</span>
+<a class="ln" id="ln-136" href="#ln-136"></a><span class="c">!             Krogh, F. T., (JPL)</span>
+<a class="ln" id="ln-137" href="#ln-137"></a><span class="c">! ### ROUTINES CALLED  (NONE)</span>
+<a class="ln" id="ln-138" href="#ln-138"></a><span class="c">! ### REVISION HISTORY  (YYMMDD)</span>
+<a class="ln" id="ln-139" href="#ln-139"></a><span class="c">!     19791001  DATE WRITTEN</span>
+<a class="ln" id="ln-140" href="#ln-140"></a><span class="c">!     19890831  Modified array declarations.  (WRB)</span>
+<a class="ln" id="ln-141" href="#ln-141"></a><span class="c">!     19890831  REVISION DATE from Version 3.2</span>
+<a class="ln" id="ln-142" href="#ln-142"></a><span class="c">!     19891214  Prologue converted to Version 4.0 format.  (BAB)</span>
+<a class="ln" id="ln-143" href="#ln-143"></a><span class="c">!     19920310  Corrected definition of LX in DESCRIPTION.  (WRB)</span>
+<a class="ln" id="ln-144" href="#ln-144"></a><span class="c">!     19920501  Reformatted the REFERENCES section.  (WRB)</span>
+<a class="ln" id="ln-145" href="#ln-145"></a>
+<a class="ln" id="ln-146" href="#ln-146"></a><span class="k">recursive</span> <span class="k">subroutine</span> daxpy(N,Da,Dx,Incx,Dy,Incy)
+<a class="ln" id="ln-147" href="#ln-147"></a>    <span class="c">!</span>
+<a class="ln" id="ln-148" href="#ln-148"></a>    <span class="k">integer</span> , <span class="k">intent</span>(in)          :: N
+<a class="ln" id="ln-149" href="#ln-149"></a>    <span class="k">real</span>(wp) , <span class="k">intent</span>(in)    :: Da
+<a class="ln" id="ln-150" href="#ln-150"></a>    <span class="k">real</span>(wp) , <span class="k">intent</span>(in)    :: Dx(*)
+<a class="ln" id="ln-151" href="#ln-151"></a>    <span class="k">integer</span> , <span class="k">intent</span>(in)          :: Incx
+<a class="ln" id="ln-152" href="#ln-152"></a>    <span class="k">real</span>(wp) , <span class="k">intent</span>(inout) :: Dy(*)
+<a class="ln" id="ln-153" href="#ln-153"></a>    <span class="k">integer</span> , <span class="k">intent</span>(in)          :: Incy
+<a class="ln" id="ln-154" href="#ln-154"></a>    <span class="c">!</span>
+<a class="ln" id="ln-155" href="#ln-155"></a>    <span class="k">integer</span> :: i , ix , iy , m , mp1 , ns
+<a class="ln" id="ln-156" href="#ln-156"></a>    <span class="c">!</span>
+<a class="ln" id="ln-157" href="#ln-157"></a>    <span class="k">if</span> ( N&lt;=<span class="n">0</span> <span class="k">.or.</span> Da==<span class="n">0.0_wp</span> ) <span class="k">return</span>
+<a class="ln" id="ln-158" href="#ln-158"></a>    <span class="k">if</span> ( Incx==Incy ) <span class="k">then</span>
+<a class="ln" id="ln-159" href="#ln-159"></a>        <span class="k">if</span> ( Incx&lt;<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-160" href="#ln-160"></a>        <span class="k">elseif</span> ( Incx==<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-161" href="#ln-161"></a>            <span class="c">!</span>
+<a class="ln" id="ln-162" href="#ln-162"></a>            <span class="c">!      Code for both increments equal to 1.</span>
+<a class="ln" id="ln-163" href="#ln-163"></a>            <span class="c">!</span>
+<a class="ln" id="ln-164" href="#ln-164"></a>            <span class="c">!      Clean-up loop so remaining vector length is a multiple of 4.</span>
+<a class="ln" id="ln-165" href="#ln-165"></a>            <span class="c">!</span>
+<a class="ln" id="ln-166" href="#ln-166"></a>            m = <span class="k">mod</span>(N,<span class="n">4</span>)
+<a class="ln" id="ln-167" href="#ln-167"></a>            <span class="k">if</span> ( m/=<span class="n">0</span> ) <span class="k">then</span>
+<a class="ln" id="ln-168" href="#ln-168"></a>                <span class="k">do</span> i = <span class="n">1</span> , m
+<a class="ln" id="ln-169" href="#ln-169"></a>                    Dy(i) = Dy(i) + Da*Dx(i)
+<a class="ln" id="ln-170" href="#ln-170"></a>                <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-171" href="#ln-171"></a>                <span class="k">if</span> ( N&lt;<span class="n">4</span> ) <span class="k">return</span>
+<a class="ln" id="ln-172" href="#ln-172"></a>            <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-173" href="#ln-173"></a>            mp1 = m + <span class="n">1</span>
+<a class="ln" id="ln-174" href="#ln-174"></a>            <span class="k">do</span> i = mp1 , N , <span class="n">4</span>
+<a class="ln" id="ln-175" href="#ln-175"></a>                Dy(i) = Dy(i) + Da*Dx(i)
+<a class="ln" id="ln-176" href="#ln-176"></a>                Dy(i+<span class="n">1</span>) = Dy(i+<span class="n">1</span>) + Da*Dx(i+<span class="n">1</span>)
+<a class="ln" id="ln-177" href="#ln-177"></a>                Dy(i+<span class="n">2</span>) = Dy(i+<span class="n">2</span>) + Da*Dx(i+<span class="n">2</span>)
+<a class="ln" id="ln-178" href="#ln-178"></a>                Dy(i+<span class="n">3</span>) = Dy(i+<span class="n">3</span>) + Da*Dx(i+<span class="n">3</span>)
+<a class="ln" id="ln-179" href="#ln-179"></a>            <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-180" href="#ln-180"></a>            <span class="k">return</span>
+<a class="ln" id="ln-181" href="#ln-181"></a>        <span class="k">else</span>
+<a class="ln" id="ln-182" href="#ln-182"></a>            <span class="c">!</span>
+<a class="ln" id="ln-183" href="#ln-183"></a>            <span class="c">!      Code for equal, positive, non-unit increments.</span>
+<a class="ln" id="ln-184" href="#ln-184"></a>            <span class="c">!</span>
+<a class="ln" id="ln-185" href="#ln-185"></a>            ns = N*Incx
+<a class="ln" id="ln-186" href="#ln-186"></a>            <span class="k">do</span> i = <span class="n">1</span> , ns , Incx
+<a class="ln" id="ln-187" href="#ln-187"></a>                Dy(i) = Da*Dx(i) + Dy(i)
+<a class="ln" id="ln-188" href="#ln-188"></a>            <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-189" href="#ln-189"></a>            <span class="k">return</span>
+<a class="ln" id="ln-190" href="#ln-190"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-191" href="#ln-191"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-192" href="#ln-192"></a>    <span class="c">!</span>
+<a class="ln" id="ln-193" href="#ln-193"></a>    <span class="c">!      Code for unequal or nonpositive increments.</span>
+<a class="ln" id="ln-194" href="#ln-194"></a>    <span class="c">!</span>
+<a class="ln" id="ln-195" href="#ln-195"></a>    ix = <span class="n">1</span>
+<a class="ln" id="ln-196" href="#ln-196"></a>    iy = <span class="n">1</span>
+<a class="ln" id="ln-197" href="#ln-197"></a>    <span class="k">if</span> ( Incx&lt;<span class="n">0</span> ) ix = (-N+<span class="n">1</span>)*Incx + <span class="n">1</span>
+<a class="ln" id="ln-198" href="#ln-198"></a>    <span class="k">if</span> ( Incy&lt;<span class="n">0</span> ) iy = (-N+<span class="n">1</span>)*Incy + <span class="n">1</span>
+<a class="ln" id="ln-199" href="#ln-199"></a>    <span class="k">do</span> i = <span class="n">1</span> , N
+<a class="ln" id="ln-200" href="#ln-200"></a>        Dy(iy) = Dy(iy) + Da*Dx(ix)
+<a class="ln" id="ln-201" href="#ln-201"></a>        ix = ix + Incx
+<a class="ln" id="ln-202" href="#ln-202"></a>        iy = iy + Incy
+<a class="ln" id="ln-203" href="#ln-203"></a>    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-204" href="#ln-204"></a><span class="k">end</span> <span class="k">subroutine</span> daxpy
+<a class="ln" id="ln-205" href="#ln-205"></a>
+<a class="ln" id="ln-206" href="#ln-206"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-207" href="#ln-207"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-208" href="#ln-208"></a><span class="d">!!### NAME</span>
+<a class="ln" id="ln-209" href="#ln-209"></a><span class="d">!!   dcopy(3f) - [M_odepack::matrix] copy a vector</span>
+<a class="ln" id="ln-210" href="#ln-210"></a><span class="d">!!</span>
+<a class="ln" id="ln-211" href="#ln-211"></a><span class="d">!!### SYNOPSIS</span>
+<a class="ln" id="ln-212" href="#ln-212"></a><span class="d">!!        subroutine dcopy(N,Dx,Incx,Dy,Incy)</span>
+<a class="ln" id="ln-213" href="#ln-213"></a><span class="d">!!</span>
+<a class="ln" id="ln-214" href="#ln-214"></a><span class="d">!!        integer,intent(in)        :: N</span>
+<a class="ln" id="ln-215" href="#ln-215"></a><span class="d">!!        real(kind=dp),intent(in)  :: Dx(*)</span>
+<a class="ln" id="ln-216" href="#ln-216"></a><span class="d">!!        integer,intent(in)        :: Incx</span>
+<a class="ln" id="ln-217" href="#ln-217"></a><span class="d">!!        real(kind=dp),intent(out) :: Dy(*)</span>
+<a class="ln" id="ln-218" href="#ln-218"></a><span class="d">!!        integer,intent(in)        :: Incy</span>
+<a class="ln" id="ln-219" href="#ln-219"></a><span class="d">!!</span>
+<a class="ln" id="ln-220" href="#ln-220"></a><span class="d">!!### DESCRIPTION</span>
+<a class="ln" id="ln-221" href="#ln-221"></a><span class="d">!!</span>
+<a class="ln" id="ln-222" href="#ln-222"></a><span class="d">!!   Copy double precision DX to double precision DY.</span>
+<a class="ln" id="ln-223" href="#ln-223"></a><span class="d">!!   For I = 0 to N-1, copy DX(LX+I*INCX) to DY(LY+I*INCY),</span>
+<a class="ln" id="ln-224" href="#ln-224"></a><span class="d">!!   where LX = 1 if INCX .GE. 0, else LX = 1+(1-N)*INCX, and LY is</span>
+<a class="ln" id="ln-225" href="#ln-225"></a><span class="d">!!   defined in a similar way using INCY.</span>
+<a class="ln" id="ln-226" href="#ln-226"></a><span class="d">!!</span>
+<a class="ln" id="ln-227" href="#ln-227"></a><span class="d">!!### INPUT OPTIONS</span>
+<a class="ln" id="ln-228" href="#ln-228"></a><span class="d">!!</span>
+<a class="ln" id="ln-229" href="#ln-229"></a><span class="d">!!   N</span>
+<a class="ln" id="ln-230" href="#ln-230"></a><span class="d">!!</span>
+<a class="ln" id="ln-231" href="#ln-231"></a><span class="d">!!   :   number of elements in input vector(s)</span>
+<a class="ln" id="ln-232" href="#ln-232"></a><span class="d">!!</span>
+<a class="ln" id="ln-233" href="#ln-233"></a><span class="d">!!   DX</span>
+<a class="ln" id="ln-234" href="#ln-234"></a><span class="d">!!</span>
+<a class="ln" id="ln-235" href="#ln-235"></a><span class="d">!!   :   double precision vector with N elements</span>
+<a class="ln" id="ln-236" href="#ln-236"></a><span class="d">!!</span>
+<a class="ln" id="ln-237" href="#ln-237"></a><span class="d">!!   INCX</span>
+<a class="ln" id="ln-238" href="#ln-238"></a><span class="d">!!</span>
+<a class="ln" id="ln-239" href="#ln-239"></a><span class="d">!!   :   storage spacing between elements of DX</span>
+<a class="ln" id="ln-240" href="#ln-240"></a><span class="d">!!</span>
+<a class="ln" id="ln-241" href="#ln-241"></a><span class="d">!!   DY</span>
+<a class="ln" id="ln-242" href="#ln-242"></a><span class="d">!!</span>
+<a class="ln" id="ln-243" href="#ln-243"></a><span class="d">!!   :   double precision vector with N elements</span>
+<a class="ln" id="ln-244" href="#ln-244"></a><span class="d">!!</span>
+<a class="ln" id="ln-245" href="#ln-245"></a><span class="d">!!   INCY</span>
+<a class="ln" id="ln-246" href="#ln-246"></a><span class="d">!!</span>
+<a class="ln" id="ln-247" href="#ln-247"></a><span class="d">!!   :   storage spacing between elements of DY</span>
+<a class="ln" id="ln-248" href="#ln-248"></a><span class="d">!!</span>
+<a class="ln" id="ln-249" href="#ln-249"></a><span class="d">!!### RETURNS</span>
+<a class="ln" id="ln-250" href="#ln-250"></a><span class="d">!!</span>
+<a class="ln" id="ln-251" href="#ln-251"></a><span class="d">!!   DY</span>
+<a class="ln" id="ln-252" href="#ln-252"></a><span class="d">!!</span>
+<a class="ln" id="ln-253" href="#ln-253"></a><span class="d">!!   :   copy of vector DX (unchanged if N .LE. 0)</span>
+<a class="ln" id="ln-254" href="#ln-254"></a><span class="d">!!</span>
+<a class="ln" id="ln-255" href="#ln-255"></a><span class="d">!!### REFERENCES</span>
+<a class="ln" id="ln-256" href="#ln-256"></a><span class="d">!!#### B L A S  Subprogram</span>
+<a class="ln" id="ln-257" href="#ln-257"></a><span class="d">!!    C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.</span>
+<a class="ln" id="ln-258" href="#ln-258"></a><span class="d">!!    Krogh, Basic linear algebra subprograms for Fortran</span>
+<a class="ln" id="ln-259" href="#ln-259"></a><span class="d">!!    usage, Algorithm No. 539, Transactions on Mathematical</span>
+<a class="ln" id="ln-260" href="#ln-260"></a><span class="d">!!    Software 5, 3 (September 1979), pp. 308-323.</span>
+<a class="ln" id="ln-261" href="#ln-261"></a><span class="d">!!</span>
+<a class="ln" id="ln-262" href="#ln-262"></a><span class="c">! ### BEGIN PROLOGUE  DCOPY</span>
+<a class="ln" id="ln-263" href="#ln-263"></a><span class="c">! ### PURPOSE  Copy a vector.</span>
+<a class="ln" id="ln-264" href="#ln-264"></a><span class="c">! ### CATEGORY  D1A5</span>
+<a class="ln" id="ln-265" href="#ln-265"></a><span class="c">! ### TYPE      DOUBLE PRECISION (SCOPY-S, DCOPY-D, CCOPY-C, ICOPY-I)</span>
+<a class="ln" id="ln-266" href="#ln-266"></a><span class="c">! ### KEYWORDS  BLAS, COPY, LINEAR ALGEBRA, VECTOR</span>
+<a class="ln" id="ln-267" href="#ln-267"></a><span class="c">! ### AUTHOR  Lawson, C. L., (JPL)</span>
+<a class="ln" id="ln-268" href="#ln-268"></a><span class="c">!            Hanson, R. J., (SNLA)</span>
+<a class="ln" id="ln-269" href="#ln-269"></a><span class="c">!            Kincaid, D. R., (U. of Texas)</span>
+<a class="ln" id="ln-270" href="#ln-270"></a><span class="c">!            Krogh, F. T., (JPL)</span>
+<a class="ln" id="ln-271" href="#ln-271"></a><span class="c">! ### DESCRIPTION</span>
+<a class="ln" id="ln-272" href="#ln-272"></a><span class="c">! ### ROUTINES CALLED  (NONE)</span>
+<a class="ln" id="ln-273" href="#ln-273"></a><span class="c">! ### REVISION HISTORY  (YYMMDD)</span>
+<a class="ln" id="ln-274" href="#ln-274"></a><span class="c">!     19791001  DATE WRITTEN</span>
+<a class="ln" id="ln-275" href="#ln-275"></a><span class="c">!     19890831  Modified array declarations.  (WRB)</span>
+<a class="ln" id="ln-276" href="#ln-276"></a><span class="c">!     19890831  REVISION DATE from Version 3.2</span>
+<a class="ln" id="ln-277" href="#ln-277"></a><span class="c">!     19891214  Prologue converted to Version 4.0 format.  (BAB)</span>
+<a class="ln" id="ln-278" href="#ln-278"></a><span class="c">!     19920310  Corrected definition of LX in DESCRIPTION.  (WRB)</span>
+<a class="ln" id="ln-279" href="#ln-279"></a><span class="c">!     19920501  Reformatted the REFERENCES section.  (WRB)</span>
+<a class="ln" id="ln-280" href="#ln-280"></a><span class="c">! ### END PROLOGUE  DCOPY</span>
+<a class="ln" id="ln-281" href="#ln-281"></a><span class="k">recursive</span> <span class="k">subroutine</span> dcopy(N,Dx,Incx,Dy,Incy)
+<a class="ln" id="ln-282" href="#ln-282"></a>    <span class="c">!</span>
+<a class="ln" id="ln-283" href="#ln-283"></a>    <span class="k">integer</span> , <span class="k">intent</span>(in) :: N
+<a class="ln" id="ln-284" href="#ln-284"></a>    <span class="k">real</span>(wp) , <span class="k">intent</span>(in) :: Dx(*)
+<a class="ln" id="ln-285" href="#ln-285"></a>    <span class="k">integer</span> , <span class="k">intent</span>(in) :: Incx
+<a class="ln" id="ln-286" href="#ln-286"></a>    <span class="k">real</span>(wp) , <span class="k">intent</span>(out) :: Dy(*)
+<a class="ln" id="ln-287" href="#ln-287"></a>    <span class="k">integer</span> , <span class="k">intent</span>(in) :: Incy
+<a class="ln" id="ln-288" href="#ln-288"></a>    <span class="c">!</span>
+<a class="ln" id="ln-289" href="#ln-289"></a>    <span class="k">integer</span> :: i , ix , iy , m , mp1 , ns
+<a class="ln" id="ln-290" href="#ln-290"></a>       <span class="c">!</span>
+<a class="ln" id="ln-291" href="#ln-291"></a>    <span class="k">if</span> ( N&lt;=<span class="n">0</span> ) <span class="k">return</span>
+<a class="ln" id="ln-292" href="#ln-292"></a>    <span class="k">if</span> ( Incx==Incy ) <span class="k">then</span>
+<a class="ln" id="ln-293" href="#ln-293"></a>        <span class="k">if</span> ( Incx&lt;<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-294" href="#ln-294"></a>        <span class="k">elseif</span> ( Incx==<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-295" href="#ln-295"></a>            <span class="c">!</span>
+<a class="ln" id="ln-296" href="#ln-296"></a>            <span class="c">!      Code for both increments equal to 1.</span>
+<a class="ln" id="ln-297" href="#ln-297"></a>            <span class="c">!</span>
+<a class="ln" id="ln-298" href="#ln-298"></a>            <span class="c">!      Clean-up loop so remaining vector length is a multiple of 7.</span>
+<a class="ln" id="ln-299" href="#ln-299"></a>            <span class="c">!</span>
+<a class="ln" id="ln-300" href="#ln-300"></a>            m = <span class="k">mod</span>(N,<span class="n">7</span>)
+<a class="ln" id="ln-301" href="#ln-301"></a>            <span class="k">if</span> ( m/=<span class="n">0</span> ) <span class="k">then</span>
+<a class="ln" id="ln-302" href="#ln-302"></a>                <span class="k">do</span> i = <span class="n">1</span> , m
+<a class="ln" id="ln-303" href="#ln-303"></a>                    Dy(i) = Dx(i)
+<a class="ln" id="ln-304" href="#ln-304"></a>                <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-305" href="#ln-305"></a>                <span class="k">if</span> ( N&lt;<span class="n">7</span> ) <span class="k">return</span>
+<a class="ln" id="ln-306" href="#ln-306"></a>            <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-307" href="#ln-307"></a>            mp1 = m + <span class="n">1</span>
+<a class="ln" id="ln-308" href="#ln-308"></a>            <span class="k">do</span> i = mp1 , N , <span class="n">7</span>
+<a class="ln" id="ln-309" href="#ln-309"></a>                Dy(i) = Dx(i)
+<a class="ln" id="ln-310" href="#ln-310"></a>                Dy(i+<span class="n">1</span>) = Dx(i+<span class="n">1</span>)
+<a class="ln" id="ln-311" href="#ln-311"></a>                Dy(i+<span class="n">2</span>) = Dx(i+<span class="n">2</span>)
+<a class="ln" id="ln-312" href="#ln-312"></a>                Dy(i+<span class="n">3</span>) = Dx(i+<span class="n">3</span>)
+<a class="ln" id="ln-313" href="#ln-313"></a>                Dy(i+<span class="n">4</span>) = Dx(i+<span class="n">4</span>)
+<a class="ln" id="ln-314" href="#ln-314"></a>                Dy(i+<span class="n">5</span>) = Dx(i+<span class="n">5</span>)
+<a class="ln" id="ln-315" href="#ln-315"></a>                Dy(i+<span class="n">6</span>) = Dx(i+<span class="n">6</span>)
+<a class="ln" id="ln-316" href="#ln-316"></a>            <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-317" href="#ln-317"></a>            <span class="k">return</span>
+<a class="ln" id="ln-318" href="#ln-318"></a>        <span class="k">else</span>
+<a class="ln" id="ln-319" href="#ln-319"></a>            <span class="c">!</span>
+<a class="ln" id="ln-320" href="#ln-320"></a>            <span class="c">!      Code for equal, positive, non-unit increments.</span>
+<a class="ln" id="ln-321" href="#ln-321"></a>            <span class="c">!</span>
+<a class="ln" id="ln-322" href="#ln-322"></a>            ns = N*Incx
+<a class="ln" id="ln-323" href="#ln-323"></a>            <span class="k">do</span> i = <span class="n">1</span> , ns , Incx
+<a class="ln" id="ln-324" href="#ln-324"></a>                Dy(i) = Dx(i)
+<a class="ln" id="ln-325" href="#ln-325"></a>            <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-326" href="#ln-326"></a>            <span class="k">return</span>
+<a class="ln" id="ln-327" href="#ln-327"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-328" href="#ln-328"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-329" href="#ln-329"></a>    <span class="c">!</span>
+<a class="ln" id="ln-330" href="#ln-330"></a>    <span class="c">!      Code for unequal or nonpositive increments.</span>
+<a class="ln" id="ln-331" href="#ln-331"></a>    <span class="c">!</span>
+<a class="ln" id="ln-332" href="#ln-332"></a>    ix = <span class="n">1</span>
+<a class="ln" id="ln-333" href="#ln-333"></a>    iy = <span class="n">1</span>
+<a class="ln" id="ln-334" href="#ln-334"></a>    <span class="k">if</span> ( Incx&lt;<span class="n">0</span> ) ix = (-N+<span class="n">1</span>)*Incx + <span class="n">1</span>
+<a class="ln" id="ln-335" href="#ln-335"></a>    <span class="k">if</span> ( Incy&lt;<span class="n">0</span> ) iy = (-N+<span class="n">1</span>)*Incy + <span class="n">1</span>
+<a class="ln" id="ln-336" href="#ln-336"></a>    <span class="k">do</span> i = <span class="n">1</span> , N
+<a class="ln" id="ln-337" href="#ln-337"></a>        Dy(iy) = Dx(ix)
+<a class="ln" id="ln-338" href="#ln-338"></a>        ix = ix + Incx
+<a class="ln" id="ln-339" href="#ln-339"></a>        iy = iy + Incy
+<a class="ln" id="ln-340" href="#ln-340"></a>    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-341" href="#ln-341"></a>
+<a class="ln" id="ln-342" href="#ln-342"></a><span class="k">end</span> <span class="k">subroutine</span> dcopy
+<a class="ln" id="ln-343" href="#ln-343"></a>
+<a class="ln" id="ln-344" href="#ln-344"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-345" href="#ln-345"></a><span class="d">!!### NAME</span>
+<a class="ln" id="ln-346" href="#ln-346"></a><span class="d">!!   ddot(3f) - [M_odepack::matrix] Compute the inner product of two vectors.</span>
+<a class="ln" id="ln-347" href="#ln-347"></a><span class="d">!!</span>
+<a class="ln" id="ln-348" href="#ln-348"></a><span class="d">!!### DESCRIPTION</span>
+<a class="ln" id="ln-349" href="#ln-349"></a><span class="d">!!   Returns the dot product of double precision DX and DY.</span>
+<a class="ln" id="ln-350" href="#ln-350"></a><span class="d">!!$$ \mathrm{DDOT} = \sum_{I=0}^{N-1} \mathrm{DX}(\mathrm{LX}+I \cdot \mathrm{INCX}) \, \mathrm{DY}(\mathrm{LY}+I \cdot \mathrm{INCY}), $$</span>
+<a class="ln" id="ln-351" href="#ln-351"></a><span class="d">!!   where LX = 1 if INCX .GE. 0, else LX = 1+(1-N)*INCX, and LY is</span>
+<a class="ln" id="ln-352" href="#ln-352"></a><span class="d">!!   defined in a similar way using INCY.</span>
+<a class="ln" id="ln-353" href="#ln-353"></a><span class="d">!!</span>
+<a class="ln" id="ln-354" href="#ln-354"></a><span class="d">!!   Description of Parameters</span>
+<a class="ln" id="ln-355" href="#ln-355"></a><span class="d">!!</span>
+<a class="ln" id="ln-356" href="#ln-356"></a><span class="d">!!### INPUT</span>
+<a class="ln" id="ln-357" href="#ln-357"></a><span class="d">!!   N</span>
+<a class="ln" id="ln-358" href="#ln-358"></a><span class="d">!!</span>
+<a class="ln" id="ln-359" href="#ln-359"></a><span class="d">!!   :   number of elements in input vector(s)</span>
+<a class="ln" id="ln-360" href="#ln-360"></a><span class="d">!!</span>
+<a class="ln" id="ln-361" href="#ln-361"></a><span class="d">!!   DX</span>
+<a class="ln" id="ln-362" href="#ln-362"></a><span class="d">!!</span>
+<a class="ln" id="ln-363" href="#ln-363"></a><span class="d">!!   :   double precision vector with N elements</span>
+<a class="ln" id="ln-364" href="#ln-364"></a><span class="d">!!   INCX</span>
+<a class="ln" id="ln-365" href="#ln-365"></a><span class="d">!!</span>
+<a class="ln" id="ln-366" href="#ln-366"></a><span class="d">!!   :   storage spacing between elements of DX</span>
+<a class="ln" id="ln-367" href="#ln-367"></a><span class="d">!!</span>
+<a class="ln" id="ln-368" href="#ln-368"></a><span class="d">!!   DY</span>
+<a class="ln" id="ln-369" href="#ln-369"></a><span class="d">!!   :   double precision vector with N elements</span>
+<a class="ln" id="ln-370" href="#ln-370"></a><span class="d">!!</span>
+<a class="ln" id="ln-371" href="#ln-371"></a><span class="d">!!   INCY</span>
+<a class="ln" id="ln-372" href="#ln-372"></a><span class="d">!!   :   storage spacing between elements of DY</span>
+<a class="ln" id="ln-373" href="#ln-373"></a><span class="d">!!</span>
+<a class="ln" id="ln-374" href="#ln-374"></a><span class="d">!!### OUTPUT</span>
+<a class="ln" id="ln-375" href="#ln-375"></a><span class="d">!!</span>
+<a class="ln" id="ln-376" href="#ln-376"></a><span class="d">!!   DDOT</span>
+<a class="ln" id="ln-377" href="#ln-377"></a><span class="d">!!   :   double precision dot product (zero if N .LE. 0)</span>
+<a class="ln" id="ln-378" href="#ln-378"></a><span class="d">!!</span>
+<a class="ln" id="ln-379" href="#ln-379"></a><span class="d">!!### REFERENCES</span>
+<a class="ln" id="ln-380" href="#ln-380"></a><span class="d">!!#### B L A S  Subprogram</span>
+<a class="ln" id="ln-381" href="#ln-381"></a><span class="d">!!   C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.</span>
+<a class="ln" id="ln-382" href="#ln-382"></a><span class="d">!!   Krogh, Basic linear algebra subprograms for Fortran</span>
+<a class="ln" id="ln-383" href="#ln-383"></a><span class="d">!!   usage, Algorithm No. 539, Transactions on Mathematical</span>
+<a class="ln" id="ln-384" href="#ln-384"></a><span class="d">!!   Software 5, 3 (September 1979), pp. 308-323.</span>
+<a class="ln" id="ln-385" href="#ln-385"></a><span class="d">!!</span>
+<a class="ln" id="ln-386" href="#ln-386"></a><span class="c">! ### BEGIN PROLOGUE  DDOT</span>
+<a class="ln" id="ln-387" href="#ln-387"></a><span class="c">! ### PURPOSE  Compute the inner product of two vectors.</span>
+<a class="ln" id="ln-388" href="#ln-388"></a><span class="c">! ### CATEGORY  D1A4</span>
+<a class="ln" id="ln-389" href="#ln-389"></a><span class="c">! ### TYPE      DOUBLE PRECISION (SDOT-S, DDOT-D, CDOTU-C)</span>
+<a class="ln" id="ln-390" href="#ln-390"></a><span class="c">! ### KEYWORDS  BLAS, INNER PRODUCT, LINEAR ALGEBRA, VECTOR</span>
+<a class="ln" id="ln-391" href="#ln-391"></a><span class="c">! ### AUTHOR  Lawson, C. L., (JPL)</span>
+<a class="ln" id="ln-392" href="#ln-392"></a><span class="c">!            Hanson, R. J., (SNLA)</span>
+<a class="ln" id="ln-393" href="#ln-393"></a><span class="c">!            Kincaid, D. R., (U. of Texas)</span>
+<a class="ln" id="ln-394" href="#ln-394"></a><span class="c">!            Krogh, F. T., (JPL)</span>
+<a class="ln" id="ln-395" href="#ln-395"></a><span class="c">! ### ROUTINES CALLED  (NONE)</span>
+<a class="ln" id="ln-396" href="#ln-396"></a><span class="c">! ### REVISION HISTORY  (YYMMDD)</span>
+<a class="ln" id="ln-397" href="#ln-397"></a><span class="c">!     19791001  DATE WRITTEN</span>
+<a class="ln" id="ln-398" href="#ln-398"></a><span class="c">!     19890831  Modified array declarations.  (WRB)</span>
+<a class="ln" id="ln-399" href="#ln-399"></a><span class="c">!     19890831  REVISION DATE from Version 3.2</span>
+<a class="ln" id="ln-400" href="#ln-400"></a><span class="c">!     19891214  Prologue converted to Version 4.0 format.  (BAB)</span>
+<a class="ln" id="ln-401" href="#ln-401"></a><span class="c">!     19920310  Corrected definition of LX in DESCRIPTION.  (WRB)</span>
+<a class="ln" id="ln-402" href="#ln-402"></a><span class="c">!     19920501  Reformatted the REFERENCES section.  (WRB)</span>
+<a class="ln" id="ln-403" href="#ln-403"></a><span class="c">! ### END PROLOGUE  DDOT</span>
+<a class="ln" id="ln-404" href="#ln-404"></a>
+<a class="ln" id="ln-405" href="#ln-405"></a><span class="k">pure</span> <span class="k">recursive</span> <span class="k">function</span> ddot(N,Dx,Incx,Dy,Incy)
+<a class="ln" id="ln-406" href="#ln-406"></a>    <span class="c">!</span>
+<a class="ln" id="ln-407" href="#ln-407"></a>    <span class="k">real</span>(wp)            :: ddot
+<a class="ln" id="ln-408" href="#ln-408"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)       :: N
+<a class="ln" id="ln-409" href="#ln-409"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: Dx(*)
+<a class="ln" id="ln-410" href="#ln-410"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)       :: Incx
+<a class="ln" id="ln-411" href="#ln-411"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: Dy(*)
+<a class="ln" id="ln-412" href="#ln-412"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)      :: Incy
+<a class="ln" id="ln-413" href="#ln-413"></a>    <span class="c">!</span>
+<a class="ln" id="ln-414" href="#ln-414"></a>    <span class="k">integer</span> :: i, ix, iy, m, mp1, ns
+<a class="ln" id="ln-415" href="#ln-415"></a>    <span class="c">!</span>
+<a class="ln" id="ln-416" href="#ln-416"></a>    ddot = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-417" href="#ln-417"></a>    <span class="k">if</span> ( N&lt;=<span class="n">0</span> ) <span class="k">return</span>
+<a class="ln" id="ln-418" href="#ln-418"></a>    <span class="k">if</span> ( Incx==Incy ) <span class="k">then</span>
+<a class="ln" id="ln-419" href="#ln-419"></a>        <span class="k">if</span> ( Incx&lt;<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-420" href="#ln-420"></a>        <span class="k">elseif</span> ( Incx==<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-421" href="#ln-421"></a>            <span class="c">!</span>
+<a class="ln" id="ln-422" href="#ln-422"></a>            <span class="c">!      Code for both increments equal to 1.</span>
+<a class="ln" id="ln-423" href="#ln-423"></a>            <span class="c">!</span>
+<a class="ln" id="ln-424" href="#ln-424"></a>            <span class="c">!      Clean-up loop so remaining vector length is a multiple of 5.</span>
+<a class="ln" id="ln-425" href="#ln-425"></a>            <span class="c">!</span>
+<a class="ln" id="ln-426" href="#ln-426"></a>            m = <span class="k">mod</span>(N,<span class="n">5</span>)
+<a class="ln" id="ln-427" href="#ln-427"></a>            <span class="k">if</span> ( m/=<span class="n">0</span> ) <span class="k">then</span>
+<a class="ln" id="ln-428" href="#ln-428"></a>                <span class="k">do</span> i = <span class="n">1</span> , m
+<a class="ln" id="ln-429" href="#ln-429"></a>                    ddot = ddot + Dx(i)*Dy(i)
+<a class="ln" id="ln-430" href="#ln-430"></a>                <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-431" href="#ln-431"></a>                <span class="k">if</span> ( N&lt;<span class="n">5</span> ) <span class="k">return</span>
+<a class="ln" id="ln-432" href="#ln-432"></a>            <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-433" href="#ln-433"></a>            mp1 = m + <span class="n">1</span>
+<a class="ln" id="ln-434" href="#ln-434"></a>            <span class="k">do</span> i = mp1 , N , <span class="n">5</span>
+<a class="ln" id="ln-435" href="#ln-435"></a>                ddot = ddot + Dx(i)*Dy(i) + Dx(i+<span class="n">1</span>)*Dy(i+<span class="n">1</span>) + Dx(i+<span class="n">2</span>)*Dy(i+<span class="n">2</span>) + Dx(i+<span class="n">3</span>)*Dy(i+<span class="n">3</span>) + Dx(i+<span class="n">4</span>)*Dy(i+<span class="n">4</span>)
+<a class="ln" id="ln-436" href="#ln-436"></a>            <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-437" href="#ln-437"></a>            <span class="k">return</span>
+<a class="ln" id="ln-438" href="#ln-438"></a>        <span class="k">else</span>
+<a class="ln" id="ln-439" href="#ln-439"></a>            <span class="c">!</span>
+<a class="ln" id="ln-440" href="#ln-440"></a>            <span class="c">!      Code for equal, positive, non-unit increments.</span>
+<a class="ln" id="ln-441" href="#ln-441"></a>            <span class="c">!</span>
+<a class="ln" id="ln-442" href="#ln-442"></a>            ns = N*Incx
+<a class="ln" id="ln-443" href="#ln-443"></a>            <span class="k">do</span> i = <span class="n">1</span> , ns , Incx
+<a class="ln" id="ln-444" href="#ln-444"></a>                ddot = ddot + Dx(i)*Dy(i)
+<a class="ln" id="ln-445" href="#ln-445"></a>            <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-446" href="#ln-446"></a>            <span class="k">return</span>
+<a class="ln" id="ln-447" href="#ln-447"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-448" href="#ln-448"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-449" href="#ln-449"></a>    <span class="c">!</span>
+<a class="ln" id="ln-450" href="#ln-450"></a>    <span class="c">!      Code for unequal or nonpositive increments.</span>
+<a class="ln" id="ln-451" href="#ln-451"></a>    <span class="c">!</span>
+<a class="ln" id="ln-452" href="#ln-452"></a>    ix = <span class="n">1</span>
+<a class="ln" id="ln-453" href="#ln-453"></a>    iy = <span class="n">1</span>
+<a class="ln" id="ln-454" href="#ln-454"></a>    <span class="k">if</span> ( Incx&lt;<span class="n">0</span> ) ix = (-N+<span class="n">1</span>)*Incx + <span class="n">1</span>
+<a class="ln" id="ln-455" href="#ln-455"></a>    <span class="k">if</span> ( Incy&lt;<span class="n">0</span> ) iy = (-N+<span class="n">1</span>)*Incy + <span class="n">1</span>
+<a class="ln" id="ln-456" href="#ln-456"></a>
+<a class="ln" id="ln-457" href="#ln-457"></a>    <span class="k">do</span> i = <span class="n">1</span> , N
+<a class="ln" id="ln-458" href="#ln-458"></a>        ddot = ddot + Dx(ix)*Dy(iy)
+<a class="ln" id="ln-459" href="#ln-459"></a>        ix = ix + Incx
+<a class="ln" id="ln-460" href="#ln-460"></a>        iy = iy + Incy
+<a class="ln" id="ln-461" href="#ln-461"></a>    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-462" href="#ln-462"></a><span class="k">end</span> <span class="k">function</span> ddot
+<a class="ln" id="ln-463" href="#ln-463"></a>
+<a class="ln" id="ln-464" href="#ln-464"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-465" href="#ln-465"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-466" href="#ln-466"></a><span class="d">!!### NAME</span>
+<a class="ln" id="ln-467" href="#ln-467"></a><span class="d">!!   dgbfa(3f) - [M_odepack::matrix] Factor a band matrix using Gaussian</span>
+<a class="ln" id="ln-468" href="#ln-468"></a><span class="d">!!   elimination.</span>
+<a class="ln" id="ln-469" href="#ln-469"></a><span class="d">!!</span>
+<a class="ln" id="ln-470" href="#ln-470"></a><span class="d">!!    subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)</span>
+<a class="ln" id="ln-471" href="#ln-471"></a><span class="d">!!    real(kind=dp),intent(inout) :: Abd(Lda,*)</span>
+<a class="ln" id="ln-472" href="#ln-472"></a><span class="d">!!    integer,intent(in)    :: Lda</span>
+<a class="ln" id="ln-473" href="#ln-473"></a><span class="d">!!    integer,intent(in)    :: N</span>
+<a class="ln" id="ln-474" href="#ln-474"></a><span class="d">!!    integer,intent(in)    :: Ml</span>
+<a class="ln" id="ln-475" href="#ln-475"></a><span class="d">!!    integer,intent(in)    :: Mu</span>
+<a class="ln" id="ln-476" href="#ln-476"></a><span class="d">!!    integer,intent(inout) :: Ipvt(*)</span>
+<a class="ln" id="ln-477" href="#ln-477"></a><span class="d">!!    integer,intent(out)   :: Info</span>
+<a class="ln" id="ln-478" href="#ln-478"></a><span class="d">!!</span>
+<a class="ln" id="ln-479" href="#ln-479"></a><span class="d">!!### DESCRIPTION</span>
+<a class="ln" id="ln-480" href="#ln-480"></a><span class="d">!!</span>
+<a class="ln" id="ln-481" href="#ln-481"></a><span class="d">!!   DGBFA factors a double precision band matrix by elimination.</span>
+<a class="ln" id="ln-482" href="#ln-482"></a><span class="d">!!</span>
+<a class="ln" id="ln-483" href="#ln-483"></a><span class="d">!!   DGBFA is usually called by DGBCO, but it can be called</span>
+<a class="ln" id="ln-484" href="#ln-484"></a><span class="d">!!   directly with a saving in time if  RCOND  is not needed.</span>
+<a class="ln" id="ln-485" href="#ln-485"></a><span class="d">!!</span>
+<a class="ln" id="ln-486" href="#ln-486"></a><span class="d">!!### On Entry</span>
+<a class="ln" id="ln-487" href="#ln-487"></a><span class="d">!!</span>
+<a class="ln" id="ln-488" href="#ln-488"></a><span class="d">!!   ABD</span>
+<a class="ln" id="ln-489" href="#ln-489"></a><span class="d">!!</span>
+<a class="ln" id="ln-490" href="#ln-490"></a><span class="d">!!   :   contains the matrix in band storage.  The columns</span>
+<a class="ln" id="ln-491" href="#ln-491"></a><span class="d">!!   of the matrix are stored in the columns of  ABD  and</span>
+<a class="ln" id="ln-492" href="#ln-492"></a><span class="d">!!   the diagonals of the matrix are stored in rows</span>
+<a class="ln" id="ln-493" href="#ln-493"></a><span class="d">!!   ML+1 through 2*ML+MU+1 of  ABD .</span>
+<a class="ln" id="ln-494" href="#ln-494"></a><span class="d">!!   See the comments below for details.</span>
+<a class="ln" id="ln-495" href="#ln-495"></a><span class="d">!!</span>
+<a class="ln" id="ln-496" href="#ln-496"></a><span class="d">!!   LDA</span>
+<a class="ln" id="ln-497" href="#ln-497"></a><span class="d">!!</span>
+<a class="ln" id="ln-498" href="#ln-498"></a><span class="d">!!   :   the leading dimension of the array  ABD .</span>
+<a class="ln" id="ln-499" href="#ln-499"></a><span class="d">!!   LDA must be .GE. 2*ML + MU + 1 .</span>
+<a class="ln" id="ln-500" href="#ln-500"></a><span class="d">!!</span>
+<a class="ln" id="ln-501" href="#ln-501"></a><span class="d">!!   N</span>
+<a class="ln" id="ln-502" href="#ln-502"></a><span class="d">!!</span>
+<a class="ln" id="ln-503" href="#ln-503"></a><span class="d">!!   :   the order of the original matrix.</span>
+<a class="ln" id="ln-504" href="#ln-504"></a><span class="d">!!</span>
+<a class="ln" id="ln-505" href="#ln-505"></a><span class="d">!!   ML</span>
+<a class="ln" id="ln-506" href="#ln-506"></a><span class="d">!!</span>
+<a class="ln" id="ln-507" href="#ln-507"></a><span class="d">!!   :   number of diagonals below the main diagonal.</span>
+<a class="ln" id="ln-508" href="#ln-508"></a><span class="d">!!   0 .LE. ML &lt;  N .</span>
+<a class="ln" id="ln-509" href="#ln-509"></a><span class="d">!!</span>
+<a class="ln" id="ln-510" href="#ln-510"></a><span class="d">!!   MU</span>
+<a class="ln" id="ln-511" href="#ln-511"></a><span class="d">!!</span>
+<a class="ln" id="ln-512" href="#ln-512"></a><span class="d">!!   :   number of diagonals above the main diagonal.</span>
+<a class="ln" id="ln-513" href="#ln-513"></a><span class="d">!!   0 .LE. MU &lt;  N .</span>
+<a class="ln" id="ln-514" href="#ln-514"></a><span class="d">!!   More efficient if  ML .LE. MU .</span>
+<a class="ln" id="ln-515" href="#ln-515"></a><span class="d">!!</span>
+<a class="ln" id="ln-516" href="#ln-516"></a><span class="d">!!### On Return</span>
+<a class="ln" id="ln-517" href="#ln-517"></a><span class="d">!!</span>
+<a class="ln" id="ln-518" href="#ln-518"></a><span class="d">!!   ABD</span>
+<a class="ln" id="ln-519" href="#ln-519"></a><span class="d">!!</span>
+<a class="ln" id="ln-520" href="#ln-520"></a><span class="d">!!   :   an upper triangular matrix in band storage and</span>
+<a class="ln" id="ln-521" href="#ln-521"></a><span class="d">!!   the multipliers which were used to obtain it.</span>
+<a class="ln" id="ln-522" href="#ln-522"></a><span class="d">!!   The factorization can be written  A = L*U  where</span>
+<a class="ln" id="ln-523" href="#ln-523"></a><span class="d">!!   L  is a product of permutation and unit lower</span>
+<a class="ln" id="ln-524" href="#ln-524"></a><span class="d">!!   triangular matrices and  U  is upper triangular.</span>
+<a class="ln" id="ln-525" href="#ln-525"></a><span class="d">!!</span>
+<a class="ln" id="ln-526" href="#ln-526"></a><span class="d">!!   IPVT</span>
+<a class="ln" id="ln-527" href="#ln-527"></a><span class="d">!!</span>
+<a class="ln" id="ln-528" href="#ln-528"></a><span class="d">!!   :   an integer vector of pivot indices.</span>
+<a class="ln" id="ln-529" href="#ln-529"></a><span class="d">!!</span>
+<a class="ln" id="ln-530" href="#ln-530"></a><span class="d">!!   INFO</span>
+<a class="ln" id="ln-531" href="#ln-531"></a><span class="d">!!</span>
+<a class="ln" id="ln-532" href="#ln-532"></a><span class="d">!!        = 0  normal value.</span>
+<a class="ln" id="ln-533" href="#ln-533"></a><span class="d">!!        = K  if  U(K,K) .EQ. 0.0 .  This is not an error</span>
+<a class="ln" id="ln-534" href="#ln-534"></a><span class="d">!!             condition for this subroutine, but it does</span>
+<a class="ln" id="ln-535" href="#ln-535"></a><span class="d">!!             indicate that DGBSL will divide by zero if</span>
+<a class="ln" id="ln-536" href="#ln-536"></a><span class="d">!!             called.  Use  RCOND  in DGBCO for a reliable</span>
+<a class="ln" id="ln-537" href="#ln-537"></a><span class="d">!!             indication of singularity.</span>
+<a class="ln" id="ln-538" href="#ln-538"></a><span class="d">!!</span>
+<a class="ln" id="ln-539" href="#ln-539"></a><span class="d">!!#### Band Storage</span>
+<a class="ln" id="ln-540" href="#ln-540"></a><span class="d">!!</span>
+<a class="ln" id="ln-541" href="#ln-541"></a><span class="d">!!   If  A  is a band matrix, the following program segment</span>
+<a class="ln" id="ln-542" href="#ln-542"></a><span class="d">!!   will set up the input.</span>
+<a class="ln" id="ln-543" href="#ln-543"></a><span class="d">!!</span>
+<a class="ln" id="ln-544" href="#ln-544"></a><span class="d">!!       ML = (band width below the diagonal)</span>
+<a class="ln" id="ln-545" href="#ln-545"></a><span class="d">!!       MU = (band width above the diagonal)</span>
+<a class="ln" id="ln-546" href="#ln-546"></a><span class="d">!!       M = ML + MU + 1</span>
+<a class="ln" id="ln-547" href="#ln-547"></a><span class="d">!!       DO J = 1, N</span>
+<a class="ln" id="ln-548" href="#ln-548"></a><span class="d">!!            I1 = MAX(1, J-MU)</span>
+<a class="ln" id="ln-549" href="#ln-549"></a><span class="d">!!            I2 = MIN(N, J+ML)</span>
+<a class="ln" id="ln-550" href="#ln-550"></a><span class="d">!!            DO I = I1, I2</span>
+<a class="ln" id="ln-551" href="#ln-551"></a><span class="d">!!                K = I - J + M</span>
+<a class="ln" id="ln-552" href="#ln-552"></a><span class="d">!!                ABD(K,J) = A(I,J)</span>
+<a class="ln" id="ln-553" href="#ln-553"></a><span class="d">!!            end do</span>
+<a class="ln" id="ln-554" href="#ln-554"></a><span class="d">!!       end do</span>
+<a class="ln" id="ln-555" href="#ln-555"></a><span class="d">!!</span>
+<a class="ln" id="ln-556" href="#ln-556"></a><span class="d">!!   This uses rows ML+1 through 2*ML+MU+1 of ABD.</span>
+<a class="ln" id="ln-557" href="#ln-557"></a><span class="d">!!   In addition, the first ML rows in ABD are used for</span>
+<a class="ln" id="ln-558" href="#ln-558"></a><span class="d">!!   elements generated during the triangularization.</span>
+<a class="ln" id="ln-559" href="#ln-559"></a><span class="d">!!   The total number of rows needed in ABD is 2*ML+MU+1.</span>
+<a class="ln" id="ln-560" href="#ln-560"></a><span class="d">!!   The ML+MU by ML+MU upper left triangle and the</span>
+<a class="ln" id="ln-561" href="#ln-561"></a><span class="d">!!   ML by ML lower right triangle are not referenced.</span>
+<a class="ln" id="ln-562" href="#ln-562"></a><span class="d">!!</span>
+<a class="ln" id="ln-563" href="#ln-563"></a><span class="d">!!### REFERENCES</span>
+<a class="ln" id="ln-564" href="#ln-564"></a><span class="d">!!   J. J. Dongarra, J. R. Bunch, C. B. Moler, and G. W.</span>
+<a class="ln" id="ln-565" href="#ln-565"></a><span class="d">!!   Stewart, LINPACK Users' Guide, SIAM, 1979.</span>
+<a class="ln" id="ln-566" href="#ln-566"></a><span class="d">!!</span>
+<a class="ln" id="ln-567" href="#ln-567"></a><span class="c">! ### CATEGORY  D2A2</span>
+<a class="ln" id="ln-568" href="#ln-568"></a><span class="c">! ### TYPE      DOUBLE PRECISION (SGBFA-S, DGBFA-D, CGBFA-C)</span>
+<a class="ln" id="ln-569" href="#ln-569"></a><span class="c">! ### KEYWORDS  BANDED, LINEAR ALGEBRA, LINPACK, MATRIX FACTORIZATION</span>
+<a class="ln" id="ln-570" href="#ln-570"></a><span class="c">! ### AUTHOR  Moler, C. B., (U. of New Mexico)</span>
+<a class="ln" id="ln-571" href="#ln-571"></a><span class="c">! ### ROUTINES CALLED  DAXPY, DSCAL, IDAMAX</span>
+<a class="ln" id="ln-572" href="#ln-572"></a><span class="c">! ### REVISION HISTORY  (YYMMDD)</span>
+<a class="ln" id="ln-573" href="#ln-573"></a><span class="c">!     19780814  DATE WRITTEN</span>
+<a class="ln" id="ln-574" href="#ln-574"></a><span class="c">!     19890531  Changed all specific intrinsics to generic.  (WRB)</span>
+<a class="ln" id="ln-575" href="#ln-575"></a><span class="c">!     19890831  Modified array declarations.  (WRB)</span>
+<a class="ln" id="ln-576" href="#ln-576"></a><span class="c">!     19890831  REVISION DATE from Version 3.2</span>
+<a class="ln" id="ln-577" href="#ln-577"></a><span class="c">!     19891214  Prologue converted to Version 4.0 format.  (BAB)</span>
+<a class="ln" id="ln-578" href="#ln-578"></a><span class="c">!     19900326  Removed duplicate information from DESCRIPTION section.</span>
+<a class="ln" id="ln-579" href="#ln-579"></a><span class="c">!               (WRB)</span>
+<a class="ln" id="ln-580" href="#ln-580"></a><span class="c">!     19920501  Reformatted the REFERENCES section.  (WRB)</span>
+<a class="ln" id="ln-581" href="#ln-581"></a><span class="c">!</span>
+<a class="ln" id="ln-582" href="#ln-582"></a><span class="k">recursive</span> <span class="k">subroutine</span> dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
+<a class="ln" id="ln-583" href="#ln-583"></a>    <span class="c">!</span>
+<a class="ln" id="ln-584" href="#ln-584"></a>    <span class="k">integer</span> , <span class="k">intent</span>(in) :: Lda
+<a class="ln" id="ln-585" href="#ln-585"></a>    <span class="k">real</span>(wp) , <span class="k">intent</span>(inout) :: Abd(Lda,*)
+<a class="ln" id="ln-586" href="#ln-586"></a>    <span class="k">integer</span> , <span class="k">intent</span>(in) :: N
+<a class="ln" id="ln-587" href="#ln-587"></a>    <span class="k">integer</span> , <span class="k">intent</span>(in) :: Ml
+<a class="ln" id="ln-588" href="#ln-588"></a>    <span class="k">integer</span> , <span class="k">intent</span>(in) :: Mu
+<a class="ln" id="ln-589" href="#ln-589"></a>    <span class="k">integer</span> , <span class="k">intent</span>(inout) :: Ipvt(*)
+<a class="ln" id="ln-590" href="#ln-590"></a>    <span class="k">integer</span> , <span class="k">intent</span>(out) :: Info
+<a class="ln" id="ln-591" href="#ln-591"></a>    <span class="c">!</span>
+<a class="ln" id="ln-592" href="#ln-592"></a>    <span class="k">integer</span> :: i , i0 , j , j0 , j1 , ju , jz , k , kp1 , l , lm , m , mm , nm1
+<a class="ln" id="ln-593" href="#ln-593"></a>    <span class="k">real</span>(wp) :: t
+<a class="ln" id="ln-594" href="#ln-594"></a>    <span class="c">!</span>
+<a class="ln" id="ln-595" href="#ln-595"></a>    m = Ml + Mu + <span class="n">1</span>
+<a class="ln" id="ln-596" href="#ln-596"></a>    Info = <span class="n">0</span>
+<a class="ln" id="ln-597" href="#ln-597"></a>    <span class="c">!</span>
+<a class="ln" id="ln-598" href="#ln-598"></a>    <span class="c">!      ZERO INITIAL FILL-IN COLUMNS</span>
+<a class="ln" id="ln-599" href="#ln-599"></a>    <span class="c">!</span>
+<a class="ln" id="ln-600" href="#ln-600"></a>    j0 = Mu + <span class="n">2</span>
+<a class="ln" id="ln-601" href="#ln-601"></a>    j1 = <span class="k">min</span>(N,m) - <span class="n">1</span>
+<a class="ln" id="ln-602" href="#ln-602"></a>    <span class="k">if</span> ( j1&gt;=j0 ) <span class="k">then</span>
+<a class="ln" id="ln-603" href="#ln-603"></a>        <span class="k">do</span> jz = j0 , j1
+<a class="ln" id="ln-604" href="#ln-604"></a>            i0 = m + <span class="n">1</span> - jz
+<a class="ln" id="ln-605" href="#ln-605"></a>            <span class="k">do</span> i = i0 , Ml
+<a class="ln" id="ln-606" href="#ln-606"></a>                Abd(i,jz) = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-607" href="#ln-607"></a>            <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-608" href="#ln-608"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-609" href="#ln-609"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-610" href="#ln-610"></a>    jz = j1
+<a class="ln" id="ln-611" href="#ln-611"></a>    ju = <span class="n">0</span>
+<a class="ln" id="ln-612" href="#ln-612"></a>    <span class="c">!</span>
+<a class="ln" id="ln-613" href="#ln-613"></a>    <span class="c">!      GAUSSIAN ELIMINATION WITH PARTIAL PIVOTING</span>
+<a class="ln" id="ln-614" href="#ln-614"></a>    <span class="c">!</span>
+<a class="ln" id="ln-615" href="#ln-615"></a>    nm1 = N - <span class="n">1</span>
+<a class="ln" id="ln-616" href="#ln-616"></a>    <span class="k">if</span> ( nm1&gt;=<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-617" href="#ln-617"></a>        <span class="k">do</span> k = <span class="n">1</span> , nm1
+<a class="ln" id="ln-618" href="#ln-618"></a>            kp1 = k + <span class="n">1</span>
+<a class="ln" id="ln-619" href="#ln-619"></a>            <span class="c">!</span>
+<a class="ln" id="ln-620" href="#ln-620"></a>            <span class="c">!         ZERO NEXT FILL-IN COLUMN</span>
+<a class="ln" id="ln-621" href="#ln-621"></a>            <span class="c">!</span>
+<a class="ln" id="ln-622" href="#ln-622"></a>            jz = jz + <span class="n">1</span>
+<a class="ln" id="ln-623" href="#ln-623"></a>            <span class="k">if</span> ( jz&lt;=N ) <span class="k">then</span>
+<a class="ln" id="ln-624" href="#ln-624"></a>                <span class="k">if</span> ( Ml&gt;=<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-625" href="#ln-625"></a>                    <span class="k">do</span> i = <span class="n">1</span> , Ml
+<a class="ln" id="ln-626" href="#ln-626"></a>                        Abd(i,jz) = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-627" href="#ln-627"></a>                    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-628" href="#ln-628"></a>                <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-629" href="#ln-629"></a>            <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-630" href="#ln-630"></a>            <span class="c">!</span>
+<a class="ln" id="ln-631" href="#ln-631"></a>            <span class="c">!         FIND L = PIVOT INDEX</span>
+<a class="ln" id="ln-632" href="#ln-632"></a>            <span class="c">!</span>
+<a class="ln" id="ln-633" href="#ln-633"></a>            lm = <span class="k">min</span>(Ml,N-k)
+<a class="ln" id="ln-634" href="#ln-634"></a>            l = idamax(lm+<span class="n">1</span>,Abd(m,k),<span class="n">1</span>) + m - <span class="n">1</span>
+<a class="ln" id="ln-635" href="#ln-635"></a>            Ipvt(k) = l + k - m
+<a class="ln" id="ln-636" href="#ln-636"></a>            <span class="c">!</span>
+<a class="ln" id="ln-637" href="#ln-637"></a>            <span class="c">!         ZERO PIVOT IMPLIES THIS COLUMN ALREADY TRIANGULARIZED</span>
+<a class="ln" id="ln-638" href="#ln-638"></a>            <span class="c">!</span>
+<a class="ln" id="ln-639" href="#ln-639"></a>            <span class="k">if</span> ( Abd(l,k)==<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-640" href="#ln-640"></a>                Info = k
+<a class="ln" id="ln-641" href="#ln-641"></a>            <span class="k">else</span>
+<a class="ln" id="ln-642" href="#ln-642"></a>                <span class="c">!</span>
+<a class="ln" id="ln-643" href="#ln-643"></a>                <span class="c">!            INTERCHANGE IF NECESSARY</span>
+<a class="ln" id="ln-644" href="#ln-644"></a>                <span class="c">!</span>
+<a class="ln" id="ln-645" href="#ln-645"></a>                <span class="k">if</span> ( l/=m ) <span class="k">then</span>
+<a class="ln" id="ln-646" href="#ln-646"></a>                    t = Abd(l,k)
+<a class="ln" id="ln-647" href="#ln-647"></a>                    Abd(l,k) = Abd(m,k)
+<a class="ln" id="ln-648" href="#ln-648"></a>                    Abd(m,k) = t
+<a class="ln" id="ln-649" href="#ln-649"></a>                <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-650" href="#ln-650"></a>                <span class="c">!</span>
+<a class="ln" id="ln-651" href="#ln-651"></a>                <span class="c">!            COMPUTE MULTIPLIERS</span>
+<a class="ln" id="ln-652" href="#ln-652"></a>                <span class="c">!</span>
+<a class="ln" id="ln-653" href="#ln-653"></a>                t = -<span class="n">1.0_wp</span>/Abd(m,k)
+<a class="ln" id="ln-654" href="#ln-654"></a>                <span class="k">call</span> dscal(lm,t,Abd(m+<span class="n">1</span>,k),<span class="n">1</span>)
+<a class="ln" id="ln-655" href="#ln-655"></a>                <span class="c">!</span>
+<a class="ln" id="ln-656" href="#ln-656"></a>                <span class="c">!            ROW ELIMINATION WITH COLUMN INDEXING</span>
+<a class="ln" id="ln-657" href="#ln-657"></a>                <span class="c">!</span>
+<a class="ln" id="ln-658" href="#ln-658"></a>                ju = <span class="k">min</span>(<span class="k">max</span>(ju,Mu+Ipvt(k)),N)
+<a class="ln" id="ln-659" href="#ln-659"></a>                mm = m
+<a class="ln" id="ln-660" href="#ln-660"></a>                <span class="k">if</span> ( ju&gt;=kp1 ) <span class="k">then</span>
+<a class="ln" id="ln-661" href="#ln-661"></a>                    <span class="k">do</span> j = kp1 , ju
+<a class="ln" id="ln-662" href="#ln-662"></a>                        l = l - <span class="n">1</span>
+<a class="ln" id="ln-663" href="#ln-663"></a>                        mm = mm - <span class="n">1</span>
+<a class="ln" id="ln-664" href="#ln-664"></a>                        t = Abd(l,j)
+<a class="ln" id="ln-665" href="#ln-665"></a>                        <span class="k">if</span> ( l/=mm ) <span class="k">then</span>
+<a class="ln" id="ln-666" href="#ln-666"></a>                            Abd(l,j) = Abd(mm,j)
+<a class="ln" id="ln-667" href="#ln-667"></a>                            Abd(mm,j) = t
+<a class="ln" id="ln-668" href="#ln-668"></a>                        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-669" href="#ln-669"></a>                        <span class="k">call</span> daxpy(lm,t,Abd(m+<span class="n">1</span>,k),<span class="n">1</span>,Abd(mm+<span class="n">1</span>,j),<span class="n">1</span>)
+<a class="ln" id="ln-670" href="#ln-670"></a>                    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-671" href="#ln-671"></a>                <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-672" href="#ln-672"></a>            <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-673" href="#ln-673"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-674" href="#ln-674"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-675" href="#ln-675"></a>    Ipvt(N) = N
+<a class="ln" id="ln-676" href="#ln-676"></a>    <span class="k">if</span> ( Abd(m,N)==<span class="n">0.0_wp</span> ) Info = N
+<a class="ln" id="ln-677" href="#ln-677"></a><span class="k">end</span> <span class="k">subroutine</span> dgbfa
+<a class="ln" id="ln-678" href="#ln-678"></a>
+<a class="ln" id="ln-679" href="#ln-679"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-680" href="#ln-680"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-681" href="#ln-681"></a><span class="d">!!### NAME</span>
+<a class="ln" id="ln-682" href="#ln-682"></a><span class="d">!!  dgbsl(3f) - [M_odepack::Matrix] Solve the real band system A*X=B or</span>
+<a class="ln" id="ln-683" href="#ln-683"></a><span class="d">!!              TRANS(A)*X=B using the factors computed by DGBCO(3f) or DGBFA().</span>
+<a class="ln" id="ln-684" href="#ln-684"></a><span class="d">!!### SYNOPSIS</span>
+<a class="ln" id="ln-685" href="#ln-685"></a><span class="d">!!         subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)</span>
+<a class="ln" id="ln-686" href="#ln-686"></a><span class="d">!!</span>
+<a class="ln" id="ln-687" href="#ln-687"></a><span class="d">!!         integer,intent(in)          :: Lda</span>
+<a class="ln" id="ln-688" href="#ln-688"></a><span class="d">!!         real(kind=dp)               :: Abd(Lda,*)</span>
+<a class="ln" id="ln-689" href="#ln-689"></a><span class="d">!!         integer,intent(in)          :: N</span>
+<a class="ln" id="ln-690" href="#ln-690"></a><span class="d">!!         integer,intent(in)          :: Ml</span>
+<a class="ln" id="ln-691" href="#ln-691"></a><span class="d">!!         integer,intent(in)          :: Mu</span>
+<a class="ln" id="ln-692" href="#ln-692"></a><span class="d">!!         integer,intent(in)          :: Ipvt(*)</span>
+<a class="ln" id="ln-693" href="#ln-693"></a><span class="d">!!         real(kind=dp),intent(inout) :: B(*)</span>
+<a class="ln" id="ln-694" href="#ln-694"></a><span class="d">!!         integer,intent(in)          :: Job</span>
+<a class="ln" id="ln-695" href="#ln-695"></a><span class="d">!!</span>
+<a class="ln" id="ln-696" href="#ln-696"></a><span class="d">!!### DESCRIPTION</span>
+<a class="ln" id="ln-697" href="#ln-697"></a><span class="d">!!</span>
+<a class="ln" id="ln-698" href="#ln-698"></a><span class="d">!!     DGBSL solves the double precision band system</span>
+<a class="ln" id="ln-699" href="#ln-699"></a><span class="d">!!</span>
+<a class="ln" id="ln-700" href="#ln-700"></a><span class="d">!!          A * X = B  or  TRANS(A) * X = B</span>
+<a class="ln" id="ln-701" href="#ln-701"></a><span class="d">!!</span>
+<a class="ln" id="ln-702" href="#ln-702"></a><span class="d">!!     using the factors computed by DGBCO or DGBFA.</span>
+<a class="ln" id="ln-703" href="#ln-703"></a><span class="d">!!</span>
+<a class="ln" id="ln-704" href="#ln-704"></a><span class="d">!!     To compute  INVERSE(A) * C  where  C  is a matrix</span>
+<a class="ln" id="ln-705" href="#ln-705"></a><span class="d">!!     with  P  columns</span>
+<a class="ln" id="ln-706" href="#ln-706"></a><span class="d">!!</span>
+<a class="ln" id="ln-707" href="#ln-707"></a><span class="d">!!           CALL DGBCO(ABD,LDA,N,ML,MU,IPVT,RCOND,Z)</span>
+<a class="ln" id="ln-708" href="#ln-708"></a><span class="d">!!           IF (RCOND is too small) GO TO ...</span>
+<a class="ln" id="ln-709" href="#ln-709"></a><span class="d">!!           DO J = 1, P</span>
+<a class="ln" id="ln-710" href="#ln-710"></a><span class="d">!!              CALL DGBSL(ABD,LDA,N,ML,MU,IPVT,C(1,J),0)</span>
+<a class="ln" id="ln-711" href="#ln-711"></a><span class="d">!!           end do</span>
+<a class="ln" id="ln-712" href="#ln-712"></a><span class="d">!!</span>
+<a class="ln" id="ln-713" href="#ln-713"></a><span class="d">!!### Error Condition</span>
+<a class="ln" id="ln-714" href="#ln-714"></a><span class="d">!!</span>
+<a class="ln" id="ln-715" href="#ln-715"></a><span class="d">!!     A division by zero will occur if the input factor contains a</span>
+<a class="ln" id="ln-716" href="#ln-716"></a><span class="d">!!     zero on the diagonal.  Technically this indicates singularity</span>
+<a class="ln" id="ln-717" href="#ln-717"></a><span class="d">!!     but it is often caused by improper arguments or improper</span>
+<a class="ln" id="ln-718" href="#ln-718"></a><span class="d">!!     setting of LDA .  It will not occur if the subroutines are</span>
+<a class="ln" id="ln-719" href="#ln-719"></a><span class="d">!!     called correctly and if DGBCO has set RCOND .GT. 0.0</span>
+<a class="ln" id="ln-720" href="#ln-720"></a><span class="d">!!     or DGBFA has set INFO .EQ. 0 .</span>
+<a class="ln" id="ln-721" href="#ln-721"></a><span class="d">!!</span>
+<a class="ln" id="ln-722" href="#ln-722"></a><span class="d">!!### ON ENTRY</span>
+<a class="ln" id="ln-723" href="#ln-723"></a><span class="d">!!</span>
+<a class="ln" id="ln-724" href="#ln-724"></a><span class="d">!!   ABD</span>
+<a class="ln" id="ln-725" href="#ln-725"></a><span class="d">!!</span>
+<a class="ln" id="ln-726" href="#ln-726"></a><span class="d">!!   :   the output from DGBCO(3f) or DGBFA(3f).</span>
+<a class="ln" id="ln-727" href="#ln-727"></a><span class="d">!!</span>
+<a class="ln" id="ln-728" href="#ln-728"></a><span class="d">!!   LDA</span>
+<a class="ln" id="ln-729" href="#ln-729"></a><span class="d">!!</span>
+<a class="ln" id="ln-730" href="#ln-730"></a><span class="d">!!   :   the leading dimension of the array ABD .</span>
+<a class="ln" id="ln-731" href="#ln-731"></a><span class="d">!!</span>
+<a class="ln" id="ln-732" href="#ln-732"></a><span class="d">!!   N</span>
+<a class="ln" id="ln-733" href="#ln-733"></a><span class="d">!!</span>
+<a class="ln" id="ln-734" href="#ln-734"></a><span class="d">!!   :   the order of the original matrix.</span>
+<a class="ln" id="ln-735" href="#ln-735"></a><span class="d">!!</span>
+<a class="ln" id="ln-736" href="#ln-736"></a><span class="d">!!   ML</span>
+<a class="ln" id="ln-737" href="#ln-737"></a><span class="d">!!</span>
+<a class="ln" id="ln-738" href="#ln-738"></a><span class="d">!!   :   number of diagonals below the main diagonal.</span>
+<a class="ln" id="ln-739" href="#ln-739"></a><span class="d">!!</span>
+<a class="ln" id="ln-740" href="#ln-740"></a><span class="d">!!   MU</span>
+<a class="ln" id="ln-741" href="#ln-741"></a><span class="d">!!</span>
+<a class="ln" id="ln-742" href="#ln-742"></a><span class="d">!!   :   number of diagonals above the main diagonal.</span>
+<a class="ln" id="ln-743" href="#ln-743"></a><span class="d">!!</span>
+<a class="ln" id="ln-744" href="#ln-744"></a><span class="d">!!   IPVT</span>
+<a class="ln" id="ln-745" href="#ln-745"></a><span class="d">!!</span>
+<a class="ln" id="ln-746" href="#ln-746"></a><span class="d">!!   :   the pivot vector from DGBCO(3f) or DGBFA(3f).</span>
+<a class="ln" id="ln-747" href="#ln-747"></a><span class="d">!!</span>
+<a class="ln" id="ln-748" href="#ln-748"></a><span class="d">!!   B</span>
+<a class="ln" id="ln-749" href="#ln-749"></a><span class="d">!!</span>
+<a class="ln" id="ln-750" href="#ln-750"></a><span class="d">!!   :   the right hand side vector.</span>
+<a class="ln" id="ln-751" href="#ln-751"></a><span class="d">!!</span>
+<a class="ln" id="ln-752" href="#ln-752"></a><span class="d">!!   JOB</span>
+<a class="ln" id="ln-753" href="#ln-753"></a><span class="d">!!   :</span>
+<a class="ln" id="ln-754" href="#ln-754"></a><span class="d">!!        = 0         to solve  A*X = B ,</span>
+<a class="ln" id="ln-755" href="#ln-755"></a><span class="d">!!        = nonzero   to solve  TRANS(A)*X = B , where</span>
+<a class="ln" id="ln-756" href="#ln-756"></a><span class="d">!!                            TRANS(A)  is the transpose.</span>
+<a class="ln" id="ln-757" href="#ln-757"></a><span class="d">!!</span>
+<a class="ln" id="ln-758" href="#ln-758"></a><span class="d">!!### ON RETURN</span>
+<a class="ln" id="ln-759" href="#ln-759"></a><span class="d">!!</span>
+<a class="ln" id="ln-760" href="#ln-760"></a><span class="d">!!   B</span>
+<a class="ln" id="ln-761" href="#ln-761"></a><span class="d">!!</span>
+<a class="ln" id="ln-762" href="#ln-762"></a><span class="d">!!   :   the solution vector  X .</span>
+<a class="ln" id="ln-763" href="#ln-763"></a><span class="d">!!</span>
+<a class="ln" id="ln-764" href="#ln-764"></a><span class="d">!!### REFERENCES</span>
+<a class="ln" id="ln-765" href="#ln-765"></a><span class="d">!!   J. J. Dongarra, J. R. Bunch, C. B. Moler, and G. W.</span>
+<a class="ln" id="ln-766" href="#ln-766"></a><span class="d">!!   Stewart, LINPACK Users' Guide, SIAM, 1979.</span>
+<a class="ln" id="ln-767" href="#ln-767"></a><span class="d">!!</span>
+<a class="ln" id="ln-768" href="#ln-768"></a><span class="c">! ### PURPOSE  Solve the real band system A*X=B or TRANS(A)*X=B using</span>
+<a class="ln" id="ln-769" href="#ln-769"></a><span class="c">!             the factors computed by DGBCO or DGBFA.</span>
+<a class="ln" id="ln-770" href="#ln-770"></a><span class="c">! ### CATEGORY  D2A2</span>
+<a class="ln" id="ln-771" href="#ln-771"></a><span class="c">! ### TYPE      DOUBLE PRECISION (SGBSL-S, DGBSL-D, CGBSL-C)</span>
+<a class="ln" id="ln-772" href="#ln-772"></a><span class="c">! ### KEYWORDS  BANDED, LINEAR ALGEBRA, LINPACK, MATRIX, SOLVE</span>
+<a class="ln" id="ln-773" href="#ln-773"></a><span class="c">! ### AUTHOR  Moler, C. B., (U. of New Mexico)</span>
+<a class="ln" id="ln-774" href="#ln-774"></a><span class="c">! ### ROUTINES CALLED  DAXPY, DDOT</span>
+<a class="ln" id="ln-775" href="#ln-775"></a><span class="c">! ### REVISION HISTORY  (YYMMDD)</span>
+<a class="ln" id="ln-776" href="#ln-776"></a><span class="c">!     19780814  DATE WRITTEN</span>
+<a class="ln" id="ln-777" href="#ln-777"></a><span class="c">!     19890531  Changed all specific intrinsics to generic.  (WRB)</span>
+<a class="ln" id="ln-778" href="#ln-778"></a><span class="c">!     19890831  Modified array declarations.  (WRB)</span>
+<a class="ln" id="ln-779" href="#ln-779"></a><span class="c">!     19890831  REVISION DATE from Version 3.2</span>
+<a class="ln" id="ln-780" href="#ln-780"></a><span class="c">!     19891214  Prologue converted to Version 4.0 format.  (BAB)</span>
+<a class="ln" id="ln-781" href="#ln-781"></a><span class="c">!     19900326  Removed duplicate information from DESCRIPTION section.</span>
+<a class="ln" id="ln-782" href="#ln-782"></a><span class="c">!               (WRB)</span>
+<a class="ln" id="ln-783" href="#ln-783"></a><span class="c">!     19920501  Reformatted the REFERENCES section.  (WRB)</span>
+<a class="ln" id="ln-784" href="#ln-784"></a><span class="c">!</span>
+<a class="ln" id="ln-785" href="#ln-785"></a><span class="k">recursive</span> <span class="k">subroutine</span> dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
+<a class="ln" id="ln-786" href="#ln-786"></a>    <span class="c">!</span>
+<a class="ln" id="ln-787" href="#ln-787"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Lda
+<a class="ln" id="ln-788" href="#ln-788"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Abd(Lda,*)
+<a class="ln" id="ln-789" href="#ln-789"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: N
+<a class="ln" id="ln-790" href="#ln-790"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Ml
+<a class="ln" id="ln-791" href="#ln-791"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Mu
+<a class="ln" id="ln-792" href="#ln-792"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Ipvt(*)
+<a class="ln" id="ln-793" href="#ln-793"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: B(*)
+<a class="ln" id="ln-794" href="#ln-794"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Job
+<a class="ln" id="ln-795" href="#ln-795"></a>    <span class="c">!</span>
+<a class="ln" id="ln-796" href="#ln-796"></a>    <span class="k">integer</span> :: k,kb,l,la,lb,lm,m,nm1
+<a class="ln" id="ln-797" href="#ln-797"></a>    <span class="k">real</span>(wp) :: t
+<a class="ln" id="ln-798" href="#ln-798"></a>    <span class="c">!</span>
+<a class="ln" id="ln-799" href="#ln-799"></a>    m = Mu + Ml + <span class="n">1</span>
+<a class="ln" id="ln-800" href="#ln-800"></a>    nm1 = N - <span class="n">1</span>
+<a class="ln" id="ln-801" href="#ln-801"></a>    <span class="k">if</span> ( Job/=<span class="n">0</span> ) <span class="k">then</span>
+<a class="ln" id="ln-802" href="#ln-802"></a>        <span class="c">!</span>
+<a class="ln" id="ln-803" href="#ln-803"></a>        <span class="c">!         JOB = NONZERO, SOLVE  TRANS(A) * X = B</span>
+<a class="ln" id="ln-804" href="#ln-804"></a>        <span class="c">!         FIRST SOLVE  TRANS(U)*Y = B</span>
+<a class="ln" id="ln-805" href="#ln-805"></a>        <span class="c">!</span>
+<a class="ln" id="ln-806" href="#ln-806"></a>        <span class="k">do</span> k = <span class="n">1</span> , N
+<a class="ln" id="ln-807" href="#ln-807"></a>            lm = <span class="k">min</span>(k,m) - <span class="n">1</span>
+<a class="ln" id="ln-808" href="#ln-808"></a>            la = m - lm
+<a class="ln" id="ln-809" href="#ln-809"></a>            lb = k - lm
+<a class="ln" id="ln-810" href="#ln-810"></a>            t = ddot(lm,Abd(la,k),<span class="n">1</span>,B(lb),<span class="n">1</span>)
+<a class="ln" id="ln-811" href="#ln-811"></a>            B(k) = (B(k)-t)/Abd(m,k)
+<a class="ln" id="ln-812" href="#ln-812"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-813" href="#ln-813"></a>        <span class="c">!</span>
+<a class="ln" id="ln-814" href="#ln-814"></a>        <span class="c">!         NOW SOLVE TRANS(L)*X = Y</span>
+<a class="ln" id="ln-815" href="#ln-815"></a>        <span class="c">!</span>
+<a class="ln" id="ln-816" href="#ln-816"></a>        <span class="k">if</span> ( Ml/=<span class="n">0</span> ) <span class="k">then</span>
+<a class="ln" id="ln-817" href="#ln-817"></a>            <span class="k">if</span> ( nm1&gt;=<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-818" href="#ln-818"></a>                <span class="k">do</span> kb = <span class="n">1</span> , nm1
+<a class="ln" id="ln-819" href="#ln-819"></a>                    k = N - kb
+<a class="ln" id="ln-820" href="#ln-820"></a>                    lm = <span class="k">min</span>(Ml,N-k)
+<a class="ln" id="ln-821" href="#ln-821"></a>                    B(k) = B(k) + ddot(lm,Abd(m+<span class="n">1</span>,k),<span class="n">1</span>,B(k+<span class="n">1</span>),<span class="n">1</span>)
+<a class="ln" id="ln-822" href="#ln-822"></a>                    l = Ipvt(k)
+<a class="ln" id="ln-823" href="#ln-823"></a>                    <span class="k">if</span> ( l==k ) <span class="k">cycle</span>
+<a class="ln" id="ln-824" href="#ln-824"></a>                    t = B(l)
+<a class="ln" id="ln-825" href="#ln-825"></a>                    B(l) = B(k)
+<a class="ln" id="ln-826" href="#ln-826"></a>                    B(k) = t
+<a class="ln" id="ln-827" href="#ln-827"></a>                <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-828" href="#ln-828"></a>            <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-829" href="#ln-829"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-830" href="#ln-830"></a>    <span class="k">else</span>
+<a class="ln" id="ln-831" href="#ln-831"></a>        <span class="c">!</span>
+<a class="ln" id="ln-832" href="#ln-832"></a>        <span class="c">!         JOB = 0 , SOLVE  A * X = B</span>
+<a class="ln" id="ln-833" href="#ln-833"></a>        <span class="c">!         FIRST SOLVE L*Y = B</span>
+<a class="ln" id="ln-834" href="#ln-834"></a>        <span class="c">!</span>
+<a class="ln" id="ln-835" href="#ln-835"></a>        <span class="k">if</span> ( Ml/=<span class="n">0</span> ) <span class="k">then</span>
+<a class="ln" id="ln-836" href="#ln-836"></a>            <span class="k">if</span> ( nm1&gt;=<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-837" href="#ln-837"></a>                <span class="k">do</span> k = <span class="n">1</span> , nm1
+<a class="ln" id="ln-838" href="#ln-838"></a>                    lm = <span class="k">min</span>(Ml,N-k)
+<a class="ln" id="ln-839" href="#ln-839"></a>                    l = Ipvt(k)
+<a class="ln" id="ln-840" href="#ln-840"></a>                    t = B(l)
+<a class="ln" id="ln-841" href="#ln-841"></a>                    <span class="k">if</span> ( l/=k ) <span class="k">then</span>
+<a class="ln" id="ln-842" href="#ln-842"></a>                        B(l) = B(k)
+<a class="ln" id="ln-843" href="#ln-843"></a>                        B(k) = t
+<a class="ln" id="ln-844" href="#ln-844"></a>                    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-845" href="#ln-845"></a>                    <span class="k">call</span> daxpy(lm,t,Abd(m+<span class="n">1</span>,k),<span class="n">1</span>,B(k+<span class="n">1</span>),<span class="n">1</span>)
+<a class="ln" id="ln-846" href="#ln-846"></a>                <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-847" href="#ln-847"></a>            <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-848" href="#ln-848"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-849" href="#ln-849"></a>        <span class="c">!</span>
+<a class="ln" id="ln-850" href="#ln-850"></a>        <span class="c">!         NOW SOLVE  U*X = Y</span>
+<a class="ln" id="ln-851" href="#ln-851"></a>        <span class="c">!</span>
+<a class="ln" id="ln-852" href="#ln-852"></a>        <span class="k">do</span> kb = <span class="n">1</span> , N
+<a class="ln" id="ln-853" href="#ln-853"></a>            k = N + <span class="n">1</span> - kb
+<a class="ln" id="ln-854" href="#ln-854"></a>            B(k) = B(k)/Abd(m,k)
+<a class="ln" id="ln-855" href="#ln-855"></a>            lm = <span class="k">min</span>(k,m) - <span class="n">1</span>
+<a class="ln" id="ln-856" href="#ln-856"></a>            la = m - lm
+<a class="ln" id="ln-857" href="#ln-857"></a>            lb = k - lm
+<a class="ln" id="ln-858" href="#ln-858"></a>            t = -B(k)
+<a class="ln" id="ln-859" href="#ln-859"></a>            <span class="k">call</span> daxpy(lm,t,Abd(la,k),<span class="n">1</span>,B(lb),<span class="n">1</span>)
+<a class="ln" id="ln-860" href="#ln-860"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-861" href="#ln-861"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-862" href="#ln-862"></a><span class="k">end</span> <span class="k">subroutine</span> dgbsl
+<a class="ln" id="ln-863" href="#ln-863"></a>
+<a class="ln" id="ln-864" href="#ln-864"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-865" href="#ln-865"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-866" href="#ln-866"></a><span class="c">! ### NAME</span>
+<a class="ln" id="ln-867" href="#ln-867"></a><span class="d">!!   dgefa(3f) - [M_odepack::matrix] Factor a matrix using Gaussian elimination.</span>
+<a class="ln" id="ln-868" href="#ln-868"></a><span class="d">!!</span>
+<a class="ln" id="ln-869" href="#ln-869"></a><span class="d">!!      subroutine dgefa(A,Lda,N,Ipvt,Info)</span>
+<a class="ln" id="ln-870" href="#ln-870"></a><span class="d">!!      real(kind=dp),intent(inout) :: A(Lda,*)</span>
+<a class="ln" id="ln-871" href="#ln-871"></a><span class="d">!!      integer,intent(in)          :: Lda</span>
+<a class="ln" id="ln-872" href="#ln-872"></a><span class="d">!!      integer,intent(in)          :: N</span>
+<a class="ln" id="ln-873" href="#ln-873"></a><span class="d">!!      integer,intent(out)         :: Ipvt(*)</span>
+<a class="ln" id="ln-874" href="#ln-874"></a><span class="d">!!      integer,intent(out)         :: Info</span>
+<a class="ln" id="ln-875" href="#ln-875"></a><span class="d">!!</span>
+<a class="ln" id="ln-876" href="#ln-876"></a><span class="d">!!### DESCRIPTION</span>
+<a class="ln" id="ln-877" href="#ln-877"></a><span class="d">!!</span>
+<a class="ln" id="ln-878" href="#ln-878"></a><span class="d">!!   DGEFA factors a double precision matrix by Gaussian elimination.</span>
+<a class="ln" id="ln-879" href="#ln-879"></a><span class="d">!!</span>
+<a class="ln" id="ln-880" href="#ln-880"></a><span class="d">!!   DGEFA is usually called by DGECO, but it can be called</span>
+<a class="ln" id="ln-881" href="#ln-881"></a><span class="d">!!   directly with a saving in time if  RCOND  is not needed.</span>
+<a class="ln" id="ln-882" href="#ln-882"></a><span class="d">!!   (Time for DGECO) = (1 + 9/N)*(Time for DGEFA) .</span>
+<a class="ln" id="ln-883" href="#ln-883"></a><span class="d">!!</span>
+<a class="ln" id="ln-884" href="#ln-884"></a><span class="d">!!### OPTIONS</span>
+<a class="ln" id="ln-885" href="#ln-885"></a><span class="d">!!</span>
+<a class="ln" id="ln-886" href="#ln-886"></a><span class="d">!!   A</span>
+<a class="ln" id="ln-887" href="#ln-887"></a><span class="d">!!</span>
+<a class="ln" id="ln-888" href="#ln-888"></a><span class="d">!!   :   the matrix to be factored.</span>
+<a class="ln" id="ln-889" href="#ln-889"></a><span class="d">!!</span>
+<a class="ln" id="ln-890" href="#ln-890"></a><span class="d">!!   LDA</span>
+<a class="ln" id="ln-891" href="#ln-891"></a><span class="d">!!</span>
+<a class="ln" id="ln-892" href="#ln-892"></a><span class="d">!!   :   the leading dimension of the array  A .</span>
+<a class="ln" id="ln-893" href="#ln-893"></a><span class="d">!!</span>
+<a class="ln" id="ln-894" href="#ln-894"></a><span class="d">!!   N</span>
+<a class="ln" id="ln-895" href="#ln-895"></a><span class="d">!!</span>
+<a class="ln" id="ln-896" href="#ln-896"></a><span class="d">!!   :   the order of the matrix  A .</span>
+<a class="ln" id="ln-897" href="#ln-897"></a><span class="d">!!</span>
+<a class="ln" id="ln-898" href="#ln-898"></a><span class="d">!!### RETURNS</span>
+<a class="ln" id="ln-899" href="#ln-899"></a><span class="d">!!</span>
+<a class="ln" id="ln-900" href="#ln-900"></a><span class="d">!!   A</span>
+<a class="ln" id="ln-901" href="#ln-901"></a><span class="d">!!</span>
+<a class="ln" id="ln-902" href="#ln-902"></a><span class="d">!!   :   an upper triangular matrix and the multipliers</span>
+<a class="ln" id="ln-903" href="#ln-903"></a><span class="d">!!       which were used to obtain it.</span>
+<a class="ln" id="ln-904" href="#ln-904"></a><span class="d">!!       The factorization can be written  A = L*U  where</span>
+<a class="ln" id="ln-905" href="#ln-905"></a><span class="d">!!</span>
+<a class="ln" id="ln-906" href="#ln-906"></a><span class="d">!!   L</span>
+<a class="ln" id="ln-907" href="#ln-907"></a><span class="d">!!</span>
+<a class="ln" id="ln-908" href="#ln-908"></a><span class="d">!!   :   is a product of permutation and unit lower</span>
+<a class="ln" id="ln-909" href="#ln-909"></a><span class="d">!!       triangular matrices and  U  is upper triangular.</span>
+<a class="ln" id="ln-910" href="#ln-910"></a><span class="d">!!</span>
+<a class="ln" id="ln-911" href="#ln-911"></a><span class="d">!!   IPVT</span>
+<a class="ln" id="ln-912" href="#ln-912"></a><span class="d">!!</span>
+<a class="ln" id="ln-913" href="#ln-913"></a><span class="d">!!   :   an integer vector of pivot indices.</span>
+<a class="ln" id="ln-914" href="#ln-914"></a><span class="d">!!</span>
+<a class="ln" id="ln-915" href="#ln-915"></a><span class="d">!!   INFO</span>
+<a class="ln" id="ln-916" href="#ln-916"></a><span class="d">!!</span>
+<a class="ln" id="ln-917" href="#ln-917"></a><span class="d">!!   :</span>
+<a class="ln" id="ln-918" href="#ln-918"></a><span class="d">!!        = 0  normal value.</span>
+<a class="ln" id="ln-919" href="#ln-919"></a><span class="d">!!        = K  if  U(K,K) .EQ. 0.0 .  This is not an error</span>
+<a class="ln" id="ln-920" href="#ln-920"></a><span class="d">!!             condition for this subroutine, but it does</span>
+<a class="ln" id="ln-921" href="#ln-921"></a><span class="d">!!             indicate that DGESL or DGEDI will divide by zero</span>
+<a class="ln" id="ln-922" href="#ln-922"></a><span class="d">!!             if called.  Use  RCOND  in DGECO for a reliable</span>
+<a class="ln" id="ln-923" href="#ln-923"></a><span class="d">!!             indication of singularity.</span>
+<a class="ln" id="ln-924" href="#ln-924"></a><span class="d">!!</span>
+<a class="ln" id="ln-925" href="#ln-925"></a><span class="d">!!### REFERENCES</span>
+<a class="ln" id="ln-926" href="#ln-926"></a><span class="d">!!   J. J. Dongarra, J. R. Bunch, C. B. Moler, and G. W.</span>
+<a class="ln" id="ln-927" href="#ln-927"></a><span class="d">!!   Stewart, LINPACK Users' Guide, SIAM, 1979.</span>
+<a class="ln" id="ln-928" href="#ln-928"></a><span class="d">!!</span>
+<a class="ln" id="ln-929" href="#ln-929"></a><span class="c">! ### CATEGORY  D2A1</span>
+<a class="ln" id="ln-930" href="#ln-930"></a><span class="c">! ### TYPE      DOUBLE PRECISION (SGEFA-S, DGEFA-D, CGEFA-C)</span>
+<a class="ln" id="ln-931" href="#ln-931"></a><span class="c">! ### KEYWORDS  GENERAL MATRIX, LINEAR ALGEBRA, LINPACK,</span>
+<a class="ln" id="ln-932" href="#ln-932"></a><span class="c">!              MATRIX FACTORIZATION</span>
+<a class="ln" id="ln-933" href="#ln-933"></a><span class="c">! ### AUTHOR  Moler, C. B., (U. of New Mexico)</span>
+<a class="ln" id="ln-934" href="#ln-934"></a><span class="c">! ### ROUTINES CALLED  DAXPY, DSCAL, IDAMAX</span>
+<a class="ln" id="ln-935" href="#ln-935"></a><span class="c">! ### REVISION HISTORY  (YYMMDD)</span>
+<a class="ln" id="ln-936" href="#ln-936"></a><span class="c">!     19780814  DATE WRITTEN</span>
+<a class="ln" id="ln-937" href="#ln-937"></a><span class="c">!     19890831  Modified array declarations.  (WRB)</span>
+<a class="ln" id="ln-938" href="#ln-938"></a><span class="c">!     19890831  REVISION DATE from Version 3.2</span>
+<a class="ln" id="ln-939" href="#ln-939"></a><span class="c">!     19891214  Prologue converted to Version 4.0 format.  (BAB)</span>
+<a class="ln" id="ln-940" href="#ln-940"></a><span class="c">!     19900326  Removed duplicate information from DESCRIPTION section.</span>
+<a class="ln" id="ln-941" href="#ln-941"></a><span class="c">!             (WRB)</span>
+<a class="ln" id="ln-942" href="#ln-942"></a><span class="c">!     19920501  Reformatted the REFERENCES section.  (WRB)</span>
+<a class="ln" id="ln-943" href="#ln-943"></a><span class="c">!</span>
+<a class="ln" id="ln-944" href="#ln-944"></a><span class="k">recursive</span> <span class="k">subroutine</span> dgefa(A,Lda,N,Ipvt,Info)
+<a class="ln" id="ln-945" href="#ln-945"></a>    <span class="c">!</span>
+<a class="ln" id="ln-946" href="#ln-946"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Lda
+<a class="ln" id="ln-947" href="#ln-947"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: A(Lda,*)
+<a class="ln" id="ln-948" href="#ln-948"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: N
+<a class="ln" id="ln-949" href="#ln-949"></a>    <span class="k">integer</span>,<span class="k">intent</span>(out)         :: Ipvt(*)
+<a class="ln" id="ln-950" href="#ln-950"></a>    <span class="k">integer</span>,<span class="k">intent</span>(out)         :: Info
+<a class="ln" id="ln-951" href="#ln-951"></a>    <span class="c">!</span>
+<a class="ln" id="ln-952" href="#ln-952"></a>    <span class="k">integer</span> :: j , k , kp1 , l , nm1
+<a class="ln" id="ln-953" href="#ln-953"></a>    <span class="k">real</span>(wp) :: t
+<a class="ln" id="ln-954" href="#ln-954"></a><span class="p">#ifdef USE_LAPACK</span>
+<a class="ln" id="ln-955" href="#ln-955"></a>    <span class="k">if</span> ( N&gt;=LAPACK_MIN_N ) <span class="k">then</span>
+<a class="ln" id="ln-956" href="#ln-956"></a>        <span class="c">! (LAPACK: the same pivots, the factors stored differently; DGESL</span>
+<a class="ln" id="ln-957" href="#ln-957"></a>        <span class="c">! makes the same choice)</span>
+<a class="ln" id="ln-958" href="#ln-958"></a>        <span class="k">call</span> lapack_getrf(N,N,A,Lda,Ipvt,Info)
+<a class="ln" id="ln-959" href="#ln-959"></a>        <span class="k">return</span>
+<a class="ln" id="ln-960" href="#ln-960"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-961" href="#ln-961"></a><span class="p">#endif</span>
+<a class="ln" id="ln-962" href="#ln-962"></a>       <span class="c">!</span>
+<a class="ln" id="ln-963" href="#ln-963"></a>       <span class="c">!      GAUSSIAN ELIMINATION WITH PARTIAL PIVOTING</span>
+<a class="ln" id="ln-964" href="#ln-964"></a>       <span class="c">!</span>
+<a class="ln" id="ln-965" href="#ln-965"></a>    Info = <span class="n">0</span>
+<a class="ln" id="ln-966" href="#ln-966"></a>    nm1 = N - <span class="n">1</span>
+<a class="ln" id="ln-967" href="#ln-967"></a>    <span class="k">if</span> ( nm1&gt;=<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-968" href="#ln-968"></a>        <span class="k">do</span> k = <span class="n">1</span> , nm1
+<a class="ln" id="ln-969" href="#ln-969"></a>            kp1 = k + <span class="n">1</span>
+<a class="ln" id="ln-970" href="#ln-970"></a>            <span class="c">!</span>
+<a class="ln" id="ln-971" href="#ln-971"></a>            <span class="c">!         FIND L = PIVOT INDEX</span>
+<a class="ln" id="ln-972" href="#ln-972"></a>            <span class="c">!</span>
+<a class="ln" id="ln-973" href="#ln-973"></a>            l = idamax(N-k+<span class="n">1</span>,A(k,k),<span class="n">1</span>) + k - <span class="n">1</span>
+<a class="ln" id="ln-974" href="#ln-974"></a>            Ipvt(k) = l
+<a class="ln" id="ln-975" href="#ln-975"></a>            <span class="c">!</span>
+<a class="ln" id="ln-976" href="#ln-976"></a>            <span class="c">!         ZERO PIVOT IMPLIES THIS COLUMN ALREADY TRIANGULARIZED</span>
+<a class="ln" id="ln-977" href="#ln-977"></a>            <span class="c">!</span>
+<a class="ln" id="ln-978" href="#ln-978"></a>            <span class="k">if</span> ( A(l,k)==<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-979" href="#ln-979"></a>                Info = k
+<a class="ln" id="ln-980" href="#ln-980"></a>            <span class="k">else</span>
+<a class="ln" id="ln-981" href="#ln-981"></a>                <span class="c">!</span>
+<a class="ln" id="ln-982" href="#ln-982"></a>                <span class="c">!            INTERCHANGE IF NECESSARY</span>
+<a class="ln" id="ln-983" href="#ln-983"></a>                <span class="c">!</span>
+<a class="ln" id="ln-984" href="#ln-984"></a>                <span class="k">if</span> ( l/=k ) <span class="k">then</span>
+<a class="ln" id="ln-985" href="#ln-985"></a>                    t = A(l,k)
+<a class="ln" id="ln-986" href="#ln-986"></a>                    A(l,k) = A(k,k)
+<a class="ln" id="ln-987" href="#ln-987"></a>                    A(k,k) = t
+<a class="ln" id="ln-988" href="#ln-988"></a>                <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-989" href="#ln-989"></a>                <span class="c">!</span>
+<a class="ln" id="ln-990" href="#ln-990"></a>                <span class="c">!            COMPUTE MULTIPLIERS</span>
+<a class="ln" id="ln-991" href="#ln-991"></a>                <span class="c">!</span>
+<a class="ln" id="ln-992" href="#ln-992"></a>                t = -<span class="n">1.0_wp</span>/A(k,k)
+<a class="ln" id="ln-993" href="#ln-993"></a>                <span class="k">call</span> dscal(N-k,t,A(k+<span class="n">1</span>,k),<span class="n">1</span>)
+<a class="ln" id="ln-994" href="#ln-994"></a>                <span class="c">!</span>
+<a class="ln" id="ln-995" href="#ln-995"></a>                <span class="c">!            ROW ELIMINATION WITH COLUMN INDEXING</span>
+<a class="ln" id="ln-996" href="#ln-996"></a>                <span class="c">!</span>
+<a class="ln" id="ln-997" href="#ln-997"></a>                <span class="k">do</span> j = kp1 , N
+<a class="ln" id="ln-998" href="#ln-998"></a>                    t = A(l,j)
+<a class="ln" id="ln-999" href="#ln-999"></a>                    <span class="k">if</span> ( l/=k ) <span class="k">then</span>
+<a class="ln" id="ln-1000" href="#ln-1000"></a>                        A(l,j) = A(k,j)
+<a class="ln" id="ln-1001" href="#ln-1001"></a>                        A(k,j) = t
+<a class="ln" id="ln-1002" href="#ln-1002"></a>                    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1003" href="#ln-1003"></a>                    <span class="k">call</span> daxpy(N-k,t,A(k+<span class="n">1</span>,k),<span class="n">1</span>,A(k+<span class="n">1</span>,j),<span class="n">1</span>)
+<a class="ln" id="ln-1004" href="#ln-1004"></a>                <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-1005" href="#ln-1005"></a>            <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1006" href="#ln-1006"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-1007" href="#ln-1007"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1008" href="#ln-1008"></a>    Ipvt(N) = N
+<a class="ln" id="ln-1009" href="#ln-1009"></a>    <span class="k">if</span> ( A(N,N)==<span class="n">0.0_wp</span> ) Info = N
+<a class="ln" id="ln-1010" href="#ln-1010"></a><span class="k">end</span> <span class="k">subroutine</span> dgefa
+<a class="ln" id="ln-1011" href="#ln-1011"></a>
+<a class="ln" id="ln-1012" href="#ln-1012"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1013" href="#ln-1013"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-1014" href="#ln-1014"></a><span class="d">!!### NAME</span>
+<a class="ln" id="ln-1015" href="#ln-1015"></a><span class="d">!!   dgesl(3f) - [M_odepack::matrix] Solve the real system A*X=B or TRANS(A)*X=B</span>
+<a class="ln" id="ln-1016" href="#ln-1016"></a><span class="d">!!               using the factors computed by DGECO or DGEFA.</span>
+<a class="ln" id="ln-1017" href="#ln-1017"></a><span class="d">!!### SYNOPSIS</span>
+<a class="ln" id="ln-1018" href="#ln-1018"></a><span class="d">!!    subroutine dgesl(A,Lda,N,Ipvt,B,Job)</span>
+<a class="ln" id="ln-1019" href="#ln-1019"></a><span class="d">!!    integer,intent(in)          :: Lda</span>
+<a class="ln" id="ln-1020" href="#ln-1020"></a><span class="d">!!    real(kind=dp)               :: A(Lda,*)</span>
+<a class="ln" id="ln-1021" href="#ln-1021"></a><span class="d">!!    integer,intent(in)          :: N</span>
+<a class="ln" id="ln-1022" href="#ln-1022"></a><span class="d">!!    integer,intent(in)          :: Ipvt(*)</span>
+<a class="ln" id="ln-1023" href="#ln-1023"></a><span class="d">!!    real(kind=dp),intent(inout) :: B(*)</span>
+<a class="ln" id="ln-1024" href="#ln-1024"></a><span class="d">!!    integer,intent(in)          :: Job</span>
+<a class="ln" id="ln-1025" href="#ln-1025"></a><span class="d">!!</span>
+<a class="ln" id="ln-1026" href="#ln-1026"></a><span class="d">!!### DESCRIPTION</span>
+<a class="ln" id="ln-1027" href="#ln-1027"></a><span class="d">!!</span>
+<a class="ln" id="ln-1028" href="#ln-1028"></a><span class="d">!!   DGESL solves the double precision system</span>
+<a class="ln" id="ln-1029" href="#ln-1029"></a><span class="d">!!</span>
+<a class="ln" id="ln-1030" href="#ln-1030"></a><span class="d">!!        A * X = B  or  TRANS(A) * X = B</span>
+<a class="ln" id="ln-1031" href="#ln-1031"></a><span class="d">!!</span>
+<a class="ln" id="ln-1032" href="#ln-1032"></a><span class="d">!!   using the factors computed by DGECO or DGEFA.</span>
+<a class="ln" id="ln-1033" href="#ln-1033"></a><span class="d">!!</span>
+<a class="ln" id="ln-1034" href="#ln-1034"></a><span class="d">!!#### Error Condition</span>
+<a class="ln" id="ln-1035" href="#ln-1035"></a><span class="d">!!</span>
+<a class="ln" id="ln-1036" href="#ln-1036"></a><span class="d">!!        A division by zero will occur if the input factor contains a</span>
+<a class="ln" id="ln-1037" href="#ln-1037"></a><span class="d">!!        zero on the diagonal.  Technically this indicates singularity</span>
+<a class="ln" id="ln-1038" href="#ln-1038"></a><span class="d">!!        but it is often caused by improper arguments or improper</span>
+<a class="ln" id="ln-1039" href="#ln-1039"></a><span class="d">!!        setting of LDA .  It will not occur if the subroutines are</span>
+<a class="ln" id="ln-1040" href="#ln-1040"></a><span class="d">!!        called correctly and if DGECO has set RCOND .GT. 0.0</span>
+<a class="ln" id="ln-1041" href="#ln-1041"></a><span class="d">!!        or DGEFA has set INFO .EQ. 0 .</span>
+<a class="ln" id="ln-1042" href="#ln-1042"></a><span class="d">!!</span>
+<a class="ln" id="ln-1043" href="#ln-1043"></a><span class="d">!!   To compute  INVERSE(A) * C  where  C  is a matrix</span>
+<a class="ln" id="ln-1044" href="#ln-1044"></a><span class="d">!!   with  P  columns</span>
+<a class="ln" id="ln-1045" href="#ln-1045"></a><span class="d">!!</span>
+<a class="ln" id="ln-1046" href="#ln-1046"></a><span class="d">!!           CALL DGECO(A,LDA,N,IPVT,RCOND,Z)</span>
+<a class="ln" id="ln-1047" href="#ln-1047"></a><span class="d">!!           IF (RCOND is too small) GO TO ...</span>
+<a class="ln" id="ln-1048" href="#ln-1048"></a><span class="d">!!           DO J = 1, P</span>
+<a class="ln" id="ln-1049" href="#ln-1049"></a><span class="d">!!              CALL DGESL(A,LDA,N,IPVT,C(1,J),0)</span>
+<a class="ln" id="ln-1050" href="#ln-1050"></a><span class="d">!!           end do</span>
+<a class="ln" id="ln-1051" href="#ln-1051"></a><span class="d">!!</span>
+<a class="ln" id="ln-1052" href="#ln-1052"></a><span class="d">!!### ON ENTRY</span>
+<a class="ln" id="ln-1053" href="#ln-1053"></a><span class="d">!!</span>
+<a class="ln" id="ln-1054" href="#ln-1054"></a><span class="d">!!   A</span>
+<a class="ln" id="ln-1055" href="#ln-1055"></a><span class="d">!!</span>
+<a class="ln" id="ln-1056" href="#ln-1056"></a><span class="d">!!   :   the output from DGECO or DGEFA.</span>
+<a class="ln" id="ln-1057" href="#ln-1057"></a><span class="d">!!</span>
+<a class="ln" id="ln-1058" href="#ln-1058"></a><span class="d">!!   LDA</span>
+<a class="ln" id="ln-1059" href="#ln-1059"></a><span class="d">!!</span>
+<a class="ln" id="ln-1060" href="#ln-1060"></a><span class="d">!!   :   the leading dimension of the array  A .</span>
+<a class="ln" id="ln-1061" href="#ln-1061"></a><span class="d">!!</span>
+<a class="ln" id="ln-1062" href="#ln-1062"></a><span class="d">!!   N</span>
+<a class="ln" id="ln-1063" href="#ln-1063"></a><span class="d">!!</span>
+<a class="ln" id="ln-1064" href="#ln-1064"></a><span class="d">!!   :   the order of the matrix  A .</span>
+<a class="ln" id="ln-1065" href="#ln-1065"></a><span class="d">!!</span>
+<a class="ln" id="ln-1066" href="#ln-1066"></a><span class="d">!!   IPVT</span>
+<a class="ln" id="ln-1067" href="#ln-1067"></a><span class="d">!!</span>
+<a class="ln" id="ln-1068" href="#ln-1068"></a><span class="d">!!   :   the pivot vector from DGECO or DGEFA.</span>
+<a class="ln" id="ln-1069" href="#ln-1069"></a><span class="d">!!</span>
+<a class="ln" id="ln-1070" href="#ln-1070"></a><span class="d">!!   B</span>
+<a class="ln" id="ln-1071" href="#ln-1071"></a><span class="d">!!</span>
+<a class="ln" id="ln-1072" href="#ln-1072"></a><span class="d">!!   :   the right hand side vector.</span>
+<a class="ln" id="ln-1073" href="#ln-1073"></a><span class="d">!!</span>
+<a class="ln" id="ln-1074" href="#ln-1074"></a><span class="d">!!   JOB</span>
+<a class="ln" id="ln-1075" href="#ln-1075"></a><span class="d">!!   :</span>
+<a class="ln" id="ln-1076" href="#ln-1076"></a><span class="d">!!        = 0         to solve  A*X = B ,</span>
+<a class="ln" id="ln-1077" href="#ln-1077"></a><span class="d">!!        = nonzero   to solve  TRANS(A)*X = B  where</span>
+<a class="ln" id="ln-1078" href="#ln-1078"></a><span class="d">!!                    TRANS(A)  is the transpose.</span>
+<a class="ln" id="ln-1079" href="#ln-1079"></a><span class="d">!!</span>
+<a class="ln" id="ln-1080" href="#ln-1080"></a><span class="d">!!### ON RETURN</span>
+<a class="ln" id="ln-1081" href="#ln-1081"></a><span class="d">!!</span>
+<a class="ln" id="ln-1082" href="#ln-1082"></a><span class="d">!!   B</span>
+<a class="ln" id="ln-1083" href="#ln-1083"></a><span class="d">!!</span>
+<a class="ln" id="ln-1084" href="#ln-1084"></a><span class="d">!!   :   the solution vector  X .</span>
+<a class="ln" id="ln-1085" href="#ln-1085"></a><span class="d">!!</span>
+<a class="ln" id="ln-1086" href="#ln-1086"></a><span class="d">!!### REFERENCES</span>
+<a class="ln" id="ln-1087" href="#ln-1087"></a><span class="d">!!   J. J. Dongarra, J. R. Bunch, C. B. Moler, and G. W.</span>
+<a class="ln" id="ln-1088" href="#ln-1088"></a><span class="d">!!   Stewart, LINPACK Users' Guide, SIAM, 1979.</span>
+<a class="ln" id="ln-1089" href="#ln-1089"></a><span class="d">!!</span>
+<a class="ln" id="ln-1090" href="#ln-1090"></a><span class="c">!</span>
+<a class="ln" id="ln-1091" href="#ln-1091"></a><span class="c">! ### CATEGORY  D2A1</span>
+<a class="ln" id="ln-1092" href="#ln-1092"></a><span class="c">! ### TYPE      DOUBLE PRECISION (SGESL-S, DGESL-D, CGESL-C)</span>
+<a class="ln" id="ln-1093" href="#ln-1093"></a><span class="c">! ### KEYWORDS  LINEAR ALGEBRA, LINPACK, MATRIX, SOLVE</span>
+<a class="ln" id="ln-1094" href="#ln-1094"></a><span class="c">! ### AUTHOR  Moler, C. B., (U. of New Mexico)</span>
+<a class="ln" id="ln-1095" href="#ln-1095"></a><span class="c">! ### ROUTINES CALLED  DAXPY, DDOT</span>
+<a class="ln" id="ln-1096" href="#ln-1096"></a><span class="c">! ### REVISION HISTORY  (YYMMDD)</span>
+<a class="ln" id="ln-1097" href="#ln-1097"></a><span class="c">!     19780814  DATE WRITTEN</span>
+<a class="ln" id="ln-1098" href="#ln-1098"></a><span class="c">!     19890831  Modified array declarations.  (WRB)</span>
+<a class="ln" id="ln-1099" href="#ln-1099"></a><span class="c">!     19890831  REVISION DATE from Version 3.2</span>
+<a class="ln" id="ln-1100" href="#ln-1100"></a><span class="c">!     19891214  Prologue converted to Version 4.0 format.  (BAB)</span>
+<a class="ln" id="ln-1101" href="#ln-1101"></a><span class="c">!     19900326  Removed duplicate information from DESCRIPTION section.</span>
+<a class="ln" id="ln-1102" href="#ln-1102"></a><span class="c">!               (WRB)</span>
+<a class="ln" id="ln-1103" href="#ln-1103"></a><span class="c">!     19920501  Reformatted the REFERENCES section.  (WRB)</span>
+<a class="ln" id="ln-1104" href="#ln-1104"></a><span class="c">!</span>
+<a class="ln" id="ln-1105" href="#ln-1105"></a><span class="k">recursive</span> <span class="k">subroutine</span> dgesl(A,Lda,N,Ipvt,B,Job)
+<a class="ln" id="ln-1106" href="#ln-1106"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1107" href="#ln-1107"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Lda
+<a class="ln" id="ln-1108" href="#ln-1108"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: A(Lda,*)
+<a class="ln" id="ln-1109" href="#ln-1109"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: N
+<a class="ln" id="ln-1110" href="#ln-1110"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Ipvt(*)
+<a class="ln" id="ln-1111" href="#ln-1111"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: B(*)
+<a class="ln" id="ln-1112" href="#ln-1112"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Job
+<a class="ln" id="ln-1113" href="#ln-1113"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1114" href="#ln-1114"></a>    <span class="k">integer</span> :: k , kb , l , nm1
+<a class="ln" id="ln-1115" href="#ln-1115"></a>    <span class="k">real</span>(wp) :: t
+<a class="ln" id="ln-1116" href="#ln-1116"></a><span class="p">#ifdef USE_LAPACK</span>
+<a class="ln" id="ln-1117" href="#ln-1117"></a>    <span class="k">integer</span> :: info
+<a class="ln" id="ln-1118" href="#ln-1118"></a>    <span class="k">if</span> ( N&gt;=LAPACK_MIN_N ) <span class="k">then</span>
+<a class="ln" id="ln-1119" href="#ln-1119"></a>        <span class="c">! (factored by LAPACK in DGEFA)</span>
+<a class="ln" id="ln-1120" href="#ln-1120"></a>        <span class="k">call</span> lapack_getrs(<span class="k">merge</span>(<span class="s">'T'</span>,<span class="s">'N'</span>,Job/=<span class="n">0</span>),N,<span class="n">1</span>,A,Lda,Ipvt,B,N,info)
+<a class="ln" id="ln-1121" href="#ln-1121"></a>        <span class="k">return</span>
+<a class="ln" id="ln-1122" href="#ln-1122"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1123" href="#ln-1123"></a><span class="p">#endif</span>
+<a class="ln" id="ln-1124" href="#ln-1124"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1125" href="#ln-1125"></a>    nm1 = N - <span class="n">1</span>
+<a class="ln" id="ln-1126" href="#ln-1126"></a>    <span class="k">if</span> ( Job==<span class="n">0</span> ) <span class="k">then</span>
+<a class="ln" id="ln-1127" href="#ln-1127"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1128" href="#ln-1128"></a>        <span class="c">! JOB = 0 , SOLVE  A * X = B</span>
+<a class="ln" id="ln-1129" href="#ln-1129"></a>        <span class="c">! FIRST SOLVE  L*Y = B</span>
+<a class="ln" id="ln-1130" href="#ln-1130"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1131" href="#ln-1131"></a>        <span class="k">if</span> ( nm1&gt;=<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-1132" href="#ln-1132"></a>            <span class="k">do</span> k = <span class="n">1</span> , nm1
+<a class="ln" id="ln-1133" href="#ln-1133"></a>                l = Ipvt(k)
+<a class="ln" id="ln-1134" href="#ln-1134"></a>                t = B(l)
+<a class="ln" id="ln-1135" href="#ln-1135"></a>                <span class="k">if</span> ( l/=k ) <span class="k">then</span>
+<a class="ln" id="ln-1136" href="#ln-1136"></a>                    B(l) = B(k)
+<a class="ln" id="ln-1137" href="#ln-1137"></a>                    B(k) = t
+<a class="ln" id="ln-1138" href="#ln-1138"></a>                <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1139" href="#ln-1139"></a>                <span class="k">call</span> daxpy(N-k,t,A(k+<span class="n">1</span>,k),<span class="n">1</span>,B(k+<span class="n">1</span>),<span class="n">1</span>)
+<a class="ln" id="ln-1140" href="#ln-1140"></a>            <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-1141" href="#ln-1141"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1142" href="#ln-1142"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1143" href="#ln-1143"></a>        <span class="c">! NOW SOLVE  U*X = Y</span>
+<a class="ln" id="ln-1144" href="#ln-1144"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1145" href="#ln-1145"></a>        <span class="k">do</span> kb = <span class="n">1</span> , N
+<a class="ln" id="ln-1146" href="#ln-1146"></a>            k = N + <span class="n">1</span> - kb
+<a class="ln" id="ln-1147" href="#ln-1147"></a>            B(k) = B(k)/A(k,k)
+<a class="ln" id="ln-1148" href="#ln-1148"></a>            t = -B(k)
+<a class="ln" id="ln-1149" href="#ln-1149"></a>            <span class="k">call</span> daxpy(k-<span class="n">1</span>,t,A(<span class="n">1</span>,k),<span class="n">1</span>,B(<span class="n">1</span>),<span class="n">1</span>)
+<a class="ln" id="ln-1150" href="#ln-1150"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-1151" href="#ln-1151"></a>    <span class="k">else</span>
+<a class="ln" id="ln-1152" href="#ln-1152"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1153" href="#ln-1153"></a>        <span class="c">! JOB = NONZERO, SOLVE  TRANS(A) * X = B</span>
+<a class="ln" id="ln-1154" href="#ln-1154"></a>        <span class="c">! FIRST SOLVE  TRANS(U)*Y = B</span>
+<a class="ln" id="ln-1155" href="#ln-1155"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1156" href="#ln-1156"></a>        <span class="k">do</span> k = <span class="n">1</span> , N
+<a class="ln" id="ln-1157" href="#ln-1157"></a>            t = ddot(k-<span class="n">1</span>,A(<span class="n">1</span>,k),<span class="n">1</span>,B(<span class="n">1</span>),<span class="n">1</span>)
+<a class="ln" id="ln-1158" href="#ln-1158"></a>            B(k) = (B(k)-t)/A(k,k)
+<a class="ln" id="ln-1159" href="#ln-1159"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-1160" href="#ln-1160"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1161" href="#ln-1161"></a>        <span class="c">! NOW SOLVE TRANS(L)*X = Y</span>
+<a class="ln" id="ln-1162" href="#ln-1162"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1163" href="#ln-1163"></a>        <span class="k">if</span> ( nm1&gt;=<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-1164" href="#ln-1164"></a>            <span class="k">do</span> kb = <span class="n">1</span> , nm1
+<a class="ln" id="ln-1165" href="#ln-1165"></a>                k = N - kb
+<a class="ln" id="ln-1166" href="#ln-1166"></a>                B(k) = B(k) + ddot(N-k,A(k+<span class="n">1</span>,k),<span class="n">1</span>,B(k+<span class="n">1</span>),<span class="n">1</span>)
+<a class="ln" id="ln-1167" href="#ln-1167"></a>                l = Ipvt(k)
+<a class="ln" id="ln-1168" href="#ln-1168"></a>                <span class="k">if</span> ( l==k ) <span class="k">cycle</span>
+<a class="ln" id="ln-1169" href="#ln-1169"></a>                t = B(l)
+<a class="ln" id="ln-1170" href="#ln-1170"></a>                B(l) = B(k)
+<a class="ln" id="ln-1171" href="#ln-1171"></a>                B(k) = t
+<a class="ln" id="ln-1172" href="#ln-1172"></a>            <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-1173" href="#ln-1173"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1174" href="#ln-1174"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1175" href="#ln-1175"></a><span class="k">end</span> <span class="k">subroutine</span> dgesl
+<a class="ln" id="ln-1176" href="#ln-1176"></a>
+<a class="ln" id="ln-1177" href="#ln-1177"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1178" href="#ln-1178"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-1179" href="#ln-1179"></a><span class="d">!!### NAME</span>
+<a class="ln" id="ln-1180" href="#ln-1180"></a><span class="d">!!   dnrm2(3f) - [M_odepack::matrix] Compute the Euclidean length (L2 norm) of a vector.</span>
+<a class="ln" id="ln-1181" href="#ln-1181"></a><span class="d">!!</span>
+<a class="ln" id="ln-1182" href="#ln-1182"></a><span class="d">!!### SYNOPSIS</span>
+<a class="ln" id="ln-1183" href="#ln-1183"></a><span class="d">!!      double precision function dnrm2(n,x,incx)</span>
+<a class="ln" id="ln-1184" href="#ln-1184"></a><span class="d">!!      integer,intent(in) :: incx,n</span>
+<a class="ln" id="ln-1185" href="#ln-1185"></a><span class="d">!!      double precision,intent(in) :: x(*)</span>
+<a class="ln" id="ln-1186" href="#ln-1186"></a><span class="d">!!</span>
+<a class="ln" id="ln-1187" href="#ln-1187"></a><span class="d">!!### DESCRIPTION</span>
+<a class="ln" id="ln-1188" href="#ln-1188"></a><span class="d">!!</span>
+<a class="ln" id="ln-1189" href="#ln-1189"></a><span class="d">!!   Euclidean norm of the N-vector stored in DX with storage</span>
+<a class="ln" id="ln-1190" href="#ln-1190"></a><span class="d">!!   increment INCX, so that</span>
+<a class="ln" id="ln-1191" href="#ln-1191"></a><span class="d">!!</span>
+<a class="ln" id="ln-1192" href="#ln-1192"></a><span class="d">!!$$ \mathrm{DNRM2} = \sqrt{x^T x} $$</span>
+<a class="ln" id="ln-1193" href="#ln-1193"></a><span class="d">!!</span>
+<a class="ln" id="ln-1194" href="#ln-1194"></a><span class="d">!!### INPUT</span>
+<a class="ln" id="ln-1195" href="#ln-1195"></a><span class="d">!!</span>
+<a class="ln" id="ln-1196" href="#ln-1196"></a><span class="d">!!  N</span>
+<a class="ln" id="ln-1197" href="#ln-1197"></a><span class="d">!!  :   number of elements in input vector(s)</span>
+<a class="ln" id="ln-1198" href="#ln-1198"></a><span class="d">!!</span>
+<a class="ln" id="ln-1199" href="#ln-1199"></a><span class="d">!!  DX</span>
+<a class="ln" id="ln-1200" href="#ln-1200"></a><span class="d">!!  :   double precision vector with N elements</span>
+<a class="ln" id="ln-1201" href="#ln-1201"></a><span class="d">!&gt;  dimensioned to at least ( 1 + ( N - 1 )*abs( INCX ) )</span>
+<a class="ln" id="ln-1202" href="#ln-1202"></a><span class="d">!!</span>
+<a class="ln" id="ln-1203" href="#ln-1203"></a><span class="d">!!  INCX</span>
+<a class="ln" id="ln-1204" href="#ln-1204"></a><span class="d">!!  :   storage spacing between elements of DX</span>
+<a class="ln" id="ln-1205" href="#ln-1205"></a><span class="d">!!</span>
+<a class="ln" id="ln-1206" href="#ln-1206"></a><span class="d">!!      + If INCX &gt; 0, X(1+(i-1)*INCX) = x(i) for 1 &lt;= i &lt;= n</span>
+<a class="ln" id="ln-1207" href="#ln-1207"></a><span class="d">!!      + If INCX &lt; 0, X(1-(n-i)*INCX) = x(i) for 1 &lt;= i &lt;= n</span>
+<a class="ln" id="ln-1208" href="#ln-1208"></a><span class="d">!!      + If INCX = 0, x isn't a vector so there is no need to call</span>
+<a class="ln" id="ln-1209" href="#ln-1209"></a><span class="d">!!        this subroutine.  If you call it anyway, it will count x(1)</span>
+<a class="ln" id="ln-1210" href="#ln-1210"></a><span class="d">!!        in the vector norm N times.</span>
+<a class="ln" id="ln-1211" href="#ln-1211"></a><span class="d">!!</span>
+<a class="ln" id="ln-1212" href="#ln-1212"></a><span class="d">!!### OUTPUT</span>
+<a class="ln" id="ln-1213" href="#ln-1213"></a><span class="d">!!</span>
+<a class="ln" id="ln-1214" href="#ln-1214"></a><span class="d">!!  DNRM2</span>
+<a class="ln" id="ln-1215" href="#ln-1215"></a><span class="d">!!  :   double precision result (zero if N .LE. 0)</span>
+<a class="ln" id="ln-1216" href="#ln-1216"></a><span class="c">!-----------------------------------------------------------------------------------------------------------------------------------</span>
+<a class="ln" id="ln-1217" href="#ln-1217"></a><span class="c">! ### REFERENCES</span>
+<a class="ln" id="ln-1218" href="#ln-1218"></a><span class="c">! #### B L A S  Subprogram</span>
+<a class="ln" id="ln-1219" href="#ln-1219"></a><span class="c">!    C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.</span>
+<a class="ln" id="ln-1220" href="#ln-1220"></a><span class="c">!    Krogh, Basic linear algebra subprograms for Fortran</span>
+<a class="ln" id="ln-1221" href="#ln-1221"></a><span class="c">!    usage, Algorithm No. 539, Transactions on Mathematical</span>
+<a class="ln" id="ln-1222" href="#ln-1222"></a><span class="c">!    Software 5, 3 (September 1979), pp. 308-323.</span>
+<a class="ln" id="ln-1223" href="#ln-1223"></a><span class="c">!</span>
+<a class="ln" id="ln-1224" href="#ln-1224"></a><span class="c">! ### CATEGORY  D1A3B</span>
+<a class="ln" id="ln-1225" href="#ln-1225"></a><span class="c">! ### TYPE      DOUBLE PRECISION (SNRM2-S, DNRM2-D, SCNRM2-C)</span>
+<a class="ln" id="ln-1226" href="#ln-1226"></a><span class="c">! ### KEYWORDS  BLAS, EUCLIDEAN LENGTH, EUCLIDEAN NORM, L2,</span>
+<a class="ln" id="ln-1227" href="#ln-1227"></a><span class="c">!               LINEAR ALGEBRA, UNITARY, VECTOR</span>
+<a class="ln" id="ln-1228" href="#ln-1228"></a><span class="c">! ### AUTHOR  Lawson, C. L., (JPL)</span>
+<a class="ln" id="ln-1229" href="#ln-1229"></a><span class="c">!             Hanson, R. J., (SNLA)</span>
+<a class="ln" id="ln-1230" href="#ln-1230"></a><span class="c">!             Kincaid, D. R., (U. of Texas)</span>
+<a class="ln" id="ln-1231" href="#ln-1231"></a><span class="c">!             Krogh, F. T., (JPL)</span>
+<a class="ln" id="ln-1232" href="#ln-1232"></a><span class="c">! ### ROUTINES CALLED  (NONE)</span>
+<a class="ln" id="ln-1233" href="#ln-1233"></a><span class="c">! ### REVISION HISTORY  (YYMMDD)</span>
+<a class="ln" id="ln-1234" href="#ln-1234"></a><span class="c">!     19791001  DATE WRITTEN</span>
+<a class="ln" id="ln-1235" href="#ln-1235"></a><span class="c">!     19890531  Changed all specific intrinsics to generic.  (WRB)</span>
+<a class="ln" id="ln-1236" href="#ln-1236"></a><span class="c">!     19890831  Modified array declarations.  (WRB)</span>
+<a class="ln" id="ln-1237" href="#ln-1237"></a><span class="c">!     19890831  REVISION DATE from Version 3.2</span>
+<a class="ln" id="ln-1238" href="#ln-1238"></a><span class="c">!     19891214  Prologue converted to Version 4.0 format.  (BAB)</span>
+<a class="ln" id="ln-1239" href="#ln-1239"></a><span class="c">!     19920501  Reformatted the REFERENCES section.  (WRB)</span>
+<a class="ln" id="ln-1240" href="#ln-1240"></a><span class="c">!</span>
+<a class="ln" id="ln-1241" href="#ln-1241"></a><span class="c">!  Authors:</span>
+<a class="ln" id="ln-1242" href="#ln-1242"></a><span class="c">!  ========</span>
+<a class="ln" id="ln-1243" href="#ln-1243"></a><span class="c">!</span>
+<a class="ln" id="ln-1244" href="#ln-1244"></a><span class="c">!   author Edward Anderson, Lockheed Martin</span>
+<a class="ln" id="ln-1245" href="#ln-1245"></a><span class="c">!   date August 2016</span>
+<a class="ln" id="ln-1246" href="#ln-1246"></a><span class="c">!</span>
+<a class="ln" id="ln-1247" href="#ln-1247"></a><span class="c">!   ingroup single_blas_level1</span>
+<a class="ln" id="ln-1248" href="#ln-1248"></a><span class="c">!</span>
+<a class="ln" id="ln-1249" href="#ln-1249"></a><span class="c">!  Contributors:</span>
+<a class="ln" id="ln-1250" href="#ln-1250"></a><span class="c">!  ==================</span>
+<a class="ln" id="ln-1251" href="#ln-1251"></a><span class="c">!</span>
+<a class="ln" id="ln-1252" href="#ln-1252"></a><span class="c">!  Weslley Pereira, University of Colorado Denver, USA</span>
+<a class="ln" id="ln-1253" href="#ln-1253"></a><span class="c">!</span>
+<a class="ln" id="ln-1254" href="#ln-1254"></a><span class="c">!  Further Details:</span>
+<a class="ln" id="ln-1255" href="#ln-1255"></a><span class="c">!  =====================</span>
+<a class="ln" id="ln-1256" href="#ln-1256"></a><span class="c">!</span>
+<a class="ln" id="ln-1257" href="#ln-1257"></a><span class="c">!   Anderson E. (2017)</span>
+<a class="ln" id="ln-1258" href="#ln-1258"></a><span class="c">!   Algorithm 978: Safe Scaling in the Level 1 BLAS</span>
+<a class="ln" id="ln-1259" href="#ln-1259"></a><span class="c">!   ACM Trans Math Softw 44:1--28</span>
+<a class="ln" id="ln-1260" href="#ln-1260"></a><span class="c">!   https://doi.org/10.1145/3061665</span>
+<a class="ln" id="ln-1261" href="#ln-1261"></a><span class="c">!</span>
+<a class="ln" id="ln-1262" href="#ln-1262"></a><span class="c">!   Blue, James L. (1978)</span>
+<a class="ln" id="ln-1263" href="#ln-1263"></a><span class="c">!   A Portable Fortran Program to Find the Euclidean Norm of a Vector</span>
+<a class="ln" id="ln-1264" href="#ln-1264"></a><span class="c">!   ACM Trans Math Softw 4:15--23</span>
+<a class="ln" id="ln-1265" href="#ln-1265"></a><span class="c">!   https://doi.org/10.1145/355769.355771</span>
+<a class="ln" id="ln-1266" href="#ln-1266"></a><span class="c">!</span>
+<a class="ln" id="ln-1267" href="#ln-1267"></a><span class="k">pure</span> <span class="k">recursive</span> <span class="k">function</span> DNRM2( n, x, incx )
+<a class="ln" id="ln-1268" href="#ln-1268"></a>    <span class="k">real</span>(wp) :: DNRM2
+<a class="ln" id="ln-1269" href="#ln-1269"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1270" href="#ln-1270"></a>    <span class="c">!  -- Reference BLAS level1 routine (version 3.9.1) --</span>
+<a class="ln" id="ln-1271" href="#ln-1271"></a>    <span class="c">!  -- Reference BLAS is a software package provided by Univ. of Tennessee,    --</span>
+<a class="ln" id="ln-1272" href="#ln-1272"></a>    <span class="c">!  -- Univ. of California Berkeley, Univ. of Colorado Denver and NAG Ltd..--</span>
+<a class="ln" id="ln-1273" href="#ln-1273"></a>    <span class="c">!     March 2021</span>
+<a class="ln" id="ln-1274" href="#ln-1274"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1275" href="#ln-1275"></a>    <span class="c">!  .. Constants ..</span>
+<a class="ln" id="ln-1276" href="#ln-1276"></a>    <span class="k">real</span>(wp), <span class="k">parameter</span> :: zero = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-1277" href="#ln-1277"></a>    <span class="k">real</span>(wp), <span class="k">parameter</span> :: one  = <span class="n">1.0_wp</span>
+<a class="ln" id="ln-1278" href="#ln-1278"></a>    <span class="k">real</span>(wp), <span class="k">parameter</span> :: maxN = <span class="k">huge</span>(<span class="n">0.0_wp</span>)
+<a class="ln" id="ln-1279" href="#ln-1279"></a>    <span class="c">!  ..</span>
+<a class="ln" id="ln-1280" href="#ln-1280"></a>    <span class="c">!  .. Blue's ccaling constants ..</span>
+<a class="ln" id="ln-1281" href="#ln-1281"></a>    <span class="k">real</span>(wp), <span class="k">parameter</span> :: tsml = <span class="k">real</span>(<span class="k">radix</span>(<span class="n">0.0_wp</span>), wp)**<span class="k">ceiling</span>( &amp;
+<a class="ln" id="ln-1282" href="#ln-1282"></a>        (<span class="k">minexponent</span>(<span class="n">0.0_wp</span>) - <span class="n">1</span>) * <span class="n">0.5_wp</span>)
+<a class="ln" id="ln-1283" href="#ln-1283"></a>    <span class="k">real</span>(wp), <span class="k">parameter</span> :: tbig = <span class="k">real</span>(<span class="k">radix</span>(<span class="n">0.0_wp</span>), wp)**<span class="k">floor</span>( &amp;
+<a class="ln" id="ln-1284" href="#ln-1284"></a>        (<span class="k">maxexponent</span>(<span class="n">0.0_wp</span>) - <span class="k">digits</span>(<span class="n">0.0_wp</span>) + <span class="n">1</span>) * <span class="n">0.5_wp</span>)
+<a class="ln" id="ln-1285" href="#ln-1285"></a>    <span class="k">real</span>(wp), <span class="k">parameter</span> :: ssml = <span class="k">real</span>(<span class="k">radix</span>(<span class="n">0.0_wp</span>), wp)**( - <span class="k">floor</span>( &amp;
+<a class="ln" id="ln-1286" href="#ln-1286"></a>        (<span class="k">minexponent</span>(<span class="n">0.0_wp</span>) - <span class="k">digits</span>(<span class="n">0.0_wp</span>)) * <span class="n">0.5_wp</span>))
+<a class="ln" id="ln-1287" href="#ln-1287"></a>    <span class="k">real</span>(wp), <span class="k">parameter</span> :: sbig = <span class="k">real</span>(<span class="k">radix</span>(<span class="n">0.0_wp</span>), wp)**( - <span class="k">ceiling</span>( &amp;
+<a class="ln" id="ln-1288" href="#ln-1288"></a>        (<span class="k">maxexponent</span>(<span class="n">0.0_wp</span>) + <span class="k">digits</span>(<span class="n">0.0_wp</span>) - <span class="n">1</span>) * <span class="n">0.5_wp</span>))
+<a class="ln" id="ln-1289" href="#ln-1289"></a>    <span class="c">!  ..</span>
+<a class="ln" id="ln-1290" href="#ln-1290"></a>    <span class="c">!  .. Scalar Arguments ..</span>
+<a class="ln" id="ln-1291" href="#ln-1291"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in) :: incx, n
+<a class="ln" id="ln-1292" href="#ln-1292"></a>    <span class="c">!  ..</span>
+<a class="ln" id="ln-1293" href="#ln-1293"></a>    <span class="c">!  .. Array Arguments ..</span>
+<a class="ln" id="ln-1294" href="#ln-1294"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: x(*)
+<a class="ln" id="ln-1295" href="#ln-1295"></a>    <span class="c">!  ..</span>
+<a class="ln" id="ln-1296" href="#ln-1296"></a>    <span class="c">!  .. Local Scalars ..</span>
+<a class="ln" id="ln-1297" href="#ln-1297"></a>    <span class="k">integer</span> :: i, ix
+<a class="ln" id="ln-1298" href="#ln-1298"></a>    <span class="k">logical</span> :: notbig
+<a class="ln" id="ln-1299" href="#ln-1299"></a>    <span class="k">real</span>(wp) :: abig, amed, asml, ax, scl, sumsq, ymax, ymin
+<a class="ln" id="ln-1300" href="#ln-1300"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1301" href="#ln-1301"></a>    <span class="c">!  Quick return if possible</span>
+<a class="ln" id="ln-1302" href="#ln-1302"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1303" href="#ln-1303"></a>    DNRM2 = zero
+<a class="ln" id="ln-1304" href="#ln-1304"></a>    <span class="k">if</span> ( n &lt;= <span class="n">0</span> ) <span class="k">return</span>
+<a class="ln" id="ln-1305" href="#ln-1305"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1306" href="#ln-1306"></a>    scl = one
+<a class="ln" id="ln-1307" href="#ln-1307"></a>    sumsq = zero
+<a class="ln" id="ln-1308" href="#ln-1308"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1309" href="#ln-1309"></a>    <span class="c">!  Compute the sum of squares in 3 accumulators:</span>
+<a class="ln" id="ln-1310" href="#ln-1310"></a>    <span class="c">!     abig -- sums of squares scaled down to avoid overflow</span>
+<a class="ln" id="ln-1311" href="#ln-1311"></a>    <span class="c">!     asml -- sums of squares scaled up to avoid underflow</span>
+<a class="ln" id="ln-1312" href="#ln-1312"></a>    <span class="c">!     amed -- sums of squares that do not require scaling</span>
+<a class="ln" id="ln-1313" href="#ln-1313"></a>    <span class="c">!  The thresholds and multipliers are</span>
+<a class="ln" id="ln-1314" href="#ln-1314"></a>    <span class="c">!     tbig -- values bigger than this are scaled down by sbig</span>
+<a class="ln" id="ln-1315" href="#ln-1315"></a>    <span class="c">!     tsml -- values smaller than this are scaled up by ssml</span>
+<a class="ln" id="ln-1316" href="#ln-1316"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1317" href="#ln-1317"></a>    notbig = <span class="k">.true.</span>
+<a class="ln" id="ln-1318" href="#ln-1318"></a>    asml = zero
+<a class="ln" id="ln-1319" href="#ln-1319"></a>    amed = zero
+<a class="ln" id="ln-1320" href="#ln-1320"></a>    abig = zero
+<a class="ln" id="ln-1321" href="#ln-1321"></a>    ix = <span class="n">1</span>
+<a class="ln" id="ln-1322" href="#ln-1322"></a>    <span class="k">if</span> ( incx &lt; <span class="n">0</span> ) ix = <span class="n">1</span> - (n-<span class="n">1</span>)*incx
+<a class="ln" id="ln-1323" href="#ln-1323"></a>    <span class="k">do</span> i = <span class="n">1</span>, n
+<a class="ln" id="ln-1324" href="#ln-1324"></a>        ax = <span class="k">abs</span>(x(ix))
+<a class="ln" id="ln-1325" href="#ln-1325"></a>        <span class="k">if</span> (ax &gt; tbig) <span class="k">then</span>
+<a class="ln" id="ln-1326" href="#ln-1326"></a>            abig = abig + (ax*sbig)**<span class="n">2</span>
+<a class="ln" id="ln-1327" href="#ln-1327"></a>            notbig = <span class="k">.false.</span>
+<a class="ln" id="ln-1328" href="#ln-1328"></a>        <span class="k">else</span> <span class="k">if</span> (ax &lt; tsml) <span class="k">then</span>
+<a class="ln" id="ln-1329" href="#ln-1329"></a>            <span class="k">if</span> (notbig) asml = asml + (ax*ssml)**<span class="n">2</span>
+<a class="ln" id="ln-1330" href="#ln-1330"></a>        <span class="k">else</span>
+<a class="ln" id="ln-1331" href="#ln-1331"></a>            amed = amed + ax**<span class="n">2</span>
+<a class="ln" id="ln-1332" href="#ln-1332"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1333" href="#ln-1333"></a>        ix = ix + incx
+<a class="ln" id="ln-1334" href="#ln-1334"></a>    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-1335" href="#ln-1335"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1336" href="#ln-1336"></a>    <span class="c">!  Combine abig and amed or amed and asml if more than one</span>
+<a class="ln" id="ln-1337" href="#ln-1337"></a>    <span class="c">!  accumulator was used.</span>
+<a class="ln" id="ln-1338" href="#ln-1338"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1339" href="#ln-1339"></a>    <span class="k">if</span> (abig &gt; zero) <span class="k">then</span>
+<a class="ln" id="ln-1340" href="#ln-1340"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1341" href="#ln-1341"></a>        <span class="c">!     Combine abig and amed if abig &gt; 0.</span>
+<a class="ln" id="ln-1342" href="#ln-1342"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1343" href="#ln-1343"></a>        <span class="k">if</span> ( (amed &gt; zero) <span class="k">.or.</span> (amed &gt; maxN) <span class="k">.or.</span> (amed /= amed) ) <span class="k">then</span>
+<a class="ln" id="ln-1344" href="#ln-1344"></a>            abig = abig + (amed*sbig)*sbig
+<a class="ln" id="ln-1345" href="#ln-1345"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1346" href="#ln-1346"></a>        scl = one / sbig
+<a class="ln" id="ln-1347" href="#ln-1347"></a>        sumsq = abig
+<a class="ln" id="ln-1348" href="#ln-1348"></a>    <span class="k">else</span> <span class="k">if</span> (asml &gt; zero) <span class="k">then</span>
+<a class="ln" id="ln-1349" href="#ln-1349"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1350" href="#ln-1350"></a>        <span class="c">!     Combine amed and asml if asml &gt; 0.</span>
+<a class="ln" id="ln-1351" href="#ln-1351"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1352" href="#ln-1352"></a>        <span class="k">if</span> ( (amed &gt; zero) <span class="k">.or.</span> (amed &gt; maxN) <span class="k">.or.</span> (amed /= amed) ) <span class="k">then</span>
+<a class="ln" id="ln-1353" href="#ln-1353"></a>            amed = <span class="k">sqrt</span>(amed)
+<a class="ln" id="ln-1354" href="#ln-1354"></a>            asml = <span class="k">sqrt</span>(asml) / ssml
+<a class="ln" id="ln-1355" href="#ln-1355"></a>            <span class="k">if</span> (asml &gt; amed) <span class="k">then</span>
+<a class="ln" id="ln-1356" href="#ln-1356"></a>                ymin = amed
+<a class="ln" id="ln-1357" href="#ln-1357"></a>                ymax = asml
+<a class="ln" id="ln-1358" href="#ln-1358"></a>            <span class="k">else</span>
+<a class="ln" id="ln-1359" href="#ln-1359"></a>                ymin = asml
+<a class="ln" id="ln-1360" href="#ln-1360"></a>                ymax = amed
+<a class="ln" id="ln-1361" href="#ln-1361"></a>            <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1362" href="#ln-1362"></a>            scl = one
+<a class="ln" id="ln-1363" href="#ln-1363"></a>            sumsq = ymax**<span class="n">2</span>*( one + (ymin/ymax)**<span class="n">2</span> )
+<a class="ln" id="ln-1364" href="#ln-1364"></a>        <span class="k">else</span>
+<a class="ln" id="ln-1365" href="#ln-1365"></a>            scl = one / ssml
+<a class="ln" id="ln-1366" href="#ln-1366"></a>            sumsq = asml
+<a class="ln" id="ln-1367" href="#ln-1367"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1368" href="#ln-1368"></a>    <span class="k">else</span>
+<a class="ln" id="ln-1369" href="#ln-1369"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1370" href="#ln-1370"></a>        <span class="c">!     Otherwise all values are mid-range</span>
+<a class="ln" id="ln-1371" href="#ln-1371"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1372" href="#ln-1372"></a>        scl = one
+<a class="ln" id="ln-1373" href="#ln-1373"></a>        sumsq = amed
+<a class="ln" id="ln-1374" href="#ln-1374"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1375" href="#ln-1375"></a>    DNRM2 = scl*<span class="k">sqrt</span>( sumsq )
+<a class="ln" id="ln-1376" href="#ln-1376"></a>    <span class="k">return</span>
+<a class="ln" id="ln-1377" href="#ln-1377"></a><span class="k">end</span> <span class="k">function</span>
+<a class="ln" id="ln-1378" href="#ln-1378"></a><span class="c">!-----------------------------------------------------------------------------------------------------------------------------------</span>
+<a class="ln" id="ln-1379" href="#ln-1379"></a>
+<a class="ln" id="ln-1380" href="#ln-1380"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1381" href="#ln-1381"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-1382" href="#ln-1382"></a><span class="d">!!### NAME</span>
+<a class="ln" id="ln-1383" href="#ln-1383"></a><span class="d">!!   dscal(3f) - [M_odepack::matrix] Multiply a vector by a constant.</span>
+<a class="ln" id="ln-1384" href="#ln-1384"></a><span class="d">!!</span>
+<a class="ln" id="ln-1385" href="#ln-1385"></a><span class="d">!!### SYNOPSIS</span>
+<a class="ln" id="ln-1386" href="#ln-1386"></a><span class="d">!!    subroutine dscal(N,Da,Dx,Incx)</span>
+<a class="ln" id="ln-1387" href="#ln-1387"></a><span class="d">!!    integer , intent(in) :: N</span>
+<a class="ln" id="ln-1388" href="#ln-1388"></a><span class="d">!!    real(kind=dp) , intent(in) :: Da</span>
+<a class="ln" id="ln-1389" href="#ln-1389"></a><span class="d">!!    real(kind=dp) , intent(inout) , dimension(*) :: Dx</span>
+<a class="ln" id="ln-1390" href="#ln-1390"></a><span class="d">!!    integer , intent(in) :: Incx</span>
+<a class="ln" id="ln-1391" href="#ln-1391"></a><span class="d">!!</span>
+<a class="ln" id="ln-1392" href="#ln-1392"></a><span class="d">!!### DESCRIPTION</span>
+<a class="ln" id="ln-1393" href="#ln-1393"></a><span class="d">!!</span>
+<a class="ln" id="ln-1394" href="#ln-1394"></a><span class="d">!!   Replace double precision DX by double precision DA*DX.</span>
+<a class="ln" id="ln-1395" href="#ln-1395"></a><span class="d">!!   For I = 0 to N-1, replace DX(IX+I*INCX) with  DA * DX(IX+I*INCX),</span>
+<a class="ln" id="ln-1396" href="#ln-1396"></a><span class="d">!!   where IX = 1 if INCX .GE. 0, else IX = 1+(1-N)*INCX.</span>
+<a class="ln" id="ln-1397" href="#ln-1397"></a><span class="d">!!</span>
+<a class="ln" id="ln-1398" href="#ln-1398"></a><span class="d">!!### OPTIONS</span>
+<a class="ln" id="ln-1399" href="#ln-1399"></a><span class="d">!!</span>
+<a class="ln" id="ln-1400" href="#ln-1400"></a><span class="d">!!   N</span>
+<a class="ln" id="ln-1401" href="#ln-1401"></a><span class="d">!!   :   number of elements in input vector(s)</span>
+<a class="ln" id="ln-1402" href="#ln-1402"></a><span class="d">!!</span>
+<a class="ln" id="ln-1403" href="#ln-1403"></a><span class="d">!!   DA</span>
+<a class="ln" id="ln-1404" href="#ln-1404"></a><span class="d">!!   :   double precision scale factor</span>
+<a class="ln" id="ln-1405" href="#ln-1405"></a><span class="d">!!</span>
+<a class="ln" id="ln-1406" href="#ln-1406"></a><span class="d">!!   DX</span>
+<a class="ln" id="ln-1407" href="#ln-1407"></a><span class="d">!!   :   double precision vector with N elements</span>
+<a class="ln" id="ln-1408" href="#ln-1408"></a><span class="d">!!</span>
+<a class="ln" id="ln-1409" href="#ln-1409"></a><span class="d">!!   INCX</span>
+<a class="ln" id="ln-1410" href="#ln-1410"></a><span class="d">!!   :   storage spacing between elements of DX</span>
+<a class="ln" id="ln-1411" href="#ln-1411"></a><span class="d">!!</span>
+<a class="ln" id="ln-1412" href="#ln-1412"></a><span class="d">!!### RETURNS</span>
+<a class="ln" id="ln-1413" href="#ln-1413"></a><span class="d">!!</span>
+<a class="ln" id="ln-1414" href="#ln-1414"></a><span class="d">!!   DX</span>
+<a class="ln" id="ln-1415" href="#ln-1415"></a><span class="d">!!   :   double precision result (unchanged if N.LE.0)</span>
+<a class="ln" id="ln-1416" href="#ln-1416"></a><span class="d">!!</span>
+<a class="ln" id="ln-1417" href="#ln-1417"></a><span class="d">!!### REFERENCES</span>
+<a class="ln" id="ln-1418" href="#ln-1418"></a><span class="d">!!#### B L A S  Subprogram</span>
+<a class="ln" id="ln-1419" href="#ln-1419"></a><span class="d">!!</span>
+<a class="ln" id="ln-1420" href="#ln-1420"></a><span class="d">!!   C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.</span>
+<a class="ln" id="ln-1421" href="#ln-1421"></a><span class="d">!!   Krogh, Basic linear algebra subprograms for Fortran</span>
+<a class="ln" id="ln-1422" href="#ln-1422"></a><span class="d">!!   usage, Algorithm No. 539, Transactions on Mathematical</span>
+<a class="ln" id="ln-1423" href="#ln-1423"></a><span class="d">!!   Software 5, 3 (September 1979), pp. 308-323.</span>
+<a class="ln" id="ln-1424" href="#ln-1424"></a><span class="d">!!</span>
+<a class="ln" id="ln-1425" href="#ln-1425"></a><span class="c">! ### CATEGORY  D1A6</span>
+<a class="ln" id="ln-1426" href="#ln-1426"></a><span class="c">! ### TYPE      DOUBLE PRECISION (SSCAL-S, DSCAL-D, CSCAL-C)</span>
+<a class="ln" id="ln-1427" href="#ln-1427"></a><span class="c">! ### KEYWORDS  BLAS, LINEAR ALGEBRA, SCALE, VECTOR</span>
+<a class="ln" id="ln-1428" href="#ln-1428"></a><span class="c">! ### AUTHOR  Lawson, C. L., (JPL)</span>
+<a class="ln" id="ln-1429" href="#ln-1429"></a><span class="c">!             Hanson, R. J., (SNLA)</span>
+<a class="ln" id="ln-1430" href="#ln-1430"></a><span class="c">!             Kincaid, D. R., (U. of Texas)</span>
+<a class="ln" id="ln-1431" href="#ln-1431"></a><span class="c">!             Krogh, F. T., (JPL)</span>
+<a class="ln" id="ln-1432" href="#ln-1432"></a><span class="c">! ### ROUTINES CALLED  (NONE)</span>
+<a class="ln" id="ln-1433" href="#ln-1433"></a><span class="c">! ### REVISION HISTORY  (YYMMDD)</span>
+<a class="ln" id="ln-1434" href="#ln-1434"></a><span class="c">!     19791001  DATE WRITTEN</span>
+<a class="ln" id="ln-1435" href="#ln-1435"></a><span class="c">!     19890831  Modified array declarations.  (WRB)</span>
+<a class="ln" id="ln-1436" href="#ln-1436"></a><span class="c">!     19890831  REVISION DATE from Version 3.2</span>
+<a class="ln" id="ln-1437" href="#ln-1437"></a><span class="c">!     19891214  Prologue converted to Version 4.0 format.  (BAB)</span>
+<a class="ln" id="ln-1438" href="#ln-1438"></a><span class="c">!     19900821  Modified to correct problem with a negative increment.</span>
+<a class="ln" id="ln-1439" href="#ln-1439"></a><span class="c">!               (WRB)</span>
+<a class="ln" id="ln-1440" href="#ln-1440"></a><span class="c">!     19920501  Reformatted the REFERENCES section.  (WRB)</span>
+<a class="ln" id="ln-1441" href="#ln-1441"></a><span class="c">!</span>
+<a class="ln" id="ln-1442" href="#ln-1442"></a><span class="k">recursive</span> <span class="k">subroutine</span> dscal(N,Da,Dx,Incx)
+<a class="ln" id="ln-1443" href="#ln-1443"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1444" href="#ln-1444"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: N
+<a class="ln" id="ln-1445" href="#ln-1445"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in)    :: Da
+<a class="ln" id="ln-1446" href="#ln-1446"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Dx(*)
+<a class="ln" id="ln-1447" href="#ln-1447"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: Incx
+<a class="ln" id="ln-1448" href="#ln-1448"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1449" href="#ln-1449"></a>    <span class="k">integer</span> :: i , ix , m , mp1
+<a class="ln" id="ln-1450" href="#ln-1450"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1451" href="#ln-1451"></a>    <span class="k">if</span> ( N&lt;=<span class="n">0</span> ) <span class="k">return</span>
+<a class="ln" id="ln-1452" href="#ln-1452"></a>    <span class="k">if</span> ( Incx==<span class="n">1</span> ) <span class="k">then</span>
+<a class="ln" id="ln-1453" href="#ln-1453"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1454" href="#ln-1454"></a>        <span class="c">!     Code for increment equal to 1.</span>
+<a class="ln" id="ln-1455" href="#ln-1455"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1456" href="#ln-1456"></a>        <span class="c">!     Clean-up loop so remaining vector length is a multiple of 5.</span>
+<a class="ln" id="ln-1457" href="#ln-1457"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1458" href="#ln-1458"></a>        m = <span class="k">mod</span>(N,<span class="n">5</span>)
+<a class="ln" id="ln-1459" href="#ln-1459"></a>        <span class="k">if</span> ( m/=<span class="n">0</span> ) <span class="k">then</span>
+<a class="ln" id="ln-1460" href="#ln-1460"></a>            <span class="k">do</span> i = <span class="n">1</span> , m
+<a class="ln" id="ln-1461" href="#ln-1461"></a>                Dx(i) = Da*Dx(i)
+<a class="ln" id="ln-1462" href="#ln-1462"></a>            <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-1463" href="#ln-1463"></a>            <span class="k">if</span> ( N&lt;<span class="n">5</span> ) <span class="k">return</span>
+<a class="ln" id="ln-1464" href="#ln-1464"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1465" href="#ln-1465"></a>        mp1 = m + <span class="n">1</span>
+<a class="ln" id="ln-1466" href="#ln-1466"></a>        <span class="k">do</span> i = mp1 , N , <span class="n">5</span>
+<a class="ln" id="ln-1467" href="#ln-1467"></a>            Dx(i) = Da*Dx(i)
+<a class="ln" id="ln-1468" href="#ln-1468"></a>            Dx(i+<span class="n">1</span>) = Da*Dx(i+<span class="n">1</span>)
+<a class="ln" id="ln-1469" href="#ln-1469"></a>            Dx(i+<span class="n">2</span>) = Da*Dx(i+<span class="n">2</span>)
+<a class="ln" id="ln-1470" href="#ln-1470"></a>            Dx(i+<span class="n">3</span>) = Da*Dx(i+<span class="n">3</span>)
+<a class="ln" id="ln-1471" href="#ln-1471"></a>            Dx(i+<span class="n">4</span>) = Da*Dx(i+<span class="n">4</span>)
+<a class="ln" id="ln-1472" href="#ln-1472"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-1473" href="#ln-1473"></a>    <span class="k">else</span>
+<a class="ln" id="ln-1474" href="#ln-1474"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1475" href="#ln-1475"></a>        <span class="c">!     Code for increment not equal to 1.</span>
+<a class="ln" id="ln-1476" href="#ln-1476"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1477" href="#ln-1477"></a>        ix = <span class="n">1</span>
+<a class="ln" id="ln-1478" href="#ln-1478"></a>        <span class="k">if</span> ( Incx&lt;<span class="n">0</span> ) ix = (-N+<span class="n">1</span>)*Incx + <span class="n">1</span>
+<a class="ln" id="ln-1479" href="#ln-1479"></a>        <span class="k">do</span> i = <span class="n">1</span> , N
+<a class="ln" id="ln-1480" href="#ln-1480"></a>            Dx(ix) = Da*Dx(ix)
+<a class="ln" id="ln-1481" href="#ln-1481"></a>            ix = ix + Incx
+<a class="ln" id="ln-1482" href="#ln-1482"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-1483" href="#ln-1483"></a>        <span class="k">return</span>
+<a class="ln" id="ln-1484" href="#ln-1484"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1485" href="#ln-1485"></a><span class="k">end</span> <span class="k">subroutine</span> dscal
+<a class="ln" id="ln-1486" href="#ln-1486"></a>
+<a class="ln" id="ln-1487" href="#ln-1487"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1488" href="#ln-1488"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-1489" href="#ln-1489"></a><span class="d">!!### NAME</span>
+<a class="ln" id="ln-1490" href="#ln-1490"></a><span class="d">!! idamax(3f) - [M_odepack::matrix] Find the smallest index of that</span>
+<a class="ln" id="ln-1491" href="#ln-1491"></a><span class="d">!! component of a vector having the maximum magnitude.</span>
+<a class="ln" id="ln-1492" href="#ln-1492"></a><span class="d">!!</span>
+<a class="ln" id="ln-1493" href="#ln-1493"></a><span class="d">!!### SYNOPSIS</span>
+<a class="ln" id="ln-1494" href="#ln-1494"></a><span class="d">!!    function idamax(n,dx,incx)</span>
+<a class="ln" id="ln-1495" href="#ln-1495"></a><span class="d">!!    integer                  :: idamax</span>
+<a class="ln" id="ln-1496" href="#ln-1496"></a><span class="d">!!    integer,intent(in)       :: n</span>
+<a class="ln" id="ln-1497" href="#ln-1497"></a><span class="d">!!    real(kind=dp),intent(in) :: dx(*)</span>
+<a class="ln" id="ln-1498" href="#ln-1498"></a><span class="d">!!    integer , intent(in)     :: incx</span>
+<a class="ln" id="ln-1499" href="#ln-1499"></a><span class="d">!!</span>
+<a class="ln" id="ln-1500" href="#ln-1500"></a><span class="d">!!### DESCRIPTION</span>
+<a class="ln" id="ln-1501" href="#ln-1501"></a><span class="d">!!</span>
+<a class="ln" id="ln-1502" href="#ln-1502"></a><span class="d">!!  Find smallest index of maximum magnitude of double precision DX.</span>
+<a class="ln" id="ln-1503" href="#ln-1503"></a><span class="d">!!  IDAMAX = first I, I = 1 to N, to maximize ABS(DX(IX+(I-1)*INCX)),</span>
+<a class="ln" id="ln-1504" href="#ln-1504"></a><span class="d">!!  where IX = 1 if INCX .GE. 0, else IX = 1+(1-N)*INCX.</span>
+<a class="ln" id="ln-1505" href="#ln-1505"></a><span class="d">!!</span>
+<a class="ln" id="ln-1506" href="#ln-1506"></a><span class="d">!!### OPTIONS</span>
+<a class="ln" id="ln-1507" href="#ln-1507"></a><span class="d">!!</span>
+<a class="ln" id="ln-1508" href="#ln-1508"></a><span class="d">!!   N</span>
+<a class="ln" id="ln-1509" href="#ln-1509"></a><span class="d">!!   :   number of elements in input vector(s)</span>
+<a class="ln" id="ln-1510" href="#ln-1510"></a><span class="d">!!</span>
+<a class="ln" id="ln-1511" href="#ln-1511"></a><span class="d">!!   DX</span>
+<a class="ln" id="ln-1512" href="#ln-1512"></a><span class="d">!!   :   double precision vector with N elements</span>
+<a class="ln" id="ln-1513" href="#ln-1513"></a><span class="d">!!</span>
+<a class="ln" id="ln-1514" href="#ln-1514"></a><span class="d">!!   INCX</span>
+<a class="ln" id="ln-1515" href="#ln-1515"></a><span class="d">!!   :   storage spacing between elements of DX</span>
+<a class="ln" id="ln-1516" href="#ln-1516"></a><span class="d">!!</span>
+<a class="ln" id="ln-1517" href="#ln-1517"></a><span class="d">!!### RETURNS</span>
+<a class="ln" id="ln-1518" href="#ln-1518"></a><span class="d">!!</span>
+<a class="ln" id="ln-1519" href="#ln-1519"></a><span class="d">!!   IDAMAX</span>
+<a class="ln" id="ln-1520" href="#ln-1520"></a><span class="d">!!   :   smallest index (zero if N .LE. 0)</span>
+<a class="ln" id="ln-1521" href="#ln-1521"></a><span class="d">!!</span>
+<a class="ln" id="ln-1522" href="#ln-1522"></a><span class="d">!!### REFERENCES</span>
+<a class="ln" id="ln-1523" href="#ln-1523"></a><span class="d">!!#### B L A S  Subprogram</span>
+<a class="ln" id="ln-1524" href="#ln-1524"></a><span class="d">!!</span>
+<a class="ln" id="ln-1525" href="#ln-1525"></a><span class="d">!!   C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.</span>
+<a class="ln" id="ln-1526" href="#ln-1526"></a><span class="d">!!   Krogh, Basic linear algebra subprograms for Fortran</span>
+<a class="ln" id="ln-1527" href="#ln-1527"></a><span class="d">!!   usage, Algorithm No. 539, Transactions on Mathematical</span>
+<a class="ln" id="ln-1528" href="#ln-1528"></a><span class="d">!!   Software 5, 3 (September 1979), pp. 308-323.</span>
+<a class="ln" id="ln-1529" href="#ln-1529"></a><span class="d">!!</span>
+<a class="ln" id="ln-1530" href="#ln-1530"></a><span class="c">! ### CATEGORY  D1A2</span>
+<a class="ln" id="ln-1531" href="#ln-1531"></a><span class="c">! ### TYPE      DOUBLE PRECISION (ISAMAX-S, IDAMAX-D, ICAMAX-C)</span>
+<a class="ln" id="ln-1532" href="#ln-1532"></a><span class="c">! ### KEYWORDS  BLAS, LINEAR ALGEBRA, MAXIMUM COMPONENT, VECTOR</span>
+<a class="ln" id="ln-1533" href="#ln-1533"></a><span class="c">! ### AUTHOR  Lawson, C. L., (JPL)</span>
+<a class="ln" id="ln-1534" href="#ln-1534"></a><span class="c">!            Hanson, R. J., (SNLA)</span>
+<a class="ln" id="ln-1535" href="#ln-1535"></a><span class="c">!            Kincaid, D. R., (U. of Texas)</span>
+<a class="ln" id="ln-1536" href="#ln-1536"></a><span class="c">!            Krogh, F. T., (JPL)</span>
+<a class="ln" id="ln-1537" href="#ln-1537"></a><span class="c">! ### ROUTINES CALLED  (NONE)</span>
+<a class="ln" id="ln-1538" href="#ln-1538"></a><span class="c">! ### REVISION HISTORY  (YYMMDD)</span>
+<a class="ln" id="ln-1539" href="#ln-1539"></a><span class="c">!     19791001  DATE WRITTEN</span>
+<a class="ln" id="ln-1540" href="#ln-1540"></a><span class="c">!     19890531  Changed all specific intrinsics to generic.  (WRB)</span>
+<a class="ln" id="ln-1541" href="#ln-1541"></a><span class="c">!     19890531  REVISION DATE from Version 3.2</span>
+<a class="ln" id="ln-1542" href="#ln-1542"></a><span class="c">!     19891214  Prologue converted to Version 4.0 format.  (BAB)</span>
+<a class="ln" id="ln-1543" href="#ln-1543"></a><span class="c">!     19900821  Modified to correct problem with a negative increment.</span>
+<a class="ln" id="ln-1544" href="#ln-1544"></a><span class="c">!               (WRB)</span>
+<a class="ln" id="ln-1545" href="#ln-1545"></a><span class="c">!     19920501  Reformatted the REFERENCES section.  (WRB)</span>
+<a class="ln" id="ln-1546" href="#ln-1546"></a><span class="c">!</span>
+<a class="ln" id="ln-1547" href="#ln-1547"></a><span class="k">recursive</span> <span class="k">function</span> idamax(N,Dx,Incx)
+<a class="ln" id="ln-1548" href="#ln-1548"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1549" href="#ln-1549"></a>    <span class="k">integer</span>                  :: idamax
+<a class="ln" id="ln-1550" href="#ln-1550"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)       :: N
+<a class="ln" id="ln-1551" href="#ln-1551"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: Dx(*)
+<a class="ln" id="ln-1552" href="#ln-1552"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)       :: Incx
+<a class="ln" id="ln-1553" href="#ln-1553"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1554" href="#ln-1554"></a>    <span class="k">real</span>(wp)            :: dmax , xmag
+<a class="ln" id="ln-1555" href="#ln-1555"></a>    <span class="k">integer</span>                  :: i , ix
+<a class="ln" id="ln-1556" href="#ln-1556"></a>    <span class="c">!</span>
+<a class="ln" id="ln-1557" href="#ln-1557"></a>    idamax = <span class="n">0</span>
+<a class="ln" id="ln-1558" href="#ln-1558"></a>    <span class="k">if</span> (n &lt;= <span class="n">0</span>) <span class="k">return</span>
+<a class="ln" id="ln-1559" href="#ln-1559"></a>    idamax = <span class="n">1</span>
+<a class="ln" id="ln-1560" href="#ln-1560"></a>    <span class="k">if</span> (n == <span class="n">1</span>) <span class="k">return</span>
+<a class="ln" id="ln-1561" href="#ln-1561"></a>
+<a class="ln" id="ln-1562" href="#ln-1562"></a>    <span class="k">if</span> (incx /= <span class="n">1</span>) <span class="k">then</span>
+<a class="ln" id="ln-1563" href="#ln-1563"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1564" href="#ln-1564"></a>        <span class="c">!     Code for increments not equal to 1.</span>
+<a class="ln" id="ln-1565" href="#ln-1565"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1566" href="#ln-1566"></a>        ix = <span class="n">1</span>
+<a class="ln" id="ln-1567" href="#ln-1567"></a>        <span class="k">if</span> (incx &lt; <span class="n">0</span>) ix = (-n+<span class="n">1</span>)*incx + <span class="n">1</span>
+<a class="ln" id="ln-1568" href="#ln-1568"></a>        dmax = <span class="k">abs</span>(dx(ix))
+<a class="ln" id="ln-1569" href="#ln-1569"></a>        ix = ix + incx
+<a class="ln" id="ln-1570" href="#ln-1570"></a>        <span class="k">do</span> i = <span class="n">2</span>,n
+<a class="ln" id="ln-1571" href="#ln-1571"></a>            xmag = <span class="k">abs</span>(dx(ix))
+<a class="ln" id="ln-1572" href="#ln-1572"></a>            <span class="k">if</span> (xmag &gt; dmax) <span class="k">then</span>
+<a class="ln" id="ln-1573" href="#ln-1573"></a>                idamax = i
+<a class="ln" id="ln-1574" href="#ln-1574"></a>                dmax = xmag
+<a class="ln" id="ln-1575" href="#ln-1575"></a>            <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1576" href="#ln-1576"></a>            ix = ix + incx
+<a class="ln" id="ln-1577" href="#ln-1577"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-1578" href="#ln-1578"></a>    <span class="k">else</span>
+<a class="ln" id="ln-1579" href="#ln-1579"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1580" href="#ln-1580"></a>        <span class="c">!     Code for increments equal to 1.</span>
+<a class="ln" id="ln-1581" href="#ln-1581"></a>        <span class="c">!</span>
+<a class="ln" id="ln-1582" href="#ln-1582"></a>        dmax = <span class="k">abs</span>(dx(<span class="n">1</span>))
+<a class="ln" id="ln-1583" href="#ln-1583"></a>        <span class="k">do</span> i = <span class="n">2</span>,n
+<a class="ln" id="ln-1584" href="#ln-1584"></a>            xmag = <span class="k">abs</span>(dx(i))
+<a class="ln" id="ln-1585" href="#ln-1585"></a>            <span class="k">if</span> (xmag &gt; dmax) <span class="k">then</span>
+<a class="ln" id="ln-1586" href="#ln-1586"></a>                idamax = i
+<a class="ln" id="ln-1587" href="#ln-1587"></a>                dmax = xmag
+<a class="ln" id="ln-1588" href="#ln-1588"></a>            <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1589" href="#ln-1589"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-1590" href="#ln-1590"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1591" href="#ln-1591"></a>
+<a class="ln" id="ln-1592" href="#ln-1592"></a><span class="k">end</span> <span class="k">function</span> idamax
+<a class="ln" id="ln-1593" href="#ln-1593"></a>
+<a class="ln" id="ln-1594" href="#ln-1594"></a><span class="k">end</span> <span class="k">module</span> odepack_linalg
+<a class="ln" id="ln-1595" href="#ln-1595"></a></code></pre>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

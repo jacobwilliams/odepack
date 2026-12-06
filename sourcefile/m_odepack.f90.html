@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M_odepack.f90 &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a class="here" href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4><a href="../lists/files.html">Source Files</a></h4><ul data-list="files"></ul>
+<h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<h1><span class="kind">file</span>M_odepack.f90</h1>
+<h2 id="contents">Contents</h2>
+<div class="item" id="module-m_odepack"><h3><a href="../module/m_odepack.html">M_odepack</a><span class="attr attr-private">private</span></h3>
+<p>The ODEPACK library with its original calling sequences.</p>
+</div>
+<h2 id="files-this-one-depends-on">Files this one depends on</h2>
+<div class="graph"><svg width="1460pt" height="1795pt"
+ viewBox="0 0 1460 1795" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 1791.4)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/m_odepack.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="1348.5" y="-931" width="103.3" height="21.6"/><text x="1400.2" y="-915.5">M_odepack.f90</text></a><a href="../sourcefile/odepack_kinds.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="0" y="-760" width="127.1" height="21.6"/><text x="63.6" y="-744.5">odepack_kinds.F90</text></a><path d="M1075.4,-1739.2C1016.1,-1783.1 984.3,-1755.2 913.9,-1777.2"/><a href="../sourcefile/odepack_callbacks.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="163.1" y="-760" width="145.9" height="21.6"/><text x="236.1" y="-744.5">odepack_callbacks.f90</text></a><path d="M1075.4,-1739.2C1017.7,-1781.9 985.3,-1746.4 913.9,-1739.2"/><a href="../sourcefile/odepack_linalg.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="512.6" y="-760" width="127.1" height="21.6"/><text x="576.1" y="-744.5">odepack_linalg.F90</text></a><path d="M1399.1,-908.6C1398.1,-821.1 1386.7,-265.7 1247.8,-217.2"/><path d="M1245.8,-217.2C1010.8,-135.2 867.4,-17.2 686.5,-188.2 645.7,-226.8 591.5,-636.1 579.5,-730.1"/><polygon fill="#8a93a5" points="577.1,-729.6 578.7,-736.9 582,-730.2"/><a href="../sourcefile/odepack_sparse.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="686.5" y="-721" width="131.5" height="21.6"/><text x="752.3" y="-705.5">odepack_sparse.f90</text></a><path d="M1245.8,-217.2C1058.7,-147.3 1261.1,-492.6 1145,-655.2 1092.3,-729.1 1059,-738.2 971.8,-763.2 921.5,-777.6 903.5,-780.2 854,-763.2 834.9,-756.6 835.7,-745.2 818,-735.2 811,-731.3 803.3,-727.7 795.6,-724.5"/><polygon fill="#8a93a5" points="796.9,-722.4 789.5,-722.1 795.1,-726.9"/><a href="../sourcefile/odepack_state.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="345.1" y="-760" width="120.6" height="21.6"/><text x="405.4" y="-744.5">odepack_state.f90</text></a><path d="M1245.8,-978.2C1011.3,-1199.2 1319.5,-1425.3 1145,-1696.2 1125.8,-1726.2 1106.1,-1718 1077.4,-1739.2"/><path d="M1075.4,-1739.2C1011.6,-1786.4 990.6,-1683.4 913.9,-1663.2"/><a href="../sourcefile/odepack_norms.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="511.8" y="-800" width="128.6" height="21.6"/><text x="576.1" y="-784.5">odepack_norms.f90</text></a><path d="M1245.8,-217.2C1121.8,-173.4 758.6,-301.2 686.5,-411.2 642.7,-478.1 702.2,-708.2 650.5,-769.2 649.3,-770.6 648,-772 646.6,-773.2"/><polygon fill="#8a93a5" points="645.5,-771.1 641.3,-777.2 648.4,-775"/><a href="../sourcefile/odepack_core.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="854" y="-913" width="117.8" height="21.6"/><text x="912.9" y="-897.5">odepack_core.f90</text></a><path d="M1347.9,-929.5C1315.7,-937.6 1275.3,-952.3 1247.8,-978.2"/><path d="M1245.8,-978.2C1191.3,-1029.5 1151.6,-988.2 1077.4,-978.2"/><a href="../sourcefile/odepack_drivers.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1181" y="-931" width="131.5" height="21.6"/><text x="1246.8" y="-915.5">odepack_drivers.f90</text></a><path d="M1347.9,-920.2C1339.3,-920.2 1330.2,-920.2 1321.2,-920.2"/><polygon fill="#8a93a5" points="1321.5,-917.8 1314.5,-920.2 1321.5,-922.7"/><path d="M162.8,-749.2C153.9,-749.2 144.8,-749.2 136,-749.2"/><polygon fill="#8a93a5" points="136.1,-746.8 129.1,-749.2 136.1,-751.7"/><path d="M564.5,-738.3C538.4,-712.9 469,-653.6 406.4,-672.2"/><path d="M735.5,-699C716.4,-686.2 682.9,-666.1 650.5,-658.2 544.9,-632.6 510.6,-641.2 406.4,-672.2"/><path d="M379.8,-738C347.4,-724.6 288.7,-704.5 237.1,-710.2"/><path d="M344.9,-749.2C336.2,-749.2 327,-749.2 317.9,-749.2"/><polygon fill="#8a93a5" points="318.1,-746.8 311.1,-749.2 318.1,-751.7"/><path d="M516,-778C510.9,-775.7 506,-772.7 501.7,-769.2 473.8,-746.2 492.2,-720.8 465.7,-696.2 444.9,-676.9 433.7,-664.1 406.4,-672.2"/><path d="M871.5,-913.4C864.8,-916.8 858.6,-921.3 854,-927.2 793.6,-1004.6 851.8,-1053 818,-1145.2 782.1,-1243.4 681.6,-1547 577.1,-1549.2"/><path d="M575.1,-1549.2C472.3,-1550.8 426,-1588.6 345.1,-1525.2 88.5,-1324.5 66.4,-868.1 64.7,-768.6"/><polygon fill="#8a93a5" points="67.1,-768.8 64.6,-761.8 62.2,-768.9"/><path d="M882,-891C872.8,-887.1 862.8,-882.4 854,-877.2 836.6,-866.9 835.3,-859.9 818,-849.2 747.8,-805.9 727.9,-797.9 650.5,-769.2 644.4,-766.9 638,-764.8 631.5,-762.8"/><polygon fill="#8a93a5" points="632.2,-760.5 624.8,-760.9 630.8,-765.2"/><path d="M873.5,-891C866.3,-887.5 859.4,-883 854,-877.2 820.7,-841.4 844.3,-814.5 818,-773.2 806.5,-755.1 788.9,-738.4 774.9,-726.7"/><polygon fill="#8a93a5" points="776.5,-724.9 769.5,-722.4 773.4,-728.7"/><path d="M874,-913.5C866.7,-917 859.6,-921.5 854,-927.2 823.8,-958.4 836.9,-979 818,-1018.2 792.9,-1070.4 784.2,-1082.3 753.3,-1131.2"/><path d="M853.7,-911C823,-913.4 785.1,-912.7 753.3,-901.2"/><path d="M751.3,-901.2C722.4,-890.8 709.9,-897.1 686.5,-877.2 661.9,-856.4 675.4,-834.7 650.5,-814.2 645.6,-810.1 639.9,-806.7 634,-803.8"/><polygon fill="#8a93a5" points="635.1,-801.6 627.7,-801 633.1,-806.1"/><a href="../sourcefile/odepack_interfaces.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="501.7" y="-990" width="148.8" height="21.6"/><text x="576.1" y="-974.5">odepack_interfaces.f90</text></a><path d="M875.7,-913.5C868,-917 860.3,-921.5 854,-927.2 829.3,-949.7 846.8,-976.2 818,-993.2 754.2,-1031.1 663.4,-1009.8 613.5,-993.2"/><polygon fill="#8a93a5" points="614.4,-990.9 606.9,-990.9 612.8,-995.5"/><a href="../sourcefile/odepack_krylov.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="689.1" y="-951" width="126.4" height="21.6"/><text x="752.3" y="-935.5">odepack_krylov.f90</text></a><path d="M864.7,-913.5C847.1,-917.7 826.9,-922.6 808.5,-927"/><polygon fill="#8a93a5" points="808,-924.6 801.7,-928.6 809.1,-929.4"/><path d="M1246.1,-908.9C1247.4,-844 1248.4,-512.2 1145,-271.2 1095.3,-155.2 1085,-101.9 971.8,-46.2 812.8,32 714.9,8.3 577.1,-103.2"/><path d="M575.1,-103.2C549.5,-124.3 525,-93.5 501.7,-117.2 326.4,-295.8 650.8,-618.1 406.4,-672.2"/><path d="M404.4,-672.2C330,-688.7 312.9,-701.8 237.1,-710.2"/><path d="M235.1,-710.2C192.2,-715 144.4,-726.5 110.3,-735.7"/><polygon fill="#8a93a5" points="110,-733.3 103.9,-737.5 111.3,-738"/><path d="M1075.4,-1682.2C1047.1,-1707.7 951.9,-1740.3 913.9,-1739.2"/><path d="M911.9,-1739.2C857.1,-1737.6 723.6,-1679.6 686.5,-1639.2 653.4,-1603.2 678.3,-1575.5 650.5,-1535.2 601.6,-1464.4 552.3,-1480.9 501.7,-1411.2 339.6,-1188 259.2,-851.7 241.1,-768.4"/><polygon fill="#8a93a5" points="243.6,-768.1 239.7,-761.8 238.8,-769.1"/><path d="M1218.9,-931.4C1205.2,-938.7 1189.5,-949.5 1181,-964.2 1126.4,-1059 1164.8,-1347.6 1145,-1455.2 1126.1,-1558.8 1155.6,-1611.8 1077.4,-1682.2"/><path d="M1075.4,-1682.2C1021.7,-1730.6 983.8,-1681.6 913.9,-1663.2"/><path d="M911.9,-1663.2C841.8,-1644.8 820.7,-1651.8 753.3,-1625.2"/><path d="M1229.6,-931.3C1200.2,-950.3 1135.6,-986 1077.4,-978.2"/><path d="M1075.4,-978.2C1024.5,-971.4 1018.4,-948.7 971.8,-927.2 964.2,-923.7 955.9,-920.1 948.1,-916.7"/><polygon fill="#8a93a5" points="949.3,-914.5 941.9,-914 947.4,-919"/><a href="../sourcefile/odepack_dlsode.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1011" y="-532" width="130.8" height="21.6"/><text x="1076.4" y="-516.5">odepack_dlsode.f90</text></a><path d="M1243.4,-908.9C1234.3,-867.9 1200.1,-723.3 1145,-615.2 1130.3,-586.3 1107.3,-556.6 1092.3,-538.5"/><polygon fill="#8a93a5" points="1094.5,-537.3 1088.1,-533.5 1090.8,-540.4"/><a href="../sourcefile/odepack_dlsoda.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1011" y="-342" width="130.8" height="21.6"/><text x="1076.4" y="-326.5">odepack_dlsoda.f90</text></a><path d="M1243.7,-909C1234.5,-860.1 1195.5,-660.2 1145,-501.2 1127.1,-444.8 1099.5,-380.4 1085.7,-349.6"/><polygon fill="#8a93a5" points="1088.1,-348.9 1083,-343.5 1083.6,-350.9"/><a href="../sourcefile/odepack_dlsodar.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1008.9" y="-302" width="135.1" height="21.6"/><text x="1076.4" y="-286.5">odepack_dlsodar.f90</text></a><path d="M1245.5,-909.1C1243.4,-834.3 1227.9,-405 1145,-311.2 1143.8,-309.8 1142.5,-308.5 1141,-307.3"/><polygon fill="#8a93a5" points="1142.7,-305.4 1135.5,-303.3 1139.8,-309.4"/><a href="../sourcefile/odepack_dlsodes.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1007.8" y="-1446" width="137.3" height="21.6"/><text x="1076.4" y="-1430.5">odepack_dlsodes.f90</text></a><path d="M1219.5,-931.4C1205.7,-938.7 1189.9,-949.6 1181,-964.2 1107.1,-1086.8 1182.8,-1146.1 1145,-1284.2 1131.4,-1334.4 1103.2,-1389.1 1087.9,-1416.8"/><polygon fill="#8a93a5" points="1086,-1415.3 1084.7,-1422.6 1090.2,-1417.7"/><a href="../sourcefile/odepack_dlsodi.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1013.2" y="-1275" width="126.4" height="21.6"/><text x="1076.4" y="-1259.5">odepack_dlsodi.f90</text></a><path d="M1220.3,-931.5C1206.5,-938.9 1190.5,-949.8 1181,-964.2 1134.5,-1034.9 1175.2,-1072.1 1145,-1151.2 1131.3,-1187.3 1106.2,-1225 1090.8,-1246.4"/><polygon fill="#8a93a5" points="1089,-1244.7 1086.8,-1251.8 1092.9,-1247.6"/><a href="../sourcefile/odepack_dlsodis.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1009.9" y="-1142" width="132.9" height="21.6"/><text x="1076.4" y="-1126.5">odepack_dlsodis.f90</text></a><path d="M1223.5,-931.5C1209.9,-939.2 1192.9,-950.6 1181,-964.2 1157.3,-991.5 1163.7,-1006.2 1145,-1037.2 1128.3,-1065.1 1105.6,-1095.4 1091.3,-1113.8"/><polygon fill="#8a93a5" points="1089.7,-1111.8 1087.3,-1118.9 1093.6,-1114.9"/><a href="../sourcefile/odepack_dlsoibt.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1011.4" y="-1028" width="130" height="21.6"/><text x="1076.4" y="-1012.5">odepack_dlsoibt.f90</text></a><path d="M1228.5,-931.5C1215.4,-940.2 1196.9,-952.7 1181,-964.2 1164.7,-976.1 1162.8,-982.4 1145,-992.2 1137.8,-996.2 1129.8,-999.8 1121.9,-1003"/><polygon fill="#8a93a5" points="1121.2,-1000.6 1115.5,-1005.4 1123,-1005.2"/><a href="../sourcefile/odepack_dlsodkr.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1009.2" y="-913" width="134.4" height="21.6"/><text x="1076.4" y="-897.5">odepack_dlsodkr.f90</text></a><path d="M1180.7,-913.3C1171.4,-912.3 1161.7,-911.2 1152.3,-910.2"/><polygon fill="#8a93a5" points="1152.7,-907.8 1145.5,-909.5 1152.2,-912.7"/><a href="../sourcefile/odepack_dlsodpk.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1007.8" y="-646" width="137.3" height="21.6"/><text x="1076.4" y="-630.5">odepack_dlsodpk.f90</text></a><path d="M1239.2,-909C1213.5,-865.6 1120.2,-707.6 1088.2,-653.5"/><polygon fill="#8a93a5" points="1090.4,-652.4 1084.7,-647.6 1086.2,-654.9"/><path d="M568.3,-968.2C554.4,-945.4 522.3,-890.9 501.7,-842.2 481.2,-793.7 503,-766.5 465.7,-729.2 446.2,-709.6 431.4,-722.1 406.4,-710.2"/><path d="M404.4,-710.2C337.3,-678.2 311,-702 237.1,-710.2"/><path d="M404.4,-710.2C393.4,-705 328.1,-722.4 282.4,-735.6"/><polygon fill="#8a93a5" points="281.9,-733.2 275.8,-737.5 283.3,-737.9"/><path d="M567,-968.1C539.9,-931.2 452.8,-812.5 419.5,-767.1"/><polygon fill="#8a93a5" points="421.7,-765.9 415.5,-761.7 417.7,-768.8"/><path d="M716.5,-929C706.5,-925.2 695.8,-920.5 686.5,-915.2 632.6,-884.3 628.9,-862.5 577.1,-828.2"/><path d="M575.1,-828.2C547,-809.6 526.2,-832.4 501.7,-809.2 463.4,-773 501.5,-734.9 465.7,-696.2 446.4,-675.4 433.8,-664.7 406.4,-672.2"/><path d="M736.2,-929C721.6,-917.5 699.8,-898.3 686.5,-877.2 659.6,-834.4 687.3,-804 650.5,-769.2 648.8,-767.6 646.9,-766 644.9,-764.6"/><polygon fill="#8a93a5" points="646.4,-762.7 639.2,-761.1 643.9,-766.9"/><path d="M575.1,-828.2C547,-809.6 532.7,-822.6 501.7,-809.2 474.4,-797.4 445.8,-778.4 427.2,-765"/><polygon fill="#8a93a5" points="429.1,-763.3 422,-761.2 426.2,-767.3"/><path d="M707.1,-929.1C699.5,-925.6 692.3,-921.1 686.5,-915.2 653.3,-881.1 684.5,-847.7 650.5,-814.2 646.5,-810.3 641.9,-807 636.9,-804.2"/><polygon fill="#8a93a5" points="638.2,-802 630.8,-801.1 636,-806.4"/><path d="M700.9,-951.5C680.5,-956.1 656.8,-961.4 635.7,-966.1"/><polygon fill="#8a93a5" points="635.2,-963.7 628.9,-967.6 636.2,-968.5"/><path d="M1072.4,-510.1C1062.7,-476.9 1030.2,-377.3 971.8,-317.2 937,-281.5 617.2,-73.4 577.1,-103.2"/><path d="M1024.6,-509.9C979.3,-501.7 911.5,-494.2 854,-507.2 773.6,-525.4 749,-533.4 686.5,-587.2 637.7,-629.3 601.1,-698.1 585.5,-730.8"/><polygon fill="#8a93a5" points="583.4,-729.6 582.6,-736.9 587.8,-731.6"/><path d="M911.9,-711.2C885.3,-721.4 854.4,-723.2 826.9,-721.7"/><polygon fill="#8a93a5" points="827.2,-719.3 820,-721.3 826.8,-724.2"/><path d="M1011,-524C966.6,-526.7 906.3,-532 854,-542.2 773.8,-557.9 563.7,-594.9 501.7,-648.2 473.4,-672.6 492.7,-698.4 465.7,-724.2 461.7,-728.1 457,-731.3 452.1,-734.2"/><polygon fill="#8a93a5" points="451.1,-731.9 446,-737.3 453.3,-736.3"/><path d="M1024.3,-532.5C958.5,-548.4 842.1,-581.5 753.3,-633.2"/><path d="M751.3,-633.2C723.8,-646.9 707.8,-635 686.5,-657.2 650.4,-695 688.3,-733.1 650.5,-769.2 649,-770.7 647.3,-772.1 645.5,-773.4"/><polygon fill="#8a93a5" points="644.2,-771.4 639.6,-777.1 646.8,-775.5"/><path d="M1064.7,-532.3C1049.4,-548.9 1021.6,-581.8 1007.8,-615.2 969.3,-708.4 1015.7,-748.5 971.8,-839.2 963,-857.3 947.3,-873.9 934.5,-885.5"/><polygon fill="#8a93a5" points="932.9,-883.6 929.2,-890.1 936.1,-887.3"/><path d="M1066.5,-532.4C1052.9,-549.6 1026.7,-583.9 1007.8,-615.2 989.3,-645.8 998,-662.8 971.8,-687.2 951.4,-706.2 939.9,-701.2 913.9,-711.2"/><path d="M911.9,-711.2C844,-737.3 809.3,-624.9 753.3,-671.2"/><path d="M1019.4,-320.1C1015.1,-317.7 1011.2,-314.8 1007.8,-311.2 961.6,-262.9 1021,-210.4 971.8,-165.2 906.4,-105.2 646.6,-48 577.1,-103.2"/><path d="M1022,-320C1016.9,-317.6 1012,-314.7 1007.8,-311.2 980.8,-288.9 991.9,-269.8 971.8,-241.2 950.1,-210.4 951.3,-183.7 913.9,-179.2"/><path d="M1070.7,-342.3C1059.4,-369.2 1029.7,-440.6 1007.8,-501.2 990.3,-549.6 997.9,-566.9 971.8,-611.2 952.6,-643.7 943.1,-649.3 913.9,-673.2"/><path d="M1036.3,-320C991.1,-309 915.2,-296.7 854,-317.2 668,-379.6 610.4,-419.9 501.7,-583.2 465.9,-637.1 507.9,-675.2 465.7,-724.2 462.5,-728 458.6,-731.2 454.4,-733.9"/><polygon fill="#8a93a5" points="453.3,-731.7 448.4,-737.3 455.7,-736"/><path d="M1028.4,-319.9C994.5,-314.4 948.9,-312.4 913.9,-331.2"/><path d="M1069.7,-342.4C1056.4,-369.1 1023.2,-438.9 1007.8,-501.2 971.5,-647.9 1034,-701.6 971.8,-839.2 963.5,-857.6 947.7,-874.2 934.7,-885.7"/><polygon fill="#8a93a5" points="933.5,-883.6 929.7,-890 936.7,-887.3"/><path d="M1069.4,-342.2C1044.6,-386.8 945.2,-556.2 818,-647.2 793.1,-665.1 776.9,-651.7 753.3,-671.2"/><path d="M1066.5,-279.9C1052.7,-262.2 1025.9,-226.4 1007.8,-193.2 987.9,-156.9 1003.9,-133.3 971.8,-107.2 895,-44.9 847.9,-36.3 753.3,-65.2"/><path d="M751.3,-65.2C674.6,-85.2 638.7,-53.4 577.1,-103.2"/><path d="M1066.7,-280.2C1044.5,-253.7 983,-187.4 913.9,-179.2"/><path d="M911.9,-179.2C868.6,-174 758.8,-191 686.5,-279.2 627.7,-351 588.8,-650.3 579.4,-729.8"/><polygon fill="#8a93a5" points="577,-729.2 578.6,-736.5 581.8,-729.8"/><path d="M1019.5,-302.4C1015.2,-304.8 1011.2,-307.7 1007.8,-311.2 950,-371 978.2,-620.5 913.9,-673.2"/><path d="M911.9,-673.2C898.5,-684.2 861.5,-693.2 826.6,-699.5"/><polygon fill="#8a93a5" points="826.3,-697.1 819.8,-700.7 827.1,-701.9"/><path d="M751.3,-65.2C650.8,-81.1 585.3,-177.6 501.7,-408.2 477.6,-474.7 508.1,-667.6 465.7,-724.2 463,-727.8 459.6,-731 455.9,-733.6"/><polygon fill="#8a93a5" points="454.9,-731.4 450.2,-737.1 457.4,-735.6"/><path d="M1008.6,-300C978.4,-305.9 943,-315.6 913.9,-331.2"/><path d="M911.9,-331.2C840.1,-369.8 741.5,-501.4 686.5,-619.2 657.5,-681.3 698.3,-720 650.5,-769.2 649.1,-770.7 647.5,-772.2 645.8,-773.5"/><polygon fill="#8a93a5" points="644.6,-771.3 640.2,-777.2 647.4,-775.4"/><path d="M1017.8,-302.3C1014,-304.7 1010.6,-307.7 1007.8,-311.2 934.2,-403 1018.2,-731.1 971.8,-839.2 963.8,-857.7 948,-874.3 934.9,-885.8"/><polygon fill="#8a93a5" points="933.7,-883.7 929.9,-890.1 936.9,-887.4"/><path d="M1025.2,-302.4C1019,-304.8 1013.1,-307.7 1007.8,-311.2 985.5,-325.8 866,-471.4 854,-495.2 822.9,-557.3 864,-595.2 818,-647.2 797.7,-670.2 776.4,-651 753.3,-671.2"/><path d="M751.3,-671.2C728.5,-690.7 707.2,-668.5 686.5,-690.2 638.8,-740.6 675.1,-777.3 650.5,-842.2 633.6,-887 604.8,-935.5 588.8,-961.1"/><polygon fill="#8a93a5" points="587,-959.5 585.3,-966.7 591.1,-962.1"/><path d="M1072.4,-1446.3C1057.8,-1499.7 994.1,-1729.1 971.8,-1753.2 952.9,-1773.7 940.4,-1768.6 913.9,-1777.2"/><path d="M911.9,-1777.2C809.8,-1810.4 772.7,-1754.3 686.5,-1690.2 622.9,-1642.9 656.4,-1549.5 577.1,-1549.2"/><path d="M1054.6,-1424C987.5,-1386.5 775.6,-1258 686.5,-1085.2 654.2,-1022.4 696.6,-822.9 650.5,-769.2 649.3,-767.8 648,-766.5 646.6,-765.2"/><polygon fill="#8a93a5" points="648.4,-763.5 641.3,-761.3 645.4,-767.4"/><path d="M1065.4,-1424.1C1030,-1384.2 909.4,-1242.3 854,-1102.2 818.4,-1012.1 842.8,-980.9 818,-887.2 802.4,-828 775,-760.7 761.4,-728.8"/><polygon fill="#8a93a5" points="763.7,-728 758.7,-722.6 759.2,-730"/><path d="M911.9,-1625.2C844,-1644 818.9,-1651 753.3,-1625.2"/><path d="M1007.5,-1445.7C995.6,-1447.2 983.4,-1448.4 971.8,-1449.2 919.6,-1452.7 903.5,-1466.2 854,-1449.2 834.9,-1442.6 835.8,-1431 818,-1421.2 763.6,-1391.1 724.4,-1422.6 686.5,-1373.2 630.4,-1299.9 673.1,-1048.8 650.5,-959.2 636,-901.4 604,-838.2 587.5,-807.7"/><polygon fill="#8a93a5" points="589.7,-806.6 584.2,-801.6 585.4,-809"/><path d="M1068.8,-1423.9C1054.9,-1399.4 1022.4,-1339.2 1007.8,-1284.2 987.2,-1207.2 1018.9,-991.6 971.8,-927.2 969.1,-923.6 965.8,-920.5 962.1,-917.8"/><polygon fill="#8a93a5" points="963.7,-915.9 956.5,-914.3 961.1,-920"/><path d="M1071.4,-1446.1C1060.1,-1475.3 1025.4,-1555.8 971.8,-1601.2 950.5,-1619.2 939.9,-1615.1 913.9,-1625.2"/><path d="M911.9,-1625.2C852.7,-1648.3 720.7,-1502.8 686.5,-1449.2 589,-1296.5 578.2,-1066.3 577.2,-998.6"/><polygon fill="#8a93a5" points="579.6,-999 577.1,-992 574.7,-999"/><path d="M1069.2,-1275.2C1055.7,-1299.5 1023.5,-1360.3 1007.8,-1415.2 991.6,-1471.7 1016.1,-1638.6 971.8,-1677.2 875.4,-1761.3 801.4,-1695.5 686.5,-1639.2 630,-1611.5 640.1,-1549.1 577.1,-1549.2"/><path d="M1042,-1252.9C964.8,-1224.9 774.3,-1144.6 686.5,-1007.2 628.9,-917.1 721.7,-849.1 650.5,-769.2 649.3,-767.8 648,-766.5 646.5,-765.3"/><polygon fill="#8a93a5" points="648.3,-763.5 641.2,-761.4 645.4,-767.5"/><path d="M1062.2,-1253.1C1024.1,-1220.3 912.7,-1119.5 854,-1012.2 826.3,-961.5 836,-942.2 818,-887.2 799,-829 773.2,-761.2 760.7,-729"/><polygon fill="#8a93a5" points="763,-728.3 758.2,-722.7 758.5,-730.1"/><path d="M1069.3,-1275.1C1032.6,-1339.6 840.4,-1668 753.3,-1625.2"/><path d="M751.3,-1625.2C721.6,-1613.5 602.9,-1416 577.1,-1397.2"/><path d="M1012.9,-1271.1C926.2,-1276.9 770.6,-1272.9 686.5,-1183.2 617.6,-1109.7 678.7,-1056 650.5,-959.2 633.9,-902 602.8,-838.5 587,-807.8"/><polygon fill="#8a93a5" points="589.2,-806.8 583.8,-801.7 584.9,-809.1"/><path d="M1066.7,-1253.1C1052.1,-1233.6 1022.5,-1191.6 1007.8,-1151.2 973.3,-1056.5 1033.7,-1006.8 971.8,-927.2 969,-923.6 965.5,-920.5 961.7,-917.8"/><polygon fill="#8a93a5" points="963.1,-915.8 955.9,-914.3 960.6,-920"/><path d="M1066.6,-1275.4C1029.8,-1320.5 884.5,-1484.7 753.3,-1435.2"/><path d="M1067.1,-1142.5C1052.9,-1162.2 1024.1,-1204.5 1007.8,-1244.2 982.3,-1306 1012.8,-1337.5 971.8,-1390.2 855.6,-1539.4 766.2,-1550.6 577.1,-1549.2"/><path d="M1045.5,-1119.9C958.6,-1086.9 710.7,-990.6 686.5,-960.2 632.8,-892.6 709.1,-832.7 650.5,-769.2 649.2,-767.8 647.8,-766.5 646.4,-765.2"/><polygon fill="#8a93a5" points="647.8,-763.3 640.7,-761.3 645,-767.3"/><path d="M1063.3,-1120.1C1044.2,-1102.7 1005.9,-1068.4 971.8,-1041.2 921.1,-1000.8 894,-1006.2 854,-955.2 824.6,-917.7 776.7,-780 759.6,-729.2"/><polygon fill="#8a93a5" points="762,-728.6 757.4,-722.7 757.3,-730.2"/><path d="M1068.3,-1142.2C1055.6,-1162.2 1028.4,-1206 1007.8,-1244.2 990.3,-1276.8 994.4,-1290 971.8,-1319.2 917,-1390 902.1,-1418.4 818,-1449.2 715.2,-1486.9 663.2,-1465 577.1,-1397.2"/><path d="M1009.5,-1133.4C923.2,-1132.6 772.9,-1117.7 686.5,-1031.2 677.9,-1022.6 609.1,-863.5 585.2,-808.1"/><polygon fill="#8a93a5" points="587.5,-807.3 582.5,-801.8 583,-809.2"/><path d="M1065.6,-1120.1C1051.2,-1103.2 1024.3,-1069.7 1007.8,-1037.2 984.5,-991.3 1006.5,-965.2 971.8,-927.2 968.3,-923.4 964.1,-920.1 959.6,-917.4"/><polygon fill="#8a93a5" points="961,-915.3 953.7,-914.1 958.7,-919.6"/><path d="M1065.9,-1142.1C1017,-1197.9 795.2,-1447.8 753.3,-1435.2"/><path d="M751.3,-1435.2C722.6,-1424.4 707.1,-1434 686.5,-1411.2 629.7,-1347.9 589.7,-1074.2 579.6,-998.6"/><polygon fill="#8a93a5" points="582.1,-998.5 578.7,-991.9 577.2,-999.2"/><path d="M1065.8,-1028.4C1051.6,-1045.4 1024.9,-1079.1 1007.8,-1111.2 986.2,-1151.8 992.3,-1167 971.8,-1208.2 915.2,-1322 915.3,-1367.5 818,-1449.2 773.6,-1486.5 635.1,-1549.3 577.1,-1549.2"/><path d="M1036.1,-1006C1026.4,-1002.4 1016.4,-997.8 1007.8,-992.2 988.5,-979.7 991.7,-966.6 971.8,-955.2 948.8,-942.1 938.3,-951.4 913.9,-941.2"/><path d="M911.9,-941.2C886.9,-930.8 877.2,-936.2 854,-922.2 834.9,-910.7 836.6,-899.6 818,-887.2 765.1,-851.8 734.3,-872.4 686.5,-830.2 662.9,-809.4 675.6,-788.3 650.5,-769.2 648.1,-767.3 645.5,-765.6 642.7,-764.1"/><polygon fill="#8a93a5" points="644,-762 636.6,-761.1 641.8,-766.4"/><path d="M1067.5,-1006.2C1045.4,-975.5 984.2,-891.3 971.8,-882.2 926.9,-849.2 897,-874.7 854,-839.2 830,-819.4 836.8,-804 818,-779.2 803.6,-760.1 784.6,-740.4 771,-727"/><polygon fill="#8a93a5" points="772.9,-725.4 766.2,-722.3 769.5,-729"/><path d="M1066.1,-1028.2C1006.5,-1097.9 677.3,-1474.4 577.1,-1397.2"/><path d="M911.9,-941.2C844.8,-913.3 821.7,-925.9 753.3,-901.2"/><path d="M1031.1,-1006C1022.7,-1002.5 1014.5,-998 1007.8,-992.2 982.7,-970.7 996.2,-949.4 971.8,-927.2 967.6,-923.4 962.7,-920.1 957.6,-917.3"/><polygon fill="#8a93a5" points="958.8,-915.1 951.4,-914.2 956.6,-919.5"/><path d="M1011.2,-1024.1C933.6,-1030.9 799.5,-1037.7 686.5,-1018.2 659.4,-1013.5 630.1,-1002.7 608.6,-993.7"/><polygon fill="#8a93a5" points="609.6,-991.4 602.2,-990.9 607.7,-995.9"/><path d="M911.9,-825.2C865.6,-821.9 860,-799.2 818,-779.2 789.4,-765.6 783.3,-759.4 753.3,-749.2"/><path d="M751.3,-749.2C714.1,-736.5 444.6,-663.3 406.4,-672.2"/><path d="M751.3,-749.2C718.7,-738.1 680.7,-736.9 648.5,-738.9"/><polygon fill="#8a93a5" points="648.3,-736.5 641.5,-739.5 648.7,-741.4"/><path d="M1061.8,-891.2C1035.2,-870.7 973.8,-828.7 913.9,-825.2"/><path d="M911.9,-825.2C884.1,-823.6 874.7,-819.8 854,-801.2 829.2,-778.9 843.1,-757.2 818,-735.2 813.5,-731.2 808.2,-727.8 802.7,-725"/><polygon fill="#8a93a5" points="803.8,-722.8 796.5,-722 801.8,-727.2"/><path d="M911.9,-825.2C875.9,-822.6 873.4,-851.7 854,-882.2 828.2,-922.8 835.7,-939.5 818,-984.2 791.7,-1050.6 791.4,-1070.8 753.3,-1131.2"/><path d="M751.3,-1131.2C732.4,-1161.1 605.1,-1418.8 577.1,-1397.2"/><path d="M575.1,-1397.2C470.4,-1316.5 418.6,-867.9 408.3,-768.6"/><polygon fill="#8a93a5" points="410.8,-768.6 407.6,-761.9 405.9,-769.1"/><path d="M911.9,-825.2C820.9,-819.5 716.6,-807.4 648.9,-798.8"/><polygon fill="#8a93a5" points="649.6,-796.4 642.4,-797.9 649,-801.3"/><path d="M1008.8,-902.2C999.5,-902.2 989.9,-902.2 980.6,-902.2"/><polygon fill="#8a93a5" points="980.6,-899.8 973.6,-902.2 980.6,-904.7"/><path d="M911.9,-825.2C875.9,-823.1 874.8,-852.7 854,-882.2 832.1,-913.4 849.4,-938.4 818,-960.2 793,-977.6 718.7,-981.4 659.1,-981.4"/><polygon fill="#8a93a5" points="659.4,-979 652.4,-981.4 659.4,-983.9"/><path d="M1057.5,-624C1037.5,-612.2 1003.7,-594.3 971.8,-587.2 920.7,-576 906.3,-585 854,-587.2 695.9,-593.8 654.3,-597.3 501.7,-639.2 458.5,-651.1 449.6,-660.3 406.4,-672.2"/><path d="M1041.7,-623.9C971.6,-602.6 806.9,-563.2 686.5,-619.2 660.8,-631.2 611.9,-698.6 589.3,-731.4"/><polygon fill="#8a93a5" points="587.4,-729.8 585.4,-736.9 591.4,-732.5"/><path d="M911.9,-749.2C889.5,-752.1 833.6,-736.3 794.6,-724"/><polygon fill="#8a93a5" points="795.4,-721.7 788,-721.9 793.9,-726.3"/><path d="M1007.6,-638.9C978.6,-639.5 944.5,-639 913.9,-635.2"/><path d="M911.9,-635.2C812.2,-623 781.2,-585.8 686.5,-619.2 667.2,-626 668.2,-637.7 650.5,-648.2 584.6,-687.3 500.6,-718.4 450.3,-735.3"/><polygon fill="#8a93a5" points="449.6,-733 443.7,-737.5 451.1,-737.6"/><path d="M911.9,-635.2C876.9,-630.9 783.7,-615.5 753.3,-633.2"/><path d="M1071,-646.4C1058.2,-678.2 1019.1,-771 971.8,-839.2 960.1,-856 944.2,-873 932,-885.1"/><polygon fill="#8a93a5" points="930.4,-883.3 927.1,-889.9 933.8,-886.8"/><path d="M1031.1,-646.4C1022.7,-649.9 1014.5,-654.4 1007.8,-660.2 982.7,-681.7 996.4,-703.2 971.8,-725.2 951,-743.8 941.5,-745.6 913.9,-749.2"/><path d="M911.9,-749.2C834,-759.4 813.8,-621.2 753.3,-671.2"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<pre class="source"><code><a class="ln" id="ln-1" href="#ln-1"></a><span class="d">!&gt; The ODEPACK library with its original calling sequences.</span>
+<a class="ln" id="ln-2" href="#ln-2"></a><span class="d">!!</span>
+<a class="ln" id="ln-3" href="#ln-3"></a><span class="d">!! The drivers (DLSODE, ..., DLSODKR), DINTDY and the DSRC* routines here work</span>
+<a class="ln" id="ln-4" href="#ln-4"></a><span class="d">!! on one built-in solver, as the original code did with its COMMON blocks:</span>
+<a class="ln" id="ln-5" href="#ln-5"></a><span class="d">!! one integration at a time (use DSRC* to switch between problems).</span>
+<a class="ln" id="ln-6" href="#ln-6"></a><span class="d">!! For several independent integrations, use type odepack_solver, which has</span>
+<a class="ln" id="ln-7" href="#ln-7"></a><span class="d">!! the same drivers as type-bound procedures (call s%dlsode(...)).</span>
+<a class="ln" id="ln-8" href="#ln-8"></a><span class="k">module</span> M_odepack
+<a class="ln" id="ln-9" href="#ln-9"></a><span class="k">use</span> odepack_kinds, <span class="k">only</span>: wp
+<a class="ln" id="ln-10" href="#ln-10"></a><span class="k">use</span> odepack_callbacks, <span class="k">only</span>: ode_f, ode_jac, lsodes_jac, ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, &amp;
+<a class="ln" id="ln-11" href="#ln-11"></a>                             lsoibt_jac, lsodis_adda, lsodis_jac, ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
+<a class="ln" id="ln-12" href="#ln-12"></a><span class="k">use</span> odepack_linalg, <span class="k">only</span>: daxpy, dcopy, dgefa, dgesl, dscal
+<a class="ln" id="ln-13" href="#ln-13"></a><span class="k">use</span> odepack_sparse, <span class="k">only</span>: adjlr, cdrv, cntnzu, jgroup, odrv
+<a class="ln" id="ln-14" href="#ln-14"></a><span class="k">use</span> odepack_state, <span class="k">only</span>: odepack_class, state_dsrcom =&gt; dsrcom, state_dsrcma =&gt; dsrcma, state_dsrcar =&gt; dsrcar, &amp;
+<a class="ln" id="ln-15" href="#ln-15"></a>                         state_dsrcms =&gt; dsrcms, state_dsrcpk =&gt; dsrcpk, state_dsrckr =&gt; dsrckr
+<a class="ln" id="ln-16" href="#ln-16"></a><span class="k">use</span> odepack_norms, <span class="k">only</span>: dewset, dmnorm, dvnorm
+<a class="ln" id="ln-17" href="#ln-17"></a><span class="k">use</span> odepack_core, <span class="k">only</span>: core_dintdy =&gt; dintdy, daigbt, dainvg, dcfode, dlhin
+<a class="ln" id="ln-18" href="#ln-18"></a><span class="k">use</span> odepack_drivers, <span class="k">only</span>: odepack_solver
+<a class="ln" id="ln-19" href="#ln-19"></a><span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-20" href="#ln-20"></a><span class="k">private</span>
+<a class="ln" id="ln-21" href="#ln-21"></a>
+<a class="ln" id="ln-22" href="#ln-22"></a><span class="k">public</span> :: odepack_class, odepack_solver
+<a class="ln" id="ln-23" href="#ln-23"></a><span class="d">!&gt; the interfaces of the user routines (F, JAC, RES, ADDA, G, PSOL)</span>
+<a class="ln" id="ln-24" href="#ln-24"></a><span class="k">public</span> :: ode_f, ode_jac, lsodes_jac, ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, lsoibt_jac, &amp;
+<a class="ln" id="ln-25" href="#ln-25"></a>          lsodis_adda, lsodis_jac, ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
+<a class="ln" id="ln-26" href="#ln-26"></a><span class="k">public</span> :: dlsode
+<a class="ln" id="ln-27" href="#ln-27"></a><span class="k">public</span> :: dlsoda
+<a class="ln" id="ln-28" href="#ln-28"></a><span class="k">public</span> :: dlsodar
+<a class="ln" id="ln-29" href="#ln-29"></a><span class="k">public</span> :: dlsodes
+<a class="ln" id="ln-30" href="#ln-30"></a><span class="k">public</span> :: dlsodi
+<a class="ln" id="ln-31" href="#ln-31"></a><span class="k">public</span> :: dlsoibt
+<a class="ln" id="ln-32" href="#ln-32"></a><span class="k">public</span> :: dlsodis
+<a class="ln" id="ln-33" href="#ln-33"></a><span class="k">public</span> :: dlsodpk
+<a class="ln" id="ln-34" href="#ln-34"></a><span class="k">public</span> :: dlsodkr
+<a class="ln" id="ln-35" href="#ln-35"></a><span class="k">public</span> :: dintdy
+<a class="ln" id="ln-36" href="#ln-36"></a><span class="k">public</span> :: dsrcom
+<a class="ln" id="ln-37" href="#ln-37"></a><span class="k">public</span> :: dsrcma
+<a class="ln" id="ln-38" href="#ln-38"></a><span class="k">public</span> :: dsrcar
+<a class="ln" id="ln-39" href="#ln-39"></a><span class="k">public</span> :: dsrcms
+<a class="ln" id="ln-40" href="#ln-40"></a><span class="k">public</span> :: dsrcpk
+<a class="ln" id="ln-41" href="#ln-41"></a><span class="k">public</span> :: dsrckr
+<a class="ln" id="ln-42" href="#ln-42"></a><span class="k">public</span> :: sparse_iwork
+<a class="ln" id="ln-43" href="#ln-43"></a><span class="k">public</span> :: dewset
+<a class="ln" id="ln-44" href="#ln-44"></a><span class="k">public</span> :: dvnorm
+<a class="ln" id="ln-45" href="#ln-45"></a><span class="k">public</span> :: dmnorm
+<a class="ln" id="ln-46" href="#ln-46"></a><span class="k">public</span> :: adjlr
+<a class="ln" id="ln-47" href="#ln-47"></a><span class="k">public</span> :: cdrv
+<a class="ln" id="ln-48" href="#ln-48"></a><span class="k">public</span> :: cntnzu
+<a class="ln" id="ln-49" href="#ln-49"></a><span class="k">public</span> :: daigbt
+<a class="ln" id="ln-50" href="#ln-50"></a><span class="k">public</span> :: dainvg
+<a class="ln" id="ln-51" href="#ln-51"></a><span class="k">public</span> :: dcfode
+<a class="ln" id="ln-52" href="#ln-52"></a><span class="k">public</span> :: dlhin
+<a class="ln" id="ln-53" href="#ln-53"></a><span class="k">public</span> :: jgroup
+<a class="ln" id="ln-54" href="#ln-54"></a><span class="k">public</span> :: odrv
+<a class="ln" id="ln-55" href="#ln-55"></a><span class="k">public</span> :: daxpy
+<a class="ln" id="ln-56" href="#ln-56"></a><span class="k">public</span> :: xsetun
+<a class="ln" id="ln-57" href="#ln-57"></a><span class="k">public</span> :: xsetf
+<a class="ln" id="ln-58" href="#ln-58"></a><span class="k">public</span> :: dscal
+<a class="ln" id="ln-59" href="#ln-59"></a><span class="k">public</span> :: dcopy
+<a class="ln" id="ln-60" href="#ln-60"></a><span class="k">public</span> :: xerrwd
+<a class="ln" id="ln-61" href="#ln-61"></a><span class="k">public</span> :: dgefa
+<a class="ln" id="ln-62" href="#ln-62"></a><span class="k">public</span> :: dgesl
+<a class="ln" id="ln-63" href="#ln-63"></a>
+<a class="ln" id="ln-64" href="#ln-64"></a><span class="d">!&gt; the solver used by the routines with the original calling sequences</span>
+<a class="ln" id="ln-65" href="#ln-65"></a><span class="k">type</span>(odepack_solver), <span class="k">save</span> :: legacy
+<a class="ln" id="ln-66" href="#ln-66"></a>
+<a class="ln" id="ln-67" href="#ln-67"></a><span class="k">contains</span>
+<a class="ln" id="ln-68" href="#ln-68"></a>
+<a class="ln" id="ln-69" href="#ln-69"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-70" href="#ln-70"></a><span class="d">!&gt; DLSODE with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-71" href="#ln-71"></a><span class="k">subroutine</span> dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
+<a class="ln" id="ln-72" href="#ln-72"></a>    <span class="k">procedure</span>(ode_f) :: f
+<a class="ln" id="ln-73" href="#ln-73"></a>    <span class="k">procedure</span>(ode_jac) :: jac
+<a class="ln" id="ln-74" href="#ln-74"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol
+<a class="ln" id="ln-75" href="#ln-75"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask
+<a class="ln" id="ln-76" href="#ln-76"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate
+<a class="ln" id="ln-77" href="#ln-77"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt
+<a class="ln" id="ln-78" href="#ln-78"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw
+<a class="ln" id="ln-79" href="#ln-79"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw
+<a class="ln" id="ln-80" href="#ln-80"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf
+<a class="ln" id="ln-81" href="#ln-81"></a>    <span class="k">integer</span> :: neq(*), iwork(liw)
+<a class="ln" id="ln-82" href="#ln-82"></a>    <span class="k">real</span>(wp) :: y(*), t, rwork(lrw)
+<a class="ln" id="ln-83" href="#ln-83"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout
+<a class="ln" id="ln-84" href="#ln-84"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*)
+<a class="ln" id="ln-85" href="#ln-85"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)
+<a class="ln" id="ln-86" href="#ln-86"></a>    <span class="k">call</span> legacy%dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
+<a class="ln" id="ln-87" href="#ln-87"></a><span class="k">end</span> <span class="k">subroutine</span> dlsode
+<a class="ln" id="ln-88" href="#ln-88"></a>
+<a class="ln" id="ln-89" href="#ln-89"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-90" href="#ln-90"></a><span class="d">!&gt; DLSODA with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-91" href="#ln-91"></a><span class="k">subroutine</span> dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
+<a class="ln" id="ln-92" href="#ln-92"></a>    <span class="k">procedure</span>(ode_f) :: f
+<a class="ln" id="ln-93" href="#ln-93"></a>    <span class="k">procedure</span>(ode_jac) :: jac
+<a class="ln" id="ln-94" href="#ln-94"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol
+<a class="ln" id="ln-95" href="#ln-95"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask
+<a class="ln" id="ln-96" href="#ln-96"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate
+<a class="ln" id="ln-97" href="#ln-97"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt
+<a class="ln" id="ln-98" href="#ln-98"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw
+<a class="ln" id="ln-99" href="#ln-99"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw
+<a class="ln" id="ln-100" href="#ln-100"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: jt
+<a class="ln" id="ln-101" href="#ln-101"></a>    <span class="k">integer</span> :: neq(*), iwork(liw)
+<a class="ln" id="ln-102" href="#ln-102"></a>    <span class="k">real</span>(wp) :: y(*), t, rwork(lrw)
+<a class="ln" id="ln-103" href="#ln-103"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout
+<a class="ln" id="ln-104" href="#ln-104"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*)
+<a class="ln" id="ln-105" href="#ln-105"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)
+<a class="ln" id="ln-106" href="#ln-106"></a>    <span class="k">call</span> legacy%dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
+<a class="ln" id="ln-107" href="#ln-107"></a><span class="k">end</span> <span class="k">subroutine</span> dlsoda
+<a class="ln" id="ln-108" href="#ln-108"></a>
+<a class="ln" id="ln-109" href="#ln-109"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-110" href="#ln-110"></a><span class="d">!&gt; DLSODAR with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-111" href="#ln-111"></a><span class="k">subroutine</span> dlsodar(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt,g,ng,jroot)
+<a class="ln" id="ln-112" href="#ln-112"></a>    <span class="k">procedure</span>(ode_f) :: f
+<a class="ln" id="ln-113" href="#ln-113"></a>    <span class="k">procedure</span>(ode_jac) :: jac
+<a class="ln" id="ln-114" href="#ln-114"></a>    <span class="k">procedure</span>(ode_g) :: g
+<a class="ln" id="ln-115" href="#ln-115"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol
+<a class="ln" id="ln-116" href="#ln-116"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask
+<a class="ln" id="ln-117" href="#ln-117"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate
+<a class="ln" id="ln-118" href="#ln-118"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt
+<a class="ln" id="ln-119" href="#ln-119"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw
+<a class="ln" id="ln-120" href="#ln-120"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw
+<a class="ln" id="ln-121" href="#ln-121"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: jt
+<a class="ln" id="ln-122" href="#ln-122"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: ng
+<a class="ln" id="ln-123" href="#ln-123"></a>    <span class="k">integer</span> :: neq(*), iwork(liw)
+<a class="ln" id="ln-124" href="#ln-124"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: jroot(*)
+<a class="ln" id="ln-125" href="#ln-125"></a>    <span class="k">real</span>(wp) :: y(*), t, rwork(lrw)
+<a class="ln" id="ln-126" href="#ln-126"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout
+<a class="ln" id="ln-127" href="#ln-127"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*)
+<a class="ln" id="ln-128" href="#ln-128"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)
+<a class="ln" id="ln-129" href="#ln-129"></a>    <span class="k">call</span> legacy%dlsodar(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt,g,ng,jroot)
+<a class="ln" id="ln-130" href="#ln-130"></a><span class="k">end</span> <span class="k">subroutine</span> dlsodar
+<a class="ln" id="ln-131" href="#ln-131"></a>
+<a class="ln" id="ln-132" href="#ln-132"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-133" href="#ln-133"></a><span class="d">!&gt; DLSODES with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-134" href="#ln-134"></a><span class="k">subroutine</span> dlsodes(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
+<a class="ln" id="ln-135" href="#ln-135"></a>    <span class="k">procedure</span>(ode_f) :: f
+<a class="ln" id="ln-136" href="#ln-136"></a>    <span class="k">procedure</span>(lsodes_jac) :: jac
+<a class="ln" id="ln-137" href="#ln-137"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol
+<a class="ln" id="ln-138" href="#ln-138"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask
+<a class="ln" id="ln-139" href="#ln-139"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate
+<a class="ln" id="ln-140" href="#ln-140"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt
+<a class="ln" id="ln-141" href="#ln-141"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw
+<a class="ln" id="ln-142" href="#ln-142"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw
+<a class="ln" id="ln-143" href="#ln-143"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf
+<a class="ln" id="ln-144" href="#ln-144"></a>    <span class="k">integer</span> :: neq(*)
+<a class="ln" id="ln-145" href="#ln-145"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: iwork(liw)
+<a class="ln" id="ln-146" href="#ln-146"></a>    <span class="k">real</span>(wp) :: y(*), t, rwork(lrw)
+<a class="ln" id="ln-147" href="#ln-147"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout
+<a class="ln" id="ln-148" href="#ln-148"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*)
+<a class="ln" id="ln-149" href="#ln-149"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)
+<a class="ln" id="ln-150" href="#ln-150"></a>    <span class="k">call</span> legacy%dlsodes(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
+<a class="ln" id="ln-151" href="#ln-151"></a><span class="k">end</span> <span class="k">subroutine</span> dlsodes
+<a class="ln" id="ln-152" href="#ln-152"></a>
+<a class="ln" id="ln-153" href="#ln-153"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-154" href="#ln-154"></a><span class="d">!&gt; DLSODI with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-155" href="#ln-155"></a><span class="k">subroutine</span> dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+<a class="ln" id="ln-156" href="#ln-156"></a>    <span class="k">procedure</span>(ode_res) :: res
+<a class="ln" id="ln-157" href="#ln-157"></a>    <span class="k">procedure</span>(lsodi_adda) :: adda
+<a class="ln" id="ln-158" href="#ln-158"></a>    <span class="k">procedure</span>(lsodi_jac) :: jac
+<a class="ln" id="ln-159" href="#ln-159"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol
+<a class="ln" id="ln-160" href="#ln-160"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask
+<a class="ln" id="ln-161" href="#ln-161"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate
+<a class="ln" id="ln-162" href="#ln-162"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt
+<a class="ln" id="ln-163" href="#ln-163"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw
+<a class="ln" id="ln-164" href="#ln-164"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw
+<a class="ln" id="ln-165" href="#ln-165"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf
+<a class="ln" id="ln-166" href="#ln-166"></a>    <span class="k">integer</span> :: neq(*), iwork(liw)
+<a class="ln" id="ln-167" href="#ln-167"></a>    <span class="k">real</span>(wp) :: y(*), ydoti(*), t, rwork(lrw)
+<a class="ln" id="ln-168" href="#ln-168"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout
+<a class="ln" id="ln-169" href="#ln-169"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*)
+<a class="ln" id="ln-170" href="#ln-170"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)
+<a class="ln" id="ln-171" href="#ln-171"></a>    <span class="k">call</span> legacy%dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+<a class="ln" id="ln-172" href="#ln-172"></a><span class="k">end</span> <span class="k">subroutine</span> dlsodi
+<a class="ln" id="ln-173" href="#ln-173"></a>
+<a class="ln" id="ln-174" href="#ln-174"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-175" href="#ln-175"></a><span class="d">!&gt; DLSOIBT with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-176" href="#ln-176"></a><span class="k">subroutine</span> dlsoibt(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+<a class="ln" id="ln-177" href="#ln-177"></a>    <span class="k">procedure</span>(ode_res) :: res
+<a class="ln" id="ln-178" href="#ln-178"></a>    <span class="k">procedure</span>(lsoibt_adda) :: adda
+<a class="ln" id="ln-179" href="#ln-179"></a>    <span class="k">procedure</span>(lsoibt_jac) :: jac
+<a class="ln" id="ln-180" href="#ln-180"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol
+<a class="ln" id="ln-181" href="#ln-181"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask
+<a class="ln" id="ln-182" href="#ln-182"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate
+<a class="ln" id="ln-183" href="#ln-183"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt
+<a class="ln" id="ln-184" href="#ln-184"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw
+<a class="ln" id="ln-185" href="#ln-185"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw
+<a class="ln" id="ln-186" href="#ln-186"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf
+<a class="ln" id="ln-187" href="#ln-187"></a>    <span class="k">integer</span> :: neq(*), iwork(liw)
+<a class="ln" id="ln-188" href="#ln-188"></a>    <span class="k">real</span>(wp) :: y(*), ydoti(*), t, rwork(lrw)
+<a class="ln" id="ln-189" href="#ln-189"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout
+<a class="ln" id="ln-190" href="#ln-190"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*)
+<a class="ln" id="ln-191" href="#ln-191"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)
+<a class="ln" id="ln-192" href="#ln-192"></a>    <span class="k">call</span> legacy%dlsoibt(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+<a class="ln" id="ln-193" href="#ln-193"></a><span class="k">end</span> <span class="k">subroutine</span> dlsoibt
+<a class="ln" id="ln-194" href="#ln-194"></a>
+<a class="ln" id="ln-195" href="#ln-195"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-196" href="#ln-196"></a><span class="d">!&gt; DLSODIS with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-197" href="#ln-197"></a><span class="k">subroutine</span> dlsodis(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+<a class="ln" id="ln-198" href="#ln-198"></a>    <span class="k">procedure</span>(ode_res) :: res
+<a class="ln" id="ln-199" href="#ln-199"></a>    <span class="k">procedure</span>(lsodis_adda) :: adda
+<a class="ln" id="ln-200" href="#ln-200"></a>    <span class="k">procedure</span>(lsodis_jac) :: jac
+<a class="ln" id="ln-201" href="#ln-201"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol
+<a class="ln" id="ln-202" href="#ln-202"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask
+<a class="ln" id="ln-203" href="#ln-203"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate
+<a class="ln" id="ln-204" href="#ln-204"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt
+<a class="ln" id="ln-205" href="#ln-205"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw
+<a class="ln" id="ln-206" href="#ln-206"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw
+<a class="ln" id="ln-207" href="#ln-207"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf
+<a class="ln" id="ln-208" href="#ln-208"></a>    <span class="k">integer</span> :: neq(*)
+<a class="ln" id="ln-209" href="#ln-209"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: iwork(liw)
+<a class="ln" id="ln-210" href="#ln-210"></a>    <span class="k">real</span>(wp) :: y(*), ydoti(*), t, rwork(lrw)
+<a class="ln" id="ln-211" href="#ln-211"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout
+<a class="ln" id="ln-212" href="#ln-212"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*)
+<a class="ln" id="ln-213" href="#ln-213"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)
+<a class="ln" id="ln-214" href="#ln-214"></a>    <span class="k">call</span> legacy%dlsodis(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+<a class="ln" id="ln-215" href="#ln-215"></a><span class="k">end</span> <span class="k">subroutine</span> dlsodis
+<a class="ln" id="ln-216" href="#ln-216"></a>
+<a class="ln" id="ln-217" href="#ln-217"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-218" href="#ln-218"></a><span class="d">!&gt; DLSODPK with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-219" href="#ln-219"></a><span class="k">subroutine</span> dlsodpk(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf)
+<a class="ln" id="ln-220" href="#ln-220"></a>    <span class="k">procedure</span>(ode_f) :: f
+<a class="ln" id="ln-221" href="#ln-221"></a>    <span class="k">procedure</span>(lsodpk_jac) :: jac
+<a class="ln" id="ln-222" href="#ln-222"></a>    <span class="k">procedure</span>(krylov_psol) :: psol
+<a class="ln" id="ln-223" href="#ln-223"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol
+<a class="ln" id="ln-224" href="#ln-224"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask
+<a class="ln" id="ln-225" href="#ln-225"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate
+<a class="ln" id="ln-226" href="#ln-226"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt
+<a class="ln" id="ln-227" href="#ln-227"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw
+<a class="ln" id="ln-228" href="#ln-228"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw
+<a class="ln" id="ln-229" href="#ln-229"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf
+<a class="ln" id="ln-230" href="#ln-230"></a>    <span class="k">integer</span> :: neq(*), iwork(liw)
+<a class="ln" id="ln-231" href="#ln-231"></a>    <span class="k">real</span>(wp) :: y(*), t, rwork(lrw)
+<a class="ln" id="ln-232" href="#ln-232"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout
+<a class="ln" id="ln-233" href="#ln-233"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*)
+<a class="ln" id="ln-234" href="#ln-234"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)
+<a class="ln" id="ln-235" href="#ln-235"></a>    <span class="k">call</span> legacy%dlsodpk(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf)
+<a class="ln" id="ln-236" href="#ln-236"></a><span class="k">end</span> <span class="k">subroutine</span> dlsodpk
+<a class="ln" id="ln-237" href="#ln-237"></a>
+<a class="ln" id="ln-238" href="#ln-238"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-239" href="#ln-239"></a><span class="d">!&gt; DLSODKR with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-240" href="#ln-240"></a><span class="k">subroutine</span> dlsodkr(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf,g,ng,jroot)
+<a class="ln" id="ln-241" href="#ln-241"></a>    <span class="k">procedure</span>(ode_f) :: f
+<a class="ln" id="ln-242" href="#ln-242"></a>    <span class="k">procedure</span>(lsodkr_jac) :: jac
+<a class="ln" id="ln-243" href="#ln-243"></a>    <span class="k">procedure</span>(krylov_psol) :: psol
+<a class="ln" id="ln-244" href="#ln-244"></a>    <span class="k">procedure</span>(ode_g) :: g
+<a class="ln" id="ln-245" href="#ln-245"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol
+<a class="ln" id="ln-246" href="#ln-246"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask
+<a class="ln" id="ln-247" href="#ln-247"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate
+<a class="ln" id="ln-248" href="#ln-248"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt
+<a class="ln" id="ln-249" href="#ln-249"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw
+<a class="ln" id="ln-250" href="#ln-250"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw
+<a class="ln" id="ln-251" href="#ln-251"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf
+<a class="ln" id="ln-252" href="#ln-252"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: ng
+<a class="ln" id="ln-253" href="#ln-253"></a>    <span class="k">integer</span> :: neq(*), iwork(liw)
+<a class="ln" id="ln-254" href="#ln-254"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: jroot(*)
+<a class="ln" id="ln-255" href="#ln-255"></a>    <span class="k">real</span>(wp) :: y(*), t, rwork(lrw)
+<a class="ln" id="ln-256" href="#ln-256"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout
+<a class="ln" id="ln-257" href="#ln-257"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*)
+<a class="ln" id="ln-258" href="#ln-258"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)
+<a class="ln" id="ln-259" href="#ln-259"></a>    <span class="k">call</span> legacy%dlsodkr(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf,g,ng,jroot)
+<a class="ln" id="ln-260" href="#ln-260"></a><span class="k">end</span> <span class="k">subroutine</span> dlsodkr
+<a class="ln" id="ln-261" href="#ln-261"></a>
+<a class="ln" id="ln-262" href="#ln-262"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-263" href="#ln-263"></a><span class="d">!&gt; DINTDY on the built-in solver: derivatives of order K at T from YH.</span>
+<a class="ln" id="ln-264" href="#ln-264"></a><span class="k">subroutine</span> dintdy(t,k,yh,nyh,dky,iflag)
+<a class="ln" id="ln-265" href="#ln-265"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: t
+<a class="ln" id="ln-266" href="#ln-266"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: k
+<a class="ln" id="ln-267" href="#ln-267"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: nyh
+<a class="ln" id="ln-268" href="#ln-268"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: yh(nyh,*)
+<a class="ln" id="ln-269" href="#ln-269"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: dky(*)
+<a class="ln" id="ln-270" href="#ln-270"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: iflag
+<a class="ln" id="ln-271" href="#ln-271"></a>    <span class="k">call</span> core_dintdy(legacy,t,k,yh,nyh,dky,iflag)
+<a class="ln" id="ln-272" href="#ln-272"></a><span class="k">end</span> <span class="k">subroutine</span> dintdy
+<a class="ln" id="ln-273" href="#ln-273"></a>
+<a class="ln" id="ln-274" href="#ln-274"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-275" href="#ln-275"></a><span class="d">!&gt; DSRCOM: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.</span>
+<a class="ln" id="ln-276" href="#ln-276"></a><span class="k">subroutine</span> dsrcom(rsav,isav,job)
+<a class="ln" id="ln-277" href="#ln-277"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: rsav(*)
+<a class="ln" id="ln-278" href="#ln-278"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: isav(*)
+<a class="ln" id="ln-279" href="#ln-279"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: job
+<a class="ln" id="ln-280" href="#ln-280"></a>    <span class="k">call</span> state_dsrcom(legacy,rsav,isav,job)
+<a class="ln" id="ln-281" href="#ln-281"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcom
+<a class="ln" id="ln-282" href="#ln-282"></a>
+<a class="ln" id="ln-283" href="#ln-283"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-284" href="#ln-284"></a><span class="d">!&gt; DSRCMA: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.</span>
+<a class="ln" id="ln-285" href="#ln-285"></a><span class="k">subroutine</span> dsrcma(rsav,isav,job)
+<a class="ln" id="ln-286" href="#ln-286"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: rsav(*)
+<a class="ln" id="ln-287" href="#ln-287"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: isav(*)
+<a class="ln" id="ln-288" href="#ln-288"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: job
+<a class="ln" id="ln-289" href="#ln-289"></a>    <span class="k">call</span> state_dsrcma(legacy,rsav,isav,job)
+<a class="ln" id="ln-290" href="#ln-290"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcma
+<a class="ln" id="ln-291" href="#ln-291"></a>
+<a class="ln" id="ln-292" href="#ln-292"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-293" href="#ln-293"></a><span class="d">!&gt; DSRCAR: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.</span>
+<a class="ln" id="ln-294" href="#ln-294"></a><span class="k">subroutine</span> dsrcar(rsav,isav,job)
+<a class="ln" id="ln-295" href="#ln-295"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: rsav(*)
+<a class="ln" id="ln-296" href="#ln-296"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: isav(*)
+<a class="ln" id="ln-297" href="#ln-297"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: job
+<a class="ln" id="ln-298" href="#ln-298"></a>    <span class="k">call</span> state_dsrcar(legacy,rsav,isav,job)
+<a class="ln" id="ln-299" href="#ln-299"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcar
+<a class="ln" id="ln-300" href="#ln-300"></a>
+<a class="ln" id="ln-301" href="#ln-301"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-302" href="#ln-302"></a><span class="d">!&gt; DSRCMS: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.</span>
+<a class="ln" id="ln-303" href="#ln-303"></a><span class="k">subroutine</span> dsrcms(rsav,isav,job)
+<a class="ln" id="ln-304" href="#ln-304"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: rsav(*)
+<a class="ln" id="ln-305" href="#ln-305"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: isav(*)
+<a class="ln" id="ln-306" href="#ln-306"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: job
+<a class="ln" id="ln-307" href="#ln-307"></a>    <span class="k">call</span> state_dsrcms(legacy,rsav,isav,job)
+<a class="ln" id="ln-308" href="#ln-308"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcms
+<a class="ln" id="ln-309" href="#ln-309"></a>
+<a class="ln" id="ln-310" href="#ln-310"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-311" href="#ln-311"></a><span class="d">!&gt; XSETF: messages printed (MFLAG = 1, the default) or not (0), for the</span>
+<a class="ln" id="ln-312" href="#ln-312"></a><span class="d">!! built-in solver. (Each solver object has its own setting, mesflg.)</span>
+<a class="ln" id="ln-313" href="#ln-313"></a><span class="k">subroutine</span> xsetf(mflag)
+<a class="ln" id="ln-314" href="#ln-314"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mflag
+<a class="ln" id="ln-315" href="#ln-315"></a>    <span class="k">if</span> (mflag == <span class="n">0</span> <span class="k">.or.</span> mflag == <span class="n">1</span>) legacy%mesflg = mflag
+<a class="ln" id="ln-316" href="#ln-316"></a><span class="k">end</span> <span class="k">subroutine</span> xsetf
+<a class="ln" id="ln-317" href="#ln-317"></a>
+<a class="ln" id="ln-318" href="#ln-318"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-319" href="#ln-319"></a><span class="d">!&gt; XSETUN: the unit the messages of the built-in solver are printed on</span>
+<a class="ln" id="ln-320" href="#ln-320"></a><span class="d">!! (LUN &gt; 0; default: the standard output).</span>
+<a class="ln" id="ln-321" href="#ln-321"></a><span class="k">subroutine</span> xsetun(lun)
+<a class="ln" id="ln-322" href="#ln-322"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lun
+<a class="ln" id="ln-323" href="#ln-323"></a>    <span class="k">if</span> (lun &gt; <span class="n">0</span>) legacy%lunit = lun
+<a class="ln" id="ln-324" href="#ln-324"></a><span class="k">end</span> <span class="k">subroutine</span> xsetun
+<a class="ln" id="ln-325" href="#ln-325"></a>
+<a class="ln" id="ln-326" href="#ln-326"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-327" href="#ln-327"></a><span class="d">!&gt; XERRWD: a message, as the built-in solver writes them (it never stops</span>
+<a class="ln" id="ln-328" href="#ln-328"></a><span class="d">!! the program).</span>
+<a class="ln" id="ln-329" href="#ln-329"></a><span class="k">subroutine</span> xerrwd(msg, nmes, nerr, level, ni, i1, i2, nr, r1, r2)
+<a class="ln" id="ln-330" href="#ln-330"></a>    <span class="k">character</span>(<span class="k">len</span>=*), <span class="k">intent</span>(in) :: msg
+<a class="ln" id="ln-331" href="#ln-331"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: nmes, nerr, level, ni, i1, i2, nr
+<a class="ln" id="ln-332" href="#ln-332"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: r1, r2
+<a class="ln" id="ln-333" href="#ln-333"></a>    <span class="k">call</span> legacy%xerrwd(msg, nmes, nerr, level, ni, i1, i2, nr, r1, r2)
+<a class="ln" id="ln-334" href="#ln-334"></a><span class="k">end</span> <span class="k">subroutine</span> xerrwd
+<a class="ln" id="ln-335" href="#ln-335"></a>
+<a class="ln" id="ln-336" href="#ln-336"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-337" href="#ln-337"></a><span class="d">!&gt; The integer work space of the built-in solver's DLSODES or DLSODIS: what</span>
+<a class="ln" id="ln-338" href="#ln-338"></a><span class="d">!! the original code kept in RWORK(21:) (LRAT integers per real), where</span>
+<a class="ln" id="ln-339" href="#ln-339"></a><span class="d">!! IWORK(23) and IWORK(24) point to the structure descriptors IAN and JAN.</span>
+<a class="ln" id="ln-340" href="#ln-340"></a><span class="k">function</span> sparse_iwork() <span class="k">result</span>(iwk)
+<a class="ln" id="ln-341" href="#ln-341"></a>    <span class="k">integer</span>, <span class="k">allocatable</span> :: iwk(:)
+<a class="ln" id="ln-342" href="#ln-342"></a>    <span class="k">if</span> (<span class="k">allocated</span>(legacy%dlss%iwk)) <span class="k">then</span>
+<a class="ln" id="ln-343" href="#ln-343"></a>        iwk = legacy%dlss%iwk
+<a class="ln" id="ln-344" href="#ln-344"></a>    <span class="k">else</span>
+<a class="ln" id="ln-345" href="#ln-345"></a>        <span class="k">allocate</span> (iwk(<span class="n">0</span>))
+<a class="ln" id="ln-346" href="#ln-346"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-347" href="#ln-347"></a><span class="k">end</span> <span class="k">function</span> sparse_iwork
+<a class="ln" id="ln-348" href="#ln-348"></a>
+<a class="ln" id="ln-349" href="#ln-349"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-350" href="#ln-350"></a><span class="d">!&gt; DSRCPK: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.</span>
+<a class="ln" id="ln-351" href="#ln-351"></a><span class="k">subroutine</span> dsrcpk(rsav,isav,job)
+<a class="ln" id="ln-352" href="#ln-352"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: rsav(*)
+<a class="ln" id="ln-353" href="#ln-353"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: isav(*)
+<a class="ln" id="ln-354" href="#ln-354"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: job
+<a class="ln" id="ln-355" href="#ln-355"></a>    <span class="k">call</span> state_dsrcpk(legacy,rsav,isav,job)
+<a class="ln" id="ln-356" href="#ln-356"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcpk
+<a class="ln" id="ln-357" href="#ln-357"></a>
+<a class="ln" id="ln-358" href="#ln-358"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-359" href="#ln-359"></a><span class="d">!&gt; DSRCKR: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.</span>
+<a class="ln" id="ln-360" href="#ln-360"></a><span class="k">subroutine</span> dsrckr(rsav,isav,job)
+<a class="ln" id="ln-361" href="#ln-361"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: rsav(*)
+<a class="ln" id="ln-362" href="#ln-362"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: isav(*)
+<a class="ln" id="ln-363" href="#ln-363"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: job
+<a class="ln" id="ln-364" href="#ln-364"></a>    <span class="k">call</span> state_dsrckr(legacy,rsav,isav,job)
+<a class="ln" id="ln-365" href="#ln-365"></a><span class="k">end</span> <span class="k">subroutine</span> dsrckr
+<a class="ln" id="ln-366" href="#ln-366"></a>
+<a class="ln" id="ln-367" href="#ln-367"></a><span class="k">end</span> <span class="k">module</span> M_odepack
+<a class="ln" id="ln-368" href="#ln-368"></a></code></pre>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

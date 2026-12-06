@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>adjlr &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_sparse.f90.html">odepack_sparse.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_sparse.html">odepack_sparse</a></div>
+<h1><span class="kind">subroutine</span>adjlr<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> adjlr(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-in" title="intent(in)">Isp</span>, <span class="intent attr-out" title="intent(out)">Ldif</span>)</div>
+<div class="doc">
+<p>This routine computes an adjustment, LDIF, to the required
+integer storage space in IWK (sparse matrix work space).</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-n"><td class="name">N</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-isp"><td class="name">Isp</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ldif"><td class="name">Ldif</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<p>It is called only if the word length ratio is LRAT = 1.
+This is to account for the possibility that the symbolic LU phase
+may require more storage than the numerical LU and solution phases.</p>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dprep.html">dprep</a></li><li><a href="../proc/dprepi.html">dprepi</a></li></ul>
+<div class="graph"><svg width="427pt" height="70pt"
+ viewBox="0 0 427 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/adjlr.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">adjlr</text></a><a href="../proc/dprep.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-61.6" width="54" height="21.6"/><text x="117" y="-46.1">dprep</text></a><path d="M89.6,-44.8C81.3,-42.9 72,-40.8 63.2,-38.8"/><polygon fill="#8a93a5" points="63.8,-36.4 56.5,-37.3 62.8,-41.2"/><a href="../proc/dprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-21.6" width="54" height="21.6"/><text x="117" y="-6.1">dprepi</text></a><path d="M89.6,-16.8C81.3,-18.7 72,-20.8 63.2,-22.8"/><polygon fill="#8a93a5" points="62.8,-20.4 56.5,-24.3 63.8,-25.2"/><a href="../proc/diprep.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="180" y="-61.6" width="54" height="21.6"/><text x="207" y="-46.1">diprep</text></a><path d="M179.6,-50.8C171.2,-50.8 161.7,-50.8 152.7,-50.8"/><polygon fill="#8a93a5" points="152.9,-48.4 145.9,-50.8 152.9,-53.3"/><a href="../proc/diprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="180" y="-21.6" width="54" height="21.6"/><text x="207" y="-6.1">diprepi</text></a><path d="M179.6,-10.8C171.2,-10.8 161.7,-10.8 152.7,-10.8"/><polygon fill="#8a93a5" points="152.9,-8.4 145.9,-10.8 152.9,-13.3"/><a href="../proc/dlsodes~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="270" y="-61.6" width="59.2" height="21.6"/><text x="299.6" y="-46.1">dlsodes</text></a><path d="M269.7,-50.8C261.1,-50.8 251.7,-50.8 242.8,-50.8"/><polygon fill="#8a93a5" points="243,-48.4 236,-50.8 243,-53.3"/><a href="../proc/dlsodis~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="272.2" y="-21.6" width="54.9" height="21.6"/><text x="299.6" y="-6.1">dlsodis</text></a><path d="M271.9,-10.8C262.7,-10.8 252.3,-10.8 242.5,-10.8"/><polygon fill="#8a93a5" points="242.7,-8.4 235.7,-10.8 242.7,-13.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="365.2" y="-61.6" width="54" height="21.6"/><text x="392.2" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M365,-50.8C356.6,-50.8 347.1,-50.8 338.1,-50.8"/><polygon fill="#8a93a5" points="338.1,-48.4 331.1,-50.8 338.1,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="365.2" y="-21.6" width="54" height="21.6"/><text x="392.2" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M365,-10.8C355.9,-10.8 345.5,-10.8 335.7,-10.8"/><polygon fill="#8a93a5" points="335.9,-8.4 328.9,-10.8 335.9,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> adjlr(N,Isp,Ldif)
+
+    <span class="k">integer</span>,<span class="k">intent</span>(in)  :: N
+    <span class="k">integer</span>,<span class="k">intent</span>(in)  :: Isp(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(out) :: Ldif
+
+    <span class="k">integer</span> :: ip , jlmax , jumax , lnfc , lsfc , nzlu
+
+    ip = <span class="n">2</span>*N + <span class="n">1</span>
+
+    <span class="c">! Get JLMAX = IJL(N) and JUMAX = IJU(N) (sizes of JL and JU). -------</span>
+    <span class="c">!</span>
+    jlmax = Isp(ip)
+    jumax = Isp(ip+ip)
+
+    <span class="c">! NZLU = (size of L) + (size of U) = (IL(N+1)-IL(1)) + (IU(N+1)-IU(1)).</span>
+    <span class="c">!</span>
+    nzlu = Isp(N+<span class="n">1</span>) - Isp(<span class="n">1</span>) + Isp(ip+N+<span class="n">1</span>) - Isp(ip+<span class="n">1</span>)
+    lsfc = <span class="n">12</span>*N + <span class="n">3</span> + <span class="n">2</span>*<span class="k">max</span>(jlmax,jumax)
+    lnfc = <span class="n">9</span>*N + <span class="n">2</span> + jlmax + jumax + nzlu
+    Ldif = <span class="k">max</span>(<span class="n">0</span>,lsfc-lnfc)
+
+<span class="k">end</span> <span class="k">subroutine</span> adjlr</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dcfode &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_core.f90.html">odepack_core.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_core.html">odepack_core</a></div>
+<h1><span class="kind">subroutine</span>dcfode<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dcfode(<span class="intent attr-in" title="intent(in)">meth</span>, <span class="intent attr-inout" title="intent(inout)">elco</span>, <span class="intent attr-out" title="intent(out)">tesco</span>)</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-meth"><td class="name">meth</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-elco"><td class="name">elco</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(13,12)</span></td><td></td></tr>
+<tr id="variable-tesco"><td class="name">tesco</td><td class="type">real(kind=wp)</td><td><span class="attr attr-out">out</span></td><td class="attributes"><span class="attr attr-dimension">dimension(3,12)</span></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+<h3 id="name">NAME</h3>
+<p>dcfode(3f) - [M_odepack] Set ODE integrator coefficients.</p>
+<h3 id="synopsis">SYNOPSIS</h3>
+<div class="codehilite"><pre><code>     subroutine dcfode (meth, elco, tesco)
+     integer          :: meth
+     double precision :: elco(13,12)
+     double precision :: tesco(3,12)
+</code></pre></div>
+<h3 id="description">DESCRIPTION</h3>
+<p>DCFODE is called by the integrator routine to set coefficients
+   needed there.</p>
+<p>DCFODE is called once at the beginning of the problem,
+   and is not called again unless and until METH is changed.</p>
+<h3 id="options">OPTIONS</h3>
+<dl>
+<dt>METH</dt>
+<dd>The coefficients for the current method, as
+given by the value of METH, are set for all orders and saved.
+The maximum order assumed here is 12 if METH = 1 and 5 if METH = 2.
+(A smaller value of the maximum order is also allowed.)</dd>
+</dl>
+<dl>
+<dt>ELCO</dt>
+<dd>The ELCO array contains the basic method coefficients.
+The coefficients el(i), <script type="math/tex"> 1 \le i \le nq+1 </script>, for the method of
+order nq are stored in ELCO(i,nq).  They are given by a genetrating
+polynomial, i.e.,
+
+<script type="math/tex; mode=display"> l(x) = \mathrm{el}(1) + \mathrm{el}(2)\,x + \cdots + \mathrm{el}(nq+1)\,x^{nq}. </script>
+
+For the implicit Adams methods, l(x) is given by
+dl/dx = (x+1)<em>(x+2)</em>&hellip;<em>(x+nq-1)/factorial(nq-1),    l(-1) = 0.
+For the BDF methods, l(x) is given by
+l(x) = (x+1)</em>(x+2)<em> &hellip; </em>(x+nq)/K,
+where
+K = factorial(nq)*(1 + 1/2 + &hellip; + 1/nq).</dd>
+</dl>
+<dl>
+<dt>TESCO</dt>
+<dd>The TESCO array contains test constants used for the
+local error test and the selection of step size and/or order.
+At order nq, TESCO(k,nq) is used for the selection of step
+size at order nq - 1 if k = 1, at order nq if k = 2, and at order
+nq + 1 if k = 3.</dd>
+</dl>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dstoda.html">dstoda</a></li><li><a href="../proc/dstode.html">dstode</a></li><li><a href="../proc/dstodi.html">dstodi</a></li><li><a href="../proc/dstodpk.html">dstodpk</a></li><li><a href="../proc/dstoka.html">dstoka</a></li></ul>
+<div class="graph"><svg width="586pt" height="350pt"
+ viewBox="0 0 586 350" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 345.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dcfode.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-141.6" width="54" height="21.6"/><text x="27" y="-126.1">dcfode</text></a><a href="../proc/dstoda.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="93" y="-301.6" width="54" height="21.6"/><text x="120" y="-286.1">dstoda</text></a><path d="M112.6,-279.5C97.1,-252.4 57.8,-183.2 38.7,-149.6"/><polygon fill="#8a93a5" points="40.8,-148.4 35.3,-143.6 36.6,-150.9"/><a href="../proc/dstode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="93" y="-221.6" width="54" height="21.6"/><text x="120" y="-206.1">dstode</text></a><path d="M106.3,-199.7C91,-186.2 65.1,-163.4 47.3,-147.8"/><polygon fill="#8a93a5" points="49.1,-146.1 42.3,-143.3 45.9,-149.8"/><a href="../proc/dstodi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="93" y="-141.6" width="54" height="21.6"/><text x="120" y="-126.1">dstodi</text></a><path d="M92.7,-130.8C83.5,-130.8 73,-130.8 63.3,-130.8"/><polygon fill="#8a93a5" points="63.4,-128.4 56.4,-130.8 63.4,-133.3"/><a href="../proc/dstodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-91.6" width="59.9" height="21.6"/><text x="120" y="-76.1">dstodpk</text></a><path d="M98.8,-91.9C86.4,-98.7 70.4,-107.5 56.7,-115"/><polygon fill="#8a93a5" points="55.7,-112.8 50.7,-118.3 58,-117.1"/><a href="../proc/dstoka.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="93" y="-31.6" width="54" height="21.6"/><text x="120" y="-16.1">dstoka</text></a><path d="M109.9,-31.7C94.2,-50.7 61.8,-90 42.8,-112.9"/><polygon fill="#8a93a5" points="41.1,-111.1 38.5,-118.1 44.9,-114.2"/><a href="../proc/dlsoda~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="188.5" y="-341.6" width="54" height="21.6"/><text x="215.5" y="-326.1">dlsoda</text></a><path d="M188.5,-319.7C178.1,-315.2 166.1,-310.1 155,-305.4"/><polygon fill="#8a93a5" points="156,-303.1 148.6,-302.6 154.1,-307.6"/><a href="../proc/dlsodar~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="187" y="-301.6" width="57" height="21.6"/><text x="215.5" y="-286.1">dlsodar</text></a><path d="M186.7,-290.8C177,-290.8 165.9,-290.8 155.6,-290.8"/><polygon fill="#8a93a5" points="155.8,-288.4 148.8,-290.8 155.7,-293.3"/><a href="../proc/dlsode~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="188.5" y="-261.6" width="54" height="21.6"/><text x="215.5" y="-246.1">dlsode</text></a><path d="M188.5,-239.7C178.1,-235.2 166.1,-230.1 155,-225.4"/><polygon fill="#8a93a5" points="156,-223.1 148.6,-222.6 154.1,-227.6"/><a href="../proc/dlsodes~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="185.9" y="-221.6" width="59.2" height="21.6"/><text x="215.5" y="-206.1">dlsodes</text></a><path d="M185.4,-210.8C176,-210.8 165.4,-210.8 155.6,-210.8"/><polygon fill="#8a93a5" points="155.7,-208.4 148.7,-210.8 155.7,-213.3"/><a href="../proc/dlsodi~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="188.5" y="-181.6" width="54" height="21.6"/><text x="215.5" y="-166.1">dlsodi</text></a><path d="M188.5,-159.7C178.1,-155.2 166.1,-150.1 155,-145.4"/><polygon fill="#8a93a5" points="156,-143.1 148.6,-142.6 154.1,-147.6"/><a href="../proc/dlsodis~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="188.1" y="-141.6" width="54.9" height="21.6"/><text x="215.5" y="-126.1">dlsodis</text></a><path d="M187.7,-130.8C177.8,-130.8 166.3,-130.8 155.7,-130.8"/><polygon fill="#8a93a5" points="156,-128.4 149,-130.8 156,-133.3"/><a href="../proc/dlsoibt~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="188.5" y="-101.6" width="54" height="21.6"/><text x="215.5" y="-86.1">dlsoibt</text></a><path d="M188.5,-101.9C178.1,-106.4 166.1,-111.5 155,-116.2"/><polygon fill="#8a93a5" points="154.1,-114 148.6,-119 156,-118.5"/><a href="../proc/dlsodpk~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="185.9" y="-61.6" width="59.2" height="21.6"/><text x="215.5" y="-46.1">dlsodpk</text></a><path d="M185.4,-60.1C176.9,-62.9 167.4,-65.9 158.4,-68.8"/><polygon fill="#8a93a5" points="157.7,-66.4 151.8,-70.9 159.2,-71.1"/><a href="../proc/dlsodkr~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="187.4" y="-21.6" width="56.3" height="21.6"/><text x="215.5" y="-6.1">dlsodkr</text></a><path d="M187,-13.7C177.2,-14.8 166.1,-16 155.8,-17.1"/><polygon fill="#8a93a5" points="155.6,-14.6 148.9,-17.8 156.1,-19.5"/><a href="../proc/solver_dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="284.4" y="-341.6" width="200.1" height="21.6"/><text x="437.2" y="-326.1" fill="white">solver_dlsoda</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M291.6,-341.6H389.8V-320H291.6A7.2,7.2 0 0 1 284.4,-327.2V-334.4A7.2,7.2 0 0 1 291.6,-341.6Z"/><text x="337.1" y="-326.1" fill="white">odepack_solver</text></a><path d="M283.9,-330.8C272.3,-330.8 261,-330.8 251.2,-330.8"/><polygon fill="#8a93a5" points="251.5,-328.4 244.5,-330.8 251.5,-333.3"/><a href="../proc/solver_dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="282.2" y="-301.6" width="204.4" height="21.6"/><text x="437.2" y="-286.1" fill="white">solver_dlsodar</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M289.4,-301.6H387.7V-280H289.4A7.2,7.2 0 0 1 282.2,-287.2V-294.4A7.2,7.2 0 0 1 289.4,-301.6Z"/><text x="335" y="-286.1" fill="white">odepack_solver</text></a><path d="M282,-290.8C271.7,-290.8 261.7,-290.8 252.8,-290.8"/><polygon fill="#8a93a5" points="252.8,-288.4 245.8,-290.8 252.8,-293.3"/><a href="../proc/solver_dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="284.4" y="-261.6" width="200.1" height="21.6"/><text x="437.2" y="-246.1" fill="white">solver_dlsode</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M291.6,-261.6H389.8V-240H291.6A7.2,7.2 0 0 1 284.4,-247.2V-254.4A7.2,7.2 0 0 1 291.6,-261.6Z"/><text x="337.1" y="-246.1" fill="white">odepack_solver</text></a><path d="M283.9,-250.8C272.3,-250.8 261,-250.8 251.2,-250.8"/><polygon fill="#8a93a5" points="251.5,-248.4 244.5,-250.8 251.5,-253.3"/><a href="../proc/solver_dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="281.1" y="-221.6" width="206.6" height="21.6"/><text x="437.2" y="-206.1" fill="white">solver_dlsodes</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M288.3,-221.6H386.6V-200H288.3A7.2,7.2 0 0 1 281.1,-207.2V-214.4A7.2,7.2 0 0 1 288.3,-221.6Z"/><text x="333.9" y="-206.1" fill="white">odepack_solver</text></a><path d="M281.1,-210.8C271.4,-210.8 262.2,-210.8 253.8,-210.8"/><polygon fill="#8a93a5" points="254,-208.4 247,-210.8 254,-213.3"/><a href="../proc/solver_dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="286.6" y="-181.6" width="195.7" height="21.6"/><text x="437.2" y="-166.1" fill="white">solver_dlsodi</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M293.8,-181.6H392V-160H293.8A7.2,7.2 0 0 1 286.6,-167.2V-174.4A7.2,7.2 0 0 1 293.8,-181.6Z"/><text x="339.3" y="-166.1" fill="white">odepack_solver</text></a><path d="M286.3,-170.8C273.9,-170.8 261.9,-170.8 251.4,-170.8"/><polygon fill="#8a93a5" points="251.5,-168.4 244.5,-170.8 251.5,-173.3"/><a href="../proc/solver_dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="283.3" y="-141.6" width="202.2" height="21.6"/><text x="437.2" y="-126.1" fill="white">solver_dlsodis</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M290.5,-141.6H388.8V-120H290.5A7.2,7.2 0 0 1 283.3,-127.2V-134.4A7.2,7.2 0 0 1 290.5,-141.6Z"/><text x="336" y="-126.1" fill="white">odepack_solver</text></a><path d="M283,-130.8C271.8,-130.8 261,-130.8 251.5,-130.8"/><polygon fill="#8a93a5" points="251.7,-128.4 244.7,-130.8 251.7,-133.3"/><a href="../proc/solver_dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="284.8" y="-101.6" width="199.3" height="21.6"/><text x="437.2" y="-86.1" fill="white">solver_dlsoibt</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M292,-101.6H390.2V-80H292A7.2,7.2 0 0 1 284.8,-87.2V-94.4A7.2,7.2 0 0 1 292,-101.6Z"/><text x="337.5" y="-86.1" fill="white">odepack_solver</text></a><path d="M284.4,-90.8C272.6,-90.8 261.2,-90.8 251.2,-90.8"/><polygon fill="#8a93a5" points="251.4,-88.4 244.4,-90.8 251.4,-93.3"/><a href="../proc/solver_dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="281.1" y="-61.6" width="206.6" height="21.6"/><text x="437.2" y="-46.1" fill="white">solver_dlsodpk</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M288.3,-61.6H386.6V-40H288.3A7.2,7.2 0 0 1 281.1,-47.2V-54.4A7.2,7.2 0 0 1 288.3,-61.6Z"/><text x="333.9" y="-46.1" fill="white">odepack_solver</text></a><path d="M281.1,-50.8C271.4,-50.8 262.2,-50.8 253.8,-50.8"/><polygon fill="#8a93a5" points="254,-48.4 247,-50.8 254,-53.3"/><a href="../proc/solver_dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="282.6" y="-21.6" width="203.7" height="21.6"/><text x="437.2" y="-6.1" fill="white">solver_dlsodkr</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M289.8,-21.6H388V0H289.8A7.2,7.2 0 0 1 282.6,-7.2V-14.4A7.2,7.2 0 0 1 289.8,-21.6Z"/><text x="335.3" y="-6.1" fill="white">odepack_solver</text></a><path d="M282.5,-10.8C271.8,-10.8 261.5,-10.8 252.3,-10.8"/><polygon fill="#8a93a5" points="252.4,-8.4 245.4,-10.8 252.4,-13.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="523.7" y="-341.6" width="54" height="21.6"/><text x="550.7" y="-326.1" fill="white">...</text><path stroke-dasharray="5,2" d="M523.3,-330.8C514.5,-330.8 504,-330.8 492.9,-330.8"/><polygon fill="#8a93a5" points="493.2,-328.4 486.2,-330.8 493.2,-333.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="523.7" y="-301.6" width="54" height="21.6"/><text x="550.7" y="-286.1" fill="white">...</text><path stroke-dasharray="5,2" d="M523.3,-290.8C515.2,-290.8 505.6,-290.8 495.4,-290.8"/><polygon fill="#8a93a5" points="495.6,-288.4 488.6,-290.8 495.6,-293.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="523.7" y="-261.6" width="54" height="21.6"/><text x="550.7" y="-246.1" fill="white">...</text><path stroke-dasharray="5,2" d="M523.3,-250.8C514.5,-250.8 504,-250.8 492.9,-250.8"/><polygon fill="#8a93a5" points="493.2,-248.4 486.2,-250.8 493.2,-253.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="523.7" y="-221.6" width="54" height="21.6"/><text x="550.7" y="-206.1" fill="white">...</text><path stroke-dasharray="5,2" d="M523.3,-210.8C515.5,-210.8 506.3,-210.8 496.5,-210.8"/><polygon fill="#8a93a5" points="496.7,-208.4 489.7,-210.8 496.7,-213.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="523.7" y="-181.6" width="54" height="21.6"/><text x="550.7" y="-166.1" fill="white">...</text><path stroke-dasharray="5,2" d="M523.3,-170.8C514,-170.8 502.8,-170.8 490.9,-170.8"/><polygon fill="#8a93a5" points="491,-168.4 484,-170.8 491,-173.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="523.7" y="-141.6" width="54" height="21.6"/><text x="550.7" y="-126.1" fill="white">...</text><path stroke-dasharray="5,2" d="M523.3,-130.8C514.8,-130.8 504.7,-130.8 494,-130.8"/><polygon fill="#8a93a5" points="494.2,-128.4 487.2,-130.8 494.2,-133.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="523.7" y="-101.6" width="54" height="21.6"/><text x="550.7" y="-86.1" fill="white">...</text><path stroke-dasharray="5,2" d="M523.3,-90.8C514.4,-90.8 503.9,-90.8 492.6,-90.8"/><polygon fill="#8a93a5" points="492.8,-88.4 485.8,-90.8 492.8,-93.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="523.7" y="-61.6" width="54" height="21.6"/><text x="550.7" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M523.3,-50.8C515.5,-50.8 506.3,-50.8 496.5,-50.8"/><polygon fill="#8a93a5" points="496.7,-48.4 489.7,-50.8 496.7,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="523.7" y="-21.6" width="54" height="21.6"/><text x="550.7" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M523.3,-10.8C515.1,-10.8 505.4,-10.8 495.1,-10.8"/><polygon fill="#8a93a5" points="495.3,-8.4 488.3,-10.8 495.3,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dcfode (meth, elco, tesco)
+    <span class="k">integer</span>,<span class="k">intent</span>(in)          :: meth
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: elco(<span class="n">13</span>,<span class="n">12</span>)
+    <span class="k">real</span>(wp),<span class="k">intent</span>(out)   :: tesco(<span class="n">3</span>,<span class="n">12</span>)
+
+    <span class="k">integer</span>          :: i, ib, nq, nqm1, nqp1
+    <span class="k">real</span>(wp) :: agamq, fnq, fnqm1, pc(<span class="n">12</span>), pint, ragq, rqfac, rq1fac, tsign, xpin
+
+    <span class="k">select</span> <span class="k">case</span> (meth)
+    <span class="k">case</span> (<span class="n">1</span>)
+        elco(<span class="n">1</span>,<span class="n">1</span>) = <span class="n">1.0_wp</span>
+        elco(<span class="n">2</span>,<span class="n">1</span>) = <span class="n">1.0_wp</span>
+        tesco(<span class="n">1</span>,<span class="n">1</span>) = <span class="n">0.0_wp</span>
+        tesco(<span class="n">2</span>,<span class="n">1</span>) = <span class="n">2.0_wp</span>
+        tesco(<span class="n">1</span>,<span class="n">2</span>) = <span class="n">1.0_wp</span>
+        tesco(<span class="n">3</span>,<span class="n">12</span>) = <span class="n">0.0_wp</span>
+        pc(<span class="n">1</span>) = <span class="n">1.0_wp</span>
+        rqfac = <span class="n">1.0_wp</span>
+        <span class="k">do</span> nq = <span class="n">2</span>,<span class="n">12</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="c">! The PC array will contain the coefficients of the polynomial</span>
+            <span class="c">!     p(x) = (x+1)*(x+2)*...*(x+nq-1).</span>
+            <span class="c">! Initially, p(x) = 1.</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            rq1fac = rqfac
+            rqfac = rqfac/nq
+            nqm1 = nq - <span class="n">1</span>
+            fnqm1 = nqm1
+            nqp1 = nq + <span class="n">1</span>
+            <span class="c">! Form coefficients of p(x)*(x+nq-1). ----------------------------------</span>
+            pc(nq) = <span class="n">0.0_wp</span>
+            <span class="k">do</span> ib = <span class="n">1</span>,nqm1
+                i = nqp1 - ib
+                pc(i) = pc(i-<span class="n">1</span>) + fnqm1*pc(i)
+            <span class="k">end</span> <span class="k">do</span>
+            pc(<span class="n">1</span>) = fnqm1*pc(<span class="n">1</span>)
+            <span class="c">! Compute integral, -1 to 0, of p(x) and x*p(x). -----------------------</span>
+            pint = pc(<span class="n">1</span>)
+            xpin = pc(<span class="n">1</span>)/<span class="n">2.0_wp</span>
+            tsign = <span class="n">1.0_wp</span>
+            <span class="k">do</span> i = <span class="n">2</span>,nq
+                tsign = -tsign
+                pint = pint + tsign*pc(i)/i
+                xpin = xpin + tsign*pc(i)/(i+<span class="n">1</span>)
+            <span class="k">end</span> <span class="k">do</span>
+            <span class="c">! Store coefficients in ELCO and TESCO. --------------------------------</span>
+            elco(<span class="n">1</span>,nq) = pint*rq1fac
+            elco(<span class="n">2</span>,nq) = <span class="n">1.0_wp</span>
+            <span class="k">do</span> i = <span class="n">2</span>,nq
+                elco(i+<span class="n">1</span>,nq) = rq1fac*pc(i)/i
+            <span class="k">end</span> <span class="k">do</span>
+            agamq = rqfac*xpin
+            ragq = <span class="n">1.0_wp</span>/agamq
+            tesco(<span class="n">2</span>,nq) = ragq
+            <span class="k">if</span> (nq <span class="k">.lt.</span> <span class="n">12</span>) tesco(<span class="n">1</span>,nqp1) = ragq*rqfac/nqp1
+            tesco(<span class="n">3</span>,nqm1) = ragq
+        <span class="k">end</span> <span class="k">do</span>
+
+    <span class="k">case</span> (<span class="n">2</span>)
+        pc(<span class="n">1</span>) = <span class="n">1.0_wp</span>
+        rq1fac = <span class="n">1.0_wp</span>
+        <span class="k">do</span> nq = <span class="n">1</span>,<span class="n">5</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="c">! The PC array will contain the coefficients of the polynomial</span>
+            <span class="c">!     p(x) = (x+1)*(x+2)*...*(x+nq).</span>
+            <span class="c">! Initially, p(x) = 1.</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            fnq = nq
+            nqp1 = nq + <span class="n">1</span>
+            <span class="c">! Form coefficients of p(x)*(x+nq). ------------------------------------</span>
+            pc(nqp1) = <span class="n">0.0_wp</span>
+            <span class="k">do</span> ib = <span class="n">1</span>,nq
+                i = nq + <span class="n">2</span> - ib
+                pc(i) = pc(i-<span class="n">1</span>) + fnq*pc(i)
+            <span class="k">end</span> <span class="k">do</span>
+            pc(<span class="n">1</span>) = fnq*pc(<span class="n">1</span>)
+            <span class="c">! Store coefficients in ELCO and TESCO. --------------------------------</span>
+            <span class="k">do</span> i = <span class="n">1</span>,nqp1
+                elco(i,nq) = pc(i)/pc(<span class="n">2</span>)
+            <span class="k">end</span> <span class="k">do</span>
+            elco(<span class="n">2</span>,nq) = <span class="n">1.0_wp</span>
+            tesco(<span class="n">1</span>,nq) = rq1fac
+            tesco(<span class="n">2</span>,nq) = nqp1/elco(<span class="n">1</span>,nq)
+            tesco(<span class="n">3</span>,nq) = (nq+<span class="n">2</span>)/elco(<span class="n">1</span>,nq)
+            rq1fac = rq1fac/fnq
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">case</span> default
+        <span class="k">stop</span> <span class="s">'*dcfode* unknown value for meth'</span>
+    <span class="k">end</span> <span class="k">select</span>
+<span class="k">end</span> <span class="k">subroutine</span> dcfode</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

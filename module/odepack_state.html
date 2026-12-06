@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack_state &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a class="here" href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>Types</h4><ul><li><a href="../type/odepack_class.html"><span class="ico ico-t" title="derived type" aria-hidden="true">T</span>odepack_class</a></li></ul>
+<h4>Subroutines</h4><ul><li><a href="../proc/dsrcar~2.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>dsrcar</a></li><li><a href="../proc/dsrckr~2.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>dsrckr</a></li><li><a href="../proc/dsrcma~2.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>dsrcma</a></li><li><a href="../proc/dsrcms~2.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>dsrcms</a></li><li><a href="../proc/dsrcom~2.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>dsrcom</a></li><li><a href="../proc/dsrcpk~2.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>dsrcpk</a></li><li><a href="../proc/give_iwk.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>give_iwk</a></li><li><a href="../proc/take_iwk.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>take_iwk</a></li><li><a href="../proc/trim_iwk.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>trim_iwk</a></li><li><a href="../proc/call_krylov_psol.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_krylov_psol</a></li><li><a href="../proc/call_lsodes_jac.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_lsodes_jac</a></li><li><a href="../proc/call_lsodi_adda.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_lsodi_adda</a></li><li><a href="../proc/call_lsodi_jac.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_lsodi_jac</a></li><li><a href="../proc/call_lsodis_adda.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_lsodis_adda</a></li><li><a href="../proc/call_lsodis_jac.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_lsodis_jac</a></li><li><a href="../proc/call_lsodkr_jac.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_lsodkr_jac</a></li><li><a href="../proc/call_lsodpk_jac.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_lsodpk_jac</a></li><li><a href="../proc/call_lsoibt_adda.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_lsoibt_adda</a></li><li><a href="../proc/call_lsoibt_jac.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_lsoibt_jac</a></li><li><a href="../proc/call_ode_f.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_ode_f</a></li><li><a href="../proc/call_ode_g.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_ode_g</a></li><li><a href="../proc/call_ode_jac.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_ode_jac</a></li><li><a href="../proc/call_ode_res.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>call_ode_res</a></li><li><a href="../proc/clear_messages.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>clear_messages</a></li><li><a href="../proc/xerrwd~2.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>xerrwd</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><ul data-list="modules"></ul>
+<h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_state.f90.html">odepack_state.f90</a></div>
+<h1><span class="kind">module</span>odepack_state</h1>
+<div class="doc">
+<p>The internal state of the solvers (formerly COMMON blocks), and the
+routines that save and restore it (DSRC*).</p>
+</div>
+<h2 id="uses">Uses</h2>
+<ul class="chips"><li><a href="http://fortranwiki.org/fortran/show/iso_fortran_env">iso_fortran_env</a></li><li><a href="../module/odepack_kinds.html">odepack_kinds</a></li><li><a href="../module/odepack_callbacks.html">odepack_callbacks</a></li></ul>
+<div class="graph"><svg width="544pt" height="58pt"
+ viewBox="0 0 544 58" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 53.9)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../module/odepack_state.html" fill="white" stroke="none"><rect fill="#3657c9" stroke="#f0a868" stroke-width="2" rx="7.2" x="437.4" y="-40.6" width="99" height="21.6"/><text x="486.9" y="-25.1">odepack_state</text></a><a href="http://fortranwiki.org/fortran/show/iso_fortran_env" fill="white" stroke="none"><rect fill="#646d7e" rx="7.2" x="0" y="-40.6" width="104" height="21.6"/><text x="52" y="-25.1">iso_fortran_env</text></a><path d="M338.3,-49.8C260.2,-50 170.4,-42.4 112.7,-36.5"/><polygon fill="#8a93a5" points="113.2,-34.1 106,-35.8 112.7,-39"/><a href="../module/odepack_kinds.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="140" y="-21.6" width="101.1" height="21.6"/><text x="190.6" y="-6.1">odepack_kinds</text></a><path d="M436.6,-39.9C408.5,-44.8 372.5,-49.7 340.3,-49.8"/><path d="M338.3,-49.8C298.4,-49.9 254.4,-36.3 225.1,-25.1"/><polygon fill="#8a93a5" points="226.1,-22.8 218.7,-22.6 224.3,-27.4"/><a href="../module/odepack_callbacks.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="277.1" y="-21.6" width="124.2" height="21.6"/><text x="339.3" y="-6.1">odepack_callbacks</text></a><path d="M436.6,-23.4C428,-22.2 418.9,-21.1 409.9,-19.9"/><polygon fill="#8a93a5" points="410.4,-17.5 403.1,-19 409.8,-22.3"/><path d="M139.9,-17.7C131,-18.9 121.7,-20.2 112.6,-21.5"/><polygon fill="#8a93a5" points="112.4,-19.1 105.8,-22.5 113,-23.9"/><path d="M276.9,-10.8C268,-10.8 258.8,-10.8 249.9,-10.8"/><polygon fill="#8a93a5" points="250.1,-8.4 243.1,-10.8 250.1,-13.3"/></g>
+</svg>
+</div>
+<h2 id="used-by">Used by</h2>
+<ul class="chips"><li><a href="../module/m_odepack.html">M_odepack</a></li><li><a href="../module/odepack.html">odepack</a></li><li><a href="../module/odepack_core.html">odepack_core</a></li><li><a href="../module/odepack_dlsoda.html">odepack_dlsoda</a></li><li><a href="../module/odepack_dlsodar.html">odepack_dlsodar</a></li><li><a href="../module/odepack_dlsode.html">odepack_dlsode</a></li><li><a href="../module/odepack_dlsodes.html">odepack_dlsodes</a></li><li><a href="../module/odepack_dlsodi.html">odepack_dlsodi</a></li><li><a href="../module/odepack_dlsodis.html">odepack_dlsodis</a></li><li><a href="../module/odepack_dlsodkr.html">odepack_dlsodkr</a></li><li><a href="../module/odepack_dlsodpk.html">odepack_dlsodpk</a></li><li><a href="../module/odepack_dlsoibt.html">odepack_dlsoibt</a></li><li><a href="../module/odepack_drivers.html">odepack_drivers</a></li><li><a href="../module/odepack_interfaces.html">odepack_interfaces</a></li><li><a href="../module/odepack_krylov.html">odepack_krylov</a></li></ul>
+<div class="graph"><svg width="958pt" height="592pt"
+ viewBox="0 0 958 592" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 588.2)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../module/odepack_state.html" fill="white" stroke="none"><rect fill="#3657c9" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-274.4" width="99" height="21.6"/><text x="49.5" y="-258.9">odepack_state</text></a><a href="../module/m_odepack.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="868.3" y="-311.4" width="81.6" height="21.6"/><text x="909.1" y="-295.9">M_odepack</text></a><path d="M901.3,-311.8C874,-355.6 767.3,-515.3 629.7,-568.6"/><a href="../module/odepack_core.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="438.8" y="-312.4" width="96.1" height="21.6"/><text x="486.9" y="-296.9">odepack_core</text></a><path d="M872.5,-289.3C819.6,-273.9 717,-249.6 629.7,-261.6"/><a href="../module/odepack_drivers.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="722.5" y="-311.4" width="109.8" height="21.6"/><text x="777.4" y="-295.9">odepack_drivers</text></a><path d="M868.1,-300.6C859.6,-300.6 850.3,-300.6 841.2,-300.6"/><polygon fill="#8a93a5" points="841.3,-298.1 834.3,-300.6 841.3,-303"/><a href="../module/odepack.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="877.3" y="-253.4" width="63.5" height="21.6"/><text x="909.1" y="-237.9">odepack</text></a><path d="M877,-241.7C850.2,-240 810.7,-235.6 778.4,-223.6"/><path d="M776.4,-223.6C681.6,-188.3 770.9,-70.2 686.5,-14.6 643.6,13.7 621.9,-8.5 570.9,-14.6 533.2,-19 525.8,-34.6 487.9,-34.6"/><path d="M485.9,-34.6C354.2,-32.6 326.2,-74.5 199.5,-110.6"/><path d="M197.5,-110.6C128.1,-129 79.1,-208.2 59.7,-244.9"/><polygon fill="#8a93a5" points="57.7,-243.3 56.7,-250.6 62.1,-245.5"/><path d="M776.4,-223.6C744.8,-211.8 663.1,-257.3 629.7,-261.6"/><path d="M627.7,-261.6C592.1,-266.1 553,-277.9 525.2,-287.6"/><polygon fill="#8a93a5" points="524.5,-285.2 518.7,-289.8 526.2,-289.8"/><path d="M883.1,-253.8C862.5,-262.9 833.3,-276 810.9,-286"/><polygon fill="#8a93a5" points="810.1,-283.7 804.7,-288.8 812.1,-288.2"/><path d="M474.5,-290.5C429.5,-247.3 262.9,-92.6 199.5,-110.6"/><a href="../module/odepack_interfaces.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="135" y="-274.4" width="127.1" height="21.6"/><text x="198.5" y="-258.9">odepack_interfaces</text></a><path d="M438.4,-304.9C412.6,-306 380.2,-306.1 351.5,-302.6"/><a href="../module/odepack_krylov.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="298.1" y="-274.4" width="104.7" height="21.6"/><text x="350.5" y="-258.9">odepack_krylov</text></a><path d="M445.9,-290.3C431.1,-286.1 414.3,-281.3 398.9,-277"/><polygon fill="#8a93a5" points="399.9,-274.7 392.5,-275.2 398.6,-279.4"/><a href="../module/odepack_dlsoda.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="574.2" y="-431.4" width="109.1" height="21.6"/><text x="628.7" y="-415.9">odepack_dlsoda</text></a><path d="M485.9,-492.6C424.6,-502.8 412.7,-540.6 351.5,-530.6"/><path d="M584.1,-409.3C579.3,-406.9 574.8,-404 570.9,-400.6 543.6,-376.2 560.3,-352.9 534.9,-326.6 531.4,-322.9 527.2,-319.7 522.8,-316.8"/><polygon fill="#8a93a5" points="524.3,-314.9 517,-313.5 521.8,-319.1"/><path d="M590.3,-431.8C583.7,-434.3 577,-437.3 570.9,-440.6 553.1,-450.3 552,-457.7 534.9,-468.6 515.1,-481.2 511,-488.7 487.9,-492.6"/><path d="M485.9,-492.6C472.5,-494.8 387.3,-440.7 351.5,-416.6"/><a href="../module/odepack_dlsodar.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="572" y="-311.4" width="113.4" height="21.6"/><text x="628.7" y="-295.9">odepack_dlsodar</text></a><path d="M588.8,-311.8C582.6,-314.3 576.4,-317.2 570.9,-320.6 552.1,-332 554,-343.6 534.9,-354.6 501.2,-374 234.5,-471.6 199.5,-454.6"/><path d="M197.5,-454.6C125.3,-414.8 77.2,-323.1 58.8,-283"/><polygon fill="#8a93a5" points="61.1,-282 56,-276.6 56.6,-284"/><path d="M571.6,-301C562.3,-301 552.7,-301.1 543.4,-301.2"/><polygon fill="#8a93a5" points="543.5,-298.7 536.5,-301.2 543.5,-303.6"/><path d="M592.9,-311.9C555,-323.9 498.4,-341.3 487.9,-340.6"/><path d="M485.9,-340.6C423.9,-336.5 413.1,-310.1 351.5,-302.6"/><a href="../module/odepack_dlsode.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="574.2" y="-233.4" width="109.1" height="21.6"/><text x="628.7" y="-217.9">odepack_dlsode</text></a><path d="M594.8,-211.4C587,-208.6 578.6,-205.5 570.9,-202.6 472.2,-164.5 456.2,-124.9 351.5,-110.6"/><path d="M598.1,-233.9C589.1,-237.7 579.4,-242.4 570.9,-247.6 553.3,-258.2 552,-265.3 534.9,-276.6 529.6,-280.1 523.7,-283.5 518,-286.7"/><polygon fill="#8a93a5" points="517.2,-284.3 512.2,-289.7 519.5,-288.6"/><path d="M591.6,-233.9C519.5,-256.2 363.6,-304.1 351.5,-302.6"/><path d="M349.5,-302.6C312,-297.8 270.6,-286.5 240.8,-277.3"/><polygon fill="#8a93a5" points="241.6,-275 234.1,-275.3 240.1,-279.7"/><a href="../module/odepack_dlsodes.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="570.9" y="-85.4" width="115.6" height="21.6"/><text x="628.7" y="-69.9">odepack_dlsodes</text></a><path d="M596.1,-63.3C561.7,-51.5 508.9,-34.6 487.9,-34.6"/><path d="M620.4,-85.6C609.5,-102.2 588.3,-134.6 570.9,-162.6 544.3,-205.4 514.2,-256.4 498.6,-283.1"/><polygon fill="#8a93a5" points="496.6,-281.7 495.2,-289 500.8,-284.2"/><path d="M602,-85.8C546.5,-110.1 411.3,-169.4 298.1,-219.6 276.1,-229.3 251.4,-240.3 232.2,-248.9"/><polygon fill="#8a93a5" points="231.4,-246.6 226,-251.7 233.4,-251.1"/><a href="../module/odepack_dlsodi.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="576.3" y="-391.4" width="104.7" height="21.6"/><text x="628.7" y="-375.9">odepack_dlsodi</text></a><path d="M485.9,-454.6C463.5,-461.7 459.4,-467.2 438.8,-478.6 399.3,-500.4 396.1,-537.9 351.5,-530.6"/><path d="M349.5,-530.6C275.7,-518.5 265.2,-490.3 199.5,-454.6"/><path d="M588.8,-369.3C582.6,-366.9 576.4,-363.9 570.9,-360.6 552.1,-349.1 552.8,-339.4 534.9,-326.6 530,-323.1 524.6,-319.8 519.3,-316.7"/><polygon fill="#8a93a5" points="520.7,-314.7 513.4,-313.6 518.4,-319"/><path d="M589.6,-391.9C583.2,-394.4 576.7,-397.3 570.9,-400.6 552.8,-410.9 552.3,-419.1 534.9,-430.6 515.3,-443.5 510.2,-447.4 487.9,-454.6"/><path d="M485.9,-454.6C426.7,-473.5 403,-451.2 351.5,-416.6"/><path d="M349.5,-416.6C291,-377.2 236.8,-312.2 212.7,-281.1"/><polygon fill="#8a93a5" points="214.9,-280 208.7,-275.9 211,-282.9"/><a href="../module/odepack_dlsodis.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="573.1" y="-351.4" width="111.2" height="21.6"/><text x="628.7" y="-335.9">odepack_dlsodis</text></a><path d="M590.6,-351.8C583.9,-354.3 577.1,-357.3 570.9,-360.6 553.3,-370 552.6,-378.3 534.9,-387.6 467.5,-422.6 266.1,-491.2 199.5,-454.6"/><path d="M587.3,-329.3C571.3,-324.8 552.9,-319.7 536.2,-315.1"/><polygon fill="#8a93a5" points="537.1,-312.8 529.7,-313.2 535.8,-317.5"/><path d="M572.9,-342.2C547,-342.6 515.8,-342.4 487.9,-340.6"/><a href="../module/odepack_dlsodkr.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="572.4" y="-193.4" width="112.7" height="21.6"/><text x="628.7" y="-177.9">odepack_dlsodkr</text></a><path d="M611.4,-171.3C593.5,-159.6 563.5,-141.6 534.9,-132.6 456.6,-107.8 433.2,-118.1 351.5,-110.6"/><path d="M349.5,-110.6C283.3,-102.9 263.6,-92.3 199.5,-110.6"/><path d="M587.3,-193.8C581.5,-196.2 575.9,-199.1 570.9,-202.6 554.2,-214.1 519.6,-258.8 500.8,-284"/><polygon fill="#8a93a5" points="499,-282.3 496.8,-289.4 503,-285.2"/><path d="M571.9,-192.6C506.4,-204.4 394.2,-224.9 298.1,-243.6 286.5,-245.8 274.2,-248.3 262.4,-250.7"/><polygon fill="#8a93a5" points="262.1,-248.2 255.7,-252 263.1,-253"/><a href="../module/odepack_dlsodpk.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="570.9" y="-45.4" width="115.6" height="21.6"/><text x="628.7" y="-29.9">odepack_dlsodpk</text></a><path d="M570.5,-34.6C545.2,-34.6 515.1,-34.6 487.9,-34.6"/><path d="M582.8,-45.8C578.4,-48.2 574.3,-51.1 570.9,-54.6 506.7,-119.7 492.1,-235.9 488.8,-282"/><polygon fill="#8a93a5" points="486.4,-281.8 488.4,-288.9 491.3,-282.1"/><path d="M586.7,-45.8C521.9,-64.7 393.3,-107.2 298.1,-169.6 264.7,-191.5 232.5,-225.4 214.4,-245.9"/><polygon fill="#8a93a5" points="212.6,-244.3 209.8,-251.2 216.3,-247.5"/><a href="../module/odepack_dlsoibt.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="574.5" y="-471.4" width="108.4" height="21.6"/><text x="628.7" y="-455.9">odepack_dlsoibt</text></a><path d="M485.9,-530.6C426.6,-537.6 410.4,-540.2 351.5,-530.6"/><path d="M582.8,-449.4C578.4,-447 574.3,-444.1 570.9,-440.6 533.9,-402.4 568.9,-367.4 534.9,-326.6 531.9,-323 528.3,-319.9 524.5,-317.2"/><polygon fill="#8a93a5" points="525.8,-315.1 518.6,-313.5 523.2,-319.3"/><path d="M613.2,-471.6C588.9,-489.2 537.7,-522.5 487.9,-530.6"/><path d="M485.9,-530.6C461,-534.6 396.2,-525 298.1,-430.6 252,-386.2 220.1,-315.8 206.6,-282.3"/><polygon fill="#8a93a5" points="209,-281.7 204.2,-276.1 204.5,-283.5"/><path d="M775.1,-311.6C769.1,-356.6 739.4,-526.4 629.7,-568.6"/><path d="M627.7,-568.6C512,-613 473.8,-550.6 351.5,-530.6"/><path d="M745.4,-289.3C709.3,-276.7 651.9,-258.5 629.7,-261.6"/><path d="M769.1,-311.8C755.4,-332.3 723.6,-375.8 686.5,-400.6 683.6,-402.5 680.5,-404.3 677.3,-405.9"/><polygon fill="#8a93a5" points="676.4,-403.6 671.1,-408.7 678.5,-408"/><path d="M722.2,-300.6C713,-300.6 703.3,-300.6 693.9,-300.6"/><polygon fill="#8a93a5" points="694.2,-298.1 687.2,-300.6 694.2,-303"/><path d="M758.8,-289.4C740.9,-278.2 712.3,-260.8 686.5,-247.6 679.5,-244 671.9,-240.4 664.6,-237.2"/><polygon fill="#8a93a5" points="665.6,-234.9 658.3,-234.4 663.7,-239.4"/><path d="M765.5,-289.7C753.9,-277.6 735.4,-257.3 722.5,-237.6 702.3,-206.6 704.5,-194.8 686.5,-162.6 672.5,-137.6 654.2,-110 642.2,-92.5"/><polygon fill="#8a93a5" points="644.4,-91.3 638.4,-86.9 640.3,-94.1"/><path d="M762.1,-311.7C744.9,-324.8 714.9,-346.4 686.5,-360.6 682.5,-362.6 678.2,-364.5 673.8,-366.3"/><polygon fill="#8a93a5" points="673.1,-363.9 667.4,-368.8 674.8,-368.5"/><path d="M735.1,-311.8C717.7,-316.6 697.3,-322.1 679.1,-327.1"/><polygon fill="#8a93a5" points="678.5,-324.7 672.3,-328.9 679.7,-329.5"/><path d="M766.7,-289.5C745.6,-265.2 696.1,-208.9 686.5,-202.6 683.6,-200.7 680.5,-198.9 677.3,-197.3"/><polygon fill="#8a93a5" points="678.4,-195.1 671.1,-194.5 676.4,-199.6"/><path d="M763.6,-289.4C751.1,-277.7 732.5,-258.3 722.5,-237.6 686.4,-163 740.7,-117.3 686.5,-54.6 685.3,-53.2 683.9,-51.8 682.5,-50.6"/><polygon fill="#8a93a5" points="684.2,-48.8 677.1,-46.7 681.3,-52.8"/><path d="M772.2,-311.8C761.8,-338.1 732.2,-404.4 686.5,-440.6 684.2,-442.4 681.7,-444.1 679.1,-445.6"/><polygon fill="#8a93a5" points="678.4,-443.2 673.3,-448.6 680.7,-447.5"/><path d="M134.7,-263.6C125.9,-263.6 116.8,-263.6 108,-263.6"/><polygon fill="#8a93a5" points="108.2,-261.1 101.2,-263.6 108.2,-266"/><path d="M340.4,-252.4C311,-216.2 218.7,-105.1 199.5,-110.6"/><path d="M297.9,-263.6C289.1,-263.6 279.9,-263.6 270.7,-263.6"/><polygon fill="#8a93a5" points="270.9,-261.1 263.9,-263.6 270.9,-266"/></g>
+</svg>
+</div>
+<h2 id="types">Types</h2>
+<div class="item" id="type-odepack_class"><h3><a href="../type/odepack_class.html">odepack_class</a></h3>
+<p>The state of one integration: the former COMMON blocks, default-initialized
+to zero (as the static COMMON storage was). Each solver has its own.</p>
+</div>
+<h2 id="subroutines">Subroutines</h2>
+<div class="item" id="proc-dsrcar"><h3><a href="../proc/dsrcar~2.html">dsrcar</a><span class="attr attr-recursive" title="May call itself">recursive</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dsrcar(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-inout" title="intent(inout)">Rsav</span>, <span class="intent attr-inout" title="intent(inout)">Isav</span>, <span class="intent attr-in" title="intent(in)">Job</span>)</div>
+<p>This routine saves or restores (depending on JOB) the contents of
+the Common blocks DLS001, type(dlsa01)::DLSA, DLSR01, which are used
+internally by one or more ODEPACK solvers.</p>
+</div>
+<div class="item" id="proc-dsrckr"><h3><a href="../proc/dsrckr~2.html">dsrckr</a><span class="attr attr-recursive" title="May call itself">recursive</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dsrckr(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-inout" title="intent(inout)">Rsav</span>, <span class="intent attr-inout" title="intent(inout)">Isav</span>, <span class="intent attr-in" title="intent(in)">Job</span>)</div>
+<p>This routine saves or restores (depending on JOB) the contents of
+the Common blocks DLS001, DLSR01, DLPK01, which
+are used internally by the DLSODKR solver.</p>
+</div>
+<div class="item" id="proc-dsrcma"><h3><a href="../proc/dsrcma~2.html">dsrcma</a><span class="attr attr-recursive" title="May call itself">recursive</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dsrcma(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-inout" title="intent(inout)">Rsav</span>, <span class="intent attr-inout" title="intent(inout)">Isav</span>, <span class="intent attr-in" title="intent(in)">Job</span>)</div>
+<p>This routine saves or restores (depending on JOB) the contents of
+the Common blocks DLS001, type(DLSA01)::DLSA, which are used
+internally by one or more ODEPACK solvers.</p>
+</div>
+<div class="item" id="proc-dsrcms"><h3><a href="../proc/dsrcms~2.html">dsrcms</a><span class="attr attr-recursive" title="May call itself">recursive</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dsrcms(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-inout" title="intent(inout)">rsav</span>, <span class="intent attr-inout" title="intent(inout)">isav</span>, <span class="intent attr-in" title="intent(in)">job</span>)</div>
+<p>This routine saves or restores (depending on JOB) the contents of
+the Common blocks DLS001, DLSS01, which are used
+internally by one or more ODEPACK solvers.</p>
+</div>
+<div class="item" id="proc-dsrcom"><h3><a href="../proc/dsrcom~2.html">dsrcom</a><span class="attr attr-recursive" title="May call itself">recursive</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dsrcom(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-inout" title="intent(inout)">rsav</span>, <span class="intent attr-inout" title="intent(inout)">isav</span>, <span class="intent attr-in" title="intent(in)">job</span>)</div>
+<p>dsrcom(3f) - [M_odepack] Save/restore ODEPACK COMMON blocks.</p>
+</div>
+<div class="item" id="proc-dsrcpk"><h3><a href="../proc/dsrcpk~2.html">dsrcpk</a><span class="attr attr-recursive" title="May call itself">recursive</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dsrcpk(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-inout" title="intent(inout)">rsav</span>, <span class="intent attr-inout" title="intent(inout)">isav</span>, <span class="intent attr-in" title="intent(in)">job</span>)</div>
+<p>This routine saves or restores (depending on JOB) the contents of
+the internal types used internally by the DLSODPK solver.</p>
+</div>
+<div class="item" id="proc-give_iwk"><h3><a href="../proc/give_iwk.html">give_iwk</a></h3>
+<div class="sig"><span class="k">subroutine</span> give_iwk(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-inout" title="intent(inout)">iwk</span>)</div>
+<p>Put the integer work space back (after take_iwk).</p>
+</div>
+<div class="item" id="proc-take_iwk"><h3><a href="../proc/take_iwk.html">take_iwk</a></h3>
+<div class="sig"><span class="k">subroutine</span> take_iwk(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-in" title="intent(in)">n</span>, <span class="intent attr-out" title="intent(out)">iwk</span>)</div>
+<p>The integer work space of the sparse solvers, with at least n elements
+(the contents kept, new elements 0), moved out of the solver state for a
+call (as an argument next to me, it must not stay in me). give_iwk puts
+it back.</p>
+</div>
+<div class="item" id="proc-trim_iwk"><h3><a href="../proc/trim_iwk.html">trim_iwk</a></h3>
+<div class="sig"><span class="k">subroutine</span> trim_iwk(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-in" title="intent(in)">n</span>)</div>
+<p>Shrink the integer work space to n elements (after the preprocessing,
+which needs all the space there is, the rest of the solution needs only
+LRAT*LENWK).</p>
+</div>
+<div class="item" id="proc-call_krylov_psol"><h3><a href="../proc/call_krylov_psol.html">call_krylov_psol</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_krylov_psol(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)</div>
+<p>Call the user routine with interface krylov_psol (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-call_lsodes_jac"><h3><a href="../proc/call_lsodes_jac.html">call_lsodes_jac</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodes_jac(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, j, ian, jan, pdj)</div>
+<p>Call the user routine with interface lsodes_jac (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-call_lsodi_adda"><h3><a href="../proc/call_lsodi_adda.html">call_lsodi_adda</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodi_adda(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, ml, mu, p, nrowp)</div>
+<p>Call the user routine with interface lsodi_adda (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-call_lsodi_jac"><h3><a href="../proc/call_lsodi_jac.html">call_lsodi_jac</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodi_jac(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, s, ml, mu, p, nrowp)</div>
+<p>Call the user routine with interface lsodi_jac (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-call_lsodis_adda"><h3><a href="../proc/call_lsodis_adda.html">call_lsodis_adda</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodis_adda(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, j, ia, ja, p)</div>
+<p>Call the user routine with interface lsodis_adda (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-call_lsodis_jac"><h3><a href="../proc/call_lsodis_jac.html">call_lsodis_jac</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodis_jac(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, s, j, ia, ja, pdj)</div>
+<p>Call the user routine with interface lsodis_jac (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-call_lsodkr_jac"><h3><a href="../proc/call_lsodkr_jac.html">call_lsodkr_jac</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodkr_jac(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)</div>
+<p>Call the user routine with interface lsodkr_jac (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-call_lsodpk_jac"><h3><a href="../proc/call_lsodpk_jac.html">call_lsodpk_jac</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodpk_jac(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)</div>
+<p>Call the user routine with interface lsodpk_jac (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-call_lsoibt_adda"><h3><a href="../proc/call_lsoibt_adda.html">call_lsoibt_adda</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_lsoibt_adda(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, mb, nb, pa, pb, pc)</div>
+<p>Call the user routine with interface lsoibt_adda (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-call_lsoibt_jac"><h3><a href="../proc/call_lsoibt_jac.html">call_lsoibt_jac</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_lsoibt_jac(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, s, mb, nb, pa, pb, pc)</div>
+<p>Call the user routine with interface lsoibt_jac (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-call_ode_f"><h3><a href="../proc/call_ode_f.html">call_ode_f</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_ode_f(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, ydot)</div>
+<p>Call the user routine with interface ode_f (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-call_ode_g"><h3><a href="../proc/call_ode_g.html">call_ode_g</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_ode_g(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, ng, gout)</div>
+<p>Call the user routine with interface ode_g (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-call_ode_jac"><h3><a href="../proc/call_ode_jac.html">call_ode_jac</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_ode_jac(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, ml, mu, pd, nrowpd)</div>
+<p>Call the user routine with interface ode_jac (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-call_ode_res"><h3><a href="../proc/call_ode_res.html">call_ode_res</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_ode_res(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, s, r, ires)</div>
+<p>Call the user routine with interface ode_res (by default: the stored routine, user_<interface>).</p>
+</div>
+<div class="item" id="proc-clear_messages"><h3><a href="../proc/clear_messages.html">clear_messages</a><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">subroutine</span> clear_messages(<span class="intent attr-inout" title="intent(inout)">me</span>)</div>
+<p>Forget the messages recorded so far.</p>
+</div>
+<div class="item" id="proc-xerrwd"><h3><a href="../proc/xerrwd~2.html">xerrwd</a><span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> xerrwd(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-in" title="intent(in)">Msg</span>, <span class="intent attr-in" title="intent(in)">Nmes</span>, <span class="intent attr-in" title="intent(in)">Nerr</span>, <span class="intent attr-in" title="intent(in)">Level</span>, <span class="intent attr-in" title="intent(in)">Ni</span>, <span class="intent attr-in" title="intent(in)">I1</span>, <span class="intent attr-in" title="intent(in)">I2</span>, <span class="intent attr-in" title="intent(in)">Nr</span>, <span class="intent attr-in" title="intent(in)">R1</span>, <span class="intent attr-in" title="intent(in)">R2</span>)</div>
+<p>Record a message (and print it, if mesflg /= 0): the text of Msg,
+followed by the integer values I1, I2 (Ni of them) and the real values R1,
+R2 (Nr of them), as XERRWD printed them. (The program is never stopped:
+with Level = 2, XERRWD stopped it.)</p>
+</div>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

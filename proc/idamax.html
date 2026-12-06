@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>idamax &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#result">Result</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_linalg.f90.html">odepack_linalg.F90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_linalg.html">odepack_linalg</a></div>
+<h1><span class="kind">function</span>idamax<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> integer <span class="k">function</span> idamax(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-in" title="intent(in)">Dx</span>, <span class="intent attr-in" title="intent(in)">Incx</span>)</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-n"><td class="name">N</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-dx"><td class="name">Dx</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-incx"><td class="name">Incx</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-idamax"><td class="name">idamax</td><td class="type">integer</td><td class="attributes"><span class="attr attr-private">private</span></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+<h3 id="name">NAME</h3>
+<p>idamax(3f) - [M_odepack::matrix] Find the smallest index of that
+ component of a vector having the maximum magnitude.</p>
+<h3 id="synopsis">SYNOPSIS</h3>
+<div class="codehilite"><pre><code>function idamax(n,dx,incx)
+integer                  :: idamax
+integer,intent(in)       :: n
+real(kind=dp),intent(in) :: dx(*)
+integer , intent(in)     :: incx
+</code></pre></div>
+<h3 id="description">DESCRIPTION</h3>
+<p>Find smallest index of maximum magnitude of double precision DX.
+  IDAMAX = first I, I = 1 to N, to maximize ABS(DX(IX+(I-1)<em>INCX)),
+  where IX = 1 if INCX .GE. 0, else IX = 1+(1-N)</em>INCX.</p>
+<h3 id="options">OPTIONS</h3>
+<dl>
+<dt>N</dt>
+<dd>number of elements in input vector(s)</dd>
+<dt>DX</dt>
+<dd>double precision vector with N elements</dd>
+<dt>INCX</dt>
+<dd>storage spacing between elements of DX</dd>
+</dl>
+<h3 id="returns">RETURNS</h3>
+<dl>
+<dt>IDAMAX</dt>
+<dd>smallest index (zero if N .LE. 0)</dd>
+</dl>
+<h3 id="references">REFERENCES</h3>
+<h4 id="b-l-a-s-subprogram">B L A S  Subprogram</h4>
+<p>C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.
+   Krogh, Basic linear algebra subprograms for Fortran
+   usage, Algorithm No. 539, Transactions on Mathematical
+   Software 5, 3 (September 1979), pp. 308-323.</p>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dgbfa.html">dgbfa</a></li><li><a href="../proc/dgefa.html">dgefa</a></li><li><a href="../proc/dspiom.html">dspiom</a></li></ul>
+<div class="graph"><svg width="438pt" height="310pt"
+ viewBox="0 0 438 310" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 305.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/idamax.html" fill="white" stroke="none"><rect fill="#0b7285" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-181.6" width="56.3" height="21.6"/><text x="28.2" y="-166.1">idamax</text></a><a href="../proc/dspiom.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="92.3" y="-261.6" width="56.3" height="21.6"/><text x="120.5" y="-246.1">dspiom</text></a><path d="M106.9,-239.7C91.7,-226.2 66,-203.4 48.3,-187.8"/><polygon fill="#8a93a5" points="50.2,-186.2 43.3,-183.4 46.9,-189.8"/><a href="../proc/dgbfa.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="93.5" y="-181.6" width="54" height="21.6"/><text x="120.5" y="-166.1">dgbfa</text></a><path d="M93.3,-170.8C84.6,-170.8 74.8,-170.8 65.5,-170.8"/><polygon fill="#8a93a5" points="65.6,-168.4 58.6,-170.8 65.6,-173.3"/><a href="../proc/dgefa.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="93.5" y="-141.6" width="54" height="21.6"/><text x="120.5" y="-126.1">dgefa</text></a><path d="M94.3,-141.9C84.7,-146.2 73.7,-151.1 63.4,-155.6"/><polygon fill="#8a93a5" points="62.5,-153.3 57.1,-158.4 64.5,-157.8"/><a href="../proc/dstodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="184.6" y="-301.6" width="59.9" height="21.6"/><text x="214.6" y="-286.1">dstodpk</text></a><path d="M187.9,-279.7C177.7,-275.2 165.9,-270.1 155,-265.4"/><polygon fill="#8a93a5" points="156.1,-263.2 148.7,-262.6 154.1,-267.7"/><a href="../proc/dstoka.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="187.6" y="-261.6" width="54" height="21.6"/><text x="214.6" y="-246.1">dstoka</text></a><path d="M187.4,-250.8C178,-250.8 167.3,-250.8 157.2,-250.8"/><polygon fill="#8a93a5" points="157.5,-248.4 150.5,-250.8 157.5,-253.3"/><a href="../proc/dainvg.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="187.6" y="-141.6" width="54" height="21.6"/><text x="214.6" y="-126.1">dainvg</text></a><path d="M187.9,-141.9C177.7,-146.4 165.9,-151.5 155,-156.2"/><polygon fill="#8a93a5" points="154.1,-153.9 148.7,-159 156.1,-158.4"/><path d="M187.4,-130.8C177.7,-130.8 166.5,-130.8 156.1,-130.8"/><polygon fill="#8a93a5" points="156.2,-128.4 149.2,-130.8 156.2,-133.3"/><a href="../proc/dprepj.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="187.6" y="-101.6" width="54" height="21.6"/><text x="214.6" y="-86.1">dprepj</text></a><path d="M195.9,-102C192.1,-104.7 188.1,-107.7 184.6,-110.8 166.7,-126.6 166.3,-134.7 148.6,-150.8 147.2,-152 145.8,-153.3 144.3,-154.5"/><polygon fill="#8a93a5" points="142.9,-152.5 138.9,-158.8 145.9,-156.4"/><path d="M187.9,-101.9C177.7,-106.4 165.9,-111.5 155,-116.2"/><polygon fill="#8a93a5" points="154.1,-113.9 148.7,-119 156.1,-118.4"/><a href="../proc/dprepji.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="187.6" y="-221.6" width="54" height="21.6"/><text x="214.6" y="-206.1">dprepji</text></a><path d="M187.9,-199.7C177.7,-195.2 165.9,-190.1 155,-185.4"/><polygon fill="#8a93a5" points="156.1,-183.2 148.7,-182.6 154.1,-187.7"/><path d="M195.9,-199.6C192.1,-196.9 188.1,-193.9 184.6,-190.8 166.7,-175 166.3,-166.9 148.6,-150.8 147.2,-149.6 145.8,-148.3 144.3,-147.1"/><polygon fill="#8a93a5" points="145.9,-145.2 138.9,-142.8 142.9,-149.1"/><a href="../proc/dprja.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="187.6" y="-181.6" width="54" height="21.6"/><text x="214.6" y="-166.1">dprja</text></a><path d="M187.4,-170.8C177.7,-170.8 166.5,-170.8 156.1,-170.8"/><polygon fill="#8a93a5" points="156.2,-168.4 149.2,-170.8 156.2,-173.3"/><path d="M187.9,-159.7C177.7,-155.2 165.9,-150.1 155,-145.4"/><polygon fill="#8a93a5" points="156.1,-143.2 148.7,-142.6 154.1,-147.7"/><a href="../proc/daigbt.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="187.6" y="-61.6" width="54" height="21.6"/><text x="214.6" y="-46.1">daigbt</text></a><path d="M196.4,-62C192.4,-64.8 188.3,-67.8 184.6,-70.8 168,-84.3 150.5,-101.2 138.1,-113.6"/><polygon fill="#8a93a5" points="136.4,-111.9 133.2,-118.6 139.9,-115.3"/><a href="../proc/dpjibt.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="187.6" y="-21.6" width="54" height="21.6"/><text x="214.6" y="-6.1">dpjibt</text></a><path d="M194.9,-22C191.3,-24.7 187.7,-27.6 184.6,-30.8 160.8,-55.6 141.1,-90.8 130.3,-112.1"/><polygon fill="#8a93a5" points="128.2,-110.9 127.3,-118.2 132.6,-113"/><a href="../proc/dlsodpk~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="280.5" y="-301.6" width="59.2" height="21.6"/><text x="310.2" y="-286.1">dlsodpk</text></a><path d="M280.1,-290.8C271.6,-290.8 262.2,-290.8 253.3,-290.8"/><polygon fill="#8a93a5" points="253.5,-288.4 246.5,-290.8 253.5,-293.3"/><a href="../proc/dlsodkr~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="282" y="-261.6" width="56.3" height="21.6"/><text x="310.2" y="-246.1">dlsodkr</text></a><path d="M281.6,-250.8C271.8,-250.8 260.7,-250.8 250.4,-250.8"/><polygon fill="#8a93a5" points="250.5,-248.4 243.5,-250.8 250.5,-253.3"/><a href="../proc/dlsodi~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="283.2" y="-141.6" width="54" height="21.6"/><text x="310.2" y="-126.1">dlsodi</text></a><path d="M283.1,-130.8C272.9,-130.8 261.1,-130.8 250.3,-130.8"/><polygon fill="#8a93a5" points="250.3,-128.4 243.3,-130.8 250.3,-133.3"/><a href="../proc/dlsoibt~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="283.2" y="-61.6" width="54" height="21.6"/><text x="310.2" y="-46.1">dlsoibt</text></a><path d="M283.1,-50.8C272.9,-50.8 261.1,-50.8 250.3,-50.8"/><polygon fill="#8a93a5" points="250.3,-48.4 243.3,-50.8 250.3,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="375.8" y="-301.6" width="54" height="21.6"/><text x="402.8" y="-286.1" fill="white">...</text><path stroke-dasharray="5,2" d="M375.5,-290.8C367.2,-290.8 357.7,-290.8 348.6,-290.8"/><polygon fill="#8a93a5" points="348.7,-288.4 341.7,-290.8 348.7,-293.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="375.8" y="-261.6" width="54" height="21.6"/><text x="402.8" y="-246.1" fill="white">...</text><path stroke-dasharray="5,2" d="M375.5,-250.8C366.6,-250.8 356.4,-250.8 346.8,-250.8"/><polygon fill="#8a93a5" points="347.1,-248.4 340.1,-250.8 347.1,-253.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="375.8" y="-141.6" width="54" height="21.6"/><text x="402.8" y="-126.1" fill="white">...</text><path stroke-dasharray="5,2" d="M375.5,-130.8C366.3,-130.8 355.8,-130.8 346,-130.8"/><polygon fill="#8a93a5" points="346.1,-128.4 339.1,-130.8 346.1,-133.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="375.8" y="-61.6" width="54" height="21.6"/><text x="402.8" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M375.5,-50.8C366.3,-50.8 355.8,-50.8 346,-50.8"/><polygon fill="#8a93a5" points="346.1,-48.4 339.1,-50.8 346.1,-53.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">function</span> idamax(N,Dx,Incx)
+    <span class="c">!</span>
+    <span class="k">integer</span>                  :: idamax
+    <span class="k">integer</span>,<span class="k">intent</span>(in)       :: N
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: Dx(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(in)       :: Incx
+    <span class="c">!</span>
+    <span class="k">real</span>(wp)            :: dmax , xmag
+    <span class="k">integer</span>                  :: i , ix
+    <span class="c">!</span>
+    idamax = <span class="n">0</span>
+    <span class="k">if</span> (n &lt;= <span class="n">0</span>) <span class="k">return</span>
+    idamax = <span class="n">1</span>
+    <span class="k">if</span> (n == <span class="n">1</span>) <span class="k">return</span>
+
+    <span class="k">if</span> (incx /= <span class="n">1</span>) <span class="k">then</span>
+        <span class="c">!</span>
+        <span class="c">!     Code for increments not equal to 1.</span>
+        <span class="c">!</span>
+        ix = <span class="n">1</span>
+        <span class="k">if</span> (incx &lt; <span class="n">0</span>) ix = (-n+<span class="n">1</span>)*incx + <span class="n">1</span>
+        dmax = <span class="k">abs</span>(dx(ix))
+        ix = ix + incx
+        <span class="k">do</span> i = <span class="n">2</span>,n
+            xmag = <span class="k">abs</span>(dx(ix))
+            <span class="k">if</span> (xmag &gt; dmax) <span class="k">then</span>
+                idamax = i
+                dmax = xmag
+            <span class="k">end</span> <span class="k">if</span>
+            ix = ix + incx
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">else</span>
+        <span class="c">!</span>
+        <span class="c">!     Code for increments equal to 1.</span>
+        <span class="c">!</span>
+        dmax = <span class="k">abs</span>(dx(<span class="n">1</span>))
+        <span class="k">do</span> i = <span class="n">2</span>,n
+            xmag = <span class="k">abs</span>(dx(i))
+            <span class="k">if</span> (xmag &gt; dmax) <span class="k">then</span>
+                idamax = i
+                dmax = xmag
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+<span class="k">end</span> <span class="k">function</span> idamax</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

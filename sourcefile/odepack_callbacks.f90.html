@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack_callbacks.f90 &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a class="here" href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4><a href="../lists/files.html">Source Files</a></h4><ul data-list="files"></ul>
+<h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<h1><span class="kind">file</span>odepack_callbacks.f90</h1>
+<h2 id="contents">Contents</h2>
+<div class="item" id="module-odepack_callbacks"><h3><a href="../module/odepack_callbacks.html">odepack_callbacks</a><span class="attr attr-private">private</span></h3>
+<p>Interfaces of the user-supplied routines of the original calling sequences
+(F, JAC, RES, ADDA, G, PSOL).</p>
+</div>
+<h2 id="files-this-one-depends-on">Files this one depends on</h2>
+<div class="graph"><svg width="317pt" height="30pt"
+ viewBox="0 0 317 30" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 25.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_callbacks.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="163.1" y="-21.6" width="145.9" height="21.6"/><text x="236.1" y="-6.1">odepack_callbacks.f90</text></a><a href="../sourcefile/odepack_kinds.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="0" y="-21.6" width="127.1" height="21.6"/><text x="63.6" y="-6.1">odepack_kinds.F90</text></a><path d="M162.3,-10.8C153.5,-10.8 144.5,-10.8 135.8,-10.8"/><polygon fill="#8a93a5" points="136,-8.4 129,-10.8 136,-13.3"/></g>
+</svg>
+</div>
+<h2 id="files-that-depend-on-this-one">Files that depend on this one</h2>
+<div class="graph"><svg width="1292pt" height="622pt"
+ viewBox="0 0 1292 622" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 618.3)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_callbacks.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-99.3" width="145.9" height="21.6"/><text x="73" y="-83.9">odepack_callbacks.f90</text></a><a href="../sourcefile/m_odepack.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1180.3" y="-316.3" width="103.3" height="21.6"/><text x="1232" y="-300.9">M_odepack.f90</text></a><path d="M743.7,-593.5C674.3,-593.7 656.6,-585.9 587.6,-593.5"/><a href="../sourcefile/odepack_drivers.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1012.8" y="-287.3" width="131.5" height="21.6"/><text x="1078.6" y="-271.9">odepack_drivers.f90</text></a><path d="M1180.1,-295.8C1169.3,-293.7 1157.8,-291.5 1146.5,-289.4"/><polygon fill="#8a93a5" points="1147.2,-287 1139.9,-288.1 1146.3,-291.8"/><a href="../sourcefile/odepack_state.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="181.9" y="-99.3" width="120.6" height="21.6"/><text x="242.3" y="-83.9">odepack_state.f90</text></a><path d="M1077.6,-315.5C983.8,-346.5 1051.3,-448.7 976.8,-513.5 894.9,-584.9 853.6,-606.3 745.7,-593.5"/><path d="M743.7,-593.5C666.5,-593.7 664.2,-527.2 587.6,-517.5"/><a href="../sourcefile/odepack_core.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="685.8" y="-261.3" width="117.8" height="21.6"/><text x="744.7" y="-245.9">odepack_core.f90</text></a><path d="M1180,-302.6C1150,-302.4 1111.8,-304.9 1079.6,-315.5"/><path d="M1077.6,-315.5C1049.1,-324.9 1040.5,-308.1 1012.8,-296.5 996,-289.5 993.8,-283.5 976.8,-276.5 948,-264.7 940.3,-259.9 909.2,-257.5"/><a href="../sourcefile/odepack.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1189.3" y="-267.3" width="85.2" height="21.6"/><text x="1232" y="-251.9">odepack.f90</text></a><path d="M1188.9,-255.7C1157.9,-254 1115.2,-249.5 1079.6,-237.5"/><path d="M1077.6,-237.5C988.8,-207.9 1057.3,-100.4 976.8,-52.5 761.3,75.5 663.9,-69 414,-88.5"/><path d="M412,-88.5C362.6,-90.8 351.8,-73 302.6,-68.5 249.2,-63.7 235.3,-63.6 181.9,-68.5 166.6,-69.9 150.3,-72.4 135,-75.2"/><polygon fill="#8a93a5" points="134.6,-72.8 128.2,-76.5 135.5,-77.6"/><path d="M1189.2,-262.1C1177.9,-263.5 1165.4,-265.2 1152.9,-266.8"/><polygon fill="#8a93a5" points="1152.9,-264.4 1146.3,-267.7 1153.5,-269.2"/><path d="M412,-88.5C378.7,-91.1 341.7,-91.4 310.8,-90.9"/><polygon fill="#8a93a5" points="311.2,-88.5 304.2,-90.8 311.2,-93.4"/><path d="M1077.6,-237.5C1006.1,-213.6 984.3,-263.3 909.2,-257.5"/><path d="M907.2,-257.5C876.1,-255.1 841.6,-253.5 812.5,-252.4"/><polygon fill="#8a93a5" points="812.7,-250 805.6,-252.2 812.5,-254.9"/><path d="M1031.4,-287.7C1024.4,-291.1 1017.8,-295.7 1012.8,-301.5 961.5,-362.1 1030,-417.5 976.8,-476.5 960.8,-494.3 605.4,-592.5 587.6,-593.5"/><path d="M585.6,-593.5C433.8,-603.5 389.7,-634.9 243.3,-593.5"/><path d="M1031.4,-265.4C1024.4,-261.9 1017.8,-257.4 1012.8,-251.5 962,-191.7 1037.8,-128.1 976.8,-78.5 909.7,-23.9 673.3,-84.9 587.6,-97.5"/><path d="M585.6,-97.5C556.3,-101.6 550.6,-109.8 523.4,-121.5 473.9,-142.8 464.8,-191.2 414,-173.5"/><path d="M412,-173.5C358.6,-155 300.7,-122.9 268.5,-103.9"/><polygon fill="#8a93a5" points="269.8,-101.9 262.6,-100.4 267.3,-106.1"/><path d="M1012.5,-268.1C981.3,-264.3 943.4,-260.2 909.2,-257.5"/><a href="../sourcefile/odepack_dlsoda.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="842.8" y="-229.3" width="130.8" height="21.6"/><text x="908.2" y="-213.9">odepack_dlsoda.f90</text></a><path d="M1045.1,-265.4C1017.9,-256 979,-242.6 949.8,-232.5"/><polygon fill="#8a93a5" points="950.7,-230.2 943.3,-230.3 949.1,-234.9"/><a href="../sourcefile/odepack_dlsodar.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="840.6" y="-189.3" width="135.1" height="21.6"/><text x="908.2" y="-173.9">odepack_dlsodar.f90</text></a><path d="M1037.2,-265.3C1028.6,-261.7 1020,-257.2 1012.8,-251.5 990.5,-233.8 999.8,-215.3 976.8,-198.5 974.3,-196.7 971.6,-195 968.8,-193.5"/><polygon fill="#8a93a5" points="969.9,-191.3 962.6,-190.5 967.8,-195.7"/><a href="../sourcefile/odepack_dlsode.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="842.8" y="-467.3" width="130.8" height="21.6"/><text x="908.2" y="-451.9">odepack_dlsode.f90</text></a><path d="M1032,-287.8C1024.8,-291.2 1018.1,-295.7 1012.8,-301.5 971.4,-347.7 1020.2,-392 976.8,-436.5 975.3,-438.1 973.7,-439.5 972,-440.8"/><polygon fill="#8a93a5" points="970.9,-438.6 966.4,-444.5 973.6,-442.7"/><a href="../sourcefile/odepack_dlsodes.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="839.6" y="-149.3" width="137.3" height="21.6"/><text x="908.2" y="-133.9">odepack_dlsodes.f90</text></a><path d="M1033.5,-265.3C1025.9,-261.8 1018.6,-257.3 1012.8,-251.5 981.5,-220.2 1009.4,-188.6 976.8,-158.5 975.1,-156.9 973.2,-155.4 971.2,-154"/><polygon fill="#8a93a5" points="972.6,-152 965.3,-150.6 970.1,-156.2"/><a href="../sourcefile/odepack_dlsodi.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="845" y="-109.3" width="126.4" height="21.6"/><text x="908.2" y="-93.9">odepack_dlsodi.f90</text></a><path d="M1032,-265.3C1024.8,-261.8 1018.1,-257.4 1012.8,-251.5 971.8,-206 1019.6,-162.3 976.8,-118.5 975.3,-117 973.7,-115.6 972,-114.3"/><polygon fill="#8a93a5" points="973.6,-112.3 966.4,-110.6 970.9,-116.4"/><a href="../sourcefile/odepack_dlsodis.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="841.7" y="-427.3" width="132.9" height="21.6"/><text x="908.2" y="-411.9">odepack_dlsodis.f90</text></a><path d="M1033.5,-287.8C1025.9,-291.2 1018.6,-295.7 1012.8,-301.5 981,-333.6 1009.9,-365.8 976.8,-396.5 975.1,-398.2 973.2,-399.7 971.2,-401.1"/><polygon fill="#8a93a5" points="970.1,-398.8 965.4,-404.5 972.6,-403"/><a href="../sourcefile/odepack_dlsodkr.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="841" y="-387.3" width="134.4" height="21.6"/><text x="908.2" y="-371.9">odepack_dlsodkr.f90</text></a><path d="M1037.1,-287.7C1028.6,-291.2 1020,-295.8 1012.8,-301.5 990.1,-319.9 1000.3,-339.1 976.8,-356.5 974.3,-358.4 971.7,-360.1 968.9,-361.6"/><polygon fill="#8a93a5" points="967.8,-359.4 962.6,-364.7 970,-363.8"/><a href="../sourcefile/odepack_dlsodpk.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="839.6" y="-347.3" width="137.3" height="21.6"/><text x="908.2" y="-331.9">odepack_dlsodpk.f90</text></a><path d="M1047.9,-287.8C1036.8,-292.1 1024.2,-297 1012.8,-301.5 996.7,-308 993.2,-310.7 976.8,-316.5 970.8,-318.7 964.3,-320.8 957.9,-322.8"/><polygon fill="#8a93a5" points="957.3,-320.5 951.3,-324.8 958.7,-325.1"/><a href="../sourcefile/odepack_dlsoibt.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="843.2" y="-307.3" width="130" height="21.6"/><text x="908.2" y="-291.9">odepack_dlsoibt.f90</text></a><path d="M1012.5,-284.3C1002.5,-285.5 992.1,-286.7 982,-287.9"/><polygon fill="#8a93a5" points="981.7,-285.5 975.1,-288.7 982.3,-290.3"/><a href="../sourcefile/odepack_interfaces.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="338.6" y="-318.3" width="148.8" height="21.6"/><text x="413" y="-302.9">odepack_interfaces.f90</text></a><path d="M410.9,-318.7C404.6,-375.6 369.5,-629.2 243.3,-593.5"/><path d="M241.3,-593.5C141.6,-565.4 88.1,-198.9 76.4,-108.6"/><polygon fill="#8a93a5" points="78.9,-108.4 75.6,-101.8 74,-109"/><path d="M403.4,-296.4C376,-260.8 290.5,-149.8 256.9,-106.3"/><polygon fill="#8a93a5" points="259,-104.9 252.8,-100.9 255.1,-107.9"/><path d="M181.8,-88.5C173.1,-88.5 164,-88.5 155,-88.5"/><polygon fill="#8a93a5" points="155.2,-86.1 148.2,-88.5 155.2,-91"/><path d="M707.1,-261.8C699.4,-265.3 691.9,-269.8 685.8,-275.5 660,-299.8 676.9,-323.8 649.8,-346.5 627.7,-365.1 616.5,-364.7 587.6,-365.5"/><path d="M585.6,-365.5C531.5,-367.2 472.5,-340.4 439.7,-322.6"/><polygon fill="#8a93a5" points="441,-320.5 433.7,-319.3 438.6,-324.8"/><path d="M685.4,-240.9C618.7,-229 506.6,-206.2 414,-173.5"/><a href="../sourcefile/odepack_krylov.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="523.4" y="-337.3" width="126.4" height="21.6"/><text x="586.6" y="-321.9">odepack_krylov.f90</text></a><path d="M714.2,-261.8C704.9,-265.7 694.8,-270.5 685.8,-275.5 668.7,-285.3 667.1,-292 649.8,-301.5 642.8,-305.4 635,-309 627.4,-312.2"/><polygon fill="#8a93a5" points="626.9,-309.8 621.3,-314.7 628.7,-314.3"/><path d="M743.7,-211.5C686.1,-213.8 527.3,-267.4 453.1,-293.5"/><polygon fill="#8a93a5" points="452.5,-291.1 446.8,-295.8 454.2,-295.8"/><path d="M842.4,-215C812.9,-213.6 777.5,-212.2 745.7,-211.5"/><path d="M743.7,-211.5C725.3,-211.2 431.5,-179.3 414,-173.5"/><path d="M850.3,-229.8C837.5,-232.4 823.8,-235.1 810.7,-237.7"/><polygon fill="#8a93a5" points="810.5,-235.2 804.1,-239 811.5,-240"/><path d="M743.7,-173.5C643.2,-166 614.8,-185 523.4,-227.5 488,-244 452.5,-272.8 431.9,-291"/><polygon fill="#8a93a5" points="430.5,-288.9 426.9,-295.4 433.7,-292.6"/><path d="M840.3,-178.2C811.2,-177.6 776.7,-176.3 745.7,-173.5"/><path d="M743.7,-173.5C716,-171 709.9,-163.5 685.8,-149.5 643.1,-124.7 636.5,-90.3 587.6,-97.5"/><path d="M860.9,-189.8C853.6,-192.3 846.2,-195.2 839.6,-198.5 821.7,-207.5 820.9,-215.5 803.6,-225.5 797.1,-229.3 790,-232.8 783,-236"/><polygon fill="#8a93a5" points="782.3,-233.6 776.9,-238.6 784.3,-238.1"/><path d="M887.1,-467.8C857.3,-483.6 799.3,-511.1 745.7,-517.5"/><path d="M743.7,-517.5C708.2,-521.8 619.7,-495.1 587.6,-479.5"/><path d="M743.7,-517.5C674.8,-525.8 656.4,-526.2 587.6,-517.5"/><path d="M850.8,-445.3C846.7,-442.9 842.8,-440 839.6,-436.5 789.5,-383 850.3,-332 803.6,-275.5 800.5,-271.8 796.7,-268.6 792.6,-265.9"/><polygon fill="#8a93a5" points="794.1,-263.9 786.8,-262.5 791.6,-268.2"/><path d="M743.7,-135.5C674.5,-130.8 650.1,-105.4 587.6,-135.5"/><path d="M839.2,-138.8C810.3,-138.5 776.3,-137.7 745.7,-135.5"/><path d="M743.7,-135.5C672.5,-130.6 658.2,-87.1 587.6,-97.5"/><path d="M853.8,-149.8C848.7,-152.2 843.8,-155.1 839.6,-158.5 813.3,-179.9 828.5,-202.7 803.6,-225.5 799.4,-229.4 794.5,-232.7 789.5,-235.5"/><polygon fill="#8a93a5" points="788.4,-233.3 783.3,-238.6 790.6,-237.7"/><path d="M743.7,-97.5C708,-99.6 619.7,-120 587.6,-135.5"/><path d="M585.6,-135.5C556.6,-149.5 547.7,-151.5 523.4,-172.5 481.9,-208.4 444.1,-261.5 425.8,-289.2"/><polygon fill="#8a93a5" points="423.7,-287.8 421.9,-295 427.8,-290.5"/><path d="M844.6,-96.3C814.7,-95.7 778.3,-95.7 745.7,-97.5"/><path d="M743.7,-97.5C674.4,-101.5 656.2,-87.4 587.6,-97.5"/><path d="M851.9,-109.8C847.4,-112.2 843.2,-115.1 839.6,-118.5 803.4,-153.4 837.5,-188.6 803.6,-225.5 800.1,-229.3 795.9,-232.6 791.4,-235.4"/><polygon fill="#8a93a5" points="790.4,-233.1 785.5,-238.6 792.8,-237.4"/><path d="M864.5,-427.8C856.2,-430.3 847.5,-433.3 839.6,-436.5 822.8,-443.4 819.9,-447.8 803.6,-455.5 778.4,-467.4 772.7,-472.8 745.7,-479.5"/><path d="M743.7,-479.5C676.4,-496.3 650.1,-509.7 587.6,-479.5"/><path d="M585.6,-479.5C511.1,-443.6 450.1,-361.8 425.6,-325.5"/><polygon fill="#8a93a5" points="427.6,-324.2 421.7,-319.7 423.6,-326.9"/><path d="M743.7,-479.5C674.4,-496.8 658.4,-526.5 587.6,-517.5"/><path d="M851.4,-405.2C847.1,-402.9 843,-400 839.6,-396.5 799.9,-356.9 840.8,-317.5 803.6,-275.5 800.2,-271.7 796.1,-268.5 791.7,-265.7"/><polygon fill="#8a93a5" points="793.2,-263.7 785.9,-262.5 790.8,-268"/><path d="M840.8,-371.7C776.2,-367.7 675.1,-362.9 587.6,-365.5"/><path d="M865.8,-387.8C857,-390.5 847.9,-393.4 839.6,-396.5 769.3,-422.5 750,-426.9 685.8,-465.5 668.4,-476 667.5,-483.6 649.8,-493.5 624,-508.1 617,-521.3 587.6,-517.5"/><path d="M585.6,-517.5C505.9,-507.5 481.6,-503.9 414,-460.5"/><path d="M852.9,-365.3C848.1,-362.9 843.5,-360 839.6,-356.5 809.9,-330.6 831.6,-303.2 803.6,-275.5 799.6,-271.7 795,-268.3 790.1,-265.5"/><polygon fill="#8a93a5" points="791.5,-263.5 784.2,-262.4 789.2,-267.8"/><path d="M868.8,-325.2C821.2,-311.3 746.5,-289.4 745.7,-289.5"/><path d="M867,-347.7C847.9,-352.9 824.6,-358.9 803.6,-363.5 708.3,-384.7 682.4,-380.1 587.6,-403.5"/><path d="M857.4,-325.3C851.1,-322.9 845,-320 839.6,-316.5 819.1,-303.5 823.2,-289.8 803.6,-275.5 798.3,-271.7 792.3,-268.3 786.2,-265.3"/><polygon fill="#8a93a5" points="787.3,-263.1 780,-262.4 785.3,-267.6"/><path d="M842.9,-288.3C813.2,-285.9 777.5,-285 745.7,-289.5"/><path d="M743.7,-289.5C716.1,-293.5 709.3,-298.6 685.8,-313.5 667.5,-325.2 668.7,-335.8 649.8,-346.5 624.7,-360.9 616.5,-364.7 587.6,-365.5"/><path d="M868.1,-307.8C858.7,-310.6 848.8,-313.6 839.6,-316.5 726.7,-352.7 701.6,-371.2 587.6,-403.5"/><path d="M585.6,-403.5C507.6,-422.8 481.6,-503.9 414,-460.5"/><path d="M412,-460.5C283.7,-378.3 251.9,-172 245,-107.9"/><polygon fill="#8a93a5" points="247.5,-108 244.3,-101.3 242.6,-108.5"/><path d="M867.7,-285.3C845.3,-278.9 817.1,-270.9 793.5,-264.2"/><polygon fill="#8a93a5" points="794.2,-261.8 786.8,-262.2 792.9,-266.5"/><path d="M523.2,-319.6C514.4,-318.6 505.2,-317.6 496.1,-316.6"/><polygon fill="#8a93a5" points="496.5,-314.2 489.3,-315.9 496,-319.1"/><path d="M574.4,-315.6C539.5,-281.8 434,-180.6 414,-173.5"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<pre class="source"><code><a class="ln" id="ln-1" href="#ln-1"></a><span class="d">!&gt; Interfaces of the user-supplied routines of the original calling sequences</span>
+<a class="ln" id="ln-2" href="#ln-2"></a><span class="d">!! (F, JAC, RES, ADDA, G, PSOL).</span>
+<a class="ln" id="ln-3" href="#ln-3"></a><span class="d">!!</span>
+<a class="ln" id="ln-4" href="#ln-4"></a><span class="d">!! The drivers declare their procedure arguments with these interfaces, and</span>
+<a class="ln" id="ln-5" href="#ln-5"></a><span class="d">!! the library calls the routines through procedure pointers of the same</span>
+<a class="ln" id="ln-6" href="#ln-6"></a><span class="d">!! interfaces (the type-bound procedures of odepack_class).</span>
+<a class="ln" id="ln-7" href="#ln-7"></a><span class="k">module</span> odepack_callbacks
+<a class="ln" id="ln-8" href="#ln-8"></a><span class="k">use</span> odepack_kinds, <span class="k">only</span>: wp
+<a class="ln" id="ln-9" href="#ln-9"></a><span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-10" href="#ln-10"></a><span class="k">private</span>
+<a class="ln" id="ln-11" href="#ln-11"></a>
+<a class="ln" id="ln-12" href="#ln-12"></a><span class="k">public</span> :: ode_f, ode_jac, lsodes_jac
+<a class="ln" id="ln-13" href="#ln-13"></a><span class="k">public</span> :: ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, lsoibt_jac, lsodis_adda, lsodis_jac
+<a class="ln" id="ln-14" href="#ln-14"></a><span class="k">public</span> :: ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
+<a class="ln" id="ln-15" href="#ln-15"></a>
+<a class="ln" id="ln-16" href="#ln-16"></a><span class="k">abstract</span> <span class="k">interface</span>
+<a class="ln" id="ln-17" href="#ln-17"></a>
+<a class="ln" id="ln-18" href="#ln-18"></a>    <span class="d">!&gt; F: dy/dt = f(t,y) (DLSODE, DLSODA, DLSODAR, DLSODES, DLSODPK, DLSODKR)</span>
+<a class="ln" id="ln-19" href="#ln-19"></a>    <span class="k">subroutine</span> ode_f(neq, t, y, ydot)
+<a class="ln" id="ln-20" href="#ln-20"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-21" href="#ln-21"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-22" href="#ln-22"></a>        <span class="k">integer</span> :: neq(*)
+<a class="ln" id="ln-23" href="#ln-23"></a>        <span class="k">real</span>(wp) :: t, y(*), ydot(*)
+<a class="ln" id="ln-24" href="#ln-24"></a>    <span class="k">end</span> <span class="k">subroutine</span> ode_f
+<a class="ln" id="ln-25" href="#ln-25"></a>
+<a class="ln" id="ln-26" href="#ln-26"></a>    <span class="d">!&gt; JAC: full or banded df/dy (DLSODE, DLSODA, DLSODAR)</span>
+<a class="ln" id="ln-27" href="#ln-27"></a>    <span class="k">subroutine</span> ode_jac(neq, t, y, ml, mu, pd, nrowpd)
+<a class="ln" id="ln-28" href="#ln-28"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-29" href="#ln-29"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-30" href="#ln-30"></a>        <span class="k">integer</span> :: neq(*), ml, mu, nrowpd
+<a class="ln" id="ln-31" href="#ln-31"></a>        <span class="k">real</span>(wp) :: t, y(*), pd(nrowpd,*)
+<a class="ln" id="ln-32" href="#ln-32"></a>    <span class="k">end</span> <span class="k">subroutine</span> ode_jac
+<a class="ln" id="ln-33" href="#ln-33"></a>
+<a class="ln" id="ln-34" href="#ln-34"></a>    <span class="d">!&gt; JAC: column j of df/dy (DLSODES)</span>
+<a class="ln" id="ln-35" href="#ln-35"></a>    <span class="k">subroutine</span> lsodes_jac(neq, t, y, j, ian, jan, pdj)
+<a class="ln" id="ln-36" href="#ln-36"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-37" href="#ln-37"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-38" href="#ln-38"></a>        <span class="k">integer</span> :: neq(*), j, ian(*), jan(*)
+<a class="ln" id="ln-39" href="#ln-39"></a>        <span class="k">real</span>(wp) :: t, y(*), pdj(*)
+<a class="ln" id="ln-40" href="#ln-40"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodes_jac
+<a class="ln" id="ln-41" href="#ln-41"></a>
+<a class="ln" id="ln-42" href="#ln-42"></a>    <span class="d">!&gt; RES: r = g(t,y) - A(t,y)*s (DLSODI, DLSOIBT, DLSODIS)</span>
+<a class="ln" id="ln-43" href="#ln-43"></a>    <span class="k">subroutine</span> ode_res(neq, t, y, s, r, ires)
+<a class="ln" id="ln-44" href="#ln-44"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-45" href="#ln-45"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-46" href="#ln-46"></a>        <span class="k">integer</span> :: neq(*), ires
+<a class="ln" id="ln-47" href="#ln-47"></a>        <span class="k">real</span>(wp) :: t, y(*), s(*), r(*)
+<a class="ln" id="ln-48" href="#ln-48"></a>    <span class="k">end</span> <span class="k">subroutine</span> ode_res
+<a class="ln" id="ln-49" href="#ln-49"></a>
+<a class="ln" id="ln-50" href="#ln-50"></a>    <span class="d">!&gt; ADDA: add A to the full or banded matrix P (DLSODI)</span>
+<a class="ln" id="ln-51" href="#ln-51"></a>    <span class="k">subroutine</span> lsodi_adda(neq, t, y, ml, mu, p, nrowp)
+<a class="ln" id="ln-52" href="#ln-52"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-53" href="#ln-53"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-54" href="#ln-54"></a>        <span class="k">integer</span> :: neq(*), ml, mu, nrowp
+<a class="ln" id="ln-55" href="#ln-55"></a>        <span class="k">real</span>(wp) :: t, y(*), p(nrowp,*)
+<a class="ln" id="ln-56" href="#ln-56"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodi_adda
+<a class="ln" id="ln-57" href="#ln-57"></a>
+<a class="ln" id="ln-58" href="#ln-58"></a>    <span class="d">!&gt; JAC: full or banded dr/dy (DLSODI)</span>
+<a class="ln" id="ln-59" href="#ln-59"></a>    <span class="k">subroutine</span> lsodi_jac(neq, t, y, s, ml, mu, p, nrowp)
+<a class="ln" id="ln-60" href="#ln-60"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-61" href="#ln-61"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-62" href="#ln-62"></a>        <span class="k">integer</span> :: neq(*), ml, mu, nrowp
+<a class="ln" id="ln-63" href="#ln-63"></a>        <span class="k">real</span>(wp) :: t, y(*), s(*), p(nrowp,*)
+<a class="ln" id="ln-64" href="#ln-64"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodi_jac
+<a class="ln" id="ln-65" href="#ln-65"></a>
+<a class="ln" id="ln-66" href="#ln-66"></a>    <span class="d">!&gt; ADDA: add A to the block tridiagonal matrix P (DLSOIBT)</span>
+<a class="ln" id="ln-67" href="#ln-67"></a>    <span class="k">subroutine</span> lsoibt_adda(neq, t, y, mb, nb, pa, pb, pc)
+<a class="ln" id="ln-68" href="#ln-68"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-69" href="#ln-69"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-70" href="#ln-70"></a>        <span class="k">integer</span> :: neq(*), mb, nb
+<a class="ln" id="ln-71" href="#ln-71"></a>        <span class="k">real</span>(wp) :: t, y(*), pa(mb,mb,nb), pb(mb,mb,nb), pc(mb,mb,nb)
+<a class="ln" id="ln-72" href="#ln-72"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsoibt_adda
+<a class="ln" id="ln-73" href="#ln-73"></a>
+<a class="ln" id="ln-74" href="#ln-74"></a>    <span class="d">!&gt; JAC: block tridiagonal dr/dy (DLSOIBT)</span>
+<a class="ln" id="ln-75" href="#ln-75"></a>    <span class="k">subroutine</span> lsoibt_jac(neq, t, y, s, mb, nb, pa, pb, pc)
+<a class="ln" id="ln-76" href="#ln-76"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-77" href="#ln-77"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-78" href="#ln-78"></a>        <span class="k">integer</span> :: neq(*), mb, nb
+<a class="ln" id="ln-79" href="#ln-79"></a>        <span class="k">real</span>(wp) :: t, y(*), s(*), pa(mb,mb,nb), pb(mb,mb,nb), pc(mb,mb,nb)
+<a class="ln" id="ln-80" href="#ln-80"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsoibt_jac
+<a class="ln" id="ln-81" href="#ln-81"></a>
+<a class="ln" id="ln-82" href="#ln-82"></a>    <span class="d">!&gt; ADDA: add column j of A (DLSODIS)</span>
+<a class="ln" id="ln-83" href="#ln-83"></a>    <span class="k">subroutine</span> lsodis_adda(neq, t, y, j, ia, ja, p)
+<a class="ln" id="ln-84" href="#ln-84"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-85" href="#ln-85"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-86" href="#ln-86"></a>        <span class="k">integer</span> :: neq(*), j, ia(*), ja(*)
+<a class="ln" id="ln-87" href="#ln-87"></a>        <span class="k">real</span>(wp) :: t, y(*), p(*)
+<a class="ln" id="ln-88" href="#ln-88"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodis_adda
+<a class="ln" id="ln-89" href="#ln-89"></a>
+<a class="ln" id="ln-90" href="#ln-90"></a>    <span class="d">!&gt; JAC: column j of dr/dy (DLSODIS)</span>
+<a class="ln" id="ln-91" href="#ln-91"></a>    <span class="k">subroutine</span> lsodis_jac(neq, t, y, s, j, ia, ja, pdj)
+<a class="ln" id="ln-92" href="#ln-92"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-93" href="#ln-93"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-94" href="#ln-94"></a>        <span class="k">integer</span> :: neq(*), j, ia(*), ja(*)
+<a class="ln" id="ln-95" href="#ln-95"></a>        <span class="k">real</span>(wp) :: t, y(*), s(*), pdj(*)
+<a class="ln" id="ln-96" href="#ln-96"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodis_jac
+<a class="ln" id="ln-97" href="#ln-97"></a>
+<a class="ln" id="ln-98" href="#ln-98"></a>    <span class="d">!&gt; G: root functions (DLSODAR, DLSODKR)</span>
+<a class="ln" id="ln-99" href="#ln-99"></a>    <span class="k">subroutine</span> ode_g(neq, t, y, ng, gout)
+<a class="ln" id="ln-100" href="#ln-100"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-101" href="#ln-101"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-102" href="#ln-102"></a>        <span class="k">integer</span> :: neq(*), ng
+<a class="ln" id="ln-103" href="#ln-103"></a>        <span class="k">real</span>(wp) :: t, y(*), gout(*)
+<a class="ln" id="ln-104" href="#ln-104"></a>    <span class="k">end</span> <span class="k">subroutine</span> ode_g
+<a class="ln" id="ln-105" href="#ln-105"></a>
+<a class="ln" id="ln-106" href="#ln-106"></a>    <span class="d">!&gt; JAC: preconditioner setup (DLSODPK)</span>
+<a class="ln" id="ln-107" href="#ln-107"></a>    <span class="k">subroutine</span> lsodpk_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
+<a class="ln" id="ln-108" href="#ln-108"></a>        <span class="k">import</span> :: wp, ode_f
+<a class="ln" id="ln-109" href="#ln-109"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-110" href="#ln-110"></a>        <span class="k">procedure</span>(ode_f) :: f
+<a class="ln" id="ln-111" href="#ln-111"></a>        <span class="k">integer</span> :: neq(*), iwp(*), ier
+<a class="ln" id="ln-112" href="#ln-112"></a>        <span class="k">real</span>(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
+<a class="ln" id="ln-113" href="#ln-113"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodpk_jac
+<a class="ln" id="ln-114" href="#ln-114"></a>
+<a class="ln" id="ln-115" href="#ln-115"></a>    <span class="d">!&gt; JAC: preconditioner setup, with the JOK flag (DLSODKR)</span>
+<a class="ln" id="ln-116" href="#ln-116"></a>    <span class="k">subroutine</span> lsodkr_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
+<a class="ln" id="ln-117" href="#ln-117"></a>        <span class="k">import</span> :: wp, ode_f
+<a class="ln" id="ln-118" href="#ln-118"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-119" href="#ln-119"></a>        <span class="k">procedure</span>(ode_f) :: f
+<a class="ln" id="ln-120" href="#ln-120"></a>        <span class="k">integer</span> :: neq(*), jok, iwp(*), ier
+<a class="ln" id="ln-121" href="#ln-121"></a>        <span class="k">real</span>(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
+<a class="ln" id="ln-122" href="#ln-122"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodkr_jac
+<a class="ln" id="ln-123" href="#ln-123"></a>
+<a class="ln" id="ln-124" href="#ln-124"></a>    <span class="d">!&gt; PSOL: preconditioner solve (DLSODPK, DLSODKR)</span>
+<a class="ln" id="ln-125" href="#ln-125"></a>    <span class="k">subroutine</span> krylov_psol(neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+<a class="ln" id="ln-126" href="#ln-126"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-127" href="#ln-127"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-128" href="#ln-128"></a>        <span class="k">integer</span> :: neq(*), iwp(*), lr, ier
+<a class="ln" id="ln-129" href="#ln-129"></a>        <span class="k">real</span>(wp) :: t, y(*), fty(*), wk(*), hl0, wpre(*), b(*)
+<a class="ln" id="ln-130" href="#ln-130"></a>    <span class="k">end</span> <span class="k">subroutine</span> krylov_psol
+<a class="ln" id="ln-131" href="#ln-131"></a>
+<a class="ln" id="ln-132" href="#ln-132"></a><span class="k">end</span> <span class="k">interface</span>
+<a class="ln" id="ln-133" href="#ln-133"></a>
+<a class="ln" id="ln-134" href="#ln-134"></a><span class="k">end</span> <span class="k">module</span> odepack_callbacks
+<a class="ln" id="ln-135" href="#ln-135"></a></code></pre>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

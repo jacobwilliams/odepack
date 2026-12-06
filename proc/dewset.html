@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dewset &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_norms.f90.html">odepack_norms.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_norms.html">odepack_norms</a></div>
+<h1><span class="kind">subroutine</span>dewset<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dewset(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-in" title="intent(in)">Itol</span>, <span class="intent attr-in" title="intent(in)">Rtol</span>, <span class="intent attr-in" title="intent(in)">Atol</span>, <span class="intent attr-in" title="intent(in)">Ycur</span>, <span class="intent attr-out" title="intent(out)">Ewt</span>)</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-n"><td class="name">N</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-itol"><td class="name">Itol</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-rtol"><td class="name">Rtol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-atol"><td class="name">Atol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ycur"><td class="name">Ycur</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(N)</span></td><td></td></tr>
+<tr id="variable-ewt"><td class="name">Ewt</td><td class="type">real(kind=wp)</td><td><span class="attr attr-out">out</span></td><td class="attributes"><span class="attr attr-dimension">dimension(N)</span></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+<h3 id="name">NAME</h3>
+<p>dewset(3f) - [M_odepack] Set error weight vector.</p>
+<h3 id="synopsis">SYNOPSIS</h3>
+<div class="codehilite"><pre><code>    subroutine dewset(N,Itol,Rtol,Atol,Ycur,Ewt)
+    integer,intent(in)        :: N
+    integer,intent(in)        :: Itol
+    real(kind=dp),intent(in)  :: Rtol(*)
+    real(kind=dp),intent(in)  :: Atol(*)
+    real(kind=dp),intent(in)  :: Ycur(N)
+    real(kind=dp),intent(out) :: Ewt(N)
+</code></pre></div>
+<h3 id="description">DESCRIPTION</h3>
+<p>This subroutine sets the error weight vector EWT according to</p>
+<p>
+<script type="math/tex; mode=display"> \mathrm{EWT}(i) = \mathrm{RTOL}(i)\,|\mathrm{YCUR}(i)| + \mathrm{ATOL}(i), \quad i = 1,\ldots,N, </script>
+</p>
+<p>with the subscript on RTOL and/or ATOL possibly replaced by 1 above,
+  depending on the value of ITOL.</p>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dlsoda~2.html">dlsoda</a></li><li><a href="../proc/dlsodar~2.html">dlsodar</a></li><li><a href="../proc/dlsode~2.html">dlsode</a></li><li><a href="../proc/dlsodes~2.html">dlsodes</a></li><li><a href="../proc/dlsodi~2.html">dlsodi</a></li><li><a href="../proc/dlsodis~2.html">dlsodis</a></li><li><a href="../proc/dlsodkr~2.html">dlsodkr</a></li><li><a href="../proc/dlsodpk~2.html">dlsodpk</a></li><li><a href="../proc/dlsoibt~2.html">dlsoibt</a></li></ul>
+<div class="graph"><svg width="497pt" height="350pt"
+ viewBox="0 0 497 350" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 345.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dewset.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-181.6" width="55.6" height="21.6"/><text x="27.8" y="-166.1">dewset</text></a><a href="../proc/dlsoda~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="94.2" y="-341.6" width="54" height="21.6"/><text x="121.2" y="-326.1">dlsoda</text></a><path d="M101.1,-319.6C97.7,-317 94.3,-314.1 91.6,-310.8 61,-273.8 42.3,-219.4 34,-190.6"/><polygon fill="#8a93a5" points="36.4,-190 32.1,-183.9 31.7,-191.3"/><a href="../proc/dlsodar~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="92.7" y="-301.6" width="57" height="21.6"/><text x="121.2" y="-286.1">dlsodar</text></a><path d="M101.8,-279.6C98.2,-276.9 94.6,-274 91.6,-270.8 68,-246 48.5,-211.1 37.8,-189.8"/><polygon fill="#8a93a5" points="40.1,-188.9 34.8,-183.7 35.7,-191"/><a href="../proc/dlsode~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="94.2" y="-261.6" width="54" height="21.6"/><text x="121.2" y="-246.1">dlsode</text></a><path d="M103.2,-239.6C99.3,-236.8 95.2,-233.8 91.6,-230.8 75.3,-217.5 58.1,-200.8 45.8,-188.4"/><polygon fill="#8a93a5" points="47.6,-186.8 40.9,-183.5 44.1,-190.2"/><a href="../proc/dlsodes~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="91.6" y="-221.6" width="59.2" height="21.6"/><text x="121.2" y="-206.1">dlsodes</text></a><path d="M94.7,-199.7C85.1,-195.4 73.9,-190.5 63.5,-186"/><polygon fill="#8a93a5" points="64.5,-183.7 57.1,-183.2 62.5,-188.2"/><a href="../proc/dlsodi~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="94.2" y="-181.6" width="54" height="21.6"/><text x="121.2" y="-166.1">dlsodi</text></a><path d="M93.8,-170.8C84.7,-170.8 74.4,-170.8 64.7,-170.8"/><polygon fill="#8a93a5" points="65,-168.4 58,-170.8 65,-173.3"/><a href="../proc/dlsodis~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="93.8" y="-141.6" width="54.9" height="21.6"/><text x="121.2" y="-126.1">dlsodis</text></a><path d="M94.7,-141.9C85.1,-146.2 73.9,-151.1 63.5,-155.6"/><polygon fill="#8a93a5" points="62.5,-153.4 57.1,-158.4 64.5,-157.9"/><a href="../proc/dlsodkr~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="93" y="-101.6" width="56.3" height="21.6"/><text x="121.2" y="-86.1">dlsodkr</text></a><path d="M103.2,-102C99.3,-104.8 95.2,-107.8 91.6,-110.8 75.3,-124.1 58.1,-140.8 45.8,-153.2"/><polygon fill="#8a93a5" points="44.1,-151.4 40.9,-158.1 47.6,-154.8"/><a href="../proc/dlsodpk~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="91.6" y="-61.6" width="59.2" height="21.6"/><text x="121.2" y="-46.1">dlsodpk</text></a><path d="M101.8,-62C98.2,-64.7 94.6,-67.6 91.6,-70.8 68,-95.6 48.5,-130.5 37.8,-151.8"/><polygon fill="#8a93a5" points="35.7,-150.6 34.8,-157.9 40.1,-152.7"/><a href="../proc/dlsoibt~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="94.2" y="-21.6" width="54" height="21.6"/><text x="121.2" y="-6.1">dlsoibt</text></a><path d="M101.1,-22C97.7,-24.6 94.3,-27.5 91.6,-30.8 61,-67.8 42.3,-122.2 34,-151"/><polygon fill="#8a93a5" points="31.7,-150.3 32.1,-157.7 36.4,-151.6"/><a href="../proc/solver_dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="190" y="-341.6" width="200.1" height="21.6"/><text x="342.8" y="-326.1" fill="white">solver_dlsoda</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M197.2,-341.6H295.5V-320H197.2A7.2,7.2 0 0 1 190,-327.2V-334.4A7.2,7.2 0 0 1 197.2,-341.6Z"/><text x="242.8" y="-326.1" fill="white">odepack_solver</text></a><path d="M189.6,-330.8C177.9,-330.8 166.7,-330.8 156.9,-330.8"/><polygon fill="#8a93a5" points="157.1,-328.4 150.1,-330.8 157.1,-333.3"/><a href="../proc/solver_dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="187.9" y="-301.6" width="204.4" height="21.6"/><text x="342.8" y="-286.1" fill="white">solver_dlsodar</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M195.1,-301.6H293.3V-280H195.1A7.2,7.2 0 0 1 187.9,-287.2V-294.4A7.2,7.2 0 0 1 195.1,-301.6Z"/><text x="240.6" y="-286.1" fill="white">odepack_solver</text></a><path d="M187.7,-290.8C177.3,-290.8 167.4,-290.8 158.5,-290.8"/><polygon fill="#8a93a5" points="158.5,-288.4 151.5,-290.8 158.5,-293.3"/><a href="../proc/solver_dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="190" y="-261.6" width="200.1" height="21.6"/><text x="342.8" y="-246.1" fill="white">solver_dlsode</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M197.2,-261.6H295.5V-240H197.2A7.2,7.2 0 0 1 190,-247.2V-254.4A7.2,7.2 0 0 1 197.2,-261.6Z"/><text x="242.8" y="-246.1" fill="white">odepack_solver</text></a><path d="M189.6,-250.8C177.9,-250.8 166.7,-250.8 156.9,-250.8"/><polygon fill="#8a93a5" points="157.1,-248.4 150.1,-250.8 157.1,-253.3"/><a href="../proc/solver_dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="186.8" y="-221.6" width="206.6" height="21.6"/><text x="342.8" y="-206.1" fill="white">solver_dlsodes</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M194,-221.6H292.3V-200H194A7.2,7.2 0 0 1 186.8,-207.2V-214.4A7.2,7.2 0 0 1 194,-221.6Z"/><text x="239.5" y="-206.1" fill="white">odepack_solver</text></a><path d="M186.7,-210.8C177.1,-210.8 167.8,-210.8 159.5,-210.8"/><polygon fill="#8a93a5" points="159.6,-208.4 152.6,-210.8 159.6,-213.3"/><a href="../proc/solver_dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="192.2" y="-181.6" width="195.7" height="21.6"/><text x="342.8" y="-166.1" fill="white">solver_dlsodi</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M199.4,-181.6H297.7V-160H199.4A7.2,7.2 0 0 1 192.2,-167.2V-174.4A7.2,7.2 0 0 1 199.4,-181.6Z"/><text x="244.9" y="-166.1" fill="white">odepack_solver</text></a><path d="M192,-170.8C179.6,-170.8 167.5,-170.8 157.1,-170.8"/><polygon fill="#8a93a5" points="157.2,-168.4 150.2,-170.8 157.2,-173.3"/><a href="../proc/solver_dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="189" y="-141.6" width="202.2" height="21.6"/><text x="342.8" y="-126.1" fill="white">solver_dlsodis</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M196.2,-141.6H294.4V-120H196.2A7.2,7.2 0 0 1 189,-127.2V-134.4A7.2,7.2 0 0 1 196.2,-141.6Z"/><text x="241.7" y="-126.1" fill="white">odepack_solver</text></a><path d="M188.6,-130.8C177.4,-130.8 166.7,-130.8 157.2,-130.8"/><polygon fill="#8a93a5" points="157.3,-128.4 150.3,-130.8 157.3,-133.3"/><a href="../proc/solver_dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="188.2" y="-101.6" width="203.7" height="21.6"/><text x="342.8" y="-86.1" fill="white">solver_dlsodkr</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M195.4,-101.6H293.7V-80H195.4A7.2,7.2 0 0 1 188.2,-87.2V-94.4A7.2,7.2 0 0 1 195.4,-101.6Z"/><text x="241" y="-86.1" fill="white">odepack_solver</text></a><path d="M188.2,-90.8C177.4,-90.8 167.1,-90.8 158,-90.8"/><polygon fill="#8a93a5" points="158.1,-88.4 151.1,-90.8 158.1,-93.3"/><a href="../proc/solver_dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="186.8" y="-61.6" width="206.6" height="21.6"/><text x="342.8" y="-46.1" fill="white">solver_dlsodpk</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M194,-61.6H292.3V-40H194A7.2,7.2 0 0 1 186.8,-47.2V-54.4A7.2,7.2 0 0 1 194,-61.6Z"/><text x="239.5" y="-46.1" fill="white">odepack_solver</text></a><path d="M186.7,-50.8C177.1,-50.8 167.8,-50.8 159.5,-50.8"/><polygon fill="#8a93a5" points="159.6,-48.4 152.6,-50.8 159.6,-53.3"/><a href="../proc/solver_dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="190.4" y="-21.6" width="199.3" height="21.6"/><text x="342.8" y="-6.1" fill="white">solver_dlsoibt</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M197.6,-21.6H295.9V0H197.6A7.2,7.2 0 0 1 190.4,-7.2V-14.4A7.2,7.2 0 0 1 197.6,-21.6Z"/><text x="243.1" y="-6.1" fill="white">odepack_solver</text></a><path d="M190.1,-10.8C178.2,-10.8 166.8,-10.8 156.9,-10.8"/><polygon fill="#8a93a5" points="157,-8.4 150,-10.8 157,-13.3"/><a href="../proc/dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="432" y="-341.6" width="54" height="21.6"/><text x="459" y="-326.1">dlsoda</text></a><path d="M431.5,-330.8C422.1,-330.8 410.9,-330.8 398.9,-330.8"/><polygon fill="#8a93a5" points="399,-328.4 392,-330.8 399,-333.3"/><a href="../proc/dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="430.5" y="-301.6" width="57" height="21.6"/><text x="459" y="-286.1">dlsodar</text></a><path d="M430,-290.8C421.5,-290.8 411.5,-290.8 400.8,-290.8"/><polygon fill="#8a93a5" points="401.1,-288.4 394.1,-290.8 401.1,-293.3"/><a href="../proc/dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="432" y="-261.6" width="54" height="21.6"/><text x="459" y="-246.1">dlsode</text></a><path d="M431.5,-250.8C422.1,-250.8 410.9,-250.8 398.9,-250.8"/><polygon fill="#8a93a5" points="399,-248.4 392,-250.8 399,-253.3"/><a href="../proc/dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="429.4" y="-221.6" width="59.2" height="21.6"/><text x="459" y="-206.1">dlsodes</text></a><path d="M428.9,-210.8C420.9,-210.8 411.7,-210.8 401.9,-210.8"/><polygon fill="#8a93a5" points="402.1,-208.4 395.1,-210.8 402.1,-213.3"/><a href="../proc/dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="432" y="-181.6" width="54" height="21.6"/><text x="459" y="-166.1">dlsodi</text></a><path d="M431.5,-170.8C421.6,-170.8 409.6,-170.8 396.8,-170.8"/><polygon fill="#8a93a5" points="396.8,-168.4 389.8,-170.8 396.8,-173.3"/><a href="../proc/dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="431.5" y="-141.6" width="54.9" height="21.6"/><text x="459" y="-126.1">dlsodis</text></a><path d="M431.2,-130.8C422.1,-130.8 411.4,-130.8 400,-130.8"/><polygon fill="#8a93a5" points="400,-128.4 393,-130.8 400,-133.3"/><a href="../proc/dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="430.8" y="-101.6" width="56.3" height="21.6"/><text x="459" y="-86.1">dlsodkr</text></a><path d="M430.4,-90.8C421.7,-90.8 411.5,-90.8 400.6,-90.8"/><polygon fill="#8a93a5" points="400.7,-88.4 393.7,-90.8 400.7,-93.3"/><a href="../proc/dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="429.4" y="-61.6" width="59.2" height="21.6"/><text x="459" y="-46.1">dlsodpk</text></a><path d="M428.9,-50.8C420.9,-50.8 411.7,-50.8 401.9,-50.8"/><polygon fill="#8a93a5" points="402.1,-48.4 395.1,-50.8 402.1,-53.3"/><a href="../proc/dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="432" y="-21.6" width="54" height="21.6"/><text x="459" y="-6.1">dlsoibt</text></a><path d="M431.5,-10.8C422,-10.8 410.7,-10.8 398.6,-10.8"/><polygon fill="#8a93a5" points="398.6,-8.4 391.6,-10.8 398.6,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dewset(N,Itol,Rtol,Atol,Ycur,Ewt)
+    <span class="c">!</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)        :: N
+    <span class="k">integer</span>,<span class="k">intent</span>(in)        :: Itol
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in)  :: Rtol(*)
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in)  :: Atol(*)
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in)  :: Ycur(N)
+    <span class="k">real</span>(wp),<span class="k">intent</span>(out) :: Ewt(N)
+    <span class="c">!</span>
+    <span class="k">integer</span> :: i
+    <span class="c">!</span>
+    <span class="k">select</span> <span class="k">case</span> (Itol)
+    <span class="k">case</span> (<span class="n">2</span>)
+        <span class="k">do</span> i = <span class="n">1</span> , N
+            Ewt(i) = Rtol(<span class="n">1</span>)*<span class="k">abs</span>(Ycur(i)) + Atol(i)
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">case</span> (<span class="n">3</span>)
+        <span class="k">do</span> i = <span class="n">1</span> , N
+            Ewt(i) = Rtol(i)*<span class="k">abs</span>(Ycur(i)) + Atol(<span class="n">1</span>)
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">case</span> (<span class="n">4</span>)
+        <span class="k">do</span> i = <span class="n">1</span> , N
+            Ewt(i) = Rtol(i)*<span class="k">abs</span>(Ycur(i)) + Atol(i)
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">case</span> default
+        <span class="k">do</span> i = <span class="n">1</span> , N
+            Ewt(i) = Rtol(<span class="n">1</span>)*<span class="k">abs</span>(Ycur(i)) + Atol(<span class="n">1</span>)
+        <span class="k">end</span> <span class="k">do</span>
+    endselect
+<span class="k">end</span> <span class="k">subroutine</span> dewset</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

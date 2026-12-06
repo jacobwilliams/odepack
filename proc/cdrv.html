@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cdrv &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_sparse.f90.html">odepack_sparse.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_sparse.html">odepack_sparse</a></div>
+<h1><span class="kind">subroutine</span>cdrv<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> cdrv(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-inout" title="intent(inout)">R</span>, <span class="intent attr-in" title="intent(in)">C</span>, <span class="intent attr-in" title="intent(in)">Ic</span>, <span class="intent attr-in" title="intent(in)">Ia</span>, <span class="intent attr-inout" title="intent(inout)">Ja</span>, <span class="intent attr-inout" title="intent(inout)">A</span>, <span class="intent attr-in" title="intent(in)">B</span>, <span class="intent attr-inout" title="intent(inout)">Z</span>, <span class="intent attr-in" title="intent(in)">Nsp</span>, <span class="intent attr-inout" title="intent(inout)">Isp</span>, <span class="intent attr-inout" title="intent(inout)">Rsp</span>, <span class="intent attr-out" title="intent(out)">Esp</span>, <span class="intent attr-in" title="intent(in)">Path</span>, <span class="intent attr-inout" title="intent(inout)">Flag</span>)</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-n"><td class="name">N</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-r"><td class="name">R</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-c"><td class="name">C</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ic"><td class="name">Ic</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ia"><td class="name">Ia</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ja"><td class="name">Ja</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-a"><td class="name">A</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-b"><td class="name">B</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-z"><td class="name">Z</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-nsp"><td class="name">Nsp</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-isp"><td class="name">Isp</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-rsp"><td class="name">Rsp</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-esp"><td class="name">Esp</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-path"><td class="name">Path</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-flag"><td class="name">Flag</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+<h3 id="name">NAME</h3>
+<p>cdrv(3f) - [M_odepack ] driver for solving sparse non-symmetric
+            systems of linear equations</p>
+<h3 id="description">DESCRIPTION</h3>
+<p>driver for subroutines for solving sparse nonsymmetric systems of
+   linear equations (compressed pointer storage)</p>
+<h3 id="parameters">PARAMETERS</h3>
+<div class="codehilite"><pre><code>class abbreviations are--
+   n - integer variable
+   f - real variable
+   v - supplies a value to the driver
+   r - returns a result from the driver
+   i - used internally by the driver
+   a - array
+</code></pre></div>
+<h3 id="class-parameter">class - parameter</h3>
+<p>the nonzero entries of the coefficient matrix m are stored
+   row-by-row in the array a.  to identify the individual nonzero
+   entries in each row, we need to know in which column each entry
+   lies.  the column indices which correspond to the nonzero entries
+   of m are stored in the array ja.  i.e., if  a(k) = m(i,j),  then
+   ja(k) = j.  in addition, we need to know where each row starts and
+   how long it is.  the index positions in ja and a where the rows of
+   m begin are stored in the array ia.  i.e., if m(i,j) is the first
+   nonzero entry (stored) in the i-th row and a(k) = m(i,j),  then
+   ia(i) = k.  moreover, the index in ja and a of the first location
+   following the last element in the last row is stored in ia(n+1).
+   thus, the number of entries in the i-th row is given by
+   ia(i+1) - ia(i),  the nonzero entries of the i-th row are stored
+   consecutively in
+
+<script type="math/tex; mode=display"> a(ia(i)),\ a(ia(i)+1),\ \ldots,\ a(ia(i+1)-1), </script>
+
+   and the corresponding column indices are stored consecutively in
+
+<script type="math/tex; mode=display"> ja(ia(i)),\ ja(ia(i)+1),\ \ldots,\ ja(ia(i+1)-1). </script>
+
+   for example, the 5 by 5 matrix
+
+<script type="math/tex; mode=display"> m = \begin{pmatrix}
+   1 & 0 & 2 & 0 & 0 \\
+   0 & 3 & 0 & 0 & 0 \\
+   0 & 4 & 5 & 6 & 0 \\
+   0 & 0 & 0 & 7 & 0 \\
+   0 & 0 & 0 & 8 & 9
+   \end{pmatrix} </script>
+
+   would be stored as</p>
+<div class="codehilite"><pre><code class="language-text">               - 1  2  3  4  5  6  7  8  9
+            ---+--------------------------
+            ia - 1  3  4  7  8 10
+            ja - 1  3  2  2  3  4  4  4  5
+             a - 1. 2. 3. 4. 5. 6. 7. 8. 9.         .
+</code></pre></div>
+<div class="codehilite"><pre><code class="language-text">     nv    - n     - number of variables/equations.
+     fva   - a     - nonzero entries of the coefficient matrix m, stored
+           -           by rows.
+           -           size = number of nonzero entries in m.
+     nva   - ia    - pointers to delimit the rows in a.
+           -           size = n+1.
+     nva   - ja    - column numbers corresponding to the elements of a.
+           -           size = size of a.
+     fva   - b     - right-hand side b.  b and z can the same array.
+           -           size = n.
+     fra   - z     - solution x.  b and z can be the same array.
+           -           size = n.
+</code></pre></div>
+<p>the rows and columns of the original matrix m can be
+   reordered (e.g., to reduce fillin or ensure numerical stability)
+   before calling the driver.  if no reordering is done, then set
+   r(i) = c(i) = ic(i) = i  for i=1,&hellip;,n.  the solution z is returned
+   in the original order.</p>
+<p>if the columns have been reordered (i.e.,  c(i).ne.i  for some
+   i), then the driver will call a subroutine (nroc) which rearranges
+   each row of ja and a, leaving the rows in the original order, but
+   placing the elements of each row in increasing order with respect
+   to the new ordering.  if  path.ne.1,  then nroc is assumed to have
+   been called already.</p>
+<div class="codehilite"><pre><code class="language-text"> nva   - r     - ordering of the rows of m.
+       -           size = n.
+ nva   - c     - ordering of the columns of m.
+       -           size = n.
+ nva   - ic    - inverse of the ordering of the columns of m.  i.e.,
+       -           ic(c(i)) = i  for i=1,...,n.
+       -           size = n.
+</code></pre></div>
+<p>the solution of the system of linear equations is divided into
+   three stages &ndash;</p>
+<div class="codehilite"><pre><code class="language-text">      nsfc -- the matrix m is processed symbolically to determine where
+               fillin will occur during the numeric factorization.
+      nnfc -- the matrix m is factored numerically into the product ldu
+               of a unit lower triangular matrix l, a diagonal matrix
+               d, and a unit upper triangular matrix u, and the system
+               mx = b  is solved.
+      nnsc -- the linear system  mx = b  is solved using the ldu
+  or           factorization from nnfc.
+      nntc -- the transposed linear system  mt x = b  is solved using
+               the ldu factorization from nnf.
+</code></pre></div>
+<p>for several systems whose coefficient matrices have the same
+   nonzero structure, nsfc need be done only once (for the first
+   system).  then nnfc is done once for each additional system.  for
+   several systems with the same coefficient matrix, nsfc and nnfc
+   need be done only once (for the first system).  then nnsc or nntc
+   is done once for each additional right-hand side.</p>
+<div class="codehilite"><pre><code class="language-text"> nv    - path  - path specification.  values and their meanings are --
+       -           1  perform nroc, nsfc, and nnfc.
+       -           2  perform nnfc only  (nsfc is assumed to have been
+       -               done in a manner compatible with the storage
+       -               allocation used in the driver).
+       -           3  perform nnsc only  (nsfc and nnfc are assumed to
+       -               have been done in a manner compatible with the
+       -               storage allocation used in the driver).
+       -           4  perform nntc only  (nsfc and nnfc are assumed to
+       -               have been done in a manner compatible with the
+       -               storage allocation used in the driver).
+       -           5  perform nroc and nsfc.
+</code></pre></div>
+<p>various errors are detected by the driver and the individual
+   subroutines.</p>
+<div class="codehilite"><pre><code class="language-text"> nr    - flag  - error flag.  values and their meanings are --
+       -             0     no errors detected
+       -             n+k   null row in a  --  row = k
+       -            2n+k   duplicate entry in a  --  row = k
+       -            3n+k   insufficient storage in nsfc  --  row = k
+       -            4n+1   insufficient storage in nnfc
+       -            5n+k   null pivot  --  row = k
+       -            6n+k   insufficient storage in nsfc  --  row = k
+       -            7n+1   insufficient storage in nnfc
+       -            8n+k   zero pivot  --  row = k
+       -           10n+1   insufficient storage in cdrv
+       -           11n+1   illegal path specification
+</code></pre></div>
+<p>working storage is needed for the factored form of the matrix
+   m plus various temporary vectors.  the arrays isp and rsp should be
+   equivalenced.  integer storage is allocated from the beginning of
+   isp and real storage from the end of rsp.</p>
+<div class="codehilite"><pre><code class="language-text">        nv    - nsp   - declared dimension of rsp.  nsp generally must
+                        be larger than  8n+2 + 2k  (where  k = (number of
+                        nonzero entries in m)).
+        nvira - isp   - integer working storage divided up into various arrays
+                        needed by the subroutines.  isp and rsp should be
+                        equivalenced.
+                             size = lratio*nsp.
+        fvira - rsp   - real working storage divided up into various arrays
+                        needed by the subroutines.  isp and rsp should be
+                        equivalenced.
+                             size = nsp.
+        nr    - esp   - if sufficient storage was available to perform the
+                        symbolic factorization (nsfc), then esp is set to
+                        the amount of excess storage provided (negative if
+                        insufficient storage was available to perform the
+                        numeric factorization (nnfc)).
+</code></pre></div>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li>nroc</li><li><a href="../proc/nsfc.html">nsfc</a></li><li>nnfc</li><li>nnsc</li><li>nntc</li></ul>
+<div class="graph"><svg width="152pt" height="30pt"
+ viewBox="0 0 152 30" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 25.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/cdrv.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-21.6" width="54" height="21.6"/><text x="27" y="-6.1">cdrv</text></a><a href="../proc/nsfc.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-21.6" width="54" height="21.6"/><text x="117" y="-6.1">nsfc</text></a><path d="M54.9,-10.8C63.1,-10.8 72.4,-10.8 81.1,-10.8"/><polygon fill="#8a93a5" points="81.1,-13.3 88.1,-10.8 81.1,-8.4"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dainvgs.html">dainvgs</a></li><li><a href="../proc/dprep.html">dprep</a></li><li><a href="../proc/dprepi.html">dprepi</a></li><li><a href="../proc/dprjis.html">dprjis</a></li><li><a href="../proc/dprjs.html">dprjs</a></li><li><a href="../proc/dsolss.html">dsolss</a></li></ul>
+<div class="graph"><svg width="671pt" height="230pt"
+ viewBox="0 0 671 230" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 225.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/cdrv.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-121.6" width="54" height="21.6"/><text x="27" y="-106.1">cdrv</text></a><a href="../proc/dainvgs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="180" y="-221.6" width="59.2" height="21.6"/><text x="209.6" y="-206.1">dainvgs</text></a><path d="M179.8,-211.7C154.4,-211.1 117.4,-207.2 90,-190.8 65.9,-176.4 47.7,-148.7 37.4,-130"/><polygon fill="#8a93a5" points="39.7,-129 34.2,-123.9 35.3,-131.3"/><a href="../proc/dprep.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-141.6" width="54" height="21.6"/><text x="117" y="-126.1">dprep</text></a><path d="M89.6,-124.8C81.3,-122.9 72,-120.8 63.2,-118.8"/><polygon fill="#8a93a5" points="63.8,-116.4 56.5,-117.3 62.8,-121.2"/><a href="../proc/dprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-181.6" width="54" height="21.6"/><text x="117" y="-166.1">dprepi</text></a><path d="M99.4,-159.5C86.1,-150.4 67.1,-137.5 52.1,-127.2"/><polygon fill="#8a93a5" points="53.5,-125.2 46.3,-123.3 50.7,-129.3"/><a href="../proc/dprjis.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-101.6" width="54" height="21.6"/><text x="117" y="-86.1">dprjis</text></a><path d="M89.6,-96.8C81.3,-98.7 72,-100.8 63.2,-102.8"/><polygon fill="#8a93a5" points="62.8,-100.4 56.5,-104.3 63.8,-105.2"/><a href="../proc/dprjs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-61.6" width="54" height="21.6"/><text x="117" y="-46.1">dprjs</text></a><path d="M99.4,-62.1C86.1,-71.2 67.1,-84.1 52.1,-94.4"/><polygon fill="#8a93a5" points="50.7,-92.3 46.3,-98.3 53.5,-96.4"/><a href="../proc/dsolss.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-21.6" width="54" height="21.6"/><text x="117" y="-6.1">dsolss</text></a><path d="M100.1,-22C96.6,-24.7 93.1,-27.7 90,-30.8 70.6,-50.1 51.9,-75.5 40.2,-92.5"/><polygon fill="#8a93a5" points="38.4,-90.8 36.4,-97.9 42.4,-93.5"/><a href="../proc/dlsodis~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="277.4" y="-201.6" width="54.9" height="21.6"/><text x="304.8" y="-186.1">dlsodis</text></a><path d="M277.4,-196.5C268.1,-198.5 257.5,-200.7 247.6,-202.9"/><polygon fill="#8a93a5" points="247.2,-200.4 240.9,-204.3 248.3,-205.2"/><a href="../proc/diprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="182.6" y="-181.6" width="54" height="21.6"/><text x="209.6" y="-166.1">diprepi</text></a><path d="M277.4,-185.1C267.3,-183 255.8,-180.5 245.1,-178.2"/><polygon fill="#8a93a5" points="245.6,-175.8 238.3,-176.7 244.6,-180.6"/><a href="../proc/diprep.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="182.6" y="-141.6" width="54" height="21.6"/><text x="209.6" y="-126.1">diprep</text></a><path d="M182.4,-130.8C173.2,-130.8 162.7,-130.8 152.9,-130.8"/><polygon fill="#8a93a5" points="153,-128.4 146,-130.8 153,-133.3"/><path d="M182.4,-170.8C173.2,-170.8 162.7,-170.8 152.9,-170.8"/><polygon fill="#8a93a5" points="153,-168.4 146,-170.8 153,-173.3"/><a href="../proc/solver_dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="370.4" y="-201.6" width="202.2" height="21.6"/><text x="524.3" y="-186.1" fill="white">solver_dlsodis</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M377.6,-201.6H475.9V-180H377.6A7.2,7.2 0 0 1 370.4,-187.2V-194.4A7.2,7.2 0 0 1 377.6,-201.6Z"/><text x="423.1" y="-186.1" fill="white">odepack_solver</text></a><path d="M370,-190.8C359.7,-190.8 349.9,-190.8 341.1,-190.8"/><polygon fill="#8a93a5" points="341.2,-188.4 334.2,-190.8 341.2,-193.3"/><a href="../proc/dlsodes~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="275.2" y="-141.6" width="59.2" height="21.6"/><text x="304.8" y="-126.1">dlsodes</text></a><path d="M274.8,-130.8C265.5,-130.8 255,-130.8 245.3,-130.8"/><polygon fill="#8a93a5" points="245.5,-128.4 238.5,-130.8 245.5,-133.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="608.6" y="-201.6" width="54" height="21.6"/><text x="635.6" y="-186.1" fill="white">...</text><path stroke-dasharray="5,2" d="M608.2,-190.8C600.3,-190.8 591.1,-190.8 581.3,-190.8"/><polygon fill="#8a93a5" points="581.4,-188.4 574.4,-190.8 581.4,-193.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="444.5" y="-141.6" width="54" height="21.6"/><text x="471.5" y="-126.1" fill="white">...</text><path stroke-dasharray="5,2" d="M444.1,-130.8C416.7,-130.8 373.8,-130.8 343,-130.8"/><polygon fill="#8a93a5" points="343.2,-128.4 336.2,-130.8 343.2,-133.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> cdrv(N,R,C,Ic,Ia,Ja,A,B,Z,Nsp,Isp,Rsp,Esp,Path,Flag)
+    <span class="c">!</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: N
+    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: R(*)
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: C(*)
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Ic(*)
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Ia(*)
+    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: Ja(*)
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: A(*)
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: B(*)
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: Z(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Isp(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(in)    :: Nsp
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: Rsp(*)
+    <span class="k">integer</span>,<span class="k">intent</span>(out)   :: Esp
+    <span class="k">integer</span>,<span class="k">intent</span>(in)    :: Path
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Flag
+    <span class="c">!</span>
+    <span class="k">integer</span> :: ar, d, i, ijl, iju, il, ira, irac, irl, iru, iu, j, jl, jlmax, jra, jrl, jru, ju, jumax, jutmp, l,  &amp;
+             &amp; lmax, <span class="k">max</span>, q, row, tmp, u, umax
+    <span class="k">integer</span>, <span class="k">parameter</span> :: lratio = lenrat   <span class="d">!! integers per real</span>
+    <span class="c">!</span>
+    <span class="c">!   set lratio equal to the ratio between the length of floating point</span>
+    <span class="c">!   and integer array data.  e. g., lratio = 1 for (real, integer),</span>
+    <span class="c">!   lratio = 2 for (double precision, integer)</span>
+    <span class="c">!</span>
+    <span class="c">!</span>
+    <span class="k">if</span> ( Path&lt;<span class="n">1</span> <span class="k">.or.</span> <span class="n">5</span>&lt;Path ) <span class="k">then</span>
+        <span class="c">!  ** error.. illegal path specification</span>
+        Flag = <span class="n">11</span>*N + <span class="n">1</span>
+        <span class="k">return</span>
+    <span class="k">else</span>
+        <span class="c">! ### ***initialize and divide up temporary storage  *******************</span>
+        il = <span class="n">1</span>
+        ijl = il + (N+<span class="n">1</span>)
+        iu = ijl + N
+        iju = iu + (N+<span class="n">1</span>)
+        irl = iju + N
+        jrl = irl + N
+        jl = jrl + N
+        <span class="c">!</span>
+        <span class="c">!   ******  reorder a if necessary, call nsfc if flag is set  ***********</span>
+        <span class="k">if</span> ( (Path-<span class="n">1</span>)*(Path-<span class="n">5</span>)==<span class="n">0</span> ) <span class="k">then</span>
+            <span class="k">max</span> = (lratio*Nsp+<span class="n">1</span>-jl) - (N+<span class="n">1</span>) - <span class="n">5</span>*N
+            jlmax = <span class="k">max</span>/<span class="n">2</span>
+            q = jl + jlmax
+            ira = q + (N+<span class="n">1</span>)
+            jra = ira + N
+            irac = jra + N
+            iru = irac + N
+            jru = iru + N
+            jutmp = jru + N
+            jumax = lratio*Nsp + <span class="n">1</span> - jutmp
+            Esp = <span class="k">max</span>/lratio
+            <span class="k">if</span> ( jlmax&lt;=<span class="n">0</span> <span class="k">.or.</span> jumax&lt;=<span class="n">0</span> ) <span class="k">then</span>
+                <span class="c">!  ** error.. insufficient storage</span>
+                Flag = <span class="n">10</span>*N + <span class="n">1</span>
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="c">!</span>
+            <span class="k">do</span> i = <span class="n">1</span> , N
+                <span class="k">if</span> ( C(i)/=i ) <span class="k">then</span>
+                    ar = Nsp + <span class="n">1</span> - N
+                    <span class="k">call</span> nroc(N,Ic,Ia,Ja,A,Isp(il),Rsp(ar),Isp(iu),Flag)
+                    <span class="k">if</span> ( Flag==<span class="n">0</span> ) <span class="k">exit</span>
+                       <span class="c">!  ** error.. error detected in nroc, nsfc, nnfc, or nnsc</span>
+                    <span class="k">return</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">do</span>
+            <span class="c">!</span>
+            <span class="k">call</span> nsfc(N,R,Ic,Ia,Ja,jlmax,Isp(il),Isp(jl),Isp(ijl),jumax,Isp(iu),Isp(jutmp),Isp(iju),Isp(q),Isp(ira),Isp(jra), &amp;
+                      Isp(irac), &amp;
+                    &amp; Isp(irl),Isp(jrl),Isp(iru),Isp(jru),Flag)
+            <span class="k">if</span> ( Flag/=<span class="n">0</span> ) <span class="k">then</span>
+                <span class="c">!  ** error.. error detected in nroc, nsfc, nnfc, or nnsc</span>
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="c">!   ******  move ju next to jl  *****************************************</span>
+            jlmax = Isp(ijl+N-<span class="n">1</span>)
+            ju = jl + jlmax
+            jumax = Isp(iju+N-<span class="n">1</span>)
+            <span class="k">if</span> ( jumax&gt;<span class="n">0</span> ) <span class="k">then</span>
+                <span class="k">do</span> j = <span class="n">1</span> , jumax
+                    Isp(ju+j-<span class="n">1</span>) = Isp(jutmp+j-<span class="n">1</span>)
+                <span class="k">end</span> <span class="k">do</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="c">!</span>
+        <span class="c">!   ******  call remaining subroutines  *********************************</span>
+        jlmax = Isp(ijl+N-<span class="n">1</span>)
+        ju = jl + jlmax
+        jumax = Isp(iju+N-<span class="n">1</span>)
+        l = (ju+jumax-<span class="n">2</span>+lratio)/lratio + <span class="n">1</span>
+        lmax = Isp(il+N) - <span class="n">1</span>
+        d = l + lmax
+        u = d + N
+        row = Nsp + <span class="n">1</span> - N
+        tmp = row - N
+        umax = tmp - u
+        Esp = umax - (Isp(iu+N)-<span class="n">1</span>)
+        <span class="c">!</span>
+        <span class="k">if</span> ( (Path-<span class="n">1</span>)*(Path-<span class="n">2</span>)==<span class="n">0</span> ) <span class="k">then</span>
+            <span class="k">if</span> ( umax&lt;<span class="n">0</span> ) <span class="k">then</span>
+                <span class="c">!  ** error.. insufficient storage</span>
+                Flag = <span class="n">10</span>*N + <span class="n">1</span>
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="k">call</span> nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,lmax,Isp(il),Isp(jl),Isp(ijl),Rsp(l),Rsp(d),umax,Isp(iu),Isp(ju),Isp(iju),Rsp(u), &amp;
+                      Rsp(row),&amp;
+                    &amp; Rsp(tmp),Isp(irl),Isp(jrl),Flag)
+            <span class="k">if</span> ( Flag/=<span class="n">0</span> ) <span class="k">then</span>
+                <span class="c">!  ** error.. error detected in nroc, nsfc, nnfc, or nnsc</span>
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="c">!</span>
+        <span class="k">if</span> ( (Path-<span class="n">3</span>)==<span class="n">0</span> ) <span class="k">call</span> nnsc(N,R,C,Isp(il),Isp(jl),Isp(ijl),Rsp(l),Rsp(d),Isp(iu),Isp(ju),Isp(iju),Rsp(u),Z,B,Rsp(tmp))
+        <span class="c">!</span>
+        <span class="k">if</span> ( (Path-<span class="n">4</span>)==<span class="n">0</span> ) <span class="k">call</span> nntc(N,R,C,Isp(il),Isp(jl),Isp(ijl),Rsp(l),Rsp(d),Isp(iu),Isp(ju),Isp(iju),Rsp(u),Z,B,Rsp(tmp))
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="c">!</span>
+<span class="k">end</span> <span class="k">subroutine</span> cdrv</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

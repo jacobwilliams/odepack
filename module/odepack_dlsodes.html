@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack_dlsodes &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a class="here" href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>Subroutines</h4><ul><li><a href="../proc/dlsodes~2.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>dlsodes</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><ul data-list="modules"></ul>
+<h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_dlsodes.f90.html">odepack_dlsodes.f90</a></div>
+<h1><span class="kind">module</span>odepack_dlsodes</h1>
+<div class="doc">
+<p>(the driver, with its original calling sequence; the solver state is its
+first argument).</p>
+</div>
+<h2 id="uses">Uses</h2>
+<ul class="chips"><li><a href="../module/odepack_kinds.html">odepack_kinds</a></li><li><a href="../module/odepack_interfaces.html">odepack_interfaces</a></li><li><a href="../module/odepack_linalg.html">odepack_linalg</a></li><li><a href="../module/odepack_sparse.html">odepack_sparse</a></li><li><a href="../module/odepack_state.html">odepack_state</a></li><li><a href="../module/odepack_norms.html">odepack_norms</a></li><li><a href="../module/odepack_core.html">odepack_core</a></li></ul>
+<div class="graph"><svg width="1137pt" height="245pt"
+ viewBox="0 0 1137 245" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 241.5)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../module/odepack_dlsodes.html" fill="white" stroke="none"><rect fill="#3657c9" stroke="#f0a868" stroke-width="2" rx="7.2" x="1013.4" y="-131.7" width="115.6" height="21.6"/><text x="1071.2" y="-116.3">odepack_dlsodes</text></a><a href="../module/odepack_kinds.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="140" y="-114.7" width="101.1" height="21.6"/><text x="190.6" y="-99.3">odepack_kinds</text></a><path d="M789.4,-236.9C719.8,-234.5 706.1,-209.1 636.9,-200.9"/><a href="../module/odepack_interfaces.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="572.3" y="-54.7" width="127.1" height="21.6"/><text x="635.9" y="-39.3">odepack_interfaces</text></a><path d="M789.4,-4.9C749.5,-7.4 705.3,-19.8 674.9,-30"/><polygon fill="#8a93a5" points="674.3,-27.6 668.5,-32.2 675.9,-32.2"/><a href="../module/odepack_linalg.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="585.4" y="-172.7" width="101.1" height="21.6"/><text x="635.9" y="-157.3">odepack_linalg</text></a><path d="M928.3,-197.9C866.3,-210.7 854.6,-239.2 791.4,-236.9"/><path d="M789.4,-236.9C764,-236 757.5,-230.7 735.5,-217.9 717.2,-207.4 717.5,-197.9 699.5,-186.9 693,-183 685.8,-179.5 678.7,-176.4"/><polygon fill="#8a93a5" points="679.8,-174.2 672.4,-173.8 677.9,-178.7"/><a href="../module/odepack_sparse.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="735.5" y="-208.7" width="109.8" height="21.6"/><text x="790.4" y="-193.3">odepack_sparse</text></a><path d="M928.3,-197.9C904.4,-202.9 877.6,-203.8 854.1,-203.2"/><polygon fill="#8a93a5" points="854.1,-200.8 847.1,-203 854,-205.7"/><a href="../module/odepack_state.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="437.4" y="-75.7" width="99" height="21.6"/><text x="486.9" y="-60.3">odepack_state</text></a><path d="M1055.6,-109.3C1015.7,-78.6 899.9,1.9 791.4,-4.9"/><path d="M789.4,-4.9C721.7,-1.5 704.1,3.9 636.9,-4.9"/><path d="M634.9,-4.9C590,-10.8 542.2,-33.9 513.7,-49.6"/><polygon fill="#8a93a5" points="512.7,-47.3 507.8,-52.9 515.1,-51.6"/><a href="../module/odepack_norms.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="582.5" y="-132.7" width="106.9" height="21.6"/><text x="635.9" y="-117.3">odepack_norms</text></a><path d="M1055.8,-132.7C1031.7,-151.6 980.8,-187.5 930.3,-197.9"/><path d="M928.3,-197.9C859.9,-212 860.6,-130.1 791.4,-120.9"/><a href="../module/odepack_core.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="881.3" y="-131.7" width="96.1" height="21.6"/><text x="929.3" y="-116.3">odepack_core</text></a><path d="M1012.5,-120.9C1003.7,-120.9 994.6,-120.9 985.9,-120.9"/><polygon fill="#8a93a5" points="986.2,-118.5 979.2,-120.9 986.2,-123.4"/><a href="http://fortranwiki.org/fortran/show/iso_fortran_env" fill="white" stroke="none"><rect fill="#646d7e" rx="7.2" x="0" y="-94.7" width="104" height="21.6"/><text x="52" y="-79.3">iso_fortran_env</text></a><path d="M139.9,-96.7C131,-95.4 121.7,-94 112.6,-92.7"/><polygon fill="#8a93a5" points="113,-90.3 105.8,-91.7 112.3,-95.1"/><path d="M485.9,-123.9C422.5,-139.7 405,-151.3 340.3,-142.9"/><path d="M338.3,-142.9C301.6,-138.2 261.1,-126.9 231.9,-117.7"/><polygon fill="#8a93a5" points="232.9,-115.5 225.4,-115.7 231.4,-120.1"/><path d="M572.1,-52.9C563.1,-54.2 553.9,-55.5 545,-56.8"/><polygon fill="#8a93a5" points="544.7,-54.3 538.2,-57.8 545.4,-59.2"/><a href="../module/odepack_callbacks.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="277.1" y="-114.7" width="124.2" height="21.6"/><text x="339.3" y="-99.3">odepack_callbacks</text></a><path d="M603.2,-55.2C593.1,-59.2 582.1,-63.9 572.3,-68.9 532.6,-89.6 531.3,-113.1 487.9,-123.9"/><path d="M485.9,-123.9C450.7,-132.7 409.7,-125.6 380.2,-117.5"/><polygon fill="#8a93a5" points="381,-115.2 373.6,-115.6 379.7,-119.9"/><path d="M584.9,-161.9C556.4,-161.8 520.2,-161.8 487.9,-161.9"/><path d="M735.2,-202.6C706,-204.2 669.4,-204.8 636.9,-200.9"/><path d="M338.3,-64.9C299.9,-67.4 257.7,-79.7 228.4,-89.9"/><polygon fill="#8a93a5" points="227.7,-87.5 221.9,-92.2 229.4,-92.1"/><path d="M436.9,-63.3C408.7,-62.8 372.4,-62.8 340.3,-64.9"/><path d="M338.3,-64.9C260.3,-70 170.3,-76 112.5,-79.9"/><polygon fill="#8a93a5" points="112.6,-77.5 105.8,-80.4 112.9,-82.4"/><path d="M443.8,-76.2C427,-80.7 407.6,-85.9 390.1,-90.6"/><polygon fill="#8a93a5" points="389.9,-88.1 383.7,-92.3 391.1,-92.8"/><path d="M597.6,-133.2C557.8,-145 498.9,-161.9 487.9,-161.9"/><path d="M789.4,-158.9C720.6,-173.3 706.7,-209.2 636.9,-200.9"/><path d="M634.9,-200.9C567.8,-193 555.5,-161.8 487.9,-161.9"/><path d="M789.4,-42.9C763.7,-34.6 734.3,-33 708.2,-34.2"/><polygon fill="#8a93a5" points="708.2,-31.7 701.4,-34.6 708.5,-36.6"/><path d="M892.6,-132.2C865.1,-140.6 826.2,-151.7 791.4,-158.9"/><path d="M789.4,-158.9C758.7,-165.3 723.8,-166.5 695.2,-165.8"/><polygon fill="#8a93a5" points="695.5,-163.4 688.4,-165.6 695.3,-168.3"/><path d="M911.8,-132.1C895.3,-143.1 869.1,-160 845.3,-172.9 838.7,-176.5 831.5,-180.1 824.6,-183.3"/><polygon fill="#8a93a5" points="823.9,-180.9 818.6,-186.1 826,-185.4"/><path d="M915,-109.7C899.2,-96.7 871.7,-75.6 845.3,-61.9 822.7,-50.2 815.5,-50.8 791.4,-42.9"/><path d="M789.4,-42.9C723,-21.3 706.2,4.1 636.9,-4.9"/><path d="M880.9,-124C854.5,-124.9 821,-124.9 791.4,-120.9"/><path d="M789.4,-120.9C759.5,-117 726.1,-116.7 698.2,-117.7"/><polygon fill="#8a93a5" points="698.1,-115.2 691.2,-118 698.3,-120.1"/><a href="../module/odepack_krylov.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="738" y="-92.7" width="104.7" height="21.6"/><text x="790.4" y="-77.3">odepack_krylov</text></a><path d="M888.7,-109.7C873.1,-105.2 855,-100.1 838.7,-95.4"/><polygon fill="#8a93a5" points="839.8,-93.2 832.4,-93.6 838.4,-97.9"/><path d="M276.9,-103.9C268,-103.9 258.8,-103.9 249.9,-103.9"/><polygon fill="#8a93a5" points="250.1,-101.5 243.1,-103.9 250.1,-106.4"/><path d="M634.9,-82.9C606,-86 597.3,-87 572.3,-101.9 552.9,-113.6 554.7,-124.7 536.3,-137.9 516.8,-152 511.9,-161.9 487.9,-161.9"/><path d="M485.9,-161.9C420.6,-162.1 405,-151.3 340.3,-142.9"/><path d="M744.1,-70.6C727.1,-66.4 707.6,-61.6 690,-57.2"/><polygon fill="#8a93a5" points="690.9,-54.9 683.5,-55.6 689.7,-59.6"/><path d="M775.5,-93C758.4,-106.2 728.2,-128.1 699.5,-141.9 695.1,-144 690.5,-146 685.8,-147.8"/><polygon fill="#8a93a5" points="685.1,-145.4 679.4,-150.1 686.8,-150"/><path d="M737.7,-79.8C708.1,-79.2 670.4,-79.4 636.9,-82.9"/><path d="M634.9,-82.9C604.7,-86.1 571,-82.5 543.5,-77.7"/><polygon fill="#8a93a5" points="544,-75.3 536.7,-76.5 543.1,-80.1"/><path d="M746.5,-93.2C728.2,-98 706.8,-103.6 687.7,-108.6"/><polygon fill="#8a93a5" points="687.4,-106.2 681.2,-110.3 688.6,-110.9"/></g>
+</svg>
+</div>
+<h2 id="used-by">Used by</h2>
+<ul class="chips"><li><a href="../module/odepack_drivers.html">odepack_drivers</a></li></ul>
+<div class="graph"><svg width="387pt" height="70pt"
+ viewBox="0 0 387 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../module/odepack_dlsodes.html" fill="white" stroke="none"><rect fill="#3657c9" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="115.6" height="21.6"/><text x="57.8" y="-26.1">odepack_dlsodes</text></a><a href="../module/odepack_drivers.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="151.6" y="-41.6" width="109.8" height="21.6"/><text x="206.5" y="-26.1">odepack_drivers</text></a><path d="M151.3,-30.8C142.6,-30.8 133.6,-30.8 124.7,-30.8"/><polygon fill="#8a93a5" points="124.7,-28.4 117.7,-30.8 124.7,-33.3"/><a href="../module/m_odepack.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="297.4" y="-61.6" width="81.6" height="21.6"/><text x="338.2" y="-46.1">M_odepack</text></a><path d="M297.2,-44.6C288.7,-43.3 279.4,-41.9 270.3,-40.5"/><polygon fill="#8a93a5" points="270.7,-38.1 263.4,-39.4 269.9,-42.9"/><a href="../module/odepack.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="306.4" y="-21.6" width="63.5" height="21.6"/><text x="338.2" y="-6.1">odepack</text></a><path d="M306.1,-15.6C295.2,-17.3 282.6,-19.2 270.1,-21.1"/><polygon fill="#8a93a5" points="269.9,-18.7 263.4,-22.2 270.7,-23.5"/></g>
+</svg>
+</div>
+<h2 id="subroutines">Subroutines</h2>
+<div class="item" id="proc-dlsodes"><h3><a href="../proc/dlsodes~2.html">dlsodes</a><span class="attr attr-recursive" title="May call itself">recursive</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dlsodes(<span class="intent attr-inout" title="intent(inout)">me</span>, Neq, Y, <span class="intent attr-inout" title="intent(inout)">T</span>, <span class="intent attr-in" title="intent(in)">Tout</span>, <span class="intent attr-in" title="intent(in)">Itol</span>, <span class="intent attr-in" title="intent(in)">Rtol</span>, <span class="intent attr-in" title="intent(in)">Atol</span>, <span class="intent attr-in" title="intent(in)">Itask</span>, <span class="intent attr-inout" title="intent(inout)">Istate</span>, <span class="intent attr-in" title="intent(in)">Iopt</span>, <span class="intent attr-inout" title="intent(inout)">Rwork</span>, <span class="intent attr-in" title="intent(in)">Lrw</span>, <span class="intent attr-inout" title="intent(inout)">Iwork</span>, <span class="intent attr-in" title="intent(in)">Liw</span>, <span class="intent attr-in" title="intent(in)">Mf</span>)</div>
+<p>DLSODES solves the initial value problem for stiff or nonstiff
+ systems of first order ODEs,
+
+<script type="math/tex; mode=display"> \frac{dy}{dt} = f(t,y), </script>
+
+ or, in component form,
+
+<script type="math/tex; mode=display"> \frac{dy_i}{dt} = f_i = f_i(t, y_1, y_2, \ldots, y_{\mathrm{NEQ}}), \quad i = 1, \ldots, \mathrm{NEQ}. </script>
+
+ DLSODES is a variant of the DLSODE package, and is intended for
+ problems in which the Jacobian matrix df/dy has an arbitrary
+ sparse structure (when the problem is stiff).</p>
+</div>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

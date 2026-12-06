@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dprja &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_core.f90.html">odepack_core.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_core.html">odepack_core</a></div>
+<h1><span class="kind">subroutine</span>dprja<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dprja(<span class="intent attr-inout" title="intent(inout)">me</span>, Neq, <span class="intent attr-inout" title="intent(inout)">Y</span>, <span class="intent attr-in" title="intent(in)">Yh</span>, <span class="intent attr-in" title="intent(in)">Nyh</span>, <span class="intent attr-in" title="intent(in)">Ewt</span>, <span class="intent attr-inout" title="intent(inout)">Ftem</span>, <span class="intent attr-in" title="intent(in)">Savf</span>, <span class="intent attr-inout" title="intent(inout)">Wm</span>, Iwm)</div>
+<div class="doc">
+<p>DPRJA is called by DSTODA to compute and process the matrix
+P = I - H<em>EL(1)</em>J, where J is an approximation to the Jacobian.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">Neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-yh"><td class="name">Yh</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Nyh,*)</span></td><td></td></tr>
+<tr id="variable-nyh"><td class="name">Nyh</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-ewt"><td class="name">Ewt</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-ftem"><td class="name">Ftem</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-savf"><td class="name">Savf</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-wm"><td class="name">Wm</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-iwm"><td class="name">Iwm</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<p>Here J is computed by the user-supplied routine JAC if
+MITER = 1 or 4 or by finite differencing if MITER = 2 or 5.</p>
+<p>J, scaled by -H*EL(1), is stored in WM.  Then the norm of J (the
+matrix norm consistent with the weighted max-norm on vectors given
+by DMNORM) is computed, and J is overwritten by P.</p>
+<p>P is then
+subjected to LU decomposition in preparation for later solution
+of linear systems with P as coefficient matrix.  This is done
+by DGEFA if MITER = 1 or 2, and by DGBFA if MITER = 4 or 5.</p>
+<p>In addition to variables described previously, communication
+with DPRJA uses the following:</p>
+<dl>
+<dt>Y</dt>
+<dd>array containing predicted values on entry.</dd>
+</dl>
+<dl>
+<dt>FTEM</dt>
+<dd>work array of length N (ACOR in DSTODA).</dd>
+</dl>
+<dl>
+<dt>SAVF</dt>
+<dd>array containing f evaluated at predicted y.</dd>
+</dl>
+<dl>
+<dt>WM</dt>
+<dd>real work space for matrices.  On output it contains the
+LU decomposition of P.
+Storage of matrix elements starts at WM(3).
+WM also contains the following matrix-related data:
+WM(1) = SQRT(UROUND), used in numerical Jacobian increments.</dd>
+</dl>
+<dl>
+<dt>IWM</dt>
+<dd>integer work space containing pivot information, starting at
+IWM(21).   IWM also contains the band parameters
+ML = IWM(1) and MU = IWM(2) if MITER is 4 or 5.</dd>
+</dl>
+<dl>
+<dt>EL0</dt>
+<dd>EL(1) (input).</dd>
+</dl>
+<dl>
+<dt>PDNORM</dt>
+<dd>norm of Jacobian matrix. (Output).</dd>
+</dl>
+<dl>
+<dt>IERPJ</dt>
+<dd>output error flag,  = 0 if no trouble, .gt. 0 if
+P matrix found to be singular.</dd>
+</dl>
+<dl>
+<dt>JCUR</dt>
+<dd>output flag = 1 to indicate that the Jacobian matrix
+(or approximation) is now current.</dd>
+</dl>
+<p>This routine also uses the Common variables EL0, H, TN, UROUND,
+MITER, N, NFE, and NJE.</p>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../proc/dmnorm.html">dmnorm</a></li><li><a href="../type/odepack_class.html#boundprocedure-call_ode_f">call_ode_f</a></li><li><a href="../type/odepack_class.html#boundprocedure-call_ode_jac">call_ode_jac</a></li><li>wrapup</li><li><a href="../proc/dfnorm.html">dfnorm</a></li><li><a href="../proc/dgefa.html">dgefa</a></li></ul>
+<div class="graph"><svg width="377pt" height="270pt"
+ viewBox="0 0 377 270" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 265.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dprja.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-141.6" width="54" height="21.6"/><text x="27" y="-126.1">dprja</text></a><a href="../proc/dmnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="152.5" y="-261.6" width="62.1" height="21.6"/><text x="183.5" y="-246.1">dmnorm</text></a><path d="M31.8,-142.5C39.3,-163.7 58.1,-208.3 90,-230.8 105.6,-241.8 126,-246.9 143.8,-249.3"/><polygon fill="#8a93a5" points="143.5,-251.7 150.7,-250 144,-246.8"/><a href="../proc/call_ode_f.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="96.5" y="-221.6" width="174.1" height="21.6"/><text x="233.7" y="-206.1" fill="white">call_ode_f</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M103.7,-221.6H196.9V-200H103.7A7.2,7.2 0 0 1 96.5,-207.2V-214.4A7.2,7.2 0 0 1 103.7,-221.6Z"/><text x="146.7" y="-206.1" fill="white">odepack_class</text></a><path d="M36.7,-142.5C47.6,-156.3 67.5,-178.8 90,-190.8 94.2,-193 98.6,-195 103.1,-196.8"/><polygon fill="#8a93a5" points="102,-199 109.4,-199 103.7,-194.4"/><a href="../proc/call_ode_jac.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-181.6" width="187.1" height="21.6"/><text x="233.7" y="-166.1" fill="white">call_ode_jac</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-181.6H190.4V-160H97.2A7.2,7.2 0 0 1 90,-167.2V-174.4A7.2,7.2 0 0 1 97.2,-181.6Z"/><text x="140.2" y="-166.1" fill="white">odepack_class</text></a><path d="M55,-140.1C65.8,-143.7 78.4,-147.7 90,-150.8 99,-153.2 108.5,-155.5 117.9,-157.7"/><polygon fill="#8a93a5" points="117.2,-160 124.6,-159.2 118.3,-155.3"/><a href="../proc/dbnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="154.3" y="-141.6" width="58.5" height="21.6"/><text x="183.5" y="-126.1">dbnorm</text></a><path d="M54.9,-130.8C80,-130.8 117.6,-130.8 145.5,-130.8"/><polygon fill="#8a93a5" points="145.3,-133.3 152.3,-130.8 145.3,-128.4"/><a href="../proc/dgbfa.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="156.5" y="-61.6" width="54" height="21.6"/><text x="183.5" y="-46.1">dgbfa</text></a><path d="M36.7,-119.1C47.6,-105.3 67.5,-82.8 90,-70.8 107.8,-61.3 129.9,-56.3 148.1,-53.7"/><polygon fill="#8a93a5" points="147.9,-56.1 154.6,-52.8 147.3,-51.3"/><a href="../proc/dfnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="156.1" y="-21.6" width="54.9" height="21.6"/><text x="183.5" y="-6.1">dfnorm</text></a><path d="M31.8,-119.1C39.3,-97.9 58.1,-53.3 90,-30.8 106.8,-19 129.2,-13.9 147.8,-11.9"/><polygon fill="#8a93a5" points="147.7,-14.3 154.5,-11.2 147.3,-9.4"/><a href="../proc/dgefa.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="156.5" y="-101.6" width="54" height="21.6"/><text x="183.5" y="-86.1">dgefa</text></a><path d="M55,-121.5C65.8,-117.9 78.4,-113.9 90,-110.8 109,-105.7 130.4,-101 147.8,-97.5"/><polygon fill="#8a93a5" points="148.2,-99.9 154.6,-96.1 147.2,-95.1"/><a href="../proc/idamax.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="313.1" y="-121.6" width="56.3" height="21.6"/><text x="341.2" y="-106.1">idamax</text></a><path d="M210.8,-54C229.7,-56.8 255.6,-62 277.1,-70.8 285.3,-74.2 302.7,-85.3 317.2,-95"/><polygon fill="#8a93a5" points="315.6,-96.9 322.8,-98.8 318.3,-92.8"/><a href="../proc/dscal.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="314.2" y="-81.6" width="54" height="21.6"/><text x="341.2" y="-66.1">dscal</text></a><path d="M210.9,-54.2C237.1,-57.6 277.2,-62.7 305.8,-66.4"/><polygon fill="#8a93a5" points="305.2,-68.8 312.4,-67.2 305.8,-63.9"/><a href="../proc/daxpy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="314.2" y="-41.6" width="54" height="21.6"/><text x="341.2" y="-26.1">daxpy</text></a><path d="M210.9,-47.4C237.1,-44 277.2,-38.9 305.8,-35.2"/><polygon fill="#8a93a5" points="305.8,-37.7 312.4,-34.4 305.2,-32.8"/><path d="M210.9,-94.2C236.7,-97.5 276,-102.6 304.5,-106.2"/><polygon fill="#8a93a5" points="303.9,-108.6 311.1,-107.1 304.5,-103.7"/><path d="M210.9,-87.4C237.1,-84 277.2,-78.9 305.8,-75.2"/><polygon fill="#8a93a5" points="305.8,-77.7 312.4,-74.4 305.2,-72.8"/><path d="M210.8,-87.6C229.7,-84.8 255.6,-79.6 277.1,-70.8 285.3,-67.4 302.7,-56.3 317.2,-46.6"/><polygon fill="#8a93a5" points="318.3,-48.8 322.8,-42.8 315.6,-44.7"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dprja(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm)
+    <span class="c">!</span>
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver state</span>
+    <span class="k">integer</span>, <span class="k">dimension</span>(*) :: Neq
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout), <span class="k">dimension</span>(*) :: Y
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Nyh
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in), <span class="k">dimension</span>(Nyh,*) :: Yh
+    <span class="k">real</span>(wp), <span class="k">dimension</span>(*), <span class="k">intent</span>(in) :: Ewt
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout), <span class="k">dimension</span>(*) :: Ftem
+    <span class="k">real</span>(wp), <span class="k">dimension</span>(*), <span class="k">intent</span>(in) :: Savf
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout), <span class="k">dimension</span>(*) :: Wm
+    <span class="k">integer</span>, <span class="k">dimension</span>(*) :: Iwm
+    <span class="c">!</span>
+    <span class="k">real</span>(wp) :: con, fac, hl0, r, r0, srur, yi, yj, yjj
+    <span class="k">integer</span> :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml3, mu, np1
+    <span class="c">!</span>
+    me%dls1%nje = me%dls1%nje + <span class="n">1</span>
+    me%dls1%ierpj = <span class="n">0</span>
+    me%dls1%jcur = <span class="n">1</span>
+    hl0 = me%dls1%h*me%dls1%el0
+    <span class="k">select</span> <span class="k">case</span> (me%dls1%miter)
+    <span class="k">case</span> (<span class="n">2</span>)
+        <span class="c">!  If MITER = 2, make N calls to F to approximate J. --------------------</span>
+        fac = dmnorm(me%dls1%n,Savf,Ewt)
+        r0 = <span class="n">1000.0_wp</span>*<span class="k">abs</span>(me%dls1%h)*me%dls1%uround*me%dls1%n*fac
+        <span class="k">if</span> ( r0==<span class="n">0.0_wp</span> ) r0 = <span class="n">1.0_wp</span>
+        srur = Wm(<span class="n">1</span>)
+        j1 = <span class="n">2</span>
+        <span class="k">do</span> j = <span class="n">1</span>, me%dls1%n
+            yj = Y(j)
+            r = <span class="k">max</span>(srur*<span class="k">abs</span>(yj),r0/Ewt(j))
+            Y(j) = Y(j) + r
+            fac = -hl0/r
+            <span class="k">call</span> me%call_ode_f(Neq,me%dls1%tn,Y,Ftem)
+            <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                Wm(i+j1) = (Ftem(i)-Savf(i))*fac
+            <span class="k">end</span> <span class="k">do</span>
+            Y(j) = yj
+            j1 = j1 + me%dls1%n
+        <span class="k">end</span> <span class="k">do</span>
+        me%dls1%nfe = me%dls1%nfe + me%dls1%n
+    <span class="k">case</span> (<span class="n">3</span>)
+        <span class="c">!  Dummy block only, since MITER is never 3 in this routine. ------------</span>
+        <span class="k">return</span>
+    <span class="k">case</span> (<span class="n">4</span>)
+        <span class="c">!  If MITER = 4, call JAC and multiply by scalar. -----------------------</span>
+        ml = Iwm(<span class="n">1</span>)
+        mu = Iwm(<span class="n">2</span>)
+        ml3 = ml + <span class="n">3</span>
+        mband = ml + mu + <span class="n">1</span>
+        meband = mband + ml
+        lenp = meband*me%dls1%n
+        <span class="k">do</span> i = <span class="n">1</span>, lenp
+            Wm(i+<span class="n">2</span>) = <span class="n">0.0_wp</span>
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="k">call</span> me%call_ode_jac(Neq,me%dls1%tn,Y,ml,mu,Wm(ml3),meband)
+        con = -hl0
+        <span class="k">do</span> i = <span class="n">1</span>, lenp
+            Wm(i+<span class="n">2</span>) = Wm(i+<span class="n">2</span>)*con
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="k">call</span> wrapup()
+        <span class="k">return</span>
+    <span class="k">case</span> (<span class="n">5</span>)
+        <span class="c">!  If MITER = 5, make MBAND calls to F to approximate J. ----------------</span>
+        ml = Iwm(<span class="n">1</span>)
+        mu = Iwm(<span class="n">2</span>)
+        mband = ml + mu + <span class="n">1</span>
+        mba = <span class="k">min</span>(mband,me%dls1%n)
+        meband = mband + ml
+        meb1 = meband - <span class="n">1</span>
+        srur = Wm(<span class="n">1</span>)
+        fac = dmnorm(me%dls1%n,Savf,Ewt)
+        r0 = <span class="n">1000.0_wp</span>*<span class="k">abs</span>(me%dls1%h)*me%dls1%uround*me%dls1%n*fac
+        <span class="k">if</span> ( r0==<span class="n">0.0_wp</span> ) r0 = <span class="n">1.0_wp</span>
+        <span class="k">do</span> j = <span class="n">1</span>, mba
+            <span class="k">do</span> i = j, me%dls1%n, mband
+                yi = Y(i)
+                r = <span class="k">max</span>(srur*<span class="k">abs</span>(yi),r0/Ewt(i))
+                Y(i) = Y(i) + r
+            <span class="k">end</span> <span class="k">do</span>
+            <span class="k">call</span> me%call_ode_f(Neq,me%dls1%tn,Y,Ftem)
+            <span class="k">do</span> jj = j, me%dls1%n, mband
+                Y(jj) = Yh(jj,<span class="n">1</span>)
+                yjj = Y(jj)
+                r = <span class="k">max</span>(srur*<span class="k">abs</span>(yjj),r0/Ewt(jj))
+                fac = -hl0/r
+                i1 = <span class="k">max</span>(jj-mu,<span class="n">1</span>)
+                i2 = <span class="k">min</span>(jj+ml,me%dls1%n)
+                ii = jj*meb1 - ml + <span class="n">2</span>
+                <span class="k">do</span> i = i1, i2
+                    Wm(ii+i) = (Ftem(i)-Savf(i))*fac
+                <span class="k">end</span> <span class="k">do</span>
+            <span class="k">end</span> <span class="k">do</span>
+        <span class="k">end</span> <span class="k">do</span>
+        me%dls1%nfe = me%dls1%nfe + mba
+        <span class="k">call</span> wrapup()
+        <span class="k">return</span>
+    <span class="k">case</span> default
+        <span class="c">!  If MITER = 1, call JAC and multiply by scalar. -----------------------</span>
+        lenp = me%dls1%n*me%dls1%n
+        <span class="k">do</span> i = <span class="n">1</span>, lenp
+            Wm(i+<span class="n">2</span>) = <span class="n">0.0_wp</span>
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="k">call</span> me%call_ode_jac(Neq,me%dls1%tn,Y,<span class="n">0</span>,<span class="n">0</span>,Wm(<span class="n">3</span>),me%dls1%n)
+        con = -hl0
+        <span class="k">do</span> i = <span class="n">1</span>, lenp
+            Wm(i+<span class="n">2</span>) = Wm(i+<span class="n">2</span>)*con
+        <span class="k">end</span> <span class="k">do</span>
+    endselect
+    <span class="c">!  Compute norm of Jacobian. --------------------------------------------</span>
+    me%dlsa%pdnorm = dfnorm(me%dls1%n,Wm(<span class="n">3</span>),Ewt)/<span class="k">abs</span>(hl0)
+    <span class="c">!  Add identity matrix. -------------------------------------------------</span>
+    j = <span class="n">3</span>
+    np1 = me%dls1%n + <span class="n">1</span>
+    <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+        Wm(j) = Wm(j) + <span class="n">1.0_wp</span>
+        j = j + np1
+    <span class="k">end</span> <span class="k">do</span>
+    <span class="c">!  Do LU decomposition on P. --------------------------------------------</span>
+    <span class="k">call</span> dgefa(Wm(<span class="n">3</span>),me%dls1%n,me%dls1%n,Iwm(<span class="n">21</span>),ier)
+    <span class="k">if</span> ( ier/=<span class="n">0</span> ) me%dls1%ierpj = <span class="n">1</span>
+    <span class="k">return</span>
+
+<span class="k">contains</span>
+
+    <span class="k">recursive</span> <span class="k">subroutine</span> wrapup()
+
+        <span class="c">!  Compute norm of Jacobian. --------------------------------------------</span>
+        me%dlsa%pdnorm = dbnorm(me%dls1%n,Wm(ml+<span class="n">3</span>),meband,ml,mu,Ewt)/<span class="k">abs</span>(hl0)
+        <span class="c">!  Add identity matrix. -------------------------------------------------</span>
+        ii = mband + <span class="n">2</span>
+
+        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+            Wm(ii) = Wm(ii) + <span class="n">1.0_wp</span>
+            ii = ii + meband
+        <span class="k">end</span> <span class="k">do</span>
+
+        <span class="c">!  Do LU decomposition of P. --------------------------------------------</span>
+        <span class="k">call</span> dgbfa(Wm(<span class="n">3</span>),meband,me%dls1%n,ml,mu,Iwm(<span class="n">21</span>),ier)
+
+        <span class="k">if</span> ( ier/=<span class="n">0</span> ) me%dls1%ierpj = <span class="n">1</span>
+
+    <span class="k">end</span> <span class="k">subroutine</span> wrapup
+
+<span class="k">end</span> <span class="k">subroutine</span> dprja</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

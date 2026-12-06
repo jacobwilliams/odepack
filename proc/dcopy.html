@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dcopy &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_linalg.f90.html">odepack_linalg.F90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_linalg.html">odepack_linalg</a></div>
+<h1><span class="kind">subroutine</span>dcopy<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dcopy(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-in" title="intent(in)">Dx</span>, <span class="intent attr-in" title="intent(in)">Incx</span>, <span class="intent attr-out" title="intent(out)">Dy</span>, <span class="intent attr-in" title="intent(in)">Incy</span>)</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-n"><td class="name">N</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-dx"><td class="name">Dx</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-incx"><td class="name">Incx</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-dy"><td class="name">Dy</td><td class="type">real(kind=wp)</td><td><span class="attr attr-out">out</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td></td></tr>
+<tr id="variable-incy"><td class="name">Incy</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+<h3 id="name">NAME</h3>
+<p>dcopy(3f) - [M_odepack::matrix] copy a vector</p>
+<h3 id="synopsis">SYNOPSIS</h3>
+<div class="codehilite"><pre><code>    subroutine dcopy(N,Dx,Incx,Dy,Incy)
+
+    integer,intent(in)        :: N
+    real(kind=dp),intent(in)  :: Dx(*)
+    integer,intent(in)        :: Incx
+    real(kind=dp),intent(out) :: Dy(*)
+    integer,intent(in)        :: Incy
+</code></pre></div>
+<h3 id="description">DESCRIPTION</h3>
+<p>Copy double precision DX to double precision DY.
+   For I = 0 to N-1, copy DX(LX+I<em>INCX) to DY(LY+I</em>INCY),
+   where LX = 1 if INCX .GE. 0, else LX = 1+(1-N)*INCX, and LY is
+   defined in a similar way using INCY.</p>
+<h3 id="input-options">INPUT OPTIONS</h3>
+<dl>
+<dt>N</dt>
+<dd>number of elements in input vector(s)</dd>
+</dl>
+<dl>
+<dt>DX</dt>
+<dd>double precision vector with N elements</dd>
+</dl>
+<dl>
+<dt>INCX</dt>
+<dd>storage spacing between elements of DX</dd>
+</dl>
+<dl>
+<dt>DY</dt>
+<dd>double precision vector with N elements</dd>
+</dl>
+<dl>
+<dt>INCY</dt>
+<dd>storage spacing between elements of DY</dd>
+</dl>
+<h3 id="returns">RETURNS</h3>
+<dl>
+<dt>DY</dt>
+<dd>copy of vector DX (unchanged if N .LE. 0)</dd>
+</dl>
+<h3 id="references">REFERENCES</h3>
+<h4 id="b-l-a-s-subprogram">B L A S  Subprogram</h4>
+<div class="codehilite"><pre><code>C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.
+Krogh, Basic linear algebra subprograms for Fortran
+usage, Algorithm No. 539, Transactions on Mathematical
+Software 5, 3 (September 1979), pp. 308-323.
+</code></pre></div>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dcopy(N,Dx,Incx,Dy,Incy)
+    <span class="c">!</span>
+    <span class="k">integer</span> , <span class="k">intent</span>(in) :: N
+    <span class="k">real</span>(wp) , <span class="k">intent</span>(in) :: Dx(*)
+    <span class="k">integer</span> , <span class="k">intent</span>(in) :: Incx
+    <span class="k">real</span>(wp) , <span class="k">intent</span>(out) :: Dy(*)
+    <span class="k">integer</span> , <span class="k">intent</span>(in) :: Incy
+    <span class="c">!</span>
+    <span class="k">integer</span> :: i , ix , iy , m , mp1 , ns
+       <span class="c">!</span>
+    <span class="k">if</span> ( N&lt;=<span class="n">0</span> ) <span class="k">return</span>
+    <span class="k">if</span> ( Incx==Incy ) <span class="k">then</span>
+        <span class="k">if</span> ( Incx&lt;<span class="n">1</span> ) <span class="k">then</span>
+        <span class="k">elseif</span> ( Incx==<span class="n">1</span> ) <span class="k">then</span>
+            <span class="c">!</span>
+            <span class="c">!      Code for both increments equal to 1.</span>
+            <span class="c">!</span>
+            <span class="c">!      Clean-up loop so remaining vector length is a multiple of 7.</span>
+            <span class="c">!</span>
+            m = <span class="k">mod</span>(N,<span class="n">7</span>)
+            <span class="k">if</span> ( m/=<span class="n">0</span> ) <span class="k">then</span>
+                <span class="k">do</span> i = <span class="n">1</span> , m
+                    Dy(i) = Dx(i)
+                <span class="k">end</span> <span class="k">do</span>
+                <span class="k">if</span> ( N&lt;<span class="n">7</span> ) <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            mp1 = m + <span class="n">1</span>
+            <span class="k">do</span> i = mp1 , N , <span class="n">7</span>
+                Dy(i) = Dx(i)
+                Dy(i+<span class="n">1</span>) = Dx(i+<span class="n">1</span>)
+                Dy(i+<span class="n">2</span>) = Dx(i+<span class="n">2</span>)
+                Dy(i+<span class="n">3</span>) = Dx(i+<span class="n">3</span>)
+                Dy(i+<span class="n">4</span>) = Dx(i+<span class="n">4</span>)
+                Dy(i+<span class="n">5</span>) = Dx(i+<span class="n">5</span>)
+                Dy(i+<span class="n">6</span>) = Dx(i+<span class="n">6</span>)
+            <span class="k">end</span> <span class="k">do</span>
+            <span class="k">return</span>
+        <span class="k">else</span>
+            <span class="c">!</span>
+            <span class="c">!      Code for equal, positive, non-unit increments.</span>
+            <span class="c">!</span>
+            ns = N*Incx
+            <span class="k">do</span> i = <span class="n">1</span> , ns , Incx
+                Dy(i) = Dx(i)
+            <span class="k">end</span> <span class="k">do</span>
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="c">!</span>
+    <span class="c">!      Code for unequal or nonpositive increments.</span>
+    <span class="c">!</span>
+    ix = <span class="n">1</span>
+    iy = <span class="n">1</span>
+    <span class="k">if</span> ( Incx&lt;<span class="n">0</span> ) ix = (-N+<span class="n">1</span>)*Incx + <span class="n">1</span>
+    <span class="k">if</span> ( Incy&lt;<span class="n">0</span> ) iy = (-N+<span class="n">1</span>)*Incy + <span class="n">1</span>
+    <span class="k">do</span> i = <span class="n">1</span> , N
+        Dy(iy) = Dx(ix)
+        ix = ix + Incx
+        iy = iy + Incy
+    <span class="k">end</span> <span class="k">do</span>
+
+<span class="k">end</span> <span class="k">subroutine</span> dcopy</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

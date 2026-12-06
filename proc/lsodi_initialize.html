@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lsodi_initialize &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack.f90.html">odepack.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack.html">odepack</a></div>
+<h1><span class="kind">subroutine</span>lsodi_initialize<span class="attr attr-private">private</span></h1>
+<div class="sig"><span class="k">subroutine</span> lsodi_initialize(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-in" title="intent(in)">n</span>, res, adda, jac, <span class="intent attr-in" title="intent(in)">method</span>, <span class="intent attr-in" title="intent(in)">jacobian</span>, <span class="intent attr-in" title="intent(in)">ml</span>, <span class="intent attr-in" title="intent(in)">mu</span>, <span class="intent attr-out" title="intent(out)">status</span>)</div>
+<div class="doc">
+<p>Set up the problem (DLSODI): A(t,y) dy/dt = g(t,y), given the residual
+r = g - A*s, A (added by adda), and optionally dr/dy (jac). The matrices
+are banded if ml and mu are given.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/lsodi_solver.html">lsodi_solver</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td></td></tr>
+<tr id="variable-n"><td class="name">n</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the number of equations</p></td></tr>
+<tr id="variable-res"><td class="name">res</td><td class="type">procedure(<a href="../interface/ode_residual.html">ode_residual</a>)</td><td></td><td class="attributes"></td><td><p>the residual</p></td></tr>
+<tr id="variable-adda"><td class="name">adda</td><td class="type">procedure(<a href="../interface/ode_add_a.html">ode_add_a</a>)</td><td></td><td class="attributes"></td><td><p>adds A</p></td></tr>
+<tr id="variable-jac"><td class="name">jac</td><td class="type">procedure(<a href="../interface/ode_residual_jacobian.html">ode_residual_jacobian</a>)</td><td></td><td class="attributes"><span class="attr attr-optional">optional</span></td><td><p>dr/dy</p></td></tr>
+<tr id="variable-method"><td class="name">method</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-optional">optional</span></td><td><p>ODE_BDF (default) or ODE_ADAMS</p></td></tr>
+<tr id="variable-jacobian"><td class="name">jacobian</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-optional">optional</span></td><td><p>ODE_USER_JACOBIAN (default with jac)
+or ODE_INTERNAL_JACOBIAN</p></td></tr>
+<tr id="variable-ml"><td class="name">ml</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-optional">optional</span></td><td><p>the band widths (banded matrices)</p></td></tr>
+<tr id="variable-mu"><td class="name">mu</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-optional">optional</span></td><td><p>the band widths (banded matrices)</p></td></tr>
+<tr id="variable-status"><td class="name">status</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"><span class="attr attr-optional">optional</span></td><td></td></tr>
+</tbody>
+</table>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li>setup_check</li><li>set_error</li><li>implicit_setup</li></ul>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">subroutine</span> lsodi_initialize(me, n, res, adda, jac, method, jacobian, ml, mu, status)
+    <span class="k">class</span>(lsodi_solver), <span class="k">intent</span>(inout) :: me
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: n                               <span class="d">!! the number of equations</span>
+    <span class="k">procedure</span>(ode_residual) :: res                         <span class="d">!! the residual</span>
+    <span class="k">procedure</span>(ode_add_a) :: adda                           <span class="d">!! adds A</span>
+    <span class="k">procedure</span>(ode_residual_jacobian), <span class="k">optional</span> :: jac      <span class="d">!! dr/dy</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in), <span class="k">optional</span> :: method                <span class="d">!! ODE_BDF (default) or ODE_ADAMS</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in), <span class="k">optional</span> :: jacobian              <span class="d">!! ODE_USER_JACOBIAN (default with jac)</span>
+                                                           <span class="d">!! or ODE_INTERNAL_JACOBIAN</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in), <span class="k">optional</span> :: ml, mu                <span class="d">!! the band widths (banded matrices)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(out), <span class="k">optional</span> :: status
+    <span class="k">integer</span> :: meth, miter
+    <span class="k">call</span> me%setup_check()
+    meth = ODE_BDF
+    <span class="k">if</span> (<span class="k">present</span>(method)) meth = method
+    miter = <span class="k">merge</span>(ODE_USER_JACOBIAN, ODE_INTERNAL_JACOBIAN, <span class="k">present</span>(jac))
+    <span class="k">if</span> (<span class="k">present</span>(jacobian)) miter = jacobian
+    <span class="k">if</span> (n &lt; <span class="n">1</span>) <span class="k">then</span>
+        <span class="k">call</span> me%set_error(<span class="s">'initialize: n must be at least 1'</span>)
+    <span class="k">else</span> <span class="k">if</span> (meth /= ODE_ADAMS <span class="k">.and.</span> meth /= ODE_BDF) <span class="k">then</span>
+        <span class="k">call</span> me%set_error(<span class="s">'initialize: method must be ODE_ADAMS or ODE_BDF'</span>)
+    <span class="k">else</span> <span class="k">if</span> (miter /= ODE_USER_JACOBIAN <span class="k">.and.</span> miter /= ODE_INTERNAL_JACOBIAN) <span class="k">then</span>
+        <span class="k">call</span> me%set_error(<span class="s">'initialize: jacobian must be ODE_USER_JACOBIAN or ODE_INTERNAL_JACOBIAN'</span>)
+    <span class="k">else</span> <span class="k">if</span> (miter == ODE_USER_JACOBIAN <span class="k">.and.</span> <span class="k">.not.</span> <span class="k">present</span>(jac)) <span class="k">then</span>
+        <span class="k">call</span> me%set_error(<span class="s">'initialize: jac is needed'</span>)
+    <span class="k">else</span> <span class="k">if</span> (<span class="k">present</span>(ml) <span class="k">.neqv.</span> <span class="k">present</span>(mu)) <span class="k">then</span>
+        <span class="k">call</span> me%set_error(<span class="s">'initialize: give both ml and mu, or neither'</span>)
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> (<span class="k">present</span>(status)) status = me%istat
+    <span class="k">if</span> (me%istat /= ODE_SUCCESS) <span class="k">return</span>
+    me%banded = <span class="k">present</span>(ml)
+    <span class="k">if</span> (me%banded) miter = miter + <span class="n">3</span>
+    me%mf = <span class="n">10</span>*meth + miter
+    me%adda =&gt; adda
+    me%jac =&gt; <span class="k">null</span>()
+    <span class="k">if</span> (<span class="k">present</span>(jac)) me%jac =&gt; jac
+    me%ml = <span class="n">0</span>
+    me%mu = <span class="n">0</span>
+    <span class="k">if</span> (<span class="k">present</span>(ml)) me%ml = ml
+    <span class="k">if</span> (<span class="k">present</span>(mu)) me%mu = mu
+    <span class="k">call</span> me%implicit_setup(n, res)
+<span class="k">end</span> <span class="k">subroutine</span> lsodi_initialize</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-06 14:31 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>
