@@ -6,8 +6,10 @@
 !!   the overhead per step.
 !! * hires: plant physiology, n = 8 (lsode, BDF, internal Jacobian).
 !! * vdp1000: Van der Pol, mu = 1000, n = 2 (lsoda: switching methods).
-!! * bruss1d_full, bruss1d_band: the 1-D Brusselator, n = 2N (lsode, user
-!!   Jacobian, full and banded with ml = mu = 2): the dense and banded LU.
+!! * dense: a stiff system with a full Jacobian (lsode, user Jacobian): the
+!!   dense LU.
+!! * bruss1d_band: the 1-D Brusselator, n = 2N (lsode, user Jacobian, banded
+!!   with ml = mu = 2): the banded LU.
 !! * diff2d_sparse, diff2d_band, diff2d_krylov: 2-D reaction-diffusion on an
 !!   m x m grid, n = m^2 (lsodes with the sparsity given; lsode banded with
 !!   ml = mu = m; lsodpk, GMRES with a Jacobi preconditioner).
@@ -47,14 +49,16 @@ character(len=:), allocatable :: csv_file, filter
 integer :: csv = -1
 
 ! problem data (seen by the user routines)
+integer :: nd = 0           !! dense: the number of equations
+real(wp), allocatable :: lam(:), cmat(:,:)   !! dense: the decay rates and the coupling
 integer :: nb = 0           !! bruss1d: the number of grid points (n = 2 nb)
 real(wp) :: cb = 0.0_wp     !! bruss1d: alpha (nb+1)^2
 integer :: m = 0            !! diff2d: the grid is m x m (n = m^2)
 real(wp) :: cd = 0.0_wp     !! diff2d: D (m+1)^2
 
 integer :: k
-integer, parameter :: bruss_full(4) = [50, 100, 250, 500], bruss_band(2) = [500, 5000]   ! (nb)
-integer, parameter :: diff_sizes(3) = [20, 50, 100], diff_band(2) = [20, 50]          ! (m)
+integer, parameter :: dense_sizes(5) = [50, 100, 250, 500, 1000], bruss_band(2) = [500, 5000]   ! (nd, nb)
+integer, parameter :: diff_sizes(3) = [20, 50, 100], diff_band(3) = [20, 50, 100]          ! (m)
 
 call command_line()
 if (min_time < 0.0_wp) min_time = merge(0.05_wp, 0.5_wp, quick)
@@ -77,9 +81,9 @@ end if
 call bench('robertson', 3, run_robertson)
 call bench('hires', 8, run_hires)
 call bench('vdp1000', 2, run_vdp)
-do k = 1, merge(1, size(bruss_full), quick)
-    nb = bruss_full(k)
-    call bench('bruss1d_full', 2*nb, run_bruss_full)
+do k = 1, merge(1, size(dense_sizes), quick)
+    call setup_dense(dense_sizes(k))
+    call bench('dense', nd, run_dense)
 end do
 do k = 1, merge(1, size(bruss_band), quick)
     nb = bruss_band(k)
@@ -316,6 +320,60 @@ subroutine f_vdp(me, t, y, ydot)
 end subroutine f_vdp
 
 !*****************************************************************************
+! dense: a stiff system with a full Jacobian,
+!
+!     y_i' = -lambda_i (y_i - 1) + (1/n) sum_j c_ij s(y_j),  s(y) = y^2/(1 + y^2),
+!
+! lambda_i from 1 to 1e4 (logarithmically spaced), c_ij = sin(i + 2j); from
+! y = 0 to t = 10. (Every element of df/dy is nonzero: the LU does all its
+! work, unlike that of a banded matrix stored as full, where LINPACK skips
+! the zero multipliers.)
+
+subroutine setup_dense(n)
+    integer, intent(in) :: n
+    integer :: i, j
+    nd = n
+    lam = [(10.0_wp**(4.0_wp*real(i - 1, wp)/real(n - 1, wp)), i=1, n)]
+    if (allocated(cmat)) deallocate (cmat)
+    allocate (cmat(n, n))
+    do j = 1, n
+        do i = 1, n
+            cmat(i, j) = sin(real(i + 2*j, wp))/real(n, wp)
+        end do
+    end do
+end subroutine setup_dense
+
+subroutine run_dense(y, st)
+    real(wp), allocatable, intent(out) :: y(:)
+    type(ode_stats), intent(out) :: st
+    type(lsode_solver) :: s
+    call s%initialize(nd, f_dense, jac=jac_dense, method=ODE_BDF)
+    call s%set_tolerances(1.0e-6_wp, 1.0e-6_wp)
+    call solve(s, 0.0_wp, spread(0.0_wp, 1, nd), 10.0_wp, y, st)
+end subroutine run_dense
+
+subroutine f_dense(me, t, y, ydot)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    real(wp), intent(out) :: ydot(:)
+    ydot = -lam*(y - 1.0_wp) + matmul(cmat, y**2/(1.0_wp + y**2))
+end subroutine f_dense
+
+subroutine jac_dense(me, t, y, ml, mu, pd)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    integer, intent(in) :: ml, mu
+    real(wp), intent(inout) :: pd(:,:)
+    integer :: i, j
+    do j = 1, nd
+        pd(:, j) = cmat(:, j)*2.0_wp*y(j)/(1.0_wp + y(j)**2)**2
+    end do
+    do i = 1, nd
+        pd(i, i) = pd(i, i) - lam(i)
+    end do
+end subroutine jac_dense
+
+!*****************************************************************************
 ! bruss1d: the 1-D Brusselator (Hairer, Norsett and Wanner, Solving ODEs I),
 !
 !     u_i' = 1 + u_i^2 v_i - 4 u_i + c (u_{i-1} - 2 u_i + u_{i+1})
@@ -325,15 +383,6 @@ end subroutine f_vdp
 ! boundaries, u_i(0) = 1 + sin(2 pi x_i), v_i(0) = 3; to t = 10. The
 ! unknowns are interleaved, y = (u_1, v_1, u_2, v_2, ...), so the Jacobian
 ! is banded with ml = mu = 2.
-
-subroutine run_bruss_full(y, st)
-    real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsode_solver) :: s
-    call s%initialize(2*nb, f_bruss, jac=jac_bruss, method=ODE_BDF)
-    call s%set_tolerances(1.0e-6_wp, 1.0e-6_wp)
-    call solve(s, 0.0_wp, y0_bruss(), 10.0_wp, y, st)
-end subroutine run_bruss_full
 
 subroutine run_bruss_band(y, st)
     real(wp), allocatable, intent(out) :: y(:)
@@ -383,7 +432,6 @@ subroutine f_bruss(me, t, y, ydot)
 end subroutine f_bruss
 
 subroutine jac_bruss(me, t, y, ml, mu, pd)
-    !! full (pd(n,n)) or banded (pd(ml+mu+1,n)), by the shape of pd
     class(ode_solver), intent(inout) :: me
     real(wp), intent(in) :: t, y(:)
     integer, intent(in) :: ml, mu
@@ -411,15 +459,11 @@ subroutine jac_bruss(me, t, y, ml, mu, pd)
 end subroutine jac_bruss
 
 subroutine put_bruss(pd, mu, r, c, val)
-    !! df_r/dy_c = val, into pd: full (pd(n,n)) or banded (pd(ml+mu+1,n))
+    !! df_r/dy_c = val, into the banded pd(ml+mu+1,n)
     real(wp), intent(inout) :: pd(:,:)
     integer, intent(in) :: mu, r, c
     real(wp), intent(in) :: val
-    if (size(pd, 1) == 2*nb) then
-        pd(r, c) = val
-    else
-        pd(r - c + mu + 1, c) = val
-    end if
+    pd(r - c + mu + 1, c) = val
 end subroutine put_bruss
 
 !*****************************************************************************

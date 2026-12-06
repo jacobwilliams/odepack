@@ -41,6 +41,11 @@ jobs:
     - name: Build in single precision (REAL32)
       run: pixi run build-real32
 
+    # the tests with -DUSE_LAPACK, every dense LU done by LAPACK (OpenBLAS,
+    # from the pixi environment)
+    - name: Tests with LAPACK (USE_LAPACK)
+      run: pixi run test-lapack
+
     # (only that the benchmarks build and run: the timings of a CI runner
     # are not meaningful)
     - name: Benchmarks (smoke test)

@@ -13,6 +13,7 @@ integer :: nfail = 0
 call level1()
 call norms()
 call full_lu()
+call large_lu()
 call banded_lu()
 
 if (nfail > 0) error stop 'test_linalg: FAILED'
@@ -91,6 +92,30 @@ subroutine full_lu()
     call check('dgefa/dgesl: A^T x = b', residual(matmul(transpose(a), x), b))
 end subroutine full_lu
 
+subroutine large_lu()
+    !! dgefa/dgesl for a larger matrix (n = 300: with -DUSE_LAPACK, beyond the
+    !! default LAPACK_MIN_N, so LAPACK factors it): A x = b and A^T x = b
+    integer, parameter :: n = 300
+    real(wp), allocatable :: a(:,:), lu(:,:), x(:), b(:)
+    integer :: ipvt(n), info, i, j
+    allocate (a(n, n), lu(n, n), x(n), b(n))
+    do j = 1, n
+        do i = 1, n
+            ! (pseudo-random, in [-0.5, 0.5): well conditioned, and pivoting needed)
+            a(i, j) = real(mod(7919*i + 104729*j + 31*i*j, 1000), wp)/1000.0_wp - 0.5_wp
+        end do
+    end do
+    b = [(cos(real(i, wp)), i=1, n)]
+    lu = a
+    call dgefa(lu, n, n, ipvt, info)
+    x = b
+    call dgesl(lu, n, n, ipvt, x, 0)
+    call check('dgefa/dgesl, n = 300: A x = b', info == 0 .and. residual(matmul(a, x), b, n))
+    x = b
+    call dgesl(lu, n, n, ipvt, x, 1)
+    call check('dgefa/dgesl, n = 300: A^T x = b', residual(matmul(transpose(a), x), b, n))
+end subroutine large_lu
+
 subroutine banded_lu()
     !! dgbfa/dgbsl with ml = 1, mu = 2: row interchanges (a small diagonal),
     !! A x = b and A^T x = b; then a singular matrix
@@ -137,9 +162,14 @@ subroutine band(a, abd)
     end do
 end subroutine band
 
-logical function residual(ax, b)
+logical function residual(ax, b, scale)
+    !! |A x - b| small, relative to |b| (and to the order of A, scale)
     real(wp), intent(in) :: ax(:), b(:)
-    residual = maxval(abs(ax - b)) <= 1000*epsilon(1.0_wp)*maxval(abs(b))
+    integer, intent(in), optional :: scale
+    integer :: f
+    f = 1
+    if (present(scale)) f = scale
+    residual = maxval(abs(ax - b)) <= 1000*f*epsilon(1.0_wp)*maxval(abs(b))
 end function residual
 
 logical function close(a, b)

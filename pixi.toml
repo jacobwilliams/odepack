@@ -12,6 +12,10 @@ test-threads = "fpm test test_threads --flag -fopenmp"
 # the real kind: real64 by default, -DREAL32 or -DREAL128 (src/odepack_kinds.F90)
 build-real32 = { cmd = "fpm build --profile release --flag -DREAL32", description = "Build everything in single precision (real32)" }
 test-real128 = { cmd = "fpm test --profile release --flag -DREAL128", description = "Run the tests in quadruple precision (real128)" }
+# LAPACK for the dense LU of order >= LAPACK_MIN_N (src/odepack_linalg.F90),
+# from the environment's LAPACK and BLAS (OpenBLAS)
+test-lapack = { cmd = 'fpm test --profile release --flag "-DUSE_LAPACK -DLAPACK_MIN_N=1" --link-flag "-llapack -lblas"', description = "Run the tests with every dense LU done by LAPACK (-DUSE_LAPACK -DLAPACK_MIN_N=1)" }
+bench-lapack = { cmd = 'mkdir -p build/bench && fpm run --example odepack_bench --profile release --flag -DUSE_LAPACK --link-flag "-llapack -lblas" -- --csv build/bench/results-lapack.csv', description = "Run the benchmarks with -DUSE_LAPACK (results in build/bench/results-lapack.csv)" }
 format = "fformat src test example bench compat/difftest.F90"
 format-check = "fformat --check src test example bench compat/difftest.F90"
 # the benchmarks (bench/odepack_bench.f90); compare two result files with
@@ -33,3 +37,5 @@ lcov = ">=2.5,<3"
 numpy = ">=2.5.5,<3"
 matplotlib = ">=3.11.2,<4"
 fformat = ">=1.2.0,<2"
+liblapack = ">=3.11.0,<4"
+libblas = ">=3.11.0,<4"

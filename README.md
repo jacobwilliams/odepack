@@ -204,6 +204,7 @@ pixi run compat             # the comparison with the original Fortran 77 code
 pixi run format-check       # the formatting (fformat)
 pixi run doc                # the API documentation (fdoc), in docs/fpm-ford
 pixi run bench              # the benchmarks (also in build/bench/results.csv)
+pixi run test-lapack        # the tests, with the dense LU done by LAPACK
 pixi run fpm run --example robertson
 ```
 
@@ -212,6 +213,26 @@ The real kind is double precision (`real64`) by default; `-DREAL32` or
 -DREAL128`; see `src/odepack_kinds.F90`). `pixi run test-real128` runs the
 tests in quadruple precision, and `pixi run build-real32` builds in single
 precision (the tests' tolerances are set for double precision).
+
+The linear algebra is the bundled BLAS/LINPACK subset by default, so there
+are no dependencies. With `-DUSE_LAPACK`, the dense LU factorizations of
+order N >= 256 (the Newton matrices of problems with a full Jacobian) are
+done by an external LAPACK instead (`dgetrf`/`dgetrs`, or `sgetrf`/`sgetrs`
+with `-DREAL32`). Smaller matrices, and banded ones, stay with LINPACK,
+which is as fast or faster for them. Set the threshold with
+`-DLAPACK_MIN_N=…` and link LAPACK and BLAS:
+
+```bash
+fpm build --profile release --flag -DUSE_LAPACK --link-flag "-llapack -lblas"
+# macOS: Apple's Accelerate, faster than OpenBLAS above n ~ 128
+fpm build --profile release --flag "-DUSE_LAPACK -DLAPACK_MIN_N=128" --link-flag "-framework Accelerate"
+```
+
+On the dense benchmark problem (`bench/`, Apple M1), an integration is 2.8x
+(n = 500) and 5.6x (n = 1000) faster with OpenBLAS, and 4x and 7.6x faster
+with Accelerate; the results and the work done are unchanged.
+`pixi run test-lapack` runs the tests with every dense LU done by LAPACK,
+and `pixi run bench-lapack` runs the benchmarks with `-DUSE_LAPACK`.
 
 Or with fpm alone: `fpm build`, `fpm test`, `fpm run --example '*'`. To use
 it in another fpm project:
@@ -235,8 +256,9 @@ odepack = { git = "https://github.com/jacobwilliams/odepack.git" }
   logic and error paths with both, and compares the output byte for byte.
   See [compat/README.md](compat/README.md).
 * [bench/](bench): the benchmarks. Stiff and nonstiff problems of several
-  kinds and sizes (Robertson, HIRES, Van der Pol, the 1-D Brusselator with
-  full and banded Jacobians, and a 2-D reaction-diffusion problem with the
+  kinds and sizes (Robertson, HIRES, Van der Pol, a stiff system with a full
+  Jacobian, the 1-D Brusselator with a banded Jacobian, and a 2-D
+  reaction-diffusion problem with the
   sparse, banded and Krylov solvers), each timed over repeated integrations,
   with the work done and a checksum of the result. `pixi run bench` writes
   the results to `build/bench/results.csv`; `python bench/compare.py

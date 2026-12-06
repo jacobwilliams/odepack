@@ -1,4 +1,15 @@
 !> The subset of BLAS and LINPACK used by ODEPACK.
+!!
+!! With `-DUSE_LAPACK`, the dense LU factorization and solve (DGEFA, DGESL)
+!! of matrices of order N >= LAPACK_MIN_N (default 256; set it with
+!! `-DLAPACK_MIN_N=128`, for example) call LAPACK instead (xGETRF, xGETRS: D
+!! or S by the real kind), from an external LAPACK and BLAS (link them, e.g.
+!! `--link-flag "-llapack -lblas"`). The pivots are the same, but the factors
+!! are stored differently: they are only for DGESL of the same build (which
+!! makes the same choice, by N). The smaller matrices, and the banded ones
+!! (DGBFA, DGBSL), stay with LINPACK, which is faster for them (see the
+!! benchmarks, bench/). LAPACK has no quadruple precision: `-DUSE_LAPACK`
+!! cannot be combined with `-DREAL128`.
 module odepack_linalg
 use odepack_kinds, only: wp
 implicit none
@@ -13,6 +24,44 @@ public :: dgesl
 public :: dnrm2
 public :: dscal
 public :: idamax
+
+#ifdef USE_LAPACK
+#ifndef LAPACK_MIN_N
+#define LAPACK_MIN_N 256
+#endif
+#ifdef REAL128
+#error "USE_LAPACK: LAPACK has no quadruple precision (REAL128)"
+#endif
+#ifdef REAL32
+#define lapack_getrf sgetrf
+#define lapack_getrs sgetrs
+#else
+#define lapack_getrf dgetrf
+#define lapack_getrs dgetrs
+#endif
+interface
+    ! the LAPACK routines (LU factorization with partial pivoting, and the
+    ! solves with the factors), of the real kind wp
+    subroutine lapack_getrf(m, n, a, lda, ipiv, info)
+        import :: wp
+        implicit none
+        integer, intent(in) :: m, n, lda
+        real(wp), intent(inout) :: a(lda,*)
+        integer, intent(out) :: ipiv(*), info
+    end subroutine lapack_getrf
+    subroutine lapack_getrs(trans, n, nrhs, a, lda, ipiv, b, ldb, info)
+        import :: wp
+        implicit none
+        character(len=1), intent(in) :: trans
+        integer, intent(in) :: n, nrhs, lda, ldb
+        real(wp), intent(in) :: a(lda,*)
+        integer, intent(in) :: ipiv(*)
+        real(wp), intent(inout) :: b(ldb,*)
+        integer, intent(out) :: info
+    end subroutine lapack_getrs
+end interface
+#endif
+
 contains
 !>
 !!### NAME
@@ -902,6 +951,14 @@ recursive subroutine dgefa(A,Lda,N,Ipvt,Info)
     !
     integer :: j , k , kp1 , l , nm1
     real(wp) :: t
+#ifdef USE_LAPACK
+    if ( N>=LAPACK_MIN_N ) then
+        ! (LAPACK: the same pivots, the factors stored differently; DGESL
+        ! makes the same choice)
+        call lapack_getrf(N,N,A,Lda,Ipvt,Info)
+        return
+    endif
+#endif
        !
        !      GAUSSIAN ELIMINATION WITH PARTIAL PIVOTING
        !
@@ -1056,6 +1113,14 @@ recursive subroutine dgesl(A,Lda,N,Ipvt,B,Job)
     !
     integer :: k , kb , l , nm1
     real(wp) :: t
+#ifdef USE_LAPACK
+    integer :: info
+    if ( N>=LAPACK_MIN_N ) then
+        ! (factored by LAPACK in DGEFA)
+        call lapack_getrs(merge('T','N',Job/=0),N,1,A,Lda,Ipvt,B,N,info)
+        return
+    endif
+#endif
     !
     nm1 = N - 1
     if ( Job==0 ) then
