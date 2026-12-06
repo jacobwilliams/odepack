@@ -10,6 +10,13 @@
 !! (DGBFA, DGBSL), stay with LINPACK, which is faster for them (see the
 !! benchmarks, bench/). LAPACK has no quadruple precision: `-DUSE_LAPACK`
 !! cannot be combined with `-DREAL128`.
+!!
+!!### References
+!!  * C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.
+!!    Krogh, Basic linear algebra subprograms for Fortran
+!!    usage, Algorithm No. 539, Transactions on Mathematical
+!!    Software 5, 3 (September 1979), pp. 308-323.
+
 module odepack_linalg
 use odepack_kinds, only: wp
 implicit none
@@ -69,6 +76,7 @@ end interface
 #endif
 
 contains
+
 !>
 !! Compute a constant times a vector plus a vector.
 !!
@@ -83,13 +91,6 @@ contains
 !!
 !!   where LX = 1 if INCX .GE. 0, else LX = 1+(1-N)*INCX, and LY is
 !!   defined in a similar way using INCY.
-!!
-!!### REFERENCES
-!!####  B L A S  Subprogram
-!!   C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.
-!!   Krogh, Basic linear algebra subprograms for Fortran
-!!   usage, Algorithm No. 539, Transactions on Mathematical
-!!   Software 5, 3 (September 1979), pp. 308-323.
 !!
 ! ### BEGIN PROLOGUE  DAXPY
 ! ### CATEGORY  D1A7
@@ -179,13 +180,6 @@ end subroutine daxpy
 !!   For I = 0 to N-1, copy DX(LX+I*INCX) to DY(LY+I*INCY),
 !!   where LX = 1 if INCX .GE. 0, else LX = 1+(1-N)*INCX, and LY is
 !!   defined in a similar way using INCY.
-!!
-!!### REFERENCES
-!!#### B L A S  Subprogram
-!!    C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.
-!!    Krogh, Basic linear algebra subprograms for Fortran
-!!    usage, Algorithm No. 539, Transactions on Mathematical
-!!    Software 5, 3 (September 1979), pp. 308-323.
 !!
 ! ### BEGIN PROLOGUE  DCOPY
 ! ### PURPOSE  Copy a vector.
@@ -280,13 +274,6 @@ end subroutine dcopy
 !!   defined in a similar way using INCY.
 !!
 !!   The result is the double precision dot product (zero if N .LE. 0).
-!!
-!!### REFERENCES
-!!#### B L A S  Subprogram
-!!   C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.
-!!   Krogh, Basic linear algebra subprograms for Fortran
-!!   usage, Algorithm No. 539, Transactions on Mathematical
-!!   Software 5, 3 (September 1979), pp. 308-323.
 !!
 ! ### BEGIN PROLOGUE  DDOT
 ! ### PURPOSE  Compute the inner product of two vectors.
@@ -917,13 +904,6 @@ end subroutine dgesl
 !!$$ \mathrm{DNRM2} = \sqrt{x^T x} $$
 !!
 !!  The result is zero if N .LE. 0.
-!-----------------------------------------------------------------------------------------------------------------------------------
-! ### REFERENCES
-! #### B L A S  Subprogram
-!    C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.
-!    Krogh, Basic linear algebra subprograms for Fortran
-!    usage, Algorithm No. 539, Transactions on Mathematical
-!    Software 5, 3 (September 1979), pp. 308-323.
 !
 ! ### CATEGORY  D1A3B
 ! ### TYPE      DOUBLE PRECISION (SNRM2-S, DNRM2-D, SCNRM2-C)
@@ -1099,14 +1079,6 @@ end function
 !!   For I = 0 to N-1, replace DX(IX+I*INCX) with  DA * DX(IX+I*INCX),
 !!   where IX = 1 if INCX .GE. 0, else IX = 1+(1-N)*INCX.
 !!
-!!### REFERENCES
-!!#### B L A S  Subprogram
-!!
-!!   C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.
-!!   Krogh, Basic linear algebra subprograms for Fortran
-!!   usage, Algorithm No. 539, Transactions on Mathematical
-!!   Software 5, 3 (September 1979), pp. 308-323.
-!!
 ! ### CATEGORY  D1A6
 ! ### TYPE      DOUBLE PRECISION (SSCAL-S, DSCAL-D, CSCAL-C)
 ! ### KEYWORDS  BLAS, LINEAR ALGEBRA, SCALE, VECTOR
@@ -1182,14 +1154,6 @@ end subroutine dscal
 !!  where IX = 1 if INCX .GE. 0, else IX = 1+(1-N)*INCX.
 !!
 !!  The result is the smallest index (zero if N .LE. 0).
-!!
-!!### REFERENCES
-!!#### B L A S  Subprogram
-!!
-!!   C. L. Lawson, R. J. Hanson, D. R. Kincaid and F. T.
-!!   Krogh, Basic linear algebra subprograms for Fortran
-!!   usage, Algorithm No. 539, Transactions on Mathematical
-!!   Software 5, 3 (September 1979), pp. 308-323.
 !!
 ! ### CATEGORY  D1A2
 ! ### TYPE      DOUBLE PRECISION (ISAMAX-S, IDAMAX-D, ICAMAX-C)
