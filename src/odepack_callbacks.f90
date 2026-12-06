@@ -1,9 +1,9 @@
 !> Interfaces of the user-supplied routines of the original calling sequences
 !! (F, JAC, RES, ADDA, G, PSOL).
 !!
-!! The drivers declare these routines `external`, so the interfaces are not
-!! imposed on user code: they are used inside the library, where the
-!! routines are called (through the type-bound procedures of odepack_class).
+!! The drivers declare their procedure arguments with these interfaces, and
+!! the library calls the routines through procedure pointers of the same
+!! interfaces (the type-bound procedures of odepack_class).
 module odepack_callbacks
 use odepack_kinds, only: wp
 implicit none
@@ -68,7 +68,7 @@ abstract interface
         import :: wp
         implicit none
         integer :: neq(*), mb, nb
-        real(wp) :: t, y(*), pa(*), pb(*), pc(*)
+        real(wp) :: t, y(*), pa(mb,mb,nb), pb(mb,mb,nb), pc(mb,mb,nb)
     end subroutine lsoibt_adda
 
     !> JAC: block tridiagonal dr/dy (DLSOIBT)
@@ -76,7 +76,7 @@ abstract interface
         import :: wp
         implicit none
         integer :: neq(*), mb, nb
-        real(wp) :: t, y(*), s(*), pa(*), pb(*), pc(*)
+        real(wp) :: t, y(*), s(*), pa(mb,mb,nb), pb(mb,mb,nb), pc(mb,mb,nb)
     end subroutine lsoibt_jac
 
     !> ADDA: add column j of A (DLSODIS)
@@ -105,18 +105,18 @@ abstract interface
 
     !> JAC: preconditioner setup (DLSODPK)
     subroutine lsodpk_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
-        import :: wp
+        import :: wp, ode_f
         implicit none
-        external :: f
+        procedure(ode_f) :: f
         integer :: neq(*), iwp(*), ier
         real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
     end subroutine lsodpk_jac
 
     !> JAC: preconditioner setup, with the JOK flag (DLSODKR)
     subroutine lsodkr_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
-        import :: wp
+        import :: wp, ode_f
         implicit none
-        external :: f
+        procedure(ode_f) :: f
         integer :: neq(*), jok, iwp(*), ier
         real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wpre(*)
     end subroutine lsodkr_jac

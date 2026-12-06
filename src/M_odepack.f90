@@ -7,6 +7,8 @@
 !! the same drivers as type-bound procedures (call s%dlsode(...)).
 module M_odepack
 use odepack_kinds, only: wp
+use odepack_callbacks, only: ode_f, ode_jac, lsodes_jac, ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, &
+                             lsoibt_jac, lsodis_adda, lsodis_jac, ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
 use odepack_linalg, only: daxpy, dcopy, dgefa, dgesl, dscal
 use odepack_sparse, only: adjlr, cdrv, cntnzu, jgroup, odrv
 use odepack_state, only: odepack_class, state_dsrcom => dsrcom, state_dsrcma => dsrcma, state_dsrcar => dsrcar, &
@@ -18,6 +20,9 @@ implicit none
 private
 
 public :: odepack_class, odepack_solver
+!> the interfaces of the user routines (F, JAC, RES, ADDA, G, PSOL)
+public :: ode_f, ode_jac, lsodes_jac, ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, lsoibt_jac, &
+          lsodis_adda, lsodis_jac, ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
 public :: dlsode
 public :: dlsoda
 public :: dlsodar
@@ -64,7 +69,8 @@ contains
 !-----------------------------------------------------------------------
 !> DLSODE with the original calling sequence, on the built-in solver.
 subroutine dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
-    external :: f, jac
+    procedure(ode_f) :: f
+    procedure(ode_jac) :: jac
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -83,7 +89,8 @@ end subroutine dlsode
 !-----------------------------------------------------------------------
 !> DLSODA with the original calling sequence, on the built-in solver.
 subroutine dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
-    external :: f, jac
+    procedure(ode_f) :: f
+    procedure(ode_jac) :: jac
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -102,7 +109,9 @@ end subroutine dlsoda
 !-----------------------------------------------------------------------
 !> DLSODAR with the original calling sequence, on the built-in solver.
 subroutine dlsodar(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt,g,ng,jroot)
-    external :: f, jac, g
+    procedure(ode_f) :: f
+    procedure(ode_jac) :: jac
+    procedure(ode_g) :: g
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -123,7 +132,8 @@ end subroutine dlsodar
 !-----------------------------------------------------------------------
 !> DLSODES with the original calling sequence, on the built-in solver.
 subroutine dlsodes(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
-    external :: f, jac
+    procedure(ode_f) :: f
+    procedure(lsodes_jac) :: jac
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -143,7 +153,9 @@ end subroutine dlsodes
 !-----------------------------------------------------------------------
 !> DLSODI with the original calling sequence, on the built-in solver.
 subroutine dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
-    external :: res, adda, jac
+    procedure(ode_res) :: res
+    procedure(lsodi_adda) :: adda
+    procedure(lsodi_jac) :: jac
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -162,7 +174,9 @@ end subroutine dlsodi
 !-----------------------------------------------------------------------
 !> DLSOIBT with the original calling sequence, on the built-in solver.
 subroutine dlsoibt(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
-    external :: res, adda, jac
+    procedure(ode_res) :: res
+    procedure(lsoibt_adda) :: adda
+    procedure(lsoibt_jac) :: jac
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -181,7 +195,9 @@ end subroutine dlsoibt
 !-----------------------------------------------------------------------
 !> DLSODIS with the original calling sequence, on the built-in solver.
 subroutine dlsodis(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
-    external :: res, adda, jac
+    procedure(ode_res) :: res
+    procedure(lsodis_adda) :: adda
+    procedure(lsodis_jac) :: jac
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -201,7 +217,9 @@ end subroutine dlsodis
 !-----------------------------------------------------------------------
 !> DLSODPK with the original calling sequence, on the built-in solver.
 subroutine dlsodpk(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf)
-    external :: f, jac, psol
+    procedure(ode_f) :: f
+    procedure(lsodpk_jac) :: jac
+    procedure(krylov_psol) :: psol
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -220,7 +238,10 @@ end subroutine dlsodpk
 !-----------------------------------------------------------------------
 !> DLSODKR with the original calling sequence, on the built-in solver.
 subroutine dlsodkr(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf,g,ng,jroot)
-    external :: f, jac, psol, g
+    procedure(ode_f) :: f
+    procedure(lsodkr_jac) :: jac
+    procedure(krylov_psol) :: psol
+    procedure(ode_g) :: g
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate

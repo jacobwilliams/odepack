@@ -2,6 +2,8 @@
 !! their original calling sequences, and odepack_solver, which binds them.
 module odepack_drivers
 use odepack_kinds, only: wp
+use odepack_callbacks, only: ode_f, ode_jac, lsodes_jac, ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, &
+                             lsoibt_jac, lsodis_adda, lsodis_jac, ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
 use odepack_state, only: odepack_class
 use odepack_core, only: dintdy
 use odepack_dlsode, only: dlsode
@@ -53,7 +55,8 @@ end subroutine solver_dintdy
 !> DLSODE for this solver (the original calling sequence).
 recursive subroutine solver_dlsode(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
     class(odepack_solver), intent(inout) :: me   !! the solver state
-    external :: f, jac
+    procedure(ode_f) :: f
+    procedure(ode_jac) :: jac
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -76,7 +79,8 @@ end subroutine solver_dlsode
 !> DLSODA for this solver (the original calling sequence).
 recursive subroutine solver_dlsoda(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
     class(odepack_solver), intent(inout) :: me   !! the solver state
-    external :: f, jac
+    procedure(ode_f) :: f
+    procedure(ode_jac) :: jac
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -99,7 +103,9 @@ end subroutine solver_dlsoda
 !> DLSODAR for this solver (the original calling sequence).
 recursive subroutine solver_dlsodar(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt,g,ng,jroot)
     class(odepack_solver), intent(inout) :: me   !! the solver state
-    external :: f, jac, g
+    procedure(ode_f) :: f
+    procedure(ode_jac) :: jac
+    procedure(ode_g) :: g
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -125,7 +131,8 @@ end subroutine solver_dlsodar
 !> DLSODES for this solver (the original calling sequence).
 recursive subroutine solver_dlsodes(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
     class(odepack_solver), intent(inout) :: me   !! the solver state
-    external :: f, jac
+    procedure(ode_f) :: f
+    procedure(lsodes_jac) :: jac
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -149,7 +156,9 @@ end subroutine solver_dlsodes
 !> DLSODI for this solver (the original calling sequence).
 recursive subroutine solver_dlsodi(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
     class(odepack_solver), intent(inout) :: me   !! the solver state
-    external :: res, adda, jac
+    procedure(ode_res) :: res
+    procedure(lsodi_adda) :: adda
+    procedure(lsodi_jac) :: jac
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -173,7 +182,9 @@ end subroutine solver_dlsodi
 !> DLSODIS for this solver (the original calling sequence).
 recursive subroutine solver_dlsodis(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
     class(odepack_solver), intent(inout) :: me   !! the solver state
-    external :: res, adda, jac
+    procedure(ode_res) :: res
+    procedure(lsodis_adda) :: adda
+    procedure(lsodis_jac) :: jac
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -198,7 +209,9 @@ end subroutine solver_dlsodis
 !> DLSOIBT for this solver (the original calling sequence).
 recursive subroutine solver_dlsoibt(me, res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
     class(odepack_solver), intent(inout) :: me   !! the solver state
-    external :: res, adda, jac
+    procedure(ode_res) :: res
+    procedure(lsoibt_adda) :: adda
+    procedure(lsoibt_jac) :: jac
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -222,7 +235,9 @@ end subroutine solver_dlsoibt
 !> DLSODPK for this solver (the original calling sequence).
 recursive subroutine solver_dlsodpk(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf)
     class(odepack_solver), intent(inout) :: me   !! the solver state
-    external :: f, jac, psol
+    procedure(ode_f) :: f
+    procedure(lsodpk_jac) :: jac
+    procedure(krylov_psol) :: psol
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate
@@ -246,7 +261,10 @@ end subroutine solver_dlsodpk
 !> DLSODKR for this solver (the original calling sequence).
 recursive subroutine solver_dlsodkr(me, f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf,g,ng,jroot)
     class(odepack_solver), intent(inout) :: me   !! the solver state
-    external :: f, jac, psol, g
+    procedure(ode_f) :: f
+    procedure(lsodkr_jac) :: jac
+    procedure(krylov_psol) :: psol
+    procedure(ode_g) :: g
     integer, intent(in) :: itol
     integer, intent(in) :: itask
     integer, intent(inout) :: istate

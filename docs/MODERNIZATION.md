@@ -160,8 +160,16 @@ re-exports the drivers.)
   the step routines.
   - Every routine that calls a procedure argument declares it with
     `procedure(...)`; routines that only pass it on keep `external`.
-  - The drivers keep `external` too, so the legacy calling sequences
-    accept user routines exactly as before (for example a scalar `NEQ`).
+  - The drivers (in `odepack_drivers` and `M_odepack`) also declare their
+    user routines with these interfaces (`procedure(ode_f) :: f`, ...), and
+    `M_odepack` exports them. A user routine with an explicit interface (a
+    module or internal procedure) must now match it: `NEQ(*)`, `Y(*)` and
+    so on, with no `INTENT`s, and `PA(MB,MB,NB)` for DLSOIBT, as the
+    original documentation declares them. External routines (implicit
+    interfaces, as in the F77 programs) are accepted as before.
+    The interfaces found a test that passed DLSODKR's `JAC` (with `JOK`)
+    to DLSODPK; DLSOIBT's `ADDA`/`JAC` interfaces now have the documented
+    rank-3 `PA`, `PB`, `PC` (they had `PA(*)`).
     Their own calls of `F` and `RES` go through `call_f`/`call_res`.
   - The routines passed as `PJAC` (or `SLVS`) to one step routine now have
     the same characteristics: `FTEM` in DPREPJ and DPRJA, `RTEM` in DPREPJI,

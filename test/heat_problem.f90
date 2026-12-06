@@ -13,6 +13,7 @@
 !! (heat, heat_psetup, heat_psol, heat_g, which call the former).
 module heat_problem
 use odepack, only: wp, ode_solver
+use odepack_callbacks, only: ode_f
 implicit none
 private
 public :: wp
@@ -61,7 +62,7 @@ end subroutine fheat
 
 subroutine jac_heat(f, neq, t, y, ysv, rewt, fty, v, hl0, wp_, iwp, ier)
     !! DLSODPK: the Jacobi preconditioner
-    external :: f
+    procedure(ode_f) :: f
     integer :: neq(*), iwp(*), ier
     real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wp_(*)
     wp_(1:n) = 1.0_wp/(1.0_wp + 2.0_wp*c*hl0)
@@ -70,7 +71,7 @@ end subroutine jac_heat
 
 subroutine jac_heat_kr(f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wp_, iwp, ier)
     !! DLSODKR: the same (nothing to save, so JOK is not needed)
-    external :: f
+    procedure(ode_f) :: f
     integer :: neq(*), jok, iwp(*), ier
     real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wp_(*)
     wp_(1:n) = 1.0_wp/(1.0_wp + 2.0_wp*c*hl0)

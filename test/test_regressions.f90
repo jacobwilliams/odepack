@@ -23,11 +23,12 @@
 !!    results with LRW = 5000 and LRW = 120.
 module regressions_problem
 use odepack_kinds, only: wp
+use odepack_callbacks, only: ode_f
 implicit none
 private
 public :: wp
 real(wp), parameter, public :: troot = log(2.0_wp)
-public :: fdecay, gdecay, jac_dummy, jac_kr_dummy, psol_dummy, fdecay_n
+public :: fdecay, gdecay, jac_dummy, jac_pk_dummy, jac_kr_dummy, psol_dummy, fdecay_n
 public :: res_count, adda_unit, jac_is_dummy, frob, jac_es_dummy
 integer, public :: nres = 0          !! calls of res_count
 integer, public :: res_fail_at = -1  !! res_count returns IRES = 2 at this call
@@ -87,11 +88,17 @@ subroutine jac_dummy(neq, t, y, ml, mu, pd, nrowpd)
     pd(1, 1) = -1.0_wp
 end subroutine jac_dummy
 subroutine jac_kr_dummy(f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wp_, iwp, ier)
-    external :: f
+    procedure(ode_f) :: f
     integer :: neq(*), jok, iwp(*), ier
     real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wp_(*)
     ier = 0
 end subroutine jac_kr_dummy
+subroutine jac_pk_dummy(f, neq, t, y, ysv, rewt, fty, v, hl0, wp_, iwp, ier)
+    procedure(ode_f) :: f
+    integer :: neq(*), iwp(*), ier
+    real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wp_(*)
+    ier = 0
+end subroutine jac_pk_dummy
 subroutine psol_dummy(neq, t, y, fty, wk, hl0, wp_, iwp, b, lr, ier)
     integer :: neq(*), iwp(*), lr, ier
     real(wp) :: t, y(*), fty(*), wk(*), hl0, wp_(*), b(*)
@@ -194,7 +201,7 @@ subroutine check_sqrtn(solver)
     select case (solver)
     case ('dlsodpk')
         call s%dlsodpk(fdecay_n, [n], y, t, tout, 1, [rtol], [atol], 1, istate, 0, &
-                       rwork, size(rwork), iwork, size(iwork), jac_kr_dummy, psol_dummy, 10)
+                       rwork, size(rwork), iwork, size(iwork), jac_pk_dummy, psol_dummy, 10)
     case ('dlsodkr')
         call s%dlsodkr(fdecay_n, [n], y, t, tout, 1, [rtol], [atol], 1, istate, 0, &
                        rwork, size(rwork), iwork, size(iwork), jac_kr_dummy, psol_dummy, 10, &
