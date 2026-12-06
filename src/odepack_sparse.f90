@@ -1978,21 +1978,20 @@ end subroutine nsfc
 !!   0 & 0 & 0 & 8 & 9
 !!   \end{pmatrix} $$
 !!   could be stored as
-!!```text
-!!            - 1  2  3  4  5  6  7  8  9 10 11 12 13
-!!         ---+--------------------------------------
-!!         ia - 1  4  5  8 12 14
-!!         ja - 1  3  4  2  1  3  4  1  3  4  5  4  5
-!!          a - 1  2  3  4  2  5  6  3  6  7  8  8  9
-!!```
+!!
+!!|    |  1 |  2 |  3 |  4 |  5 |  6 |  7 |  8 |  9 | 10 | 11 | 12 | 13 |
+!!|----|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+!!| ia |  1 |  4 |  5 |  8 | 12 | 14 |    |    |    |    |    |    |    |
+!!| ja |  1 |  3 |  4 |  2 |  1 |  3 |  4 |  1 |  3 |  4 |  5 |  4 |  5 |
+!!|  a |  1 |  2 |  3 |  4 |  2 |  5 |  6 |  3 |  6 |  7 |  8 |  8 |  9 |
+!!
 !!   or (symmetrically) as
-!!```text
-!!            - 1  2  3  4  5  6  7  8  9
-!!         ---+--------------------------
-!!         ia - 1  4  5  7  9 10
-!!         ja - 1  3  4  2  3  4  4  5  5
-!!          a - 1  2  3  4  5  6  7  8  9          .
-!!```
+!!
+!!|    |  1 |  2 |  3 |  4 |  5 |  6 |  7 |  8 |  9 |
+!!|----|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+!!| ia |  1 |  4 |  5 |  7 |  9 | 10 |    |    |    |
+!!| ja |  1 |  3 |  4 |  2 |  3 |  4 |  4 |  5 |  5 |
+!!|  a |  1 |  2 |  3 |  4 |  5 |  6 |  7 |  8 |  9 |
 !!
 recursive subroutine odrv(N,Ia,Ja,A,P,Ip,Nsp,Isp,Path,Flag)
 
@@ -2028,12 +2027,13 @@ recursive subroutine odrv(N,Ia,Ja,A,P,Ip,Nsp,Isp,Path,Flag)
                                                         !! * 4  same as 2 but put diagonal entries at start of each row
                                                         !! * 5  same as 3 but put diagonal entries at start of each row
     integer,        intent(inout)  :: Flag              !! integer error flag.  values and their meanings are -
-                                                        !! ```text
-                                                        !!    0    no errors detected
-                                                        !!   9n+k  insufficient storage in md
-                                                        !!  10n+1  insufficient storage in odrv
-                                                        !!  11n+1  illegal path specification
-                                                        !! ```
+                                                        !!
+                                                        !! | value | meaning                       |
+                                                        !! |-------|-------------------------------|
+                                                        !! | 0     | no errors detected            |
+                                                        !! | 9n+k  | insufficient storage in md    |
+                                                        !! | 10n+1 | insufficient storage in odrv  |
+                                                        !! | 11n+1 | illegal path specification    |
 
     logical :: dflag
     integer :: head, l, max, next, q, tmp, v
