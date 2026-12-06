@@ -253,6 +253,7 @@ subroutine setpar()
     dpred = 0.5_wp
     alph = 1.0_wp
     ns = 2*np
+    acoef = 0.0_wp   ! (only some elements are set below; rate reads all of acoef(1:ns,1:ns))
     do j = 1, np
         do i = 1, np
             acoef(np + i, j) = ee

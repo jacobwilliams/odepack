@@ -690,7 +690,7 @@ end subroutine start
 !-----------------------------------------------------------------------
 !> Integrate to tout (or to the critical point, if it comes first), and
 !! return y(tout).
-subroutine integrate(me, tout, y, status)
+recursive subroutine integrate(me, tout, y, status)
     class(ode_solver), intent(inout) :: me
     real(wp), intent(in) :: tout    !! where the solution is wanted
     real(wp), intent(out) :: y(:)   !! the solution there
@@ -703,7 +703,7 @@ end subroutine integrate
 !-----------------------------------------------------------------------
 !> Take one step (not past the critical point, if any), and return the
 !! solution at the end of it.
-subroutine step(me, tout, y, status)
+recursive subroutine step(me, tout, y, status)
     class(ode_solver), intent(inout) :: me
     real(wp), intent(in) :: tout    !! the direction of integration, and (on the first
                                     !! step) the scale for the initial step size
@@ -845,7 +845,7 @@ end function neq
 
 !-----------------------------------------------------------------------
 !> Call the driver with ITASK.
-subroutine run(me, tout, itask)
+recursive subroutine run(me, tout, itask)
     class(ode_solver), intent(inout) :: me
     real(wp), intent(in) :: tout
     integer, intent(in) :: itask
@@ -1091,7 +1091,7 @@ end subroutine lsode_set_inputs
 
 !-----------------------------------------------------------------------
 !> Call DLSODE.
-subroutine lsode_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+recursive subroutine lsode_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsode_solver), intent(inout) :: me
     real(wp), intent(in) :: tout
     integer, intent(in) :: itask
@@ -1218,7 +1218,7 @@ end subroutine lsoda_set_inputs
 
 !-----------------------------------------------------------------------
 !> Call DLSODA.
-subroutine lsoda_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+recursive subroutine lsoda_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsoda_solver), intent(inout) :: me
     real(wp), intent(in) :: tout
     integer, intent(in) :: itask
@@ -1292,7 +1292,7 @@ end subroutine lsodar_work_sizes
 
 !-----------------------------------------------------------------------
 !> Call DLSODAR.
-subroutine lsodar_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+recursive subroutine lsodar_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsodar_solver), intent(inout) :: me
     real(wp), intent(in) :: tout
     integer, intent(in) :: itask
@@ -1476,7 +1476,7 @@ end subroutine lsodes_set_inputs
 !> Call DLSODES. If the real work space is too small for the sparse
 !! matrix data (ISTATE = -3, with LENRW > LRW), it is enlarged and the call
 !! is repeated (DLSODES has not started integrating then).
-subroutine lsodes_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+recursive subroutine lsodes_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsodes_solver), intent(inout) :: me
     real(wp), intent(in) :: tout
     integer, intent(in) :: itask
@@ -1751,7 +1751,7 @@ end subroutine lsodi_set_inputs
 
 !-----------------------------------------------------------------------
 !> Call DLSODI.
-subroutine lsodi_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+recursive subroutine lsodi_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsodi_solver), intent(inout) :: me
     real(wp), intent(in) :: tout
     integer, intent(in) :: itask
@@ -1855,7 +1855,7 @@ end subroutine lsoibt_set_inputs
 
 !-----------------------------------------------------------------------
 !> Call DLSOIBT.
-subroutine lsoibt_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+recursive subroutine lsoibt_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsoibt_solver), intent(inout) :: me
     real(wp), intent(in) :: tout
     integer, intent(in) :: itask
@@ -2034,7 +2034,7 @@ end subroutine lsodis_set_inputs
 !> Call DLSODIS. If the real work space is too small for the sparse matrix
 !! data (ISTATE = -3, with LENRW > LRW), it is enlarged and the call is
 !! repeated (DLSODIS has not started integrating then).
-subroutine lsodis_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+recursive subroutine lsodis_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsodis_solver), intent(inout) :: me
     real(wp), intent(in) :: tout
     integer, intent(in) :: itask
@@ -2234,7 +2234,7 @@ end subroutine lsodpk_set_inputs
 
 !-----------------------------------------------------------------------
 !> Call DLSODPK.
-subroutine lsodpk_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+recursive subroutine lsodpk_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsodpk_solver), intent(inout) :: me
     real(wp), intent(in) :: tout
     integer, intent(in) :: itask
@@ -2325,7 +2325,7 @@ end subroutine lsodkr_work_sizes
 
 !-----------------------------------------------------------------------
 !> Call DLSODKR.
-subroutine lsodkr_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
+recursive subroutine lsodkr_call_driver(me, tout, itask, y, t, rwork, iwork, istate)
     class(lsodkr_solver), intent(inout) :: me
     real(wp), intent(in) :: tout
     integer, intent(in) :: itask
