@@ -836,7 +836,34 @@ the F77 code is needed.
    - **Tests:** `test/test_linalg.f90` (values near `huge` and `tiny`; it
      fails with the unfixed code). Found when building in single precision.
 
-Possible issues to check:
+### Aliased arguments in the original code
 
-- DLSODKR did not initialize `JROOT`, and neither did the `lsodkr` example
-  (noted in `src/M_odepack.f90`).
+([issue #14](https://github.com/jacobwilliams/odepack/issues/14)) Fortran
+does not allow one array to be passed as two arguments when either of them
+is changed: the compiler may assume they do not overlap. The original code
+did this in two places. Both are fixed without changing any result (the
+compatibility harness still matches the original byte for byte, so no patch
+to the F77 code is needed).
+
+1. **YH and YH1 in the step routines.**
+   - **Code:** the drivers called DSTODE, DSTODA, DSTODI, DSTODPK and
+     DSTOKA with `RWORK(LYH)` as both YH (`YH(NYH,*)`) and YH1 (`YH1(*)`,
+     "a one-dimensional array occupying the same space as YH"). The
+     prediction (the Pascal triangle product) changed the history array
+     through YH1, the corrector through YH.
+   - **Fix:** YH1 is gone. The prediction works on the columns of YH, with
+     the same operations in the same order; where YH1 was passed on (to
+     DMNORM, and as the saved y to DPKSET and DSETPK), the first column of
+     YH is.
+
+2. **V and MARK in MD (the minimum degree ordering of the sparse solvers).**
+   - **Code:** ODRV called MD with `ISP(V)` as both V and MARK, and MD
+     changes both. MD keeps the marks in the first N elements and the
+     element lists after them, so in practice they do not overlap.
+   - **Fix:** MARK is an array of its own (allocated in ODRV). The results
+     are unchanged, which also confirms that the two uses never overlapped.
+
+The other calls that pass a work array more than once are allowed:
+`CDRV(..., A, B, Z, ...)` with the same section for all three, but on path
+5 (the symbolic factorization) none of them is used; and `NEQ(1)` passed
+twice, but neither is changed.

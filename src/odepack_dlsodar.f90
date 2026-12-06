@@ -2110,7 +2110,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             ! -----------------------------------------------------------------------
             !    CALL DSTODA(NEQ,Y,YH,NYH,YH,EWT,SAVF,ACOR,WM,IWM,f,JAC,DPRJA,DSOLSY)
             ! -----------------------------------------------------------------------
-            call dstoda(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
+            call dstoda(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lewt), &
                       & Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),Rwork(me%dls1%lwm), &
                       & Iwork(me%dls1%liwm),dprja,dsolsy)
             kgo = 1 - me%dls1%kflag

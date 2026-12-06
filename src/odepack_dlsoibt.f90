@@ -2082,7 +2082,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
             !                  ADDA,JAC,DPJIBT,DSLSBT)
             !  Note: SAVF in DSTODI occupies the same space as YDOTI in DLSOIBT.
             ! -----------------------------------------------------------------------
-            call dstodi(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
+            call dstodi(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lewt), &
                       & Ydoti,Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),           &
                       & Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),dpjibt,dslsbt)
             kgo = 1 - me%dls1%kflag

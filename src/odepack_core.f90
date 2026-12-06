@@ -1310,7 +1310,7 @@ end subroutine dpjibt
 !!
 !! YSV
 !!
-!! : array containing predicted y, to be saved (YH1 in DSTODPK).
+!! : array containing predicted y, to be saved (the first column of YH in DSTODPK).
 !!
 !! FTEM
 !!
@@ -3871,7 +3871,7 @@ end subroutine droots
 !!
 !! YSV
 !!
-!! : array containing predicted y, to be saved (YH1 in DSTOKA).
+!! : array containing predicted y, to be saved (the first column of YH in DSTOKA).
 !!
 !! FTEM
 !!
@@ -4470,10 +4470,6 @@ end subroutine dsolsy
 !!
 !! : a constant integer .ge. N, the first dimension of YH.
 !!
-!! YH1
-!!
-!! : a one-dimensional array occupying the same space as YH.
-!!
 !! EWT
 !!
 !! : an array of length N containing multiplicative weights
@@ -4592,13 +4588,12 @@ end subroutine dsolsy
 !! N
 !!
 !! : the number of first-order differential equations.
-recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
+recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
     class(odepack_class), intent(inout) :: me   !! the solver state
     integer                      :: Neq(*)
     real(wp),intent(inout)  :: Y(*)
     integer                      :: Nyh
     real(wp),intent(inout)  :: Yh(Nyh,*)
-    real(wp),intent(inout)  :: Yh1(*)
     real(wp)                :: Ewt(*)
     real(wp),intent(inout)  :: Savf(*)
     real(wp),intent(inout)  :: Acor(*)
@@ -4700,7 +4695,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
         if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
         me%dls1%tn = me%dls1%tn + me%dls1%h
         call predict(+1)
-        pnorm = dmnorm(me%dls1%n,Yh1,Ewt)
+        pnorm = dmnorm(me%dls1%n,Yh(1:me%dls1%n,1),Ewt)
 
         CORRECTOR: do
             !-----------------------------------------------------------------------
@@ -5049,19 +5044,19 @@ contains
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
         integer, intent(in) :: sgn
-        integer :: i, i1, jb
-        i1 = me%dls1%nqnyh + 1
+        !! (column by column, in the order of the original loops over YH as
+        !! a one-dimensional array, YH1, which was passed as a separate
+        !! argument occupying the same space as YH: not allowed in Fortran)
+        integer :: j, jb, last
+        last = me%dls1%nqnyh/Nyh   ! (the column of order nq)
         do jb = 1, me%dls1%nq
-            i1 = i1 - Nyh
-            if ( sgn>0 ) then
-                do i = i1, me%dls1%nqnyh
-                    Yh1(i) = Yh1(i) + Yh1(i+Nyh)
-                enddo
-            else
-                do i = i1, me%dls1%nqnyh
-                    Yh1(i) = Yh1(i) - Yh1(i+Nyh)
-                enddo
-            endif
+            do j = last - jb + 1, last
+                if ( sgn>0 ) then
+                    Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
+                else
+                    Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
+                endif
+            enddo
         enddo
     end subroutine predict
 
@@ -5255,14 +5250,13 @@ end subroutine dstoda
 !!   dstode(3f) - [M_odepack] Performs one step of an ODEPACK integration.
 !!### SYNOPSIS
 !!
-!!    subroutine dstode(Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Acor,Wm,Iwm,f,jac,pjac,slvs)
+!!    subroutine dstode(Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,f,jac,pjac,slvs)
 !!
 !!     integer,parameter :: dp=kind(0.0d0)
 !!     integer                     :: Neq(*)
 !!     real(kind=dp),intent(inout) :: Y(*)
 !!     integer                     :: Nyh
 !!     real(kind=dp),intent(inout) :: Yh(Nyh,*)
-!!     real(kind=dp),intent(inout) :: Yh1(*)
 !!     real(kind=dp)               :: Ewt(*)
 !!     real(kind=dp),intent(inout) :: Savf(*)
 !!     real(kind=dp),intent(inout) :: Acor(*)
@@ -5307,10 +5301,6 @@ end subroutine dstoda
 !!  NYH
 !!
 !!  : a constant integer .ge. dls1%N, the first dimension of YH.
-!!
-!!  YH1
-!!
-!!  : a one-dimensional array occupying the same space as YH.
 !!
 !!  EWT
 !!
@@ -5443,7 +5433,7 @@ end subroutine dstoda
 !               enable interrupt/restart feature. (ACH)
 ! ### END PROLOGUE  DSTODE
 ! **End
-recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
+recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
     implicit none
     class(odepack_class), intent(inout) :: me   !! the solver state
 
@@ -5451,7 +5441,6 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
     real(wp),intent(inout) :: Y(*)
     integer                     :: Nyh
     real(wp),intent(inout) :: Yh(Nyh,*)
-    real(wp),intent(inout) :: Yh1(*)
     real(wp)               :: Ewt(*)
     real(wp),intent(inout) :: Savf(*)
     real(wp),intent(inout) :: Acor(*)
@@ -5863,19 +5852,19 @@ contains
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
         integer, intent(in) :: sgn
-        integer :: i, i1, jb
-        i1 = me%dls1%nqnyh + 1
+        !! (column by column, in the order of the original loops over YH as
+        !! a one-dimensional array, YH1, which was passed as a separate
+        !! argument occupying the same space as YH: not allowed in Fortran)
+        integer :: j, jb, last
+        last = me%dls1%nqnyh/Nyh   ! (the column of order nq)
         do jb = 1, me%dls1%nq
-            i1 = i1 - Nyh
-            if ( sgn>0 ) then
-                do i = i1, me%dls1%nqnyh
-                    Yh1(i) = Yh1(i) + Yh1(i+Nyh)
-                enddo
-            else
-                do i = i1, me%dls1%nqnyh
-                    Yh1(i) = Yh1(i) - Yh1(i+Nyh)
-                enddo
-            endif
+            do j = last - jb + 1, last
+                if ( sgn>0 ) then
+                    Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
+                else
+                    Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
+                endif
+            enddo
         enddo
     end subroutine predict
 
@@ -6004,10 +5993,6 @@ end subroutine dstode
 !!
 !! : a constant integer .ge. N, the first dimension of YH.
 !!
-!! YH1
-!!
-!! : a one-dimensional array occupying the same space as YH.
-!!
 !! EWT
 !!
 !! : an array of length N containing multiplicative weights
@@ -6124,7 +6109,7 @@ end subroutine dstode
 !! N
 !!
 !! : the number of first-order differential equations.
-recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
+recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
     implicit none
     class(odepack_class), intent(inout) :: me   !! the solver state
 
@@ -6132,7 +6117,6 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,s
     real(wp), dimension(*) :: Y
     integer :: Nyh
     real(wp), intent(inout), dimension(Nyh,*) :: Yh
-    real(wp), intent(inout), dimension(*) :: Yh1
     real(wp), dimension(*) :: Ewt
     real(wp), dimension(*) :: Savf
     real(wp), dimension(*) :: Savr
@@ -6535,19 +6519,19 @@ contains
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
         integer, intent(in) :: sgn
-        integer :: i, i1, jb
-        i1 = me%dls1%nqnyh + 1
+        !! (column by column, in the order of the original loops over YH as
+        !! a one-dimensional array, YH1, which was passed as a separate
+        !! argument occupying the same space as YH: not allowed in Fortran)
+        integer :: j, jb, last
+        last = me%dls1%nqnyh/Nyh   ! (the column of order nq)
         do jb = 1, me%dls1%nq
-            i1 = i1 - Nyh
-            if ( sgn>0 ) then
-                do i = i1, me%dls1%nqnyh
-                    Yh1(i) = Yh1(i) + Yh1(i+Nyh)
-                enddo
-            else
-                do i = i1, me%dls1%nqnyh
-                    Yh1(i) = Yh1(i) - Yh1(i+Nyh)
-                enddo
-            endif
+            do j = last - jb + 1, last
+                if ( sgn>0 ) then
+                    Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
+                else
+                    Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
+                endif
+            enddo
         enddo
     end subroutine predict
 
@@ -6683,10 +6667,6 @@ end subroutine dstodi
 !!
 !! : a constant integer .ge. N, the first dimension of YH.
 !!
-!! YH1
-!!
-!! : a one-dimensional array occupying the same space as YH.
-!!
 !! EWT
 !!
 !! : an array of length N containing multiplicative weights
@@ -6792,14 +6772,13 @@ end subroutine dstodi
 !! N
 !!
 !! : the number of first-order differential equations.
-recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savx,Acor,Wm,Iwm)
+recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
     integer, dimension(*) :: Neq
     real(wp), dimension(*) :: Y
     integer, intent(in) :: Nyh
     real(wp), intent(inout), dimension(Nyh,*) :: Yh
-    real(wp), intent(inout), dimension(*) :: Yh1
     real(wp), dimension(*) :: Ewt
     real(wp), intent(inout), dimension(*) :: Savf
     real(wp), intent(inout), dimension(*) :: Savx
@@ -6938,7 +6917,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savx,Acor,Wm,Iwm)
             !  indicator that this has been done.
             !-----------------------------------------------------------------------
             if ( me%dls1%ipup>0 ) then
-                call dpkset(me,Neq,Y,Yh1,Ewt,Acor,Savf,Wm,Iwm)
+                call dpkset(me,Neq,Y,Yh(1:me%dls1%n,1),Ewt,Acor,Savf,Wm,Iwm)
                 me%dls1%ipup = 0
                 me%dls1%rc = 1.0_wp
                 me%dls1%nslp = me%dls1%nst
@@ -7221,19 +7200,19 @@ contains
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
         integer, intent(in) :: sgn
-        integer :: i, i1, jb
-        i1 = me%dls1%nqnyh + 1
+        !! (column by column, in the order of the original loops over YH as
+        !! a one-dimensional array, YH1, which was passed as a separate
+        !! argument occupying the same space as YH: not allowed in Fortran)
+        integer :: j, jb, last
+        last = me%dls1%nqnyh/Nyh   ! (the column of order nq)
         do jb = 1, me%dls1%nq
-            i1 = i1 - Nyh
-            if ( sgn>0 ) then
-                do i = i1, me%dls1%nqnyh
-                    Yh1(i) = Yh1(i) + Yh1(i+Nyh)
-                enddo
-            else
-                do i = i1, me%dls1%nqnyh
-                    Yh1(i) = Yh1(i) - Yh1(i+Nyh)
-                enddo
-            endif
+            do j = last - jb + 1, last
+                if ( sgn>0 ) then
+                    Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
+                else
+                    Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
+                endif
+            enddo
         enddo
     end subroutine predict
 
@@ -7356,10 +7335,6 @@ end subroutine dstodpk
 !!
 !! : a constant integer .ge. N, the first dimension of YH.
 !!
-!! YH1
-!!
-!! : a one-dimensional array occupying the same space as YH.
-!!
 !! EWT
 !!
 !! : an array of length N containing multiplicative weights
@@ -7466,14 +7441,13 @@ end subroutine dstodpk
 !! N
 !!
 !! : the number of first-order differential equations.
-recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savx,Acor,Wm,Iwm)
+recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
     integer, dimension(*) :: Neq
     real(wp), dimension(*) :: Y
     integer, intent(in) :: Nyh
     real(wp), intent(inout), dimension(Nyh,*) :: Yh
-    real(wp), intent(inout), dimension(*) :: Yh1
     real(wp), dimension(*) :: Ewt
     real(wp), intent(inout), dimension(*) :: Savf
     real(wp), intent(inout), dimension(*) :: Savx
@@ -7632,7 +7606,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Yh1,Ewt,Savf,Savx,Acor,Wm,Iwm)
                     me%dls%nslj = me%dls1%nst
                     me%dls%njev = me%dls%njev + 1
                 endif
-                call dsetpk(me,Neq,Y,Yh1,Ewt,Acor,Savf,jok,Wm,Iwm)
+                call dsetpk(me,Neq,Y,Yh(1:me%dls1%n,1),Ewt,Acor,Savf,jok,Wm,Iwm)
                 me%dls1%ipup = 0
                 me%dls1%rc = 1.0_wp
                 drc = 0.0_wp
@@ -7946,19 +7920,19 @@ contains
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
         integer, intent(in) :: sgn
-        integer :: i, i1, jb
-        i1 = me%dls1%nqnyh + 1
+        !! (column by column, in the order of the original loops over YH as
+        !! a one-dimensional array, YH1, which was passed as a separate
+        !! argument occupying the same space as YH: not allowed in Fortran)
+        integer :: j, jb, last
+        last = me%dls1%nqnyh/Nyh   ! (the column of order nq)
         do jb = 1, me%dls1%nq
-            i1 = i1 - Nyh
-            if ( sgn>0 ) then
-                do i = i1, me%dls1%nqnyh
-                    Yh1(i) = Yh1(i) + Yh1(i+Nyh)
-                enddo
-            else
-                do i = i1, me%dls1%nqnyh
-                    Yh1(i) = Yh1(i) - Yh1(i+Nyh)
-                enddo
-            endif
+            do j = last - jb + 1, last
+                if ( sgn>0 ) then
+                    Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
+                else
+                    Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
+                endif
+            enddo
         enddo
     end subroutine predict
 

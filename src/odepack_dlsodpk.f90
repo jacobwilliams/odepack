@@ -1944,7 +1944,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             ! -----------------------------------------------------------------------
             !      CALL DSTODPK(NEQ,Y,YH,NYH,YH,EWT,SAVF,SAVX,ACOR,WM,IWM,f,JAC,PSOL)
             ! -----------------------------------------------------------------------
-            call dstodpk(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
+            call dstodpk(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lewt), &
                        & Rwork(me%dls1%lsavf),Rwork(me%dlpk%lsavx),                &
                        & Rwork(me%dls1%lacor),Rwork(me%dls1%lwm),Iwork(me%dls1%liwm))
             kgo = 1 - me%dls1%kflag

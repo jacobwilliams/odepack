@@ -2191,7 +2191,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             call dstode(me,Neq,Y, &
                       & Rwork(me%dls1%lyh), &
                       & me%dls1%nyh, &
-                      & Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor), &
+                      & Rwork(me%dls1%lewt), Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor), &
                       & Rwork(me%dls1%lwm), iwm,dprjs,dsolss)
             call give_iwk(me, iwm)
             kgo = 1 - me%dls1%kflag

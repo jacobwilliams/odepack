@@ -1907,7 +1907,7 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             ! -----------------------------------------------------------------------
             !   CALL DSTODE(NEQ,Y,YH,NYH,YH,EWT,SAVF,ACOR,WM,IWM,f,JAC,DPREPJ,DSOLSY)
             ! -----------------------------------------------------------------------
-            call dstode(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt), &
+            call dstode(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lewt), &
                       & Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),Rwork(me%dls1%lwm), &
                       & Iwork(me%dls1%liwm),dprepj,dsolsy)
             kgo = 1 - me%dls1%kflag

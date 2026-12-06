@@ -2160,7 +2160,15 @@ recursive subroutine odrv(N,Ia,Ja,A,P,Ip,Nsp,Isp,Path,Flag)
                 return
             endif
 
-            call md(N,Ia,Ja,max,Isp(v),Isp(l),Isp(head),P,Ip,Isp(v),Flag)
+            ! (MARK, the last argument, was ISP(V) too: the same array as V,
+            ! whose first N elements md uses for it. Passing one array as
+            ! two arguments that are both changed is not allowed in
+            ! Fortran, so it has storage of its own.)
+            block
+                integer, allocatable :: mark(:)
+                allocate (mark(N))
+                call md(N,Ia,Ja,max,Isp(v),Isp(l),Isp(head),P,Ip,mark,Flag)
+            end block
 
             !  ** error -- error detected in md
             if ( Flag/=0 ) return
