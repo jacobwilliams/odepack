@@ -716,8 +716,7 @@ end subroutine dsrcms
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!! dsrcom(3f) - [M_odepack] Save/restore ODEPACK COMMON blocks.
+!! Save/restore ODEPACK COMMON blocks.
 !!
 !!### DESCRIPTION
 !!  This routine saves or restores (depending on JOB) the contents of

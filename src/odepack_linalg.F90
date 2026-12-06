@@ -64,21 +64,11 @@ end interface
 
 contains
 !>
-!!### NAME
-!!   daxpy(3f) - [M_odepack::matrix] Compute a constant times a vector plus a vector.
-!!
-!!### SYNOPSIS
-!!    subroutine daxpy(N,Da,Dx,Incx,Dy,Incy)
-!!    integer,intent(in)          :: N
-!!    real(kind=dp),intent(in)    :: Da
-!!    real(kind=dp),intent(in)    :: Dx(*)
-!!    integer,intent(in)          :: Incx
-!!    real(kind=dp),intent(inout) :: Dy(*)
-!!    integer,intent(in)          :: Incy
+!! Compute a constant times a vector plus a vector.
 !!
 !!### DESCRIPTION
 !!
-!!   daxpy(3f) computes a constant times a vector plus a vector.
+!!   daxpy computes a constant times a vector plus a vector.
 !!   It uses unrolled loops for increments equal to one.
 !!
 !!   Overwrite double precision DY with double precision DA*DX + DY.
@@ -205,17 +195,7 @@ end subroutine daxpy
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!!   dcopy(3f) - [M_odepack::matrix] copy a vector
-!!
-!!### SYNOPSIS
-!!        subroutine dcopy(N,Dx,Incx,Dy,Incy)
-!!
-!!        integer,intent(in)        :: N
-!!        real(kind=dp),intent(in)  :: Dx(*)
-!!        integer,intent(in)        :: Incx
-!!        real(kind=dp),intent(out) :: Dy(*)
-!!        integer,intent(in)        :: Incy
+!! copy a vector
 !!
 !!### DESCRIPTION
 !!
@@ -342,8 +322,7 @@ recursive subroutine dcopy(N,Dx,Incx,Dy,Incy)
 end subroutine dcopy
 
 !>
-!!### NAME
-!!   ddot(3f) - [M_odepack::matrix] Compute the inner product of two vectors.
+!! Compute the inner product of two vectors.
 !!
 !!### DESCRIPTION
 !!   Returns the dot product of double precision DX and DY.
@@ -463,18 +442,7 @@ end function ddot
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!!   dgbfa(3f) - [M_odepack::matrix] Factor a band matrix using Gaussian
-!!   elimination.
-!!
-!!    subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
-!!    real(kind=dp),intent(inout) :: Abd(Lda,*)
-!!    integer,intent(in)    :: Lda
-!!    integer,intent(in)    :: N
-!!    integer,intent(in)    :: Ml
-!!    integer,intent(in)    :: Mu
-!!    integer,intent(inout) :: Ipvt(*)
-!!    integer,intent(out)   :: Info
+!! Factor a band matrix using Gaussian elimination.
 !!
 !!### DESCRIPTION
 !!
@@ -678,20 +646,8 @@ end subroutine dgbfa
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!!  dgbsl(3f) - [M_odepack::Matrix] Solve the real band system A*X=B or
-!!              TRANS(A)*X=B using the factors computed by DGBCO(3f) or DGBFA().
-!!### SYNOPSIS
-!!         subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
-!!
-!!         integer,intent(in)          :: Lda
-!!         real(kind=dp)               :: Abd(Lda,*)
-!!         integer,intent(in)          :: N
-!!         integer,intent(in)          :: Ml
-!!         integer,intent(in)          :: Mu
-!!         integer,intent(in)          :: Ipvt(*)
-!!         real(kind=dp),intent(inout) :: B(*)
-!!         integer,intent(in)          :: Job
+!! Solve the real band system A*X=B or
+!! TRANS(A)*X=B using the factors computed by DGBCO or DGBFA.
 !!
 !!### DESCRIPTION
 !!
@@ -723,7 +679,7 @@ end subroutine dgbfa
 !!
 !!   ABD
 !!
-!!   :   the output from DGBCO(3f) or DGBFA(3f).
+!!   :   the output from DGBCO or DGBFA.
 !!
 !!   LDA
 !!
@@ -743,7 +699,7 @@ end subroutine dgbfa
 !!
 !!   IPVT
 !!
-!!   :   the pivot vector from DGBCO(3f) or DGBFA(3f).
+!!   :   the pivot vector from DGBCO or DGBFA.
 !!
 !!   B
 !!
@@ -863,15 +819,7 @@ end subroutine dgbsl
 
 !-----------------------------------------------------------------------
 !>
-! ### NAME
-!!   dgefa(3f) - [M_odepack::matrix] Factor a matrix using Gaussian elimination.
-!!
-!!      subroutine dgefa(A,Lda,N,Ipvt,Info)
-!!      real(kind=dp),intent(inout) :: A(Lda,*)
-!!      integer,intent(in)          :: Lda
-!!      integer,intent(in)          :: N
-!!      integer,intent(out)         :: Ipvt(*)
-!!      integer,intent(out)         :: Info
+!! Factor a matrix using Gaussian elimination.
 !!
 !!### DESCRIPTION
 !!
@@ -1011,17 +959,8 @@ end subroutine dgefa
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!!   dgesl(3f) - [M_odepack::matrix] Solve the real system A*X=B or TRANS(A)*X=B
+!! Solve the real system A*X=B or TRANS(A)*X=B
 !!               using the factors computed by DGECO or DGEFA.
-!!### SYNOPSIS
-!!    subroutine dgesl(A,Lda,N,Ipvt,B,Job)
-!!    integer,intent(in)          :: Lda
-!!    real(kind=dp)               :: A(Lda,*)
-!!    integer,intent(in)          :: N
-!!    integer,intent(in)          :: Ipvt(*)
-!!    real(kind=dp),intent(inout) :: B(*)
-!!    integer,intent(in)          :: Job
 !!
 !!### DESCRIPTION
 !!
@@ -1176,13 +1115,7 @@ end subroutine dgesl
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!!   dnrm2(3f) - [M_odepack::matrix] Compute the Euclidean length (L2 norm) of a vector.
-!!
-!!### SYNOPSIS
-!!      double precision function dnrm2(n,x,incx)
-!!      integer,intent(in) :: incx,n
-!!      double precision,intent(in) :: x(*)
+!! Compute the Euclidean length (L2 norm) of a vector.
 !!
 !!### DESCRIPTION
 !!
@@ -1379,15 +1312,7 @@ end function
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!!   dscal(3f) - [M_odepack::matrix] Multiply a vector by a constant.
-!!
-!!### SYNOPSIS
-!!    subroutine dscal(N,Da,Dx,Incx)
-!!    integer , intent(in) :: N
-!!    real(kind=dp) , intent(in) :: Da
-!!    real(kind=dp) , intent(inout) , dimension(*) :: Dx
-!!    integer , intent(in) :: Incx
+!! Multiply a vector by a constant.
 !!
 !!### DESCRIPTION
 !!
@@ -1486,16 +1411,8 @@ end subroutine dscal
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!! idamax(3f) - [M_odepack::matrix] Find the smallest index of that
+!! Find the smallest index of that
 !! component of a vector having the maximum magnitude.
-!!
-!!### SYNOPSIS
-!!    function idamax(n,dx,incx)
-!!    integer                  :: idamax
-!!    integer,intent(in)       :: n
-!!    real(kind=dp),intent(in) :: dx(*)
-!!    integer , intent(in)     :: incx
 !!
 !!### DESCRIPTION
 !!

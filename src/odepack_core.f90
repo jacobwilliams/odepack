@@ -326,8 +326,7 @@ end subroutine dainvgs
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!!   dcfode(3f) - [M_odepack] Set ODE integrator coefficients.
+!!  Set ODE integrator coefficients.
 !!
 !!### SYNOPSIS
 !!         subroutine dcfode (meth, elco, tesco)
@@ -480,8 +479,7 @@ end subroutine dcfode
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!! ddecbt(3f) -[M_odepack] Block-tridiagonal matrix decomposition routine.
+!! Block-tridiagonal matrix decomposition routine.
 !!
 !!### DESCRIPTION
 !! The input matrix contains three blocks of elements in each block-row,
@@ -909,30 +907,8 @@ end subroutine diprepi
 
 !-----------------------------------------------------------------------
 !>
-!!### Name
-!!   dlhin(3f) - [M_odepack] compute step size H0 to be attempted on
-!!   the first step, when the user supplied value is absent
-!!
-!!### Synopsis
-!!
-!!        subroutine dlhin(Neq,N,T0,Y0,Ydot,f,Tout,Uround,Ewt,Itol,Atol,Y,Temp,H0,Niter,Ier)
-!!
-!!        integer                     :: Neq(*)
-!!        integer                     :: N
-!!        real(kind=dp),intent(in)    :: T0
-!!        real(kind=dp)               :: Y0(*)
-!!        real(kind=dp),intent(in)    :: Ydot(*)
-!!        external                    :: f
-!!        real(kind=dp),intent(in)    :: Tout
-!!        real(kind=dp),intent(in)    :: Uround
-!!        real(kind=dp)               :: Ewt(*)
-!!        integer,intent(in)          :: Itol
-!!        real(kind=dp),intent(in)    :: Atol(*)
-!!        real(kind=dp)               :: Y(*)
-!!        real(kind=dp)               :: Temp(*)
-!!        real(kind=dp),intent(inout) :: H0
-!!        integer, intent(out)        :: Niter
-!!        integer, intent(out)        :: Ier
+!! compute step size H0 to be attempted on
+!! the first step, when the user supplied value is absent
 !!
 !!### Description
 !!
@@ -2272,8 +2248,7 @@ end subroutine dprepi
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!!    dprepj(3f) - [M_odepack] Compute and process Newton iteration matrix.
+!! Compute and process Newton iteration matrix.
 !!
 !!### DESCRIPTION
 !!  DPREPJ is called by DSTODE to compute and process the matrix
@@ -5263,28 +5238,8 @@ contains
 end subroutine dstoda
 
 !>
-!!### NAME
-!!   dstode(3f) - [M_odepack] Performs one step of an ODEPACK integration.
-!!### SYNOPSIS
+!! Performs one step of an ODEPACK integration.
 !!
-!!    subroutine dstode(Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,f,jac,pjac,slvs)
-!!
-!!     integer,parameter :: dp=kind(0.0d0)
-!!     integer                     :: Neq(*)
-!!     real(kind=dp),intent(inout) :: Y(*)
-!!     integer                     :: Nyh
-!!     real(kind=dp),intent(inout) :: Yh(Nyh,*)
-!!     real(kind=dp)               :: Ewt(*)
-!!     real(kind=dp),intent(inout) :: Savf(*)
-!!     real(kind=dp),intent(inout) :: Acor(*)
-!!     real(kind=dp)               :: Wm(*)
-!!     integer                     :: Iwm(*)
-!!     external f
-!!     external jac
-!!     external pjac
-!!     external slvs
-
-!-----------------------------------------------------------------------
 !!### DESCRIPTION
 !!
 !!  DSTODE performs one step of the integration of an initial value

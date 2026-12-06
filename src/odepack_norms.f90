@@ -12,8 +12,7 @@ contains
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!! dvnorm(3f) - [M_odepack] Weighted root-mean-square vector norm.
+!! Weighted root-mean-square vector norm.
 !!
 !!### DESCRIPTION
 !!  This function routine computes the weighted root-mean-square norm
@@ -145,17 +144,7 @@ end function dbnorm
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!!   dewset(3f) - [M_odepack] Set error weight vector.
-!!
-!!### SYNOPSIS
-!!        subroutine dewset(N,Itol,Rtol,Atol,Ycur,Ewt)
-!!        integer,intent(in)        :: N
-!!        integer,intent(in)        :: Itol
-!!        real(kind=dp),intent(in)  :: Rtol(*)
-!!        real(kind=dp),intent(in)  :: Atol(*)
-!!        real(kind=dp),intent(in)  :: Ycur(N)
-!!        real(kind=dp),intent(out) :: Ewt(N)
+!! Set error weight vector.
 !!
 !!### DESCRIPTION
 !!  This subroutine sets the error weight vector EWT according to

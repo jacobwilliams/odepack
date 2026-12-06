@@ -46,9 +46,7 @@ end subroutine adjlr
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!! cdrv(3f) - [M_odepack ] driver for solving sparse non-symmetric
-!!            systems of linear equations
+!! driver for solving sparse non-symmetric systems of linear equations
 !!
 !!### DESCRIPTION
 !!   driver for subroutines for solving sparse nonsymmetric systems of
@@ -929,8 +927,7 @@ end subroutine mdu
 
 !-----------------------------------------------------------------------
 !>
-!!### NAME
-!! nnfc(3f) - [M_odepack] numerical LDU-factorization of sparse nonsymmetric matrix
+!! numerical LDU-factorization of sparse nonsymmetric matrix
 !!
 !!### DESCRIPTION
 !!   numerical ldu-factorization of sparse nonsymmetric matrix and
@@ -1995,8 +1992,7 @@ end subroutine nsfc
 
 !-----------------------------------------------------------------------
 !>
-!!### Name
-!!  odrv(3f) [M_odepack] - driver for sparse matrix reordering routines
+!! driver for sparse matrix reordering routines
 !!
 !!### Description
 !!
