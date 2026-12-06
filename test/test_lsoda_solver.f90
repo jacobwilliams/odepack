@@ -168,7 +168,7 @@ end module lsoda_test_problems
 
 program test_lsoda_solver
 use odepack
-use M_odepack, only: dlsoda, dlsodar
+use odepack_legacy, only: dlsoda, dlsodar
 use lsoda_test_problems
 implicit none
 

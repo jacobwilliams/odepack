@@ -79,7 +79,7 @@
 !-----------------------------------------------------------------------
 program lsodpk
 #ifdef NEWLIB
-use M_odepack
+use odepack_legacy
 #endif
 implicit none
 integer,parameter :: dp=kind(0.0d0)
@@ -483,7 +483,7 @@ end subroutine fweb
 
 subroutine webr(x,y,t,c,rate)
 #ifdef NEWLIB
-use M_odepack
+use odepack_legacy
 #endif
 implicit none
 integer,parameter :: dp=kind(0.0d0)
@@ -519,7 +519,7 @@ end subroutine webr
 
 subroutine jacbg(f,neq,t,cc,ccsv,rewt,f0,f1,hl0,bd,ipbd,ier)
 #ifdef NEWLIB
-use M_odepack
+use odepack_legacy
 #endif
 implicit none
 #ifndef NEWLIB
@@ -626,7 +626,7 @@ end subroutine fbg
 
 subroutine solsbg(n,t,cc,f0,wk,hl0,bd,ipbd,v,lr,ier)
 #ifdef NEWLIB
-use M_odepack
+use odepack_legacy
 #endif
 implicit none
 integer,parameter :: dp=kind(0.0d0)

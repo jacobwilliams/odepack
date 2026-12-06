@@ -33,4 +33,4 @@ Tests that check their results:
    were).
 
 Only the comparison tests and test_regressions use the original calling
-sequences (the internal module M_odepack).
+sequences (the internal module odepack_legacy).

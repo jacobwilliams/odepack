@@ -315,7 +315,7 @@ contains
 !!
 !!```fortran
 !!program dlsodi_ex
-!!use m_odepack
+!!use odepack_legacy
 !!implicit none
 !!external aplusp
 !!external dgbydy

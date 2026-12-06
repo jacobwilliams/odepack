@@ -68,7 +68,7 @@ type, public :: odepack_class
     integer :: lunit = output_unit    !! the unit they are printed on
     character(len=:), allocatable :: message_log   !! the messages since clear_messages
         ! The user routines with the original interfaces (stored by the
-        ! original calling sequences, M_odepack), called by the call_<interface>
+        ! original calling sequences, odepack_legacy), called by the call_<interface>
         ! procedures below; the solver types of the odepack module override
         ! those, to call their own routines.
     procedure(ode_f), pointer, nopass :: user_ode_f => null()

@@ -5,7 +5,7 @@
 !! one integration at a time (use DSRC* to switch between problems).
 !! For several independent integrations, use type odepack_solver, which has
 !! the same drivers as type-bound procedures (call s%dlsode(...)).
-module M_odepack
+module odepack_legacy
 use odepack_kinds, only: wp
 use odepack_callbacks, only: ode_f, ode_jac, lsodes_jac, ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, &
                              lsoibt_jac, lsodis_adda, lsodis_jac, ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
@@ -552,4 +552,4 @@ subroutine dsrckr(rsav,isav,job)
     call state_dsrckr(legacy,rsav,isav,job)
 end subroutine dsrckr
 
-end module M_odepack
+end module odepack_legacy

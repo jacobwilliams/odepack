@@ -44,7 +44,7 @@
 !-----------------------------------------------------------------------
 program lsodkr
 #ifdef NEWLIB
-use M_odepack
+use odepack_legacy
 #endif
 implicit none
 integer,parameter :: dp=kind(0.0d0)
@@ -342,7 +342,7 @@ end subroutine gdem
 
 subroutine jacbd(f,neq,t,y,ysv,rewt,f0,f1,hl0,jok,bd,ipbd,ier)
 #ifdef NEWLIB
-use M_odepack
+use odepack_legacy
 #endif
 implicit none
 integer,parameter :: dp=kind(0.0d0)
@@ -405,7 +405,7 @@ end subroutine jacbd
 
 subroutine solbd(neq,t,y,f0,wk,hl0,bd,ipbd,v,lr,ier)
 #ifdef NEWLIB
-use M_odepack
+use odepack_legacy
 #endif
 implicit none
 integer,parameter :: dp=kind(0.0d0)

@@ -47,7 +47,7 @@ new_srcs=(odepack_kinds.F90 odepack_linalg.F90 odepack_sparse.f90 odepack_callba
           odepack_norms.f90 odepack_krylov.f90 odepack_core.f90 odepack_dlsode.f90 odepack_dlsoda.f90
           odepack_dlsodar.f90 odepack_dlsodes.f90 odepack_dlsodi.f90 odepack_dlsodis.f90 odepack_dlsoibt.f90
           odepack_dlsodkr.f90 odepack_dlsodpk.f90 odepack_drivers.f90
-          M_odepack.f90)
+          odepack_legacy.f90)
 NFL=("${FL[@]}")
 if [ -n "${COVERAGE:-}" ]; then NFL+=(--coverage); fi
 new_objs=()

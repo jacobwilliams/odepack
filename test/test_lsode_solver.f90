@@ -157,7 +157,7 @@ end module decay_problem
 
 program test_lsode_solver
 use odepack
-use M_odepack, only: dlsode, dintdy
+use odepack_legacy, only: dlsode, dintdy
 use lsode_solver_problems
 use decay_problem
 implicit none

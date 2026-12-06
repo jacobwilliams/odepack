@@ -107,7 +107,7 @@ end subroutine psol_dummy
 end module regressions_problem
 
 program test_regressions
-use M_odepack, only: dlsodar, dlsodkr, dlsodis, dlsodes, odepack_solver
+use odepack_legacy, only: dlsodar, dlsodkr, dlsodis, dlsodes, odepack_solver
 use regressions_problem
 implicit none
 

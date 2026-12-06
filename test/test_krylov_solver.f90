@@ -4,7 +4,7 @@
 !! is the heat equation of heat_problem, with its Jacobi preconditioner.
 program test_krylov_solver
 use odepack
-use M_odepack, only: dlsodpk, dlsodkr
+use odepack_legacy, only: dlsodpk, dlsodkr
 use heat_problem, only: n, jpre, y0, fheat, jac_heat, jac_heat_kr, psol_heat, g_heat, heat, heat_psetup, &
                         heat_psol, heat_g
 implicit none

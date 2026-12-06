@@ -51,7 +51,7 @@
 !-----------------------------------------------------------------------
 program lsodis
 #ifdef NEWLIB
-use M_odepack
+use odepack_legacy
 #endif
 implicit none
 integer,parameter :: dp=kind(0.0d0)
@@ -386,7 +386,7 @@ end subroutine jacsp
 
 function elkup(n,y,ewt,itol,rtol,atol,lout)
 #ifdef NEWLIB
-use M_odepack
+use odepack_legacy
 #endif
 implicit none
 #ifndef NEWLIB

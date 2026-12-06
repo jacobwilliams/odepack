@@ -229,7 +229,7 @@ end module implicit_test_problems
 
 program test_implicit_solver
 use odepack
-use M_odepack, only: dlsodi, dlsoibt, dlsodis
+use odepack_legacy, only: dlsodi, dlsoibt, dlsodis
 use implicit_test_problems
 implicit none
 

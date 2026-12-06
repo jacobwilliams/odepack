@@ -127,7 +127,7 @@ end module lsodes_test_problems
 
 program test_lsodes_solver
 use odepack
-use M_odepack, only: dlsodes
+use odepack_legacy, only: dlsodes
 use lsodes_test_problems
 implicit none
 

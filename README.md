@@ -327,7 +327,7 @@ odepack = { git = "https://github.com/jacobwilliams/odepack.git" }
 
 The nine drivers with their original calling sequences (`DLSODE(F, NEQ, Y,
 T, TOUT, ...)`, with `RWORK`, `IWORK` and `ISTATE`) are kept in the module
-`M_odepack`, for the compatibility harness and for existing code. They give
+`odepack_legacy`, for the compatibility harness and for existing code. They give
 the same results as the original. Unlike the original, they keep their
 state in a solver object instead of COMMON blocks, and they never stop the
 program. The plain routines (`dlsode`, ...) share one built-in solver, as
@@ -379,7 +379,7 @@ ODEPACK has been declared to be in the public domain; see
 
 The description below is that of the original Fortran 77 package (with a
 few notes from the first conversion). Its usage documentation applies to
-the original calling sequences (`M_odepack`); its installation notes (part
+the original calling sequences (`odepack_legacy`); its installation notes (part
 III: the matrix routines, the message package, the non-standard code) no
 longer apply to this version.
 

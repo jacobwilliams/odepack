@@ -45,7 +45,7 @@
 
 module difftest_mod
 #ifdef NEWLIB
-use M_odepack
+use odepack_legacy
 #endif
 implicit none
 

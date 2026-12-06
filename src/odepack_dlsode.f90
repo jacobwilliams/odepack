@@ -191,7 +191,7 @@ contains
 !!
 !!```fortran
 !!program dlsode_ex
-!!use m_odepack
+!!use odepack_legacy
 !!implicit none
 !!external fex
 !!external jex

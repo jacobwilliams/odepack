@@ -356,7 +356,7 @@ contains
 !!
 !!```fortran
 !!program dlsoibt_ex
-!!use m_odepack
+!!use odepack_legacy
 !!implicit none
 !!external addabt
 !!external jacbt

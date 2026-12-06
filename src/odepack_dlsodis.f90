@@ -336,7 +336,7 @@ contains
 !!end module c_test1
 !!
 !!program dlsodis_ex
-!!use m_odepack
+!!use odepack_legacy
 !!use c_test1
 !!implicit none
 !!integer,parameter              ::  dp=kind(0.0d0)

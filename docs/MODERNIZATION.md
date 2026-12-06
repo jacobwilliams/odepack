@@ -137,7 +137,7 @@ re-exports the drivers.)
 
 - The 93 include files are now in 8 modules (the routine bodies unchanged),
   layered as in the table above; there is no `odepack_kinds` yet (each
-  module has its own private `dp`). `M_odepack` only re-exports the same
+  module has its own private `dp`). `odepack_legacy` only re-exports the same
   public names as before, so the tests, examples and the compatibility
   harness are unchanged.
 - Five routines (`DSTODE`, `DSTODI`, `DPREP`, `DPREPI`, `DAINVGS`) had
@@ -160,9 +160,9 @@ re-exports the drivers.)
   the step routines.
   - Every routine that calls a procedure argument declares it with
     `procedure(...)`; routines that only pass it on keep `external`.
-  - The drivers (in `odepack_drivers` and `M_odepack`) also declare their
+  - The drivers (in `odepack_drivers` and `odepack_legacy`) also declare their
     user routines with these interfaces (`procedure(ode_f) :: f`, ...), and
-    `M_odepack` exports them. A user routine with an explicit interface (a
+    `odepack_legacy` exports them. A user routine with an explicit interface (a
     module or internal procedure) must now match it: `NEQ(*)`, `Y(*)` and
     so on, with no `INTENT`s, and `PA(MB,MB,NB)` for DLSOIBT, as the
     original documentation declares them. External routines (implicit
@@ -210,7 +210,7 @@ Done.
   `call s%dlsode(f, neq, y, t, tout, ...)`. Any number of solvers can be
   used at the same time. Copying a solver (`s2 = s1`, with its `RWORK` and
   `IWORK`) replaces the `DSRC*` save/restore routines.
-- **`M_odepack`** keeps the original routines (`DLSODE`, ..., `DINTDY`,
+- **`odepack_legacy`** keeps the original routines (`DLSODE`, ..., `DINTDY`,
   `DSRCOM`, ...) working on one built-in solver, so existing programs, the
   examples and the compatibility harness are unchanged (and give the same
   results). It no longer exports the internal routines that now need the
@@ -419,7 +419,7 @@ Modelled on divalib's `diva_solver`.
   type.
 - The solver allocates its own work space (no `LRW`, `LIW`, `RWORK`,
   `IWORK`).
-- `M_odepack` (the original calling sequences) is kept for the compatibility
+- `odepack_legacy` (the original calling sequences) is kept for the compatibility
   harness, but is no longer the documented interface. `example/` and
   `test/` are rewritten for the new API, and then `implicit-external` can
   be removed from `fpm.toml`.
@@ -442,7 +442,7 @@ solver object.
 | 4c | The other eight families. | done |
 | 4d | `example/` and `test/` rewritten for the new API; `implicit-external = false`. | done |
 | 4e | The solver's own work space; the shared real/integer storage of DLSODES and DLSODIS replaced by separate arrays (the end of the `c_f_pointer` views). | done |
-| 4f | The user routines are no longer arguments of the drivers, step routines and Jacobian routines: the core calls them through the solver state (`me%call_<interface>(...)`, without the routine), and the original calling sequences (`M_odepack`) store the user's routines in procedure pointers of the state. | done |
+| 4f | The user routines are no longer arguments of the drivers, step routines and Jacobian routines: the core calls them through the solver state (`me%call_<interface>(...)`, without the routine), and the original calling sequences (`odepack_legacy`) store the user's routines in procedure pointers of the state. | done |
 
 Step 4a: the 14 kinds of user routine (the interfaces `ode_f`, `ode_jac`,
 `lsodes_jac`, `ode_res`, the `ADDA`/`JAC` pairs of DLSODI, DLSOIBT and
@@ -663,7 +663,7 @@ Step 4e:
   user's RWORK when switching problems.
 - The one visible difference: IAN and JAN are no longer in RWORK, where
   IWORK(23) and IWORK(24) pointed. The solver types give them with
-  `sparsity()`; `M_odepack` gives the integer array with `sparse_iwork()`,
+  `sparsity()`; `odepack_legacy` gives the integer array with `sparse_iwork()`,
   which the harness copy of the DLSODES demo uses (under `NEWLIB` only).
 - No `c_f_pointer` (nor any other type punning) is left in the library.
 
@@ -680,7 +680,7 @@ Step 4f:
 - `odepack_class` has a procedure pointer per kind of user routine,
   `user_<interface>`, with the original interfaces; `call_<interface>`
   calls it by default. The legacy wrappers (`odepack_solver`'s `dlsode` and
-  the others, which `M_odepack` uses) store the routines given in these
+  the others, which `odepack_legacy` uses) store the routines given in these
   pointers, then call the driver. For the Krylov JACs, which get F as an
   argument, `me%user_ode_f` is passed.
 - The solver types of the odepack module override `call_<interface>` (as
@@ -697,7 +697,7 @@ Step 4f:
   `call_<interface>` procedures copy the pointer to a local one and call
   that.
 - The documentation of the drivers still describes the original calling
-  sequences, which are those of `M_odepack`.
+  sequences, which are those of `odepack_legacy`.
 
 ### Phase 5 -- error reporting
 
@@ -713,7 +713,7 @@ Done:
 - Nothing stops the program: `XERRWD` with `LEVEL = 2` ("Run aborted..
   apparent infinite loop", for a call with ISTATE < 0) stopped it; the
   drivers now return (with ISTATE unchanged).
-- The original calling sequences (`M_odepack`) print as before (`mesflg`
+- The original calling sequences (`odepack_legacy`) print as before (`mesflg`
   = 1 by default): `XSETF` and `XSETUN` set the printing of the built-in
   solver, and `XERRWD` writes a message as it does. Each call keeps only
   its own messages.
@@ -722,7 +722,7 @@ Done:
   successful calls), and `set_message_printing(on, unit)` also prints
   them. The sparse solvers keep only the messages of the last attempt
   when they enlarge their work space.
-- The harness still compares the message text (printed by `M_odepack`).
+- The harness still compares the message text (printed by `odepack_legacy`).
   For a call with ISTATE < 0, where the F77 code stops the program, the
   harness stops itself under `NEWLIB` after the call, to compare like with
   like (scenarios 26, 27 and 65 of each driver).

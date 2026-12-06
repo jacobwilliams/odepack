@@ -17,7 +17,7 @@
 !-----------------------------------------------------------------------
 program lsode
 #ifdef NEWLIB
-use M_odepack
+use odepack_legacy
 #endif
 implicit none
 integer,parameter :: dp=kind(0.0d0)

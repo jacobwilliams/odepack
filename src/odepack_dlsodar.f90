@@ -277,7 +277,7 @@ contains
 !!
 !!```fortran
 !!program dlsodar_ex
-!!use m_odepack
+!!use odepack_legacy
 !!implicit none
 !!external fex
 !!external gex
