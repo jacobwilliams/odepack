@@ -17,6 +17,9 @@
 !!   again, all with lsoda (the same Jacobians, banded or full, and
 !!   tolerances as above): the cases of bench/scipy_lsoda.py, which runs
 !!   them with SciPy's LSODA (`pixi run bench-scipy` compares the two).
+!!   And lsoda_robertson_fd and lsoda_dense_fd: robertson and dense with the
+!!   internal full Jacobian, the cases of bench/libsoda/libsoda_bench.cpp
+!!   with libsoda-cxx (`pixi run bench-libsoda`), which has no other.
 !!
 !! Each case is repeated until it has run for at least the minimum time (and
 !! at least 3 times); the best and the median time of one integration are
@@ -113,6 +116,13 @@ call bench('lsoda_vdp1000', 2, run_vdp)
 do k = 1, merge(1, size(lsoda_dense), quick)
     call setup_dense(lsoda_dense(k))
     call bench('lsoda_dense', nd, run_lsoda_dense)
+end do
+! robertson and dense with the internal full Jacobian (the only one of
+! libsoda-cxx: see bench/libsoda/libsoda_bench.cpp)
+call bench('lsoda_robertson_fd', 3, run_lsoda_robertson_fd)
+do k = 1, merge(1, size(lsoda_dense), quick)
+    call setup_dense(lsoda_dense(k))
+    call bench('lsoda_dense_fd', nd, run_lsoda_dense_fd)
 end do
 do k = 1, size(lsoda_bruss)
     nb = lsoda_bruss(k)
@@ -539,6 +549,15 @@ subroutine run_lsoda_robertson(y, st)
     call solve(s, 0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp], 4.0e10_wp, y, st)
 end subroutine run_lsoda_robertson
 
+subroutine run_lsoda_robertson_fd(y, st)
+    real(wp), allocatable, intent(out) :: y(:)
+    type(ode_stats), intent(out) :: st
+    type(lsoda_solver) :: s
+    call s%initialize(3, f_rober, jacobian=ODE_INTERNAL_JACOBIAN)
+    call s%set_tolerances(1.0e-4_wp, [1.0e-6_wp, 1.0e-10_wp, 1.0e-6_wp])
+    call solve(s, 0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp], 4.0e10_wp, y, st)
+end subroutine run_lsoda_robertson_fd
+
 subroutine run_lsoda_hires(y, st)
     real(wp), allocatable, intent(out) :: y(:)
     type(ode_stats), intent(out) :: st
@@ -556,6 +575,15 @@ subroutine run_lsoda_dense(y, st)
     call s%set_tolerances(1.0e-6_wp, 1.0e-6_wp)
     call solve(s, 0.0_wp, spread(0.0_wp, 1, nd), 10.0_wp, y, st)
 end subroutine run_lsoda_dense
+
+subroutine run_lsoda_dense_fd(y, st)
+    real(wp), allocatable, intent(out) :: y(:)
+    type(ode_stats), intent(out) :: st
+    type(lsoda_solver) :: s
+    call s%initialize(nd, f_dense, jacobian=ODE_INTERNAL_JACOBIAN)
+    call s%set_tolerances(1.0e-6_wp, 1.0e-6_wp)
+    call solve(s, 0.0_wp, spread(0.0_wp, 1, nd), 10.0_wp, y, st)
+end subroutine run_lsoda_dense_fd
 
 subroutine run_lsoda_bruss_band(y, st)
     real(wp), allocatable, intent(out) :: y(:)

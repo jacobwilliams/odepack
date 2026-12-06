@@ -205,6 +205,7 @@ pixi run format-check       # the formatting (fformat)
 pixi run doc                # the API documentation (fdoc), in docs/fpm-ford
 pixi run bench              # the benchmarks (also in build/bench/results.csv)
 pixi run bench-scipy        # the lsoda benchmarks, compared with SciPy's LSODA
+pixi run bench-libsoda      # the lsoda benchmarks, compared with libsoda-cxx (C++)
 pixi run test-lapack        # the tests, with the dense LU done by LAPACK
 pixi run fpm run --example robertson
 ```
@@ -298,6 +299,29 @@ odepack = { git = "https://github.com/jacobwilliams/odepack.git" }
 
   (`pixi run bench-plot` makes this plot from the results of `pixi run
   bench-scipy`, in `build/bench/lsoda_vs_scipy.png`.)
+
+  [bench/libsoda/libsoda_bench.cpp](bench/libsoda/libsoda_bench.cpp) runs
+  them with [libsoda-cxx](https://github.com/dilawar/libsoda-cxx), a C++
+  translation of LSODA; `pixi run bench-libsoda` fetches it (at a fixed
+  commit, into `build/libsoda-cxx`), builds it with `$CXX` (default `c++`)
+  `-O3`, and compares the two. libsoda-cxx has only the internal full
+  Jacobian, so the cases are those that use it: hires, vdp1000, and
+  `lsoda_robertson_fd` and `lsoda_dense_fd` (robertson and dense without
+  the user Jacobian). The two take the same steps; on an Apple M1 (Apple
+  clang 21, gfortran 16) the median times are:
+
+  | case | n | libsoda-cxx (s) | this library (s) | speedup |
+  |---|---:|---:|---:|---:|
+  | robertson_fd | 3 | 3.7e-5 | 4.0e-5 | 0.92 |
+  | hires | 8 | 7.1e-5 | 6.6e-5 | 1.07 |
+  | vdp1000 | 2 | 1.2e-4 | 1.3e-4 | 0.93 |
+  | dense_fd | 50 | 1.1e-3 | 9.5e-4 | 1.14 |
+  | dense_fd | 100 | 5.8e-3 | 4.4e-3 | 1.33 |
+  | dense_fd | 250 | 8.6e-2 | 6.6e-2 | 1.31 |
+
+  On the small problems the two are the same, within the noise of the
+  measurement; on the larger ones, the linear algebra here (column-major
+  LINPACK) is faster than that of libsoda-cxx (a `vector` of `vector`s).
 
 ## The original calling sequences
 
