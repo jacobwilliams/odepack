@@ -1330,7 +1330,7 @@ recursive subroutine dlsodi_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Is
                            !! (with ISTATE = 0, 2 or 3, only work space); on output, after an
                            !! abnormal termination with ISTATE = -1, -4 or -5, the residual
                            !! r = g(t,y) - A(t,y)\*(dy/dt)
-    real(wp) :: atoli, ewti, h0, hmax, rh, rtoli, tcrit, tolsf, tp
+    real(wp) :: ewti, h0, hmax, tolbad, tcrit, tolsf, tp
     integer :: i, ier, imxer, ires, kgo, leniw, lenrw, lenwm, lp, lyd0, mb, ml, mu, nb
     logical :: h_cut   !! H was cut so as not to pass TCRIT
     logical :: ihit
@@ -1616,23 +1616,18 @@ recursive subroutine dlsodi_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Is
                             return
                         else
                             !  Check RTOL and ATOL for legality. ------------------------------------
-                            rtoli = Rtol(1)
-                            atoli = Atol(1)
-                            do i = 1, me%dls1%n
-                                if ( Itol>=3 ) rtoli = Rtol(i)
-                                if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
-                                if ( rtoli<0.0_wp ) then
-                                    msg = pfx//'RTOL(=I1) is R1 .lt. 0.0       '
-                                    call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
-                                    call illegal_input()
-                                    return
-                                elseif ( atoli<0.0_wp ) then
-                                    msg = pfx//'ATOL(=I1) is R1 .lt. 0.0       '
-                                    call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
-                                    call illegal_input()
-                                    return
-                                end if
-                            end do
+                            select case ( check_tolerances(me%dls1%n,Itol,Rtol,Atol,i,tolbad) )
+                            case ( 19 )
+                                msg = pfx//'RTOL(=I1) is R1 .lt. 0.0       '
+                                call me%xerrwd(msg,40,19,0,1,i,0,1,tolbad,0.0_wp)
+                                call illegal_input()
+                                return
+                            case ( 20 )
+                                msg = pfx//'ATOL(=I1) is R1 .lt. 0.0       '
+                                call me%xerrwd(msg,40,20,0,1,i,0,1,tolbad,0.0_wp)
+                                call illegal_input()
+                                return
+                            end select
                             if ( Istate<=1 ) then
                                 ! -----------------------------------------------------------------------
                                 !  Block C.
@@ -1652,19 +1647,9 @@ recursive subroutine dlsodi_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Is
                                     end if
                                     if ( h0/=0.0_wp .and. (T+h0-tcrit)*h0>0.0_wp ) h0 = tcrit - T
                                 end if
-                                me%dls1%jstart = 0
+                                call start_counters(me)
                                 Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
-                                me%dls1%nhnil = 0
-                                me%dls1%nst = 0
                                 me%dls1%nfe = 0
-                                me%dls1%nje = 0
-                                me%dls1%nslast = 0
-                                me%dls1%hu = 0.0_wp
-                                me%dls1%nqu = 0
-                                me%dls1%ccmax = 0.3_wp
-                                me%dls1%maxcor = 3
-                                me%dls1%msbp = 20
-                                me%dls1%mxncf = 10
                                 !  Compute initial dy/dt, if necessary, and load it and initial Y into YH
                                 lyd0 = me%dls1%lyh + me%dls1%nyh
                                 lp = me%dls1%lwm + 1
@@ -1737,14 +1722,8 @@ recursive subroutine dlsodi_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Is
                                         return
                                     end if
                                 end if
-                                !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-                                rh = abs(h0)*me%dls1%hmxi
-                                if ( rh>1.0_wp ) h0 = h0/rh
-                                !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-                                me%dls1%h = h0
-                                do i = 1, me%dls1%n
-                                    Rwork(i+lyd0-1) = h0*Rwork(i+lyd0-1)
-                                end do
+                                !  Adjust H0 if necessary to meet HMAX bound, load H with H0, and scale YH(*,2) by H0.
+                                call start_with_h0(me,h0,Rwork(lyd0))
                                 first_step = .true.   ! (skip Block D, and the EWT update before the first step)
                             else
                                 !  If ISTATE = 3, set flag to signal parameter changes to DSTODI. -------

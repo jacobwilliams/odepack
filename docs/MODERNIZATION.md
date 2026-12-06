@@ -129,12 +129,17 @@ explicit public list:
 re-exports the drivers.  Later, duplicate code was consolidated: the
 step routines share their step-size and order control (`rescale`,
 `new_order_and_step`, ..., in `odepack_core`, with a flag for the
-differences); each pair of similar drivers has one body (`dlsoda_common`
+differences), and DSTODE, DSTODPK and DSTOKA have one body
+(`step_body`; DSTODA, with its max-norm and method switching, and
+DSTODI keep their own); DPREPJ and DPRJA have one body
+(`prepare_jacobian`), as do the two ways DPREP finds the sparsity
+structure (from JAC or from F); each pair of similar drivers has one body (`dlsoda_common`
 for DLSODA and DLSODAR, `dlsodes_common` for DLSODES and DLSODIS,
 `dlsodi_common` for DLSODI and DLSOIBT, `dlsodpk_common` for DLSODPK and
 DLSODKR), the second module keeping the documentation and a thin wrapper;
 and `odepack_driver_common` has what all the drivers share (the stop tests
-before and after a step, the initial step size, the error weights).  The
+before and after a step, the RTOL/ATOL check, the first-call counters,
+the initial step size and its scaling of YH, the error weights).  The
 messages are unchanged: these routines return a code, and each driver
 prints its own text.)
 

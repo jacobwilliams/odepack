@@ -1147,7 +1147,7 @@ recursive subroutine dlsoda_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                           !! or 0 otherwise (DLSODAR)
     integer, intent(in) :: variant   !! the driver: `VARIANT_DLSODA` or `VARIANT_DLSODAR`
 
-    real(wp) :: atoli, ewti, h0, hmax, rh, rtoli, &
+    real(wp) :: ewti, h0, hmax, tolbad, &
               & tcrit, tolsf, tp
     integer :: i, i1, imxer, irfp, irt, kgo, len1, len1c, len1n, len1s, &
              & len2, leniw, leniwc, lenrw, lenrwc, lenwm, lenyh, lf0, lyhnew, ml, mu
@@ -1501,24 +1501,18 @@ recursive subroutine dlsoda_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
             call me%xerrwd(msg,50,104,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
         end if
         !  Check RTOL and ATOL for legality. ------------------------------------
-        rtoli = Rtol(1)
-        atoli = Atol(1)
-        do i = 1, me%dls1%n
-            if ( Itol>=3 ) rtoli = Rtol(i)
-            if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
-            if ( rtoli<0.0_wp ) then
-                msg = trim(name)//'  RTOL(I1) is R1 .lt. 0.0'
-                call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
-                Istate = -3
-                return
-            end if
-            if ( atoli<0.0_wp ) then
-                msg = trim(name)//'  ATOL(I1) is R1 .lt. 0.0'
-                call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
-                Istate = -3
-                return
-            end if
-        end do
+        select case ( check_tolerances(me%dls1%n,Itol,Rtol,Atol,i,tolbad) )
+        case ( 19 )
+            msg = trim(name)//'  RTOL(I1) is R1 .lt. 0.0'
+            call me%xerrwd(msg,40,19,0,1,i,0,1,tolbad,0.0_wp)
+            Istate = -3
+            return
+        case ( 20 )
+            msg = trim(name)//'  ATOL(I1) is R1 .lt. 0.0'
+            call me%xerrwd(msg,40,20,0,1,i,0,1,tolbad,0.0_wp)
+            Istate = -3
+            return
+        end select
         if ( Istate==1 ) then
             ! -----------------------------------------------------------------------
             !  Block C.
@@ -1539,19 +1533,9 @@ recursive subroutine dlsoda_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                 end if
                 if ( h0/=0.0_wp .and. (T+h0-tcrit)*h0>0.0_wp ) h0 = tcrit - T
             end if
-            me%dls1%jstart = 0
-            me%dls1%nhnil = 0
-            me%dls1%nst = 0
-            me%dls1%nje = 0
-            me%dls1%nslast = 0
-            me%dls1%hu = 0.0_wp
-            me%dls1%nqu = 0
+            call start_counters(me)
             me%dlsa%mused = 0
             me%dls1%miter = 0
-            me%dls1%ccmax = 0.3_wp
-            me%dls1%maxcor = 3
-            me%dls1%msbp = 20
-            me%dls1%mxncf = 10
             !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
             lf0 = me%dls1%lyh + me%dls1%nyh
             call me%call_ode_f(Neq,T,Y,Rwork(lf0))
@@ -1585,14 +1569,8 @@ recursive subroutine dlsoda_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                     return
                 end if
             end if
-            !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-            rh = abs(h0)*me%dls1%hmxi
-            if ( rh>1.0_wp ) h0 = h0/rh
-            !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-            me%dls1%h = h0
-            do i = 1, me%dls1%n
-                Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
-            end do
+            !  Adjust H0 if necessary to meet HMAX bound, load H with H0, and scale YH(*,2) by H0.
+            call start_with_h0(me,h0,Rwork(lf0))
             first_step = .true.   ! (skip Block D, and the EWT update before the first step)
             if ( variant==VARIANT_DLSODAR ) then
                 !  Check for a zero of g at T. ------------------------------------------

@@ -1057,7 +1057,7 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                                  !! Thus the local error test passes if, in each
                                                  !! component, either the absolute error is less than
     real(wp), dimension(*), intent(in) :: Rtol   !! relative tolerance parameter (scalar).
-    real(wp) :: atoli, ewti, h0, hmax, rh, rtoli, tcrit, tolsf, tp
+    real(wp) :: ewti, h0, hmax, tolbad, tcrit, tolsf, tp
     integer :: i, imxer, kgo, leniw, lenrw, lenwm, lf0, ml, mu
     logical :: ihit
     logical :: h_cut   !! H was cut so as not to pass TCRIT
@@ -1361,23 +1361,18 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                             return
                         else
                             !  Check RTOL and ATOL for legality. ------------------------------------
-                            rtoli = Rtol(1)
-                            atoli = Atol(1)
-                            do i = 1, me%dls1%n
-                                if ( Itol>=3 ) rtoli = Rtol(i)
-                                if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
-                                if ( rtoli<0.0_wp ) then
-                                    msg = 'DLSODE-  RTOL(I1) is R1 .LT. 0.0        '
-                                    call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
-                                    Istate = -3
-                                    return
-                                elseif ( atoli<0.0_wp ) then
-                                    msg = 'DLSODE-  ATOL(I1) is R1 .LT. 0.0        '
-                                    call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
-                                    Istate = -3
-                                    return
-                                end if
-                            end do
+                            select case ( check_tolerances(me%dls1%n,Itol,Rtol,Atol,i,tolbad) )
+                            case ( 19 )
+                                msg = 'DLSODE-  RTOL(I1) is R1 .LT. 0.0        '
+                                call me%xerrwd(msg,40,19,0,1,i,0,1,tolbad,0.0_wp)
+                                Istate = -3
+                                return
+                            case ( 20 )
+                                msg = 'DLSODE-  ATOL(I1) is R1 .LT. 0.0        '
+                                call me%xerrwd(msg,40,20,0,1,i,0,1,tolbad,0.0_wp)
+                                Istate = -3
+                                return
+                            end select
                             if ( Istate==1 ) then
                                 ! -----------------------------------------------------------------------
                                 !  Block C.
@@ -1396,18 +1391,8 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                     end if
                                     if ( h0/=0.0_wp .and. (T+h0-tcrit)*h0>0.0_wp ) h0 = tcrit - T
                                 end if
-                                me%dls1%jstart = 0
+                                call start_counters(me)
                                 if ( me%dls1%miter>0 ) Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
-                                me%dls1%nhnil = 0
-                                me%dls1%nst = 0
-                                me%dls1%nje = 0
-                                me%dls1%nslast = 0
-                                me%dls1%hu = 0.0_wp
-                                me%dls1%nqu = 0
-                                me%dls1%ccmax = 0.3_wp
-                                me%dls1%maxcor = 3
-                                me%dls1%msbp = 20
-                                me%dls1%mxncf = 10
                                 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                                 lf0 = me%dls1%lyh + me%dls1%nyh
                                 call me%call_ode_f(Neq,T,Y,Rwork(lf0))
@@ -1438,14 +1423,8 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                         return
                                     end if
                                 end if
-                                !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-                                rh = abs(h0)*me%dls1%hmxi
-                                if ( rh>1.0_wp ) h0 = h0/rh
-                                !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-                                me%dls1%h = h0
-                                do i = 1, me%dls1%n
-                                    Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
-                                end do
+                                !  Adjust H0 if necessary to meet HMAX bound, load H with H0, and scale YH(*,2) by H0.
+                                call start_with_h0(me,h0,Rwork(lf0))
                                 first_step = .true.   ! (skip Block D, and the EWT update before the first step)
                             else
                                 !  If ISTATE = 3, set flag to signal parameter changes to DSTODE. -------

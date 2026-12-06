@@ -1185,7 +1185,7 @@ recursive subroutine dlsodpk_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,
     real(wp), dimension(*), intent(in) :: Rtol   !! a relative error tolerance parameter, either a scalar or
                                                  !! an array of length NEQ.  See the description under ATOL.
                                                  !! Input only.
-    real(wp) :: atoli, avdim, ewti, h0, hmax, rcfl, rcfn, rh, rtoli, tcrit, &
+    real(wp) :: avdim, ewti, h0, hmax, rcfl, rcfn, tolbad, tcrit, &
               & tolsf, tp
     integer :: i, i1, ier, imxer, irfp, irt, kgo, leniw, leniwk, lenrw, lenwk, lenwm, lenyh, lf0, liwp, &
              & lwp, lyhnew, ncfl0, ncfn0, niter, nli0, nni0, nnid, nstd, nwarn
@@ -1519,23 +1519,18 @@ recursive subroutine dlsodpk_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,
                             return
                         else
                             !  Check RTOL and ATOL for legality. ------------------------------------
-                            rtoli = Rtol(1)
-                            atoli = Atol(1)
-                            do i = 1, me%dls1%n
-                                if ( Itol>=3 ) rtoli = Rtol(i)
-                                if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
-                                if ( rtoli<0.0_wp ) then
-                                    msg = name//'-  RTOL(I1) is R1 .lt. 0.0       '
-                                    call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
-                                    call illegal_input()
-                                    return
-                                elseif ( atoli<0.0_wp ) then
-                                    msg = name//'-  ATOL(I1) is R1 .lt. 0.0       '
-                                    call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
-                                    call illegal_input()
-                                    return
-                                end if
-                            end do
+                            select case ( check_tolerances(me%dls1%n,Itol,Rtol,Atol,i,tolbad) )
+                            case ( 19 )
+                                msg = name//'-  RTOL(I1) is R1 .lt. 0.0       '
+                                call me%xerrwd(msg,40,19,0,1,i,0,1,tolbad,0.0_wp)
+                                call illegal_input()
+                                return
+                            case ( 20 )
+                                msg = name//'-  ATOL(I1) is R1 .lt. 0.0       '
+                                call me%xerrwd(msg,40,20,0,1,i,0,1,tolbad,0.0_wp)
+                                call illegal_input()
+                                return
+                            end select
                             !  Load SQRT(N) and its reciprocal in Common. ---------------------------
                             me%dlpk%sqrtn = sqrt(real(me%dls1%n, wp))
                             me%dlpk%rsqrtn = 1.0_wp/me%dlpk%sqrtn
@@ -1557,22 +1552,12 @@ recursive subroutine dlsodpk_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,
                                     end if
                                     if ( h0/=0.0_wp .and. (T+h0-tcrit)*h0>0.0_wp ) h0 = tcrit - T
                                 end if
-                                me%dls1%jstart = 0
-                                me%dls1%nhnil = 0
-                                me%dls1%nst = 0
-                                me%dls1%nje = 0
-                                me%dls1%nslast = 0
+                                call start_counters(me)
                                 nli0 = 0
                                 nni0 = 0
                                 ncfn0 = 0
                                 ncfl0 = 0
                                 nwarn = 0
-                                me%dls1%hu = 0.0_wp
-                                me%dls1%nqu = 0
-                                me%dls1%ccmax = 0.3_wp
-                                me%dls1%maxcor = 3
-                                me%dls1%msbp = 20
-                                me%dls1%mxncf = 10
                                 me%dlpk%nni = 0
                                 me%dlpk%nli = 0
                                 me%dlpk%nps = 0
@@ -1628,14 +1613,8 @@ recursive subroutine dlsodpk_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,
                                         end if
                                     end if
                                 end if
-                                !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-                                rh = abs(h0)*me%dls1%hmxi
-                                if ( rh>1.0_wp ) h0 = h0/rh
-                                !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-                                me%dls1%h = h0
-                                do i = 1, me%dls1%n
-                                    Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
-                                end do
+                                !  Adjust H0 if necessary to meet HMAX bound, load H with H0, and scale YH(*,2) by H0.
+                                call start_with_h0(me,h0,Rwork(lf0))
                                 first_step = .true.   ! (skip Block D, and the EWT update before the first step)
                                 if ( variant==VARIANT_DLSODKR ) then
                                     !  Check for a zero of g at T. ------------------------------------------

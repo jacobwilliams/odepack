@@ -1341,7 +1341,7 @@ recursive subroutine dlsodes_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,I
     logical :: implicit   !! DLSODIS: the implicit form A dy/dt = g(t,y)
     logical :: ia_ja_given   !! IA and JA are given in IWORK
     character(len=9) :: pfx   !! the start of the messages: the driver's name
-    real(wp) :: atoli, ewti, h0, hmax, rh, rtoli, tcrit, tolsf, tp
+    real(wp) :: ewti, h0, hmax, tolbad, tcrit, tolsf, tp
     integer :: i, ier, igo, imax, imul, imxer, ipflag, ipgo, irem, ires, istate_min, j, kgo, leniw, &
              & lenrw, lenyht, lf0, lia, lic, lja, ljc, lrtem, lwtem, lyd0, lyhd, lyhn, mf1, ncolm
     logical :: h_cut   !! H was cut so as not to pass TCRIT
@@ -1575,31 +1575,26 @@ recursive subroutine dlsodes_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,I
                             if ( .not.implicit ) me%dlss%seth = 0.0_wp
                         end if
                         !  Check RTOL and ATOL for legality. ------------------------------------
-                        rtoli = Rtol(1)
-                        atoli = Atol(1)
-                        do i = 1, me%dls1%n
-                            if ( Itol>=3 ) rtoli = Rtol(i)
-                            if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
-                            if ( rtoli<0.0_wp ) then
-                                if ( implicit ) then
-                                    msg = 'DLSODIS- RTOL(=I1) is R1 .lt. 0.0       '
-                                else
-                                    msg = 'DLSODES- RTOL(I1) is R1 .lt. 0.0        '
-                                end if
-                                call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
-                                call illegal_input()
-                                return
-                            elseif ( atoli<0.0_wp ) then
-                                if ( implicit ) then
-                                    msg = 'DLSODIS- ATOL(=I1) is R1 .lt. 0.0       '
-                                else
-                                    msg = 'DLSODES- ATOL(I1) is R1 .lt. 0.0        '
-                                end if
-                                call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
-                                call illegal_input()
-                                return
+                        select case ( check_tolerances(me%dls1%n,Itol,Rtol,Atol,i,tolbad) )
+                        case ( 19 )
+                            if ( implicit ) then
+                                msg = 'DLSODIS- RTOL(=I1) is R1 .lt. 0.0       '
+                            else
+                                msg = 'DLSODES- RTOL(I1) is R1 .lt. 0.0        '
                             end if
-                        end do
+                            call me%xerrwd(msg,40,19,0,1,i,0,1,tolbad,0.0_wp)
+                            call illegal_input()
+                            return
+                        case ( 20 )
+                            if ( implicit ) then
+                                msg = 'DLSODIS- ATOL(=I1) is R1 .lt. 0.0       '
+                            else
+                                msg = 'DLSODES- ATOL(I1) is R1 .lt. 0.0        '
+                            end if
+                            call me%xerrwd(msg,40,20,0,1,i,0,1,tolbad,0.0_wp)
+                            call illegal_input()
+                            return
+                        end select
                         ! -----------------------------------------------------------------------
                         !  Compute required work array lengths, as far as possible, and test
                         !  these against LRW and LIW.  Then set tentative pointers for work
@@ -1798,7 +1793,7 @@ recursive subroutine dlsodes_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,I
                             end if
                             !  Initialize all remaining parameters. ---------------------------------
                             me%dls1%uround = epsilon(0.0_wp)
-                            me%dls1%jstart = 0
+                            call start_counters(me)
                             if ( me%dls1%miter/=0 ) Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
                             if ( .not.implicit ) then
                                 me%dlss%msbj = 50
@@ -1807,16 +1802,7 @@ recursive subroutine dlsodes_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,I
                                 me%dlss%psmall = 1000.0_wp*me%dls1%uround
                                 me%dlss%rbig = 0.01_wp/me%dlss%psmall
                             end if
-                            me%dls1%nhnil = 0
-                            me%dls1%nje = 0
                             me%dlss%nlu = 0
-                            me%dls1%nslast = 0
-                            me%dls1%hu = 0.0_wp
-                            me%dls1%nqu = 0
-                            me%dls1%ccmax = 0.3_wp
-                            me%dls1%maxcor = 3
-                            me%dls1%msbp = 20
-                            me%dls1%mxncf = 10
                             !  The step size H0 to be attempted on the first step, unless the user has
                             !  supplied a value for this (initial_step_size). -----------------------
                             lf0 = me%dls1%lyh + me%dls1%nyh
@@ -1829,14 +1815,8 @@ recursive subroutine dlsodes_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,I
                                     return
                                 end if
                             end if
-                            !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
-                            rh = abs(h0)*me%dls1%hmxi
-                            if ( rh>1.0_wp ) h0 = h0/rh
-                            !  Load H with H0 and scale YH(*,2) by H0. ------------------------------
-                            me%dls1%h = h0
-                            do i = 1, me%dls1%n
-                                Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
-                            end do
+                            !  Adjust H0 if necessary to meet HMAX bound, load H with H0, and scale YH(*,2) by H0.
+                            call start_with_h0(me,h0,Rwork(lf0))
                             first_step = .true.   ! (skip Block D, and the EWT update before the first step)
                         else
                             ! -----------------------------------------------------------------------

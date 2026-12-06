@@ -1,7 +1,7 @@
 !> Code that the drivers (DLSODE, DLSODA/DLSODAR, DLSODES/DLSODIS,
 !! DLSODI/DLSOIBT, DLSODPK/DLSODKR) share: the stop tests before and after
-!! a step, the initial step size, the error weights, and parts of the
-!! returns.
+!! a step, the RTOL/ATOL check, the first-call setup, the initial step
+!! size, the error weights, and parts of the returns.
 !!
 !! These routines print no messages: a driver's messages differ a little
 !! from those of the others, so the routines return what happened (for an
@@ -24,6 +24,9 @@ public :: largest_error_component
 public :: load_y_from_yh
 public :: zero_yh_beyond_order
 public :: common_outputs
+public :: check_tolerances
+public :: start_counters
+public :: start_with_h0
 
 ! what the stop tests tell the driver to do
 integer, parameter, public :: STOP_CONTINUE = 0            !! go on: take a step
@@ -349,5 +352,71 @@ subroutine common_outputs(me, Rwork, Iwork)
     Iwork(14) = me%dls1%nqu
     Iwork(15) = me%dls1%nq
 end subroutine common_outputs
+
+!*****************************************************************************
+!> Check RTOL and ATOL for legality: no component may be negative.
+!! Returns 0 if they are legal, 19 if RTOL(IBAD) < 0, or 20 if
+!! ATOL(IBAD) < 0 (the error numbers of the drivers' messages).
+integer function check_tolerances(n, Itol, Rtol, Atol, ibad, tolbad) result(ierr)
+    integer, intent(in) :: n                   !! the number of equations
+    integer, intent(in) :: Itol                !! whether RTOL and ATOL are scalars or arrays (1 to 4)
+    real(wp), intent(in) :: Rtol(*)            !! the relative tolerance (scalar or array)
+    real(wp), intent(in) :: Atol(*)            !! the absolute tolerance (scalar or array)
+    integer, intent(out) :: ibad               !! the index of the negative component (N+1 if none)
+    real(wp), intent(out) :: tolbad            !! the negative value (if any)
+    real(wp) :: atoli, rtoli
+    ierr = 0
+    tolbad = 0.0_wp
+    rtoli = Rtol(1)
+    atoli = Atol(1)
+    do ibad = 1, n
+        if ( Itol>=3 ) rtoli = Rtol(ibad)
+        if ( Itol==2 .or. Itol==4 ) atoli = Atol(ibad)
+        if ( rtoli<0.0_wp ) then
+            ierr = 19
+            tolbad = rtoli
+            return
+        elseif ( atoli<0.0_wp ) then
+            ierr = 20
+            tolbad = atoli
+            return
+        end if
+    end do
+end function check_tolerances
+
+!*****************************************************************************
+!> On the first call: start the step counters and the corrector
+!! parameters that all the drivers set the same way (JSTART = 0).
+subroutine start_counters(me)
+    class(odepack_class), intent(inout) :: me  !! the solver state
+    me%dls1%jstart = 0
+    me%dls1%nhnil = 0
+    me%dls1%nst = 0
+    me%dls1%nje = 0
+    me%dls1%nslast = 0
+    me%dls1%hu = 0.0_wp
+    me%dls1%nqu = 0
+    me%dls1%ccmax = 0.3_wp
+    me%dls1%maxcor = 3
+    me%dls1%msbp = 20
+    me%dls1%mxncf = 10
+end subroutine start_counters
+
+!*****************************************************************************
+!> On the first call: bound H0 by HMAX, load H with H0, and scale
+!! YH(*,2) by H0.
+subroutine start_with_h0(me, h0, yh2)
+    class(odepack_class), intent(inout) :: me  !! the solver state
+    real(wp), intent(inout) :: h0              !! the initial step size; on output, bounded by HMAX
+    real(wp), intent(inout) :: yh2(*)          !! the second column of YH (the first derivative)
+    integer :: i
+    real(wp) :: rh
+    rh = abs(h0)*me%dls1%hmxi
+    if ( rh>1.0_wp ) h0 = h0/rh
+    me%dls1%h = h0
+    do i = 1, me%dls1%n
+        yh2(i) = h0*yh2(i)
+    end do
+end subroutine start_with_h0
 
 end module odepack_driver_common
