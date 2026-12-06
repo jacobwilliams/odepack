@@ -152,11 +152,8 @@ contains
 !!
 !!   argument | description
 !!   -------- | ----------------------------------------------------
-!!    NNZ     | the number of nonzero elements in the sparse
-!!            | Jacobian (if this is unknown, use an estimate), and
-!!    LENRAT  | the real to integer wordlength ratio (usually 1 in
-!!            | single precision and 2 in double precision).
-!!            |
+!! NNZ | the number of nonzero elements in the sparse Jacobian (if this is unknown, use an estimate), and
+!! LENRAT | the real to integer wordlength ratio (usually 1 in single precision and 2 in double precision).
 !!
 !!  In any case, the required size of RWORK cannot generally
 !!  be predicted in advance if MF = 121 or 222, and the value
@@ -212,17 +209,14 @@ contains
 !!
 !!   value  | description
 !!   ------ | -------------------------------------------------------
-!!        2 | if DLSODES was successful, negative otherwise.
-!!       -1 | means excess work done on this call (perhaps wrong MF).
-!!       -2 | means excess accuracy requested (tolerances too small).
-!!       -3 | means illegal input detected (see printed message).
-!!       -4 | means repeated error test failures (check all inputs).
-!!       -5 | means repeated convergence failures (perhaps bad Jacobian
-!!          | supplied or wrong choice of MF or tolerances).
-!!       -6 | means error weight became zero during problem. (Solution
-!!          | component i vanished, and ATOL or ATOL(i) = 0.)
-!!       -7 | means a fatal error return flag came from sparse solver
-!!          | CDRV by way of DPRJS or DSOLSS.  Should never happen.
+!! 2 | if DLSODES was successful, negative otherwise.
+!! -1 | means excess work done on this call (perhaps wrong MF).
+!! -2 | means excess accuracy requested (tolerances too small).
+!! -3 | means illegal input detected (see printed message).
+!! -4 | means repeated error test failures (check all inputs).
+!! -5 | means repeated convergence failures (perhaps bad Jacobian supplied or wrong choice of MF or tolerances).
+!! -6 | means error weight became zero during problem. (Solution component i vanished, and ATOL or ATOL(i) = 0.)
+!! -7 | means a fatal error return flag came from sparse solver CDRV by way of DPRJS or DSOLSS.  Should never happen.
 !!
 !! A return with ISTATE = -1, -4, or -5 may result from using
 !! an inappropriate sparsity structure, one that is quite
@@ -678,19 +672,11 @@ contains
 !!
 !!  value | description
 !!  ----- | -------------------------------------------------------
-!!     1  | means normal computation of output values of y(t) at
-!!        | t = TOUT (by overshooting and interpolating).
-!!     2  | means take one step only and return.
-!!     3  | means stop at the first internal mesh point at or
-!!        | beyond t = TOUT and return.
-!!     4  | means normal computation of output values of y(t) at
-!!        | t = TOUT but without overshooting t = TCRIT.
-!!        | TCRIT must be input as RWORK(1).  TCRIT may be equal to
-!!        | or beyond TOUT, but not behind it in the direction of
-!!        | integration.  This option is useful if the problem
-!!        | has a singularity at or beyond t = TCRIT.
-!!     5  | means take one step, without passing TCRIT, and return.
-!!        | TCRIT must be input as RWORK(1).
+!! 1 | means normal computation of output values of y(t) at t = TOUT (by overshooting and interpolating).
+!! 2 | means take one step only and return.
+!! 3 | means stop at the first internal mesh point at or beyond t = TOUT and return.
+!! 4 | means normal computation of output values of y(t) at t = TOUT but without overshooting t = TCRIT. TCRIT must be input as RWORK(1).  TCRIT may be equal to or beyond TOUT, but not behind it in the direction of integration.  This option is useful if the problem has a singularity at or beyond t = TCRIT.
+!! 5 | means take one step, without passing TCRIT, and return. TCRIT must be input as RWORK(1).
 !!
 !! Note:  If ITASK = 4 or 5 and the solver reaches TCRIT
 !! (within roundoff), it will return T = TCRIT (exactly) to
@@ -706,24 +692,9 @@ contains
 !!
 !!  value | description
 !!  ----- | -------------------------------------------------------
-!!      1 | means this is the first call for the problem
-!!        | (initializations will be done).  See note below.
-!!      2 | means this is not the first call, and the calculation
-!!        | is to continue normally, with no change in any input
-!!        | parameters except possibly TOUT and ITASK.
-!!        | (If ITOL, RTOL, and/or ATOL are changed between calls
-!!        | with ISTATE = 2, the new values will be used but not
-!!        | tested for legality.)
-!!      3 | means this is not the first call, and the
-!!        | calculation is to continue normally, but with
-!!        | a change in input parameters other than
-!!        | TOUT and ITASK.  Changes are allowed in
-!!        | NEQ, ITOL, RTOL, ATOL, IOPT, LRW, LIW, MF,
-!!        | the conditional inputs IA and JA,
-!!        | and any of the optional inputs except H0.
-!!        | In particular, if MITER = 1 or 2, a call with ISTATE = 3
-!!        | will cause the sparsity structure of the problem to be
-!!        | recomputed (or reread from IA and JA if MOSS = 0).
+!! 1 | means this is the first call for the problem (initializations will be done).  See note below.
+!! 2 | means this is not the first call, and the calculation is to continue normally, with no change in any input parameters except possibly TOUT and ITASK. (If ITOL, RTOL, and/or ATOL are changed between calls with ISTATE = 2, the new values will be used but not tested for legality.)
+!! 3 | means this is not the first call, and the calculation is to continue normally, but with a change in input parameters other than TOUT and ITASK.  Changes are allowed in NEQ, ITOL, RTOL, ATOL, IOPT, LRW, LIW, MF, the conditional inputs IA and JA, and any of the optional inputs except H0. In particular, if MITER = 1 or 2, a call with ISTATE = 3 will cause the sparsity structure of the problem to be recomputed (or reread from IA and JA if MOSS = 0).
 !!
 !! Note:  a preliminary call with TOUT = T is not counted
 !! as a first call here, as no initialization or checking of
@@ -736,49 +707,15 @@ contains
 !!
 !!  value | description
 !!  ----- | -------------------------------------------------------
-!!      1 | means nothing was done; TOUT = T and ISTATE = 1 on input.
-!!      2 | means the integration was performed successfully.
-!!     -1 | means an excessive amount of work (more than MXSTEP
-!!        | steps) was done on this call, before completing the
-!!        | requested task, but the integration was otherwise
-!!        | successful as far as T.  (MXSTEP is an optional input
-!!        | and is normally 500.)  To continue, the user may
-!!        | simply reset ISTATE to a value .gt. 1 and call again
-!!        | (the excess work step counter will be reset to 0).
-!!        | In addition, the user may increase MXSTEP to avoid
-!!        | this error return (see below on optional inputs).
-!!     -2 | means too much accuracy was requested for the precision
-!!        | of the machine being used.  This was detected before
-!!        | completing the requested task, but the integration
-!!        | was successful as far as T.  To continue, the tolerance
-!!        | parameters must be reset, and ISTATE must be set
-!!        | to 3.  The optional output TOLSF may be used for this
-!!        | purpose.  (Note: If this condition is detected before
-!!        | taking any steps, then an illegal input return
-!!        | (ISTATE = -3) occurs instead.)
-!!     -3 | means illegal input was detected, before taking any
-!!        | integration steps.  See written message for details.
-!!        | Note:  If the solver detects an infinite loop of calls
-!!        | to the solver with illegal input, it will cause
-!!        | the run to stop.
-!!     -4 | means there were repeated error test failures on
-!!        | one attempted step, before completing the requested
-!!        | task, but the integration was successful as far as T.
-!!        | The problem may have a singularity, or the input
-!!        | may be inappropriate.
-!!     -5 | means there were repeated convergence test failures on
-!!        | one attempted step, before completing the requested
-!!        | task, but the integration was successful as far as T.
-!!        | This may be caused by an inaccurate Jacobian matrix,
-!!        | if one is being used.
-!!     -6 | means EWT(i) became zero for some i during the
-!!        | integration.  Pure relative error control (ATOL(i)=0.0)
-!!        | was requested on a variable which has now vanished.
-!!        | The integration was successful as far as T.
-!!     -7 | means a fatal error return flag came from the sparse
-!!        | solver CDRV by way of DPRJS or DSOLSS (numerical
-!!        | factorization or backsolve).  This should never happen.
-!!        | The integration was successful as far as T.
+!! 1 | means nothing was done; TOUT = T and ISTATE = 1 on input.
+!! 2 | means the integration was performed successfully.
+!! -1 | means an excessive amount of work (more than MXSTEP steps) was done on this call, before completing the requested task, but the integration was otherwise successful as far as T.  (MXSTEP is an optional input and is normally 500.)  To continue, the user may simply reset ISTATE to a value .gt. 1 and call again (the excess work step counter will be reset to 0). In addition, the user may increase MXSTEP to avoid this error return (see below on optional inputs).
+!! -2 | means too much accuracy was requested for the precision of the machine being used.  This was detected before completing the requested task, but the integration was successful as far as T.  To continue, the tolerance parameters must be reset, and ISTATE must be set to 3.  The optional output TOLSF may be used for this purpose.  (Note: If this condition is detected before taking any steps, then an illegal input return (ISTATE = -3) occurs instead.)
+!! -3 | means illegal input was detected, before taking any integration steps.  See written message for details. Note:  If the solver detects an infinite loop of calls to the solver with illegal input, it will cause the run to stop.
+!! -4 | means there were repeated error test failures on one attempted step, before completing the requested task, but the integration was successful as far as T. The problem may have a singularity, or the input may be inappropriate.
+!! -5 | means there were repeated convergence test failures on one attempted step, before completing the requested task, but the integration was successful as far as T. This may be caused by an inaccurate Jacobian matrix, if one is being used.
+!! -6 | means EWT(i) became zero for some i during the integration.  Pure relative error control (ATOL(i)=0.0) was requested on a variable which has now vanished. The integration was successful as far as T.
+!! -7 | means a fatal error return flag came from the sparse solver CDRV by way of DPRJS or DSOLSS (numerical factorization or backsolve).  This should never happen. The integration was successful as far as T.
 !!
 !! Note: an error return with ISTATE = -1, -4, or -5 and with
 !! MITER = 1 or 2 may mean that the sparsity structure of the
@@ -964,17 +901,10 @@ contains
 !!
 !!   value     | description
 !!   --------- | --------------------------------------------
-!!   MITER = 0 | means functional iteration (no Jacobian matrix
-!!             | is involved).
-!!   MITER = 1 | means chord iteration with a user-supplied
-!!             | sparse Jacobian, given by Subroutine JAC.
-!!   MITER = 2 | means chord iteration with an internally
-!!             | generated (difference quotient) sparse Jacobian
-!!             | (using NGP extra calls to F per df/dy value,
-!!             | where NGP is an optional output described below.)
-!!   MITER = 3 | means chord iteration with an internally
-!!             | generated diagonal Jacobian approximation
-!!             | (using 1 extra call to F per df/dy evaluation).
+!! MITER = 0 | means functional iteration (no Jacobian matrix is involved).
+!! MITER = 1 | means chord iteration with a user-supplied sparse Jacobian, given by Subroutine JAC.
+!! MITER = 2 | means chord iteration with an internally generated (difference quotient) sparse Jacobian (using NGP extra calls to F per df/dy value, where NGP is an optional output described below.)
+!! MITER = 3 | means chord iteration with an internally generated diagonal Jacobian approximation (using 1 extra call to F per df/dy evaluation).
 !!
 !! If MITER = 1 or MOSS = 1, the user must supply a Subroutine
 !! JAC (the name is arbitrary) as described above under JAC.
@@ -984,13 +914,10 @@ contains
 !!
 !!   value        | description
 !!   ------------ | --------------------------------------------
-!!   MF = 10      | for a nonstiff problem,
-!!   MF = 21 or 22| for a stiff problem with IA/JA supplied
-!!                | (21 if JAC is supplied, 22 if not),
-!!   MF = 121     | for a stiff problem with JAC supplied,
-!!                | but not IA/JA,
-!!   MF = 222     | for a stiff problem with neither IA/JA nor
-!!                | JAC supplied.
+!! MF = 10 | for a nonstiff problem,
+!! MF = 21 or 22 | for a stiff problem with IA/JA supplied (21 if JAC is supplied, 22 if not),
+!! MF = 121 | for a stiff problem with JAC supplied, but not IA/JA,
+!! MF = 222 | for a stiff problem with neither IA/JA nor JAC supplied.
 !!
 !! The sparseness structure can be changed during the
 !! problem by making a call to DLSODES with ISTATE = 3.
@@ -1010,38 +937,13 @@ contains
 !!
 !!  Name  | Location |    Meaning and Default Value
 !!  ----- | -------- | ----------------------------------------------------
-!!  H0    | RWORK(5) | the step size to be attempted on the first step.
-!!        |          | The default value is determined by the solver.
-!!        |          |
-!!  HMAX  | RWORK(6) | the maximum absolute step size allowed.
-!!        |          | The default value is infinite.
-!!        |          |
-!!  HMIN  | RWORK(7) | the minimum absolute step size allowed.
-!!        |          | The default value is 0.  (This lower bound is not
-!!        |          | enforced on the final step before reaching TCRIT
-!!        |          | when ITASK = 4 or 5.)
-!!        |          |
-!!  SETH  | RWORK(8) | the element threshhold for sparsity determination
-!!        |          | when MOSS = 1 or 2.  If the absolute value of
-!!        |          | an estimated Jacobian element is .le. SETH, it
-!!        |          | will be assumed to be absent in the structure.
-!!        |          | The default value of SETH is 0.
-!!        |          |
-!!  MAXORD| IWORK(5) | the maximum order to be allowed.  The default
-!!        |          | value is 12 if METH = 1, and 5 if METH = 2.
-!!        |          | If MAXORD exceeds the default value, it will
-!!        |          | be reduced to the default value.
-!!        |          | If MAXORD is changed during the problem, it may
-!!        |          | cause the current order to be reduced.
-!!        |          |
-!!  MXSTEP| IWORK(6) | maximum number of (internally defined) steps
-!!        |          | allowed during one call to the solver.
-!!        |          | The default value is 500.
-!!        |          |
-!!  MXHNIL| IWORK(7) | maximum number of messages printed (per problem)
-!!        |          | warning that T + H = T on a step (H = step size).
-!!        |          | This must be positive to result in a non-default
-!!        |          | value.  The default value is 10.
+!! H0 | RWORK(5) | the step size to be attempted on the first step. The default value is determined by the solver.
+!! HMAX | RWORK(6) | the maximum absolute step size allowed. The default value is infinite.
+!! HMIN | RWORK(7) | the minimum absolute step size allowed. The default value is 0.  (This lower bound is not enforced on the final step before reaching TCRIT when ITASK = 4 or 5.)
+!! SETH | RWORK(8) | the element threshhold for sparsity determination when MOSS = 1 or 2.  If the absolute value of an estimated Jacobian element is .le. SETH, it will be assumed to be absent in the structure. The default value of SETH is 0.
+!! MAXORD | IWORK(5) | the maximum order to be allowed.  The default value is 12 if METH = 1, and 5 if METH = 2. If MAXORD exceeds the default value, it will be reduced to the default value. If MAXORD is changed during the problem, it may cause the current order to be reduced.
+!! MXSTEP | IWORK(6) | maximum number of (internally defined) steps allowed during one call to the solver. The default value is 500.
+!! MXHNIL | IWORK(7) | maximum number of messages printed (per problem) warning that T + H = T on a step (H = step size). This must be positive to result in a non-default value.  The default value is 10.
 !!
 !!#### Optional Outputs.
 !!
@@ -1059,84 +961,26 @@ contains
 !!
 !!  Name  | Location |     Meaning
 !! ------ | -------- | --------------------------------------------------
-!!  HU    | RWORK(11)| the step size in t last used (successfully).
-!!        |          |
-!!  HCUR  | RWORK(12)| the step size to be attempted on the next step.
-!!        |          |
-!!  TCUR  | RWORK(13)| the current value of the independent variable
-!!        |          | which the solver has actually reached, i.e. the
-!!        |          | current internal mesh point in t.  On output, TCUR
-!!        |          | will always be at least as far as the argument
-!!        |          | T, but may be farther (if interpolation was done).
-!!        |          |
-!!  TOLSF | RWORK(14)| a tolerance scale factor, greater than 1.0,
-!!        |          | computed when a request for too much accuracy was
-!!        |          | detected (ISTATE = -3 if detected at the start of
-!!        |          | the problem, ISTATE = -2 otherwise).  If ITOL is
-!!        |          | left unaltered but RTOL and ATOL are uniformly
-!!        |          | scaled up by a factor of TOLSF for the next call,
-!!        |          | then the solver is deemed likely to succeed.
-!!        |          | (The user may also ignore TOLSF and alter the
-!!        |          | tolerance parameters in any other way appropriate.)
-!!        |          |
-!!  NST   | IWORK(11)| the number of steps taken for the problem so far.
-!!        |          |
-!!  NFE   | IWORK(12)| the number of f evaluations for the problem so far,
-!!        |          | excluding those for structure determination
-!!        |          | (MOSS = 2).
-!!        |          |
-!!  NJE   | IWORK(13)| the number of Jacobian evaluations for the problem
-!!        |          | so far, excluding those for structure determination
-!!        |          | (MOSS = 1).
-!!        |          |
-!!  NQU   | IWORK(14)| the method order last used (successfully).
-!!        |          |
-!!  NQCUR | IWORK(15)| the order to be attempted on the next step.
-!!        |          |
-!!  IMXER | IWORK(16)| the index of the component of largest magnitude in
-!!        |          | the weighted local error vector ( E(i)/EWT(i) ),
-!!        |          | on an error return with ISTATE = -4 or -5.
-!!        |          |
-!!  LENRW | IWORK(17)| the length of RWORK actually required.
-!!        |          | This is defined on normal returns and on an illegal
-!!        |          | input return for insufficient storage.
-!!        |          |
-!!  LENIW | IWORK(18)| the length of IWORK actually required.
-!!        |          | This is defined on normal returns and on an illegal
-!!        |          | input return for insufficient storage.
-!!        |          |
-!!  NNZ   | IWORK(19)| the number of nonzero elements in the Jacobian
-!!        |          | matrix, including the diagonal (MITER = 1 or 2).
-!!        |          | (This may differ from that given by IA(NEQ+1)-1
-!!        |          | if MOSS = 0, because of added diagonal entries.)
-!!        |          |
-!!  NGP   | IWORK(20)| the number of groups of column indices, used in
-!!        |          | difference quotient Jacobian aproximations if
-!!        |          | MITER = 2.  This is also the number of extra f
-!!        |          | evaluations needed for each Jacobian evaluation.
-!!        |          |
-!!  NLU   | IWORK(21)| the number of sparse LU decompositions for the
-!!        |          | problem so far.
-!!        |          |
-!!  LYH   | IWORK(22)| the base address in RWORK of the history array YH,
-!!        |          | described below in this list.
-!!        |          |
-!!  IPIAN | IWORK(23)| the base address of the structure descriptor array
-!!        |          | IAN, described below in this list.
-!!        |          |
-!!  IPJAN | IWORK(24)| the base address of the structure descriptor array
-!!        |          | JAN, described below in this list.
-!!        |          |
-!!  NZL   | IWORK(25)| the number of nonzero elements in the strict lower
-!!        |          | triangle of the LU factorization used in the chord
-!!        |          | iteration (MITER = 1 or 2).
-!!        |          |
-!!  NZU   | IWORK(26)| the number of nonzero elements in the strict upper
-!!        |          | triangle of the LU factorization used in the chord
-!!        |          | iteration (MITER = 1 or 2).
-!!        |          | The total number of nonzeros in the factorization
-!!        |          | is therefore NZL + NZU + NEQ.
-!!        |          |
+!! HU | RWORK(11) | the step size in t last used (successfully).
+!! HCUR | RWORK(12) | the step size to be attempted on the next step.
+!! TCUR | RWORK(13) | the current value of the independent variable which the solver has actually reached, i.e. the current internal mesh point in t.  On output, TCUR will always be at least as far as the argument T, but may be farther (if interpolation was done).
+!! TOLSF | RWORK(14) | a tolerance scale factor, greater than 1.0, computed when a request for too much accuracy was detected (ISTATE = -3 if detected at the start of the problem, ISTATE = -2 otherwise).  If ITOL is left unaltered but RTOL and ATOL are uniformly scaled up by a factor of TOLSF for the next call, then the solver is deemed likely to succeed. (The user may also ignore TOLSF and alter the tolerance parameters in any other way appropriate.)
+!! NST | IWORK(11) | the number of steps taken for the problem so far.
+!! NFE | IWORK(12) | the number of f evaluations for the problem so far, excluding those for structure determination (MOSS = 2).
+!! NJE | IWORK(13) | the number of Jacobian evaluations for the problem so far, excluding those for structure determination (MOSS = 1).
+!! NQU | IWORK(14) | the method order last used (successfully).
+!! NQCUR | IWORK(15) | the order to be attempted on the next step.
+!! IMXER | IWORK(16) | the index of the component of largest magnitude in the weighted local error vector ( E(i)/EWT(i) ), on an error return with ISTATE = -4 or -5.
+!! LENRW | IWORK(17) | the length of RWORK actually required. This is defined on normal returns and on an illegal input return for insufficient storage.
+!! LENIW | IWORK(18) | the length of IWORK actually required. This is defined on normal returns and on an illegal input return for insufficient storage.
+!! NNZ | IWORK(19) | the number of nonzero elements in the Jacobian matrix, including the diagonal (MITER = 1 or 2). (This may differ from that given by IA(NEQ+1)-1 if MOSS = 0, because of added diagonal entries.)
+!! NGP | IWORK(20) | the number of groups of column indices, used in difference quotient Jacobian aproximations if MITER = 2.  This is also the number of extra f evaluations needed for each Jacobian evaluation.
+!! NLU | IWORK(21) | the number of sparse LU decompositions for the problem so far.
+!! LYH | IWORK(22) | the base address in RWORK of the history array YH, described below in this list.
+!! IPIAN | IWORK(23) | the base address of the structure descriptor array IAN, described below in this list.
+!! IPJAN | IWORK(24) | the base address of the structure descriptor array JAN, described below in this list.
+!! NZL | IWORK(25) | the number of nonzero elements in the strict lower triangle of the LU factorization used in the chord iteration (MITER = 1 or 2).
+!! NZU | IWORK(26) | the number of nonzero elements in the strict upper triangle of the LU factorization used in the chord iteration (MITER = 1 or 2). The total number of nonzeros in the factorization is therefore NZL + NZU + NEQ.
 !!
 !! The following four arrays are segments of the RWORK array which
 !! may also be of interest to the user as optional outputs.
@@ -1152,41 +996,10 @@ contains
 !!
 !! Name  | Base Address  |   Description
 !! ----- | ------------- | ----------------------------------------------
-!! IAN   |IPIAN (in IWK) | structure descriptor array of size NEQ + 1.
-!!       |               |
-!! JAN   |IPJAN (in IWK) | structure descriptor array of size NNZ.
-!!       | (see above)   | IAN and JAN together describe the sparsity
-!!       |               | structure of the Jacobian matrix, as used by
-!!       |               | DLSODES when MITER = 1 or 2.
-!!       |               | JAN contains the row indices of the nonzero
-!!       |               | locations, reading in columnwise order, and
-!!       |               | IAN contains the starting locations in JAN of
-!!       |               | the descriptions of columns 1,...,NEQ, in
-!!       |               | that order, with IAN(1) = 1.  Thus for each
-!!       |               | j = 1,...,NEQ, the row indices i of the
-!!       |               | nonzero locations in column j are
-!!       |               | i = JAN(k),  IAN(j) .le. k .lt. IAN(j+1).
-!!       |               | Note that IAN(NEQ+1) = NNZ + 1.
-!!       |               | (If MOSS = 0, IAN/JAN may differ from the
-!!       |               | input IA/JA because of a different ordering
-!!       |               | in each column, and added diagonal entries.)
-!!       |               |
-!! YH    | LYH           | the Nordsieck history array, of size NYH by
-!!       |  (optional    | (NQCUR + 1), where NYH is the initial value
-!!       |   output)     | of NEQ.  For j = 0,1,...,NQCUR, column j+1
-!!       |               | of YH contains HCUR\*\*j/factorial(j) times
-!!       |               | the j-th derivative of the interpolating
-!!       |               | polynomial currently representing the solution,
-!!       |               | evaluated at t = TCUR.  The base address LYH
-!!       |               | is another optional output, listed above.
-!!       |               |
-!! ACOR  |  LENRW-NEQ+1  | array of size NEQ used for the accumulated
-!!       |               | corrections on each step, scaled on output
-!!       |               | to represent the estimated local error in y
-!!       |               | on the last step.  This is the vector E  in
-!!       |               | the description of the error control.  It is
-!!       |               | defined only on a successful return from
-!!       |               | DLSODES.
+!! IAN | IPIAN (in IWK) | structure descriptor array of size NEQ + 1.
+!! JAN | IPJAN (in IWK) (see above) | structure descriptor array of size NNZ. IAN and JAN together describe the sparsity structure of the Jacobian matrix, as used by DLSODES when MITER = 1 or 2. JAN contains the row indices of the nonzero locations, reading in columnwise order, and IAN contains the starting locations in JAN of the descriptions of columns 1,...,NEQ, in that order, with IAN(1) = 1.  Thus for each j = 1,...,NEQ, the row indices i of the nonzero locations in column j are i = JAN(k),  IAN(j) .le. k .lt. IAN(j+1). Note that IAN(NEQ+1) = NNZ + 1. (If MOSS = 0, IAN/JAN may differ from the input IA/JA because of a different ordering in each column, and added diagonal entries.)
+!! YH | LYH (optional output) | the Nordsieck history array, of size NYH by (NQCUR + 1), where NYH is the initial value of NEQ.  For j = 0,1,...,NQCUR, column j+1 of YH contains HCUR\*\*j/factorial(j) times the j-th derivative of the interpolating polynomial currently representing the solution, evaluated at t = TCUR.  The base address LYH is another optional output, listed above.
+!! ACOR | LENRW-NEQ+1 | array of size NEQ used for the accumulated corrections on each step, scaled on output to represent the estimated local error in y on the last step.  This is the vector E  in the description of the error control.  It is defined only on a successful return from DLSODES.
 !!
 !!-----------------------------------------------------------------------
 !!#### Part 2.  Other Routines Callable.
@@ -1198,38 +1011,11 @@ contains
 !!
 !!  Form of Call               |       Function
 !!  -------------------------- | -----------------------------------------
-!!   CALL XSETUN(LUN)          | Set the logical unit number, LUN, for
-!!                             | output of messages from DLSODES, if
-!!                             | the default is not desired.
-!!                             | The default value of LUN is 6.
-!!                             |
-!!   CALL XSETF(MFLAG)         | Set a flag to control the printing of
-!!                             | messages by DLSODES.
-!!                             | MFLAG = 0 means do not print. (Danger:
-!!                             | This risks losing valuable information.)
-!!                             | MFLAG = 1 means print (the default).
-!!                             |
-!!                             | Either of the above calls may be made at
-!!                             | any time and will take effect immediately.
-!!                             |
-!!   CALL DSRCMS(RSAV,ISAV,JOB)| saves and restores the contents of
-!!                             | the internal Common blocks used by
-!!                             | DLSODES (see Part 3 below).
-!!                             | RSAV must be a real array of length 224
-!!                             | or more, and ISAV must be an integer
-!!                             | array of length 71 or more.
-!!                             | JOB=1 means save Common into RSAV/ISAV.
-!!                             | JOB=2 means restore Common from RSAV/ISAV.
-!!                             |
-!!                             | DSRCMS is useful if one is
-!!                             | interrupting a run and restarting
-!!                             | later, or alternating between two or
-!!                             | more problems solved with DLSODES.
-!!                             |
-!!   CALL DINTDY(,,,,,)        | Provide derivatives of y, of various
-!!        (see below)          | orders, at a specified point t, if
-!!                             | desired.  It may be called only after
-!!                             | a successful return from DLSODES.
+!! CALL XSETUN(LUN) | Set the logical unit number, LUN, for output of messages from DLSODES, if the default is not desired. The default value of LUN is 6.
+!! CALL XSETF(MFLAG) | Set a flag to control the printing of messages by DLSODES. MFLAG = 0 means do not print. (Danger: This risks losing valuable information.) MFLAG = 1 means print (the default). Either of the above calls may be made at any time and will take effect immediately.
+!! CALL DSRCMS(RSAV,ISAV,JOB) | saves and restores the contents of the internal Common blocks used by DLSODES (see Part 3 below). RSAV must be a real array of length 224 or more, and ISAV must be an integer array of length 71 or more. JOB=1 means save Common into RSAV/ISAV. JOB=2 means restore Common from RSAV/ISAV. DSRCMS is useful if one is interrupting a run and restarting later, or alternating between two or more problems solved with DLSODES.
+!! CALL DINTDY(,,,,,) | Provide derivatives of y, of various
+!! (see below) | orders, at a specified point t, if desired.  It may be called only after a successful return from DLSODES.
 !!
 !! The detailed instructions for using DINTDY are as follows.
 !! The form of the call is:

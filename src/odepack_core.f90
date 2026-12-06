@@ -3334,13 +3334,9 @@ recursive subroutine drchek(me,Job,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
                                         !!
                                         !!  JOB | Description
                                         !!  --- | ----------------------------------------------------------
-                                        !!   1  | means the problem is being initialized, and DRCHEK
-                                        !!      | is to look for a root at or very near the initial T.
-                                        !!   2  | means a continuation call to the solver was just
-                                        !!      | made, and DRCHEK is to check for a root in the
-                                        !!      | relevant part of the step dlsr taken.
-                                        !!   3  | means a successful step was just taken, and DRCHEK
-                                        !!      | is to look for a root in the interval of the step.
+                                        !! 1 | means the problem is being initialized, and DRCHEK is to look for a root at or very near the initial T.
+                                        !! 2 | means a continuation call to the solver was just made, and DRCHEK is to check for a root in the relevant part of the step dlsr taken.
+                                        !! 3 | means a successful step was just taken, and DRCHEK is to look for a root in the interval of the step.
     integer             :: Neq(*)       !! (NEQ(1) is the number of equations)
     real(wp)       :: Y(*)              !! work space; on return with a root (IRT = 1), the solution
                                         !! vector at the root T0

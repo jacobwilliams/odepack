@@ -918,15 +918,11 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
                                   !!
                                   !! value | description
                                   !! ----- | -----------------------------------------------------
-                                  !!     0 | means convergence in LGMR iterations, LGMR .le. MAXL.
-                                  !!     1 | means the convergence test did not pass in MAXL
-                                  !!       | iterations, but the residual norm is .lt. 1,
-                                  !!       | or .lt. norm(b) if MNEWT = 0, and so x is computed.
-                                  !!     2 | means the convergence test did not pass in MAXL
-                                  !!       | iterations, residual .gt. 1, and X is undefined.
-                                  !!     3 | means there was a recoverable error in PSOL
-                                  !!       | caused by the preconditioner being out of date.
-                                  !!    -1 | means there was a nonrecoverable error in PSOL.
+                                  !! 0 | means convergence in LGMR iterations, LGMR .le. MAXL.
+                                  !! 1 | means the convergence test did not pass in MAXL iterations, but the residual norm is .lt. 1, or .lt. norm(b) if MNEWT = 0, and so x is computed.
+                                  !! 2 | means the convergence test did not pass in MAXL iterations, residual .gt. 1, and X is undefined.
+                                  !! 3 | means there was a recoverable error in PSOL caused by the preconditioner being out of date.
+                                  !! -1 | means there was a nonrecoverable error in PSOL.
     !
     real(wp) :: bnrm , bnrm0 , c , dlnrm , prod , rho , s , snormw , tem
     integer :: i , i2 , ier , info , ip1 , j , k , ll , llp1

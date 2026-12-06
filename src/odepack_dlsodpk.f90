@@ -54,26 +54,11 @@ contains
 !!
 !!  MITER     | description
 !!  --------- | ----------------------------------------------------------
-!!          1 | means the preconditioned Scaled Incomplete
-!!            | Orthogonalization Method (SPIOM).
-!!            |
-!!          2 | means an incomplete version of the Preconditioned Scaled
-!!            | Generalized Minimal Residual method (SPIGMR).
-!!            | This is the best choice in general.
-!!            |
-!!          3 | means the Preconditioned Conjugate Gradient method (PCG).
-!!            | Recommended only when df/dy is symmetric or nearly so.
-!!            |
-!!          4 | means the scaled Preconditioned Conjugate Gradient method
-!!            | (PCGS).  Recommended only when D-inverse \* df/dy \* D is
-!!            | symmetric or nearly so, where D is the diagonal scaling
-!!            | matrix with elements 1/EWT(i) (see RTOL/ATOL description).
-!!            |
-!!          9 | means that only a user-supplied matrix P (approximating A)
-!!            | will be used, with no Krylov iteration done.  This option
-!!            | allows the user to provide the complete linear system
-!!            | solution algorithm, if desired.
-!!            |
+!! 1 | means the preconditioned Scaled Incomplete Orthogonalization Method (SPIOM).
+!! 2 | means an incomplete version of the Preconditioned Scaled Generalized Minimal Residual method (SPIGMR). This is the best choice in general.
+!! 3 | means the Preconditioned Conjugate Gradient method (PCG). Recommended only when df/dy is symmetric or nearly so.
+!! 4 | means the scaled Preconditioned Conjugate Gradient method (PCGS).  Recommended only when D-inverse \* df/dy \* D is symmetric or nearly so, where D is the diagonal scaling matrix with elements 1/EWT(i) (see RTOL/ATOL description).
+!! 9 | means that only a user-supplied matrix P (approximating A) will be used, with no Krylov iteration done.  This option allows the user to provide the complete linear system solution algorithm, if desired.
 !!
 !! The user can apply preconditioning to the linear system A\*x = b,
 !! by means of arbitrary matrices (the preconditioners).
@@ -318,17 +303,14 @@ contains
 !!
 !!  value | description
 !!  ----- | --------------------------------------------------------------
-!!      2 | if DLSODPK was successful, negative otherwise.
-!!     -1 | means excess work done on this call (perhaps wrong MF).
-!!     -2 | means excess accuracy requested (tolerances too small).
-!!     -3 | means illegal input detected (see printed message).
-!!     -4 | means repeated error test failures (check all inputs).
-!!     -5 | means repeated convergence failures (perhaps bad JAC
-!!        | or PSOL routine supplied or wrong choice of MF or
-!!        | tolerances, or this solver is inappropriate).
-!!     -6 | means error weight became zero during problem. (Solution
-!!        | component i vanished, and ATOL or ATOL(i) = 0.)
-!!     -7 | means an unrecoverable error occurred in PSOL.
+!! 2 | if DLSODPK was successful, negative otherwise.
+!! -1 | means excess work done on this call (perhaps wrong MF).
+!! -2 | means excess accuracy requested (tolerances too small).
+!! -3 | means illegal input detected (see printed message).
+!! -4 | means repeated error test failures (check all inputs).
+!! -5 | means repeated convergence failures (perhaps bad JAC or PSOL routine supplied or wrong choice of MF or tolerances, or this solver is inappropriate).
+!! -6 | means error weight became zero during problem. (Solution component i vanished, and ATOL or ATOL(i) = 0.)
+!! -7 | means an unrecoverable error occurred in PSOL.
 !!
 !! **F.** To continue the integration after a successful return, simply
 !! reset TOUT and call DLSODPK again.  No other parameters need be reset.
@@ -525,19 +507,11 @@ contains
 !!
 !!  value | description
 !!  ----- | --------------------------------------------------------------
-!!     1  | means normal computation of output values of y(t) at
-!!        | t = TOUT (by overshooting and interpolating).
-!!     2  | means take one step only and return.
-!!     3  | means stop at the first internal mesh point at or
-!!        | beyond t = TOUT and return.
-!!     4  | means normal computation of output values of y(t) at
-!!        | t = TOUT but without overshooting t = TCRIT.
-!!        | TCRIT must be input as RWORK(1).  TCRIT may be equal to
-!!        | or beyond TOUT, but not behind it in the direction of
-!!        | integration.  This option is useful if the problem
-!!        | has a singularity at or beyond t = TCRIT.
-!!     5  | means take one step, without passing TCRIT, and return.
-!!        | TCRIT must be input as RWORK(1).
+!! 1 | means normal computation of output values of y(t) at t = TOUT (by overshooting and interpolating).
+!! 2 | means take one step only and return.
+!! 3 | means stop at the first internal mesh point at or beyond t = TOUT and return.
+!! 4 | means normal computation of output values of y(t) at t = TOUT but without overshooting t = TCRIT. TCRIT must be input as RWORK(1).  TCRIT may be equal to or beyond TOUT, but not behind it in the direction of integration.  This option is useful if the problem has a singularity at or beyond t = TCRIT.
+!! 5 | means take one step, without passing TCRIT, and return. TCRIT must be input as RWORK(1).
 !!
 !! **Note**:  If ITASK = 4 or 5 and the solver reaches TCRIT
 !! (within roundoff), it will return T = TCRIT (exactly) to
@@ -551,20 +525,9 @@ contains
 !!
 !!  value | description
 !!  ----- | --------------------------------------------------------------
-!!     1  | means this is the first call for the problem
-!!        | (initializations will be done).  See note below.
-!!     2  | means this is not the first call, and the calculation
-!!        | is to continue normally, with no change in any input
-!!        | parameters except possibly TOUT and ITASK.
-!!        | (If ITOL, RTOL, and/or ATOL are changed between calls
-!!        | with ISTATE = 2, the new values will be used but not
-!!        | tested for legality.)
-!!     3  | means this is not the first call, and the
-!!        | calculation is to continue normally, but with
-!!        | a change in input parameters other than
-!!        | TOUT and ITASK.  Changes are allowed in
-!!        | NEQ, ITOL, RTOL, ATOL, IOPT, LRW, LIW, MF,
-!!        | and any of the optional inputs except H0.
+!! 1 | means this is the first call for the problem (initializations will be done).  See note below.
+!! 2 | means this is not the first call, and the calculation is to continue normally, with no change in any input parameters except possibly TOUT and ITASK. (If ITOL, RTOL, and/or ATOL are changed between calls with ISTATE = 2, the new values will be used but not tested for legality.)
+!! 3 | means this is not the first call, and the calculation is to continue normally, but with a change in input parameters other than TOUT and ITASK.  Changes are allowed in NEQ, ITOL, RTOL, ATOL, IOPT, LRW, LIW, MF, and any of the optional inputs except H0.
 !!
 !! **Note**:  A preliminary call with TOUT = T is not counted
 !! as a first call here, as no initialization or checking of
@@ -577,46 +540,15 @@ contains
 !!
 !!   value | description
 !!   ----- | --------------------------------------------------------------
-!!       1 | means nothing was done; TOUT = T and ISTATE = 1 on input.
-!!       2 | means the integration was performed successfully.
-!!      -1 | means an excessive amount of work (more than MXSTEP
-!!         | steps) was done on this call, before completing the
-!!         | requested task, but the integration was otherwise
-!!         | successful as far as T.  (MXSTEP is an optional input
-!!         | and is normally 500.)  To continue, the user may
-!!         | simply reset ISTATE to a value .gt. 1 and call again
-!!         | (the excess work step counter will be reset to 0).
-!!         | In addition, the user may increase MXSTEP to avoid
-!!         | this error return (see below on optional inputs).
-!!      -2 | means too much accuracy was requested for the precision
-!!         | of the machine being used.  This was detected before
-!!         | completing the requested task, but the integration
-!!         | was successful as far as T.  To continue, the tolerance
-!!         | parameters must be reset, and ISTATE must be set
-!!         | to 3.  The optional output TOLSF may be used for this
-!!         | purpose.  (Note: If this condition is detected before
-!!         | taking any steps, then an illegal input return
-!!         | (ISTATE = -3) occurs instead.)
-!!      -3 | means illegal input was detected, before taking any
-!!         | integration steps.  See written message for details.
-!!         | Note:  If the solver detects an infinite loop of calls
-!!         | to the solver with illegal input, it will cause
-!!         | the run to stop.
-!!      -4 | means there were repeated error test failures on
-!!         | one attempted step, before completing the requested
-!!         | task, but the integration was successful as far as T.
-!!         | The problem may have a singularity, or the input
-!!         | may be inappropriate.
-!!      -5 | means there were repeated convergence test failures on
-!!         | one attempted step, before completing the requested
-!!         | task, but the integration was successful as far as T.
-!!      -6 | means EWT(i) became zero for some i during the
-!!         | integration.  Pure relative error control (ATOL(i)=0.0)
-!!         | was requested on a variable which has now vanished.
-!!         | The integration was successful as far as T.
-!!      -7 | means the PSOL routine returned an unrecoverable error
-!!         | flag (IER .lt. 0).  The integration was successful as
-!!         | far as T.
+!! 1 | means nothing was done; TOUT = T and ISTATE = 1 on input.
+!! 2 | means the integration was performed successfully.
+!! -1 | means an excessive amount of work (more than MXSTEP steps) was done on this call, before completing the requested task, but the integration was otherwise successful as far as T.  (MXSTEP is an optional input and is normally 500.)  To continue, the user may simply reset ISTATE to a value .gt. 1 and call again (the excess work step counter will be reset to 0). In addition, the user may increase MXSTEP to avoid this error return (see below on optional inputs).
+!! -2 | means too much accuracy was requested for the precision of the machine being used.  This was detected before completing the requested task, but the integration was successful as far as T.  To continue, the tolerance parameters must be reset, and ISTATE must be set to 3.  The optional output TOLSF may be used for this purpose.  (Note: If this condition is detected before taking any steps, then an illegal input return (ISTATE = -3) occurs instead.)
+!! -3 | means illegal input was detected, before taking any integration steps.  See written message for details. Note:  If the solver detects an infinite loop of calls to the solver with illegal input, it will cause the run to stop.
+!! -4 | means there were repeated error test failures on one attempted step, before completing the requested task, but the integration was successful as far as T. The problem may have a singularity, or the input may be inappropriate.
+!! -5 | means there were repeated convergence test failures on one attempted step, before completing the requested task, but the integration was successful as far as T.
+!! -6 | means EWT(i) became zero for some i during the integration.  Pure relative error control (ATOL(i)=0.0) was requested on a variable which has now vanished. The integration was successful as far as T.
+!! -7 | means the PSOL routine returned an unrecoverable error flag (IER .lt. 0).  The integration was successful as far as T.
 !!
 !! **Note**:  since the normal output value of ISTATE is 2,
 !! it does not need to be reset for normal continuation.
@@ -852,33 +784,19 @@ contains
 !!
 !!  METH  | description
 !!  ----- | -------------------------------------
-!!      1 | means the implicit Adams method.
-!!      2 | means the method based on Backward
-!!        | Differentiation Formulas (BDFs).
+!! 1 | means the implicit Adams method.
+!! 2 | means the method based on Backward Differentiation Formulas (BDFs).
 !!
 !! MITER indicates the corrector iteration method:
 !!
 !!  MITER | description
 !!  ----- | --------------------------------------------------
-!!      0 | means functional iteration (no linear system
-!!        | is involved).
-!!      1 | means Newton iteration with Scaled Preconditioned
-!!        | Incomplete Orthogonalization Method (SPIOM)
-!!        | for the linear systems.
-!!      2 | means Newton iteration with Scaled Preconditioned
-!!        | Generalized Minimal Residual method (SPIGMR)
-!!        | for the linear systems.
-!!      3 | means Newton iteration with Preconditioned
-!!        | Conjugate Gradient method (PCG)
-!!        | for the linear systems.
-!!      4 | means Newton iteration with scaled Preconditioned
-!!        | Conjugate Gradient method (PCGS)
-!!        | for the linear systems.
-!!      9 | means Newton iteration with only the
-!!        | user-supplied PSOL routine called (no Krylov
-!!        | iteration) for the linear systems.
-!!        | JPRE is ignored, and PSOL is called with LR = 0.
-!!        |
+!! 0 | means functional iteration (no linear system is involved).
+!! 1 | means Newton iteration with Scaled Preconditioned Incomplete Orthogonalization Method (SPIOM) for the linear systems.
+!! 2 | means Newton iteration with Scaled Preconditioned Generalized Minimal Residual method (SPIGMR) for the linear systems.
+!! 3 | means Newton iteration with Preconditioned Conjugate Gradient method (PCG) for the linear systems.
+!! 4 | means Newton iteration with scaled Preconditioned Conjugate Gradient method (PCGS) for the linear systems.
+!! 9 | means Newton iteration with only the user-supplied PSOL routine called (no Krylov iteration) for the linear systems. JPRE is ignored, and PSOL is called with LR = 0.
 !!
 !! See comments in the introduction about the choice of MITER.
 !! If MITER .ge. 1, the user must supply routines JAC and PSOL
@@ -901,47 +819,15 @@ contains
 !!
 !! Name  | Location |     Meaning and Default Value
 !! ----- | -------- | ----------------------------------------------------
-!! H0    | RWORK(5) | the step size to be attempted on the first step.
-!!       |          | The default value is determined by the solver.
-!!       |          |
-!! HMAX  | RWORK(6) | the maximum absolute step size allowed.
-!!       |          | The default value is infinite.
-!!       |          |
-!! HMIN  | RWORK(7) | the minimum absolute step size allowed.
-!!       |          | The default value is 0.  (This lower bound is not
-!!       |          | enforced on the final step before reaching TCRIT
-!!       |          | when ITASK = 4 or 5.)
-!!       |          |
-!! DELT  | RWORK(8) | convergence test constant in Krylov iteration
-!!       |          | algorithm.  The default is .05.
-!!       |          |
-!! MAXORD| IWORK(5) | the maximum order to be allowed.  The default
-!!       |          | value is 12 if METH = 1, and 5 if METH = 2.
-!!       |          | If MAXORD exceeds the default value, it will
-!!       |          | be reduced to the default value.
-!!       |          | If MAXORD is changed during the problem, it may
-!!       |          | cause the current order to be reduced.
-!!       |          |
-!! MXSTEP| IWORK(6) | maximum number of (internally defined) steps
-!!       |          | allowed during one call to the solver.
-!!       |          | The default value is 500.
-!!       |          |
-!! MXHNIL| IWORK(7) | maximum number of messages printed (per problem)
-!!       |          | warning that T + H = T on a step (H = step size).
-!!       |          | This must be positive to result in a non-default
-!!       |          | value.  The default value is 10.
-!!       |          |
-!! MAXL  | IWORK(8) | maximum number of iterations in the SPIOM, SPIGMR,
-!!       |          | PCG, or PCGS algorithm (.le. NEQ).
-!!       |          | The default is MAXL = MIN(5,NEQ).
-!!       |          |
-!! KMP   | IWORK(9) | number of vectors on which orthogonalization
-!!       |          | is done in SPIOM or SPIGMR algorithm (.le. MAXL).
-!!       |          | The default is KMP = MAXL.
-!!       |          | Note:  When KMP .lt. MAXL and MF = 22, the length
-!!       |          |        of RWORK must be defined accordingly.  See
-!!       |          |        the definition of RWORK above.
-!!       |          |
+!! H0 | RWORK(5) | the step size to be attempted on the first step. The default value is determined by the solver.
+!! HMAX | RWORK(6) | the maximum absolute step size allowed. The default value is infinite.
+!! HMIN | RWORK(7) | the minimum absolute step size allowed. The default value is 0.  (This lower bound is not enforced on the final step before reaching TCRIT when ITASK = 4 or 5.)
+!! DELT | RWORK(8) | convergence test constant in Krylov iteration algorithm.  The default is .05.
+!! MAXORD | IWORK(5) | the maximum order to be allowed.  The default value is 12 if METH = 1, and 5 if METH = 2. If MAXORD exceeds the default value, it will be reduced to the default value. If MAXORD is changed during the problem, it may cause the current order to be reduced.
+!! MXSTEP | IWORK(6) | maximum number of (internally defined) steps allowed during one call to the solver. The default value is 500.
+!! MXHNIL | IWORK(7) | maximum number of messages printed (per problem) warning that T + H = T on a step (H = step size). This must be positive to result in a non-default value.  The default value is 10.
+!! MAXL | IWORK(8) | maximum number of iterations in the SPIOM, SPIGMR, PCG, or PCGS algorithm (.le. NEQ). The default is MAXL = MIN(5,NEQ).
+!! KMP | IWORK(9) | number of vectors on which orthogonalization is done in SPIOM or SPIGMR algorithm (.le. MAXL). The default is KMP = MAXL. Note:  When KMP .lt. MAXL and MF = 22, the length of RWORK must be defined accordingly.  See the definition of RWORK above.
 !!
 !!-----------------------------------------------------------------------
 !!#### Optional Outputs.
@@ -960,70 +846,23 @@ contains
 !!
 !! Name  | Location  |     Meaning
 !! ----- | --------- | ---------------------------------------------------
-!! HU    | RWORK(11) | the step size in t last used (successfully).
-!!       |           |
-!! HCUR  | RWORK(12) | the step size to be attempted on the next step.
-!!       |           |
-!! TCUR  | RWORK(13) | the current value of the independent variable
-!!       |           | which the solver has actually reached, i.e. the
-!!       |           | current internal mesh point in t.  On output, TCUR
-!!       |           | will always be at least as far as the argument
-!!       |           | T, but may be farther (if interpolation was done).
-!!       |           |
-!! TOLSF | RWORK(14) | a tolerance scale factor, greater than 1.0,
-!!       |           | computed when a request for too much accuracy was
-!!       |           | detected (ISTATE = -3 if detected at the start of
-!!       |           | the problem, ISTATE = -2 otherwise).  If ITOL is
-!!       |           | left unaltered but RTOL and ATOL are uniformly
-!!       |           | scaled up by a factor of TOLSF for the next call,
-!!       |           | then the solver is deemed likely to succeed.
-!!       |           | (The user may also ignore TOLSF and alter the
-!!       |           | tolerance parameters in any other way appropriate.)
-!!       |           |
-!! NST   | IWORK(11) | the number of steps taken for the problem so far.
-!!       |           |
-!! NFE   | IWORK(12) | the number of f evaluations for the problem so far.
-!!       |           |
-!! NPE   | IWORK(13) | the number of calls to JAC so far (for Jacobian
-!!       |           | evaluation associated with preconditioning).
-!!       |           |
-!! NQU   | IWORK(14) | the method order last used (successfully).
-!!       |           |
+!! HU | RWORK(11) | the step size in t last used (successfully).
+!! HCUR | RWORK(12) | the step size to be attempted on the next step.
+!! TCUR | RWORK(13) | the current value of the independent variable which the solver has actually reached, i.e. the current internal mesh point in t.  On output, TCUR will always be at least as far as the argument T, but may be farther (if interpolation was done).
+!! TOLSF | RWORK(14) | a tolerance scale factor, greater than 1.0, computed when a request for too much accuracy was detected (ISTATE = -3 if detected at the start of the problem, ISTATE = -2 otherwise).  If ITOL is left unaltered but RTOL and ATOL are uniformly scaled up by a factor of TOLSF for the next call, then the solver is deemed likely to succeed. (The user may also ignore TOLSF and alter the tolerance parameters in any other way appropriate.)
+!! NST | IWORK(11) | the number of steps taken for the problem so far.
+!! NFE | IWORK(12) | the number of f evaluations for the problem so far.
+!! NPE | IWORK(13) | the number of calls to JAC so far (for Jacobian evaluation associated with preconditioning).
+!! NQU | IWORK(14) | the method order last used (successfully).
 !! NQCUR | IWORK(15) | the order to be attempted on the next step.
-!!       |           |
-!! IMXER | IWORK(16) | the index of the component of largest magnitude in
-!!       |           | the weighted local error vector ( E(i)/EWT(i) ),
-!!       |           | on an error return with ISTATE = -4 or -5.
-!!       |           |
-!! LENRW | IWORK(17) | the length of RWORK actually required.
-!!       |           | This is defined on normal returns and on an illegal
-!!       |           | input return for insufficient storage.
-!!       |           |
-!! LENIW | IWORK(18) | the length of IWORK actually required.
-!!       |           | This is defined on normal returns and on an illegal
-!!       |           | input return for insufficient storage.
-!!       |           |
-!! NNI   | IWORK(19) | number of nonlinear iterations so far (each of
-!!       |           | which calls an iterative linear solver).
-!!       |           |
-!! NLI   | IWORK(20) | number of linear iterations so far.
-!!       |           | Note: A measure of the success of algorithm is
-!!       |           | the average number of linear iterations per
-!!       |           | nonlinear iteration, given by NLI/NNI.
-!!       |           | If this is close to MAXL, MAXL may be too small.
-!!       |           |
-!! NPS   | IWORK(21) | number of preconditioning solve operations
-!!       |           | (PSOL calls) so far.
-!!       |           |
-!! NCFN  | IWORK(22) | number of convergence failures of the nonlinear
-!!       |           | (Newton) iteration so far.
-!!       |           | Note: A measure of success is the overall
-!!       |           | rate of nonlinear convergence failures, NCFN/NST.
-!!       |           |
-!! NCFL  | IWORK(23) | number of convergence failures of the linear
-!!       |           | iteration so far.
-!!       |           | Note: A measure of success is the overall
-!!       |           | rate of linear convergence failures, NCFL/NNI.
+!! IMXER | IWORK(16) | the index of the component of largest magnitude in the weighted local error vector ( E(i)/EWT(i) ), on an error return with ISTATE = -4 or -5.
+!! LENRW | IWORK(17) | the length of RWORK actually required. This is defined on normal returns and on an illegal input return for insufficient storage.
+!! LENIW | IWORK(18) | the length of IWORK actually required. This is defined on normal returns and on an illegal input return for insufficient storage.
+!! NNI | IWORK(19) | number of nonlinear iterations so far (each of which calls an iterative linear solver).
+!! NLI | IWORK(20) | number of linear iterations so far. Note: A measure of the success of algorithm is the average number of linear iterations per nonlinear iteration, given by NLI/NNI. If this is close to MAXL, MAXL may be too small.
+!! NPS | IWORK(21) | number of preconditioning solve operations (PSOL calls) so far.
+!! NCFN | IWORK(22) | number of convergence failures of the nonlinear (Newton) iteration so far. Note: A measure of success is the overall rate of nonlinear convergence failures, NCFN/NST.
+!! NCFL | IWORK(23) | number of convergence failures of the linear iteration so far. Note: A measure of success is the overall rate of linear convergence failures, NCFL/NNI.
 !!
 !!
 !! The following two arrays are segments of the RWORK array which
@@ -1033,21 +872,8 @@ contains
 !!
 !! Name  | Base Address  |    Description
 !! ----- | ------------- | -----------------------------------------------
-!! YH    | 21            | the Nordsieck history array, of size NYH by
-!!       |               | (NQCUR + 1), where NYH is the initial value
-!!       |               | of NEQ.  For j = 0,1,...,NQCUR, column j+1
-!!       |               | of YH contains HCUR\*\*j/factorial(j) times
-!!       |               | the j-th derivative of the interpolating
-!!       |               | polynomial currently representing the solution,
-!!       |               | evaluated at t = TCUR.
-!!       |               |
-!! ACOR  |  LENRW-NEQ+1  | array of size NEQ used for the accumulated
-!!       |               | corrections on each step, scaled on output
-!!       |               | to represent the estimated local error in y
-!!       |               | on the last step.  This is the vector E in
-!!       |               | the description of the error control.  It is
-!!       |               | defined only on a successful return from
-!!       |               | DLSODPK.
+!! YH | 21 | the Nordsieck history array, of size NYH by (NQCUR + 1), where NYH is the initial value of NEQ.  For j = 0,1,...,NQCUR, column j+1 of YH contains HCUR\*\*j/factorial(j) times the j-th derivative of the interpolating polynomial currently representing the solution, evaluated at t = TCUR.
+!! ACOR | LENRW-NEQ+1 | array of size NEQ used for the accumulated corrections on each step, scaled on output to represent the estimated local error in y on the last step.  This is the vector E in the description of the error control.  It is defined only on a successful return from DLSODPK.
 !!
 !!-----------------------------------------------------------------------
 !! Part 2.  Other Routines Callable.
@@ -1059,37 +885,11 @@ contains
 !!
 !!  Form of Call               | Function
 !!  -------------------------- | ------------------------------------------
-!!   CALL XSETUN(LUN)          | Set the logical unit number, LUN, for
-!!                             | output of messages from DLSODPK, if
-!!                             | the default is not desired.
-!!                             | The default value of lun is 6.
-!!                             |
-!!   CALL XSETF(MFLAG)         | Set a flag to control the printing of
-!!                             | messages by DLSODPK.
-!!                             | MFLAG = 0 means do not print. (Danger:
-!!                             | This risks losing valuable information.)
-!!                             | MFLAG = 1 means print (the default).
-!!                             |
-!!                             | Either of the above calls may be made at
-!!                             | any time and will take effect immediately.
-!!                             |
-!!   CALL DSRCPK(RSAV,ISAV,JOB)| saves and restores the contents of
-!!                             | the internal Common blocks used by
-!!                             | DLSODPK (see Part 3 below).
-!!                             | RSAV must be a real array of length 222
-!!                             | or more, and ISAV must be an integer
-!!                             | array of length 50 or more.
-!!                             |      JOB=1 means save Common into RSAV/ISAV.
-!!                             |      JOB=2 means restore Common from RSAV/ISAV.
-!!                             | DSRCPK is useful if one is
-!!                             | interrupting a run and restarting
-!!                             | later, or alternating between two or
-!!                             | more problems solved with DLSODPK.
-!!                             |
-!!   CALL DINTDY(,,,,,)        | Provide derivatives of y, of various
-!!        (See below)          | orders, at a specified point t, if
-!!                             | desired.  It may be called only after
-!!                             | a successful return from DLSODPK.
+!! CALL XSETUN(LUN) | Set the logical unit number, LUN, for output of messages from DLSODPK, if the default is not desired. The default value of lun is 6.
+!! CALL XSETF(MFLAG) | Set a flag to control the printing of messages by DLSODPK. MFLAG = 0 means do not print. (Danger: This risks losing valuable information.) MFLAG = 1 means print (the default). Either of the above calls may be made at any time and will take effect immediately.
+!! CALL DSRCPK(RSAV,ISAV,JOB) | saves and restores the contents of the internal Common blocks used by DLSODPK (see Part 3 below). RSAV must be a real array of length 222 or more, and ISAV must be an integer array of length 50 or more. JOB=1 means save Common into RSAV/ISAV. JOB=2 means restore Common from RSAV/ISAV. DSRCPK is useful if one is interrupting a run and restarting later, or alternating between two or more problems solved with DLSODPK.
+!! CALL DINTDY(,,,,,) | Provide derivatives of y, of various
+!! (See below) | orders, at a specified point t, if desired.  It may be called only after a successful return from DLSODPK.
 !!
 !! The detailed instructions for using DINTDY are as follows.
 !! The form of the call is:

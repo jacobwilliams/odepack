@@ -169,16 +169,14 @@ contains
 !!
 !!  values  | descriptions
 !!  ------- | ------------------------------------------------------------
-!!     2    | if _DLSODA_ was successful, negative otherwise.
-!!    -1    | means excess work done on this call (perhaps wrong JT).
-!!    -2    | means excess accuracy requested (tolerances too small).
-!!    -3    | means illegal input detected (see printed message).
-!!    -4    | means repeated error test failures (check all inputs).
-!!    -5    | means repeated convergence failures (perhaps bad Jacobian
-!!          |       supplied or wrong choice of JT or tolerances).
-!!    -6    | means error weight became zero during problem. (Solution
-!!          |       component i vanished, and ATOL or ATOL(i) = 0.)
-!!    -7    | means work space insufficient to finish (see messages).
+!! 2 | if _DLSODA_ was successful, negative otherwise.
+!! -1 | means excess work done on this call (perhaps wrong JT).
+!! -2 | means excess accuracy requested (tolerances too small).
+!! -3 | means illegal input detected (see printed message).
+!! -4 | means repeated error test failures (check all inputs).
+!! -5 | means repeated convergence failures (perhaps bad Jacobian supplied or wrong choice of JT or tolerances).
+!! -6 | means error weight became zero during problem. (Solution component i vanished, and ATOL or ATOL(i) = 0.)
+!! -7 | means work space insufficient to finish (see messages).
 !!
 !!
 !!#### Section D.
@@ -505,19 +503,11 @@ contains
 !!
 !!  value  | descriptions
 !! ------- | -----------------------------------------------------------
-!!       1 | means normal computation of output values of y(t) at
-!!         | t = TOUT (by overshooting and interpolating).
-!!       2 | means take one step only and return.
-!!       3 | means stop at the first internal mesh point at or
-!!         | beyond t = TOUT and return.
-!!       4 | means normal computation of output values of y(t) at
-!!         | t = TOUT but without overshooting t = TCRIT.
-!!         | TCRIT must be input as RWORK(1).  TCRIT may be equal to
-!!         | or beyond TOUT, but not behind it in the direction of
-!!         | integration.  This option is useful if the problem
-!!         | has a singularity at or beyond t = TCRIT.
-!!       5 | means take one step, without passing TCRIT, and return.
-!!         | TCRIT must be input as RWORK(1).
+!! 1 | means normal computation of output values of y(t) at t = TOUT (by overshooting and interpolating).
+!! 2 | means take one step only and return.
+!! 3 | means stop at the first internal mesh point at or beyond t = TOUT and return.
+!! 4 | means normal computation of output values of y(t) at t = TOUT but without overshooting t = TCRIT. TCRIT must be input as RWORK(1).  TCRIT may be equal to or beyond TOUT, but not behind it in the direction of integration.  This option is useful if the problem has a singularity at or beyond t = TCRIT.
+!! 5 | means take one step, without passing TCRIT, and return. TCRIT must be input as RWORK(1).
 !!
 !! Note:  If ITASK = 4 or 5 and the solver reaches TCRIT
 !! (within roundoff), it will return T = TCRIT (exactly) to
@@ -533,21 +523,9 @@ contains
 !!
 !!  value  | descriptions
 !!  ------ | -----------------------------------------------------------
-!!       1 | means this is the first call for the problem
-!!         | (initializations will be done).  See note below.
-!!       2 | means this is not the first call, and the calculation
-!!         | is to continue normally, with no change in any input
-!!         | parameters except possibly TOUT and ITASK.
-!!         | (If ITOL, RTOL, and/or ATOL are changed between calls
-!!         | with ISTATE = 2, the new values will be used but not
-!!         | tested for legality.)
-!!       3 | means this is not the first call, and the
-!!         | calculation is to continue normally, but with
-!!         | a change in input parameters other than
-!!         | TOUT and ITASK.  Changes are allowed in
-!!         | NEQ, ITOL, RTOL, ATOL, IOPT, LRW, LIW, JT, ML, MU,
-!!         | and any optional inputs except H0, MXORDN, and MXORDS.
-!!         | (See IWORK description for ML and MU.)
+!! 1 | means this is the first call for the problem (initializations will be done).  See note below.
+!! 2 | means this is not the first call, and the calculation is to continue normally, with no change in any input parameters except possibly TOUT and ITASK. (If ITOL, RTOL, and/or ATOL are changed between calls with ISTATE = 2, the new values will be used but not tested for legality.)
+!! 3 | means this is not the first call, and the calculation is to continue normally, but with a change in input parameters other than TOUT and ITASK.  Changes are allowed in NEQ, ITOL, RTOL, ATOL, IOPT, LRW, LIW, JT, ML, MU, and any optional inputs except H0, MXORDN, and MXORDS. (See IWORK description for ML and MU.)
 !!
 !!
 !! Note:  A preliminary call with TOUT = T is not counted
@@ -561,49 +539,15 @@ contains
 !!
 !!  value.   |            descriptions
 !!  -------- | -----------------------------------------------------------
-!!       1   | means nothing was done; TOUT = T and ISTATE = 1 on input.
-!!       2   | means the integration was performed successfully.
-!!      -1   | means an excessive amount of work (more than MXSTEP
-!!           | steps) was done on this call, before completing the
-!!           | requested task, but the integration was otherwise
-!!           | successful as far as T.  (MXSTEP is an optional input
-!!           | and is normally 500.)  To continue, the user may
-!!           | simply reset ISTATE to a value .gt. 1 and call again
-!!           | (the excess work step counter will be reset to 0).
-!!           | In addition, the user may increase MXSTEP to avoid
-!!           | this error return (see below on optional inputs).
-!!      -2   | means too much accuracy was requested for the precision
-!!           | of the machine being used.  This was detected before
-!!           | completing the requested task, but the integration
-!!           | was successful as far as T.  To continue, the tolerance
-!!           | parameters must be reset, and ISTATE must be set
-!!           | to 3.  The optional output TOLSF may be used for this
-!!           | purpose.  (Note: If this condition is detected before
-!!           | taking any steps, then an illegal input return
-!!           | (ISTATE = -3) occurs instead.)
-!!      -3   | means illegal input was detected, before taking any
-!!           | integration steps.  See written message for details.
-!!           | Note:  If the solver detects an infinite loop of calls
-!!           | to the solver with illegal input, it will cause
-!!           | the run to stop.
-!!      -4   | means there were repeated error test failures on
-!!           | one attempted step, before completing the requested
-!!           | task, but the integration was successful as far as T.
-!!           | The problem may have a singularity, or the input
-!!           | may be inappropriate.
-!!      -5   | means there were repeated convergence test failures on
-!!           | one attempted step, before completing the requested
-!!           | task, but the integration was successful as far as T.
-!!           | This may be caused by an inaccurate Jacobian matrix,
-!!           | if one is being used.
-!!      -6   | means EWT(i) became zero for some i during the
-!!           | integration.  Pure relative error control (ATOL(i)=0.0)
-!!           | was requested on a variable which has now vanished.
-!!           | The integration was successful as far as T.
-!!      -7   | means the length of RWORK and/or IWORK was too small to
-!!           | proceed, but the integration was successful as far as T.
-!!           | This happens when _DLSODA_ chooses to switch methods
-!!           | but LRW and/or LIW is too small for the new method.
+!! 1 | means nothing was done; TOUT = T and ISTATE = 1 on input.
+!! 2 | means the integration was performed successfully.
+!! -1 | means an excessive amount of work (more than MXSTEP steps) was done on this call, before completing the requested task, but the integration was otherwise successful as far as T.  (MXSTEP is an optional input and is normally 500.)  To continue, the user may simply reset ISTATE to a value .gt. 1 and call again (the excess work step counter will be reset to 0). In addition, the user may increase MXSTEP to avoid this error return (see below on optional inputs).
+!! -2 | means too much accuracy was requested for the precision of the machine being used.  This was detected before completing the requested task, but the integration was successful as far as T.  To continue, the tolerance parameters must be reset, and ISTATE must be set to 3.  The optional output TOLSF may be used for this purpose.  (Note: If this condition is detected before taking any steps, then an illegal input return (ISTATE = -3) occurs instead.)
+!! -3 | means illegal input was detected, before taking any integration steps.  See written message for details. Note:  If the solver detects an infinite loop of calls to the solver with illegal input, it will cause the run to stop.
+!! -4 | means there were repeated error test failures on one attempted step, before completing the requested task, but the integration was successful as far as T. The problem may have a singularity, or the input may be inappropriate.
+!! -5 | means there were repeated convergence test failures on one attempted step, before completing the requested task, but the integration was successful as far as T. This may be caused by an inaccurate Jacobian matrix, if one is being used.
+!! -6 | means EWT(i) became zero for some i during the integration.  Pure relative error control (ATOL(i)=0.0) was requested on a variable which has now vanished. The integration was successful as far as T.
+!! -7 | means the length of RWORK and/or IWORK was too small to proceed, but the integration was successful as far as T. This happens when _DLSODA_ chooses to switch methods but LRW and/or LIW is too small for the new method.
 !!
 !!
 !! Note:  Since the normal output value of ISTATE is 2,
@@ -797,12 +741,10 @@ contains
 !!
 !! value | description
 !! ----- | ---------------------------------------------------------------
-!!     1 | means a user-supplied full (NEQ by NEQ) Jacobian.
-!!     2 | means an internally generated (difference quotient) full
-!!       | Jacobian (using NEQ extra calls to F per df/dy value).
-!!     4 | means a user-supplied banded Jacobian.
-!!     5 | means an internally generated banded Jacobian (using
-!!       | ML+MU+1 extra calls to F per df/dy evaluation).
+!! 1 | means a user-supplied full (NEQ by NEQ) Jacobian.
+!! 2 | means an internally generated (difference quotient) full Jacobian (using NEQ extra calls to F per df/dy value).
+!! 4 | means a user-supplied banded Jacobian.
+!! 5 | means an internally generated banded Jacobian (using ML+MU+1 extra calls to F per df/dy evaluation).
 !!
 !!
 !! If JT = 1 or 4, the user must supply a Subroutine JAC
@@ -824,43 +766,14 @@ contains
 !!
 !! Name   | Location  |   Meaning and Default Value
 !! ------ | --------- | -------------------------------------------------
-!! H0     | RWORK(5)  | the step size to be attempted on the first step.
-!!        |           | The default value is determined by the solver.
-!!        |           |
-!! HMAX   | RWORK(6)  | the maximum absolute step size allowed.
-!!        |           | The default value is infinite.
-!!        |           |
-!! HMIN   | RWORK(7)  | the minimum absolute step size allowed.
-!!        |           | The default value is 0.  (This lower bound is not
-!!        |           | enforced on the final step before reaching TCRIT
-!!        |           | when ITASK = 4 or 5.)
-!!        |           |
-!! IXPR   | IWORK(5)  | flag to generate extra printing at method switches.
-!!        |           | IXPR = 0 means no extra printing (the default).
-!!        |           | IXPR = 1 means print data on each switch.
-!!        |           | T, H, and NST will be printed on the same logical
-!!        |           | unit as used for error messages.
-!!        |           |
-!! MXSTEP |IWORK(6)   | maximum number of (internally defined) steps
-!!        |           | allowed during one call to the solver.
-!!        |           | The default value is 500.
-!!        |           |
-!! MXHNIL |IWORK(7)   | maximum number of messages printed (per problem)
-!!        |           | warning that T + H = T on a step (H = step size).
-!!        |           | This must be positive to result in a non-default
-!!        |           | value.  The default value is 10.
-!!        |           |
-!! MXORDN |IWORK(8)   | the maximum order to be allowed for the nonstiff
-!!        |           | (Adams) method.  the default value is 12.
-!!        |           | if MXORDN exceeds the default value, it will
-!!        |           | be reduced to the default value.
-!!        |           | MXORDN is held constant during the problem.
-!!        |           |
-!! MXORDS |IWORK(9)   | the maximum order to be allowed for the stiff
-!!        |           | (BDF) method.  The default value is 5.
-!!        |           | If MXORDS exceeds the default value, it will
-!!        |           | be reduced to the default value.
-!!        |           | MXORDS is held constant during the problem.
+!! H0 | RWORK(5) | the step size to be attempted on the first step. The default value is determined by the solver.
+!! HMAX | RWORK(6) | the maximum absolute step size allowed. The default value is infinite.
+!! HMIN | RWORK(7) | the minimum absolute step size allowed. The default value is 0.  (This lower bound is not enforced on the final step before reaching TCRIT when ITASK = 4 or 5.)
+!! IXPR | IWORK(5) | flag to generate extra printing at method switches. IXPR = 0 means no extra printing (the default). IXPR = 1 means print data on each switch. T, H, and NST will be printed on the same logical unit as used for error messages.
+!! MXSTEP | IWORK(6) | maximum number of (internally defined) steps allowed during one call to the solver. The default value is 500.
+!! MXHNIL | IWORK(7) | maximum number of messages printed (per problem) warning that T + H = T on a step (H = step size). This must be positive to result in a non-default value.  The default value is 10.
+!! MXORDN | IWORK(8) | the maximum order to be allowed for the nonstiff (Adams) method.  the default value is 12. if MXORDN exceeds the default value, it will be reduced to the default value. MXORDN is held constant during the problem.
+!! MXORDS | IWORK(9) | the maximum order to be allowed for the stiff (BDF) method.  The default value is 5. If MXORDS exceeds the default value, it will be reduced to the default value. MXORDS is held constant during the problem.
 !!
 !!
 !! -----------------------------------------------------------------------
@@ -880,64 +793,21 @@ contains
 !!
 !! Name   |  Location |    Meaning
 !! ------ | --------- | -------------------------------------------------
-!! HU     | RWORK(11) | the step size in t last used (successfully).
-!!        |           |
-!! HCUR   | RWORK(12) | the step size to be attempted on the next step.
-!!        |           |
-!! TCUR   | RWORK(13) | the current value of the independent variable
-!!        |           | which the solver has actually reached, i.e. the
-!!        |           | current internal mesh point in t.  On output, TCUR
-!!        |           | will always be at least as far as the argument
-!!        |           | T, but may be farther (if interpolation was done).
-!!        |           |
-!! TOLSF  | RWORK(14) | a tolerance scale factor, greater than 1.0,
-!!        |           | computed when a request for too much accuracy was
-!!        |           | detected (ISTATE = -3 if detected at the start of
-!!        |           | the problem, ISTATE = -2 otherwise).  If ITOL is
-!!        |           | left unaltered but RTOL and ATOL are uniformly
-!!        |           | scaled up by a factor of TOLSF for the next call,
-!!        |           | then the solver is deemed likely to succeed.
-!!        |           | (The user may also ignore TOLSF and alter the
-!!        |           | tolerance parameters in any other way appropriate.)
-!!        |           |
-!! TSW    | RWORK(15) | the value of t at the time of the last method
-!!        |           | switch, if any.
-!!        |           |
-!! NST    | IWORK(11) | the number of steps taken for the problem so far.
-!!        |           |
-!! NFE    | IWORK(12) | the number of f evaluations for the problem so far.
-!!        |           |
-!! NJE    | IWORK(13) | the number of Jacobian evaluations (and of matrix
-!!        |           | LU decompositions) for the problem so far.
-!!        |           |
-!! NQU    | IWORK(14) | the method order last used (successfully).
-!!        |           |
-!! NQCUR  | IWORK(15) | the order to be attempted on the next step.
-!!        |           |
-!! IMXER  | IWORK(16) | the index of the component of largest magnitude in
-!!        |           | the weighted local error vector ( E(i)/EWT(i) ),
-!!        |           | on an error return with ISTATE = -4 or -5.
-!!        |           |
-!! LENRW  | IWORK(17) | the length of RWORK actually required, assuming
-!!        |           | that the length of RWORK is to be fixed for the
-!!        |           | rest of the problem, and that switching may occur.
-!!        |           | This is defined on normal returns and on an illegal
-!!        |           | input return for insufficient storage.
-!!        |           |
-!! LENIW  | IWORK(18) | the length of IWORK actually required, assuming
-!!        |           | that the length of IWORK is to be fixed for the
-!!        |           | rest of the problem, and that switching may occur.
-!!        |           | This is defined on normal returns and on an illegal
-!!        |           | input return for insufficient storage.
-!!        |           |
-!! MUSED  | IWORK(19) | the method indicator for the last successful step:
-!!        |           | 1 means Adams (nonstiff), 2 means BDF (stiff).
-!!        |           |
-!! MCUR   | IWORK(20) | the current method indicator:
-!!        |           | 1 means Adams (nonstiff), 2 means BDF (stiff).
-!!        |           | This is the method to be attempted
-!!        |           | on the next step.  Thus it differs from MUSED
-!!        |           | only if a method switch has just been made.
+!! HU | RWORK(11) | the step size in t last used (successfully).
+!! HCUR | RWORK(12) | the step size to be attempted on the next step.
+!! TCUR | RWORK(13) | the current value of the independent variable which the solver has actually reached, i.e. the current internal mesh point in t.  On output, TCUR will always be at least as far as the argument T, but may be farther (if interpolation was done).
+!! TOLSF | RWORK(14) | a tolerance scale factor, greater than 1.0, computed when a request for too much accuracy was detected (ISTATE = -3 if detected at the start of the problem, ISTATE = -2 otherwise).  If ITOL is left unaltered but RTOL and ATOL are uniformly scaled up by a factor of TOLSF for the next call, then the solver is deemed likely to succeed. (The user may also ignore TOLSF and alter the tolerance parameters in any other way appropriate.)
+!! TSW | RWORK(15) | the value of t at the time of the last method switch, if any.
+!! NST | IWORK(11) | the number of steps taken for the problem so far.
+!! NFE | IWORK(12) | the number of f evaluations for the problem so far.
+!! NJE | IWORK(13) | the number of Jacobian evaluations (and of matrix LU decompositions) for the problem so far.
+!! NQU | IWORK(14) | the method order last used (successfully).
+!! NQCUR | IWORK(15) | the order to be attempted on the next step.
+!! IMXER | IWORK(16) | the index of the component of largest magnitude in the weighted local error vector ( E(i)/EWT(i) ), on an error return with ISTATE = -4 or -5.
+!! LENRW | IWORK(17) | the length of RWORK actually required, assuming that the length of RWORK is to be fixed for the rest of the problem, and that switching may occur. This is defined on normal returns and on an illegal input return for insufficient storage.
+!! LENIW | IWORK(18) | the length of IWORK actually required, assuming that the length of IWORK is to be fixed for the rest of the problem, and that switching may occur. This is defined on normal returns and on an illegal input return for insufficient storage.
+!! MUSED | IWORK(19) | the method indicator for the last successful step: 1 means Adams (nonstiff), 2 means BDF (stiff).
+!! MCUR | IWORK(20) | the current method indicator: 1 means Adams (nonstiff), 2 means BDF (stiff). This is the method to be attempted on the next step.  Thus it differs from MUSED only if a method switch has just been made.
 !!
 !!
 !! The following two arrays are segments of the RWORK array which
@@ -947,25 +817,8 @@ contains
 !!
 !! Name   | Base Address  |   Description
 !! ------ | ------------- | ---------------------------------------------
-!! YH     | 21            |the Nordsieck history array, of size NYH by
-!!        |               |(NQCUR + 1), where NYH is the initial value
-!!        |               |of NEQ.  For j = 0,1,...,NQCUR, column j+1
-!!        |               |of YH contains HCUR\*\*j/factorial(j) times
-!!        |               |the j-th derivative of the interpolating
-!!        |               |polynomial currently representing the solution,
-!!        |               |evaluated at T = TCUR.
-!!        |               |
-!! ACOR   |  LACOR        |array of size NEQ used for the accumulated
-!!        | (from Common  |corrections on each step, scaled on output
-!!        |   as noted)   |to represent the estimated local error in y
-!!        |               |on the last step.  This is the vector E in
-!!        |               |the description of the error control.  It is
-!!        |               |defined only on a successful return from
-!!        |               |_DLSODA_.  The base address LACOR is obtained by
-!!        |               |including in the user's program the
-!!        |               |following 2 lines:
-!!        |               |    COMMON /DLS001/ RLS(218), ILS(37)
-!!        |               |    LACOR = ILS(22)
+!! YH | 21 | the Nordsieck history array, of size NYH by (NQCUR + 1), where NYH is the initial value of NEQ.  For j = 0,1,...,NQCUR, column j+1 of YH contains HCUR\*\*j/factorial(j) times the j-th derivative of the interpolating polynomial currently representing the solution, evaluated at T = TCUR.
+!! ACOR | LACOR (from Common as noted) | array of size NEQ used for the accumulated corrections on each step, scaled on output to represent the estimated local error in y on the last step.  This is the vector E in the description of the error control.  It is defined only on a successful return from _DLSODA_.  The base address LACOR is obtained by including in the user's program the following 2 lines: COMMON /DLS001/ RLS(218), ILS(37) LACOR = ILS(22)
 !!
 !!-----------------------------------------------------------------------
 !!#### Part 2.  Other Routines Callable.
@@ -977,37 +830,11 @@ contains
 !!
 !!  Form of Call                | Function
 !!  --------------------------- | ---------------------------------------
-!!  CALL XSETUN(LUN)            | set the logical unit number, LUN, for
-!!                              | output of messages from _DLSODA_, if
-!!                              | the default is not desired.
-!!                              | The default value of LUN is 6.
-!!                              |
-!!  CALL XSETF(MFLAG)           | set a flag to control the printing of
-!!                              | messages by _DLSODA_.
-!!                              | MFLAG = 0 means do not print. (Danger:
-!!                              | This risks losing valuable information.)
-!!                              | MFLAG = 1 means print (the default).
-!!                              |
-!!                              | Either of the above calls may be made at
-!!                              | any time and will take effect immediately.
-!!                              |
-!!  CALL DSRCMA(RSAV,ISAV,JOB)  | saves and restores the contents of
-!!                              | the internal Common blocks used by
-!!                              | _DLSODA_ (see Part 3 below).
-!!                              | RSAV must be a real array of length 240
-!!                              | or more, and ISAV must be an integer
-!!                              | array of length 46 or more.
-!!                              | JOB=1 means save Common into RSAV/ISAV.
-!!                              | JOB=2 means restore Common from RSAV/ISAV.
-!!                              |    DSRCMA is useful if one is
-!!                              | interrupting a run and restarting
-!!                              | later, or alternating between two or
-!!                              | more problems solved with _DLSODA_.
-!!                              |
-!!  CALL DINTDY(,,,,,)          | provide derivatives of y, of various
-!!       (see below)            | orders, at a specified point t, if
-!!                              | desired.  It may be called only after
-!!                              | a successful return from _DLSODA_.
+!! CALL XSETUN(LUN) | set the logical unit number, LUN, for output of messages from _DLSODA_, if the default is not desired. The default value of LUN is 6.
+!! CALL XSETF(MFLAG) | set a flag to control the printing of messages by _DLSODA_. MFLAG = 0 means do not print. (Danger: This risks losing valuable information.) MFLAG = 1 means print (the default). Either of the above calls may be made at any time and will take effect immediately.
+!! CALL DSRCMA(RSAV,ISAV,JOB) | saves and restores the contents of the internal Common blocks used by _DLSODA_ (see Part 3 below). RSAV must be a real array of length 240 or more, and ISAV must be an integer array of length 46 or more. JOB=1 means save Common into RSAV/ISAV. JOB=2 means restore Common from RSAV/ISAV. DSRCMA is useful if one is interrupting a run and restarting later, or alternating between two or more problems solved with _DLSODA_.
+!! CALL DINTDY(,,,,,) | provide derivatives of y, of various
+!! (see below) | orders, at a specified point t, if desired.  It may be called only after a successful return from _DLSODA_.
 !!
 !!
 !! The detailed instructions for using DINTDY are as follows:
