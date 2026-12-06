@@ -28,9 +28,13 @@ Tests that check their results:
  + test_linalg.f90: the bundled BLAS/LINPACK subset in the ways ODEPACK does
    not use it (strides, transposed solves, banded pivoting, a singular
    matrix, the scaling of DNRM2).
+ + test_legacy_errors.f90: error returns of the original calling sequences
+   that the odepack module cannot reach (it sizes the work arrays itself):
+   DLSODES with RWORK too short for each stage of the sparse
+   preprocessing, and with a duplicate entry in IA, JA.
  + test_regressions.f90: regression tests for the bugs listed in
    ../docs/MODERNIZATION.md (with the original calling sequences, where the bugs
    were).
 
-Only the comparison tests and test_regressions use the original calling
-sequences (the internal module odepack_legacy).
+Only the comparison tests, test_legacy_errors and test_regressions use the
+original calling sequences (the internal module odepack_legacy).

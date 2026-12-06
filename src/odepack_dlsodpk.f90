@@ -1187,7 +1187,7 @@ recursive subroutine dlsodpk_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,
                                                  !! Input only.
     real(wp) :: avdim, ewti, h0, hmax, rcfl, rcfn, tolbad, tcrit, &
               & tolsf, tp
-    integer :: i, i1, ier, imxer, irfp, irt, kgo, leniw, leniwk, lenrw, lenwk, lenwm, lenyh, lf0, liwp, &
+    integer :: i, ier, imxer, irfp, irt, kgo, leniw, leniwk, lenrw, lenwk, lenwm, lenyh, lf0, liwp, &
              & lwp, lyhnew, ncfl0, ncfn0, niter, nli0, nni0, nnid, nstd, nwarn
     integer :: psol_error   !! the error number of the message for an error return from PSOL
     logical :: h_cut   !! H was cut so as not to pass TCRIT
@@ -1469,10 +1469,8 @@ recursive subroutine dlsodpk_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,
                                 !  If ISTATE = 3 and NG was changed, shift YH to its new location. ------
                                 lenyh = me%dls1%l*me%dls1%nyh
                                 if ( Lrw>=lyhnew-1+lenyh ) then
-                                    i1 = 1
-                                    if ( lyhnew>me%dls1%lyh ) i1 = -1
-                                    !X!call dcopy(lenyh,Rwork(dls1%lyh),i1,Rwork(lyhnew),i1)
-                                    Rwork(lyhnew:lyhnew+lenyh-1:i1) = Rwork(me%dls1%lyh:me%dls1%lyh+lenyh-1:i1) !X!
+                                    ! (the array assignment handles the overlap)
+                                    Rwork(lyhnew:lyhnew+lenyh-1) = Rwork(me%dls1%lyh:me%dls1%lyh+lenyh-1)
                                     me%dls1%lyh = lyhnew
                                 end if
                             end if

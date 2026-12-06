@@ -1149,7 +1149,7 @@ recursive subroutine dlsoda_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
 
     real(wp) :: ewti, h0, hmax, tolbad, &
               & tcrit, tolsf, tp
-    integer :: i, i1, imxer, irfp, irt, kgo, len1, len1c, len1n, len1s, &
+    integer :: i, imxer, irfp, irt, kgo, len1, len1c, len1n, len1s, &
              & len2, leniw, leniwc, lenrw, lenrwc, lenwm, lenyh, lf0, lyhnew, ml, mu
     logical :: h_cut   !! H was cut so as not to pass TCRIT
     logical :: ihit
@@ -1416,10 +1416,8 @@ recursive subroutine dlsoda_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                 !  If ISTATE = 3 and NG was changed, shift YH to its new location. ------
                 lenyh = me%dls1%l*me%dls1%nyh
                 if ( Lrw>=lyhnew-1+lenyh ) then
-                    i1 = 1
-                    if ( lyhnew>me%dls1%lyh ) i1 = -1
-                    !X!call dcopy(lenyh,Rwork(dls1%lyh),i1,Rwork(lyhnew),i1)
-                    Rwork(lyhnew:lyhnew+lenyh-1:i1) = Rwork(me%dls1%lyh:me%dls1%lyh+lenyh-1:i1) !X!
+                    ! (the array assignment handles the overlap)
+                    Rwork(lyhnew:lyhnew+lenyh-1) = Rwork(me%dls1%lyh:me%dls1%lyh+lenyh-1)
                     me%dls1%lyh = lyhnew
                 end if
             end if

@@ -21,6 +21,13 @@
 !!    the work space: the results depended on LRW. Checked: the Robertson
 !!    problem with MF = 222 and MAXORD changed (ISTATE = 3) gives the same
 !!    results with LRW = 5000 and LRW = 120.
+!! 5. DLSODAR and DLSODKR with ISTATE = 3 and NG increased must move YH
+!!    up in RWORK (to make room for the larger G arrays), but the array
+!!    copy that replaced DCOPY with a negative increment was an empty
+!!    slice, so YH was left where it was. Checked: y' = -y integrated to
+!!    t = 1 with NG = 1 (g = y - 0.5), stopping at the root t = ln 2, then
+!!    continued with NG = 2 (ISTATE = 3, g2 = y - 0.25, no root before
+!!    t = 1), gives y(1) = exp(-1).
 module regressions_problem
 use odepack_kinds, only: wp
 use odepack_callbacks, only: ode_f
@@ -28,7 +35,7 @@ implicit none
 private
 public :: wp
 real(wp), parameter, public :: troot = log(2.0_wp)
-public :: fdecay, gdecay, jac_dummy, jac_pk_dummy, jac_kr_dummy, psol_dummy, fdecay_n
+public :: fdecay, gdecay, gdecay2, jac_dummy, jac_pk_dummy, jac_kr_dummy, psol_dummy, fdecay_n
 public :: res_count, adda_unit, jac_is_dummy, frob, jac_es_dummy
 integer, public :: nres = 0          !! calls of res_count
 integer, public :: res_fail_at = -1  !! res_count returns IRES = 2 at this call
@@ -82,6 +89,13 @@ subroutine gdecay(neq, t, y, ng, gout)
     real(wp) :: t, y(*), gout(*)
     gout(1) = y(1) - 0.5_wp
 end subroutine gdecay
+subroutine gdecay2(neq, t, y, ng, gout)
+    !! NG = 1 or 2: roots at y = 0.5 and y = 0.25
+    integer :: neq(*), ng
+    real(wp) :: t, y(*), gout(*)
+    gout(1) = y(1) - 0.5_wp
+    if (ng > 1) gout(2) = y(1) - 0.25_wp
+end subroutine gdecay2
 subroutine jac_dummy(neq, t, y, ml, mu, pd, nrowpd)
     integer :: neq(*), ml, mu, nrowpd
     real(wp) :: t, y(*), pd(nrowpd, *)
@@ -119,6 +133,8 @@ call check_sqrtn('dlsodpk')
 call check_sqrtn('dlsodkr')
 call check_dprepi_res_error()
 call check_dlsodes_istate3()
+call check_ng_increase('dlsodar')
+call check_ng_increase('dlsodkr')
 if (nfail > 0) error stop 'test_regressions: FAILED'
 write (*, '(A)') 'test_regressions: all cases passed'
 
@@ -188,6 +204,31 @@ subroutine run(lrw, y, counts)
     end do
     counts = [iwork(11), iwork(13), istate]
 end subroutine run
+
+subroutine check_ng_increase(solver)
+    !! bug 5: ISTATE = 3 with NG increased moves YH
+    character(len=*), intent(in) :: solver
+    real(wp) :: y(1), t, tout, rwork(200)
+    integer :: iwork(100), istate, jroot(2), ng, k
+    real(wp), parameter :: rtol = 1.0e-10_wp, atol = 1.0e-12_wp
+    y = 1.0_wp; t = 0.0_wp; istate = 1; rwork = 0.0_wp; iwork = 0
+    tout = 1.0_wp
+    do k = 1, 2
+        ng = k   ! (NG may be changed only right after a root was found)
+        select case (solver)
+        case ('dlsodar')
+            call dlsodar(fdecay, [1], y, t, tout, 1, [rtol], [atol], 1, istate, 0, &
+                         rwork, size(rwork), iwork, size(iwork), jac_dummy, 2, gdecay2, ng, jroot)
+        case ('dlsodkr')
+            call dlsodkr(fdecay, [1], y, t, tout, 1, [rtol], [atol], 1, istate, 0, &
+                         rwork, size(rwork), iwork, size(iwork), jac_kr_dummy, psol_dummy, 10, &
+                         gdecay2, ng, jroot)
+        end select
+        if (k == 1 .and. (istate /= 3 .or. abs(t - troot) > 1.0e-8_wp)) exit
+    end do
+    call expect(solver//': ISTATE = 3 with NG increased moves YH', &
+                istate == 2 .and. t == 1.0_wp .and. abs(y(1) - exp(-1.0_wp)) < 1.0e-7_wp)
+end subroutine check_ng_increase
 
 subroutine check_sqrtn(solver)
     !! SQRTN and RSQRTN in double precision (bug 2)

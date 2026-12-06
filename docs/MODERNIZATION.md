@@ -653,8 +653,8 @@ Step 4d:
   late times in components below their tolerances.
 - `dlsodpk_test`, `dlsodkr_test`, `test_instances` and `test_threads` use
   the solver types; `heat_problem` gives the heat equation with both
-  interfaces. Only the comparison tests and `test_regressions` use the
-  original calling sequences.
+  interfaces. Only the comparison tests, `test_legacy_errors` and
+  `test_regressions` use the original calling sequences.
 - `fpm.toml`: `implicit-external = false`. Nothing in the project calls a
   procedure without an explicit interface.
 
@@ -858,6 +858,20 @@ the F77 code is needed.
    - **Fix:** LAPACK's constants.
    - **Tests:** `test/test_linalg.f90` (values near `huge` and `tiny`; it
      fails with the unfixed code). Found when building in single precision.
+
+3. **DLSODAR and DLSODKR did not move YH when NG was increased.**
+   - **Code:** with `ISTATE = 3` right after a root, NG may be changed, and
+     YH is then moved to its new place in RWORK (after the G arrays). The
+     original does this with `DCOPY(LENYH, RWORK(LYH), I1, RWORK(LYHNEW), I1)`,
+     with `I1 = -1` (copy backwards, for the overlap) when YH moves up. The
+     conversion replaced it with `RWORK(LYHNEW:LYHNEW+LENYH-1:I1) = ...`,
+     and with `I1 = -1` both sections are empty, so nothing was copied.
+   - **Effect:** after an increase of NG, the integration went on from
+     whatever was in RWORK at the new place (a decrease worked).
+   - **Fix:** a plain array assignment (which handles the overlap).
+   - **Tests:** `test/test_regressions.f90` (NG from 1 to 2 after a root;
+     it fails with the unfixed code). Found by the coverage report: the
+     harness never changes NG.
 
 ### Aliased arguments in the original code
 
