@@ -106,11 +106,11 @@ data itol/1/ , rtol/1.0d-3 , 1.0d-6/ , atol/1.0d-3 , 1.0d-6/
 ! Set the initial profile (for output purposes only).
       do i = 1 , n
          y(i) = zero
-      enddo
+      end do
       y(n14) = half
       do i = n14 + 1 , n34 - 1
          y(i) = one
-      enddo
+      end do
       y(n34) = half
 !
       write (lout,99001)
@@ -144,11 +144,11 @@ data itol/1/ , rtol/1.0d-3 , 1.0d-6/ , atol/1.0d-3 , 1.0d-6/
 ! Set the initial profile.
                   do i = 1 , n
                      y(i) = zero
-                  enddo
+                  end do
                   y(n14) = half
                   do i = n14 + 1 , n34 - 1
                      y(i) = one
-                  enddo
+                  end do
                   y(n34) = half
 !
                   t = tinit
@@ -183,7 +183,7 @@ data itol/1/ , rtol/1.0d-3 , 1.0d-6/ , atol/1.0d-3 , 1.0d-6/
                         nerr = nerr + 1
                         goto 10
                      endif
-                  enddo
+                  end do
                   write (lout,99007) mf , iw(11) , iw(12) , iw(13) ,    &
                                    & iw(17) , iw(18) , iw(20) , iw(21)
 !
@@ -205,10 +205,10 @@ data itol/1/ , rtol/1.0d-3 , 1.0d-6/ , atol/1.0d-3 , 1.0d-6/
                             &'  times local error tolerance.'/)
                      nerr = nerr + 1
                   endif
- 10            enddo
-            enddo
-         enddo
-      enddo
+ 10            end do
+            end do
+         end do
+      end do
 !
       write (lout,99010) nerr
 99010 format (///85('*')                                                &
@@ -238,8 +238,8 @@ integer :: jj , k , l , m
             k = k + 1
             ja(k) = m - 1
             jc(k) = m - 1
-         enddo
-      enddo
+         end do
+      end do
       ia(n+1) = 3*n + 1
       ic(n+1) = 3*n + 1
       ja(1) = n
@@ -286,7 +286,7 @@ data one/1.0d0/ , four/4.0d0/ , six/6.0d0/
       r(1) = r(1) - (fact4*v(1)+fact1*(v(2)+v(n)))
       do i = 2 , n - 1
          r(i) = r(i) - (fact4*v(i)+fact1*(v(i-1)+v(i+1)))
-      enddo
+      end do
       r(n) = r(n) - (fact4*v(n)+fact1*(v(1)+v(n-1)))
 end subroutine res
 
@@ -312,7 +312,7 @@ data two/2.0d0/
       do i = 2 , n - 1
          g(i) = r4d*(y(i-1)**2-y(i+1)**2)                               &
               & + eodsq*(y(i+1)-two*y(i)+y(i-1))
-      enddo
+      end do
 !
       g(n) = r4d*(y(n-1)**2-y(1)**2) + eodsq*(y(1)-two*y(n)+y(n-1))
 !
@@ -484,7 +484,7 @@ equivalence (y120h(1),y120(113))
          do i = 1 , 120
             ewt(i) = 1.0d0/ewt(i)
             y(i) = y(i) - y120(i)
-         enddo
+         end do
       else
 !
 ! Compute local error tolerance using correct y (n = 12).
@@ -494,7 +494,7 @@ equivalence (y120h(1),y120(113))
          do i = 1 , 12
             ewt(i) = 1.0d0/ewt(i)
             y(i) = y(i) - y12(i)
-         enddo
+         end do
       endif
 !
 ! Find weighted norm of the error.

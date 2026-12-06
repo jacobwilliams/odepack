@@ -87,7 +87,7 @@ data itol/1/ , tols/1.0d-3 , 1.0d-6/
       r6d = one/(six*dx)
       do i = 1 , ncomp
          eodsq(i) = eta(i)/dx**2
-      enddo
+      end do
       nip = nint - 1
       neq = ncomp*nip
       nm1 = nip - 1
@@ -165,7 +165,7 @@ data itol/1/ , tols/1.0d-3 , 1.0d-6/
                      goto 20
                   endif
 !
-               enddo
+               end do
 !
 ! Print final statistics.
                write (lout,99007) mf , iwork(11) , iwork(12) , iwork(13)&
@@ -188,9 +188,9 @@ data itol/1/ , tols/1.0d-3 , 1.0d-6/
                          &'  times local error tolerance.')
                   nerr = nerr + 1
                endif
- 20         enddo
-         enddo
-      enddo
+ 20         end do
+         end do
+      end do
 !
       write (lout,99010) nerr
 99010 format (//90('*')//'Run completed: ',i3,' errors encountered')
@@ -218,28 +218,28 @@ integer :: i , k , n14 , n34 , nip
       do k = 1 , n14 - 1
          do i = 1 , mb
             y(i,k) = zero
-         enddo
-      enddo
+         end do
+      end do
 !
       do i = 1 , mb
          y(i,n14) = half*amp(i)
-      enddo
+      end do
 !
       do k = n14 + 1 , n34 - 1
          do i = 1 , mb
             y(i,k) = amp(i)
-         enddo
-      enddo
+         end do
+      end do
 !
       do i = 1 , mb
          y(i,n34) = half*amp(i)
-      enddo
+      end do
 !
       do k = n34 + 1 , nip
          do i = 1 , mb
             y(i,k) = zero
-         enddo
-      enddo
+         end do
+      end do
 !
 end subroutine setic
 
@@ -292,7 +292,7 @@ data two/2.0d0/
       do i = 1 , mb
          dri = y(i,2) - y(i,1)
          g(i,1) = -r6d*(two*cc*y(i,2)+cr*dri) + eodsq(i)*(dri-y(i,1))
-      enddo
+      end do
 !
 ! interior points k = 2 to nip-1
       do k = 2 , nm1
@@ -304,8 +304,8 @@ data two/2.0d0/
             dri = y(i,k+1) - y(i,k)
             g(i,k) = -r6d*(cl*dli+two*cc*(dli+dri)+cr*dri) + eodsq(i)   &
                    & *(dri-dli)
-         enddo
-      enddo
+         end do
+      end do
 !
 ! right-most interior point (k = nip)
       cl = y(1,nm1) + y(2,nm1) + y(3,nm1)
@@ -314,7 +314,7 @@ data two/2.0d0/
          dli = y(i,nip) - y(i,nm1)
          g(i,nip) = -r6d*(cl*dli-two*cc*y(i,nm1)) - eodsq(i)            &
                   & *(y(i,nip)+dli)
-      enddo
+      end do
 !
 end subroutine gfun
 
@@ -342,17 +342,17 @@ data one/1.0d0/ , four/4.0d0/ , six/6.0d0/
 !
       do i = 1 , mb
          r(i,1) = r(i,1) - (aa4*v(i,1)+aa1*v(i,2))
-      enddo
+      end do
 !
       do k = 2 , nm1
          do i = 1 , mb
             r(i,k) = r(i,k) - (aa1*v(i,k-1)+aa4*v(i,k)+aa1*v(i,k+1))
-         enddo
-      enddo
+         end do
+      end do
 !
       do i = 1 , mb
          r(i,nip) = r(i,nip) - (aa1*v(i,nm1)+aa4*v(i,nip))
-      enddo
+      end do
 !
 end subroutine subav
 
@@ -380,18 +380,18 @@ data one/1.0d0/ , four/4.0d0/ , six/6.0d0/
       do k = 1 , nb
          do i = 1 , mb
             pa(i,i,k) = pa(i,i,k) + aa4
-         enddo
+         end do
          if ( k/=nb ) then
             do i = 1 , mb
                pb(i,i,k) = pb(i,i,k) + aa1
-            enddo
+            end do
          endif
          if ( k/=1 ) then
             do i = 1 , mb
                pc(i,i,k) = pc(i,i,k) + aa1
-            enddo
+            end do
          endif
-      enddo
+      end do
 !
 end subroutine addabt
 
@@ -433,10 +433,10 @@ data two/2.0d0/
          do i = 1 , mb
             pa(i,j,1) = paij
             pb(i,j,1) = pbij
-         enddo
+         end do
          pa(j,j,1) = pa(j,j,1) + terma - two*eodsq(j)
          pb(j,j,1) = pb(j,j,1) + termb + eodsq(j)
-      enddo
+      end do
 !
 ! interior points k = 2 to nip-1
       do k = 2 , nm1
@@ -456,12 +456,12 @@ data two/2.0d0/
                pa(i,j,k) = paij
                pb(i,j,k) = pbij
                pc(i,j,k) = pcij
-            enddo
+            end do
             pa(j,j,k) = pa(j,j,k) + terma - two*eodsq(j)
             pb(j,j,k) = pb(j,j,k) + termb + eodsq(j)
             pc(j,j,k) = pc(j,j,k) + termc + eodsq(j)
-         enddo
-      enddo
+         end do
+      end do
 !
 ! right-most interior point (k = nip)
       cl = y(1,nm1) + y(2,nm1) + y(3,nm1)
@@ -475,10 +475,10 @@ data two/2.0d0/
          do i = 1 , mb
             pa(i,j,nip) = paij
             pc(i,j,nip) = pcij
-         enddo
+         end do
          pa(j,j,nip) = pa(j,j,nip) + terma - two*eodsq(j)
          pc(j,j,nip) = pc(j,j,nip) + termc + eodsq(j)
-      enddo
+      end do
 !
 end subroutine jacbt
 
@@ -497,7 +497,7 @@ integer :: i , k
          write (lout,99001) i , (y(i,k),k=1,nip)
 !
 99001    format (' Values of PDE component i =',i3/15(7d12.4/))
-      enddo
+      end do
 !
 end subroutine edit
 
@@ -660,6 +660,6 @@ data zero/0.0d0/
          ae2 = abs(y(2,k)-u2(k))
          ae3 = abs(y(3,k)-u3(k))
          abermx = max(abermx,ae1,ae2,ae3)
-      enddo
+      end do
 !
 end subroutine maxerr

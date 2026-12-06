@@ -360,11 +360,11 @@ contains
 !!   NM1 = neq - 1
 !!   do i = 1,neq
 !!      y(i) = 0.0
-!!   enddo
+!!   end do
 !!   y(11) = 0.5
 !!   do i = 12,30
 !!      y(i) = 1.0
-!!   enddo
+!!   end do
 !!   y(31) = 0.5
 !!   t = 0.0
 !!   tout = 0.1
@@ -382,7 +382,7 @@ contains
 !!      else
 !!         tout = tout + 0.1
 !!      endif
-!!   enddo
+!!   end do
 !!   write (6,99030) (y(i),i=1,neq)
 !!   99030 format (/' Final solution values..'/8(5D12.4/))
 !!   write (6,99040) iw(17),iw(18),iw(11),iw(12),iw(13)
@@ -408,7 +408,7 @@ contains
 !!   G(1) = R4D*(Y(N)**2-Y(2)**2) + EODsq*(Y(2)-2.0*Y(1)+Y(N))
 !!   do i = 2,NM1
 !!      G(i) = R4D*(Y(i-1)**2-Y(i+1)**2) + EODsq*(Y(i+1)-2.0*Y(i)+Y(i-1))
-!!   enddo
+!!   end do
 !!   G(N) = R4D*(Y(NM1)**2-Y(1)**2) + EODsq*(Y(1)-2.0*Y(N)+Y(NM1))
 !!end subroutine gfun
 !!
@@ -431,7 +431,7 @@ contains
 !!   R(1) = R(1) - (S(N)+4.0*S(1)+S(2))/6.0
 !!   do i = 2,NM1
 !!      R(i) = R(i) - (S(i-1)+4.0*S(i)+S(i+1))/6.0
-!!   enddo
+!!   end do
 !!   R(N) = R(N) - (S(NM1)+4.0*S(N)+S(1))/6.0
 !!end subroutine resid
 !!
@@ -1927,7 +1927,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                 call illegal_input()
                                 return
                             endif
-                        enddo
+                        end do
                         ! -----------------------------------------------------------------------
                         !  Compute required work array lengths, as far as possible, and test
                         !  these against LRW and LIW.  Then set tentative pointers for work
@@ -2028,13 +2028,13 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                             !  Load the initial value vector in YH.----------------------------------
                             do i = 1, me%dls1%n
                                 Rwork(i+me%dls1%lyh-1) = Y(i)
-                            enddo
+                            end do
                             if ( Istate==1 ) then
                                 !  Initial dy/dt was supplied.  Load it into YH (LYD0 points to YH(*,2).)
                                 lyd0 = me%dls1%lyh + me%dls1%nyh
                                 do i = 1, me%dls1%n
                                     Rwork(i+lyd0-1) = Ydoti(i)
-                                enddo
+                                end do
                             endif
                             !  Load and invert the EWT array.  (H is temporarily set to 1.0.)--------
                             call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
@@ -2044,7 +2044,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                     return
                                 endif
                                 Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-                            enddo
+                            end do
                             !  Call DIPREPI and DPREPI to do sparse matrix preprocessing.------------
                             me%dls1%lacor = min(me%dls1%lacor,Lrw)
                             call diprepi(me,Neq,Y,Ydoti,Rwork,Lrw,Iwork(lia),Iwork(lja),Iwork(lic),Iwork(ljc),ipflag)
@@ -2165,7 +2165,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         if ( Itol>2 ) then
                                             do i = 1, me%dls1%n
                                                 tol = max(tol,Rtol(i))
-                                            enddo
+                                            end do
                                         endif
                                         if ( tol<=0.0_wp ) then
                                             atoli = Atol(1)
@@ -2173,7 +2173,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                                 if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                                 ayi = abs(Y(i))
                                                 if ( ayi/=0.0_wp ) tol = max(tol,atoli/ayi)
-                                            enddo
+                                            end do
                                         endif
                                         tol = max(tol,100.0_wp*me%dls1%uround)
                                         tol = min(tol,0.001_wp)
@@ -2191,7 +2191,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                 me%dls1%h = h0
                                 do i = 1, me%dls1%n
                                     Rwork(i+lyd0-1) = h0*Rwork(i+lyd0-1)
-                                enddo
+                                end do
                                 first_step = .true.   ! (skip Block D, and the EWT update before the first step)
                             endselect
                         else
@@ -2211,12 +2211,12 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                 do i = lyhn, imax
                                     j = imax + lyhn - i
                                     Rwork(j) = Rwork(j+lyhd)
-                                enddo
+                                end do
                             endif
                             if ( lyhd>0 ) then
                                 do i = lyhn, imax
                                     Rwork(i) = Rwork(i+lyhd)
-                                enddo
+                                end do
                             endif
                             me%dls1%lyh = lyhn
                             Iwork(22) = me%dls1%lyh
@@ -2229,7 +2229,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         return
                                     endif
                                     Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-                                enddo
+                                end do
                             endif
                             !  DIPREPI and DPREPI do sparse matrix preprocessing. -------------------
                             me%dls1%lsavf = min(me%dls1%lsavf,Lrw)
@@ -2276,7 +2276,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                     !  MAXORD was reduced below NQ.  Copy YH(*,MAXORD+2) into YDOTI. --------
                                     do i = 1, me%dls1%n
                                         Ydoti(i) = Rwork(i+me%dls1%lsavf-1)
-                                    enddo
+                                    end do
                                 endif
                                 if ( me%dls1%n/=me%dls1%nyh ) then
                                     !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
@@ -2285,7 +2285,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                     if ( i1<=i2 ) then
                                         do i = i1, i2
                                             Rwork(i) = 0.0_wp
-                                        enddo
+                                        end do
                                     endif
                                 endif
                             endselect
@@ -2414,7 +2414,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                     else
                         Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
                     endif
-                enddo
+                end do
             endif
         endif
         first_step = .false.
@@ -2569,7 +2569,7 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
         ! -----------------------------------------------------------------------
         call return_at_tn()
         return
-    enddo STEP
+    end do STEP
 
 contains
 
@@ -2577,7 +2577,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
             if ( ihit ) T = tcrit
@@ -2613,7 +2613,7 @@ contains
                 big = size
                 imxer = i
             endif
-        enddo
+        end do
         Iwork(16) = imxer
         !  Compute residual if relevant. ----------------------------------------
         call error_return_with_ydoti()
@@ -2625,7 +2625,7 @@ contains
         do i = 1, me%dls1%n
             Rwork(i+me%dls1%lsavf-1) = Rwork(i+lyd0-1)/me%dls1%h
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         ires = 1
         call me%call_ode_res(Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
         me%dls1%nfe = me%dls1%nfe + 1
@@ -2642,7 +2642,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         call error_outputs()
     end subroutine error_return
 

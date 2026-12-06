@@ -362,7 +362,7 @@ contains
 !!      else
 !!         tout = tout*10.
 !!      endif
-!!   enddo
+!!   end do
 !!   write (6,99030) iwork(11),iwork(12),iwork(13)
 !!   99030 format (/' No. steps =',i4,'  No. r-s =',i4,'  No. J-s =',i4)
 !!
@@ -1705,7 +1705,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                     call illegal_input()
                                     return
                                 endif
-                            enddo
+                            end do
                             if ( Istate<=1 ) then
                                 ! -----------------------------------------------------------------------
                                 !  Block C.
@@ -1745,7 +1745,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                     do i = 1, me%dls1%n
                                         Rwork(i+me%dls1%lyh-1) = Y(i)
                                         Rwork(i+lyd0-1) = Ydoti(i)
-                                    enddo
+                                    end do
                                 else
                                     !  DLSODI must compute initial dy/dt (LYD0 points to YH(*,2)). ----------
 
@@ -1773,7 +1773,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                     else
                                         do i = 1, me%dls1%n
                                             Rwork(i+me%dls1%lyh-1) = Y(i)
-                                        enddo
+                                        end do
                                     endif
                                 endif
                                 !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
@@ -1790,7 +1790,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                     else
                                         Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
                                     endif
-                                enddo
+                                end do
                                 ! -----------------------------------------------------------------------
                                 !  The coding below computes the step size, H0, to be attempted on the
                                 !  first step, unless the user has supplied a value for this.
@@ -1820,7 +1820,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                         if ( Itol>2 ) then
                                             do i = 1, me%dls1%n
                                                 tol = max(tol,Rtol(i))
-                                            enddo
+                                            end do
                                         endif
                                         if ( tol<=0.0_wp ) then
                                             atoli = Atol(1)
@@ -1828,7 +1828,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                                 if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                                 ayi = abs(Y(i))
                                                 if ( ayi/=0.0_wp ) tol = max(tol,atoli/ayi)
-                                            enddo
+                                            end do
                                         endif
                                         tol = max(tol,100.0_wp*me%dls1%uround)
                                         tol = min(tol,0.001_wp)
@@ -1846,7 +1846,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                 me%dls1%h = h0
                                 do i = 1, me%dls1%n
                                     Rwork(i+lyd0-1) = h0*Rwork(i+lyd0-1)
-                                enddo
+                                end do
                                 first_step = .true.   ! (skip Block D, and the EWT update before the first step)
                             else
                                 !  If ISTATE = 3, set flag to signal parameter changes to DSTODI. -------
@@ -1855,7 +1855,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                     !  MAXORD was reduced below NQ.  Copy YH(*,MAXORD+2) into YDOTI.---------
                                     do i = 1, me%dls1%n
                                         Ydoti(i) = Rwork(i+me%dls1%lwm-1)
-                                    enddo
+                                    end do
                                 endif
                                 !  Reload WM(1) = RWORK(lWM), since lWM may have changed. ---------------
                                 Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
@@ -1866,7 +1866,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                     if ( i1<=i2 ) then
                                         do i = i1, i2
                                             Rwork(i) = 0.0_wp
-                                        enddo
+                                        end do
                                     endif
                                 endif
                             endif
@@ -1995,7 +1995,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                     else
                         Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
                     endif
-                enddo
+                end do
             endif
         endif
         first_step = .false.
@@ -2136,7 +2136,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
         ! -----------------------------------------------------------------------
         call return_at_tn()
         return
-    enddo STEP
+    end do STEP
 
 contains
 
@@ -2144,7 +2144,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
             if ( ihit ) T = tcrit
@@ -2175,7 +2175,7 @@ contains
                 big = size
                 imxer = i
             endif
-        enddo
+        end do
         Iwork(16) = imxer
         ! Compute residual if relevant. ----------------------------------------
         call error_return_with_ydoti()
@@ -2187,7 +2187,7 @@ contains
         do i = 1, me%dls1%n
             Rwork(i+me%dls1%lsavf-1) = Rwork(i+lyd0-1)/me%dls1%h
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         ires = 1
         call me%call_ode_res(Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
         me%dls1%nfe = me%dls1%nfe + 1
@@ -2204,7 +2204,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         call error_outputs()
     end subroutine error_return
 

@@ -80,7 +80,7 @@ recursive subroutine datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,W)
 
     do i = 1, me%dls1%n
         Y(i) = W(i) + P(i)*rpnrm
-    enddo
+    end do
 
     call me%call_ode_f(Neq,me%dls1%tn,Y,Wk)
 
@@ -91,7 +91,7 @@ recursive subroutine datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,W)
 
     do i = 1, me%dls1%n
         W(i) = P(i) - fac*(Wk(i)-Savf(i))
-    enddo
+    end do
 
 end subroutine datp
 
@@ -196,7 +196,7 @@ recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,Z,Vtem,wpre,Iwp,Hl0,Jpre,Ier
     !  Set VTEM = D * V.
     do i = 1, me%dls1%n
         Vtem(i) = V(i)/Wght(i)
-    enddo
+    end do
 
     Ier = 0
 
@@ -211,7 +211,7 @@ recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,Z,Vtem,wpre,Iwp,Hl0,Jpre,Ier
         !  Calculate L-2 norm of (D-inverse) * VTEM.
         do i = 1, me%dls1%n
             Z(i) = Vtem(i)*Wght(i)
-        enddo
+        end do
 
         tempn = dnrm2(me%dls1%n,Z,1)
         rnorm = 1.0_wp/tempn
@@ -222,7 +222,7 @@ recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,Z,Vtem,wpre,Iwp,Hl0,Jpre,Ier
 
         do i = 1, me%dls1%n
             Y(i) = Z(i) + Vtem(i)*rnorm
-        enddo
+        end do
 
         fac = Hl0*tempn
     else
@@ -233,7 +233,7 @@ recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,Z,Vtem,wpre,Iwp,Hl0,Jpre,Ier
 
         do i = 1, me%dls1%n
             Y(i) = Z(i) + Vtem(i)
-        enddo
+        end do
 
         fac = Hl0
     endif
@@ -247,10 +247,10 @@ recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,Z,Vtem,wpre,Iwp,Hl0,Jpre,Ier
     !  Set Z = (identity - hl0*Jacobian) * VTEM, using difference quotient.
     do i = 1, me%dls1%n
         Z(i) = Ftem(i) - Savf(i)
-    enddo
+    end do
     do i = 1, me%dls1%n
         Z(i) = Vtem(i) - fac*Z(i)
-    enddo
+    end do
 
     !  Apply inverse of left preconditioner to Z, if nontrivial.
     if ( Jpre/=0 .and. Jpre/=2 ) then
@@ -262,7 +262,7 @@ recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,Z,Vtem,wpre,Iwp,Hl0,Jpre,Ier
     !  Apply D-inverse to Z and return.
     do i = 1, me%dls1%n
         Z(i) = Z(i)*Wght(i)
-    enddo
+    end do
 
 end subroutine datv
 
@@ -351,7 +351,7 @@ recursive subroutine dorthog(Vnew,V,Hes,N,Ll,Ldhes,Kmp,Snormw)
         Hes(i,Ll) = ddot(N,V(1,i),1,Vnew,1)
         tem = -Hes(i,Ll)
         call daxpy(N,tem,V(1,i),1,Vnew,1)
-    enddo
+    end do
     !-----------------------------------------------------------------------
     !  Compute SNORMW = norm of VNEW.
     !  If VNEW is small compared to its input value (in norm), then
@@ -369,7 +369,7 @@ recursive subroutine dorthog(Vnew,V,Hes,N,Ll,Ldhes,Kmp,Snormw)
             call daxpy(N,tem,V(1,i),1,Vnew,1)
             sumdsq = sumdsq + tem**2
         endif
-    enddo
+    end do
     if ( sumdsq==0.0_wp ) return
     arg = max(0.0_wp,Snormw**2-sumdsq)
     Snormw = sqrt(arg)
@@ -471,7 +471,7 @@ recursive subroutine dhefa(A,Lda,N,Ipvt,Info,Job)
                     A(km1,N) = t
                 endif
                 A(k,N) = A(k,N) + A(k,km1)*t
-            enddo
+            end do
         endif
         !
         !  Complete update of factorization by decomposing last 2x2 block.
@@ -560,9 +560,9 @@ recursive subroutine dhefa(A,Lda,N,Ipvt,Info,Job)
                             A(k,j) = t
                         endif
                         call daxpy(N-k,t,A(k+1,k),1,A(k+1,j),1)
-                    enddo
+                    end do
                 endif
-            enddo
+            end do
         endif
         Ipvt(N) = N
         if ( A(N,N)==0.0_wp ) Info = N
@@ -630,7 +630,7 @@ recursive subroutine dhesl(A,Lda,N,Ipvt,B)
                 B(k) = t
             endif
             B(k+1) = B(k+1) + t*A(k+1,k)
-        enddo
+        end do
     endif
     !
     !         Now solve  U*x = y
@@ -640,7 +640,7 @@ recursive subroutine dhesl(A,Lda,N,Ipvt,B)
         B(k) = B(k)/A(k,k)
         t = -B(k)
         call daxpy(k-1,t,A(1,k),1,B(1),1)
-    enddo
+    end do
 end subroutine dhesl
 
 !-----------------------------------------------------------------------
@@ -723,7 +723,7 @@ recursive subroutine dheqr(A,Lda,N,Q,Info,Ijob)
             s = Q(i+1)
             A(k,N) = c*t1 - s*t2
             A(k+1,N) = s*t1 + c*t2
-        enddo
+        end do
         !
         !  Complete update of decomposition by forming last Givens rotation,
         !  and multiplying it times the column vector (A(N,N), A(N+1,N)).
@@ -772,7 +772,7 @@ recursive subroutine dheqr(A,Lda,N,Q,Info,Ijob)
                     s = Q(i+1)
                     A(j,k) = c*t1 - s*t2
                     A(j+1,k) = s*t1 + c*t2
-                enddo
+                end do
             endif
             !
             !            Compute Givens components c and s
@@ -796,7 +796,7 @@ recursive subroutine dheqr(A,Lda,N,Q,Info,Ijob)
             Q(iq+1) = s
             A(k,k) = c*t1 - s*t2
             if ( A(k,k)==0.0_wp ) Info = k
-        enddo
+        end do
         return
     endif
 end subroutine dheqr
@@ -864,7 +864,7 @@ recursive subroutine dhels(A,Lda,N,Q,B)
         t2 = B(kp1)
         B(k) = c*t1 - s*t2
         B(kp1) = s*t1 + c*t2
-    enddo
+    end do
     !
     !         Now solve  R*x = Q*b.
     !
@@ -873,7 +873,7 @@ recursive subroutine dhels(A,Lda,N,Q,B)
         B(k) = B(k)/A(k,k)
         t = -B(k)
         call daxpy(k-1,t,A(1,k),1,B(1),1)
-    enddo
+    end do
 end subroutine dhels
 
 !-----------------------------------------------------------------------
@@ -1036,7 +1036,7 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
     !-----------------------------------------------------------------------
     do i = 1 , N
         V(i,1) = B(i)*Wght(i)
-    enddo
+    end do
     bnrm0 = dnrm2(N,V,1)
     bnrm = bnrm0
     IFDELTA: if ( bnrm0>Delta ) then
@@ -1054,7 +1054,7 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
             !  Calculate norm of scaled vector V(*,1) and normalize it. -------------
             do i = 1 , N
                 V(i,1) = B(i)*Wght(i)
-            enddo
+            end do
             bnrm = dnrm2(N,V,1)
             Delta = Delta*(bnrm/bnrm0)
         endif
@@ -1064,8 +1064,8 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
         do j = 1 , Maxl
             do i = 1 , Maxl
                 Hes(i,j) = 0.0_wp
-            enddo
-        enddo
+            end do
+        end do
         !-----------------------------------------------------------------------
         !  Main loop on LL = l to compute the vectors V(*,2) to V(*,MAXL).
         !  The running product PROD is needed for the convergence test.
@@ -1117,7 +1117,7 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
             Hes(ll+1,ll) = snormw
             tem = 1.0_wp/snormw
             call dscal(N,tem,V(1,ll+1),1)
-        enddo
+        end do
         !-----------------------------------------------------------------------
         !  l has reached MAXL without passing the convergence test:
         !  If RHO is not too large, compute a solution anyway and return with
@@ -1135,7 +1135,7 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
     elseif ( Mnewt>0 ) then
         do i = 1 , N
             X(i) = 0.0_wp
-        enddo
+        end do
         return
     else
         !X!call dcopy(N,B,1,X,1)
@@ -1157,18 +1157,18 @@ contains
         ll = Liom
         do k = 1 , ll
             B(k) = 0.0_wp
-        enddo
+        end do
         B(1) = bnrm
         call dhesl(Hes,Maxl,ll,Ipvt,B)
         do k = 1 , N
             X(k) = 0.0_wp
-        enddo
+        end do
         do i = 1 , ll
             call daxpy(N,B(i),V(1,i),1,X,1)
-        enddo
+        end do
         do i = 1 , N
             X(i) = X(i)/Wght(i)
-        enddo
+        end do
         if ( Jpre<=1 ) return
         call me%call_krylov_psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,X,2,ier)
         Npsl = Npsl + 1
@@ -1366,7 +1366,7 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
     !-----------------------------------------------------------------------
     do i = 1 , N
         V(i,1) = B(i)*Wght(i)
-    enddo
+    end do
 
     bnrm0 = dnrm2(N,V,1)
     bnrm = bnrm0
@@ -1388,7 +1388,7 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
             !  Calculate norm of scaled vector V(*,1) and normalize it. -------------
             do i = 1 , N
                 V(i,1) = B(i)*Wght(i)
-            enddo
+            end do
             bnrm = dnrm2(N,V,1)
             Delta = Delta*(bnrm/bnrm0)
         endif
@@ -1398,8 +1398,8 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
         do j = 1 , Maxl
             do i = 1 , Maxlp1
                 Hes(i,j) = 0.0_wp
-            enddo
-        enddo
+            end do
+        end do
         !-----------------------------------------------------------------------
         !  Main loop to compute the vectors V(*,2) to V(*,MAXL).
         !  The running product PROD is needed for the convergence test.
@@ -1448,15 +1448,15 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
                         c = Q(i2-1)
                         do k = 1 , N
                             Dl(k) = s*Dl(k) + c*V(k,ip1)
-                        enddo
-                    enddo
+                        end do
+                    end do
                 endif
                 s = Q(2*ll)
                 c = Q(2*ll-1)/snormw
                 llp1 = ll + 1
                 do k = 1 , N
                     Dl(k) = s*Dl(k) + c*V(k,llp1)
-                enddo
+                end do
                 dlnrm = dnrm2(N,Dl,1)
                 rho = rho*dlnrm
             endif
@@ -1474,7 +1474,7 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
             !-----------------------------------------------------------------------
             tem = 1.0_wp/snormw
             call dscal(N,tem,V(1,ll+1),1)
-        enddo
+        end do
         if ( rho<=1.0_wp ) then
             Iflag = 1
             call approximate()
@@ -1487,7 +1487,7 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
     elseif ( Mnewt>0 ) then
         do i = 1 , N
             X(i) = 0.0_wp
-        enddo
+        end do
         return
     else
         !X!call dcopy(N,B,1,X,1)
@@ -1510,18 +1510,18 @@ contains
         llp1 = ll + 1
         do k = 1 , llp1
             B(k) = 0.0_wp
-        enddo
+        end do
         B(1) = bnrm
         call dhels(Hes,Maxlp1,ll,Q,B)
         do k = 1 , N
             X(k) = 0.0_wp
-        enddo
+        end do
         do i = 1 , ll
             call daxpy(N,B(i),V(1,i),1,X,1)
-        enddo
+        end do
         do i = 1 , N
             X(i) = X(i)/Wght(i)
-        enddo
+        end do
         if ( Jpre<=1 ) return
         call me%call_krylov_psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,X,2,ier)
         Npsl = Npsl + 1
@@ -1676,7 +1676,7 @@ recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,Np
     Lpcg = 0
     do i = 1 , N
         X(i) = 0.0_wp
-    enddo
+    end do
     bnrm = dvnorm(N,R,Wght)
     !  Test for immediate return with X = 0 or X = b. -----------------------
     if ( bnrm>Delta ) then
@@ -1721,7 +1721,7 @@ recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,Np
             beta = ztr/ztr0
             do i = 1 , N
                 P(i) = Z(i) + beta*P(i)
-            enddo
+            end do
         endif
         !-----------------------------------------------------------------------
         !   Call DATP to compute A*p and return the answer in W.
@@ -1745,7 +1745,7 @@ recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,Np
             if ( rnrm<=bnrm .and. Mnewt==0 ) Iflag = 1
             exit INFINITE
         endif
-    enddo INFINITE
+    end do INFINITE
 end subroutine dpcg
 
 !-----------------------------------------------------------------------
@@ -1883,7 +1883,7 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,N
     Lpcg = 0
     do i = 1 , N
         X(i) = 0.0_wp
-    enddo
+    end do
     bnrm = dvnorm(N,R,Wght)
     !  Test for immediate return with X = 0 or X = b. -----------------------
     if ( bnrm>Delta ) then
@@ -1918,7 +1918,7 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,N
         ztr = 0.0_wp
         do i = 1 , N
             ztr = ztr + Z(i)*R(i)*Wght(i)**2
-        enddo
+        end do
         if ( Lpcg/=1 ) then
             if ( ztr0==0.0_wp ) then
                 !-----------------------------------------------------------------------
@@ -1930,7 +1930,7 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,N
             beta = ztr/ztr0
             do i = 1 , N
                 P(i) = Z(i) + beta*P(i)
-            enddo
+            end do
         else
             !X!call dcopy(N,Z,1,P,1)
             P(1:N) = Z(1:N) !X!
@@ -1943,7 +1943,7 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,N
         ptw = 0.0_wp
         do i = 1 , N
             ptw = ptw + P(i)*W(i)*Wght(i)**2
-        enddo
+        end do
         if ( ptw==0.0_wp ) then
             !-----------------------------------------------------------------------
             !  This block handles division by zero errors.
@@ -1958,7 +1958,7 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,N
         rnrm = dvnorm(N,R,Wght)
         if ( rnrm<=Delta ) return
         if ( Lpcg>=Maxl ) exit INFINITE
-    enddo INFINITE
+    end do INFINITE
     Iflag = 2
     if ( rnrm<=1.0_wp ) Iflag = 1
     if ( rnrm<=bnrm .and. Mnewt==0 ) Iflag = 1
@@ -2091,7 +2091,7 @@ recursive subroutine dusol(me,Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,Npsl,X,wpre
     elseif ( Mnewt>0 ) then
         do i = 1 , N
             X(i) = 0.0_wp
-        enddo
+        end do
         return
     else
         !X!call dcopy(N,B,1,X,1)

@@ -1761,7 +1761,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         call illegal_input()
                                         return
                                     endif
-                                enddo
+                                end do
                                 !  Load SQRT(N) and its reciprocal in Common. ---------------------------
                                 me%dlpk%sqrtn = sqrt(real(me%dls1%n, wp))
                                 me%dlpk%rsqrtn = 1.0_wp/me%dlpk%sqrtn
@@ -1813,7 +1813,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     !  Load the initial value vector in YH. ---------------------------------
                                     do i = 1, me%dls1%n
                                         Rwork(i+me%dls1%lyh-1) = Y(i)
-                                    enddo
+                                    end do
                                     !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
                                     me%dls1%nq = 1
                                     me%dls1%h = 1.0_wp
@@ -1828,7 +1828,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         else
                                             Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
                                         endif
-                                    enddo
+                                    end do
                                     if ( h0==0.0_wp ) then
                                         !  Call DLHIN to set initial step size H0 to be attempted. --------------
                                         call dlhin(me,Neq,me%dls1%n,T,Rwork(me%dls1%lyh),Rwork(lf0),Tout,me%dls1%uround, &
@@ -1849,7 +1849,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     me%dls1%h = h0
                                     do i = 1, me%dls1%n
                                         Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
-                                    enddo
+                                    end do
                                     !  Check for a zero of g at T. ------------------------------------------
                                     me%dlsr%irfnd = 0
                                     me%dlsr%toutc = Tout
@@ -1873,7 +1873,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         !  MAXORD was reduced below NQ.  Copy YH(*,MAXORD+2) into SAVF. ---------
                                         do i = 1, me%dls1%n
                                             Rwork(i+me%dls1%lsavf-1) = Rwork(i+me%dls1%lwm-1)
-                                        enddo
+                                        end do
                                     endif
                                     if ( me%dls1%n/=me%dls1%nyh ) then
                                         !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
@@ -1882,7 +1882,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         if ( i1<=i2 ) then
                                             do i = i1, i2
                                                 Rwork(i) = 0.0_wp
-                                            enddo
+                                            end do
                                         endif
                                     endif
                                 endif
@@ -2089,7 +2089,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                     else
                         Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
                     endif
-                enddo
+                end do
             endif
         endif
         first_step = .false.
@@ -2136,7 +2136,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         big = size
                         imxer = i
                     endif
-                enddo
+                end do
                 Iwork(16) = imxer
                 call error_return()
                 return
@@ -2252,7 +2252,7 @@ recursive subroutine dlsodkr(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
         ! -----------------------------------------------------------------------
         call return_at_tn()
         return
-    enddo STEP
+    end do STEP
 
 contains
 
@@ -2260,7 +2260,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
             if ( ihit ) T = tcrit
@@ -2293,7 +2293,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         T = me%dls1%tn
         Rwork(11) = me%dls1%hu
         Rwork(12) = me%dls1%h

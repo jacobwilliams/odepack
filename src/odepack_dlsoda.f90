@@ -257,7 +257,7 @@ contains
 !!       else
 !!          tout = tout*10.
 !!       endif
-!!    enddo
+!!    end do
 !!    write (6,99030) iwork(11),iwork(12),iwork(13),iwork(19),        &
 !!                  & rwork(15)
 !!    99030 format (/' No. steps =',i4,'  No. f-s =',i4,'  No. J-s =',      &
@@ -1555,7 +1555,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 Istate = -3
                 return
             endif
-        enddo
+        end do
         if ( Istate==1 ) then
             ! -----------------------------------------------------------------------
             !  Block C.
@@ -1598,7 +1598,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             !  Load the initial value vector in YH. ---------------------------------
             do i = 1, me%dls1%n
                 Rwork(i+me%dls1%lyh-1) = Y(i)
-            enddo
+            end do
             !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
             me%dls1%nq = 1
             me%dls1%h = 1.0_wp
@@ -1612,7 +1612,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     return
                 endif
                 Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-            enddo
+            end do
             ! -----------------------------------------------------------------------
             !  The coding below computes the step size, H0, to be attempted on the
             !  first step, unless the user has supplied a value for this.
@@ -1645,7 +1645,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 if ( Itol>2 ) then
                     do i = 1, me%dls1%n
                         tol = max(tol,Rtol(i))
-                    enddo
+                    end do
                 endif
                 if ( tol<=0.0_wp ) then
                     atoli = Atol(1)
@@ -1653,7 +1653,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                         if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                         ayi = abs(Y(i))
                         if ( ayi/=0.0_wp ) tol = max(tol,atoli/ayi)
-                    enddo
+                    end do
                 endif
                 tol = max(tol,100.0_wp*me%dls1%uround)
                 tol = min(tol,0.001_wp)
@@ -1670,7 +1670,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             me%dls1%h = h0
             do i = 1, me%dls1%n
                 Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
-            enddo
+            end do
             first_step = .true.   ! (skip Block D, and the EWT update before the first step)
         else
             !  If ISTATE = 3, set flag to signal parameter changes to DSTODA. -------
@@ -1682,7 +1682,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 if ( i1<=i2 ) then
                     do i = i1, i2
                         Rwork(i) = 0.0_wp
-                    enddo
+                    end do
                 endif
             endif
         endif
@@ -1827,7 +1827,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     else
                         Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
                     endif
-                enddo
+                end do
             endif
         endif
         first_step = .false.
@@ -1980,7 +1980,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
         ! -----------------------------------------------------------------------
         call return_at_tn()
         return
-    enddo STEP
+    end do STEP
 
 contains
 
@@ -1988,7 +1988,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
             if ( ihit ) T = tcrit
@@ -2039,7 +2039,7 @@ contains
                 big = size
                 imxer = i
             endif
-        enddo
+        end do
         Iwork(16) = imxer
         !  Set Y vector, T, and optional outputs. -------------------------------
         call error_return()
@@ -2049,7 +2049,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         T = me%dls1%tn
         Rwork(11) = me%dls1%hu
         Rwork(12) = me%dls1%h

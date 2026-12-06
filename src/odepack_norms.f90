@@ -45,7 +45,7 @@ pure recursive function dvnorm (n, v, w)
     sum = 0.0_wp
     do i = 1,n
         sum = sum + (v(i)*w(i))**2
-    enddo
+    end do
     dvnorm = sqrt(sum/n)
 
 end function dvnorm
@@ -69,7 +69,7 @@ pure recursive function dmnorm (n, v, w)
 
     do i = 1,n
         vm = max(vm,abs(v(i))*w(i))
-    enddo
+    end do
 
     dmnorm = vm
 end function dmnorm
@@ -95,9 +95,9 @@ pure recursive function dfnorm (n, a, w)
         sum = 0.0_wp
         do j = 1,n
             sum = sum + abs(a(i,j))/w(j)
-        enddo
+        end do
         an = max(an,sum*w(i))
-    enddo
+    end do
     dfnorm = an
 end function dfnorm
 
@@ -134,10 +134,10 @@ pure recursive function dbnorm (n, a, nra, ml, mu, w)
 
         do j = jlo,jhi
             sum = sum + abs(a(i1-j,j))/w(j)
-        enddo
+        end do
 
         an = max(an,sum*w(i))
-    enddo
+    end do
 
     dbnorm = an
 
@@ -192,19 +192,19 @@ recursive subroutine dewset(N,Itol,Rtol,Atol,Ycur,Ewt)
     case (2)
         do i = 1 , N
             Ewt(i) = Rtol(1)*abs(Ycur(i)) + Atol(i)
-        enddo
+        end do
     case (3)
         do i = 1 , N
             Ewt(i) = Rtol(i)*abs(Ycur(i)) + Atol(1)
-        enddo
+        end do
     case (4)
         do i = 1 , N
             Ewt(i) = Rtol(i)*abs(Ycur(i)) + Atol(i)
-        enddo
+        end do
     case default
         do i = 1 , N
             Ewt(i) = Rtol(1)*abs(Ycur(i)) + Atol(1)
-        enddo
+        end do
     endselect
 end subroutine dewset
 

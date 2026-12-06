@@ -90,7 +90,7 @@ data lout/6/ , tout1/16.921743d0/ , dtout/17.341162d0/
             endif
             if ( iout==1 ) tout = tout + dtout0
             if ( iout>1 ) tout = tout + dtout1
-         enddo
+         end do
          if ( istate<0 ) nerr = nerr + 1
          nst = iwork(11)
          nfe = iwork(12)
@@ -105,7 +105,7 @@ data lout/6/ , tout1/16.921743d0/ , dtout/17.341162d0/
                 &i5/' number of f-s   =',i5/' (excluding J-s) =',       &
                 &i5/' number of J-s   =',i5/' max. error at root =',    &
                & es25.16e3)
-      enddo
+      end do
 !
 ! Second problem
 !
@@ -131,7 +131,7 @@ data lout/6/ , tout1/16.921743d0/ , dtout/17.341162d0/
          t = 0.0d0
          do i = 2 , neq
             y(i) = 0.0d0
-         enddo
+         end do
          y(1) = 1.0d0
          itask = 1
          istate = 1
@@ -155,7 +155,7 @@ data lout/6/ , tout1/16.921743d0/ , dtout/17.341162d0/
                nerr = nerr + 1
             endif
             tout = tout*10.0d0
-         enddo
+         end do
          if ( istate<0 ) nerr = nerr + 1
          nst = iwork(11)
          nfe = iwork(12)
@@ -169,7 +169,7 @@ data lout/6/ , tout1/16.921743d0/ , dtout/17.341162d0/
                 &'   iwork size =',i4/' number of steps =',             &
                 &i5/' number of f-s   =',i5/' (excluding J-s) =',       &
                 &i5/' number of J-s   =',i5/' error overrun =',es25.16e3)
-      enddo
+      end do
       write (lout,99009) nerr
 99009 format (///' Number of errors encountered =',i3)
 99010 format (//' Warning: value at root exceeds 1.0d-2'//)
@@ -228,8 +228,8 @@ integer :: i , j , k
             if ( i/=1 ) d = d + y(k-1)*alph1
             if ( j/=1 ) d = d + y(k-ng)*alph2
             ydot(k) = d
-         enddo
-      enddo
+         end do
+      end do
 end subroutine f2
 
 subroutine jac2(neq,t,y,ml,mu,pd,nrowpd)
@@ -255,10 +255,10 @@ integer :: j , mband , mu1 , mu2
          pd(mu1,j) = -2.0d0
          pd(mu2,j) = alph1
          pd(mband,j) = alph2
-      enddo
+      end do
       do j = ng , neq , ng
          pd(mu2,j) = 0.0d0
-      enddo
+      end do
 end subroutine jac2
 
 subroutine edit2(y,t,erm)
@@ -288,7 +288,7 @@ integer :: i , j , k
             er = abs(y(k)-yt)
             erm = max(erm,er)
             a1 = a1*alph1/i
-         enddo
+         end do
          a2 = a2*alph2/j
-      enddo
+      end do
 end subroutine edit2

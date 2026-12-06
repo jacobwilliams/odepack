@@ -87,7 +87,7 @@ external f1 , f2 , jac1 , jac2
                   endif
                endif
                tout = tout + dtout
-            enddo
+            end do
             if ( istate<0 ) nerr = nerr + 1
             nst = iwork(11)
             nfe = iwork(12)
@@ -99,8 +99,8 @@ external f1 , f2 , jac1 , jac2
             if ( miter==3 ) nfea = nfe - nje
             write (lout,99009) lenrw , leniw , nst , nfe , nfea , nje , &
                              & ero
-         enddo
-      enddo
+         end do
+      end do
 !
 ! Second problem
 !
@@ -127,7 +127,7 @@ external f1 , f2 , jac1 , jac2
                t = 0.0d0
                do i = 2 , neq
                   y(i) = 0.0d0
-               enddo
+               end do
                y(1) = 1.0d0
                itask = 1
                istate = 1
@@ -149,7 +149,7 @@ external f1 , f2 , jac1 , jac2
                      nerr = nerr + 1
                   endif
                   tout = tout*10.0d0
-               enddo
+               end do
                if ( istate<0 ) nerr = nerr + 1
                nst = iwork(11)
                nfe = iwork(12)
@@ -162,8 +162,8 @@ external f1 , f2 , jac1 , jac2
                write (lout,99009) lenrw , leniw , nst , nfe , nfea ,    &
                                 & nje , ero
             endif
-         enddo
-      enddo
+         end do
+      end do
       write (lout,99007) nerr
 99007 format (////' Number of errors encountered =',i3)
 99008 format (//' Warning: error exceeds 1000 * tolerance'//)
@@ -226,8 +226,8 @@ integer :: i , j , k
             if ( i/=1 ) d = d + y(k-1)*alph1
             if ( j/=1 ) d = d + y(k-ng)*alph2
             ydot(k) = d
-         enddo
-      enddo
+         end do
+      end do
 end subroutine f2
 
 subroutine jac2(neq,t,y,ml,mu,pd,nrowpd)
@@ -253,10 +253,10 @@ integer :: j , mband , mu1 , mu2
          pd(mu1,j) = -2.0d0
          pd(mu2,j) = alph1
          pd(mband,j) = alph2
-      enddo
+      end do
       do j = ng , neq , ng
          pd(mu2,j) = 0.0d0
-      enddo
+      end do
 end subroutine jac2
 
 subroutine edit2(y,t,erm)
@@ -285,7 +285,7 @@ integer :: i , j , k
             er = abs(y(k)-yt)
             erm = max(erm,er)
             a1 = a1*alph1/i
-         enddo
+         end do
          a2 = a2*alph2/j
-      enddo
+      end do
 end subroutine edit2

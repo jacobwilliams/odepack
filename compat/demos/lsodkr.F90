@@ -113,8 +113,8 @@ data dkh/4.0d-6/ , vel/0.001d0/ , dkv0/1.0d-8/ , halfda/4.32d4/ , &
             cx = 1.0d0 - cx + 0.5d0*cx**2
             y(1,jx,jz) = 1.0d6*cx*cz
             y(2,jx,jz) = 1.0d12*cx*cz
-         enddo
-      enddo
+         end do
+      end do
 !
 ! Write heading, problem parameters, solution parameters.
       write (6,99001) mx , mz , mf , rtol , atol
@@ -130,7 +130,7 @@ data dkh/4.0d-6/ , vel/0.001d0/ , dkv0/1.0d-8/ , halfda/4.32d4/ , &
       do iout = 1 , 13
          do
             ! initialize jroot, as jroot is not set unless istate returns 3
-            jroot = 0 
+            jroot = 0
             call dlsodkr(fdem,[neq],y,t,tout,1,[rtol],[atol],1,istate,0,rwork,&
                        & lrw,iwork,liw,jacbd,solbd,mf,gdem,1,jroot)
             write (6,99002) t , iwork(11) , iwork(14) , rwork(11)
@@ -155,8 +155,8 @@ data dkh/4.0d-6/ , vel/0.001d0/ , dkv0/1.0d-8/ , halfda/4.32d4/ , &
             endif
             tout = tout + twohr
             exit
-         enddo
-      enddo
+         end do
+      end do
 !
 ! Print final statistics.
  100  continue
@@ -264,8 +264,8 @@ integer :: iblok , iblok0 , idn , ileft , iright , iup , jx , jz
 ! Load all terms into ydot.
             ydot(1,iblok) = vertd1 + hord1 + horad1 + rkin1
             ydot(2,iblok) = vertd2 + hord2 + horad2 + rkin2
-         enddo
-      enddo
+         end do
+      end do
 end subroutine fdem
 
 subroutine gdem(neq,t,y,ng,gout)
@@ -335,8 +335,8 @@ integer :: iblok , iblok0 , idn , ileft , iright , iup , jx , jz
 ! Load all terms into c2dot and sum.
             c2dot = vertd2 + hord2 + horad2 + rkin2
             sum = sum + c2dot
-         enddo
-      enddo
+         end do
+      end do
       gout = sum
 end subroutine gdem
 
@@ -359,7 +359,7 @@ integer :: neq
 real(kind=dp) , dimension(neq) :: f0 , f1 , rewt , ysv
 real(kind=dp) :: hl0 , t
 integer :: iblok , iblok0 , jx , jz , lenbd
-integer :: ier , jok 
+integer :: ier , jok
 integer , dimension(2,*) :: ipbd
 real(kind=dp) , dimension(2,*) :: y
 external f
@@ -388,8 +388,8 @@ external f
             bd(1,2,iblok) = -q2*c1 + q4
             bd(2,1,iblok) = q1*c3 - q2*c2
             bd(2,2,iblok) = (-q2*c1-q4) + diag
-         enddo
-      enddo
+         end do
+      end do
       call dcopy(lenbd,bd,1,bd(1,1,mm+1),1)
 ! Scale by -hl0, add identity matrix and LU-decompose blocks.
  100  continue
@@ -400,7 +400,7 @@ external f
          bd(2,2,iblok) = bd(2,2,iblok) + 1.0d0
          call dgefa(bd(1,1,iblok),2,2,ipbd(1,iblok),ier)
          if ( ier/=0 ) return
-      enddo
+      end do
 end subroutine jacbd
 
 subroutine solbd(neq,t,y,f0,wk,hl0,bd,ipbd,v,lr,ier)
@@ -435,7 +435,7 @@ integer :: i
       ier = 0
       do i = 1 , mm
          call dgesl(bd(1,1,i),2,2,ipbd(1,i),v(1,i),0)
-      enddo
+      end do
 end subroutine solbd
 
 subroutine c2sum(y,mx,mz,c2tot)
@@ -455,7 +455,7 @@ real(kind=dp)     :: sum
       do jz = 1 , mz
          do jx = 1 , mx
             sum = sum + y(2,jx,jz)
-         enddo
-      enddo
+         end do
+      end do
       c2tot = sum
 end subroutine c2sum

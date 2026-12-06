@@ -512,7 +512,7 @@ subroutine gs(n, hl0, z, x)
         gamma(i) = hl0*coy(i)*elamda
         gamma2(i) = 2.0_wp*gamma(i)
         cof1(i) = elamda
-    enddo
+    end do
     !-----------------------------------------------------------------------
     ! Begin iteration loop.
     ! Load array x with (D-inverse)*z for first iteration.
@@ -527,9 +527,9 @@ subroutine gs(n, hl0, z, x)
                 ici = ic + i
                 x(ici) = cof1(i)*z(ici)
                 z(ici) = 0.0_wp
-            enddo
-        enddo
-    enddo
+            end do
+        end do
+    end do
     do
         !-----------------------------------------------------------------------
         ! Calculate (I - (D-inverse)*L)-inverse * x.
@@ -540,14 +540,14 @@ subroutine gs(n, hl0, z, x)
             do i = 1 , ns
                 ici = ic + i
                 x(ici) = x(ici) + beta(i)*x(ici-ns)
-            enddo
-        enddo
+            end do
+        end do
         jx = mx
         ic = ns*(jx-1)
         do i = 1 , ns
             ici = ic + i
             x(ici) = x(ici) + beta2(i)*x(ici-ns)
-        enddo
+        end do
         do jy = 2 , my - 1
             iyoff = mxns*(jy-1)
             jx = 1
@@ -555,23 +555,23 @@ subroutine gs(n, hl0, z, x)
             do i = 1 , ns
                 ici = ic + i
                 x(ici) = x(ici) + gamma(i)*x(ici-mxns)
-            enddo
+            end do
             do jx = 2 , mx - 1
                 ic = iyoff + ns*(jx-1)
                 do i = 1 , ns
                     ici = ic + i
                     x(ici) = (x(ici)+beta(i)*x(ici-ns)) + gamma(i)        &
                            & *x(ici-mxns)
-                enddo
-            enddo
+                end do
+            end do
             jx = mx
             ic = iyoff + ns*(jx-1)
             do i = 1 , ns
                 ici = ic + i
                 x(ici) = (x(ici)+beta2(i)*x(ici-ns)) + gamma(i)          &
                        & *x(ici-mxns)
-            enddo
-        enddo
+            end do
+        end do
         jy = my
         iyoff = mxns*(jy-1)
         jx = 1
@@ -579,27 +579,27 @@ subroutine gs(n, hl0, z, x)
         do i = 1 , ns
             ici = ic + i
             x(ici) = x(ici) + gamma2(i)*x(ici-mxns)
-        enddo
+        end do
         do jx = 2 , mx - 1
             ic = iyoff + ns*(jx-1)
             do i = 1 , ns
                 ici = ic + i
                 x(ici) = (x(ici)+beta(i)*x(ici-ns)) + gamma2(i)          &
                        & *x(ici-mxns)
-            enddo
-        enddo
+            end do
+        end do
         jx = mx
         ic = iyoff + ns*(jx-1)
         do i = 1 , ns
             ici = ic + i
             x(ici) = (x(ici)+beta2(i)*x(ici-ns)) + gamma2(i)*x(ici-mxns)
-        enddo
+        end do
         !-----------------------------------------------------------------------
         ! Add increment x to z.
         !-----------------------------------------------------------------------
         do i = 1 , n
             z(i) = z(i) + x(i)
-        enddo
+        end do
         !
         if ( iter>=itmax ) exit
         !-----------------------------------------------------------------------
@@ -612,20 +612,20 @@ subroutine gs(n, hl0, z, x)
         do i = 1 , ns
             ici = ic + i
             x(ici) = beta2(i)*x(ici+ns) + gamma2(i)*x(ici+mxns)
-        enddo
+        end do
         do jx = 2 , mx - 1
             ic = ns*(jx-1)
             do i = 1 , ns
                 ici = ic + i
                 x(ici) = beta(i)*x(ici+ns) + gamma2(i)*x(ici+mxns)
-            enddo
-        enddo
+            end do
+        end do
         jx = mx
         ic = ns*(jx-1)
         do i = 1 , ns
             ici = ic + i
             x(ici) = gamma2(i)*x(ici+mxns)
-        enddo
+        end do
         do jy = 2 , my - 1
             iyoff = mxns*(jy-1)
             jx = 1
@@ -633,21 +633,21 @@ subroutine gs(n, hl0, z, x)
             do i = 1 , ns
                 ici = ic + i
                 x(ici) = beta2(i)*x(ici+ns) + gamma(i)*x(ici+mxns)
-            enddo
+            end do
             do jx = 2 , mx - 1
                 ic = iyoff + ns*(jx-1)
                 do i = 1 , ns
                     ici = ic + i
                     x(ici) = beta(i)*x(ici+ns) + gamma(i)*x(ici+mxns)
-                enddo
-            enddo
+                end do
+            end do
             jx = mx
             ic = iyoff + ns*(jx-1)
             do i = 1 , ns
                 ici = ic + i
                 x(ici) = gamma(i)*x(ici+mxns)
-            enddo
-        enddo
+            end do
+        end do
         jy = my
         iyoff = mxns*(jy-1)
         jx = 1
@@ -655,21 +655,21 @@ subroutine gs(n, hl0, z, x)
         do i = 1 , ns
             ici = ic + i
             x(ici) = beta2(i)*x(ici+ns)
-        enddo
+        end do
         do jx = 2 , mx - 1
             ic = iyoff + ns*(jx-1)
             do i = 1 , ns
                 ici = ic + i
                 x(ici) = beta(i)*x(ici+ns)
-            enddo
-        enddo
+            end do
+        end do
         jx = mx
         ic = iyoff + ns*(jx-1)
         do i = 1 , ns
             ici = ic + i
             x(ici) = 0.0_wp
-        enddo
-    enddo
+        end do
+    end do
 end subroutine gs
 
 end program lsodpk

@@ -114,8 +114,8 @@ external f1 , f2 , gr1 , gr2 , jac2
                endif
                istate = 2
             endif
-         enddo
-      enddo
+         end do
+      end do
 !
 ! Problem complete.  Print final statistics.
  100  continue
@@ -207,8 +207,8 @@ external f1 , f2 , gr1 , gr2 , jac2
                   endif
                   istate = 2
                endif
-            enddo
-         enddo
+            end do
+         end do
 !
 ! Problem complete.  Print final statistics.
  150     continue
@@ -226,7 +226,7 @@ external f1 , f2 , gr1 , gr2 , jac2
                & i4,'   iwork size =',i4/'  number of steps =',         &
                 &i5/'  number of f-s   =',i5/'  (excluding j-s) =',     &
                 &i5/'  number of j-s   =',i5/'  number of g-s   =',i5)
-      enddo
+      end do
 !
       write (lout,99015) nerr
 99015 format (///' Total number of errors encountered =',i3)

@@ -283,7 +283,7 @@ contains
 !!   neq = 12
 !!   do i = 1,neq
 !!      y(i) = 0.0D0
-!!   enddo
+!!   end do
 !!   y(1) = 1.0D0
 !!   t = 0.0D0
 !!   tout = 0.1D0
@@ -307,7 +307,7 @@ contains
 !!      else
 !!         tout = tout*10.0D0
 !!      endif
-!!   enddo
+!!   end do
 !!   lenrw = iwork(17)
 !!   leniw = iwork(18)
 !!   nst = iwork(11)
@@ -1712,7 +1712,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 call illegal_input()
                                 return
                             endif
-                        enddo
+                        end do
                         ! -----------------------------------------------------------------------
                         !  Compute required work array lengths, as far as possible, and test
                         !  these against LRW and LIW.  Then set tentative pointers for work
@@ -1800,7 +1800,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                             !  Load the initial value vector in YH. ---------------------------------
                             do i = 1, me%dls1%n
                                 Rwork(i+me%dls1%lyh-1) = Y(i)
-                            enddo
+                            end do
                             !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                             lf0 = me%dls1%lyh + me%dls1%nyh
                             call me%call_ode_f(Neq,T,Y,Rwork(lf0))
@@ -1813,7 +1813,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     return
                                 endif
                                 Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-                            enddo
+                            end do
                             if ( me%dls1%miter/=0 .and. me%dls1%miter/=3 ) then
                                 !  DIPREP and DPREP do sparse matrix preprocessing if MITER = 1 or 2. ---
                                 me%dls1%lacor = min(me%dls1%lacor,Lrw)
@@ -1909,7 +1909,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     if ( Itol>2 ) then
                                         do i = 1, me%dls1%n
                                             tol = max(tol,Rtol(i))
-                                        enddo
+                                        end do
                                     endif
                                     if ( tol<=0.0_wp ) then
                                         atoli = Atol(1)
@@ -1917,7 +1917,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                             if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                             ayi = abs(Y(i))
                                             if ( ayi/=0.0_wp ) tol = max(tol,atoli/ayi)
-                                        enddo
+                                        end do
                                     endif
                                     tol = max(tol,100.0_wp*me%dls1%uround)
                                     tol = min(tol,0.001_wp)
@@ -1935,7 +1935,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                             me%dls1%h = h0
                             do i = 1, me%dls1%n
                                 Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
-                            enddo
+                            end do
                             first_step = .true.   ! (skip Block D, and the EWT update before the first step)
                         else
                             ! -----------------------------------------------------------------------
@@ -1954,12 +1954,12 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 do i = lyhn, imax
                                     j = imax + lyhn - i
                                     Rwork(j) = Rwork(j+lyhd)
-                                enddo
+                                end do
                             endif
                             if ( lyhd>0 ) then
                                 do i = lyhn, imax
                                     Rwork(i) = Rwork(i+lyhd)
-                                enddo
+                                end do
                             endif
                             me%dls1%lyh = lyhn
                             Iwork(22) = me%dls1%lyh
@@ -1973,7 +1973,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                             return
                                         endif
                                         Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-                                    enddo
+                                    end do
                                 endif
                                 !  DIPREP and DPREP do sparse matrix preprocessing if MITER = 1 or 2. ---
                                 me%dls1%lsavf = min(me%dls1%lsavf,Lrw)
@@ -2024,7 +2024,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 if ( i1<=i2 ) then
                                     do i = i1, i2
                                         Rwork(i) = 0.0_wp
-                                    enddo
+                                    end do
                                 endif
                             endif
                         endif
@@ -2152,7 +2152,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                     else
                         Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
                     endif
-                enddo
+                end do
             endif
         endif
         first_step = .false.
@@ -2293,7 +2293,7 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
         ! -----------------------------------------------------------------------
         call return_at_tn()
         return
-    enddo STEP
+    end do STEP
 
 contains
 
@@ -2301,7 +2301,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
             if ( ihit ) T = tcrit
@@ -2336,7 +2336,7 @@ contains
                 big = size
                 imxer = i
             endif
-        enddo
+        end do
         Iwork(16) = imxer
         !  Set Y vector, T, and optional outputs. -------------------------------
         call error_return()
@@ -2346,7 +2346,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         T = me%dls1%tn
         Rwork(11) = me%dls1%hu
         Rwork(12) = me%dls1%h

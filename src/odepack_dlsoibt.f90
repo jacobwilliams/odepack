@@ -124,9 +124,9 @@ contains
 !!           PC(I,J,K) = PC(I,J,K) +
 !!             ( (I,J) element of block in block position (K,K-1) of A,
 !!             or in block position (1,3) if K = 1)
-!!         ENDDO
-!!       ENDDO
-!!     ENDDO
+!!         end do
+!!       end do
+!!     end do
 !!```
 !!
 !! **D.** For the sake of efficiency, you are encouraged to supply the
@@ -372,11 +372,11 @@ contains
 !!   neq = 41
 !!   do i = 1,neq
 !!      y(i) = 0.0
-!!   enddo
+!!   end do
 !!   y(11) = 0.5
 !!   do i = 12,30
 !!      y(i) = 1.0
-!!   enddo
+!!   end do
 !!   y(31) = 0.5
 !!   t = 0.0
 !!   tout = 0.1
@@ -404,7 +404,7 @@ contains
 !!      else
 !!         tout = tout + 0.1
 !!      endif
-!!   enddo
+!!   end do
 !!   write (6,99030) (y(i),i=1,neq)
 !!   99030 format (/' Final solution values..'/9(5D12.4/))
 !!
@@ -433,7 +433,7 @@ contains
 !!      R(i) = (Y(i-1)**2-Y(i+1)**2)/(4.0*delx)                              &
 !!           & + eodsq*(Y(i+1)-2.0*Y(i)+Y(i-1)) - (S(i-1)+4.0*S(i)+S(i+1))   &
 !!           & /6.0
-!!   enddo
+!!   end do
 !!   R(N) = eodsq*(Y(N-2)-2.0*Y(nm1)+Y(N)) - S(N)
 !!end subroutine resid
 !!
@@ -458,7 +458,7 @@ contains
 !!      Pa(1,1,k) = Pa(1,1,k) + (4.0/6.0)
 !!      Pb(1,1,k) = Pb(1,1,k) + (1.0/6.0)
 !!      Pc(1,1,k) = Pc(1,1,k) + (1.0/6.0)
-!!   enddo
+!!   end do
 !!   Pa(1,1,N) = Pa(1,1,N) + 1.0
 !!end subroutine addabt
 !!
@@ -487,7 +487,7 @@ contains
 !!      Pa(1,1,k) = -2.0*eodsq
 !!      Pb(1,1,k) = -Y(k+1)*(0.5/delx) + eodsq
 !!      Pc(1,1,k) = Y(k-1)*(0.5/delx) + eodsq
-!!   enddo
+!!   end do
 !!   Pb(1,1,N) = eodsq
 !!   Pc(1,1,N) = -2.0*eodsq
 !!   Pa(1,1,N) = eodsq
@@ -653,9 +653,9 @@ contains
 !!               PC(I,J,K) = PC(I,J,K) +
 !!                 ( (I,J) element of block (K,K-1) of A,
 !!                 or block (1,3) if K = 1)
-!!             ENDDO
-!!           ENDDO
-!!         ENDDO
+!!             end do
+!!           end do
+!!         end do
 !!```
 !! ADDA must be declared External in the calling program.
 !! See note below for more information about ADDA.
@@ -700,9 +700,9 @@ contains
 !!                  of dr/dy, or block (NB,NB-2) if K = NB)
 !!                PC(I,J,K) = ( (I,J) element of block (K,K-1)
 !!                  of dr/dy, or block (1,3) if K = 1)
-!!              ENDDO
-!!            ENDDO
-!!          ENDDO
+!!              end do
+!!            end do
+!!          end do
 !!```
 !! PA, PB, and PC are preset to zero by the solver,
 !! so that only the nonzero elements need be loaded by JAC.
@@ -1756,7 +1756,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         call illegal_input()
                                         return
                                     endif
-                                enddo
+                                end do
                                 if ( Istate<=1 ) then
                                     ! -----------------------------------------------------------------------
                                     !  Block C.
@@ -1796,7 +1796,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         do i = 1, me%dls1%n
                                             Rwork(i+me%dls1%lyh-1) = Y(i)
                                             Rwork(i+lyd0-1) = Ydoti(i)
-                                        enddo
+                                        end do
                                     else
                                         !  DLSOIBT must compute initial dy/dt (LYD0 points to YH(*,2)). ---------
                                         call daigbt(me,Neq,T,Y,Rwork(lyd0),mb,nb,Rwork(lp),Iwork(21),ier)
@@ -1823,7 +1823,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         else
                                             do i = 1, me%dls1%n
                                                 Rwork(i+me%dls1%lyh-1) = Y(i)
-                                            enddo
+                                            end do
                                         endif
                                     endif
                                     !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
@@ -1840,7 +1840,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         else
                                             Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
                                         endif
-                                    enddo
+                                    end do
                                     ! -----------------------------------------------------------------------
                                     !  The coding below computes the step size, H0, to be attempted on the
                                     !  first step, unless the user has supplied a value for this.
@@ -1870,7 +1870,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                             if ( Itol>2 ) then
                                                 do i = 1, me%dls1%n
                                                     tol = max(tol,Rtol(i))
-                                                enddo
+                                                end do
                                             endif
                                             if ( tol<=0.0_wp ) then
                                                 atoli = Atol(1)
@@ -1878,7 +1878,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                                     if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                                     ayi = abs(Y(i))
                                                     if ( ayi/=0.0_wp ) tol = max(tol,atoli/ayi)
-                                                enddo
+                                                end do
                                             endif
                                             tol = max(tol,100.0_wp*me%dls1%uround)
                                             tol = min(tol,0.001_wp)
@@ -1896,7 +1896,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                     me%dls1%h = h0
                                     do i = 1, me%dls1%n
                                         Rwork(i+lyd0-1) = h0*Rwork(i+lyd0-1)
-                                    enddo
+                                    end do
                                     first_step = .true.   ! (skip Block D, and the EWT update before the first step)
                                 else
                                     !  If ISTATE = 3, set flag to signal parameter changes to DSTODI. -------
@@ -1905,7 +1905,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         !  MAXORD was reduced below NQ.  Copy YH(*,MAXORD+2) into YDOTI.---------
                                         do i = 1, me%dls1%n
                                             Ydoti(i) = Rwork(i+me%dls1%lwm-1)
-                                        enddo
+                                        end do
                                     endif
                                     !  Reload WM(1) = RWORK(lWM), since lWM may have changed. ---------------
                                     Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
@@ -1916,7 +1916,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         if ( i1<=i2 ) then
                                             do i = i1, i2
                                                 Rwork(i) = 0.0_wp
-                                            enddo
+                                            end do
                                         endif
                                     endif
                                 endif
@@ -2046,7 +2046,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                     else
                         Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
                     endif
-                enddo
+                end do
             endif
         endif
         first_step = .false.
@@ -2187,7 +2187,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
         ! -----------------------------------------------------------------------
         call return_at_tn()
         return
-    enddo STEP
+    end do STEP
 
 contains
 
@@ -2195,7 +2195,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
             if ( ihit ) T = tcrit
@@ -2226,7 +2226,7 @@ contains
                 big = size
                 imxer = i
             endif
-        enddo
+        end do
         Iwork(16) = imxer
         !  Compute residual if relevant. ----------------------------------------
         call error_return_with_ydoti()
@@ -2238,7 +2238,7 @@ contains
         do i = 1, me%dls1%n
             Rwork(i+me%dls1%lsavf-1) = Rwork(i+lyd0-1)/me%dls1%h
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         ires = 1
         call me%call_ode_res(Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
         me%dls1%nfe = me%dls1%nfe + 1
@@ -2255,7 +2255,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         call error_outputs()
     end subroutine error_return
 

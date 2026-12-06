@@ -167,7 +167,7 @@ recursive subroutine daxpy(N,Da,Dx,Incx,Dy,Incy)
             if ( m/=0 ) then
                 do i = 1 , m
                     Dy(i) = Dy(i) + Da*Dx(i)
-                enddo
+                end do
                 if ( N<4 ) return
             endif
             mp1 = m + 1
@@ -176,7 +176,7 @@ recursive subroutine daxpy(N,Da,Dx,Incx,Dy,Incy)
                 Dy(i+1) = Dy(i+1) + Da*Dx(i+1)
                 Dy(i+2) = Dy(i+2) + Da*Dx(i+2)
                 Dy(i+3) = Dy(i+3) + Da*Dx(i+3)
-            enddo
+            end do
             return
         else
             !
@@ -185,7 +185,7 @@ recursive subroutine daxpy(N,Da,Dx,Incx,Dy,Incy)
             ns = N*Incx
             do i = 1 , ns , Incx
                 Dy(i) = Da*Dx(i) + Dy(i)
-            enddo
+            end do
             return
         endif
     endif
@@ -200,7 +200,7 @@ recursive subroutine daxpy(N,Da,Dx,Incx,Dy,Incy)
         Dy(iy) = Dy(iy) + Da*Dx(ix)
         ix = ix + Incx
         iy = iy + Incy
-    enddo
+    end do
 end subroutine daxpy
 
 !-----------------------------------------------------------------------
@@ -301,7 +301,7 @@ recursive subroutine dcopy(N,Dx,Incx,Dy,Incy)
             if ( m/=0 ) then
                 do i = 1 , m
                     Dy(i) = Dx(i)
-                enddo
+                end do
                 if ( N<7 ) return
             endif
             mp1 = m + 1
@@ -313,7 +313,7 @@ recursive subroutine dcopy(N,Dx,Incx,Dy,Incy)
                 Dy(i+4) = Dx(i+4)
                 Dy(i+5) = Dx(i+5)
                 Dy(i+6) = Dx(i+6)
-            enddo
+            end do
             return
         else
             !
@@ -322,7 +322,7 @@ recursive subroutine dcopy(N,Dx,Incx,Dy,Incy)
             ns = N*Incx
             do i = 1 , ns , Incx
                 Dy(i) = Dx(i)
-            enddo
+            end do
             return
         endif
     endif
@@ -337,7 +337,7 @@ recursive subroutine dcopy(N,Dx,Incx,Dy,Incy)
         Dy(iy) = Dx(ix)
         ix = ix + Incx
         iy = iy + Incy
-    enddo
+    end do
 
 end subroutine dcopy
 
@@ -427,13 +427,13 @@ pure recursive function ddot(N,Dx,Incx,Dy,Incy)
             if ( m/=0 ) then
                 do i = 1 , m
                     ddot = ddot + Dx(i)*Dy(i)
-                enddo
+                end do
                 if ( N<5 ) return
             endif
             mp1 = m + 1
             do i = mp1 , N , 5
                 ddot = ddot + Dx(i)*Dy(i) + Dx(i+1)*Dy(i+1) + Dx(i+2)*Dy(i+2) + Dx(i+3)*Dy(i+3) + Dx(i+4)*Dy(i+4)
-            enddo
+            end do
             return
         else
             !
@@ -442,7 +442,7 @@ pure recursive function ddot(N,Dx,Incx,Dy,Incy)
             ns = N*Incx
             do i = 1 , ns , Incx
                 ddot = ddot + Dx(i)*Dy(i)
-            enddo
+            end do
             return
         endif
     endif
@@ -458,7 +458,7 @@ pure recursive function ddot(N,Dx,Incx,Dy,Incy)
         ddot = ddot + Dx(ix)*Dy(iy)
         ix = ix + Incx
         iy = iy + Incy
-    enddo
+    end do
 end function ddot
 
 !-----------------------------------------------------------------------
@@ -550,8 +550,8 @@ end function ddot
 !!            DO I = I1, I2
 !!                K = I - J + M
 !!                ABD(K,J) = A(I,J)
-!!            ENDDO
-!!       ENDDO
+!!            end do
+!!       end do
 !!
 !!   This uses rows ML+1 through 2*ML+MU+1 of ABD.
 !!   In addition, the first ML rows in ABD are used for
@@ -604,8 +604,8 @@ recursive subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
             i0 = m + 1 - jz
             do i = i0 , Ml
                 Abd(i,jz) = 0.0_wp
-            enddo
-        enddo
+            end do
+        end do
     endif
     jz = j1
     ju = 0
@@ -624,7 +624,7 @@ recursive subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
                 if ( Ml>=1 ) then
                     do i = 1 , Ml
                         Abd(i,jz) = 0.0_wp
-                    enddo
+                    end do
                 endif
             endif
             !
@@ -667,10 +667,10 @@ recursive subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
                             Abd(mm,j) = t
                         endif
                         call daxpy(lm,t,Abd(m+1,k),1,Abd(mm+1,j),1)
-                    enddo
+                    end do
                 endif
             endif
-        enddo
+        end do
     endif
     Ipvt(N) = N
     if ( Abd(m,N)==0.0_wp ) Info = N
@@ -708,7 +708,7 @@ end subroutine dgbfa
 !!           IF (RCOND is too small) GO TO ...
 !!           DO J = 1, P
 !!              CALL DGBSL(ABD,LDA,N,ML,MU,IPVT,C(1,J),0)
-!!           ENDDO
+!!           end do
 !!
 !!### Error Condition
 !!
@@ -809,7 +809,7 @@ recursive subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
             lb = k - lm
             t = ddot(lm,Abd(la,k),1,B(lb),1)
             B(k) = (B(k)-t)/Abd(m,k)
-        enddo
+        end do
         !
         !         NOW SOLVE TRANS(L)*X = Y
         !
@@ -824,7 +824,7 @@ recursive subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
                     t = B(l)
                     B(l) = B(k)
                     B(k) = t
-                enddo
+                end do
             endif
         endif
     else
@@ -843,7 +843,7 @@ recursive subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
                         B(k) = t
                     endif
                     call daxpy(lm,t,Abd(m+1,k),1,B(k+1),1)
-                enddo
+                end do
             endif
         endif
         !
@@ -857,7 +857,7 @@ recursive subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
             lb = k - lm
             t = -B(k)
             call daxpy(lm,t,Abd(la,k),1,B(lb),1)
-        enddo
+        end do
     endif
 end subroutine dgbsl
 
@@ -1001,9 +1001,9 @@ recursive subroutine dgefa(A,Lda,N,Ipvt,Info)
                         A(k,j) = t
                     endif
                     call daxpy(N-k,t,A(k+1,k),1,A(k+1,j),1)
-                enddo
+                end do
             endif
-        enddo
+        end do
     endif
     Ipvt(N) = N
     if ( A(N,N)==0.0_wp ) Info = N
@@ -1047,7 +1047,7 @@ end subroutine dgefa
 !!           IF (RCOND is too small) GO TO ...
 !!           DO J = 1, P
 !!              CALL DGESL(A,LDA,N,IPVT,C(1,J),0)
-!!           ENDDO
+!!           end do
 !!
 !!### ON ENTRY
 !!
@@ -1137,7 +1137,7 @@ recursive subroutine dgesl(A,Lda,N,Ipvt,B,Job)
                     B(k) = t
                 endif
                 call daxpy(N-k,t,A(k+1,k),1,B(k+1),1)
-            enddo
+            end do
         endif
         !
         ! NOW SOLVE  U*X = Y
@@ -1147,7 +1147,7 @@ recursive subroutine dgesl(A,Lda,N,Ipvt,B,Job)
             B(k) = B(k)/A(k,k)
             t = -B(k)
             call daxpy(k-1,t,A(1,k),1,B(1),1)
-        enddo
+        end do
     else
         !
         ! JOB = NONZERO, SOLVE  TRANS(A) * X = B
@@ -1156,7 +1156,7 @@ recursive subroutine dgesl(A,Lda,N,Ipvt,B,Job)
         do k = 1 , N
             t = ddot(k-1,A(1,k),1,B(1),1)
             B(k) = (B(k)-t)/A(k,k)
-        enddo
+        end do
         !
         ! NOW SOLVE TRANS(L)*X = Y
         !
@@ -1169,7 +1169,7 @@ recursive subroutine dgesl(A,Lda,N,Ipvt,B,Job)
                 t = B(l)
                 B(l) = B(k)
                 B(k) = t
-            enddo
+            end do
         endif
     endif
 end subroutine dgesl
@@ -1459,7 +1459,7 @@ recursive subroutine dscal(N,Da,Dx,Incx)
         if ( m/=0 ) then
             do i = 1 , m
                 Dx(i) = Da*Dx(i)
-            enddo
+            end do
             if ( N<5 ) return
         endif
         mp1 = m + 1
@@ -1469,7 +1469,7 @@ recursive subroutine dscal(N,Da,Dx,Incx)
             Dx(i+2) = Da*Dx(i+2)
             Dx(i+3) = Da*Dx(i+3)
             Dx(i+4) = Da*Dx(i+4)
-        enddo
+        end do
     else
         !
         !     Code for increment not equal to 1.
@@ -1479,7 +1479,7 @@ recursive subroutine dscal(N,Da,Dx,Incx)
         do i = 1 , N
             Dx(ix) = Da*Dx(ix)
             ix = ix + Incx
-        enddo
+        end do
         return
     endif
 end subroutine dscal
@@ -1574,7 +1574,7 @@ recursive function idamax(N,Dx,Incx)
                 dmax = xmag
             endif
             ix = ix + incx
-        enddo
+        end do
     else
         !
         !     Code for increments equal to 1.
@@ -1586,7 +1586,7 @@ recursive function idamax(N,Dx,Incx)
                 idamax = i
                 dmax = xmag
             endif
-        enddo
+        end do
     endif
 
 end function idamax

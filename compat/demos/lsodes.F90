@@ -73,7 +73,7 @@ data lout/6/
       iopt = 0
       do i = 1 , neq
          y(i) = i
-      enddo
+      end do
       ia(1) = 1
       k = 1
       do m = 1 , igrid
@@ -94,8 +94,8 @@ data lout/6/
                k = k + 1
             endif
             ia(j+1) = k
-         enddo
-      enddo
+         end do
+      end do
       write (lout,99001) neq , t , rtol , atol , (y(i),i=1,neq)
 99001 format (' neq =',i4,5x,'t0 =',es25.16e3,5x,'rtol =',es25.16e3,5x,'atol =', &
             & es25.16e3//' Initial y vector =  ',9f5.1)
@@ -118,7 +118,7 @@ data lout/6/
                             &'Input work lengths lrw, liw =',2i6/)
                      do i = 1 , neq
                         y(i) = i
-                     enddo
+                     end do
                      t = 0.0d0
                      tout = 1.0d0
                      istate = 1
@@ -148,7 +148,7 @@ data lout/6/
                            nerr = nerr + 1
                         endif
                         tout = tout + 1.0d0
-                     enddo
+                     end do
                      if ( istate<0 ) nerr = nerr + 1
                      if ( irun==2 ) exit
          ! Print final statistics (first run only)
@@ -195,11 +195,11 @@ data lout/6/
                      lrw = lenrw
                      liw = leniw
                      nout = 1
-                  enddo
+                  end do
                endif
-            enddo
-         enddo
-      enddo
+            end do
+         end do
+      end do
 !
       write (lout,99008)
       write (lout,99007) nerr
@@ -222,7 +222,7 @@ integer , save :: igrid
 data igrid/3/
       do i = 1 , neq
          ydot(i) = 0.0d0
-      enddo
+      end do
       do m = 1 , igrid
          do l = 1 , igrid
             j = l + (m-1)*igrid
@@ -230,8 +230,8 @@ data igrid/3/
             if ( l/=1 ) ydot(j-1) = ydot(j-1) + y(j)
             ydot(j) = ydot(j) - 4.0d0*y(j)
             if ( l/=igrid ) ydot(j+1) = ydot(j+1) + y(j)
-         enddo
-      enddo
+         end do
+      end do
 end subroutine fdem
 
 subroutine jdem(neq,t,y,j,ia,ja,pdj)
@@ -283,7 +283,7 @@ data yex/6.687279d-01 , 9.901910d-01 , 7.603061d-01 ,           &
       do i = 1 , neq
          er = abs(y(i)-yex(i,iout))
          erm = max(erm,er)
-      enddo
+      end do
       end subroutine edit
 
 subroutine ssout(neq,iwk,iwork,lout)

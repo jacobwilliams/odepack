@@ -136,7 +136,7 @@ data lrw/5213/ , liw/67/
       do i = 1 , ns
          cox(i) = diff(i)/dx**2
          coy(i) = diff(i)/dy**2
-      enddo
+      end do
 !
 ! Write heading.
       write (6,99001) ns , mx , my , neq
@@ -252,7 +252,7 @@ data lrw/5213/ , liw/67/
 99006                format (//' final time reached =',es25.16e3//)
                      exit
                   endif
-               enddo
+               end do
 !
                nst = iwork(11)
                nfe = iwork(12)
@@ -281,7 +281,7 @@ data lrw/5213/ , liw/67/
             endif
          endif
 !
-      enddo
+      end do
 !------  end of main program for DLSODPK demonstration program ----------
 contains
 
@@ -317,14 +317,14 @@ integer :: i , j , np
          do i = 1 , np
             acoef(np+i,j) = ee
             acoef(i,np+j) = -gg
-         enddo
+         end do
          acoef(j,j) = -aa
          acoef(np+j,np+j) = -aa
          bcoef(j) = bb
          bcoef(np+j) = -bb
          diff(j) = dprey
          diff(np+j) = dpred
-      enddo
+      end do
 !
 end subroutine setpar
 
@@ -342,23 +342,23 @@ integer :: ig , j , len1 , mper , ngm1
       mper = m/ng
       do ig = 1 , ng
          jg(ig) = 1 + (ig-1)*mper
-      enddo
+      end do
       jg(ng+1) = m + 1
 !
       ngm1 = ng - 1
       len1 = ngm1*mper
       do j = 1 , len1
          jig(j) = 1 + (j-1)/mper
-      enddo
+      end do
 
       len1 = len1 + 1
       do j = len1 , m
          jig(j) = ng
-      enddo
+      end do
 !
       do ig = 1 , ngm1
          jr(ig) = 0.5d0 + (ig-0.5d0)*mper
-      enddo
+      end do
       jr(ng) = 0.5d0*(1+ngm1*mper+m)
 !
 end subroutine gset
@@ -390,9 +390,9 @@ integer :: i , ici , ioff , iyoff , jx , jy
             do i = 1 , ns
                ici = ioff + i
                cc(ici) = 10.0d0 + i*argx*argy
-            enddo
-         enddo
-      enddo
+            end do
+         end do
+      end do
 end subroutine cinit
 
 subroutine outweb(t,c,ns,mx,my,lun)
@@ -417,10 +417,10 @@ integer :: i , jx , jy
          do jy = my , 1 , -1
             write (lun,99003) (c(i,jx,jy),jx=1,mx)
 99003       format (6(1x,es25.16e3))
-         enddo
+         end do
          write (lun,99004)
 99004    format (80('-'),/)
-      enddo
+      end do
 !
 end subroutine outweb
 
@@ -476,9 +476,9 @@ integer :: i , ic , ici , idxl , idxu , idyl , idyu , iyoff , jx , jy
 ! Collect terms and load cdot elements.
                cdot(ici) = coy(i)*(dcyui-dcyli) + cox(i)*(dcxui-dcxli)  &
                          & + cc(neq+ici)
-            enddo
-         enddo
-      enddo
+            end do
+         end do
+      end do
 end subroutine fweb
 
 subroutine webr(x,y,t,c,rate)
@@ -507,14 +507,14 @@ integer :: i
 !
       do i = 1 , ns
          rate(i) = 0.0d0
-      enddo
+      end do
       do i = 1 , ns
          call daxpy(ns,c(i),acoef(1,i),1,rate,1)
-      enddo
+      end do
       fac = 1.0d0 + alph*x*y
       do i = 1 , ns
          rate(i) = c(i)*(bcoef(i)*fac+rate(i))
-      enddo
+      end do
 end subroutine webr
 
 subroutine jacbg(f,neq,t,cc,ccsv,rewt,f0,f1,hl0,bd,ipbd,ier)
@@ -540,12 +540,12 @@ common /pcom3 / meshx , meshy , ngx , ngy , ngrp , mxmp , jgx ,   &
 real(kind=dp) , dimension(*) :: bd
 integer :: neq
 real(kind=dp) , dimension(neq) :: ccsv , f0 , f1 , rewt
-real(kind=dp) , dimension(2*neq) :: cc 
+real(kind=dp) , dimension(2*neq) :: cc
 real(kind=dp) :: fac , r , r0
 real(kind=dp) :: hl0 , t
 integer :: i , ibd , idiag , if0 , if00 , ig , igx , igy , iip ,  &
  & j , jj , jx , jy , n
-integer :: ier 
+integer :: ier
 integer , dimension(*) :: ipbd
 external f
 !
@@ -573,12 +573,12 @@ external f
                call fbg(neq,t,cc,jx,jy,f1)
                do i = 1 , mp
                   bd(ibd+i) = (f1(i)-cc(neq+if0+i))*fac
-               enddo
+               end do
                cc(jj) = ccsv(jj)
                ibd = ibd + mp
-            enddo
-         enddo
-      enddo
+            end do
+         end do
+      end do
 !
 ! Add identity matrix and do LU decompositions on blocks. --------------
       ibd = 1
@@ -588,12 +588,12 @@ external f
          do i = 1 , mp
             bd(idiag) = bd(idiag) + 1.0d0
             idiag = idiag + (mp+1)
-         enddo
+         end do
          call dgefa(bd(ibd),mp,mp,ipbd(iip),ier)
          if ( ier/=0 ) exit
          ibd = ibd + mpsq
          iip = iip + mp
-      enddo
+      end do
 end subroutine jacbg
 
 subroutine fbg(neq,t,cc,jx,jy,cdot)
@@ -670,8 +670,8 @@ integer :: ibd , ig0 , igm1 , igx , igy , iip , iv , jx , jy
                iip = 1 + igm1*mp
                call dgesl(bd(ibd),mp,mp,ipbd(iip),v(iv),0)
                iv = iv + mp
-            enddo
-         enddo
+            end do
+         end do
       endif
 !
 end subroutine solsbg
@@ -709,7 +709,7 @@ integer :: i , ic , ici , iter , iyoff , jx , jy
          gamma(i) = hl0*coy(i)*elamda
          gamma2(i) = 2.d0*gamma(i)
          cof1(i) = elamda
-      enddo
+      end do
 !-----------------------------------------------------------------------
 ! Begin iteration loop.
 ! Load array x with (D-inverse)*z for first iteration.
@@ -724,9 +724,9 @@ integer :: i , ic , ici , iter , iyoff , jx , jy
                ici = ic + i
                x(ici) = cof1(i)*z(ici)
                z(ici) = 0.d0
-            enddo
-         enddo
-      enddo
+            end do
+         end do
+      end do
       do
 !-----------------------------------------------------------------------
 ! Calculate (I - (D-inverse)*L)-inverse * x.
@@ -737,14 +737,14 @@ integer :: i , ic , ici , iter , iyoff , jx , jy
             do i = 1 , ns
                ici = ic + i
                x(ici) = x(ici) + beta(i)*x(ici-ns)
-            enddo
-         enddo
+            end do
+         end do
          jx = mx
          ic = ns*(jx-1)
          do i = 1 , ns
             ici = ic + i
             x(ici) = x(ici) + beta2(i)*x(ici-ns)
-         enddo
+         end do
          do jy = 2 , my - 1
             iyoff = mxns*(jy-1)
             jx = 1
@@ -752,23 +752,23 @@ integer :: i , ic , ici , iter , iyoff , jx , jy
             do i = 1 , ns
                ici = ic + i
                x(ici) = x(ici) + gamma(i)*x(ici-mxns)
-            enddo
+            end do
             do jx = 2 , mx - 1
                ic = iyoff + ns*(jx-1)
                do i = 1 , ns
                   ici = ic + i
                   x(ici) = (x(ici)+beta(i)*x(ici-ns)) + gamma(i)        &
                          & *x(ici-mxns)
-               enddo
-            enddo
+               end do
+            end do
             jx = mx
             ic = iyoff + ns*(jx-1)
             do i = 1 , ns
                ici = ic + i
                x(ici) = (x(ici)+beta2(i)*x(ici-ns)) + gamma(i)          &
                       & *x(ici-mxns)
-            enddo
-         enddo
+            end do
+         end do
          jy = my
          iyoff = mxns*(jy-1)
          jx = 1
@@ -776,27 +776,27 @@ integer :: i , ic , ici , iter , iyoff , jx , jy
          do i = 1 , ns
             ici = ic + i
             x(ici) = x(ici) + gamma2(i)*x(ici-mxns)
-         enddo
+         end do
          do jx = 2 , mx - 1
             ic = iyoff + ns*(jx-1)
             do i = 1 , ns
                ici = ic + i
                x(ici) = (x(ici)+beta(i)*x(ici-ns)) + gamma2(i)          &
                       & *x(ici-mxns)
-            enddo
-         enddo
+            end do
+         end do
          jx = mx
          ic = iyoff + ns*(jx-1)
          do i = 1 , ns
             ici = ic + i
             x(ici) = (x(ici)+beta2(i)*x(ici-ns)) + gamma2(i)*x(ici-mxns)
-         enddo
+         end do
 !-----------------------------------------------------------------------
 ! Add increment x to z.
 !-----------------------------------------------------------------------
          do i = 1 , n
             z(i) = z(i) + x(i)
-         enddo
+         end do
 !
          if ( iter>=itmax ) exit
 !-----------------------------------------------------------------------
@@ -809,20 +809,20 @@ integer :: i , ic , ici , iter , iyoff , jx , jy
          do i = 1 , ns
             ici = ic + i
             x(ici) = beta2(i)*x(ici+ns) + gamma2(i)*x(ici+mxns)
-         enddo
+         end do
          do jx = 2 , mx - 1
             ic = ns*(jx-1)
             do i = 1 , ns
                ici = ic + i
                x(ici) = beta(i)*x(ici+ns) + gamma2(i)*x(ici+mxns)
-            enddo
-         enddo
+            end do
+         end do
          jx = mx
          ic = ns*(jx-1)
          do i = 1 , ns
             ici = ic + i
             x(ici) = gamma2(i)*x(ici+mxns)
-         enddo
+         end do
          do jy = 2 , my - 1
             iyoff = mxns*(jy-1)
             jx = 1
@@ -830,21 +830,21 @@ integer :: i , ic , ici , iter , iyoff , jx , jy
             do i = 1 , ns
                ici = ic + i
                x(ici) = beta2(i)*x(ici+ns) + gamma(i)*x(ici+mxns)
-            enddo
+            end do
             do jx = 2 , mx - 1
                ic = iyoff + ns*(jx-1)
                do i = 1 , ns
                   ici = ic + i
                   x(ici) = beta(i)*x(ici+ns) + gamma(i)*x(ici+mxns)
-               enddo
-            enddo
+               end do
+            end do
             jx = mx
             ic = iyoff + ns*(jx-1)
             do i = 1 , ns
                ici = ic + i
                x(ici) = gamma(i)*x(ici+mxns)
-            enddo
-         enddo
+            end do
+         end do
          jy = my
          iyoff = mxns*(jy-1)
          jx = 1
@@ -852,19 +852,19 @@ integer :: i , ic , ici , iter , iyoff , jx , jy
          do i = 1 , ns
             ici = ic + i
             x(ici) = beta2(i)*x(ici+ns)
-         enddo
+         end do
          do jx = 2 , mx - 1
             ic = iyoff + ns*(jx-1)
             do i = 1 , ns
                ici = ic + i
                x(ici) = beta(i)*x(ici+ns)
-            enddo
-         enddo
+            end do
+         end do
          jx = mx
          ic = iyoff + ns*(jx-1)
          do i = 1 , ns
             ici = ic + i
             x(ici) = 0.0d0
-         enddo
-      enddo
+         end do
+      end do
 end subroutine gs

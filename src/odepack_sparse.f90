@@ -285,7 +285,7 @@ recursive subroutine cdrv(N,R,C,Ic,Ia,Ja,A,B,Z,Nsp,Isp,Rsp,Esp,Path,Flag)
                        !  ** error.. error detected in nroc, nsfc, nnfc, or nnsc
                     return
                 endif
-            enddo
+            end do
             !
             call nsfc(N,R,Ic,Ia,Ja,jlmax,Isp(il),Isp(jl),Isp(ijl),jumax,Isp(iu),Isp(jutmp),Isp(iju),Isp(q),Isp(ira),Isp(jra), &
                       Isp(irac), &
@@ -301,7 +301,7 @@ recursive subroutine cdrv(N,R,C,Ic,Ia,Ja,A,B,Z,Nsp,Isp,Rsp,Esp,Path,Flag)
             if ( jumax>0 ) then
                 do j = 1 , jumax
                     Isp(ju+j-1) = Isp(jutmp+j-1)
-                enddo
+                end do
             endif
         endif
         !
@@ -371,15 +371,15 @@ recursive subroutine cntnzu(N,Ia,Ja,Nzsut)
                     if ( kmin<=kmax ) then
                         do k = kmin , kmax
                             if ( Ja(k)==ii ) cycle MAIN
-                        enddo
+                        end do
                     endif
                 elseif ( Ja(j)==ii ) then
                     cycle MAIN
                 endif
                 num = num + 1
-            enddo MAIN
+            end do MAIN
         endif
-    enddo OUTER
+    end do OUTER
     Nzsut = num
 end subroutine cntnzu
 
@@ -514,7 +514,7 @@ recursive subroutine md(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Flag)
         !------search for vertex of minimum degree
         do while ( Head(dmin)<=0 )
             dmin = dmin + 1
-        enddo
+        end do
         !
         !------remove vertex vk of minimum degree from degree list
         vk = Head(dmin)
@@ -537,13 +537,13 @@ recursive subroutine md(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Flag)
         !------update degrees of uneliminated vertices in ek
         !
         call mdu(vk,dmin,V,L,Head,Last,Next,Mark)
-    enddo
+    end do
     !
     !----generate inverse permutation from permutation
     do k = 1, N
         Next(k) = -Next(k)
         Last(Next(k)) = k
-    enddo
+    end do
 
 end subroutine md
 
@@ -572,7 +572,7 @@ recursive subroutine mdi(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Tag,Flag)
         Mark(vi) = 1
         L(vi) = 0
         Head(vi) = 0
-    enddo
+    end do
     sfs = N + 1
     !
     !----create nonzero structure
@@ -593,7 +593,7 @@ recursive subroutine mdi(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Tag,Flag)
                         do k = 1 , kmax
                             lvk = L(lvk)
                             if ( V(lvk)==vj ) cycle MINMAX
-                        enddo
+                        end do
                     endif
                 elseif ( vj==vi ) then
                     cycle
@@ -620,9 +620,9 @@ recursive subroutine mdi(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Tag,Flag)
                     L(vj) = sfs
                     sfs = sfs + 1
                 endif
-            enddo MINMAX
+            end do MINMAX
         endif
-    enddo
+    end do
     !
     !----create degree lists and initialize mark vector
     do vi = 1 , N
@@ -633,7 +633,7 @@ recursive subroutine mdi(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Tag,Flag)
         nextvi = Next(vi)
         if ( nextvi>0 ) Last(nextvi) = vi
         Mark(vi) = Tag
-    enddo
+    end do
 
 end subroutine mdi
 
@@ -689,7 +689,7 @@ recursive subroutine mdm(Vk,Tail,V,L,Last,Next,Mark)
                         L(Tail) = b
                         Tail = b
                     endif
-                enddo
+                end do
                 !
                 !--------mark es inactive
                 !
@@ -703,7 +703,7 @@ recursive subroutine mdm(Vk,Tail,V,L,Last,Next,Mark)
                 Tail = s
             endif
         endif
-    enddo
+    end do
 
 end subroutine mdm
 
@@ -815,8 +815,8 @@ recursive subroutine mdp(K,Ek,Tail,V,L,Head,Last,Next,Mark)
                         ls = s
                     endif
                 endif
-            enddo
-        enddo
+            end do
+        end do
     endif
     !
     !----terminate boundary list
@@ -885,7 +885,7 @@ recursive subroutine mdu(Ek,Dmin,V,L,Head,Last,Next,Mark)
                             if ( s==0 ) cycle MAIN
                             vs = V(s)
                             if ( Mark(vs)<0 ) Mark(vs) = Mark(vs) - 1
-                        enddo
+                        end do
                     else
                         !
                         !------------for each vertex vb in es
@@ -901,9 +901,9 @@ recursive subroutine mdu(Ek,Dmin,V,L,Head,Last,Next,Mark)
                                 dvi = dvi + 1
                             endif
                             !
-                        enddo
+                        end do
                     endif
-                enddo
+                end do
             elseif ( Last(vi)==0 ) then
                 cycle
             else
@@ -922,7 +922,7 @@ recursive subroutine mdu(Ek,Dmin,V,L,Head,Last,Next,Mark)
             if ( Next(vi)>0 ) Last(Next(vi)) = vi
             if ( dvi<Dmin ) Dmin = dvi
             !
-        enddo MAIN
+        end do MAIN
     endif
 
 end subroutine mdu
@@ -1012,7 +1012,7 @@ recursive subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju
         do k = 1 , N
             Irl(k) = Il(k)
             Jrl(k) = 0
-        enddo
+        end do
         !
         !   ******  for each row  ***********************************************
         do k = 1 , N
@@ -1028,7 +1028,7 @@ recursive subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju
                     Row(i) = 0
                     i = i2
                     if ( i==0 ) exit
-                enddo
+                end do
             endif
             !   ******  set row to zero where u will fill in  ***********************
             jmin = Iju(k)
@@ -1036,7 +1036,7 @@ recursive subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju
             if ( jmin<=jmax ) then
                 do j = jmin , jmax
                     Row(Ju(j)) = 0
-                enddo
+                end do
             endif
             !   ******  place kth row of a in row  **********************************
             rk = R(k)
@@ -1044,7 +1044,7 @@ recursive subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju
             jmax = Ia(rk+1) - 1
             do j = jmin , jmax
                 Row(Ic(Ja(j))) = A(j)
-            enddo
+            end do
             !   ******  initialize sum, and link through jrl  ***********************
             sum = B(rk)
             i = i1
@@ -1061,11 +1061,11 @@ recursive subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju
                         mu = Iju(i) - jmin
                         do j = jmin , jmax
                             Row(Ju(mu+j)) = Row(Ju(mu+j)) + lki*U(j)
-                        enddo
+                        end do
                     endif
                     i = Jrl(i)
                     if ( i==0 ) exit
-                enddo
+                end do
             endif
             !   ******  assign kth row of u and diagonal d, set tmp(k)  *************
             if ( Row(k)==0.0_wp ) then
@@ -1083,7 +1083,7 @@ recursive subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju
                     mu = Iju(k) - jmin
                     do j = jmin , jmax
                         U(j) = Row(Ju(mu+j))*dk
-                    enddo
+                    end do
                 endif
                 !
                 !   ******  update irl and jrl, keeping jrl in decreasing order  ********
@@ -1097,13 +1097,13 @@ recursive subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju
                             j = Jl(ijlb)
                             do while ( i<=Jrl(j) )
                                 j = Jrl(j)
-                            enddo
+                            end do
                             Jrl(i) = Jrl(j)
                             Jrl(j) = i
                         endif
                         i = i1
                         if ( i==0 ) exit
-                    enddo
+                    end do
                 endif
             endif
             if ( Irl(k)<Il(k+1) ) then
@@ -1111,7 +1111,7 @@ recursive subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju
                 Jrl(k) = Jrl(j)
                 Jrl(j) = k
             endif
-        enddo
+        end do
         !
         !   ******  solve  ux = tmp  by back substitution  **********************
         k = N
@@ -1123,12 +1123,12 @@ recursive subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju
                 mu = Iju(k) - jmin
                 do j = jmin , jmax
                     sum = sum - U(j)*Tmp(Ju(mu+j))
-                enddo
+                end do
             endif
             Tmp(k) = sum
             Z(C(k)) = sum
             k = k - 1
-        enddo
+        end do
         Flag = 0
     endif
 end subroutine nnfc
@@ -1178,7 +1178,7 @@ recursive subroutine nnsc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
        !   ******  set tmp to reordered b  *************************************
     do k = 1 , N
         Tmp(k) = B(R(k))
-    enddo
+    end do
     !   ******  solve  ly = b  by forward substitution  *********************
     do k = 1 , N
         jmin = Il(k)
@@ -1189,9 +1189,9 @@ recursive subroutine nnsc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
             ml = Ijl(k) - jmin
             do j = jmin , jmax
                 Tmp(Jl(ml+j)) = Tmp(Jl(ml+j)) + tmpk*L(j)
-            enddo
+            end do
         endif
-    enddo
+    end do
     !   ******  solve  ux = y  by back substitution  ************************
     k = N
     do i = 1 , N
@@ -1202,12 +1202,12 @@ recursive subroutine nnsc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
             mu = Iju(k) - jmin
             do j = jmin , jmax
                 sum = sum + U(j)*Tmp(Ju(mu+j))
-            enddo
+            end do
         endif
         Tmp(k) = -sum
         Z(C(k)) = -sum
         k = k - 1
-    enddo
+    end do
 end subroutine nnsc
 
 !-----------------------------------------------------------------------
@@ -1257,7 +1257,7 @@ recursive subroutine nntc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
        !   ******  set tmp to reordered b  *************************************
     do k = 1 , N
         Tmp(k) = B(C(k))
-    enddo
+    end do
     !   ******  solve  ut y = b  by forward substitution  *******************
     do k = 1 , N
         jmin = Iu(k)
@@ -1267,9 +1267,9 @@ recursive subroutine nntc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
             mu = Iju(k) - jmin
             do j = jmin , jmax
                 Tmp(Ju(mu+j)) = Tmp(Ju(mu+j)) + tmpk*U(j)
-            enddo
+            end do
         endif
-    enddo
+    end do
     !   ******  solve  lt x = y  by back substitution  **********************
     k = N
     do i = 1 , N
@@ -1280,12 +1280,12 @@ recursive subroutine nntc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
             ml = Ijl(k) - jmin
             do j = jmin , jmax
                 sum = sum + L(j)*Tmp(Jl(ml+j))
-            enddo
+            end do
         endif
         Tmp(k) = -sum*D(k)
         Z(R(k)) = Tmp(k)
         k = k - 1
-    enddo
+    end do
 end subroutine nntc
 
 !-----------------------------------------------------------------------
@@ -1532,7 +1532,7 @@ recursive subroutine nroc(N,Ic,Ia,Ja,A,Jar,Ar,P,Flag)
                 i = N + 1
                 do while ( P(i)<newj )
                     i = P(i)
-                enddo
+                end do
                 if ( P(i)==newj ) then
                     !
                     !  ** error.. duplicate entry in a
@@ -1544,16 +1544,16 @@ recursive subroutine nroc(N,Ic,Ia,Ja,A,Jar,Ar,P,Flag)
                     Jar(newj) = Ja(j)
                     Ar(newj) = A(j)
                 endif
-            enddo
+            end do
             !   ******  replace old row in ja and a  *************************
             i = N + 1
             do j = jmin , jmax
                 i = P(i)
                 Ja(j) = Jar(i)
                 A(j) = Ar(i)
-            enddo
+            end do
         endif
-    enddo
+    end do
     Flag = 0
 end subroutine nroc
 
@@ -1659,7 +1659,7 @@ recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra
         Jra(k) = 0
         Jrl(k) = 0
         Jru(k) = 0
-    enddo
+    end do
     !   ******  initialize column pointers for a  ***************************
     do k = 1, N
         rk = R(k)
@@ -1680,7 +1680,7 @@ recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra
             Irac(jaiak) = k
             Ira(k) = iak
         endif
-    enddo
+    end do
     !
     !   ******  for each column of l and row of u  **************************
     ALL: do k = 1, N
@@ -1708,7 +1708,7 @@ recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra
                     if ( vj==0 ) exit
                     qm = np1
                 endif
-            enddo
+            end do
         endif
         !   ******  link through jru  *******************************************
         lastid = 0
@@ -1739,11 +1739,11 @@ recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra
                                         if ( Jl(i)/=qm ) exit KTHCOL
                                         qm = Q(qm)
                                         if ( qm>N ) exit LUKZ
-                                    enddo
+                                    end do
                                     jlptr = j - 1
                                 endif
                                 exit
-                            enddo
+                            end do
                         endif KTHCOL
                         !   ******  move column indices from q to jl, update vectors  ***********
                         jlmin = jlptr + 1
@@ -1759,7 +1759,7 @@ recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra
                                 do j = jlmin, jlptr
                                     qm = Q(qm)
                                     Jl(j) = qm
-                                enddo
+                                end do
                             endif
                         endif
                     else
@@ -1797,8 +1797,8 @@ recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra
                                 Q(vj) = qm
                                 exit
                             endif
-                        enddo
-                    enddo
+                        end do
+                    end do
                 endif
                 !   ******  link through jrl,  ******************************************
                 lastid = 0
@@ -1836,11 +1836,11 @@ recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra
                                                 if ( Ju(i)/=qm ) exit KTHROW
                                                 qm = Q(qm)
                                                 if ( qm>N ) exit LUKY
-                                            enddo
+                                            end do
                                             juptr = j - 1
                                         endif
                                         exit
-                                    enddo
+                                    end do
                                 endif KTHROW
                                 !   ******  move row indices from q to ju, update vectors  **************
                                 jumin = juptr + 1
@@ -1856,7 +1856,7 @@ recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra
                                         do j = jumin, juptr
                                             qm = Q(qm)
                                             Ju(j) = qm
-                                        enddo
+                                        end do
                                     endif
                                 endif
                             else
@@ -1910,11 +1910,11 @@ recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra
                                         endif
                                         exit
                                     endif
-                                enddo
-                            enddo
+                                end do
+                            end do
                         endif
                     endif
-                enddo
+                end do
             else
                 qm = np1
                 jmin = Irl(i)
@@ -1943,11 +1943,11 @@ recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra
                                 endif
                                 exit
                             endif
-                        enddo
-                    enddo
+                        end do
+                    end do
                 endif
             endif
-        enddo LOOP
+        end do LOOP
         BACK: do
             i1 = Jru(i)
             if ( R(i)<0 ) then
@@ -1971,7 +1971,7 @@ recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra
                 cycle BACK
             endif
             exit BACK
-        enddo BACK
+        end do BACK
         INFINITE: do
             i1 = Jra(i)
             Ira(i) = Ira(i) + 1
@@ -1985,8 +1985,8 @@ recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra
             endif
             i = i1
             if ( i==0 ) exit INFINITE
-        enddo INFINITE
-    enddo ALL
+        end do INFINITE
+    end do ALL
     !
     Ijl(N) = jlptr
     Iju(N) = juptr
@@ -2239,7 +2239,7 @@ recursive subroutine sro(N,Ip,Ia,Ja,A,Q,R,Dflag)
     !----initialize count of nonzeroes to be stored in each row
     do i = 1 , N
         Q(i) = 0
-    enddo
+    end do
     !----for each nonzero element a(j)
     do i = 1 , N
         jmin = Ia(i)
@@ -2253,16 +2253,16 @@ recursive subroutine sro(N,Ip,Ia,Ja,A,Q,R,Dflag)
                 R(j) = k
                 !--------... and increment count of nonzeroes (=q(r(j)) in that row
                 Q(k) = Q(k) + 1
-            enddo
+            end do
         endif
-    enddo
+    end do
     !
     !--phase 2 -- find new ia and permutation to apply to (ja,a)
     !----determine pointers to delimit rows in permuted (ja,a)
     do i = 1 , N
         Ia(i+1) = Ia(i) + Q(i)
         Q(i) = Ia(i+1)
-    enddo
+    end do
     !
     !----determine where each (ja(j),a(j)) is stored in permuted (ja,a)
     !----for each nonzero element (in reverse order)
@@ -2285,7 +2285,7 @@ recursive subroutine sro(N,Ip,Ia,Ja,A,Q,R,Dflag)
         endif
         !
         j = j - 1
-    enddo
+    end do
     !
     !--phase 3 -- permute (ja,a) to upper triangular form (wrt new ordering)
     do j = jmin , jmax
@@ -2299,8 +2299,8 @@ recursive subroutine sro(N,Ip,Ia,Ja,A,Q,R,Dflag)
             ak = A(k)
             A(k) = A(j)
             A(j) = ak
-        enddo
-    enddo
+        end do
+    end do
     !
 end subroutine sro
 
@@ -2363,13 +2363,13 @@ recursive subroutine jgroup(N,Ia,Ja,Maxg,Ngrp,Igp,Jgp,Incl,Jdone,Ier)
     Ier = 0
     do j = 1 , N
         Jdone(j) = 0
-    enddo
+    end do
     ncol = 1
     do ng = 1 , Maxg
         Igp(ng) = ncol
         do i = 1 , N
             Incl(i) = 0
-        enddo
+        end do
         TEST: do j = 1 , N
             ! Reject column J if it is already in a group.--------------------------
             if ( Jdone(j)/=1 ) then
@@ -2379,7 +2379,7 @@ recursive subroutine jgroup(N,Ia,Ja,Maxg,Ngrp,Igp,Jgp,Incl,Jdone,Ier)
                     ! Reject column J if it overlaps any column already in this group.------
                     i = Ja(k)
                     if ( Incl(i)==1 ) cycle TEST
-                enddo
+                end do
                 ! Accept column J into group NG.----------------------------------------
                 Jgp(ncol) = j
                 ncol = ncol + 1
@@ -2387,15 +2387,15 @@ recursive subroutine jgroup(N,Ia,Ja,Maxg,Ngrp,Igp,Jgp,Incl,Jdone,Ier)
                 do k = kmin , kmax
                     i = Ja(k)
                     Incl(i) = 1
-                enddo
+                end do
             endif
-        enddo TEST
+        end do TEST
         ! Stop if this group is empty (grouping is complete).-------------------
         if ( ncol==Igp(ng) ) then
             Ngrp = ng - 1
             return
         endif
-    enddo
+    end do
     ! Error return if not all columns were chosen (MAXG too small).---------
     if ( ncol<=N ) then
         Ier = 1

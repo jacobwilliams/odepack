@@ -1597,7 +1597,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     call illegal_input()
                                     return
                                 endif
-                            enddo
+                            end do
                             !  Load SQRT(N) and its reciprocal in Common. ---------------------------
                             me%dlpk%sqrtn = sqrt(real(me%dls1%n, wp))
                             me%dlpk%rsqrtn = 1.0_wp/me%dlpk%sqrtn
@@ -1647,7 +1647,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 !  Load the initial value vector in YH. ---------------------------------
                                 do i = 1, me%dls1%n
                                     Rwork(i+me%dls1%lyh-1) = Y(i)
-                                enddo
+                                end do
                                 !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
                                 me%dls1%nq = 1
                                 me%dls1%h = 1.0_wp
@@ -1662,7 +1662,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     else
                                         Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
                                     endif
-                                enddo
+                                end do
                                 ! -----------------------------------------------------------------------
                                 !  The coding below computes the step size, H0, to be attempted on the
                                 !  first step, unless the user has supplied a value for this.
@@ -1692,7 +1692,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         if ( Itol>2 ) then
                                             do i = 1, me%dls1%n
                                                 tol = max(tol,Rtol(i))
-                                            enddo
+                                            end do
                                         endif
                                         if ( tol<=0.0_wp ) then
                                             atoli = Atol(1)
@@ -1700,7 +1700,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                 if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                                 ayi = abs(Y(i))
                                                 if ( ayi/=0.0_wp ) tol = max(tol,atoli/ayi)
-                                            enddo
+                                            end do
                                         endif
                                         tol = max(tol,100.0_wp*me%dls1%uround)
                                         tol = min(tol,0.001_wp)
@@ -1718,7 +1718,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 me%dls1%h = h0
                                 do i = 1, me%dls1%n
                                     Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
-                                enddo
+                                end do
                                 first_step = .true.   ! (skip Block D, and the EWT update before the first step)
                             else
                                 !  If ISTATE = 3, set flag to signal parameter changes to DSTODPK. ------
@@ -1727,7 +1727,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     !  MAXORD was reduced below NQ.  Copy YH(*,MAXORD+2) into SAVF. ---------
                                     do i = 1, me%dls1%n
                                         Rwork(i+me%dls1%lsavf-1) = Rwork(i+me%dls1%lwm-1)
-                                    enddo
+                                    end do
                                 endif
                                 if ( me%dls1%n/=me%dls1%nyh ) then
                                     !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
@@ -1736,7 +1736,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     if ( i1<=i2 ) then
                                         do i = i1, i2
                                             Rwork(i) = 0.0_wp
-                                        enddo
+                                        end do
                                     endif
                                 endif
                             endif
@@ -1911,7 +1911,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                     else
                         Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
                     endif
-                enddo
+                end do
             endif
         endif
         first_step = .false.
@@ -2046,7 +2046,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
         ! -----------------------------------------------------------------------
         call return_at_tn()
         return
-    enddo STEP
+    end do STEP
 
 contains
 
@@ -2054,7 +2054,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
             if ( ihit ) T = tcrit
@@ -2089,7 +2089,7 @@ contains
                 big = size
                 imxer = i
             endif
-        enddo
+        end do
         Iwork(16) = imxer
         !  Set Y vector, T, and optional outputs. -------------------------------
         call error_return()
@@ -2099,7 +2099,7 @@ contains
         integer :: i
         do i = 1, me%dls1%n
             Y(i) = Rwork(i+me%dls1%lyh-1)
-        enddo
+        end do
         T = me%dls1%tn
         Rwork(11) = me%dls1%hu
         Rwork(12) = me%dls1%h

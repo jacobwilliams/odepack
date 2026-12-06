@@ -97,15 +97,15 @@ data itol/1/ , rtol/1.0d-3 , 1.0d-6/ , atol/1.0d-3 , 1.0d-6/
 !
          do i = 1 , n14m1
             y(i) = zero
-         enddo
+         end do
          y(n14) = half
          do i = n14p1 , n34m1
             y(i) = one
-         enddo
+         end do
          y(n34) = half
          do i = n34p1 , nptsm1
             y(i) = zero
-         enddo
+         end do
 !
          if ( npts>10 ) write (lout,99001)
 99001    format (///80('*')///)
@@ -141,15 +141,15 @@ data itol/1/ , rtol/1.0d-3 , 1.0d-6/ , atol/1.0d-3 , 1.0d-6/
 !
                            do i = 1 , n14m1
                               y(i) = zero
-                           enddo
+                           end do
                            y(n14) = half
                            do i = n14p1 , n34m1
                               y(i) = one
-                           enddo
+                           end do
                            y(n34) = half
                            do i = n34p1 , nptsm1
                               y(i) = zero
-                           enddo
+                           end do
 !
                            t = tinit
                            istate = 0
@@ -194,7 +194,7 @@ data itol/1/ , rtol/1.0d-3 , 1.0d-6/ , atol/1.0d-3 , 1.0d-6/
                                  goto 10
                               endif
 !
-                           enddo
+                           end do
 !
                            write (lout,99008) mf , iwork(11) , iwork(12)&
                                 & , iwork(13) , iwork(17) , iwork(18)
@@ -222,10 +222,10 @@ data itol/1/ , rtol/1.0d-3 , 1.0d-6/ , atol/1.0d-3 , 1.0d-6/
                         endif
                      endif
                   endif
- 10            enddo
-            enddo
-         enddo
-      enddo
+ 10            end do
+            end do
+         end do
+      end do
 !
       write (lout,99011) nerr
 99011 format (//80('*')                                                 &
@@ -263,7 +263,7 @@ data one/1.0d0/ , four/4.0d0/ , six/6.0d0/
       r(1) = r(1) - (fact4*v(1)+fact1*v(2))
       do i = 2 , nm1
          r(i) = r(i) - (fact1*v(i-1)+fact4*v(i)+fact1*v(i+1))
-      enddo
+      end do
       r(n) = r(n) - (fact1*v(nm1)+fact4*v(n))
 ! end of subroutine res for the DLSODI demonstration problem.
 end subroutine res
@@ -291,7 +291,7 @@ data two/2.0d0/
       do i = 2 , nm1
          g(i) = r4d*(y(i-1)**2-y(i+1)**2)                               &
               & + eodsq*(y(i+1)-two*y(i)+y(i-1))
-      enddo
+      end do
 !
       g(n) = r4d*y(nm1)**2 + eodsq*(y(nm1)-two*y(n))
 !
@@ -327,7 +327,7 @@ integer :: i , mup1 , mup2
          pa(mu,i) = pa(mu,i) + fact1
          pa(mup1,i) = pa(mup1,i) + fact4
          pa(mup2,i) = pa(mup2,i) + fact1
-      enddo
+      end do
 ! end of subroutine addabd for the DLSODI demonstration problem.
 end subroutine addabd
 
@@ -363,7 +363,7 @@ data one/1.0d0/ , four/4.0d0/ , six/6.0d0/
          pa(i,i+1) = pa(i,i+1) + fact1
          pa(i,i) = pa(i,i) + fact4
          pa(i,i-1) = pa(i,i-1) + fact1
-      enddo
+      end do
       pa(1,2) = pa(1,2) + fact1
       pa(1,1) = pa(1,1) + fact4
       pa(n,n) = pa(n,n) + fact4
@@ -419,7 +419,7 @@ data two/2.0d0/
 !                     i   i+1
 ! Compute and store dg /dy
          pa(mu,i+1) = -r2d*y(i+1) + eodsq
-      enddo
+      end do
 !
 !                     n   n-1
 ! Compute and store dg /dy
@@ -479,7 +479,7 @@ data two/2.0d0/
 !                     i   i+1
 ! Compute and store dg /dy
          pa(i,i+1) = -r2d*y(i+1) + eodsq
-      enddo
+      end do
 !
 !                     n   n-1
 ! Compute and store dg /dy
@@ -584,7 +584,7 @@ data y99g/ &
          do i = 1 , 99
             ewt(i) = 1.0d0/ewt(i)
             y(i) = y(i) - y99(i)
-         enddo
+         end do
       else
 !
 ! Compute local error tolerance using correct y (n = 9).
@@ -596,7 +596,7 @@ data y99g/ &
          do i = 1 , 9
             ewt(i) = 1.0d0/ewt(i)
             y(i) = y(i) - y9(i)
-         enddo
+         end do
       endif
 !
 ! Find weighted norm of the error and return.
