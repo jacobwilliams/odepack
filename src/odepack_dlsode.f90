@@ -9,6 +9,7 @@ use odepack_sparse
 use odepack_state
 use odepack_norms
 use odepack_core
+use odepack_driver_common
 implicit none
 private
 public :: dlsode
@@ -1202,9 +1203,10 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                                  !! Thus the local error test passes if, in each
                                                  !! component, either the absolute error is less than
     real(wp), dimension(*), intent(in) :: Rtol   !! relative tolerance parameter (scalar).
-    real(wp) :: atoli, ayi, ewti, h0, hmax, hmx, rh, rtoli, sum, tcrit, tdist, tnext, tol, tolsf, tp, w0
-    integer :: i, i1, i2, iflag, imxer, kgo, leniw, lenrw, lenwm, lf0, ml, mu
+    real(wp) :: atoli, ewti, h0, hmax, rh, rtoli, tcrit, tolsf, tp
+    integer :: i, imxer, kgo, leniw, lenrw, lenwm, lf0, ml, mu
     logical :: ihit
+    logical :: h_cut   !! H was cut so as not to pass TCRIT
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
     integer, intent(in) :: Iopt   !! flag indicating whether optional inputs are used:
                                   !!
@@ -1585,64 +1587,23 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                 !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
                                 me%dls1%nq = 1
                                 me%dls1%h = 1.0_wp
-                                call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
-                                do i = 1, me%dls1%n
-                                    if ( Rwork(i+me%dls1%lewt-1)<=0.0_wp ) then
-                                        ewti = Rwork(me%dls1%lewt+i-1)
-                                        msg = 'DLSODE-  EWT(I1) is R1 .LE. 0.0         '
-                                        call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
-                                        Istate = -3
-                                        return
-                                    else
-                                        Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-                                    end if
-                                end do
-                                ! -----------------------------------------------------------------------
-                                !  The coding below computes the step size, H0, to be attempted on the
-                                !  first step, unless the user has supplied a value for this.
-                                !  First check that TOUT - T differs significantly from zero.
-                                !  A scalar tolerance quantity TOL is computed, as MAX(RTOL(I))
-                                !  if this is positive, or MAX(ATOL(I)/ABS(Y(I))) otherwise, adjusted
-                                !  so as to be between 100*UROUND and 1.0E-3.
-                                !  Then the computed value H0 is given by..
-                                !                                       NEQ
-                                !    H0**2 = TOL / ( w0**-2 + (1/NEQ) * SUM ( f(i)/ywt(i) )**2  )
-                                !                                        1
-                                !  where   w0     = MAX ( ABS(T), ABS(TOUT) ),
-                                !          f(i)   = i-th component of initial value of f,
-                                !          ywt(i) = EWT(i)/TOL  (a weight for y(i)).
-                                !  The sign of H0 is inferred from the initial values of TOUT and T.
-                                ! -----------------------------------------------------------------------
+                                i = update_ewt(me,Itol,Rtol,Atol,Rwork)
+                                if ( i/=0 ) then
+                                    ewti = Rwork(me%dls1%lewt+i-1)
+                                    msg = 'DLSODE-  EWT(I1) is R1 .LE. 0.0         '
+                                    call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
+                                    Istate = -3
+                                    return
+                                end if
+                                !  The step size H0 to be attempted on the first step, unless the user has
+                                !  supplied a value for this (initial_step_size). -----------------------
                                 if ( h0==0.0_wp ) then
-                                    tdist = abs(Tout-T)
-                                    w0 = max(abs(T),abs(Tout))
-                                    if ( tdist<2.0_wp*me%dls1%uround*w0 ) then
+                                    if ( .not.initial_step_size(me,Itol,Rtol,Atol,Y,T,Tout,Rwork(lf0),Rwork(me%dls1%lewt),.false., &
+                                                                h0) ) then
                                         msg = 'DLSODE-  TOUT (=R1) too close to T(=R2) to start integration'
                                         call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                                         Istate = -3
                                         return
-                                    else
-                                        tol = Rtol(1)
-                                        if ( Itol>2 ) then
-                                            do i = 1, me%dls1%n
-                                                tol = max(tol,Rtol(i))
-                                            end do
-                                        end if
-                                        if ( tol<=0.0_wp ) then
-                                            atoli = Atol(1)
-                                            do i = 1, me%dls1%n
-                                                if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
-                                                ayi = abs(Y(i))
-                                                if ( ayi/=0.0_wp ) tol = max(tol,atoli/ayi)
-                                            end do
-                                        end if
-                                        tol = max(tol,100.0_wp*me%dls1%uround)
-                                        tol = min(tol,0.001_wp)
-                                        sum = dvnorm(me%dls1%n,Rwork(lf0),Rwork(me%dls1%lewt))
-                                        sum = 1.0_wp/(tol*w0*w0) + tol*sum**2
-                                        h0 = 1.0_wp/sqrt(sum)
-                                        h0 = min(h0,tdist)
-                                        h0 = sign(h0,Tout-T)
                                     end if
                                 end if
                                 !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
@@ -1665,16 +1626,8 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                 end if
                                 !  Reload WM(1) = RWORK(LWM), since LWM may have changed. ---------------
                                 if ( me%dls1%miter>0 ) Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
-                                if ( me%dls1%n/=me%dls1%nyh ) then
-                                    !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
-                                    i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
-                                    i2 = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh - 1
-                                    if ( i1<=i2 ) then
-                                        do i = i1, i2
-                                            Rwork(i) = 0.0_wp
-                                        end do
-                                    end if
-                                end if
+                                !  If NEQ was reduced, zero part of YH to avoid undefined references. --
+                                call zero_yh_beyond_order(me,Rwork)
                             end if
                         end if
                     end if
@@ -1688,72 +1641,29 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
         ! -----------------------------------------------------------------------
         if ( .not.first_step ) then
             me%dls1%nslast = me%dls1%nst
-            select case (Itask)
-            case (2)
-            case (3)
-                tp = me%dls1%tn - me%dls1%hu*(1.0_wp+100.0_wp*me%dls1%uround)
-                if ( (tp-Tout)*me%dls1%h>0.0_wp ) then
-                    msg = 'DLSODE-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
-                    call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
-                    Istate = -3
-                    return
-                else
-                    if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0_wp ) then
-                        call return_at_tn()
-                        return
-                    end if
-                end if
-            case (4)
-                tcrit = Rwork(1)
-                if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0_wp ) then
-                    call tcrit_behind_tcur()
-                    return
-                end if
-                if ( (tcrit-Tout)*me%dls1%h<0.0_wp ) then
-                    call tcrit_behind_tout()
-                    return
-                end if
-                if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0_wp ) then
-                    call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
-                    if ( iflag/=0 ) then
-                        call trouble_in_dintdy()
-                        return
-                    end if
-                    T = Tout
-                    call return_ok()
-                    return
-                end if
-            case (5)
-                tcrit = Rwork(1)
-                if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0_wp ) then
-                    call tcrit_behind_tcur()
-                    return
-                end if
-            case default
-                if ( .not.((me%dls1%tn-Tout)*me%dls1%h<0.0_wp) ) then
-                    call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
-                    if ( iflag/=0 ) then
-                        call trouble_in_dintdy()
-                        return
-                    end if
-                    T = Tout
-                    call return_ok()
-                    return
-                end if
-            endselect
-            if ( Itask==4 .or. Itask==5 ) then
-                hmx = abs(me%dls1%tn) + abs(me%dls1%h)
-                ihit = abs(me%dls1%tn-tcrit)<=100.0_wp*me%dls1%uround*hmx
-                if ( ihit ) then
-                    call return_at_tn()
-                    return
-                end if
-                tnext = me%dls1%tn + me%dls1%h*(1.0_wp+4.0_wp*me%dls1%uround)
-                if ( (tnext-tcrit)*me%dls1%h>0.0_wp ) then
-                    me%dls1%h = (tcrit-me%dls1%tn)*(1.0_wp-4.0_wp*me%dls1%uround)
-                    if ( Istate==2 ) me%dls1%jstart = -2
-                end if
-            end if   ! (ITASK = 4 or 5)
+            select case (stop_before_step(me,Itask,Tout,Rwork,Y,T,tcrit,ihit,tp,h_cut,.false.))
+            case (STOP_AT_TN)
+                call return_at_tn()
+                return
+            case (STOP_AT_TOUT)
+                call return_ok()
+                return
+            case (STOP_TOUT_BEHIND_TCUR)
+                msg = 'DLSODE-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
+                call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
+                Istate = -3
+                return
+            case (STOP_TCRIT_BEHIND_TCUR)
+                call tcrit_behind_tcur()
+                return
+            case (STOP_TCRIT_BEHIND_TOUT)
+                call tcrit_behind_tout()
+                return
+            case (STOP_DINTDY_FAILED)
+                call trouble_in_dintdy()
+                return
+            end select
+            if ( h_cut .and. Istate==2 ) me%dls1%jstart = -2
         end if   ! (.not.first_step)
     end if
     ! -----------------------------------------------------------------------
@@ -1787,20 +1697,16 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 call error_return(.false.)
                 return
             else
-                call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
-                do i = 1, me%dls1%n
-                    if ( Rwork(i+me%dls1%lewt-1)<=0.0_wp ) then
-                        !  EWT(I) .LE. 0.0 for some I (not at start of problem). ----------------
-                        ewti = Rwork(me%dls1%lewt+i-1)
-                        msg = 'DLSODE-  At T (=R1), EWT(I1) has become R2 .LE. 0.'
-                        call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
-                        Istate = -6
-                        call error_return(.false.)
-                        return
-                    else
-                        Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-                    end if
-                end do
+                i = update_ewt(me,Itol,Rtol,Atol,Rwork)
+                if ( i/=0 ) then
+                    !  EWT(I) .LE. 0.0 for some I (not at start of problem). ----------------
+                    ewti = Rwork(me%dls1%lewt+i-1)
+                    msg = 'DLSODE-  At T (=R1), EWT(I1) has become R2 .LE. 0.'
+                    call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
+                    Istate = -6
+                    call error_return(.false.)
+                    return
+                end if
             end if
         end if
         first_step = .false.
@@ -1858,42 +1764,13 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 !  core integrator (KFLAG = 0).  Test for stop conditions.
                 ! -----------------------------------------------------------------------
                 me%dls1%init = 1
-                select case (Itask)
-                case (2)
-                case (3)
-                    !  ITASK = 3.  Jump to exit if TOUT was reached. ------------------------
-                    if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) cycle STEP
-                case (4)
-                    !  ITASK = 4.  See if TOUT or TCRIT was reached.  Adjust H if necessary.
-                    if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) then
-                        hmx = abs(me%dls1%tn) + abs(me%dls1%h)
-                        ihit = abs(me%dls1%tn-tcrit)<=100.0_wp*me%dls1%uround*hmx
-                        if ( .not.(ihit) ) then
-                            tnext = me%dls1%tn + me%dls1%h*(1.0_wp+4.0_wp*me%dls1%uround)
-                            if ( (tnext-tcrit)*me%dls1%h>0.0_wp ) then
-                                me%dls1%h = (tcrit-me%dls1%tn)*(1.0_wp-4.0_wp*me%dls1%uround)
-                                me%dls1%jstart = -2
-                            end if
-                            cycle STEP
-                        end if
-                    else
-                        call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
-                        T = Tout
-                        call return_ok()
-                        return
-                    end if
-                case (5)
-                    !  ITASK = 5.  See if TCRIT was reached and jump to exit. ---------------
-                    hmx = abs(me%dls1%tn) + abs(me%dls1%h)
-                    ihit = abs(me%dls1%tn-tcrit)<=100.0_wp*me%dls1%uround*hmx
-                case default
-                    !  ITASK = 1.  If TOUT has been reached, interpolate. -------------------
-                    if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) cycle STEP
-                    call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
-                    T = Tout
+                select case (stop_after_step(me,Itask,Tout,Rwork,Y,T,tcrit,ihit))
+                case (STOP_CONTINUE)
+                    cycle STEP
+                case (STOP_AT_TOUT)
                     call return_ok()
                     return
-                endselect
+                end select   ! (STOP_AT_TN: Block G)
             endselect
         else
             tolsf = tolsf*2.0_wp
@@ -1932,10 +1809,7 @@ contains
     subroutine return_at_tn()
         !! successful return at TN: Y is loaded from YH, and T is set
         !! (to TCRIT if it was hit)
-        integer :: i
-        do i = 1, me%dls1%n
-            Y(i) = Rwork(i+me%dls1%lyh-1)
-        end do
+        call load_y_from_yh(me,Rwork,Y)
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
             if ( ihit ) T = tcrit
@@ -1955,36 +1829,17 @@ contains
         !! component with the largest weighted local error
         logical, intent(in) :: with_imxer   !! also report IMXER, the index of the component with the largest
                                             !! weighted local error
-        integer :: i
-        real(wp) :: big, size
         if ( with_imxer ) then
-            big = 0.0_wp
-            imxer = 1
-            do i = 1, me%dls1%n
-                size = abs(Rwork(i+me%dls1%lacor-1)*Rwork(i+me%dls1%lewt-1))
-                if ( big<size ) then
-                    big = size
-                    imxer = i
-                end if
-            end do
+            imxer = largest_error_component(me,Rwork)
             Iwork(16) = imxer
         end if
-        do i = 1, me%dls1%n
-            Y(i) = Rwork(i+me%dls1%lyh-1)
-        end do
+        call load_y_from_yh(me,Rwork,Y)
         T = me%dls1%tn
         call optional_outputs()
     end subroutine error_return
 
     subroutine optional_outputs()
-        Rwork(11) = me%dls1%hu
-        Rwork(12) = me%dls1%h
-        Rwork(13) = me%dls1%tn
-        Iwork(11) = me%dls1%nst
-        Iwork(12) = me%dls1%nfe
-        Iwork(13) = me%dls1%nje
-        Iwork(14) = me%dls1%nqu
-        Iwork(15) = me%dls1%nq
+        call common_outputs(me,Rwork,Iwork)
     end subroutine optional_outputs
 
     subroutine mf_illegal()

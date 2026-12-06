@@ -9,9 +9,14 @@ use odepack_sparse
 use odepack_state
 use odepack_norms
 use odepack_core
+use odepack_driver_common
 implicit none
 private
 public :: dlsodi
+public :: dlsodi_common
+
+integer, parameter, public :: VARIANT_DLSODI = 1   !! `dlsodi_common` as DLSODI (full or banded matrices)
+integer, parameter, public :: VARIANT_DLSOIBT = 2  !! `dlsodi_common` as DLSOIBT (block tridiagonal matrices)
 
 contains
 
@@ -1445,7 +1450,6 @@ contains
 !
 recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
     class(odepack_class), intent(inout) :: me   !! the solver state
-    logical :: first_step   !! the first step of the problem (ISTATE = 1)
     real(wp), intent(in) :: Atol(*)   !! the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)
     real(wp), intent(in) :: Rtol(*)   !! the relative tolerance (an array of length NEQ if ITOL = 3 or 4)
     real(wp) :: Y(*)   !! on input (ISTATE = 0 or 1), the initial values of y(t) at t = T, of
@@ -1454,9 +1458,6 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                            !! (with ISTATE = 0, 2 or 3, only work space); on output, after an
                            !! abnormal termination with ISTATE = -1, -4 or -5, the residual
                            !! r = g(t,y) - A(t,y)\*(dy/dt)
-    real(wp) :: atoli, ayi, big, ewti, h0, hmax, hmx, rh, rtoli, size, sum, tcrit, tdist, tnext, tol, tolsf, tp, w0
-    integer :: i, i1, i2, ier, iflag, imxer, ires, kgo, leniw, lenrw, lenwm, lp, lyd0, ml, mu
-    logical :: ihit
     integer, intent(in) :: Iopt   !! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)
     integer, intent(inout) :: Istate   !! on input, 1 for the first call of a problem with the initial dy/dt
                                        !! supplied in YDOTI, 0 for a first call without it, 2 for a subsequent
@@ -1475,8 +1476,54 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
     integer,intent(inout) :: Iwork(Liw)   !! the integer work array, with the optional inputs (such as ML and MU)
                                           !! and outputs; its minimum length is given in Part 1 of the
                                           !! description above
+    integer :: Neq(*)   !! the number of first-order ODEs, in NEQ(1); NEQ(2),... may hold
+                        !! other integer data for RES, ADDA and JAC
+    real(wp), intent(inout) :: Rwork(Lrw)   !! the real work array, with the optional inputs and outputs; its
+                                            !! minimum length is given in Part 1 of the description above
+    real(wp), intent(inout) :: T   !! on input, the value of the independent variable; on output, the
+                                   !! current value of t (normally TOUT)
+    real(wp), intent(in) :: Tout   !! the next value of t at which output is desired
+    call dlsodi_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf,VARIANT_DLSODI)
+end subroutine dlsodi
+
+!-----------------------------------------------------------------------
+!> The body of the drivers DLSODI and DLSOIBT, which differ only in the
+!! form of the matrices (full or banded, or block tridiagonal) and in some
+!! messages.
+recursive subroutine dlsodi_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf,variant)
+    class(odepack_class), intent(inout) :: me   !! the solver state
+    integer, intent(in) :: variant   !! the driver: `VARIANT_DLSODI` or `VARIANT_DLSOIBT`
+    logical :: first_step   !! the first step of the problem (ISTATE = 1)
+    real(wp), intent(in) :: Atol(*)   !! the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)
+    real(wp), intent(in) :: Rtol(*)   !! the relative tolerance (an array of length NEQ if ITOL = 3 or 4)
+    real(wp) :: Y(*)   !! on input (ISTATE = 0 or 1), the initial values of y(t) at t = T, of
+                       !! length NEQ(1); on output, the values at the new T
+    real(wp) :: Ydoti(*)   !! on input with ISTATE = 1, the initial value of dy/dt, of length NEQ
+                           !! (with ISTATE = 0, 2 or 3, only work space); on output, after an
+                           !! abnormal termination with ISTATE = -1, -4 or -5, the residual
+                           !! r = g(t,y) - A(t,y)\*(dy/dt)
+    real(wp) :: atoli, ewti, h0, hmax, rh, rtoli, tcrit, tolsf, tp
+    integer :: i, ier, imxer, ires, kgo, leniw, lenrw, lenwm, lp, lyd0, mb, ml, mu, nb
+    logical :: h_cut   !! H was cut so as not to pass TCRIT
+    logical :: ihit
+    integer, intent(in) :: Iopt   !! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)
+    integer, intent(inout) :: Istate   !! on input, 1 for the first call of a problem with the initial dy/dt
+                                       !! supplied in YDOTI, 0 for a first call without it, 2 for a subsequent
+                                       !! call, 3 for a subsequent call with changed inputs; on output, 2 on
+                                       !! success, 1 if nothing was done (TOUT = T), or negative on an error
+                                       !! (see Part 1 of the description above)
+    integer, intent(in) :: Itask   !! the task: 1 for normal computation of output values of y at
+                                   !! t = TOUT; 2 to 5 for the other options (see Part 1 of the description above)
+    integer, intent(in) :: Itol   !! the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL
+                                  !! an array (2), RTOL an array (3), or both arrays (4)
+    integer, intent(in) :: Liw   !! the declared length of IWORK
+    integer, intent(in) :: Lrw   !! the declared length of RWORK
+    integer, intent(in) :: Mf   !! the method flag, 10*METH + MITER (see DLSODI or DLSOIBT)
+    integer,intent(inout) :: Iwork(Liw)   !! the integer work array, with the optional inputs (such as ML and MU,
+                                          !! or MB and NB) and outputs (see DLSODI or DLSOIBT)
     integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
     character(60) :: msg
+    character(9) :: pfx   !! the start of the messages, with the driver's name
     integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
     integer :: Neq(*)   !! the number of first-order ODEs, in NEQ(1); NEQ(2),... may hold
                         !! other integer data for RES, ADDA and JAC
@@ -1497,6 +1544,11 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
     !  declarations in routines where those variables are not used.
     ! -----------------------------------------------------------------------
     !
+    if ( variant==VARIANT_DLSOIBT ) then
+        pfx = 'DLSOIBT- '
+    else
+        pfx = 'DLSODI-  '
+    end if
     ihit = .false.
     ! -----------------------------------------------------------------------
     !  Block A.
@@ -1515,19 +1567,19 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
         !  First the error message routine is called.  If the illegal input
         !  is a negative ISTATE, the run is aborted (apparent infinite loop).
         ! -----------------------------------------------------------------------
-        msg = 'DLSODI-  ISTATE (=I1) illegal.'
+        msg = pfx//'ISTATE (=I1) illegal.'
         call me%xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
         if ( Istate>=0 ) then
             call illegal_input()
             return
         end if
         !
-        msg = 'DLSODI-  Run aborted.. apparent infinite loop.    '
+        msg = pfx//'Run aborted.. apparent infinite loop.    '
         call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
         return
     else
         if ( Itask<1 .or. Itask>5 ) then
-            msg = 'DLSODI-  ITASK (=I1) illegal. '
+            msg = pfx//'ITASK (=I1) illegal. '
             call me%xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
             call illegal_input()
             return
@@ -1536,7 +1588,11 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                 me%dls1%init = 0
                 if ( Tout==T ) return
             elseif ( me%dls1%init==0 ) then
-                msg = 'DLSODI-  ISTATE .gt. 1 but DLSODI not initialized.'
+                if ( variant==VARIANT_DLSOIBT ) then
+                    msg = 'DLSOIBT- ISTATE.gt.1 but DLSOIBT not initialized. '
+                else
+                    msg = 'DLSODI-  ISTATE .gt. 1 but DLSODI not initialized.'
+                end if
                 call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
                 call illegal_input()
                 return
@@ -1552,14 +1608,14 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                 !  MF, ML, and MU.
                 ! -----------------------------------------------------------------------
                 if ( Neq(1)<=0 ) then
-                    msg = 'DLSODI-  NEQ (=I1) .lt. 1     '
+                    msg = pfx//'NEQ (=I1) .lt. 1     '
                     call me%xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
                     call illegal_input()
                     return
                 else
                     if ( Istate>1 ) then
                         if ( Neq(1)>me%dls1%n ) then
-                            msg = 'DLSODI-  ISTATE = 3 and NEQ increased (I1 to I2). '
+                            msg = pfx//'ISTATE = 3 and NEQ increased (I1 to I2). '
                             call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
@@ -1567,12 +1623,12 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                     end if
                     me%dls1%n = Neq(1)
                     if ( Itol<1 .or. Itol>4 ) then
-                        msg = 'DLSODI-  ITOL (=I1) illegal.  '
+                        msg = pfx//'ITOL (=I1) illegal.  '
                         call me%xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     elseif ( Iopt<0 .or. Iopt>1 ) then
-                        msg = 'DLSODI-  IOPT (=I1) illegal.  '
+                        msg = pfx//'IOPT (=I1) illegal.  '
                         call me%xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
@@ -1583,34 +1639,56 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                             call mf_illegal()
                             return
                         end if
-                        if ( me%dls1%miter<=0 .or. me%dls1%miter>5 ) then
-                            call mf_illegal()
-                            return
-                        end if
-                        if ( me%dls1%miter==3 ) then
-                            call mf_illegal()
-                            return
-                        end if
-                        if ( me%dls1%miter>=3 ) then
-                            ml = Iwork(1)
-                            mu = Iwork(2)
-                            if ( ml<0 .or. ml>=me%dls1%n ) then
-                                msg = 'DLSODI-  ML(=I1) illegal: .lt. 0 or .ge. NEQ(=I2) '
-                                call me%xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0_wp,0.0_wp)
+                        if ( variant==VARIANT_DLSOIBT ) then
+                            if ( me%dls1%miter<1 .or. me%dls1%miter>2 ) then
+                                call mf_illegal()
+                                return
+                            end if
+                            mb = Iwork(1)
+                            nb = Iwork(2)
+                            if ( mb<1 .or. mb>me%dls1%n ) then
+                                call mb_nb_illegal()
+                                return
+                            end if
+                            if ( nb<4 ) then
+                                msg = 'DLSOIBT- NB (=I1) .lt. 4 illegal.       '
+                                call me%xerrwd(msg,40,10,0,1,nb,0,0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
-                            elseif ( mu<0 .or. mu>=me%dls1%n ) then
-                                msg = 'DLSODI-  MU(=I1) illegal: .lt. 0 or .ge. NEQ(=I2) '
-                                call me%xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0_wp,0.0_wp)
-                                call illegal_input()
+                            elseif ( mb*nb/=me%dls1%n ) then
+                                call mb_nb_illegal()
                                 return
+                            end if
+                        else
+                            if ( me%dls1%miter<=0 .or. me%dls1%miter>5 ) then
+                                call mf_illegal()
+                                return
+                            end if
+                            if ( me%dls1%miter==3 ) then
+                                call mf_illegal()
+                                return
+                            end if
+                            if ( me%dls1%miter>=3 ) then
+                                ml = Iwork(1)
+                                mu = Iwork(2)
+                                if ( ml<0 .or. ml>=me%dls1%n ) then
+                                    msg = pfx//'ML(=I1) illegal: .lt. 0 or .ge. NEQ(=I2) '
+                                    call me%xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0_wp,0.0_wp)
+                                    call illegal_input()
+                                    return
+                                elseif ( mu<0 .or. mu>=me%dls1%n ) then
+                                    msg = pfx//'MU(=I1) illegal: .lt. 0 or .ge. NEQ(=I2) '
+                                    call me%xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0_wp,0.0_wp)
+                                    call illegal_input()
+                                    return
+                                end if
                             end if
                         end if
                         !  Next process and check the optional inputs. --------------------------
                         if ( Iopt==1 ) then
                             me%dls1%maxord = Iwork(5)
                             if ( me%dls1%maxord<0 ) then
-                                msg = 'DLSODI-  MAXORD (=I1) .lt. 0  '
+                                msg = pfx//'MAXORD (=I1) .lt. 0  '
                                 call me%xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
@@ -1619,7 +1697,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                 me%dls1%maxord = min(me%dls1%maxord,mord(me%dls1%meth))
                                 me%dls1%mxstep = Iwork(6)
                                 if ( me%dls1%mxstep<0 ) then
-                                    msg = 'DLSODI-  MXSTEP (=I1) .lt. 0  '
+                                    msg = pfx//'MXSTEP (=I1) .lt. 0  '
                                     call me%xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
                                     call illegal_input()
                                     return
@@ -1627,7 +1705,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                     if ( me%dls1%mxstep==0 ) me%dls1%mxstep = mxstp0
                                     me%dls1%mxhnil = Iwork(7)
                                     if ( me%dls1%mxhnil<0 ) then
-                                        msg = 'DLSODI-  MXHNIL (=I1) .lt. 0  '
+                                        msg = pfx//'MXHNIL (=I1) .lt. 0  '
                                         call me%xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                                         call illegal_input()
                                         return
@@ -1636,7 +1714,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                         if ( Istate<=1 ) then
                                             h0 = Rwork(5)
                                             if ( (Tout-T)*h0<0.0_wp ) then
-                                                msg = 'DLSODI-  TOUT (=R1) behind T (=R2)      '
+                                                msg = pfx//'TOUT (=R1) behind T (=R2)      '
                                                 call me%xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
                                                 msg = '      Integration direction is given by H0 (=R1)  '
                                                 call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
@@ -1646,7 +1724,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                         end if
                                         hmax = Rwork(6)
                                         if ( hmax<0.0_wp ) then
-                                            msg = 'DLSODI-  HMAX (=R1) .lt. 0.0  '
+                                            msg = pfx//'HMAX (=R1) .lt. 0.0  '
                                             call me%xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
                                             call illegal_input()
                                             return
@@ -1655,7 +1733,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                             if ( hmax>0.0_wp ) me%dls1%hmxi = 1.0_wp/hmax
                                             me%dls1%hmin = Rwork(7)
                                             if ( me%dls1%hmin<0.0_wp ) then
-                                                msg = 'DLSODI-  HMIN (=R1) .lt. 0.0  '
+                                                msg = pfx//'HMIN (=R1) .lt. 0.0  '
                                                 call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                                                 call illegal_input()
                                                 return
@@ -1682,9 +1760,13 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                         if ( Istate<=1 ) me%dls1%nyh = me%dls1%n
                         me%dls1%lwm = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh
 
-                        lenwm = 0
-                        if ( me%dls1%miter<=2 ) lenwm = me%dls1%n*me%dls1%n + 2
-                        if ( me%dls1%miter>=4 ) lenwm = (2*ml+mu+1)*me%dls1%n + 2
+                        if ( variant==VARIANT_DLSOIBT ) then
+                            lenwm = 3*mb*mb*nb + 2
+                        else
+                            lenwm = 0
+                            if ( me%dls1%miter<=2 ) lenwm = me%dls1%n*me%dls1%n + 2
+                            if ( me%dls1%miter>=4 ) lenwm = (2*ml+mu+1)*me%dls1%n + 2
+                        end if
 
                         me%dls1%lewt = me%dls1%lwm + lenwm
                         me%dls1%lsavf = me%dls1%lewt + me%dls1%n
@@ -1695,12 +1777,12 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                         leniw = 20 + me%dls1%n
                         Iwork(18) = leniw
                         if ( lenrw>Lrw ) then
-                            msg = 'DLSODI-  RWORK length needed, LENRW (=I1), exceeds LRW (=I2)'
+                            msg = pfx//'RWORK length needed, LENRW (=I1), exceeds LRW (=I2)'
                             call me%xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         elseif ( leniw>Liw ) then
-                            msg = 'DLSODI-  IWORK length needed, LENIW (=I1), exceeds LIW (=I2)'
+                            msg = pfx//'IWORK length needed, LENIW (=I1), exceeds LIW (=I2)'
                             call me%xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
@@ -1712,12 +1794,12 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                 if ( Itol>=3 ) rtoli = Rtol(i)
                                 if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                 if ( rtoli<0.0_wp ) then
-                                    msg = 'DLSODI-  RTOL(=I1) is R1 .lt. 0.0       '
+                                    msg = pfx//'RTOL(=I1) is R1 .lt. 0.0       '
                                     call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
                                     call illegal_input()
                                     return
                                 elseif ( atoli<0.0_wp ) then
-                                    msg = 'DLSODI-  ATOL(=I1) is R1 .lt. 0.0       '
+                                    msg = pfx//'ATOL(=I1) is R1 .lt. 0.0       '
                                     call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                                     call illegal_input()
                                     return
@@ -1728,6 +1810,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                 !  Block C.
                                 !  The next block is for the initial call only (ISTATE = 0 or 1).
                                 !  It contains all remaining initializations, the call to DAINVG
+                                !  (DAIGBT in DLSOIBT)
                                 !  (if ISTATE = 1), and the calculation of the initial step size.
                                 !  The error weights in EWT are inverted after being loaded.
                                 ! -----------------------------------------------------------------------
@@ -1764,22 +1847,33 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                         Rwork(i+lyd0-1) = Ydoti(i)
                                     end do
                                 else
-                                    !  DLSODI must compute initial dy/dt (LYD0 points to YH(*,2)). ----------
-
-                                    call dainvg(me,Neq,T,Y,Rwork(lyd0),me%dls1%miter,ml,mu,Rwork(lp),Iwork(21),ier)
+                                    !  The driver must compute initial dy/dt (LYD0 points to YH(*,2)). ----
+                                    if ( variant==VARIANT_DLSOIBT ) then
+                                        call daigbt(me,Neq,T,Y,Rwork(lyd0),mb,nb,Rwork(lp),Iwork(21),ier)
+                                    else
+                                        call dainvg(me,Neq,T,Y,Rwork(lyd0),me%dls1%miter,ml,mu,Rwork(lp),Iwork(21),ier)
+                                    end if
                                     me%dls1%nfe = me%dls1%nfe + 1
                                     if ( ier<0 ) then
-                                        !  DAINVG failed because matrix A was singular. -------------------------
+                                        !  DAINVG failed because matrix A was singular (DAIGBT: a diagonal
+                                        !  block of A was). ----------------------------------------------------
                                         ier = -ier
-                                        msg = 'DLSODI- Attempt to initialize dy/dt failed:  Matrix A is    '
-                                        call me%xerrwd(msg,60,207,0,0,0,0,0,0.0_wp,0.0_wp)
-                                        msg = '      singular.  DGEFA or DGBFA returned INFO = I1'
-                                        call me%xerrwd(msg,50,207,0,1,ier,0,0,0.0_wp,0.0_wp)
+                                        if ( variant==VARIANT_DLSOIBT ) then
+                                            msg = 'DLSOIBT- Attempt to initialize dy/dt failed:  Matrix A has a'
+                                            call me%xerrwd(msg,60,207,0,0,0,0,0,0.0_wp,0.0_wp)
+                                            msg = '      singular diagonal block, block no. = (I1)   '
+                                            call me%xerrwd(msg,50,207,0,1,ier,0,0,0.0_wp,0.0_wp)
+                                        else
+                                            msg = 'DLSODI- Attempt to initialize dy/dt failed:  Matrix A is    '
+                                            call me%xerrwd(msg,60,207,0,0,0,0,0,0.0_wp,0.0_wp)
+                                            msg = '      singular.  DGEFA or DGBFA returned INFO = I1'
+                                            call me%xerrwd(msg,50,207,0,1,ier,0,0,0.0_wp,0.0_wp)
+                                        end if
                                         Istate = -8
                                         return
                                     elseif ( ier>0 ) then
                                         !  DAINVG failed because RES set IRES to 2 or 3. ------------------------
-                                        msg = 'DLSODI-  Attempt to initialize dy/dt failed       '
+                                        msg = pfx//'Attempt to initialize dy/dt failed       '
                                         call me%xerrwd(msg,50,208,0,0,0,0,0,0.0_wp,0.0_wp)
                                         msg = '      because residual routine set its error flag '
                                         call me%xerrwd(msg,50,208,0,0,0,0,0,0.0_wp,0.0_wp)
@@ -1796,64 +1890,23 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                 !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
                                 me%dls1%nq = 1
                                 me%dls1%h = 1.0_wp
-                                call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
-                                do i = 1, me%dls1%n
-                                    if ( Rwork(i+me%dls1%lewt-1)<=0.0_wp ) then
-                                        ewti = Rwork(me%dls1%lewt+i-1)
-                                        msg = 'DLSODI-  EWT(I1) is R1 .le. 0.0         '
-                                        call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
-                                        call illegal_input()
-                                        return
-                                    else
-                                        Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-                                    end if
-                                end do
-                                ! -----------------------------------------------------------------------
-                                !  The coding below computes the step size, H0, to be attempted on the
-                                !  first step, unless the user has supplied a value for this.
-                                !  First check that TOUT - T differs significantly from zero.
-                                !  A scalar tolerance quantity TOL is computed, as MAX(RTOL(i))
-                                !  if this is positive, or MAX(ATOL(i)/ABS(Y(i))) otherwise, adjusted
-                                !  so as to be between 100*UROUND and 1.0E-3.
-                                !  Then the computed value H0 is given by..
-                                !                                       NEQ
-                                !    H0**2 = TOL / ( w0**-2 + (1/NEQ) * Sum ( YDOT(i)/ywt(i) )**2  )
-                                !                                        1
-                                !  where   w0      = MAX ( ABS(T), ABS(TOUT) ),
-                                !          YDOT(i) = i-th component of initial value of dy/dt,
-                                !          ywt(i)  = EWT(i)/TOL  (a weight for y(i)).
-                                !  The sign of H0 is inferred from the initial values of TOUT and T.
-                                ! -----------------------------------------------------------------------
+                                i = update_ewt(me,Itol,Rtol,Atol,Rwork)
+                                if ( i/=0 ) then
+                                    ewti = Rwork(me%dls1%lewt+i-1)
+                                    msg = pfx//'EWT(I1) is R1 .le. 0.0         '
+                                    call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
+                                    call illegal_input()
+                                    return
+                                end if
+                                !  The step size H0 to be attempted on the first step, unless the user has
+                                !  supplied a value for this (initial_step_size). -----------------------
                                 if ( h0==0.0_wp ) then
-                                    tdist = abs(Tout-T)
-                                    w0 = max(abs(T),abs(Tout))
-                                    if ( tdist<2.0_wp*me%dls1%uround*w0 ) then
-                                        msg = 'DLSODI-  TOUT(=R1) too close to T(=R2) to start integration.'
+                                    if ( .not.initial_step_size(me,Itol,Rtol,Atol,Y,T,Tout,Rwork(lyd0),Rwork(me%dls1%lewt), &
+                                                                .false.,h0) ) then
+                                        msg = pfx//'TOUT(=R1) too close to T(=R2) to start integration.'
                                         call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                                         call illegal_input()
                                         return
-                                    else
-                                        tol = Rtol(1)
-                                        if ( Itol>2 ) then
-                                            do i = 1, me%dls1%n
-                                                tol = max(tol,Rtol(i))
-                                            end do
-                                        end if
-                                        if ( tol<=0.0_wp ) then
-                                            atoli = Atol(1)
-                                            do i = 1, me%dls1%n
-                                                if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
-                                                ayi = abs(Y(i))
-                                                if ( ayi/=0.0_wp ) tol = max(tol,atoli/ayi)
-                                            end do
-                                        end if
-                                        tol = max(tol,100.0_wp*me%dls1%uround)
-                                        tol = min(tol,0.001_wp)
-                                        sum = dvnorm(me%dls1%n,Rwork(lyd0),Rwork(me%dls1%lewt))
-                                        sum = 1.0_wp/(tol*w0*w0) + tol*sum**2
-                                        h0 = 1.0_wp/sqrt(sum)
-                                        h0 = min(h0,tdist)
-                                        h0 = sign(h0,Tout-T)
                                     end if
                                 end if
                                 !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
@@ -1876,16 +1929,8 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                                 end if
                                 !  Reload WM(1) = RWORK(lWM), since lWM may have changed. ---------------
                                 Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
-                                if ( me%dls1%n/=me%dls1%nyh ) then
-                                    !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
-                                    i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
-                                    i2 = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh - 1
-                                    if ( i1<=i2 ) then
-                                        do i = i1, i2
-                                            Rwork(i) = 0.0_wp
-                                        end do
-                                    end if
-                                end if
+                                !  If NEQ was reduced, zero part of YH to avoid undefined references. --
+                                call zero_yh_beyond_order(me,Rwork)
                             end if
                         end if
                     end if
@@ -1898,74 +1943,30 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
         !  and is to check stop conditions before taking a step.
         ! -----------------------------------------------------------------------
         if ( .not.first_step ) then
-            BLOCKD: block
-                me%dls1%nslast = me%dls1%nst
-                select case (Itask)
-                case (2)
-                    exit BLOCKD
-                case (3)
-                    tp = me%dls1%tn - me%dls1%hu*(1.0_wp+100.0_wp*me%dls1%uround)
-                    if ( (tp-Tout)*me%dls1%h>0.0_wp ) then
-                        msg = 'DLSODI-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
-                        call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
-                        call illegal_input()
-                        return
-                    else
-                        if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0_wp ) then
-                            call return_at_tn()
-                            return
-                        end if
-                        exit BLOCKD
-                    end if
-                case (4)
-                    tcrit = Rwork(1)
-                    if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0_wp ) then
-                        call tcrit_behind_tcur()
-                        return
-                    end if
-                    if ( (tcrit-Tout)*me%dls1%h<0.0_wp ) then
-                        call tcrit_behind_tout()
-                        return
-                    end if
-                    if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0_wp ) then
-                        call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
-                        if ( iflag/=0 ) then
-                            call trouble_in_dintdy()
-                            return
-                        end if
-                        T = Tout
-                        call return_ok()
-                        return
-                    end if
-                case (5)
-                    tcrit = Rwork(1)
-                    if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0_wp ) then
-                        call tcrit_behind_tcur()
-                        return
-                    end if
-                case default
-                    if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) exit BLOCKD
-                    call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
-                    if ( iflag/=0 ) then
-                        call trouble_in_dintdy()
-                        return
-                    end if
-                    T = Tout
-                    call return_ok()
-                    return
-                endselect
-                hmx = abs(me%dls1%tn) + abs(me%dls1%h)
-                ihit = abs(me%dls1%tn-tcrit)<=100.0_wp*me%dls1%uround*hmx
-                if ( ihit ) then
-                    call return_at_tn()
-                    return
-                end if
-                tnext = me%dls1%tn + me%dls1%h*(1.0_wp+4.0_wp*me%dls1%uround)
-                if ( (tnext-tcrit)*me%dls1%h>0.0_wp ) then
-                    me%dls1%h = (tcrit-me%dls1%tn)*(1.0_wp-4.0_wp*me%dls1%uround)
-                    if ( Istate==2 ) me%dls1%jstart = -2
-                end if
-            end block BLOCKD
+            me%dls1%nslast = me%dls1%nst
+            select case (stop_before_step(me,Itask,Tout,Rwork,Y,T,tcrit,ihit,tp,h_cut,.false.))
+            case (STOP_AT_TN)
+                call return_at_tn()
+                return
+            case (STOP_AT_TOUT)
+                call return_ok()
+                return
+            case (STOP_TOUT_BEHIND_TCUR)
+                msg = pfx//'ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '
+                call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
+                call illegal_input()
+                return
+            case (STOP_TCRIT_BEHIND_TCUR)
+                call tcrit_behind_tcur()
+                return
+            case (STOP_TCRIT_BEHIND_TOUT)
+                call tcrit_behind_tout()
+                return
+            case (STOP_DINTDY_FAILED)
+                call trouble_in_dintdy()
+                return
+            end select
+            if ( h_cut .and. Istate==2 ) me%dls1%jstart = -2
         end if   ! (.not.first_step)
     end if
     ! -----------------------------------------------------------------------
@@ -1991,7 +1992,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                 !  The optional outputs are loaded into the work arrays before returning.
                 ! -----------------------------------------------------------------------
                 !  The maximum number of steps was taken before reaching TOUT. ----------
-                msg = 'DLSODI-  At current T (=R1), MXSTEP (=I1) steps   '
+                msg = pfx//'At current T (=R1), MXSTEP (=I1) steps   '
                 call me%xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      taken on this call before reaching TOUT     '
                 call me%xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
@@ -1999,20 +2000,16 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                 call error_return_with_ydoti()
                 return
             else
-                call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
-                do i = 1, me%dls1%n
-                    if ( Rwork(i+me%dls1%lewt-1)<=0.0_wp ) then
-                        !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
-                        ewti = Rwork(me%dls1%lewt+i-1)
-                        msg = 'DLSODI-  At T (=R1), EWT(I1) has become R2 .le. 0.'
-                        call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
-                        Istate = -6
-                        call error_return()
-                        return
-                    else
-                        Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-                    end if
-                end do
+                i = update_ewt(me,Itol,Rtol,Atol,Rwork)
+                if ( i/=0 ) then
+                    !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
+                    ewti = Rwork(me%dls1%lewt+i-1)
+                    msg = pfx//'At T (=R1), EWT(I1) has become R2 .le. 0.'
+                    call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
+                    Istate = -6
+                    call error_return()
+                    return
+                end if
             end if
         end if
         first_step = .false.
@@ -2021,14 +2018,14 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
             if ( (me%dls1%tn+me%dls1%h)==me%dls1%tn ) then
                 me%dls1%nhnil = me%dls1%nhnil + 1
                 if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
-                    msg = 'DLSODI-  Warning..Internal T (=R1) and H (=R2) are'
+                    msg = pfx//'Warning..Internal T (=R1) and H (=R2) are'
                     call me%xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '      such that in the machine, T + H = T on the next step  '
                     call me%xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '     (H = step size). Solver will continue anyway.'
                     call me%xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                     if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
-                        msg = 'DLSODI-  Above warning has been issued I1 times.  '
+                        msg = pfx//'Above warning has been issued I1 times.  '
                         call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '     It will not be issued again for this problem.'
                         call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
@@ -2038,25 +2035,38 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
             ! -----------------------------------------------------------------------
             !      CALL DSTODI(NEQ,Y,YH,NYH,YH1,EWT,SAVF,SAVR,ACOR,WM,IWM,RES,
             !                  ADDA,JAC,DPREPJI,DSOLSY)
+            !  (DPJIBT and DSLSBT in DLSOIBT)
             !  Note: SAVF in DSTODI occupies the same space as YDOTI in DLSODI.
             ! -----------------------------------------------------------------------
-            call dstodi(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lewt), &
-                      & Ydoti,Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),           &
-                      & Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),dprepji,dsolsy)
+            if ( variant==VARIANT_DLSOIBT ) then
+                call dstodi(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lewt), &
+                          & Ydoti,Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),           &
+                          & Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),dpjibt,dslsbt)
+            else
+                call dstodi(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lewt), &
+                          & Ydoti,Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),           &
+                          & Rwork(me%dls1%lwm),Iwork(me%dls1%liwm),dprepji,dsolsy)
+            end if
             kgo = 1 - me%dls1%kflag
             select case (kgo)
             case (2)
                 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
-                msg = 'DLSODI-  At T(=R1) and step size H(=R2), the error'
-                call me%xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
-                msg = '      test failed repeatedly or with ABS(H) = HMIN'
+                if ( variant==VARIANT_DLSOIBT ) then
+                    msg = 'DLSOIBT- At T (=R1) and step size H (=R2), the    '
+                    call me%xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
+                    msg = 'error test failed repeatedly or with ABS(H) = HMIN'
+                else
+                    msg = 'DLSODI-  At T(=R1) and step size H(=R2), the error'
+                    call me%xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
+                    msg = '      test failed repeatedly or with ABS(H) = HMIN'
+                end if
                 call me%xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -4
                 call compute_imxer()
                 return
             case (3)
                 !  KFLAG = -2.  Convergence failed repeatedly or with ABS(H) = HMIN. ----
-                msg = 'DLSODI-  At T (=R1) and step size H (=R2), the    '
+                msg = pfx//'At T (=R1) and step size H (=R2), the    '
                 call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      corrector convergence failed repeatedly     '
                 call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
@@ -2068,7 +2078,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
             case (4)
             case (5)
                 !  IRES = 3 returned by RES, despite retries by DSTODI. -----------------
-                msg = 'DLSODI-  At T (=R1) residual routine returned     '
+                msg = pfx//'At T (=R1) residual routine returned     '
                 call me%xerrwd(msg,50,206,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      error IRES = 3 repeatedly.        '
                 call me%xerrwd(msg,40,206,0,0,0,0,1,me%dls1%tn,0.0_wp)
@@ -2085,47 +2095,18 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                 !  core integrator (KFLAG = 0).  Test for stop conditions.
                 ! -----------------------------------------------------------------------
                 me%dls1%init = 1
-                select case (Itask)
-                case (2)
-                case (3)
-                    !  ITASK = 3.  Jump to exit if TOUT was reached. ------------------------
-                    if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) cycle STEP
-                case (4)
-                    !  ITASK = 4.  see if TOUT or TCRIT was reached.  adjust dls1%h if necessary.
-                    if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) then
-                        hmx = abs(me%dls1%tn) + abs(me%dls1%h)
-                        ihit = abs(me%dls1%tn-tcrit)<=100.0_wp*me%dls1%uround*hmx
-                        if ( .not.(ihit) ) then
-                            tnext = me%dls1%tn + me%dls1%h*(1.0_wp+4.0_wp*me%dls1%uround)
-                            if ( (tnext-tcrit)*me%dls1%h>0.0_wp ) then
-                                me%dls1%h = (tcrit-me%dls1%tn)*(1.0_wp-4.0_wp*me%dls1%uround)
-                                me%dls1%jstart = -2
-                            end if
-                            cycle STEP
-                        end if
-                    else
-                        call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
-                        T = Tout
-                        call return_ok()
-                        return
-                    end if
-                case (5)
-                    !  ITASK = 5.  See if TCRIT was reached and jump to exit. ---------------
-                    hmx = abs(me%dls1%tn) + abs(me%dls1%h)
-                    ihit = abs(me%dls1%tn-tcrit)<=100.0_wp*me%dls1%uround*hmx
-                case default
-                    !  ITASK = 1.  If TOUT has been reached, interpolate. -------------------
-                    if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) cycle STEP
-                    call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
-                    T = Tout
+                select case (stop_after_step(me,Itask,Tout,Rwork,Y,T,tcrit,ihit))
+                case (STOP_CONTINUE)
+                    cycle STEP
+                case (STOP_AT_TOUT)
                     call return_ok()
                     return
-                endselect
+                end select   ! (STOP_AT_TN: Block G)
             endselect
         else
             tolsf = tolsf*2.0_wp
             if ( me%dls1%nst==0 ) then
-                msg = 'DLSODI-  At start of problem, too much accuracy   '
+                msg = pfx//'At start of problem, too much accuracy   '
                 call me%xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      requested for precision of machine..  See TOLSF (=R1) '
                 call me%xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
@@ -2134,7 +2115,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
                 return
             else
                 !  Too much accuracy requested for machine precision. -------------------
-                msg = 'DLSODI-  At T (=R1), too much accuracy requested  '
+                msg = pfx//'At T (=R1), too much accuracy requested  '
                 call me%xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      for precision of machine..  See TOLSF (=R2) '
                 call me%xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
@@ -2158,10 +2139,7 @@ recursive subroutine dlsodi(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Io
 contains
 
     subroutine return_at_tn()   ! (label 300)
-        integer :: i
-        do i = 1, me%dls1%n
-            Y(i) = Rwork(i+me%dls1%lyh-1)
-        end do
+        call load_y_from_yh(me,Rwork,Y)
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
             if ( ihit ) T = tcrit
@@ -2172,27 +2150,11 @@ contains
     subroutine return_ok()   ! (label 400)
         Istate = 2
         if ( me%dls1%kflag==-3 ) Istate = 3
-        Rwork(11) = me%dls1%hu
-        Rwork(12) = me%dls1%h
-        Rwork(13) = me%dls1%tn
-        Iwork(11) = me%dls1%nst
-        Iwork(12) = me%dls1%nfe
-        Iwork(13) = me%dls1%nje
-        Iwork(14) = me%dls1%nqu
-        Iwork(15) = me%dls1%nq
+        call common_outputs(me,Rwork,Iwork)
     end subroutine return_ok
 
     subroutine compute_imxer()   ! (label 500)
-        integer :: i
-        big = 0.0_wp
-        imxer = 1
-        do i = 1, me%dls1%n
-            size = abs(Rwork(i+me%dls1%lacor-1)*Rwork(i+me%dls1%lewt-1))
-            if ( big<size ) then
-                big = size
-                imxer = i
-            end if
-        end do
+        imxer = largest_error_component(me,Rwork)
         Iwork(16) = imxer
         ! Compute residual if relevant. ----------------------------------------
         call error_return_with_ydoti()
@@ -2209,7 +2171,7 @@ contains
         call me%call_ode_res(Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
         me%dls1%nfe = me%dls1%nfe + 1
         if ( ires>1 ) then
-            msg = 'DLSODI-  Residual routine set its flag IRES       '
+            msg = pfx//'Residual routine set its flag IRES       '
             call me%xerrwd(msg,50,210,0,0,0,0,0,0.0_wp,0.0_wp)
             msg = '      to (I1) when called for final output.       '
             call me%xerrwd(msg,50,210,0,1,ires,0,0,0.0_wp,0.0_wp)
@@ -2218,45 +2180,41 @@ contains
     end subroutine error_return_with_ydoti
 
     subroutine error_return()   ! (label 700)
-        integer :: i
-        do i = 1, me%dls1%n
-            Y(i) = Rwork(i+me%dls1%lyh-1)
-        end do
+        call load_y_from_yh(me,Rwork,Y)
         call error_outputs()
     end subroutine error_return
 
     subroutine error_outputs()   ! (label 800)
         T = me%dls1%tn
-        Rwork(11) = me%dls1%hu
-        Rwork(12) = me%dls1%h
-        Rwork(13) = me%dls1%tn
-        Iwork(11) = me%dls1%nst
-        Iwork(12) = me%dls1%nfe
-        Iwork(13) = me%dls1%nje
-        Iwork(14) = me%dls1%nqu
-        Iwork(15) = me%dls1%nq
+        call common_outputs(me,Rwork,Iwork)
     end subroutine error_outputs
 
     subroutine mf_illegal()   ! (label 900)
-        msg = 'DLSODI-  MF (=I1) illegal.    '
+        msg = pfx//'MF (=I1) illegal.    '
         call me%xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine mf_illegal
 
+    subroutine mb_nb_illegal()
+        msg = 'DLSOIBT- MB (=I1) or NB (=I2) illegal.  '
+        call me%xerrwd(msg,40,9,0,2,mb,nb,0,0.0_wp,0.0_wp)
+        call illegal_input()
+    end subroutine mb_nb_illegal
+
     subroutine tcrit_behind_tcur()   ! (label 1000)
-        msg = 'DLSODI-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
+        msg = pfx//'ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
         call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         call illegal_input()
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()   ! (label 1100)
-        msg = 'DLSODI-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
+        msg = pfx//'ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
         call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         call illegal_input()
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()   ! (label 1200)
-        msg = 'DLSODI-  Trouble in DINTDY.  ITASK = I1, TOUT = R1'
+        msg = pfx//'Trouble in DINTDY.  ITASK = I1, TOUT = R1'
         call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         !
         call illegal_input()
@@ -2266,6 +2224,6 @@ contains
         Istate = -3
     end subroutine illegal_input
 
-end subroutine dlsodi
+end subroutine dlsodi_common
 
 end module odepack_dlsodi
