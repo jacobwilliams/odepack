@@ -146,7 +146,8 @@ type, abstract, extends(odepack_class), public :: ode_solver
     character(len=:), allocatable :: msg  !! the message of the last call
 contains
     private
-    procedure, public :: set_tolerances
+    generic, public :: set_tolerances => set_tolerances_ss, set_tolerances_sv, set_tolerances_vs, set_tolerances_vv
+    procedure :: set_tolerances_ss, set_tolerances_sv, set_tolerances_vs, set_tolerances_vv
     procedure, public :: set_step
     procedure, public :: set_limits
     procedure, public :: set_tcrit
@@ -570,47 +571,63 @@ contains
 ! ode_solver
 
 !-----------------------------------------------------------------------
-!> Set the error tolerances: a scalar or one per equation, each of the
-!! relative and the absolute tolerance. The error weight of y_i is
-!! rtol*|y_i| + atol.
-subroutine set_tolerances(me, rtol, atol, status)
+!> Set the error tolerances (generic `set_tolerances`): a scalar or one per
+!! equation, each of the relative and the absolute tolerance. The error
+!! weight of y_i is rtol*|y_i| + atol.
+subroutine set_tolerances_ss(me, rtol, atol, status)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: rtol(..)   !! relative tolerance(s)
-    real(wp), intent(in) :: atol(..)   !! absolute tolerance(s)
+    real(wp), intent(in) :: rtol   !! relative tolerance
+    real(wp), intent(in) :: atol   !! absolute tolerance
     integer, intent(out), optional :: status
-    real(wp), allocatable :: r(:), a(:)
+    call store_tolerances(me, [rtol], [atol], .false., .false., status)
+end subroutine set_tolerances_ss
+
+!> set_tolerances: scalar rtol, one atol per equation
+subroutine set_tolerances_sv(me, rtol, atol, status)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: rtol      !! relative tolerance
+    real(wp), intent(in) :: atol(:)   !! absolute tolerances
+    integer, intent(out), optional :: status
+    call store_tolerances(me, [rtol], atol, .false., .true., status)
+end subroutine set_tolerances_sv
+
+!> set_tolerances: one rtol per equation, scalar atol
+subroutine set_tolerances_vs(me, rtol, atol, status)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: rtol(:)   !! relative tolerances
+    real(wp), intent(in) :: atol      !! absolute tolerance
+    integer, intent(out), optional :: status
+    call store_tolerances(me, rtol, [atol], .true., .false., status)
+end subroutine set_tolerances_vs
+
+!> set_tolerances: one rtol and one atol per equation
+subroutine set_tolerances_vv(me, rtol, atol, status)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: rtol(:)   !! relative tolerances
+    real(wp), intent(in) :: atol(:)   !! absolute tolerances
+    integer, intent(out), optional :: status
+    call store_tolerances(me, rtol, atol, .true., .true., status)
+end subroutine set_tolerances_vv
+
+!> (set_tolerances) check and store the tolerances, and set ITOL
+subroutine store_tolerances(me, rtol, atol, rvec, avec, status)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: rtol(:), atol(:)
+    logical, intent(in) :: rvec, avec   !! rtol, atol: one per equation
+    integer, intent(out), optional :: status
     me%istat = ODE_SUCCESS
     me%msg = ''
-    select rank (rtol)
-    rank (0)
-        r = [rtol]
-    rank (1)
-        r = rtol
-    rank default
-        call me%set_error('set_tolerances: rtol must be a scalar or a vector')
-    end select
-    select rank (atol)
-    rank (0)
-        a = [atol]
-    rank (1)
-        a = atol
-    rank default
-        call me%set_error('set_tolerances: atol must be a scalar or a vector')
-    end select
-    if (me%istat == ODE_SUCCESS) then
-        if ((rank(rtol) == 1 .and. size(r) /= me%n) .or. (rank(atol) == 1 .and. size(a) /= me%n)) then
-            call me%set_error('set_tolerances: a vector tolerance must have one element per equation')
-        end if
-    end if
-    if (me%istat == ODE_SUCCESS) then
-        call move_alloc(r, me%rtol)
-        call move_alloc(a, me%atol)
+    if ((rvec .and. size(rtol) /= me%n) .or. (avec .and. size(atol) /= me%n)) then
+        call me%set_error('set_tolerances: a vector tolerance must have one element per equation')
+    else
+        me%rtol = rtol
+        me%atol = atol
         ! ITOL: 1 both scalars, 2 vector atol, 3 vector rtol, 4 both vectors
-        me%itol = 1 + merge(1, 0, rank(atol) == 1) + merge(2, 0, rank(rtol) == 1)
+        me%itol = 1 + merge(1, 0, avec) + merge(2, 0, rvec)
         me%changed = .true.
     end if
     if (present(status)) status = me%istat
-end subroutine set_tolerances
+end subroutine store_tolerances
 
 !-----------------------------------------------------------------------
 !> Step size settings (0 for the defaults).
