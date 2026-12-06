@@ -44,3 +44,5 @@ FODDER/*
 
 # compatibility harness build
 compat/build/
+
+__pycache__

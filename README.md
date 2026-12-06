@@ -294,6 +294,11 @@ odepack = { git = "https://github.com/jacobwilliams/odepack.git" }
   faster than SciPy, whose LAPACK here is OpenBLAS); n = 50 and 100 are
   faster with the bundled LINPACK.
 
+  ![LSODA: this library vs SciPy](media/lsoda_vs_scipy.png)
+
+  (`pixi run bench-plot` makes this plot from the results of `pixi run
+  bench-scipy`, in `build/bench/lsoda_vs_scipy.png`.)
+
 ## The original calling sequences
 
 The nine drivers with their original calling sequences (`DLSODE(F, NEQ, Y,
