@@ -313,6 +313,11 @@ Computation), pp. 55-64.
 ODEPACK has been declared to be in the public domain; see
 [LICENSE](LICENSE).
 
+## Other Adams-type solvers
+
+* [FVODE](https://github.com/jacobwilliams/fvode)
+* [DDEABM](https://github.com/jacobwilliams/ddeabm)
+
 ## Appendix: the original description of ODEPACK
 
 The description below is that of the original Fortran 77 package (with a
@@ -407,11 +412,6 @@ operations described above.)
 
 3.  P. N. Brown and A. C. Hindmarsh, "[Reduced Storage Matrix Methods
      in Stiff ODE Systems](https://computation.llnl.gov/casc/nsde/pubs/u95088.pdf)," J. Appl. Math. & Comp., 31 (1989), pp.40-91.
-
-### Other Adams-type solvers
-
-* [FVODE](https://github.com/jacobwilliams/fvode)
-* [DDEABM](https://github.com/jacobwilliams/ddeabm)
 
 ---------------------------------------------------------------------------
 
