@@ -132,7 +132,7 @@ c If istate is not 2 on return, print message and go to next case.
                 write(lout,4000) mf, t, istate
                 nerr = nerr + 1
                 go to 100
-                endif
+                end if
    80       continue
             write(lout,3000) mf, iw(11), iw(12), iw(13),
      1                       iw(17), iw(18), iw(20), iw(21)
@@ -145,7 +145,7 @@ c Estimate final error and print result.
             else
               write(lout,5001) errfac
               nerr = nerr + 1
-              endif
+              end if
   100     continue
   200   continue
 c

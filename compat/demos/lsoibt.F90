@@ -163,7 +163,7 @@ data itol/1/ , tols/1.0d-3 , 1.0d-6/
                            & i2//)
                      nerr = nerr + 1
                      goto 20
-                  endif
+                  end if
 !
                end do
 !
@@ -187,7 +187,7 @@ data itol/1/ , tols/1.0d-3 , 1.0d-6/
 99009             format ('Final output is wrong by ',es25.16e3,             &
                          &'  times local error tolerance.')
                   nerr = nerr + 1
-               endif
+               end if
  20         end do
          end do
       end do
@@ -385,12 +385,12 @@ data one/1.0d0/ , four/4.0d0/ , six/6.0d0/
             do i = 1 , mb
                pb(i,i,k) = pb(i,i,k) + aa1
             end do
-         endif
+         end if
          if ( k/=1 ) then
             do i = 1 , mb
                pc(i,i,k) = pc(i,i,k) + aa1
             end do
-         endif
+         end if
       end do
 !
 end subroutine addabt

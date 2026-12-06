@@ -69,7 +69,7 @@ c
           write (lout,150)
  150      format(//' Warning: error exceeds 1000 * tolerance'//)
           nerr = nerr + 1
-        endif
+        end if
  170    tout = tout + dtout
  175  continue
       if (istate .lt. 0) nerr = nerr + 1
@@ -137,7 +137,7 @@ c
         if (er .gt. 1000.0d0) then
           write (lout,150)
           nerr = nerr + 1
-        endif
+        end if
  270    tout = tout*10.0d0
  275  continue
       if (istate .lt. 0) nerr = nerr + 1

@@ -192,7 +192,7 @@ data itol/1/ , rtol/1.0d-3 , 1.0d-6/ , atol/1.0d-3 , 1.0d-6/
                                    &'at which istate = ',i2////80('*'))
                                  nerr = nerr + 1
                                  goto 10
-                              endif
+                              end if
 !
                            end do
 !
@@ -218,10 +218,10 @@ data itol/1/ , rtol/1.0d-3 , 1.0d-6/ , atol/1.0d-3 , 1.0d-6/
 99010                         format (                                  &
                                  &'  Final output is correct to within '&
                                 & ,es25.16e3,'  times local error tolerance')
-                           endif
-                        endif
-                     endif
-                  endif
+                           end if
+                        end if
+                     end if
+                  end if
  10            end do
             end do
          end do
@@ -597,7 +597,7 @@ data y99g/ &
             ewt(i) = 1.0d0/ewt(i)
             y(i) = y(i) - y9(i)
          end do
-      endif
+      end if
 !
 ! Find weighted norm of the error and return.
 !

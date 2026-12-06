@@ -90,7 +90,7 @@ external f1 , f2 , gr1 , gr2 , jac2
                write (lout,99003)
 99003          format (//' Warning: error exceeds 1000 * tolerance'//)
                nerr = nerr + 1
-            endif
+            end if
             if ( istate/=3 ) then
 !
 ! If no root found, increment tout and loop back.
@@ -111,9 +111,9 @@ external f1 , f2 , gr1 , gr2 , jac2
                   write (lout,99006)
 99006             format (//' Warning: root error exceeds 1.0d-3'//)
                   nerr = nerr + 1
-               endif
+               end if
                istate = 2
-            endif
+            end if
          end do
       end do
 !
@@ -204,9 +204,9 @@ external f1 , f2 , gr1 , gr2 , jac2
                      write (lout,99013)
 99013                format (//' Warning: root error exceeds 1.0d-1'//)
                      nerr = nerr + 1
-                  endif
+                  end if
                   istate = 2
-               endif
+               end if
             end do
          end do
 !

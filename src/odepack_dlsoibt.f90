@@ -403,7 +403,7 @@ contains
 !!         stop 1
 !!      else
 !!         tout = tout + 0.1
-!!      endif
+!!      end if
 !!   end do
 !!   write (6,99030) (y(i),i=1,neq)
 !!   99030 format (/' Final solution values..'/9(5D12.4/))
@@ -1561,7 +1561,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
         if ( Istate>=0 ) then
             call illegal_input()
             return
-        endif
+        end if
         !
         msg = 'DLSOIBT- Run aborted.. apparent infinite loop.    '
         call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
@@ -1581,7 +1581,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                 call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
                 call illegal_input()
                 return
-            endif
+            end if
             if ( Istate/=2 ) then   ! (ISTATE = 2: skip to the stop conditions, Block D)
                 ! -----------------------------------------------------------------------
                 !  Block B.
@@ -1604,8 +1604,8 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                             call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
-                        endif
-                    endif
+                        end if
+                    end if
                     me%dls1%n = Neq(1)
                     if ( Itol<1 .or. Itol>4 ) then
                         msg = 'DLSOIBT- ITOL (=I1) illegal.  '
@@ -1623,17 +1623,17 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                         if ( me%dls1%meth<1 .or. me%dls1%meth>2 ) then
                             call mf_illegal()
                             return
-                        endif
+                        end if
                         if ( me%dls1%miter<1 .or. me%dls1%miter>2 ) then
                             call mf_illegal()
                             return
-                        endif
+                        end if
                         mb = Iwork(1)
                         nb = Iwork(2)
                         if ( mb<1 .or. mb>me%dls1%n ) then
                             call mb_nb_illegal()
                             return
-                        endif
+                        end if
                         if ( nb<4 ) then
                             msg = 'DLSOIBT- NB (=I1) .lt. 4 illegal.       '
                             call me%xerrwd(msg,40,10,0,1,nb,0,0,0.0_wp,0.0_wp)
@@ -1643,7 +1643,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                             if ( mb*nb/=me%dls1%n ) then
                                 call mb_nb_illegal()
                                 return
-                            endif
+                            end if
                             !  Next process and check the optional inputs. --------------------------
                             if ( Iopt==1 ) then
                                 me%dls1%maxord = Iwork(5)
@@ -1680,8 +1680,8 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                                     call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
                                                     call illegal_input()
                                                     return
-                                                endif
-                                            endif
+                                                end if
+                                            end if
                                             hmax = Rwork(6)
                                             if ( hmax<0.0_wp ) then
                                                 msg = 'DLSOIBT- HMAX (=R1) .lt. 0.0  '
@@ -1697,11 +1697,11 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                                     call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                                                     call illegal_input()
                                                     return
-                                                endif
-                                            endif
-                                        endif
-                                    endif
-                                endif
+                                                end if
+                                            end if
+                                        end if
+                                    end if
+                                end if
                             else
                                 me%dls1%maxord = mord(me%dls1%meth)
                                 me%dls1%mxstep = mxstp0
@@ -1709,7 +1709,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                 if ( Istate<=1 ) h0 = 0.0_wp
                                 me%dls1%hmxi = 0.0_wp
                                 me%dls1%hmin = 0.0_wp
-                            endif
+                            end if
                             ! -----------------------------------------------------------------------
                             !  Set work array pointers and check lengths LRW and LIW.
                             !  Pointers to segments of RWORK and IWORK are named by prefixing L to
@@ -1755,7 +1755,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                                         call illegal_input()
                                         return
-                                    endif
+                                    end if
                                 end do
                                 if ( Istate<=1 ) then
                                     ! -----------------------------------------------------------------------
@@ -1772,9 +1772,9 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         if ( (tcrit-Tout)*(Tout-T)<0.0_wp ) then
                                             call tcrit_behind_tout()
                                             return
-                                        endif
+                                        end if
                                         if ( h0/=0.0_wp .and. (T+h0-tcrit)*h0>0.0_wp ) h0 = tcrit - T
-                                    endif
+                                    end if
                                     me%dls1%jstart = 0
                                     Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
                                     me%dls1%nhnil = 0
@@ -1824,8 +1824,8 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                             do i = 1, me%dls1%n
                                                 Rwork(i+me%dls1%lyh-1) = Y(i)
                                             end do
-                                        endif
-                                    endif
+                                        end if
+                                    end if
                                     !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
                                     me%dls1%nq = 1
                                     me%dls1%h = 1.0_wp
@@ -1839,7 +1839,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                             return
                                         else
                                             Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-                                        endif
+                                        end if
                                     end do
                                     ! -----------------------------------------------------------------------
                                     !  The coding below computes the step size, H0, to be attempted on the
@@ -1871,7 +1871,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                                 do i = 1, me%dls1%n
                                                     tol = max(tol,Rtol(i))
                                                 end do
-                                            endif
+                                            end if
                                             if ( tol<=0.0_wp ) then
                                                 atoli = Atol(1)
                                                 do i = 1, me%dls1%n
@@ -1879,7 +1879,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                                     ayi = abs(Y(i))
                                                     if ( ayi/=0.0_wp ) tol = max(tol,atoli/ayi)
                                                 end do
-                                            endif
+                                            end if
                                             tol = max(tol,100.0_wp*me%dls1%uround)
                                             tol = min(tol,0.001_wp)
                                             sum = dvnorm(me%dls1%n,Rwork(lyd0),Rwork(me%dls1%lewt))
@@ -1887,8 +1887,8 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                             h0 = 1.0_wp/sqrt(sum)
                                             h0 = min(h0,tdist)
                                             h0 = sign(h0,Tout-T)
-                                        endif
-                                    endif
+                                        end if
+                                    end if
                                     !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
                                     rh = abs(h0)*me%dls1%hmxi
                                     if ( rh>1.0_wp ) h0 = h0/rh
@@ -1906,7 +1906,7 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                         do i = 1, me%dls1%n
                                             Ydoti(i) = Rwork(i+me%dls1%lwm-1)
                                         end do
-                                    endif
+                                    end if
                                     !  Reload WM(1) = RWORK(lWM), since lWM may have changed. ---------------
                                     Rwork(me%dls1%lwm) = sqrt(me%dls1%uround)
                                     if ( me%dls1%n/=me%dls1%nyh ) then
@@ -1917,15 +1917,15 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                             do i = i1, i2
                                                 Rwork(i) = 0.0_wp
                                             end do
-                                        endif
-                                    endif
-                                endif
-                            endif
-                        endif
-                    endif
-                endif
-            endif   ! (ISTATE /= 2)
-        endif
+                                        end if
+                                    end if
+                                end if
+                            end if
+                        end if
+                    end if
+                end if
+            end if   ! (ISTATE /= 2)
+        end if
         ! -----------------------------------------------------------------------
         !  Block D.
         !  The next code block is for continuation calls only (ISTATE = 2 or 3)
@@ -1948,42 +1948,42 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                         if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0_wp ) then
                             call return_at_tn()
                             return
-                        endif
+                        end if
                         exit BLOCKD
-                    endif
+                    end if
                 case (4)
                     tcrit = Rwork(1)
                     if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0_wp ) then
                         call tcrit_behind_tcur()
                         return
-                    endif
+                    end if
                     if ( (tcrit-Tout)*me%dls1%h<0.0_wp ) then
                         call tcrit_behind_tout()
                         return
-                    endif
+                    end if
                     if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0_wp ) then
                         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
                         if ( iflag/=0 ) then
                             call trouble_in_dintdy()
                             return
-                        endif
+                        end if
                         T = Tout
                         call return_ok()
                         return
-                    endif
+                    end if
                 case (5)
                     tcrit = Rwork(1)
                     if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0_wp ) then
                         call tcrit_behind_tcur()
                         return
-                    endif
+                    end if
                 case default
                     if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) exit BLOCKD
                     call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
                     if ( iflag/=0 ) then
                         call trouble_in_dintdy()
                         return
-                    endif
+                    end if
                     T = Tout
                     call return_ok()
                     return
@@ -1993,15 +1993,15 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                 if ( ihit ) then
                     call return_at_tn()
                     return
-                endif
+                end if
                 tnext = me%dls1%tn + me%dls1%h*(1.0_wp+4.0_wp*me%dls1%uround)
                 if ( (tnext-tcrit)*me%dls1%h>0.0_wp ) then
                     me%dls1%h = (tcrit-me%dls1%tn)*(1.0_wp-4.0_wp*me%dls1%uround)
                     if ( Istate==2 ) me%dls1%jstart = -2
-                endif
+                end if
             end block BLOCKD
-        endif   ! (.not.first_step)
-    endif
+        end if   ! (.not.first_step)
+    end if
     ! -----------------------------------------------------------------------
     !  Block E.
     !  The next block is normally executed for all calls and contains
@@ -2045,10 +2045,10 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                         return
                     else
                         Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-                    endif
+                    end if
                 end do
-            endif
-        endif
+            end if
+        end if
         first_step = .false.
         tolsf = me%dls1%uround*dvnorm(me%dls1%n,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
         if ( tolsf<=1.0_wp ) then
@@ -2066,9 +2066,9 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                         call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '     It will not be issued again for this problem.'
                         call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
-                    endif
-                endif
-            endif
+                    end if
+                end if
+            end if
             ! -----------------------------------------------------------------------
             !      CALL DSTODI(NEQ,Y,YH,NYH,YH1,EWT,SAVF,SAVR,ACOR,WM,IWM,RES,
             !                  ADDA,JAC,DPJIBT,DSLSBT)
@@ -2134,15 +2134,15 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                             if ( (tnext-tcrit)*me%dls1%h>0.0_wp ) then
                                 me%dls1%h = (tcrit-me%dls1%tn)*(1.0_wp-4.0_wp*me%dls1%uround)
                                 me%dls1%jstart = -2
-                            endif
+                            end if
                             cycle STEP
-                        endif
+                        end if
                     else
                         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
                         T = Tout
                         call return_ok()
                         return
-                    endif
+                    end if
                 case (5)
                     !  ITASK = 5.  see if TCRIT was reached and jump to exit. ---------------
                     hmx = abs(me%dls1%tn) + abs(me%dls1%h)
@@ -2176,8 +2176,8 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                 Istate = -2
                 call error_return()
                 return
-            endif
-        endif
+            end if
+        end if
         ! -----------------------------------------------------------------------
         !  Block G.
         !  The following block handles all successful returns from DLSOIBT.
@@ -2199,7 +2199,7 @@ contains
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
             if ( ihit ) T = tcrit
-        endif
+        end if
         call return_ok()
     end subroutine return_at_tn
 
@@ -2225,7 +2225,7 @@ contains
             if ( big<size ) then
                 big = size
                 imxer = i
-            endif
+            end if
         end do
         Iwork(16) = imxer
         !  Compute residual if relevant. ----------------------------------------
@@ -2247,7 +2247,7 @@ contains
             call me%xerrwd(msg,50,210,0,0,0,0,0,0.0_wp,0.0_wp)
             msg = '      to (I1) when called for final output.       '
             call me%xerrwd(msg,50,210,0,1,ires,0,0,0.0_wp,0.0_wp)
-        endif
+        end if
         call error_outputs()
     end subroutine error_return_with_ydoti
 

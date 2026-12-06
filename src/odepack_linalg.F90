@@ -169,7 +169,7 @@ recursive subroutine daxpy(N,Da,Dx,Incx,Dy,Incy)
                     Dy(i) = Dy(i) + Da*Dx(i)
                 end do
                 if ( N<4 ) return
-            endif
+            end if
             mp1 = m + 1
             do i = mp1 , N , 4
                 Dy(i) = Dy(i) + Da*Dx(i)
@@ -187,8 +187,8 @@ recursive subroutine daxpy(N,Da,Dx,Incx,Dy,Incy)
                 Dy(i) = Da*Dx(i) + Dy(i)
             end do
             return
-        endif
-    endif
+        end if
+    end if
     !
     !      Code for unequal or nonpositive increments.
     !
@@ -303,7 +303,7 @@ recursive subroutine dcopy(N,Dx,Incx,Dy,Incy)
                     Dy(i) = Dx(i)
                 end do
                 if ( N<7 ) return
-            endif
+            end if
             mp1 = m + 1
             do i = mp1 , N , 7
                 Dy(i) = Dx(i)
@@ -324,8 +324,8 @@ recursive subroutine dcopy(N,Dx,Incx,Dy,Incy)
                 Dy(i) = Dx(i)
             end do
             return
-        endif
-    endif
+        end if
+    end if
     !
     !      Code for unequal or nonpositive increments.
     !
@@ -429,7 +429,7 @@ pure recursive function ddot(N,Dx,Incx,Dy,Incy)
                     ddot = ddot + Dx(i)*Dy(i)
                 end do
                 if ( N<5 ) return
-            endif
+            end if
             mp1 = m + 1
             do i = mp1 , N , 5
                 ddot = ddot + Dx(i)*Dy(i) + Dx(i+1)*Dy(i+1) + Dx(i+2)*Dy(i+2) + Dx(i+3)*Dy(i+3) + Dx(i+4)*Dy(i+4)
@@ -444,8 +444,8 @@ pure recursive function ddot(N,Dx,Incx,Dy,Incy)
                 ddot = ddot + Dx(i)*Dy(i)
             end do
             return
-        endif
-    endif
+        end if
+    end if
     !
     !      Code for unequal or nonpositive increments.
     !
@@ -505,12 +505,12 @@ end function ddot
 !!   ML
 !!
 !!   :   number of diagonals below the main diagonal.
-!!   0 .LE. ML .LT.  N .
+!!   0 .LE. ML <  N .
 !!
 !!   MU
 !!
 !!   :   number of diagonals above the main diagonal.
-!!   0 .LE. MU .LT.  N .
+!!   0 .LE. MU <  N .
 !!   More efficient if  ML .LE. MU .
 !!
 !!### On Return
@@ -606,7 +606,7 @@ recursive subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
                 Abd(i,jz) = 0.0_wp
             end do
         end do
-    endif
+    end if
     jz = j1
     ju = 0
     !
@@ -625,8 +625,8 @@ recursive subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
                     do i = 1 , Ml
                         Abd(i,jz) = 0.0_wp
                     end do
-                endif
-            endif
+                end if
+            end if
             !
             !         FIND L = PIVOT INDEX
             !
@@ -646,7 +646,7 @@ recursive subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
                     t = Abd(l,k)
                     Abd(l,k) = Abd(m,k)
                     Abd(m,k) = t
-                endif
+                end if
                 !
                 !            COMPUTE MULTIPLIERS
                 !
@@ -665,13 +665,13 @@ recursive subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
                         if ( l/=mm ) then
                             Abd(l,j) = Abd(mm,j)
                             Abd(mm,j) = t
-                        endif
+                        end if
                         call daxpy(lm,t,Abd(m+1,k),1,Abd(mm+1,j),1)
                     end do
-                endif
-            endif
+                end if
+            end if
         end do
-    endif
+    end if
     Ipvt(N) = N
     if ( Abd(m,N)==0.0_wp ) Info = N
 end subroutine dgbfa
@@ -825,8 +825,8 @@ recursive subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
                     B(l) = B(k)
                     B(k) = t
                 end do
-            endif
-        endif
+            end if
+        end if
     else
         !
         !         JOB = 0 , SOLVE  A * X = B
@@ -841,11 +841,11 @@ recursive subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
                     if ( l/=k ) then
                         B(l) = B(k)
                         B(k) = t
-                    endif
+                    end if
                     call daxpy(lm,t,Abd(m+1,k),1,B(k+1),1)
                 end do
-            endif
-        endif
+            end if
+        end if
         !
         !         NOW SOLVE  U*X = Y
         !
@@ -858,7 +858,7 @@ recursive subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
             t = -B(k)
             call daxpy(lm,t,Abd(la,k),1,B(lb),1)
         end do
-    endif
+    end if
 end subroutine dgbsl
 
 !-----------------------------------------------------------------------
@@ -957,7 +957,7 @@ recursive subroutine dgefa(A,Lda,N,Ipvt,Info)
         ! makes the same choice)
         call lapack_getrf(N,N,A,Lda,Ipvt,Info)
         return
-    endif
+    end if
 #endif
        !
        !      GAUSSIAN ELIMINATION WITH PARTIAL PIVOTING
@@ -985,7 +985,7 @@ recursive subroutine dgefa(A,Lda,N,Ipvt,Info)
                     t = A(l,k)
                     A(l,k) = A(k,k)
                     A(k,k) = t
-                endif
+                end if
                 !
                 !            COMPUTE MULTIPLIERS
                 !
@@ -999,12 +999,12 @@ recursive subroutine dgefa(A,Lda,N,Ipvt,Info)
                     if ( l/=k ) then
                         A(l,j) = A(k,j)
                         A(k,j) = t
-                    endif
+                    end if
                     call daxpy(N-k,t,A(k+1,k),1,A(k+1,j),1)
                 end do
-            endif
+            end if
         end do
-    endif
+    end if
     Ipvt(N) = N
     if ( A(N,N)==0.0_wp ) Info = N
 end subroutine dgefa
@@ -1119,7 +1119,7 @@ recursive subroutine dgesl(A,Lda,N,Ipvt,B,Job)
         ! (factored by LAPACK in DGEFA)
         call lapack_getrs(merge('T','N',Job/=0),N,1,A,Lda,Ipvt,B,N,info)
         return
-    endif
+    end if
 #endif
     !
     nm1 = N - 1
@@ -1135,10 +1135,10 @@ recursive subroutine dgesl(A,Lda,N,Ipvt,B,Job)
                 if ( l/=k ) then
                     B(l) = B(k)
                     B(k) = t
-                endif
+                end if
                 call daxpy(N-k,t,A(k+1,k),1,B(k+1),1)
             end do
-        endif
+        end if
         !
         ! NOW SOLVE  U*X = Y
         !
@@ -1170,8 +1170,8 @@ recursive subroutine dgesl(A,Lda,N,Ipvt,B,Job)
                 B(l) = B(k)
                 B(k) = t
             end do
-        endif
-    endif
+        end if
+    end if
 end subroutine dgesl
 
 !-----------------------------------------------------------------------
@@ -1461,7 +1461,7 @@ recursive subroutine dscal(N,Da,Dx,Incx)
                 Dx(i) = Da*Dx(i)
             end do
             if ( N<5 ) return
-        endif
+        end if
         mp1 = m + 1
         do i = mp1 , N , 5
             Dx(i) = Da*Dx(i)
@@ -1481,7 +1481,7 @@ recursive subroutine dscal(N,Da,Dx,Incx)
             ix = ix + Incx
         end do
         return
-    endif
+    end if
 end subroutine dscal
 
 !-----------------------------------------------------------------------
@@ -1555,24 +1555,24 @@ recursive function idamax(N,Dx,Incx)
     integer                  :: i , ix
     !
     idamax = 0
-    if (n .le. 0) return
+    if (n <= 0) return
     idamax = 1
-    if (n .eq. 1) return
+    if (n == 1) return
 
-    if (incx .ne. 1) then
+    if (incx /= 1) then
         !
         !     Code for increments not equal to 1.
         !
         ix = 1
-        if (incx .lt. 0) ix = (-n+1)*incx + 1
+        if (incx < 0) ix = (-n+1)*incx + 1
         dmax = abs(dx(ix))
         ix = ix + incx
         do i = 2,n
             xmag = abs(dx(ix))
-            if (xmag .gt. dmax) then
+            if (xmag > dmax) then
                 idamax = i
                 dmax = xmag
-            endif
+            end if
             ix = ix + incx
         end do
     else
@@ -1582,12 +1582,12 @@ recursive function idamax(N,Dx,Incx)
         dmax = abs(dx(1))
         do i = 2,n
             xmag = abs(dx(i))
-            if (xmag .gt. dmax) then
+            if (xmag > dmax) then
                 idamax = i
                 dmax = xmag
-            endif
+            end if
         end do
-    endif
+    end if
 
 end function idamax
 

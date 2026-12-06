@@ -85,7 +85,7 @@ recursive subroutine daigbt(me,Neq,T,Y,Ydot,Mb,Nb,Pw,Ipvt,Ier)
     if ( Ier==0 ) then
         call dsolbt(Mb,Nb,Pw,Pw(lpb),Pw(lpc),Ydot,Ipvt)
         return
-    endif
+    end if
 
     Ier = -Ier
 end subroutine daigbt
@@ -141,7 +141,7 @@ recursive subroutine dainvg(me,Neq,T,Y,Ydot,Miter,Ml,Mu,Pw,Ipvt,Ier)
         if ( Ier==0 ) then
             call dgbsl(Pw,nrowpw,Neq(1),Ml,Mu,Ipvt,Ydot,0)
             return
-        endif
+        end if
     else
         !
         !  Full matrix case -----------------------------------------------------
@@ -163,8 +163,8 @@ recursive subroutine dainvg(me,Neq,T,Y,Ydot,Miter,Ml,Mu,Pw,Ipvt,Ier)
         else
             Ier = -Ier
             return
-        endif
-    endif
+        end if
+    end if
     Ier = -Ier
 end subroutine dainvg
 
@@ -243,7 +243,7 @@ recursive subroutine dainvgs(me,Neq,T,Y,Wk,Iwk,Tem,Ydot,Ier)
     call me%call_ode_res(Neq,T,Y,Wk(me%dlss%ipa),Ydot,Ier)
     if ( Ier>1 ) then
         return
-    endif
+    end if
 
     kmin = Iwk(me%dlss%ipian)
 
@@ -290,7 +290,7 @@ recursive subroutine dainvgs(me,Neq,T,Y,Wk,Iwk,Tem,Ydot,Ier)
         Ier = 5
         if ( imul==8 ) Ier = 1
         if ( imul==10 ) Ier = 4
-    endif
+    end if
 
 end subroutine dainvgs
 
@@ -573,7 +573,7 @@ recursive subroutine ddecbt(M,N,A,B,C,Ip,Ier)
                 if ( Ier/=0 ) then
                     Ier = k
                     return
-                endif
+                end if
                 do j = 1 , M
                     call dgesl(A(1,1,k),M,M,Ip(1,k),B(1,j,k),0)
                 end do
@@ -594,8 +594,8 @@ recursive subroutine ddecbt(M,N,A,B,C,Ip,Ier)
             call dgefa(A(1,1,N),M,M,Ip(1,N),Ier)
             k = N
             if ( Ier==0 ) return
-        endif
-    endif
+        end if
+    end if
     ! Error returns. -------------------------------------------------------
     Ier = k
 end subroutine ddecbt
@@ -662,7 +662,7 @@ recursive subroutine dintdy(me,T,K,Yh,Nyh,Dky,Iflag)
         call me%xerrwd(msg,30,51,0,1,K,0,0,0.0_wp,0.0_wp)
         Iflag = -1
         return
-    endif
+    end if
     tp = me%dls1%tn - me%dls1%hu - 100.0_wp*me%dls1%uround*sign(abs(me%dls1%tn)+abs(me%dls1%hu),me%dls1%hu)
     if ( (T-tp)*(T-me%dls1%tn)>0.0_wp ) then
         msg = 'DINTDY-  T (=R1) illegal      '
@@ -671,7 +671,7 @@ recursive subroutine dintdy(me,T,K,Yh,Nyh,Dky,Iflag)
         call me%xerrwd(msg,60,52,0,0,0,0,2,tp,me%dls1%tn)
         Iflag = -2
         return
-    endif
+    end if
     !
     s = (T-me%dls1%tn)/me%dls1%h
     ic = 1
@@ -681,7 +681,7 @@ recursive subroutine dintdy(me,T,K,Yh,Nyh,Dky,Iflag)
         do jj = jj1 , me%dls1%nq
             ic = ic*jj
         end do
-    endif
+    end if
 
     c = ic
 
@@ -700,14 +700,14 @@ recursive subroutine dintdy(me,T,K,Yh,Nyh,Dky,Iflag)
                 do jj = jj1 , j
                     ic = ic*jj
                 end do
-            endif
+            end if
             c = ic
             do i = 1 , me%dls1%n
                 Dky(i) = c*Yh(i,jp1) + s*Dky(i)
             end do
         end do
         if ( K==0 ) return
-    endif
+    end if
 
     r = me%dls1%h**(-K)
 
@@ -788,7 +788,7 @@ recursive subroutine diprep(me,Neq,Y,Rwork,Lrw,Ia,Ja,Ipflag)
             Rwork(i) = Rwork(i+lyhd)
         end do
         me%dls1%lyh = lyhn
-    endif
+    end if
     !  Reset pointers for SAVF, EWT, and ACOR. ------------------------------
     me%dls1%lsavf = me%dls1%lyh + me%dlss%lenyh
     lewtn = me%dls1%lsavf + me%dls1%n
@@ -799,7 +799,7 @@ recursive subroutine diprep(me,Neq,Y,Rwork,Lrw,Ia,Ja,Ipflag)
         do i = 1 , me%dls1%n
             Rwork(i+lewtn-1) = Rwork(i+me%dls1%lewt-1)
         end do
-    endif
+    end if
     me%dls1%lewt = lewtn
 end subroutine diprep
 
@@ -858,7 +858,7 @@ recursive subroutine diprepi(me,Neq,Y,S,Rwork,Lrw,Ia,Ja,Ic,Jc,Ipflag)
             Rwork(i) = Rwork(i+lyhd)
         end do
         me%dls1%lyh = lyhn
-    endif
+    end if
 
     !  Reset pointers for SAVR, EWT, and ACOR. ------------------------------
     me%dls1%lsavf = me%dls1%lyh + me%dlss%lenyh
@@ -871,7 +871,7 @@ recursive subroutine diprepi(me,Neq,Y,S,Rwork,Lrw,Ia,Ja,Ic,Jc,Ipflag)
         do i = 1, me%dls1%n
             Rwork(i+lewtn-1) = Rwork(i+me%dls1%lewt-1)
         end do
-    endif
+    end if
 
     me%dls1%lewt = lewtn
 
@@ -1052,7 +1052,7 @@ recursive subroutine dlhin(me,Neq,N,T0,Y0,Ydot,Tout,Uround,Ewt,Itol,Atol,Y,Temp,
                     hnew = sqrt(TWO/yddnrm)
                 else
                     hnew = sqrt(hg*hub)
-                endif
+                end if
                 iter = iter + 1
                 !-----------------------------------------------------------------------
                 !  Test the stopping conditions.
@@ -1067,7 +1067,7 @@ recursive subroutine dlhin(me,Neq,N,T0,Y0,Ydot,Tout,Uround,Ewt,Itol,Atol,Y,Temp,
                 if ( (iter>=2) .and. (hnew>TWO*hg) ) then
                     hnew = hg
                     exit
-                endif
+                end if
                 hg = hnew
             end do
             !
@@ -1075,8 +1075,8 @@ recursive subroutine dlhin(me,Neq,N,T0,Y0,Ydot,Tout,Uround,Ewt,Itol,Atol,Y,Temp,
             H0 = hnew*HALF
             if ( H0<hlb ) H0 = hlb
             if ( H0>hub ) H0 = hub
-        endif
-    endif
+        end if
+    end if
     H0 = sign(H0,Tout-T0)
     !  Restore Y array from Y0, then exit. ----------------------------------
     Y(1:N) = Y0(1:N)
@@ -1229,7 +1229,7 @@ recursive subroutine dpjibt(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
                                 do j2 = 1, mb
                                     Wm(ipb+j2) = Rtem(iib+j2)*fac
                                 end do
-                            endif
+                            end if
                             if ( k1<nb ) then
                                 !            Compute and load elements PC(*,J,K1+1). --------------------
                                 iic = iia + mb
@@ -1237,14 +1237,14 @@ recursive subroutine dpjibt(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
                                 do j2 = 1, mb
                                     Wm(ipc+j2) = Rtem(iic+j2)*fac
                                 end do
-                            endif
+                            end if
                             if ( k1==3 ) then
                                 !            Compute and load elements PC(*,J,1). -----------------------
                                 ipc = ipa - 2*mbsq + 2*lblox
                                 do j2 = 1, mb
                                     Wm(ipc+j2) = Rtem(j2)*fac
                                 end do
-                            endif
+                            end if
                             if ( k1==nb-2 ) then
                                 !            Compute and load elements PB(*,J,NB). ----------------------
                                 iib = me%dls1%n - mb
@@ -1252,10 +1252,10 @@ recursive subroutine dpjibt(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
                                 do j2 = 1, mb
                                     Wm(ipb+j2) = Rtem(iib+j2)*fac
                                 end do
-                            endif
+                            end if
                             k1 = k1 + 3
                         end do
-                    endif
+                    end if
                 end do
             end do
             !  RES call for first corrector iteration. ------------------------------
@@ -1265,8 +1265,8 @@ recursive subroutine dpjibt(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
             if ( ires>1 ) then
                 me%dls1%ierpj = ires
                 return
-            endif
-        endif
+            end if
+        end if
     else
         !  If MITER = 1, call RES, then JAC, and multiply by scalar. ------------
         ires = 1
@@ -1284,8 +1284,8 @@ recursive subroutine dpjibt(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
             do i = 1, lenp
                 Wm(i+2) = Wm(i+2)*con
             end do
-        endif
-    endif
+        end if
+    end if
     !  Add matrix A. --------------------------------------------------------
     call me%call_lsoibt_adda(Neq,me%dls1%tn,Y,mb,nb,Wm(3),Wm(lpb),Wm(lpc))
     !  Do LU decomposition on P. --------------------------------------------
@@ -1364,7 +1364,7 @@ recursive subroutine dpkset(me,Neq,Y,Ysv,Ewt,Ftem,Savf,Wm,Iwm)
 
     if ( ier /= 0 ) then
         me%dls1%ierpj = 1
-    endif
+    end if
 
 end subroutine dpkset
 
@@ -1464,7 +1464,7 @@ recursive subroutine dprep(me,Neq,Y,Yh,Savf,Ewt,Ftem,Ia,Ja,Wk,Iwk,Ipper)
     if ( me%dlss%ipjan+me%dls1%n-1>liwk ) then
         call wrapup400()
         return
-    endif
+    end if
     !  The structure of the Jacobian (IAN/JAN) comes from IA/JA (MOSS = 0),
     !  from NEQ calls to JAC (MOSS = 1), or from NEQ+1 calls to F (MOSS = 2).
     if ( me%dlss%moss/=0 ) then
@@ -1475,14 +1475,14 @@ recursive subroutine dprep(me,Neq,Y,Yh,Savf,Ewt,Ftem,Ia,Ja,Wk,Iwk,Ipper)
                 fac = 1.0_wp + 1.0_wp/(i+1.0_wp)
                 Y(i) = Y(i) + fac*sign(erwt,Y(i))
             end do
-        endif
+        end if
         if ( me%dlss%istatc==3 .or. (me%dlss%moss/=1 .and. me%dlss%moss/=2) ) then
             !  ISTATE = 3 and MOSS .ne. 0.  Load Y from YH(*,1).
             do i = 1, me%dls1%n
                 Y(i) = Yh(i)
             end do
-        endif
-    endif
+        end if
+    end if
     select case (me%dlss%moss)
     case (1)
         if ( .not.structure_from_jac() ) return
@@ -1496,7 +1496,7 @@ recursive subroutine dprep(me,Neq,Y,Yh,Savf,Ewt,Ftem,Ia,Ja,Wk,Iwk,Ipper)
         do i = 1, me%dls1%n
             Y(i) = Yh(i)
         end do
-    endif
+    end if
     me%dlss%nnz = Iwk(me%dlss%ipian+me%dls1%n) - 1
     lenigp = 0
     me%dlss%ipigp = me%dlss%ipjan + me%dlss%nnz
@@ -1513,15 +1513,15 @@ recursive subroutine dprep(me,Neq,Y,Yh,Savf,Ewt,Ftem,Ia,Ja,Wk,Iwk,Ipper)
         if ( me%dlss%lreq>liwk ) then
             call wrapup500()
             return
-        endif
+        end if
         call jgroup(me%dls1%n,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),maxg,me%dlss%ngp,Iwk(me%dlss%ipigp),Iwk(me%dlss%ipjgp), &
                     Iwk(iptt1),Iwk(iptt2),ier)
         if ( ier/=0 ) then
             call wrapup500()
             return
-        endif
+        end if
         lenigp = me%dlss%ngp + 1
-    endif
+    end if
     !
     !  Compute new ordering of rows/columns of Jacobian. --------------------
     me%dlss%ipr = me%dlss%ipigp + lenigp
@@ -1533,7 +1533,7 @@ recursive subroutine dprep(me,Neq,Y,Yh,Savf,Ewt,Ftem,Ia,Ja,Wk,Iwk,Ipper)
     if ( me%dlss%iesp<0 ) then
         call wrapup600()
         return
-    endif
+    end if
     ibr = me%dlss%ipr - 1
     do i = 1, me%dls1%n
         Iwk(ibr+i) = i
@@ -1549,7 +1549,7 @@ recursive subroutine dprep(me,Neq,Y,Yh,Savf,Ewt,Ftem,Ia,Ja,Wk,Iwk,Ipper)
         if ( me%dlss%iys/=0 ) then
             call wrapup600()
             return
-        endif
+        end if
         !
         !  Reorder JAN and do symbolic LU factorization of matrix. --------------
         me%dlss%ipa = me%dlss%lenwk + 1 - me%dlss%nnz
@@ -1559,7 +1559,7 @@ recursive subroutine dprep(me,Neq,Y,Yh,Savf,Ewt,Ftem,Ia,Ja,Wk,Iwk,Ipper)
         if ( me%dlss%lreq>me%dlss%lenwk ) then
             call wrapup700()
             return
-        endif
+        end if
         me%dlss%iba = me%dlss%ipa - 1
         do i = 1, me%dlss%nnz
             Wk(me%dlss%iba+i) = 0.0_wp
@@ -1574,7 +1574,7 @@ recursive subroutine dprep(me,Neq,Y,Yh,Savf,Ewt,Ftem,Ia,Ja,Wk,Iwk,Ipper)
         if ( me%dlss%iys==10*me%dls1%n+1 ) then
             call wrapup700()
             return
-        endif
+        end if
         if ( me%dlss%iys/=0 ) then
             !
             Ipper = -6
@@ -1588,15 +1588,15 @@ recursive subroutine dprep(me,Neq,Y,Yh,Savf,Ewt,Ftem,Ia,Ja,Wk,Iwk,Ipper)
             if ( me%dlss%lrat<=1 ) then
                 call adjlr(me%dls1%n,Iwk(me%dlss%ipisp),ldif)
                 me%dlss%lreq = me%dlss%lreq + ldif
-            endif
+            end if
             if ( me%dlss%lrat==2 .and. me%dlss%nnz==me%dls1%n ) me%dlss%lreq = me%dlss%lreq + 1
             me%dlss%nsp = me%dlss%nsp + me%dlss%lreq - me%dlss%lenwk
             me%dlss%ipa = me%dlss%lreq + 1 - me%dlss%nnz
             me%dlss%iba = me%dlss%ipa - 1
             Ipper = 0
             return
-        endif
-    endif
+        end if
+    end if
 
 contains
 
@@ -1618,19 +1618,19 @@ contains
                     if ( knew>liwk ) then
                         call wrapup400()
                         return
-                    endif
+                    end if
                     Iwk(knew) = i
                     knew = knew + 1
                 end do
-            endif
+            end if
             if ( jfound/=1 ) then
                 if ( knew>liwk ) then
                     call wrapup400()
                     return
-                endif
+                end if
                 Iwk(knew) = j
                 knew = knew + 1
-            endif
+            end if
             Iwk(me%dlss%ipian+j) = knew + 1 - me%dlss%ipjan
             kmin = kmax + 1
         end do
@@ -1649,7 +1649,7 @@ contains
             if ( k>liwk ) then
                 call wrapup400()
                 return
-            endif
+            end if
             Iwk(k) = j
             k = k + 1
             do i = 1, me%dls1%n
@@ -1662,11 +1662,11 @@ contains
                         if ( k>liwk ) then
                             call wrapup400()
                             return
-                        endif
+                        end if
                         Iwk(k) = i
                         k = k + 1
-                    endif
-                endif
+                    end if
+                end if
             end do
             Iwk(me%dlss%ipian+j) = k + 1 - me%dlss%ipjan
         end do
@@ -1686,7 +1686,7 @@ contains
             if ( k>liwk ) then
                 call wrapup400()
                 return
-            endif
+            end if
             Iwk(k) = j
             k = k + 1
             yj = Y(j)
@@ -1702,11 +1702,11 @@ contains
                         if ( k>liwk ) then
                             call wrapup400()
                             return
-                        endif
+                        end if
                         Iwk(k) = i
                         k = k + 1
-                    endif
-                endif
+                    end if
+                end if
             end do
             Iwk(me%dlss%ipian+j) = k + 1 - me%dlss%ipjan
         end do
@@ -1849,7 +1849,7 @@ recursive subroutine dprepi(me,Neq,Y,S,Yh,Savr,Ewt,Rtem,Ia,Ja,Ic,Jc,Wk,Iwk,Ipper
     if ( me%dlss%ipjan+me%dls1%n-1>liwk ) then
         call not_enough_storage()
         return
-    endif
+    end if
     !  The structure (IAN/JAN) of the iteration matrix comes from IA/JA and
     !  IC/JC (MOSS = 0), from JAC and ADDA (MOSS = 1), from RES and ADDA
     !  (MOSS = 2), from IA/JA and JAC (MOSS = 3), or from IA/JA and RES
@@ -1864,15 +1864,15 @@ recursive subroutine dprepi(me,Neq,Y,S,Yh,Savr,Ewt,Rtem,Ia,Ja,Ic,Jc,Wk,Iwk,Ipper
                 Y(i) = Y(i) + fac*sign(erwt,Y(i))
                 S(i) = 1.0_wp + fac*erwt
             end do
-        endif
+        end if
         if ( me%dlss%istatc==3 .or. me%dlss%moss<1 .or. me%dlss%moss>4 ) then
             !  ISTATE = 3 and MOSS .ne. 0. Load Y from YH(*,1) and S from YH(*,2).
             do i = 1, me%dls1%n
                 Y(i) = Yh(i)
                 S(i) = Yh(me%dls1%n+i)
             end do
-        endif
-    endif
+        end if
+    end if
     select case (me%dlss%moss)
     case (1)
         status = structure_from_jac_adda()
@@ -1900,7 +1900,7 @@ recursive subroutine dprepi(me,Neq,Y,S,Yh,Savr,Ewt,Rtem,Ia,Ja,Ic,Jc,Wk,Iwk,Ipper
         do i = 1, me%dls1%n
             Y(i) = Yh(i)
         end do
-    endif
+    end if
     me%dlss%nnz = Iwk(me%dlss%ipian+me%dls1%n) - 1
     Ipper = 0
     me%dlss%ngp = 0
@@ -1918,15 +1918,15 @@ recursive subroutine dprepi(me,Neq,Y,S,Yh,Savr,Ewt,Rtem,Ia,Ja,Ic,Jc,Wk,Iwk,Ipper
         if ( me%dlss%lreq>liwk ) then
             call not_enough_storage_for_jgroup()
             return
-        endif
+        end if
         call jgroup(me%dls1%n,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),maxg,me%dlss%ngp,Iwk(me%dlss%ipigp),Iwk(me%dlss%ipjgp), &
                     Iwk(iptt1),Iwk(iptt2),ier)
         if ( ier/=0 ) then
             call not_enough_storage_for_jgroup()
             return
-        endif
+        end if
         lenigp = me%dlss%ngp + 1
-    endif
+    end if
     !  Compute new ordering of rows/columns of Jacobian.
     me%dlss%ipr = me%dlss%ipigp + lenigp
     me%dlss%ipc = me%dlss%ipr
@@ -1937,7 +1937,7 @@ recursive subroutine dprepi(me,Neq,Y,S,Yh,Savr,Ewt,Rtem,Ia,Ja,Ic,Jc,Wk,Iwk,Ipper
     if ( me%dlss%iesp<0 ) then
         call not_enough_storage_for_odrv()
         return
-    endif
+    end if
     ibr = me%dlss%ipr - 1
     do i = 1, me%dls1%n
         Iwk(ibr+i) = i
@@ -1948,11 +1948,11 @@ recursive subroutine dprepi(me,Neq,Y,S,Yh,Savr,Ewt,Rtem,Ia,Ja,Ic,Jc,Wk,Iwk,Ipper
     if ( me%dlss%iys==11*me%dls1%n+1 ) then
         Ipper = -4
         return
-    endif
+    end if
     if ( me%dlss%iys/=0 ) then
         call not_enough_storage_for_odrv()
         return
-    endif
+    end if
     !  Reorder JAN and do symbolic LU factorization of matrix.
     me%dlss%ipa = me%dlss%lenwk + 1 - me%dlss%nnz
     me%dlss%nsp = me%dlss%ipa - me%dlss%iprsp
@@ -1961,7 +1961,7 @@ recursive subroutine dprepi(me,Neq,Y,S,Yh,Savr,Ewt,Rtem,Ia,Ja,Ic,Jc,Wk,Iwk,Ipper
     if ( me%dlss%lreq>me%dlss%lenwk ) then
         Ipper = -5
         return
-    endif
+    end if
     me%dlss%iba = me%dlss%ipa - 1
     do i = 1, me%dlss%nnz
         Wk(me%dlss%iba+i) = 0.0_wp
@@ -1974,12 +1974,12 @@ recursive subroutine dprepi(me,Neq,Y,S,Yh,Savr,Ewt,Rtem,Ia,Ja,Ic,Jc,Wk,Iwk,Ipper
     if ( me%dlss%iys==10*me%dls1%n+1 ) then
         Ipper = -5
         return
-    endif
+    end if
     if ( me%dlss%iys/=0 ) then
         Ipper = -6
         me%dlss%lreq = me%dlss%lenwk
         return
-    endif
+    end if
     ipil = me%dlss%ipisp
     ipiu = ipil + 2*me%dls1%n + 1
     me%dlss%nzu = Iwk(ipil+me%dls1%n) - Iwk(ipil)
@@ -1987,7 +1987,7 @@ recursive subroutine dprepi(me,Neq,Y,S,Yh,Savr,Ewt,Rtem,Ia,Ja,Ic,Jc,Wk,Iwk,Ipper
     if ( me%dlss%lrat<=1 ) then
         call adjlr(me%dls1%n,Iwk(me%dlss%ipisp),ldif)
         me%dlss%lreq = me%dlss%lreq + ldif
-    endif
+    end if
     if ( me%dlss%lrat==2 .and. me%dlss%nnz==me%dls1%n ) me%dlss%lreq = me%dlss%lreq + 1
     me%dlss%nsp = me%dlss%nsp + me%dlss%lreq - me%dlss%lenwk
     me%dlss%ipa = me%dlss%lreq + 1 - me%dlss%nnz
@@ -2038,7 +2038,7 @@ contains
                     Iwk(knew) = i
                     knew = knew + 1
                 end do
-            endif
+            end if
             kamin = kamax + 1
             kcmax = Ic(j+1) - 1
             if ( kcmin<=kcmax ) then
@@ -2048,9 +2048,9 @@ contains
                         if ( knew>liwk ) return
                         Iwk(knew) = i
                         knew = knew + 1
-                    endif
+                    end if
                 end do
-            endif
+            end if
             Iwk(me%dlss%ipian+j) = knew + 1 - me%dlss%ipjan
             kcmin = kcmax + 1
         end do
@@ -2066,7 +2066,7 @@ contains
         if ( ier>1 ) then
             status = res_error
             return
-        endif
+        end if
         status = full
         do i = 1, me%dls1%n
             Savr(i) = 0.0_wp
@@ -2085,7 +2085,7 @@ contains
                 else
                     Wk(ljfo) = 0.0_wp
                     Savr(i) = 0.0_wp
-                endif
+                end if
                 if ( k>liwk ) return
                 Iwk(k) = i
                 k = k + 1
@@ -2110,7 +2110,7 @@ contains
         if ( ier>1 ) then
             status = res_error
             return
-        endif
+        end if
         do j = 1, me%dls1%n
             call me%call_lsodis_adda(Neq,me%dls1%tn,Y,j,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),Wk(lenwk1+1))
             yj = Y(j)
@@ -2120,7 +2120,7 @@ contains
             if ( ier>1 ) then
                 status = res_error   ! (bug 3: the original returned without IPPER)
                 return
-            endif
+            end if
             Y(j) = yj
             do i = 1, me%dls1%n
                 ljfo = lenwk1 + i
@@ -2128,11 +2128,11 @@ contains
                     Wk(ljfo) = 0.0_wp
                 elseif ( Rtem(i)==Savr(i) ) then
                     cycle
-                endif
+                end if
                 if ( k>liwk ) then
                     status = full
                     return
-                endif
+                end if
                 Iwk(k) = i
                 k = k + 1
             end do
@@ -2150,7 +2150,7 @@ contains
         if ( ier>1 ) then
             status = res_error
             return
-        endif
+        end if
         status = full
         do i = 1, me%dls1%n
             Savr(i) = 0.0_wp
@@ -2169,7 +2169,7 @@ contains
                     Iwk(knew) = i
                     knew = knew + 1
                 end do
-            endif
+            end if
             kamin = kamax + 1
             do i = 1, me%dls1%n
                 if ( Savr(i)/=0.0_wp ) then
@@ -2177,7 +2177,7 @@ contains
                     if ( knew>liwk ) return
                     Iwk(knew) = i
                     knew = knew + 1
-                endif
+                end if
             end do
             Iwk(me%dlss%ipian+j) = knew + 1 - me%dlss%ipjan
         end do
@@ -2198,7 +2198,7 @@ contains
         if ( ier>1 ) then
             status = res_error
             return
-        endif
+        end if
         do j = 1, me%dls1%n
             yj = Y(j)
             erwt = 1.0_wp/Ewt(j)
@@ -2207,7 +2207,7 @@ contains
             if ( ier>1 ) then
                 status = res_error   ! (bug 3: the original returned without IPPER)
                 return
-            endif
+            end if
             Y(j) = yj
             kamax = Ia(j+1) - 1
             if ( kamin<=kamax ) then
@@ -2217,21 +2217,21 @@ contains
                     if ( knew>liwk ) then
                         status = full
                         return
-                    endif
+                    end if
                     Iwk(knew) = i
                     knew = knew + 1
                 end do
-            endif
+            end if
             kamin = kamax + 1
             do i = 1, me%dls1%n
                 if ( Rtem(i)/=Savr(i) ) then
                     if ( knew>liwk ) then
                         status = full
                         return
-                    endif
+                    end if
                     Iwk(knew) = i
                     knew = knew + 1
-                endif
+                end if
             end do
             Iwk(me%dlss%ipian+j) = knew + 1 - me%dlss%ipjan
         end do
@@ -2384,8 +2384,8 @@ recursive subroutine dprepj(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm)
                     return
                 else
                     Wm(i+2) = 0.1_wp*r0/di
-                endif
-            endif
+                end if
+            end if
         end do
         return
     case (4)
@@ -2603,7 +2603,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
                     end do
                     Y(j) = yj
                     j1 = j1 + me%dls1%n
-                endif
+                end if
             end do
             ires = 1
             call me%call_ode_res(Neq,me%dls1%tn,Y,S,Savr,ires)
@@ -2611,8 +2611,8 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
             if ( ires>1 ) then
                 me%dls1%ierpj = ires
                 return
-            endif
-        endif
+            end if
+        end if
     case (3)
         !  Dummy section for MITER = 3
         return
@@ -2641,7 +2641,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
             end do
             call wrapup()
             return
-        endif
+        end if
     case (5)
         !  If MITER = 5, make ML + MU + 2 calls to RES to approximate J. --------
         ires = -1
@@ -2683,7 +2683,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
                             Wm(ii+i) = (Rtem(i)-Savr(i))*fac
                         end do
                     end do
-                endif
+                end if
             end do
             ires = 1
             call me%call_ode_res(Neq,me%dls1%tn,Y,S,Savr,ires)
@@ -2691,10 +2691,10 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
             if ( ires<=1 ) then
                 call wrapup()
                 return
-            endif
+            end if
             me%dls1%ierpj = ires
             return
-        endif
+        end if
     case default
         !  If MITER = 1, call RES, then JAC, and multiply by scalar. ------------
         ires = 1
@@ -2714,7 +2714,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
             do i = 1, lenp
                 Wm(i+2) = Wm(i+2)*con
             end do
-        endif
+        end if
 
     endselect
     !  Add matrix A. --------------------------------------------------------
@@ -3083,7 +3083,7 @@ recursive subroutine dprjis(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wk,Iwk)
                         end do
                     end do
                     jmin = jmax + 1
-                endif
+                end if
             end do
             ires = 1
             call me%call_ode_res(Neq,me%dls1%tn,Y,S,Savr,ires)
@@ -3091,8 +3091,8 @@ recursive subroutine dprjis(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wk,Iwk)
             if ( ires>1 ) then
                 me%dls1%ierpj = ires
                 return
-            endif
-        endif
+            end if
+        end if
     else
         !
         !  If MITER = 1, call RES, then call JAC and ADDA for each column. ------
@@ -3120,8 +3120,8 @@ recursive subroutine dprjis(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wk,Iwk)
                 end do
                 kmin = kmax + 1
             end do
-        endif
-    endif
+        end if
+    end if
     !
     !  Do numerical factorization of P matrix. ------------------------------
     me%dlss%nlu = me%dlss%nlu + 1
@@ -3249,8 +3249,8 @@ recursive subroutine dprjs(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wk,Iwk)
                     return
                 else
                     Wk(i+2) = 0.1_wp*r0/di
-                endif
-            endif
+                end if
+            end if
         end do
         return
     else
@@ -3277,8 +3277,8 @@ recursive subroutine dprjs(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wk,Iwk)
                             if ( abs(pij)<me%dlss%psmall ) then
                                 me%dlss%iplost = 1
                                 me%dlss%conmin = min(abs(me%dlss%con0),me%dlss%conmin)
-                            endif
-                        endif
+                            end if
+                        end if
                         pij = pij*rcon
                         if ( i==j ) pij = pij + 1.0_wp
                         Wk(me%dlss%iba+k) = pij
@@ -3287,8 +3287,8 @@ recursive subroutine dprjs(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wk,Iwk)
                 end do
                 call wrapup()
                 return
-            endif
-        endif
+            end if
+        end if
         !
         !  MITER = 1 or 2, and the Jacobian is to be reevaluated. ---------------
         me%dls1%jcur = 1
@@ -3345,8 +3345,8 @@ recursive subroutine dprjs(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wk,Iwk)
                 end do
                 kmin = kmax + 1
             end do
-        endif
-    endif
+        end if
+    end if
 
     call wrapup()
 
@@ -3500,7 +3500,7 @@ recursive subroutine drchek(me,Job,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
                     do i = 1, me%dls1%n
                         Y(i) = Y(i) + temp2*Yh(i,2)
                     end do
-                endif
+                end if
                 call me%call_ode_g(Neq,me%dlsr%t0,Y,me%dlsr%ngc,G0)
                 me%dlsr%nge = me%dlsr%nge + 1
                 zroot = .false.
@@ -3508,19 +3508,19 @@ recursive subroutine drchek(me,Job,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
                     if ( abs(G0(i))<=0.0_wp ) then
                         Jroot(i) = 1
                         zroot = .true.
-                    endif
+                    end if
                 end do
                 if ( zroot ) then
                     !  g has a zero at T0 and also close to T0.  Return root. ---------------
                     Irt = 1
                     return
-                endif
-            endif
-        endif
+                end if
+            end if
+        end if
         !  G0 has no zero components.  Proceed to check relevant interval. ------
         if ( me%dls1%tn==me%dlsr%tlast ) then
             return
-        endif
+        end if
     case (3)
     case default
         !
@@ -3550,8 +3550,8 @@ recursive subroutine drchek(me,Job,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
                 !  g has a zero at T and also close to T.  Take error return. -----------
                 Irt = -1
                 return
-            endif
-        endif
+            end if
+        end if
 
         return
     endselect
@@ -3563,14 +3563,14 @@ recursive subroutine drchek(me,Job,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
         t1 = me%dlsr%toutc
         if ( (t1-me%dlsr%t0)*me%dls1%h<=0.0_wp ) then
             return
-        endif
+        end if
         call dintdy(me,t1,0,Yh,Nyh,Y,iflag)
     else
         t1 = me%dls1%tn
         do i = 1, me%dls1%n
             Y(i) = Yh(i,1)
         end do
-    endif
+    end if
     call me%call_ode_g(Neq,t1,Y,me%dlsr%ngc,G1)
     me%dlsr%nge = me%dlsr%nge + 1
     !  Call DROOTS to search for root in interval from T0 to T1. ------------
@@ -3587,7 +3587,7 @@ recursive subroutine drchek(me,Job,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
             call dintdy(me,x,0,Yh,Nyh,Y,iflag)
             call me%call_ode_g(Neq,x,Y,me%dlsr%ngc,Gx)
             me%dlsr%nge = me%dlsr%nge + 1
-        endif
+        end if
     end do
     !  Found a root.  Interpolate to X and return. --------------------------
     call dintdy(me,x,0,Yh,Nyh,Y,iflag)
@@ -3725,15 +3725,15 @@ recursive subroutine droots(me,Ng,Hmin,Jflag,X0,X1,G0,G1,Gx,X,Jroot)
                 if ( t2>tmax ) then
                     tmax = t2
                     me%dlsr%imax = i
-                endif
-            endif
+                end if
+            end if
         end do
         if ( me%dlsr%imax>0 ) then
             sgnchg = .true.
         else
             sgnchg = .false.
             me%dlsr%imax = imxold
-        endif
+        end if
         nxlast = me%dlsr%last
         if ( sgnchg ) then
             !  Sign change between X0 and X2, so replace X1 with X2. ----------------
@@ -3755,7 +3755,7 @@ recursive subroutine droots(me,Ng,Hmin,Jflag,X0,X1,G0,G1,Gx,X,Jroot)
             !X!call dcopy(Ng,Gx,1,G1,1)
             G1(1:Ng) = Gx(1:Ng)!X!
             xroot = .true.
-        endif
+        end if
         if ( abs(X1-X0)<=Hmin ) xroot = .true.
     else
         !  JFLAG .ne. 1.  Check for change in sign of g or zero at X1. ----------
@@ -3771,14 +3771,14 @@ recursive subroutine droots(me,Ng,Hmin,Jflag,X0,X1,G0,G1,Gx,X,Jroot)
                 if ( t2>tmax ) then
                     tmax = t2
                     me%dlsr%imax = i
-                endif
-            endif
+                end if
+            end if
         end do
         if ( me%dlsr%imax>0 ) then
             sgnchg = .true.
         else
             sgnchg = .false.
-        endif
+        end if
         if ( .not.sgnchg ) then
             !
             !  No sign change in the interval.  Check for zero at right endpoint. ---
@@ -3794,7 +3794,7 @@ recursive subroutine droots(me,Ng,Hmin,Jflag,X0,X1,G0,G1,Gx,X,Jroot)
                 end do
                 Jflag = 3
                 return
-            endif
+            end if
             !
             !  No sign changes in this interval.  Set X = X1, return JFLAG = 4. -----
             !X!call dcopy(Ng,G1,1,Gx,1)
@@ -3807,8 +3807,8 @@ recursive subroutine droots(me,Ng,Hmin,Jflag,X0,X1,G0,G1,Gx,X,Jroot)
             xroot = .false.
             nxlast = 0
             me%dlsr%last = 1
-        endif
-    endif
+        end if
+    end if
     !
     !  Repeat until the first root in the interval is found.  Loop point. ---
     if ( xroot ) then
@@ -3824,7 +3824,7 @@ recursive subroutine droots(me,Ng,Hmin,Jflag,X0,X1,G0,G1,Gx,X,Jroot)
                 if ( sign(1.0_wp,G0(i))/=sign(1.0_wp,G1(i)) ) Jroot(i) = 1
             else
                 Jroot(i) = 1
-            endif
+            end if
         end do
     else
         if ( nxlast/=me%dlsr%last ) then
@@ -3833,7 +3833,7 @@ recursive subroutine droots(me,Ng,Hmin,Jflag,X0,X1,G0,G1,Gx,X,Jroot)
             me%dlsr%alpha = 2.0_wp*me%dlsr%alpha
         else
             me%dlsr%alpha = 0.5_wp*me%dlsr%alpha
-        endif
+        end if
         me%dlsr%x2 = X1 - (X1-X0)*G1(me%dlsr%imax)/(G1(me%dlsr%imax)-me%dlsr%alpha*G0(me%dlsr%imax))
         !  If X2 is too close to X0 or X1, adjust it inward, by a fractional ----
         !  distance that is between 0.1 and 0.5. --------------------------------
@@ -3842,17 +3842,17 @@ recursive subroutine droots(me,Ng,Hmin,Jflag,X0,X1,G0,G1,Gx,X,Jroot)
             fracsub = tenth
             if ( fracint<=five ) fracsub = half/fracint
             me%dlsr%x2 = X0 + fracsub*(X1-X0)
-        endif
+        end if
         if ( abs(X1-me%dlsr%x2)<half*Hmin ) then
             fracint = abs(X1-X0)/Hmin
             fracsub = tenth
             if ( fracint<=five ) fracsub = half/fracint
             me%dlsr%x2 = X1 - fracsub*(X1-X0)
-        endif
+        end if
         Jflag = 1
         X = me%dlsr%x2
         !  Return to the calling routine to get a value of GX = g(X). -----------
-    endif
+    end if
 end subroutine droots
 
 !-----------------------------------------------------------------------
@@ -4305,9 +4305,9 @@ recursive subroutine dsolss(me,Wk,Iwk,X,Tem)
                     return
                 else
                     Wk(i+2) = 1.0_wp/di
-                endif
+                end if
             end do
-        endif
+        end if
     case default
         call cdrv(me%dls1%n,Iwk(me%dlss%ipr),Iwk(me%dlss%ipc),Iwk(me%dlss%ipic),Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan), &
                   Wk(me%dlss%ipa),X,X,me%dlss%nsp,&
@@ -4420,9 +4420,9 @@ recursive subroutine dsolsy(me,Wm,Iwm,X,Tem)
                     return
                 else
                     Wm(i+2) = 1.0_wp/di
-                endif
+                end if
             end do
-        endif
+        end if
         do i = 1, me%dls1%n
             X(i) = Wm(i+2)*X(i)
         end do
@@ -4641,7 +4641,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             call dcfode(me%dls1%meth,me%dls1%elco,me%dls1%tesco)
             me%dls1%ialth = me%dls1%l
             call set_coefficients()
-        endif
+        end if
         call new_h_from_caller()
     elseif ( me%dls1%jstart==-2 ) then
         call new_h_from_caller()
@@ -4680,7 +4680,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             me%dlsa%cm1(i) = me%dls1%tesco(2,i)*me%dls1%elco(i+1,i)
         end do
         call set_coefficients()
-    endif
+    end if
 
     ATTEMPT: do   ! attempt a step with the current H and order
         !-----------------------------------------------------------------------
@@ -4726,7 +4726,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                 me%dls1%nslp = me%dls1%nst
                 me%dls1%crate = 0.7_wp
                 failed = me%dls1%ierpj/=0
-            endif
+            end if
             if ( .not.failed ) then
                 do i = 1, me%dls1%n
                     Acor(i) = 0.0_wp
@@ -4745,7 +4745,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                         if ( me%dls1%iersl<0 ) then
                             failed = .true.
                             exit ITERATION
-                        endif
+                        end if
                         if ( me%dls1%iersl>0 ) exit ITERATION
                         del = dmnorm(me%dls1%n,Y,Ewt)
                         do i = 1, me%dls1%n
@@ -4766,7 +4766,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                             Y(i) = Yh(i,1) + me%dls1%el(1)*Savf(i)
                             Acor(i) = Savf(i)
                         end do
-                    endif
+                    end if
                     !-----------------------------------------------------------------------
                     !  Test for convergence.  If M .gt. 0, an estimate of the convergence
                     !  rate constant is stored in CRATE, and this is used in the test.
@@ -4782,22 +4782,22 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                     if ( del<=100.0_wp*pnorm*me%dls1%uround ) then
                         converged = .true.
                         exit ITERATION
-                    endif
+                    end if
                     if ( m/=0 .or. me%dls1%meth/=1 ) then
                         if ( m/=0 ) then
                             rm = 1024.0_wp
                             if ( del<=1024.0_wp*delp ) rm = del/delp
                             rate = max(rate,rm)
                             me%dls1%crate = max(0.2_wp*me%dls1%crate,rm)
-                        endif
+                        end if
                         dcon = del*min(1.0_wp,1.5_wp*me%dls1%crate)/(me%dls1%tesco(2,me%dls1%nq)*me%dls1%conit)
                         if ( dcon<=1.0_wp ) then
                             me%dlsa%pdest = max(me%dlsa%pdest,rate/abs(me%dls1%h*me%dls1%el(1)))
                             if ( me%dlsa%pdest/=0.0_wp ) me%dlsa%pdlast = me%dlsa%pdest
                             converged = .true.
                             exit ITERATION
-                        endif
-                    endif
+                        end if
+                    end if
                     !-----------------------------------------------------------------------
                     !  The corrector iteration failed to converge.
                     !  If MITER .ne. 0 and the Jacobian is out of date, PJAC is called for
@@ -4818,8 +4818,8 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                     me%dls1%icf = 1
                     me%dls1%ipup = me%dls1%miter
                     cycle CORRECTOR
-                endif
-            endif
+                end if
+            end if
             me%dls1%icf = 2
             ncf = ncf + 1
             me%dls1%rmax = 2.0_wp
@@ -4834,7 +4834,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             elseif ( ncf==me%dls1%mxncf ) then
                 me%dls1%kflag = -2
                 exit ATTEMPT
-            endif
+            end if
             rh = 0.25_wp
             me%dls1%ipup = me%dls1%miter
             iredo = 1
@@ -4879,7 +4879,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                 if ( me%dls1%kflag==-10 ) then
                     me%dls1%kflag = -1
                     exit ATTEMPT
-                endif
+                end if
                 rh = 0.1_wp
                 rh = max(me%dls1%hmin/abs(me%dls1%h),rh)
                 me%dls1%h = me%dls1%h*rh
@@ -4897,9 +4897,9 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                     me%dls1%nq = 1
                     me%dls1%l = 2
                     call set_coefficients()
-                endif
+                end if
                 cycle ATTEMPT
-            endif
+            end if
             iredo = 2
             rhup = 0.0_wp
         else
@@ -4935,8 +4935,8 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                     me%dls1%rmax = 10.0_wp   ! (IREDO = 0)
                     call finish()
                     return
-                endif
-            endif
+                end if
+            end if
             me%dls1%ialth = me%dls1%ialth - 1
             if ( me%dls1%ialth/=0 ) then
                 if ( me%dls1%ialth<=1 ) then
@@ -4944,11 +4944,11 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                         do i = 1, me%dls1%n
                             Yh(i,me%dls1%lmax) = Acor(i)
                         end do
-                    endif
-                endif
+                    end if
+                end if
                 call finish()
                 return
-            endif
+            end if
             ! RHUP is computed for an order increase, if allowed
             rhup = 0.0_wp
             if ( me%dls1%l/=me%dls1%lmax ) then
@@ -4958,8 +4958,8 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                 dup = dmnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
                 exup = 1.0_wp/(me%dls1%l+1)
                 rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
-            endif
-        endif
+            end if
+        end if
 
         !-----------------------------------------------------------------------
         !  Regardless of the success or failure of the step, factors
@@ -4973,12 +4973,12 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
         if ( .not.new_order_and_step() ) then
             call finish()
             return
-        endif
+        end if
         if ( iredo==0 ) then   ! (after a successful step)
             me%dls1%rmax = 10.0_wp
             call finish()
             return
-        endif
+        end if
     end do ATTEMPT
 
     ! failure exit (KFLAG < 0)
@@ -5007,7 +5007,7 @@ contains
             me%dls1%h = me%dls1%hold
             iredo = 3
             call rescale()
-        endif
+        end if
     end subroutine new_h_from_caller
 
     subroutine rescale()
@@ -5026,8 +5026,8 @@ contains
             if ( rh*pdh*1.00001_wp>=sm1(me%dls1%nq) ) then
                 rh = sm1(me%dls1%nq)/pdh
                 me%dlsa%irflag = 1
-            endif
-        endif
+            end if
+        end if
         r = 1.0_wp
         do j = 2, me%dls1%l
             r = r*rh
@@ -5055,7 +5055,7 @@ contains
                     Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
                 else
                     Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
-                endif
+                end if
             end do
         end do
     end subroutine predict
@@ -5089,7 +5089,7 @@ contains
                 lm1p1 = lm1 + 1
                 dm1 = dmnorm(me%dls1%n,Yh(1,lm1p1),Ewt)/me%dlsa%cm1(me%dlsa%mxordn)
                 rh1 = 1.0_wp/(1.2_wp*dm1**exm1+0.0000012_wp)
-            endif
+            end if
             rh1it = 2.0_wp*rh1
             pdh = me%dlsa%pdnorm*abs(me%dls1%h)
             if ( pdh*rh1>0.00001_wp ) rh1it = sm1(nqm1)/pdh
@@ -5107,8 +5107,8 @@ contains
                     me%dls1%nq = nqm1
                     me%dls1%l = me%dls1%nq + 1
                     switch = .true.
-                endif
-            endif
+                end if
+            end if
         elseif ( me%dls1%nq<=5 ) then
             ! the current method is Adams: consider switching to BDF
             if ( dsm>100.0_wp*pnorm*me%dls1%uround .and. me%dlsa%pdest/=0.0_wp ) then
@@ -5129,13 +5129,13 @@ contains
                     lm2p1 = lm2 + 1
                     dm2 = dmnorm(me%dls1%n,Yh(1,lm2p1),Ewt)/me%dlsa%cm2(me%dlsa%mxords)
                     rh2 = 1.0_wp/(1.2_wp*dm2**exm2+0.0000012_wp)
-                endif
+                end if
                 if ( rh2<me%dlsa%ratio*rh1 ) return
             else
                 if ( me%dlsa%irflag==0 ) return
                 rh2 = 2.0_wp
                 nqm2 = min(me%dls1%nq,me%dlsa%mxords)
-            endif
+            end if
             rh = rh2
             me%dlsa%icount = 20
             me%dls1%meth = 2
@@ -5144,7 +5144,7 @@ contains
             me%dls1%nq = nqm2
             me%dls1%l = me%dls1%nq + 1
             switch = .true.
-        endif
+        end if
     end function switch_method
 
     logical function new_order_and_step() result(retry)
@@ -5163,7 +5163,7 @@ contains
             ddn = dmnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
             exdn = 1.0_wp/me%dls1%nq
             rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-        endif
+        end if
         ! if METH = 1, limit RH according to the stability region also
         if ( me%dls1%meth/=2 ) then
             pdh = max(abs(me%dls1%h)*me%dlsa%pdlast,0.000001_wp)
@@ -5171,7 +5171,7 @@ contains
             rhsm = min(rhsm,sm1(me%dls1%nq)/pdh)
             if ( me%dls1%nq>1 ) rhdn = min(rhdn,sm1(me%dls1%nq-1)/pdh)
             me%dlsa%pdest = 0.0_wp
-        endif
+        end if
         if ( rhsm>=rhup .and. rhsm>=rhdn ) then
             ! the same order
             newq = me%dls1%nq
@@ -5184,7 +5184,7 @@ contains
                 me%dls1%ialth = 3
                 retry = .false.
                 return
-            endif
+            end if
             r = me%dls1%el(me%dls1%l)/me%dls1%l
             do i = 1, me%dls1%n
                 Yh(i,newq+1) = Acor(i)*r
@@ -5197,28 +5197,28 @@ contains
             newq = me%dls1%nq - 1
             rh = rhdn
             if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
-        endif
+        end if
         ! (same order, or one lower:) after a success, change H only if by a
         ! factor of at least 1.1, unless H is limited by stability (METH = 1);
         ! after two failures, by at most 0.2
         stability_limited = .false.
         if ( me%dls1%meth/=2 ) then
             if ( rh*pdh*1.00001_wp>=sm1(newq) ) stability_limited = .true.
-        endif
+        end if
         if ( .not.stability_limited ) then
             if ( me%dls1%kflag==0 .and. rh<1.1_wp ) then
                 me%dls1%ialth = 3
                 retry = .false.
                 return
-            endif
-        endif
+            end if
+        end if
         if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
         if ( newq==me%dls1%nq ) then
             rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
             call rescale()
         else
             call new_order()
-        endif
+        end if
         retry = .true.
     end function new_order_and_step
 
@@ -5488,8 +5488,8 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             if ( me%dls1%nq<=me%dls1%maxord ) then
                 me%dls1%ialth = me%dls1%l
                 call set_coefficients()
-            endif
-        endif
+            end if
+        end if
         if ( me%dls1%nq<=me%dls1%maxord ) then
             call new_h_from_caller()
         else
@@ -5507,9 +5507,9 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             else
                 rh = min(rh,abs(me%dls1%h/me%dls1%hold))
                 me%dls1%h = me%dls1%hold
-            endif
+            end if
             call rescale()
-        endif
+        end if
     elseif ( me%dls1%jstart==-2 ) then
         call new_h_from_caller()
     else
@@ -5536,7 +5536,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
         me%dls1%ipup = me%dls1%miter
         call dcfode(me%dls1%meth,me%dls1%elco,me%dls1%tesco)
         call set_coefficients()
-    endif
+    end if
 
     ATTEMPT: do   ! attempt a step with the current H and order
         !-----------------------------------------------------------------------
@@ -5579,7 +5579,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                 me%dls1%nslp = me%dls1%nst
                 me%dls1%crate = 0.7_wp
                 failed = me%dls1%ierpj/=0
-            endif
+            end if
             if ( .not.failed ) then
                 do i = 1, me%dls1%n
                     Acor(i) = 0.0_wp
@@ -5598,7 +5598,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                         if ( me%dls1%iersl<0 ) then
                             failed = .true.
                             exit ITERATION
-                        endif
+                        end if
                         if ( me%dls1%iersl>0 ) exit ITERATION
                         del = dvnorm(me%dls1%n,Y,Ewt)
                         do i = 1, me%dls1%n
@@ -5619,7 +5619,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                             Y(i) = Yh(i,1) + me%dls1%el(1)*Savf(i)
                             Acor(i) = Savf(i)
                         end do
-                    endif
+                    end if
                     !-----------------------------------------------------------------------
                     !  Test for convergence.  If M.gt.0, an estimate of the convergence
                     !  rate constant is stored in CRATE, and this is used in the test.
@@ -5629,7 +5629,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                     if ( dcon<=1.0_wp ) then
                         converged = .true.
                         exit ITERATION
-                    endif
+                    end if
                     m = m + 1
                     if ( m==me%dls1%maxcor ) exit ITERATION
                     if ( .not.(m<2 .or. del<=2.0_wp*delp) ) exit ITERATION
@@ -5644,8 +5644,8 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                     me%dls1%icf = 1
                     me%dls1%ipup = me%dls1%miter
                     cycle CORRECTOR
-                endif
-            endif
+                end if
+            end if
             !-----------------------------------------------------------------------
             !  The corrector iteration failed to converge.
             !  If MITER .ne. 0 and the Jacobian is out of date, PJAC is called for
@@ -5667,7 +5667,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             elseif ( ncf==me%dls1%mxncf ) then
                 me%dls1%kflag = -2
                 exit ATTEMPT
-            endif
+            end if
             rh = 0.25_wp
             me%dls1%ipup = me%dls1%miter
             iredo = 1
@@ -5712,7 +5712,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                 if ( me%dls1%kflag==-10 ) then
                     me%dls1%kflag = -1
                     exit ATTEMPT
-                endif
+                end if
                 rh = 0.1_wp
                 rh = max(me%dls1%hmin/abs(me%dls1%h),rh)
                 me%dls1%h = me%dls1%h*rh
@@ -5730,9 +5730,9 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                     me%dls1%nq = 1
                     me%dls1%l = 2
                     call set_coefficients()
-                endif
+                end if
                 cycle ATTEMPT
-            endif
+            end if
             iredo = 2
             rhup = 0.0_wp
         else
@@ -5763,11 +5763,11 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                         do i = 1, me%dls1%n
                             Yh(i,me%dls1%lmax) = Acor(i)
                         end do
-                    endif
-                endif
+                    end if
+                end if
                 call finish()
                 return
-            endif
+            end if
             ! RHUP is computed for an order increase, if allowed
             rhup = 0.0_wp
             if ( me%dls1%l/=me%dls1%lmax ) then
@@ -5777,8 +5777,8 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                 dup = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
                 exup = 1.0_wp/(me%dls1%l+1)
                 rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
-            endif
-        endif
+            end if
+        end if
 
         !-----------------------------------------------------------------------
         !  Regardless of the success or failure of the step, factors
@@ -5791,12 +5791,12 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
         if ( .not.new_order_and_step() ) then
             call finish()
             return
-        endif
+        end if
         if ( iredo==0 ) then   ! (after a successful step)
             me%dls1%rmax = 10.0_wp
             call finish()
             return
-        endif
+        end if
     end do ATTEMPT
 
     ! failure exit (KFLAG < 0)
@@ -5825,7 +5825,7 @@ contains
             me%dls1%h = me%dls1%hold
             iredo = 3
             call rescale()
-        endif
+        end if
     end subroutine new_h_from_caller
 
     subroutine rescale()
@@ -5863,7 +5863,7 @@ contains
                     Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
                 else
                     Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
-                endif
+                end if
             end do
         end do
     end subroutine predict
@@ -5882,7 +5882,7 @@ contains
             ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
             exdn = 1.0_wp/me%dls1%nq
             rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-        endif
+        end if
         if ( rhsm>=rhup .and. rhsm>=rhdn ) then
             ! the same order
             newq = me%dls1%nq
@@ -5895,7 +5895,7 @@ contains
                 me%dls1%ialth = 3
                 retry = .false.
                 return
-            endif
+            end if
             r = me%dls1%el(me%dls1%l)/me%dls1%l
             do i = 1, me%dls1%n
                 Yh(i,newq+1) = Acor(i)*r
@@ -5908,21 +5908,21 @@ contains
             newq = me%dls1%nq - 1
             rh = rhdn
             if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
-        endif
+        end if
         ! (same order, or one lower:) change H only if by a factor of at least
         ! 1.1 after a success; after two failures, by at most 0.2
         if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
             me%dls1%ialth = 3
             retry = .false.
             return
-        endif
+        end if
         if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
         if ( newq==me%dls1%nq ) then
             rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
             call rescale()
         else
             call new_order()
-        endif
+        end if
         retry = .true.
     end function new_order_and_step
 
@@ -6168,8 +6168,8 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
             if ( me%dls1%nq<=me%dls1%maxord ) then
                 me%dls1%ialth = me%dls1%l
                 call set_coefficients()
-            endif
-        endif
+            end if
+        end if
         if ( me%dls1%nq<=me%dls1%maxord ) then
             call new_h_from_caller()
         else
@@ -6187,9 +6187,9 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
             else
                 rh = min(rh,abs(me%dls1%h/me%dls1%hold))
                 me%dls1%h = me%dls1%hold
-            endif
+            end if
             call rescale()
-        endif
+        end if
     elseif ( me%dls1%jstart==-2 ) then
         call new_h_from_caller()
     else
@@ -6215,7 +6215,7 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
         me%dls1%ipup = me%dls1%miter
         call dcfode(me%dls1%meth,me%dls1%elco,me%dls1%tesco)
         call set_coefficients()
-    endif
+    end if
 
     ATTEMPT: do   ! attempt a step with the current H and order
         !-----------------------------------------------------------------------
@@ -6268,10 +6268,10 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
                     case default
                         call residual()
                     endselect
-                endif
+                end if
             else
                 call residual()
-            endif
+            end if
 
             if ( outcome==converged ) then
                 do i = 1, me%dls1%n
@@ -6282,7 +6282,7 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
                     if ( me%dls1%iersl<0 ) then
                         outcome = fail_700
                         exit ITERATION
-                    endif
+                    end if
                     if ( me%dls1%iersl<=0 ) then
                         el1h = me%dls1%el(1)*me%dls1%h
                         del = dvnorm(me%dls1%n,Savr,Ewt)*abs(me%dls1%h)
@@ -6306,20 +6306,20 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
                                 if ( abs(ires)==1 ) cycle ITERATION
                                 if ( abs(ires)==2 ) exit ITERATION   ! (FAIL_800)
                                 outcome = converged   ! (otherwise: as for a convergence failure)
-                            endif
-                        endif
-                    endif
+                            end if
+                        end if
+                    end if
                     ! the corrector failed to converge: with an old matrix P, try
                     ! again with a new one
                     me%dls1%icf = 1
                     if ( me%dls1%jcur==1 ) then
                         outcome = fail_700
                         exit ITERATION
-                    endif
+                    end if
                     me%dls1%ipup = me%dls1%miter
                     cycle CORRECTOR
                 end do ITERATION
-            endif
+            end if
 
             !-----------------------------------------------------------------------
             !  The correction has failed to converge (FAIL_700) or RES, PJAC or SLVS
@@ -6333,7 +6333,7 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
                 me%dls1%icf = 2
                 ncf = ncf + 1
                 me%dls1%rmax = 2.0_wp
-            endif
+            end if
             me%dls1%tn = told
             call predict(-1)
             if ( ires==2 ) then
@@ -6351,7 +6351,7 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
                 me%dls1%kflag = -1 - ires
             else
                 me%dls1%kflag = -2
-            endif
+            end if
             exit ATTEMPT
         end do CORRECTOR
 
@@ -6382,7 +6382,7 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
             elseif ( me%dls1%kflag<=-7 ) then
                 me%dls1%kflag = -1
                 exit ATTEMPT
-            endif
+            end if
             iredo = 2
             rhup = 0.0_wp
         else
@@ -6414,11 +6414,11 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
                         do i = 1, me%dls1%n
                             Yh(i,me%dls1%lmax) = Acor(i)
                         end do
-                    endif
-                endif
+                    end if
+                end if
                 call finish()
                 return
-            endif
+            end if
             ! RHUP is computed for an order increase, if allowed
             rhup = 0.0_wp
             if ( me%dls1%l/=me%dls1%lmax ) then
@@ -6428,8 +6428,8 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
                 dup = abs(me%dls1%h)*dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
                 exup = 1.0_wp/(me%dls1%l+1)
                 rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
-            endif
-        endif
+            end if
+        end if
 
         !-----------------------------------------------------------------------
         !  Regardless of the success or failure of the step, factors
@@ -6442,12 +6442,12 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
         if ( .not.new_order_and_step() ) then
             call finish()
             return
-        endif
+        end if
         if ( iredo==0 ) then   ! (after a successful step)
             me%dls1%rmax = 10.0_wp
             call finish()
             return
-        endif
+        end if
     end do ATTEMPT
 
     ! failure exit (KFLAG < 0)
@@ -6492,7 +6492,7 @@ contains
             me%dls1%h = me%dls1%hold
             iredo = 3
             call rescale()
-        endif
+        end if
     end subroutine new_h_from_caller
 
     subroutine rescale()
@@ -6530,7 +6530,7 @@ contains
                     Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
                 else
                     Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
-                endif
+                end if
             end do
         end do
     end subroutine predict
@@ -6549,7 +6549,7 @@ contains
             ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
             exdn = 1.0_wp/me%dls1%nq
             rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-        endif
+        end if
         if ( rhsm>=rhup .and. rhsm>=rhdn ) then
             ! the same order
             newq = me%dls1%nq
@@ -6562,7 +6562,7 @@ contains
                 me%dls1%ialth = 3
                 retry = .false.
                 return
-            endif
+            end if
             r = me%dls1%h*me%dls1%el(me%dls1%l)/me%dls1%l
             do i = 1, me%dls1%n
                 Yh(i,newq+1) = Acor(i)*r
@@ -6575,21 +6575,21 @@ contains
             newq = me%dls1%nq - 1
             rh = rhdn
             if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
-        endif
+        end if
         ! (same order, or one lower:) change H only if by a factor of at least
         ! 1.1 after a success; after two failures, by at most 0.1
         if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
             me%dls1%ialth = 3
             retry = .false.
             return
-        endif
+        end if
         if ( me%dls1%kflag<=-2 ) rh = min(rh,0.1_wp)
         if ( newq==me%dls1%nq ) then
             rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
             call rescale()
         else
             call new_order()
-        endif
+        end if
         retry = .true.
     end function new_order_and_step
 
@@ -6825,8 +6825,8 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             if ( me%dls1%nq<=me%dls1%maxord ) then
                 me%dls1%ialth = me%dls1%l
                 call set_coefficients()
-            endif
-        endif
+            end if
+        end if
         if ( me%dls1%nq<=me%dls1%maxord ) then
             call new_h_from_caller()
         else
@@ -6844,9 +6844,9 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             else
                 rh = min(rh,abs(me%dls1%h/me%dls1%hold))
                 me%dls1%h = me%dls1%hold
-            endif
+            end if
             call rescale()
-        endif
+        end if
     elseif ( me%dls1%jstart==-2 ) then
         call new_h_from_caller()
     else
@@ -6873,7 +6873,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
         me%dls1%ipup = me%dls1%miter
         call dcfode(me%dls1%meth,me%dls1%elco,me%dls1%tesco)
         call set_coefficients()
-    endif
+    end if
 
     ATTEMPT: do   ! attempt a step with the current H and order
         !-----------------------------------------------------------------------
@@ -6891,7 +6891,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
         else
             me%dls1%ipup = 0
             me%dls1%crate = 0.7_wp
-        endif
+        end if
         me%dls1%tn = me%dls1%tn + me%dls1%h
         call predict(+1)
 
@@ -6923,7 +6923,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                 me%dls1%nslp = me%dls1%nst
                 me%dls1%crate = 0.7_wp
                 failed = me%dls1%ierpj/=0
-            endif
+            end if
             if ( .not.failed ) then
                 do i = 1, me%dls1%n
                     Acor(i) = 0.0_wp
@@ -6942,7 +6942,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                         if ( me%dls1%iersl<0 ) then
                             failed = .true.
                             exit ITERATION
-                        endif
+                        end if
                         if ( me%dls1%iersl>0 ) exit ITERATION
                         del = dvnorm(me%dls1%n,Savx,Ewt)
                         do i = 1, me%dls1%n
@@ -6963,7 +6963,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                             Y(i) = Yh(i,1) + me%dls1%el(1)*Savf(i)
                             Acor(i) = Savf(i)
                         end do
-                    endif
+                    end if
                     !-----------------------------------------------------------------------
                     !  Test for convergence.  If M.gt.0, an estimate of the convergence
                     !  rate constant is stored in CRATE, and this is used in the test.
@@ -6973,7 +6973,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                     if ( dcon<=1.0_wp ) then
                         converged = .true.
                         exit ITERATION
-                    endif
+                    end if
                     m = m + 1
                     if ( m==me%dls1%maxcor ) exit ITERATION
                     if ( .not.(m<2 .or. del<=2.0_wp*delp) ) exit ITERATION
@@ -6989,8 +6989,8 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                     me%dls1%icf = 1
                     me%dls1%ipup = me%dls1%miter
                     cycle CORRECTOR
-                endif
-            endif
+                end if
+            end if
             !-----------------------------------------------------------------------
             !  The corrector iteration failed to converge.
             !  If MITER .ne. 0 and the Jacobian is out of date, PJAC is called for
@@ -7014,7 +7014,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             elseif ( ncf==me%dls1%mxncf ) then
                 me%dls1%kflag = -2
                 exit ATTEMPT
-            endif
+            end if
             rh = 0.5_wp
             me%dls1%ipup = me%dls1%miter
             iredo = 1
@@ -7059,7 +7059,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                 if ( me%dls1%kflag==-10 ) then
                     me%dls1%kflag = -1
                     exit ATTEMPT
-                endif
+                end if
                 rh = 0.1_wp
                 rh = max(me%dls1%hmin/abs(me%dls1%h),rh)
                 me%dls1%h = me%dls1%h*rh
@@ -7077,9 +7077,9 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                     me%dls1%nq = 1
                     me%dls1%l = 2
                     call set_coefficients()
-                endif
+                end if
                 cycle ATTEMPT
-            endif
+            end if
             iredo = 2
             rhup = 0.0_wp
         else
@@ -7110,11 +7110,11 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                         do i = 1, me%dls1%n
                             Yh(i,me%dls1%lmax) = Acor(i)
                         end do
-                    endif
-                endif
+                    end if
+                end if
                 call finish()
                 return
-            endif
+            end if
             ! RHUP is computed for an order increase, if allowed
             rhup = 0.0_wp
             if ( me%dls1%l/=me%dls1%lmax ) then
@@ -7124,8 +7124,8 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                 dup = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
                 exup = 1.0_wp/(me%dls1%l+1)
                 rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
-            endif
-        endif
+            end if
+        end if
 
         !-----------------------------------------------------------------------
         !  Regardless of the success or failure of the step, factors
@@ -7138,12 +7138,12 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
         if ( .not.new_order_and_step() ) then
             call finish()
             return
-        endif
+        end if
         if ( iredo==0 ) then   ! (after a successful step)
             me%dls1%rmax = 10.0_wp
             call finish()
             return
-        endif
+        end if
     end do ATTEMPT
 
     ! failure exit (KFLAG < 0)
@@ -7173,7 +7173,7 @@ contains
             me%dls1%h = me%dls1%hold
             iredo = 3
             call rescale()
-        endif
+        end if
     end subroutine new_h_from_caller
 
     subroutine rescale()
@@ -7211,7 +7211,7 @@ contains
                     Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
                 else
                     Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
-                endif
+                end if
             end do
         end do
     end subroutine predict
@@ -7230,7 +7230,7 @@ contains
             ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
             exdn = 1.0_wp/me%dls1%nq
             rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-        endif
+        end if
         if ( rhsm>=rhup .and. rhsm>=rhdn ) then
             ! the same order
             newq = me%dls1%nq
@@ -7243,7 +7243,7 @@ contains
                 me%dls1%ialth = 3
                 retry = .false.
                 return
-            endif
+            end if
             r = me%dls1%el(me%dls1%l)/me%dls1%l
             do i = 1, me%dls1%n
                 Yh(i,newq+1) = Acor(i)*r
@@ -7256,21 +7256,21 @@ contains
             newq = me%dls1%nq - 1
             rh = rhdn
             if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
-        endif
+        end if
         ! (same order, or one lower:) change H only if by a factor of at least
         ! 1.1 after a success; after two failures, by at most 0.2
         if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
             me%dls1%ialth = 3
             retry = .false.
             return
-        endif
+        end if
         if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
         if ( newq==me%dls1%nq ) then
             rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
             call rescale()
         else
             call new_order()
-        endif
+        end if
         retry = .true.
     end function new_order_and_step
 
@@ -7494,8 +7494,8 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             if ( me%dls1%nq<=me%dls1%maxord ) then
                 me%dls1%ialth = me%dls1%l
                 call set_coefficients()
-            endif
-        endif
+            end if
+        end if
         if ( me%dls1%nq<=me%dls1%maxord ) then
             call new_h_from_caller()
         else
@@ -7513,9 +7513,9 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             else
                 rh = min(rh,abs(me%dls1%h/me%dls1%hold))
                 me%dls1%h = me%dls1%hold
-            endif
+            end if
             call rescale()
-        endif
+        end if
     elseif ( me%dls1%jstart==-2 ) then
         call new_h_from_caller()
     else
@@ -7545,7 +7545,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
         me%dls%stifr = 0.0_wp
         call dcfode(me%dls1%meth,me%dls1%elco,me%dls1%tesco)
         call set_coefficients()
-    endif
+    end if
 
     ATTEMPT: do   ! attempt a step with the current H and order
         !-----------------------------------------------------------------------
@@ -7565,7 +7565,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             drc = abs(me%dls1%rc-1.0_wp)
             if ( drc>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
             if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
-        endif
+        end if
         me%dls1%tn = me%dls1%tn + me%dls1%h
         call predict(+1)
 
@@ -7605,7 +7605,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                 if ( jok==-1 ) then
                     me%dls%nslj = me%dls1%nst
                     me%dls%njev = me%dls%njev + 1
-                endif
+                end if
                 call dsetpk(me,Neq,Y,Yh(1:me%dls1%n,1),Ewt,Acor,Savf,jok,Wm,Iwm)
                 me%dls1%ipup = 0
                 me%dls1%rc = 1.0_wp
@@ -7613,7 +7613,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                 me%dls1%nslp = me%dls1%nst
                 me%dls1%crate = 0.7_wp
                 failed = me%dls1%ierpj/=0
-            endif
+            end if
             if ( .not.failed ) then
                 do i = 1, me%dls1%n
                     Acor(i) = 0.0_wp
@@ -7635,7 +7635,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                         if ( me%dls1%iersl<0 ) then
                             failed = .true.
                             exit ITERATION
-                        endif
+                        end if
                         if ( me%dls1%iersl>0 ) exit ITERATION
                         del = dvnorm(me%dls1%n,Savx,Ewt)
                         if ( del>1.0e-8_wp ) stiff = max(stiff,dfnrm/del)
@@ -7659,7 +7659,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                             Acor(i) = Savf(i)
                         end do
                         stiff = 1.0_wp
-                    endif
+                    end if
                     !-----------------------------------------------------------------------
                     !  Test for convergence.  If M .gt. 0, an estimate of the convergence
                     !  rate constant is made for the iteration switch, and is also used
@@ -7669,12 +7669,12 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                     if ( m/=0 ) then
                         roc = max(0.05_wp,del/delp)
                         me%dls1%crate = max(0.2_wp*me%dls1%crate,roc)
-                    endif
+                    end if
                     dcon = del*min(1.0_wp,1.5_wp*me%dls1%crate)/me%dlpk%epcon
                     if ( dcon<=1.0_wp ) then
                         converged = .true.
                         exit ITERATION
-                    endif
+                    end if
                     m = m + 1
                     if ( m==me%dls1%maxcor ) exit ITERATION
                     if ( .not.(m<2 .or. del<=2.0_wp*delp) ) exit ITERATION
@@ -7698,13 +7698,13 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                             me%dls%stifr = 1023.0_wp
                             me%dls1%ipup = me%dls1%miter
                             cycle CORRECTOR
-                        endif
+                        end if
                     elseif ( me%dls1%jcur/=1 .and. me%dlpk%jacflg/=0 ) then
                         me%dls1%ipup = me%dls1%miter
                         cycle CORRECTOR
-                    endif
-                endif
-            endif
+                    end if
+                end if
+            end if
             !-----------------------------------------------------------------------
             !  The corrector iteration failed to converge.
             !  If MITER .ne. 0 and the Jacobian is out of date, PJAC is called for
@@ -7728,7 +7728,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             elseif ( ncf==me%dls1%mxncf ) then
                 me%dls1%kflag = -2
                 exit ATTEMPT
-            endif
+            end if
             rh = 0.5_wp
             me%dls1%ipup = me%dls1%miter
             iredo = 1
@@ -7775,7 +7775,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                 if ( me%dls1%kflag==-10 ) then
                     me%dls1%kflag = -1
                     exit ATTEMPT
-                endif
+                end if
                 rh = 0.1_wp
                 rh = max(me%dls1%hmin/abs(me%dls1%h),rh)
                 me%dls1%h = me%dls1%h*rh
@@ -7793,9 +7793,9 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                     me%dls1%nq = 1
                     me%dls1%l = 2
                     call set_coefficients()
-                endif
+                end if
                 cycle ATTEMPT
-            endif
+            end if
             iredo = 2
             rhup = 0.0_wp
         else
@@ -7830,11 +7830,11 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                         do i = 1, me%dls1%n
                             Yh(i,me%dls1%lmax) = Acor(i)
                         end do
-                    endif
-                endif
+                    end if
+                end if
                 call finish()
                 return
-            endif
+            end if
             ! RHUP is computed for an order increase, if allowed
             rhup = 0.0_wp
             if ( me%dls1%l/=me%dls1%lmax ) then
@@ -7844,8 +7844,8 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                 dup = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(3,me%dls1%nq)
                 exup = 1.0_wp/(me%dls1%l+1)
                 rhup = 1.0_wp/(1.4_wp*dup**exup+0.0000014_wp)
-            endif
-        endif
+            end if
+        end if
 
         !-----------------------------------------------------------------------
         !  Regardless of the success or failure of the step, factors
@@ -7858,12 +7858,12 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
         if ( .not.new_order_and_step() ) then
             call finish()
             return
-        endif
+        end if
         if ( iredo==0 ) then   ! (after a successful step)
             me%dls1%rmax = 10.0_wp
             call finish()
             return
-        endif
+        end if
     end do ATTEMPT
 
     ! failure exit (KFLAG < 0)
@@ -7893,7 +7893,7 @@ contains
             me%dls1%h = me%dls1%hold
             iredo = 3
             call rescale()
-        endif
+        end if
     end subroutine new_h_from_caller
 
     subroutine rescale()
@@ -7931,7 +7931,7 @@ contains
                     Yh(1:Nyh,j) = Yh(1:Nyh,j) + Yh(1:Nyh,j+1)
                 else
                     Yh(1:Nyh,j) = Yh(1:Nyh,j) - Yh(1:Nyh,j+1)
-                endif
+                end if
             end do
         end do
     end subroutine predict
@@ -7950,7 +7950,7 @@ contains
             ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
             exdn = 1.0_wp/me%dls1%nq
             rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-        endif
+        end if
         if ( rhsm>=rhup .and. rhsm>=rhdn ) then
             ! the same order
             newq = me%dls1%nq
@@ -7963,7 +7963,7 @@ contains
                 me%dls1%ialth = 3
                 retry = .false.
                 return
-            endif
+            end if
             r = me%dls1%el(me%dls1%l)/me%dls1%l
             do i = 1, me%dls1%n
                 Yh(i,newq+1) = Acor(i)*r
@@ -7976,21 +7976,21 @@ contains
             newq = me%dls1%nq - 1
             rh = rhdn
             if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
-        endif
+        end if
         ! (same order, or one lower:) change H only if by a factor of at least
         ! 1.1 after a success; after two failures, by at most 0.2
         if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
             me%dls1%ialth = 3
             retry = .false.
             return
-        endif
+        end if
         if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
         if ( newq==me%dls1%nq ) then
             rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
             call rescale()
         else
             call new_order()
-        endif
+        end if
         retry = .true.
     end function new_order_and_step
 

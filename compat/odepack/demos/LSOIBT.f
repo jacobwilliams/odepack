@@ -117,7 +117,7 @@ c If istate is not 2 on return, print message and go to next case.
             write (lout,4000) mf, t, istate
             nerr = nerr + 1
             go to 100
-            endif
+            end if
 c
  80       continue
 c
@@ -130,10 +130,10 @@ c Estimate final error and print result.
         errfac = abermx/tols(jtol)
         if (errfac .lt. hun) then
           write (lout,5000) errfac
-        else  
+        else
           write (lout,5100) errfac
           nerr = nerr + 1
-          endif
+          end if
  100    continue
  200  continue
 c
@@ -329,11 +329,11 @@ c
         if (k .ne. nb) then
           do 20 i = 1,mb
  20         pb(i,i,k) = pb(i,i,k) + aa1
-        endif
+        end if
         if (k .ne. 1) then
           do 30 i = 1,mb
  30         pc(i,i,k) = pc(i,i,k) + aa1
-        endif
+        end if
  50     continue
 c
       return

@@ -71,7 +71,7 @@ c
           write (lout,150)
  150      format(//' Warning: value at root exceeds 1.0d-2'//)
           nerr = nerr + 1
-        endif
+        end if
  160    if (iout .eq. 1) tout = tout + dtout0
         if (iout .gt. 1) tout = tout + dtout1
  170    continue
@@ -140,7 +140,7 @@ c
         if (er .gt. 1000.0d0) then
           write (lout,150)
           nerr = nerr + 1
-        endif
+        end if
  270    tout = tout*10.0d0
  275  continue
       if (istate .lt. 0) nerr = nerr + 1

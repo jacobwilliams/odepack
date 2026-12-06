@@ -326,7 +326,7 @@ contains
 !!            write (6,99030) jroot(1),jroot(2)
 !!   99030    format (5x,' The above line is a root,  JROOT =',2I5)
 !!            istate = 2
-!!         endif
+!!         end if
 !!      end do
 !!   end do
 !!   write (6,99040) iwork(11),iwork(12),iwork(13),iwork(10),        &
@@ -1473,7 +1473,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
         if ( Istate>=0 ) then
             call illegal_input()
             return
-        endif
+        end if
         !
         msg = 'DLSODAR-  Run aborted.. apparent infinite loop.   '
         call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
@@ -1494,7 +1494,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
                 call illegal_input()
                 return
-            endif
+            end if
             if ( Istate/=2 ) then   ! (ISTATE = 2: skip to the stop conditions, Block D)
                 ! -----------------------------------------------------------------------
                 !  Block B.
@@ -1517,8 +1517,8 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                             call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
-                        endif
-                    endif
+                        end if
+                    end if
                     me%dls1%n = Neq(1)
                     if ( Itol<1 .or. Itol>4 ) then
                         msg = 'DLSODAR-  ITOL (=I1) illegal. '
@@ -1550,8 +1550,8 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 call me%xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
-                            endif
-                        endif
+                            end if
+                        end if
                         if ( Ng<0 ) then
                             msg = 'DLSODAR-  NG (=I1) .lt. 0     '
                             call me%xerrwd(msg,30,30,0,1,Ng,0,0,0.0_wp,0.0_wp)
@@ -1566,8 +1566,8 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     call me%xerrwd(msg,50,31,0,2,me%dlsr%ngc,Ng,0,0.0_wp,0.0_wp)
                                     call illegal_input()
                                     return
-                                endif
-                            endif
+                                end if
+                            end if
                             me%dlsr%ngc = Ng
                             !  Next process and check the optional inputs. --------------------------
                             if ( Iopt==1 ) then
@@ -1621,10 +1621,10 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                             call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
                                                             call illegal_input()
                                                             return
-                                                        endif
-                                                    endif
-                                                endif
-                                            endif
+                                                        end if
+                                                    end if
+                                                end if
+                                            end if
                                             hmax = Rwork(6)
                                             if ( hmax<0.0_wp ) then
                                                 msg = 'DLSODAR-  HMAX (=R1) .lt. 0.0 '
@@ -1640,11 +1640,11 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                     call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                                                     call illegal_input()
                                                     return
-                                                endif
-                                            endif
-                                        endif
-                                    endif
-                                endif
+                                                end if
+                                            end if
+                                        end if
+                                    end if
+                                end if
                             else
                                 me%dlsa%ixpr = 0
                                 me%dls1%mxstep = mxstp0
@@ -1655,8 +1655,8 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     h0 = 0.0_wp
                                     me%dlsa%mxordn = mord(1)
                                     me%dlsa%mxords = mord(2)
-                                endif
-                            endif
+                                end if
+                            end if
                             ! -----------------------------------------------------------------------
                             !  Set work array pointers and check lengths LRW and LIW.
                             !  If ISTATE = 1, METH is initialized to 1 here to facilitate the
@@ -1687,8 +1687,8 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     !X!call dcopy(lenyh,Rwork(dls1%lyh),i1,Rwork(lyhnew),i1)
                                     Rwork(lyhnew:lyhnew+lenyh-1:i1) = Rwork(me%dls1%lyh:me%dls1%lyh+lenyh-1:i1) !X!
                                     me%dls1%lyh = lyhnew
-                                endif
-                            endif
+                                end if
+                            end if
                             len1n = lyhnew - 1 + (me%dlsa%mxordn+1)*me%dls1%nyh
                             len1s = lyhnew - 1 + (me%dlsa%mxords+1)*me%dls1%nyh
                             me%dls1%lwm = len1s + 1
@@ -1724,11 +1724,11 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 if ( Istate==3 .and. Lrw<lenrwc ) then
                                     call rwork_too_small()
                                     return
-                                endif
+                                end if
                                 if ( Istate==3 .and. Liw<leniwc ) then
                                     call iwork_too_small()
                                     return
-                                endif
+                                end if
                                 me%dls1%lewt = len1 + 1
                                 me%dlsa%insufr = 0
                                 if ( Lrw<lenrw ) then
@@ -1740,7 +1740,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     call me%xerrwd(msg,60,103,0,0,0,0,0,0.0_wp,0.0_wp)
                                     msg = '      Length needed is LENRW = I1, while LRW = I2.'
                                     call me%xerrwd(msg,50,103,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
-                                endif
+                                end if
                                 me%dls1%lsavf = me%dls1%lewt + me%dls1%n
                                 me%dls1%lacor = me%dls1%lsavf + me%dls1%n
                                 me%dlsa%insufi = 0
@@ -1752,7 +1752,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     call me%xerrwd(msg,60,104,0,0,0,0,0,0.0_wp,0.0_wp)
                                     msg = '      Length needed is LENIW = I1, while LIW = I2.'
                                     call me%xerrwd(msg,50,104,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
-                                endif
+                                end if
                                 !  Check RTOL and ATOL for legality. ------------------------------------
                                 rtoli = Rtol(1)
                                 atoli = Atol(1)
@@ -1769,7 +1769,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                                         call illegal_input()
                                         return
-                                    endif
+                                    end if
                                 end do
                                 if ( Istate==1 ) then
                                     ! -----------------------------------------------------------------------
@@ -1788,9 +1788,9 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         if ( (tcrit-Tout)*(Tout-T)<0.0_wp ) then
                                             call tcrit_behind_tout()
                                             return
-                                        endif
+                                        end if
                                         if ( h0/=0.0_wp .and. (T+h0-tcrit)*h0>0.0_wp ) h0 = tcrit - T
-                                    endif
+                                    end if
                                     me%dls1%jstart = 0
                                     me%dls1%nhnil = 0
                                     me%dls1%nst = 0
@@ -1825,7 +1825,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                             return
                                         else
                                             Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-                                        endif
+                                        end if
                                     end do
                                     ! -----------------------------------------------------------------------
                                     !  The coding below computes the step size, H0, to be attempted on the
@@ -1860,7 +1860,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                 do i = 1, me%dls1%n
                                                     tol = max(tol,Rtol(i))
                                                 end do
-                                            endif
+                                            end if
                                             if ( tol<=0.0_wp ) then
                                                 atoli = Atol(1)
                                                 do i = 1, me%dls1%n
@@ -1868,7 +1868,7 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                     ayi = abs(Y(i))
                                                     if ( ayi/=0.0_wp ) tol = max(tol,atoli/ayi)
                                                 end do
-                                            endif
+                                            end if
                                             tol = max(tol,100.0_wp*me%dls1%uround)
                                             tol = min(tol,0.001_wp)
                                             sum = dmnorm(me%dls1%n,Rwork(lf0),Rwork(me%dls1%lewt))
@@ -1876,8 +1876,8 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                             h0 = 1.0_wp/sqrt(sum)
                                             h0 = min(h0,tdist)
                                             h0 = sign(h0,Tout-T)
-                                        endif
-                                    endif
+                                        end if
+                                    end if
                                     !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
                                     rh = abs(h0)*me%dls1%hmxi
                                     if ( rh>1.0_wp ) h0 = h0/rh
@@ -1901,8 +1901,8 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                             call me%xerrwd(msg,40,32,0,0,0,0,0,0.0_wp,0.0_wp)
                                             call illegal_input()
                                             return
-                                        endif
-                                    endif
+                                        end if
+                                    end if
                                 else
                                     !  if ISTATE = 3, set flag to signal parameter changes to DSTODA. -------
                                     me%dls1%jstart = -1
@@ -1914,15 +1914,15 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                             do i = i1, i2
                                                 Rwork(i) = 0.0_wp
                                             end do
-                                        endif
-                                    endif
-                                endif
-                            endif
-                        endif
-                    endif
-                endif
-            endif   ! (ISTATE /= 2)
-        endif
+                                        end if
+                                    end if
+                                end if
+                            end if
+                        end if
+                    end if
+                end if
+            end if   ! (ISTATE /= 2)
+        end if
         ! -----------------------------------------------------------------------
         !  Block D.
         !  The next code block is for continuation calls only (ISTATE = 2 or 3)
@@ -1947,13 +1947,13 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         T = me%dlsr%t0
                         call return_outputs()
                         return
-                    endif
-                endif
+                    end if
+                end if
                 me%dlsr%irfnd = 0
                 if ( irfp==1 .and. me%dlsr%tlast/=me%dls1%tn .and. Itask==2 ) then
                     call return_at_tn()
                     return
-                endif
+                end if
                 !
                 select case (Itask)
                 case (2)
@@ -1970,41 +1970,41 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         T = me%dls1%tn
                         call return_at_tn()
                         return
-                    endif
+                    end if
                 case (4)
                     tcrit = Rwork(1)
                     if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0_wp ) then
                         call tcrit_behind_tcur()
                         return
-                    endif
+                    end if
                     if ( (tcrit-Tout)*me%dls1%h<0.0_wp ) then
                         call tcrit_behind_tout()
                         return
-                    endif
+                    end if
                     if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0_wp ) then
                         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
                         if ( iflag/=0 ) then
                             call trouble_in_dintdy()
                             return
-                        endif
+                        end if
                         T = Tout
                         Istate = 2
                         call return_outputs()
                         return
-                    endif
+                    end if
                 case (5)
                     tcrit = Rwork(1)
                     if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0_wp ) then
                         call tcrit_behind_tcur()
                         return
-                    endif
+                    end if
                 case default
                     if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) exit BLOCKD
                     call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
                     if ( iflag/=0 ) then
                         call trouble_in_dintdy()
                         return
-                    endif
+                    end if
                     T = Tout
                     Istate = 2
                     call return_outputs()
@@ -2016,19 +2016,19 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 if ( irfp==1 .and. me%dlsr%tlast/=me%dls1%tn .and. Itask==5 ) then
                     call return_at_tn()
                     return
-                endif
+                end if
                 if ( ihit ) then
                     call return_at_tn()
                     return
-                endif
+                end if
                 tnext = me%dls1%tn + me%dls1%h*(1.0_wp+4.0_wp*me%dls1%uround)
                 if ( (tnext-tcrit)*me%dls1%h>0.0_wp ) then
                     me%dls1%h = (tcrit-me%dls1%tn)*(1.0_wp-4.0_wp*me%dls1%uround)
                     if ( Istate==2 .and. me%dls1%jstart>=0 ) me%dls1%jstart = -2
-                endif
+                end if
             end block BLOCKD
-        endif   ! (.not.first_step)
-    endif
+        end if   ! (.not.first_step)
+    end if
     ! -----------------------------------------------------------------------
     !  Block E.
     !  The next block is normally executed for all calls and contains
@@ -2046,12 +2046,12 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 if ( me%dlsa%insufr==1 ) then
                     call rwork_too_small()
                     return
-                endif
+                end if
                 if ( me%dlsa%insufi==1 ) then
                     call iwork_too_small()
                     return
-                endif
-            endif
+                end if
+            end if
             if ( (me%dls1%nst-me%dls1%nslast)>=me%dls1%mxstep ) then
                 ! -----------------------------------------------------------------------
                 !  Block H.
@@ -2082,10 +2082,10 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         return
                     else
                         Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-                    endif
+                    end if
                 end do
-            endif
-        endif
+            end if
+        end if
         first_step = .false.
         tolsf = me%dls1%uround*dmnorm(me%dls1%n,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
         if ( tolsf<=1.0_wp ) then
@@ -2103,9 +2103,9 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '     It will not be issued again for this problem.'
                         call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
-                    endif
-                endif
-            endif
+                    end if
+                end if
+            end if
             ! -----------------------------------------------------------------------
             !    CALL DSTODA(NEQ,Y,YH,NYH,YH,EWT,SAVF,ACOR,WM,IWM,f,JAC,DPRJA,DSOLSY)
             ! -----------------------------------------------------------------------
@@ -2158,15 +2158,15 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         if ( me%dls1%meth==2 ) then
                             msg = 'DLSODAR- A switch to the BDF (stiff) method has occurred    '
                             call me%xerrwd(msg,60,105,0,0,0,0,0,0.0_wp,0.0_wp)
-                        endif
+                        end if
                         if ( me%dls1%meth==1 ) then
                             msg = 'DLSODAR- A switch to the Adams (nonstiff) method occurred   '
                             call me%xerrwd(msg,60,106,0,0,0,0,0,0.0_wp,0.0_wp)
-                        endif
+                        end if
                         msg = '     at T = R1,  tentative step size H = R2,  step NST = I1 '
                         call me%xerrwd(msg,60,107,0,1,me%dls1%nst,0,2,me%dls1%tn,me%dls1%h)
-                    endif
-                endif
+                    end if
+                end if
                 !
                 if ( me%dlsr%ngc/=0 ) then
                     call drchek(me,3,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1), &
@@ -2177,8 +2177,8 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         T = me%dlsr%t0
                         call return_outputs()
                         return
-                    endif
-                endif
+                    end if
+                end if
                 !
                 select case (Itask)
                 case (2)
@@ -2195,16 +2195,16 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                             if ( (tnext-tcrit)*me%dls1%h>0.0_wp ) then
                                 me%dls1%h = (tcrit-me%dls1%tn)*(1.0_wp-4.0_wp*me%dls1%uround)
                                 if ( me%dls1%jstart>=0 ) me%dls1%jstart = -2
-                            endif
+                            end if
                             cycle STEP
-                        endif
+                        end if
                     else
                         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
                         T = Tout
                         Istate = 2
                         call return_outputs()
                         return
-                    endif
+                    end if
                 case (5)
                     !  ITASK = 5.  See if TCRIT was reached and jump to exit. ---------------
                     hmx = abs(me%dls1%tn) + abs(me%dls1%h)
@@ -2239,8 +2239,8 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 Istate = -2
                 call error_return()
                 return
-            endif
-        endif
+            end if
+        end if
         ! -----------------------------------------------------------------------
         !  Block G.
         !  The following block handles all successful returns from DLSODAR.
@@ -2262,7 +2262,7 @@ contains
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
             if ( ihit ) T = tcrit
-        endif
+        end if
         Istate = 2
         call return_outputs()
     end subroutine return_at_tn
@@ -2310,7 +2310,7 @@ contains
             if ( big<size ) then
                 big = size
                 imxer = i
-            endif
+            end if
         end do
         Iwork(16) = imxer
         !  Set Y vector, T, and optional outputs. -------------------------------

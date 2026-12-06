@@ -141,7 +141,7 @@ c If istate is not 2 on return, print message and loop.
             write (lout,4000) mf, t, istate
             nerr = nerr + 1
             go to 100
-          endif
+          end if
 c
    80     continue
 c
@@ -155,7 +155,7 @@ c Estimate final error and print result.
           nerr = nerr + 1
         else
           write (lout,5000)  errfac
-        endif
+        end if
   100   continue
   200 continue
   300 continue

@@ -251,7 +251,7 @@ data lrw/5213/ , liw/67/
                      write (6,99006) t
 99006                format (//' final time reached =',es25.16e3//)
                      exit
-                  endif
+                  end if
                end do
 !
                nst = iwork(11)
@@ -278,8 +278,8 @@ data lrw/5213/ , liw/67/
                       &i5/' average subspace dimension  =',es25.16e3/i5,     &
                       &' nonlinear conv. failures,',i5,                 &
                       &' linear conv. failures')
-            endif
-         endif
+            end if
+         end if
 !
       end do
 !------  end of main program for DLSODPK demonstration program ----------
@@ -672,7 +672,7 @@ integer :: ibd , ig0 , igm1 , igx , igy , iip , iv , jx , jy
                iv = iv + mp
             end do
          end do
-      endif
+      end if
 !
 end subroutine solsbg
 

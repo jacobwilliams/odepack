@@ -74,7 +74,7 @@ c Print y and error in y, and print warning if error too large.
           write (lout,140)
  140      format(//' Warning: error exceeds 1000 * tolerance'//)
           nerr = nerr + 1
-          endif
+          end if
         if (istate .ne. 3) go to 175
 c
 c If a root was found, write results and check root location.
@@ -90,7 +90,7 @@ c Then reset istate to 2 and return to DLSODAR call.
           write (lout,170)
  170      format(//' Warning: root error exceeds 1.0d-3'//)
           nerr = nerr + 1
-          endif
+          end if
         istate = 2
         go to 120
 c
@@ -181,7 +181,7 @@ c Then reset istate to 2 and return to DLSODAR call.
           write (lout,260)
  260      format(//' Warning: root error exceeds 1.0d-1'//)
           nerr = nerr + 1
-          endif
+          end if
         istate = 2
         go to 220
 c

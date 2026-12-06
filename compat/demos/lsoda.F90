@@ -86,8 +86,8 @@ data lout/6/ , tout1/16.921743d0/ , dtout/17.341162d0/
                if ( er>1.0d-2 ) then
                   write (lout,99010)
                   nerr = nerr + 1
-               endif
-            endif
+               end if
+            end if
             if ( iout==1 ) tout = tout + dtout0
             if ( iout>1 ) tout = tout + dtout1
          end do
@@ -153,7 +153,7 @@ data lout/6/ , tout1/16.921743d0/ , dtout/17.341162d0/
             if ( er>1000.0d0 ) then
                write (lout,99010)
                nerr = nerr + 1
-            endif
+            end if
             tout = tout*10.0d0
          end do
          if ( istate<0 ) nerr = nerr + 1

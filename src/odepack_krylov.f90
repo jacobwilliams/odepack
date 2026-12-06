@@ -236,7 +236,7 @@ recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,Z,Vtem,wpre,Iwp,Hl0,Jpre,Ier
         end do
 
         fac = Hl0
-    endif
+    end if
 
     !  For all JPRE, call F with incremented Y argument, and restore Y.
     call me%call_ode_f(Neq,me%dls1%tn,Y,Ftem)
@@ -257,7 +257,7 @@ recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,Z,Vtem,wpre,Iwp,Hl0,Jpre,Ier
         call me%call_krylov_psol(Neq,me%dls1%tn,Y,Savf,Ftem,Hl0,wpre,Iwp,Z,1,Ier)
         Npsl = Npsl + 1
         if ( Ier/=0 ) return
-    endif
+    end if
 
     !  Apply D-inverse to Z and return.
     do i = 1, me%dls1%n
@@ -368,7 +368,7 @@ recursive subroutine dorthog(Vnew,V,Hes,N,Ll,Ldhes,Kmp,Snormw)
             Hes(i,Ll) = Hes(i,Ll) - tem
             call daxpy(N,tem,V(1,i),1,Vnew,1)
             sumdsq = sumdsq + tem**2
-        endif
+        end if
     end do
     if ( sumdsq==0.0_wp ) return
     arg = max(0.0_wp,Snormw**2-sumdsq)
@@ -469,10 +469,10 @@ recursive subroutine dhefa(A,Lda,N,Ipvt,Info,Job)
                 if ( l/=km1 ) then
                     A(l,N) = A(km1,N)
                     A(km1,N) = t
-                endif
+                end if
                 A(k,N) = A(k,N) + A(k,km1)*t
             end do
-        endif
+        end if
         !
         !  Complete update of factorization by decomposing last 2x2 block.
         !
@@ -495,7 +495,7 @@ recursive subroutine dhefa(A,Lda,N,Ipvt,Info,Job)
                 t = A(l,nm1)
                 A(l,nm1) = A(nm1,nm1)
                 A(nm1,nm1) = t
-            endif
+            end if
             !
             !            Compute multipliers
             !
@@ -508,9 +508,9 @@ recursive subroutine dhefa(A,Lda,N,Ipvt,Info,Job)
             if ( l/=nm1 ) then
                 A(l,N) = A(nm1,N)
                 A(nm1,N) = t
-            endif
+            end if
             A(N,N) = A(N,N) + t*A(N,nm1)
-        endif
+        end if
         Ipvt(N) = N
         if ( A(N,N)==0.0_wp ) Info = N
     else
@@ -544,7 +544,7 @@ recursive subroutine dhefa(A,Lda,N,Ipvt,Info,Job)
                         t = A(l,k)
                         A(l,k) = A(k,k)
                         A(k,k) = t
-                    endif
+                    end if
                     !
                     !            Compute multipliers
                     !
@@ -558,16 +558,16 @@ recursive subroutine dhefa(A,Lda,N,Ipvt,Info,Job)
                         if ( l/=k ) then
                             A(l,j) = A(k,j)
                             A(k,j) = t
-                        endif
+                        end if
                         call daxpy(N-k,t,A(k+1,k),1,A(k+1,j),1)
                     end do
-                endif
+                end if
             end do
-        endif
+        end if
         Ipvt(N) = N
         if ( A(N,N)==0.0_wp ) Info = N
         return
-    endif
+    end if
 end subroutine dhefa
 
 !-----------------------------------------------------------------------
@@ -628,10 +628,10 @@ recursive subroutine dhesl(A,Lda,N,Ipvt,B)
             if ( l/=k ) then
                 B(l) = B(k)
                 B(k) = t
-            endif
+            end if
             B(k+1) = B(k+1) + t*A(k+1,k)
         end do
-    endif
+    end if
     !
     !         Now solve  U*x = y
     !
@@ -742,7 +742,7 @@ recursive subroutine dheqr(A,Lda,N,Q,Info,Ijob)
             t = t1/t2
             s = -1.0_wp/sqrt(1.0_wp+t*t)
             c = -s*t
-        endif
+        end if
         iq = 2*N - 1
         Q(iq) = c
         Q(iq+1) = s
@@ -773,7 +773,7 @@ recursive subroutine dheqr(A,Lda,N,Q,Info,Ijob)
                     A(j,k) = c*t1 - s*t2
                     A(j+1,k) = s*t1 + c*t2
                 end do
-            endif
+            end if
             !
             !            Compute Givens components c and s
             !
@@ -791,14 +791,14 @@ recursive subroutine dheqr(A,Lda,N,Q,Info,Ijob)
                 t = t1/t2
                 s = -1.0_wp/sqrt(1.0_wp+t*t)
                 c = -s*t
-            endif
+            end if
             Q(iq) = c
             Q(iq+1) = s
             A(k,k) = c*t1 - s*t2
             if ( A(k,k)==0.0_wp ) Info = k
         end do
         return
-    endif
+    end if
 end subroutine dheqr
 
 !>
@@ -1050,14 +1050,14 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
                 if ( ier<0 ) Iflag = -1
                 if ( ier>0 ) Iflag = 3
                 return
-            endif
+            end if
             !  Calculate norm of scaled vector V(*,1) and normalize it. -------------
             do i = 1 , N
                 V(i,1) = B(i)*Wght(i)
             end do
             bnrm = dnrm2(N,V,1)
             Delta = Delta*(bnrm/bnrm0)
-        endif
+        end if
         tem = 1.0_wp/bnrm
         call dscal(N,tem,V(1,1),1)
         !  Zero out the HES array. ----------------------------------------------
@@ -1085,13 +1085,13 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
                 if ( ier<0 ) Iflag = -1
                 if ( ier>0 ) Iflag = 3
                 return
-            endif
+            end if
             call dorthog(V(1,ll+1),V,Hes,N,ll,Maxl,Kmp,snormw)
             call dhefa(Hes,Maxl,ll,Ipvt,info,ll)
             lm1 = ll - 1
             if ( ll>1) then
                 if (Ipvt(lm1)==lm1 ) prod = prod*Hes(ll,lm1)
-            endif
+            end if
             if ( info/=ll ) then
                 !-----------------------------------------------------------------------
                 !  Update RHO, the estimate of the norm of the residual b - A*x(l).
@@ -1102,7 +1102,7 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
                 if ( rho<=Delta ) then
                     call approximate()
                     return
-                endif
+                end if
                 if ( ll==Maxl ) exit
             else
                 !-----------------------------------------------------------------------
@@ -1112,7 +1112,7 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
                 !-----------------------------------------------------------------------
                 if ( snormw==0.0_wp ) exit IFDELTA
                 if ( ll==Maxl ) exit IFDELTA
-            endif
+            end if
             !  If l .lt. MAXL, store HES(l+1,l) and normalize the vector v(*,l+1).
             Hes(ll+1,ll) = snormw
             tem = 1.0_wp/snormw
@@ -1131,7 +1131,7 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
             Iflag = 1
             call approximate()
             return
-        endif
+        end if
     elseif ( Mnewt>0 ) then
         do i = 1 , N
             X(i) = 0.0_wp
@@ -1141,7 +1141,7 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
         !X!call dcopy(N,B,1,X,1)
         X(1:N) = B(1:N)!X!
         return
-    endif IFDELTA
+    end if IFDELTA
 
     Iflag = 2
 
@@ -1384,14 +1384,14 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
                 if ( ier<0 ) Iflag = -1
                 if ( ier>0 ) Iflag = 3
                 return
-            endif
+            end if
             !  Calculate norm of scaled vector V(*,1) and normalize it. -------------
             do i = 1 , N
                 V(i,1) = B(i)*Wght(i)
             end do
             bnrm = dnrm2(N,V,1)
             Delta = Delta*(bnrm/bnrm0)
-        endif
+        end if
         tem = 1.0_wp/bnrm
         call dscal(N,tem,V(1,1),1)
         !  Zero out the HES array. ----------------------------------------------
@@ -1421,14 +1421,14 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
                 if ( ier<0 ) Iflag = -1
                 if ( ier>0 ) Iflag = 3
                 return
-            endif
+            end if
             call dorthog(V(1,ll+1),V,Hes,N,ll,Maxlp1,Kmp,snormw)
             Hes(ll+1,ll) = snormw
             call dheqr(Hes,Maxlp1,ll,Q,info,ll)
             if ( info==ll ) then
                 Iflag = 2
                 return
-            endif
+            end if
             !-----------------------------------------------------------------------
             !  Update RHO, the estimate of the norm of the residual b - A*xl.
             !  If KMP .lt. MAXL, then the vectors V(*,1),...,V(*,LL+1) are not
@@ -1450,7 +1450,7 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
                             Dl(k) = s*Dl(k) + c*V(k,ip1)
                         end do
                     end do
-                endif
+                end if
                 s = Q(2*ll)
                 c = Q(2*ll-1)/snormw
                 llp1 = ll + 1
@@ -1459,7 +1459,7 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
                 end do
                 dlnrm = dnrm2(N,Dl,1)
                 rho = rho*dlnrm
-            endif
+            end if
             !-----------------------------------------------------------------------
             !  Test for convergence.  If passed, compute approximation xl.
             !  if failed and LL .lt. MAXL, then continue iterating.
@@ -1467,7 +1467,7 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
             if ( rho<=Delta ) then
                 call approximate()
                 return
-            endif
+            end if
             if ( ll==Maxl ) exit
             !-----------------------------------------------------------------------
             !  Rescale so that the norm of V(1,LL+1) is one.
@@ -1483,7 +1483,7 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
             Iflag = 1
             call approximate()
             return
-        endif
+        end if
     elseif ( Mnewt>0 ) then
         do i = 1 , N
             X(i) = 0.0_wp
@@ -1493,7 +1493,7 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
         !X!call dcopy(N,B,1,X,1)
         X(1:N) = B(1:N)!X!
         return
-    endif
+    end if
 
     Iflag = 2
 
@@ -1532,7 +1532,7 @@ contains
             if ( ier<0 ) Iflag = -1
             if ( ier>0 ) Iflag = 3
             return
-        endif
+        end if
     end subroutine approximate
 
 end subroutine dspigmr
@@ -1687,7 +1687,7 @@ recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,Np
         !X!call dcopy(N,R,1,X,1)
         X(1:N) = R(1:N)!X!
         return
-    endif
+    end if
     !  Loop point for PCG iterations. ---------------------------------------
     INFINITE: do
         Lpcg = Lpcg + 1
@@ -1704,8 +1704,8 @@ recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,Np
                 if ( ier<0 ) Iflag = -1
                 if ( ier>0 ) Iflag = 3
                 return
-            endif
-        endif
+            end if
+        end if
         ztr0 = ztr
         ztr = ddot(N,Z,1,R,1)
         if ( Lpcg==1 ) then
@@ -1722,7 +1722,7 @@ recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,Np
             do i = 1 , N
                 P(i) = Z(i) + beta*P(i)
             end do
-        endif
+        end if
         !-----------------------------------------------------------------------
         !   Call DATP to compute A*p and return the answer in W.
         !-----------------------------------------------------------------------
@@ -1744,7 +1744,7 @@ recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,Np
             if ( rnrm<=1.0_wp ) Iflag = 1
             if ( rnrm<=bnrm .and. Mnewt==0 ) Iflag = 1
             exit INFINITE
-        endif
+        end if
     end do INFINITE
 end subroutine dpcg
 
@@ -1895,7 +1895,7 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,N
         X(1:N) = R(1:N) !X!
         X(1:N) = R(1:N)
         return
-    endif
+    end if
     !  Loop point for PCG iterations. ---------------------------------------
     INFINITE: do
         Lpcg = Lpcg + 1
@@ -1912,8 +1912,8 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,N
                 if ( ier<0 ) Iflag = -1
                 if ( ier>0 ) Iflag = 3
                 return
-            endif
-        endif
+            end if
+        end if
         ztr0 = ztr
         ztr = 0.0_wp
         do i = 1 , N
@@ -1926,7 +1926,7 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,N
                 !-----------------------------------------------------------------------
                 Iflag = 4
                 return
-            endif
+            end if
             beta = ztr/ztr0
             do i = 1 , N
                 P(i) = Z(i) + beta*P(i)
@@ -1934,7 +1934,7 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,N
         else
             !X!call dcopy(N,Z,1,P,1)
             P(1:N) = Z(1:N) !X!
-        endif
+        end if
         !-----------------------------------------------------------------------
         !   Call DATP to compute A*p and return the answer in W.
         !-----------------------------------------------------------------------
@@ -1950,7 +1950,7 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,N
             !-----------------------------------------------------------------------
             Iflag = 4
             return
-        endif
+        end if
         alpha = ztr/ptw
         call daxpy(N,alpha,P,1,X,1)
         alpha = -alpha
@@ -2087,7 +2087,7 @@ recursive subroutine dusol(me,Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,Npsl,X,wpre
             if ( ier<0 ) Iflag = -1
             if ( ier>0 ) Iflag = 3
             return
-        endif
+        end if
     elseif ( Mnewt>0 ) then
         do i = 1 , N
             X(i) = 0.0_wp
@@ -2097,7 +2097,7 @@ recursive subroutine dusol(me,Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,Npsl,X,wpre
         !X!call dcopy(N,B,1,X,1)
         X(1:N) = B(1:N)!X!
         return
-    endif
+    end if
     !X!call dcopy(N,B,1,X,1)
     X(1:N) = B(1:N)!X!
 end subroutine dusol

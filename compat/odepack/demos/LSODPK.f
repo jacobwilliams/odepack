@@ -629,7 +629,7 @@ c
             iv = iv + mp
  10         continue
  20       continue
-        endif
+        end if
 c
       return
 c------------  end of subroutine solsbg  -------------------------------

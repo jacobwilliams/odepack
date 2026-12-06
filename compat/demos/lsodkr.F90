@@ -148,11 +148,11 @@ data dkh/4.0d-6/ , vel/0.001d0/ , dkv0/1.0d-8/ , halfda/4.32d4/ , &
                write (6,99005) istate
 99005          format ('DLSODKR returned istate = ',i3)
                goto 100
-            endif
+            end if
             if ( istate==3 ) then
                istate = 2
                cycle
-            endif
+            end if
             tout = tout + twohr
             exit
          end do
@@ -218,7 +218,7 @@ integer :: iblok , iblok0 , idn , ileft , iright , iup , jx , jz
       else
          q3 = 0.0d0
          q4 = 0.0d0
-      endif
+      end if
 ! Loop over all grid points.
       do jz = 1 , mz
          zdn = 30.0d0 + (jz-1.5d0)*dz
@@ -297,7 +297,7 @@ integer :: iblok , iblok0 , idn , ileft , iright , iup , jx , jz
          q4 = exp(-a4/s)
       else
          q4 = 0.0d0
-      endif
+      end if
       sum = 0.0d0
 ! Loop over all grid points.
       do jz = 1 , mz
@@ -369,7 +369,7 @@ external f
       if ( jok==1 ) then
          call dcopy(lenbd,bd(1,1,mm+1),1,bd,1)
          goto 100
-      endif
+      end if
 !
 ! If jok = -1, compute and save diagonal Jacobian blocks
 !  (using q3 and q4 values computed on last f call).

@@ -37,7 +37,7 @@ c-----------------------------------------------------------------------
       external fdem, jacbd, solbd, gdem
       integer mx, mz, mm, iout, istate, iwork, jacflg, jpre, jroot,
      1   jx, jz, leniw, lenrw, liw, lrw, mf, neq, nst, nsfi, nfe,
-     2   nge, npe, njev, nps, nni, nli, ncfn, ncfl   
+     2   nge, npe, njev, nps, nni, nli, ncfn, ncfl
       double precision q1,q2,q3,q4, a3,a4, om, c3, dz, hdco, vdco, haco,
      1   dkh, vel, dkv0, halfda, pi, twohr, rtol, floor,
      2   dx, atol, t, tout, x, cx, z, cz, y, rwork, c2tot, avdim
@@ -119,11 +119,11 @@ c Loop over output points, call DLSODKR, print sample solution values.
           write(6,65)istate
  65       format('DLSODKR returned istate = ',i3)
           go to 75
-        endif
+        end if
         if (istate .eq. 3) then
           istate = 2
           go to 40
-        endif
+        end if
         tout = tout + twohr
  70     continue
 c
@@ -161,8 +161,8 @@ c Print final statistics.
      1   iblok, iblok0, idn, iup, ileft, iright, jx, jz
       double precision t, y(2,*), ydot(2,*),
      1   q1, q2, q3, q4, a3, a4, om, c3, dz, hdco, vdco, haco,
-     2   c1, c1dn, c1up, c1lt, c1rt, c2, c2dn, c2up, c2lt, c2rt, 
-     3   czdn, czup, horad1, hord1, horad2, hord2, qq1, qq2, qq3, qq4, 
+     2   c1, c1dn, c1up, c1lt, c1rt, c2, c2dn, c2up, c2lt, c2rt,
+     3   czdn, czup, horad1, hord1, horad2, hord2, qq1, qq2, qq3, qq4,
      4   rkin1, rkin2, s, vertd1, vertd2, zdn, zup
       common /pcom/ q1,q2,q3,q4,a3,a4,om,c3,dz,hdco,vdco,haco,mx,mz,mm
 c
@@ -174,7 +174,7 @@ c Set diurnal rate coefficients.
       else
         q3 = 0.0d0
         q4 = 0.0d0
-      endif
+      end if
 c Loop over all grid points.
       do 20 jz = 1,mz
         zdn = 30.0d0 + (jz - 1.5d0)*dz
@@ -242,7 +242,7 @@ c Set diurnal rate coefficient q4.
         q4 = exp(-a4/s)
       else
         q4 = 0.0d0
-      endif
+      end if
       sum = 0.0d0
 c Loop over all grid points.
       do 20 jz = 1,mz
@@ -302,7 +302,7 @@ c If jok = 1, copy saved block-diagonal approximate Jacobian into bd.
       if (jok .eq. 1) then
         call dcopy (lenbd, bd(1,1,mm+1), 1, bd, 1)
         go to 30
-        endif
+        end if
 c
 c If jok = -1, compute and save diagonal Jacobian blocks
 c  (using q3 and q4 values computed on last f call).

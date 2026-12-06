@@ -182,7 +182,7 @@ data itol/1/ , rtol/1.0d-3 , 1.0d-6/ , atol/1.0d-3 , 1.0d-6/
                                &'at which istate = ',i2//)
                         nerr = nerr + 1
                         goto 10
-                     endif
+                     end if
                   end do
                   write (lout,99007) mf , iw(11) , iw(12) , iw(13) ,    &
                                    & iw(17) , iw(18) , iw(20) , iw(21)
@@ -204,7 +204,7 @@ data itol/1/ , rtol/1.0d-3 , 1.0d-6/ , atol/1.0d-3 , 1.0d-6/
 99009                format ('Final output is wrong by ',es25.16e3,          &
                             &'  times local error tolerance.'/)
                      nerr = nerr + 1
-                  endif
+                  end if
  10            end do
             end do
          end do
@@ -495,7 +495,7 @@ equivalence (y120h(1),y120(113))
             ewt(i) = 1.0d0/ewt(i)
             y(i) = y(i) - y12(i)
          end do
-      endif
+      end if
 !
 ! Find weighted norm of the error.
       elkup = dvnorm(n,y,ewt)

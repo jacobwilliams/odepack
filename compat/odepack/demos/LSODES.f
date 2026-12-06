@@ -59,17 +59,17 @@ c Write heading and set fixed parameters.
           if (m .gt. 1) then
             ja(k) = j - igrid
             k = k + 1
-          endif
+          end if
  30       if (l .gt. 1) then
             ja(k) = j - 1
             k = k + 1
-          endif
+          end if
  35       ja(k) = j
           k = k + 1
           if (l .lt. igrid) then
             ja(k) = j + 1
             k = k + 1
-          endif
+          end if
  40       ia(j+1) = k
  50       continue
  60     continue
@@ -119,7 +119,7 @@ c Loop over output points.  Do output and accuracy check at each.
           write (lout,150)
  150      format(//' Warning: error exceeds 100 * tolerance'//)
           nerr = nerr + 1
-        endif
+        end if
         tout = tout + 1.0d0
  170    continue
  175  continue

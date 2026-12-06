@@ -256,7 +256,7 @@ contains
 !!          stop 1
 !!       else
 !!          tout = tout*10.
-!!       endif
+!!       end if
 !!    end do
 !!    write (6,99030) iwork(11),iwork(12),iwork(13),iwork(19),        &
 !!                  & rwork(15)
@@ -1293,16 +1293,16 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             msg = 'DLSODA-  Run aborted.. apparent infinite loop.    '
             call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
             return
-        endif
+        end if
         Istate = -3
         return
-    endif
+    end if
     if ( Itask<1 .or. Itask>5 ) then
         msg = 'DLSODA-  ITASK (=I1) illegal. '
         call me%xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
         Istate = -3
         return
-    endif
+    end if
     if ( Istate==1 ) then
         me%dls1%init = 0
         if ( Tout==T ) return
@@ -1312,8 +1312,8 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
             Istate = -3
             return
-        endif
-    endif
+        end if
+    end if
     if ( Istate/=2 ) then   ! (ISTATE = 2: skip to the stop conditions, Block D)
         ! -----------------------------------------------------------------------
         !  Block B.
@@ -1329,34 +1329,34 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             call me%xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
             Istate = -3
             return
-        endif
+        end if
         if ( Istate/=1 ) then
             if ( Neq(1)>me%dls1%n ) then
                 msg = 'DLSODA-  ISTATE = 3 and NEQ increased (I1 to I2). '
                 call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                 Istate = -3
                 return
-            endif
-        endif
+            end if
+        end if
         me%dls1%n = Neq(1)
         if ( Itol<1 .or. Itol>4 ) then
             msg = 'DLSODA-  ITOL (=I1) illegal.  '
             call me%xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
             Istate = -3
             return
-        endif
+        end if
         if ( Iopt<0 .or. Iopt>1 ) then
             msg = 'DLSODA-  IOPT (=I1) illegal.  '
             call me%xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
             Istate = -3
             return
-        endif
+        end if
         if ( Jt==3 .or. Jt<1 .or. Jt>5 ) then
             msg = 'DLSODA-  JT (=I1) illegal.    '
             call me%xerrwd(msg,30,8,0,1,Jt,0,0,0.0_wp,0.0_wp)
             Istate = -3
             return
-        endif
+        end if
         me%dlsa%jtyp = Jt
         if ( Jt>2 ) then
             ml = Iwork(1)
@@ -1366,14 +1366,14 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 call me%xerrwd(msg,50,9,0,2,ml,Neq(1),0,0.0_wp,0.0_wp)
                 Istate = -3
                 return
-            endif
+            end if
             if ( mu<0 .or. mu>=me%dls1%n ) then
                 msg = 'DLSODA-  MU (=I1) illegal: .lt.0 or .ge.NEQ (=I2) '
                 call me%xerrwd(msg,50,10,0,2,mu,Neq(1),0,0.0_wp,0.0_wp)
                 Istate = -3
                 return
-            endif
-        endif
+            end if
+        end if
         !  Next process and check the optional inputs. --------------------------
         if ( Iopt==1 ) then
             me%dlsa%ixpr = Iwork(5)
@@ -1382,14 +1382,14 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 call me%xerrwd(msg,30,11,0,1,me%dlsa%ixpr,0,0,0.0_wp,0.0_wp)
                 Istate = -3
                 return
-            endif
+            end if
             me%dls1%mxstep = Iwork(6)
             if ( me%dls1%mxstep<0 ) then
                 msg = 'DLSODA-  MXSTEP (=I1) .lt. 0  '
                 call me%xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
                 Istate = -3
                 return
-            endif
+            end if
             if ( me%dls1%mxstep==0 ) me%dls1%mxstep = mxstp0
             me%dls1%mxhnil = Iwork(7)
             if ( me%dls1%mxhnil<0 ) then
@@ -1397,7 +1397,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 call me%xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                 Istate = -3
                 return
-            endif
+            end if
             if ( me%dls1%mxhnil==0 ) me%dls1%mxhnil = mxhnl0
             if ( Istate==1 ) then
                 h0 = Rwork(5)
@@ -1407,7 +1407,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     call me%xerrwd(msg,30,28,0,1,me%dlsa%mxordn,0,0,0.0_wp,0.0_wp)
                     Istate = -3
                     return
-                endif
+                end if
                 if ( me%dlsa%mxordn==0 ) me%dlsa%mxordn = 100
                 me%dlsa%mxordn = min(me%dlsa%mxordn,mord(1))
                 me%dlsa%mxords = Iwork(9)
@@ -1416,7 +1416,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     call me%xerrwd(msg,30,29,0,1,me%dlsa%mxords,0,0,0.0_wp,0.0_wp)
                     Istate = -3
                     return
-                endif
+                end if
                 if ( me%dlsa%mxords==0 ) me%dlsa%mxords = 100
                 me%dlsa%mxords = min(me%dlsa%mxords,mord(2))
                 if ( (Tout-T)*h0<0.0_wp ) then
@@ -1426,15 +1426,15 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
                     Istate = -3
                     return
-                endif
-            endif
+                end if
+            end if
             hmax = Rwork(6)
             if ( hmax<0.0_wp ) then
                 msg = 'DLSODA-  HMAX (=R1) .lt. 0.0  '
                 call me%xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
                 Istate = -3
                 return
-            endif
+            end if
             me%dls1%hmxi = 0.0_wp
             if ( hmax>0.0_wp ) me%dls1%hmxi = 1.0_wp/hmax
             me%dls1%hmin = Rwork(7)
@@ -1443,7 +1443,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                 Istate = -3
                 return
-            endif
+            end if
         else
             me%dlsa%ixpr = 0
             me%dls1%mxstep = mxstp0
@@ -1454,8 +1454,8 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 h0 = 0.0_wp
                 me%dlsa%mxordn = mord(1)
                 me%dlsa%mxords = mord(2)
-            endif
-        endif
+            end if
+        end if
         ! -----------------------------------------------------------------------
         !  Set work array pointers and check lengths LRW and LIW.
         !  If ISTATE = 1, METH is initialized to 1 here to facilitate the
@@ -1498,21 +1498,21 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             call me%xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
             Istate = -3
             return
-        endif
+        end if
         if ( Istate==1 .and. Liw<leniwc ) then
             msg = 'DLSODA-  IWORK length needed, LENIW (=I1), exceeds LIW (=I2)'
             call me%xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
             Istate = -3
             return
-        endif
+        end if
         if ( Istate==3 .and. Lrw<lenrwc ) then
             call rwork_too_small()
             return
-        endif
+        end if
         if ( Istate==3 .and. Liw<leniwc ) then
             call iwork_too_small()
             return
-        endif
+        end if
         me%dls1%lewt = len1 + 1
         me%dlsa%insufr = 0
         if ( Lrw<lenrw ) then
@@ -1524,7 +1524,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             call me%xerrwd(msg,60,103,0,0,0,0,0,0.0_wp,0.0_wp)
             msg = '      Length needed is LENRW = I1, while LRW = I2.'
             call me%xerrwd(msg,50,103,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
-        endif
+        end if
         me%dls1%lsavf = me%dls1%lewt + me%dls1%n
         me%dls1%lacor = me%dls1%lsavf + me%dls1%n
         me%dlsa%insufi = 0
@@ -1536,7 +1536,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             call me%xerrwd(msg,60,104,0,0,0,0,0,0.0_wp,0.0_wp)
             msg = '      Length needed is LENIW = I1, while LIW = I2.'
             call me%xerrwd(msg,50,104,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
-        endif
+        end if
         !  Check RTOL and ATOL for legality. ------------------------------------
         rtoli = Rtol(1)
         atoli = Atol(1)
@@ -1548,13 +1548,13 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
                 Istate = -3
                 return
-            endif
+            end if
             if ( atoli<0.0_wp ) then
                 msg = 'DLSODA-  ATOL(I1) is R1 .lt. 0.0        '
                 call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                 Istate = -3
                 return
-            endif
+            end if
         end do
         if ( Istate==1 ) then
             ! -----------------------------------------------------------------------
@@ -1575,9 +1575,9 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
                     Istate = -3
                     return
-                endif
+                end if
                 if ( h0/=0.0_wp .and. (T+h0-tcrit)*h0>0.0_wp ) h0 = tcrit - T
-            endif
+            end if
             me%dls1%jstart = 0
             me%dls1%nhnil = 0
             me%dls1%nst = 0
@@ -1610,7 +1610,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
                     Istate = -3
                     return
-                endif
+                end if
                 Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
             end do
             ! -----------------------------------------------------------------------
@@ -1640,13 +1640,13 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
                     Istate = -3
                     return
-                endif
+                end if
                 tol = Rtol(1)
                 if ( Itol>2 ) then
                     do i = 1, me%dls1%n
                         tol = max(tol,Rtol(i))
                     end do
-                endif
+                end if
                 if ( tol<=0.0_wp ) then
                     atoli = Atol(1)
                     do i = 1, me%dls1%n
@@ -1654,7 +1654,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                         ayi = abs(Y(i))
                         if ( ayi/=0.0_wp ) tol = max(tol,atoli/ayi)
                     end do
-                endif
+                end if
                 tol = max(tol,100.0_wp*me%dls1%uround)
                 tol = min(tol,0.001_wp)
                 sum = dmnorm(me%dls1%n,Rwork(lf0),Rwork(me%dls1%lewt))
@@ -1662,7 +1662,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 h0 = 1.0_wp/sqrt(sum)
                 h0 = min(h0,tdist)
                 h0 = sign(h0,Tout-T)
-            endif
+            end if
             !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
             rh = abs(h0)*me%dls1%hmxi
             if ( rh>1.0_wp ) h0 = h0/rh
@@ -1683,11 +1683,11 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     do i = i1, i2
                         Rwork(i) = 0.0_wp
                     end do
-                endif
-            endif
-        endif
+                end if
+            end if
+        end if
         ! -----------------------------------------------------------------------
-    endif   ! (ISTATE /= 2)
+    end if   ! (ISTATE /= 2)
     !  Block D.
     !  The next code block is for continuation calls only (ISTATE = 2 or 3)
     !  and is to check stop conditions before taking a step.
@@ -1705,7 +1705,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
                     Istate = -3
                     return
-                endif
+                end if
                 if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) exit BLOCKD
                 T = me%dls1%tn
                 call return_at_tn()
@@ -1717,13 +1717,13 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
                     Istate = -3
                     return
-                endif
+                end if
                 if ( (tcrit-Tout)*me%dls1%h<0.0_wp ) then
                     msg = 'DLSODA-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
                     call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
                     Istate = -3
                     return
-                endif
+                end if
                 if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0_wp ) then
                     call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
                     if ( iflag/=0 ) then
@@ -1731,11 +1731,11 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                         call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
                         Istate = -3
                         return
-                    endif
+                    end if
                     T = Tout
                     call return_ok()
                     return
-                endif
+                end if
             case (5)
                 tcrit = Rwork(1)
                 if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0_wp ) then
@@ -1743,7 +1743,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
                     Istate = -3
                     return
-                endif
+                end if
             case default
                 if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) exit BLOCKD
                 call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
@@ -1752,7 +1752,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                     call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
                     Istate = -3
                     return
-                endif
+                end if
                 T = Tout
                 call return_ok()
                 return
@@ -1763,15 +1763,15 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             if ( ihit ) then
                 call return_at_tn()
                 return
-            endif
+            end if
             tnext = me%dls1%tn + me%dls1%h*(1.0_wp+4.0_wp*me%dls1%uround)
             if ( (tnext-tcrit)*me%dls1%h>0.0_wp ) then
                 me%dls1%h = (tcrit-me%dls1%tn)*(1.0_wp-4.0_wp*me%dls1%uround)
                 if ( Istate==2 .and. me%dls1%jstart>=0 ) me%dls1%jstart = -2
-            endif
+            end if
             ! -----------------------------------------------------------------------
         end block BLOCKD
-    endif   ! (.not.first_step)
+    end if   ! (.not.first_step)
     !  Block E.
     !  The next block is normally executed for all calls and contains
     !  the call to the one-step core integrator DSTODA.
@@ -1788,12 +1788,12 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 if ( me%dlsa%insufr==1 ) then
                     call rwork_too_small()
                     return
-                endif
+                end if
                 if ( me%dlsa%insufi==1 ) then
                     call iwork_too_small()
                     return
-                endif
-            endif
+                end if
+            end if
             if ( (me%dls1%nst-me%dls1%nslast)>=me%dls1%mxstep ) then
                 ! -----------------------------------------------------------------------
                 !  Block H.
@@ -1826,10 +1826,10 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                         return
                     else
                         Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
-                    endif
+                    end if
                 end do
-            endif
-        endif
+            end if
+        end if
         first_step = .false.
         tolsf = me%dls1%uround*dmnorm(me%dls1%n,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
         if ( tolsf<=1.0_wp ) then
@@ -1847,9 +1847,9 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                         call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '     It will not be issued again for this problem.'
                         call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
-                    endif
-                endif
-            endif
+                    end if
+                end if
+            end if
             ! -----------------------------------------------------------------------
             !    CALL DSTODA(NEQ,Y,YH,NYH,YH,EWT,SAVF,ACOR,WM,IWM,f,JAC,DPRJA,DSOLSY)
             ! -----------------------------------------------------------------------
@@ -1903,15 +1903,15 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                         if ( me%dls1%meth==2 ) then
                             msg = 'DLSODA- A switch to the BDF (stiff) method has occurred     '
                             call me%xerrwd(msg,60,105,0,0,0,0,0,0.0_wp,0.0_wp)
-                        endif
+                        end if
                         if ( me%dls1%meth==1 ) then
                             msg = 'DLSODA- A switch to the Adams (nonstiff) method has occurred'
                             call me%xerrwd(msg,60,106,0,0,0,0,0,0.0_wp,0.0_wp)
-                        endif
+                        end if
                         msg = '     at T = R1,  tentative step size H = R2,  step NST = I1 '
                         call me%xerrwd(msg,60,107,0,1,me%dls1%nst,0,2,me%dls1%tn,me%dls1%h)
-                    endif
-                endif
+                    end if
+                end if
                 select case (Itask)
                 case (2)
                 case (3)
@@ -1927,15 +1927,15 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                             if ( (tnext-tcrit)*me%dls1%h>0.0_wp ) then
                                 me%dls1%h = (tcrit-me%dls1%tn)*(1.0_wp-4.0_wp*me%dls1%uround)
                                 if ( me%dls1%jstart>=0 ) me%dls1%jstart = -2
-                            endif
+                            end if
                             cycle STEP
-                        endif
+                        end if
                     else
                         call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
                         T = Tout
                         call return_ok()
                         return
-                    endif
+                    end if
                 case (5)
                     !  ITASK = 5.  See if TCRIT was reached and jump to exit. ---------------
                     hmx = abs(me%dls1%tn) + abs(me%dls1%h)
@@ -1959,7 +1959,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                 Rwork(14) = tolsf
                 Istate = -3
                 return
-            endif
+            end if
             !  Too much accuracy requested for machine precision. -------------------
             !  Block H.
             msg = 'DLSODA-  At T (=R1), too much accuracy requested  '
@@ -1970,7 +1970,7 @@ recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
             Istate = -2
             call error_return()
             return
-        endif
+        end if
         ! -----------------------------------------------------------------------
         !  Block G.
         !  The following block handles all successful returns from DLSODA.
@@ -1992,7 +1992,7 @@ contains
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
             if ( ihit ) T = tcrit
-        endif
+        end if
         call return_ok()
     end subroutine return_at_tn
 
@@ -2038,7 +2038,7 @@ contains
             if ( big<size ) then
                 big = size
                 imxer = i
-            endif
+            end if
         end do
         Iwork(16) = imxer
         !  Set Y vector, T, and optional outputs. -------------------------------

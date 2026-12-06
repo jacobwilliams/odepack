@@ -84,8 +84,8 @@ external f1 , f2 , jac1 , jac2
                   if ( er>1000.0d0 ) then
                      write (lout,99008)
                      nerr = nerr + 1
-                  endif
-               endif
+                  end if
+               end if
                tout = tout + dtout
             end do
             if ( istate<0 ) nerr = nerr + 1
@@ -147,7 +147,7 @@ external f1 , f2 , jac1 , jac2
                   if ( er>1000.0d0 ) then
                      write (lout,99008)
                      nerr = nerr + 1
-                  endif
+                  end if
                   tout = tout*10.0d0
                end do
                if ( istate<0 ) nerr = nerr + 1
@@ -161,7 +161,7 @@ external f1 , f2 , jac1 , jac2
                if ( miter==3 ) nfea = nfe - nje
                write (lout,99009) lenrw , leniw , nst , nfe , nfea ,    &
                                 & nje , ero
-            endif
+            end if
          end do
       end do
       write (lout,99007) nerr

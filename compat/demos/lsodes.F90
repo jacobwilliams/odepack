@@ -82,17 +82,17 @@ data lout/6/
             if ( m>1 ) then
                ja(k) = j - igrid
                k = k + 1
-            endif
+            end if
             if ( l>1 ) then
                ja(k) = j - 1
                k = k + 1
-            endif
+            end if
             ja(k) = j
             k = k + 1
             if ( l<igrid ) then
                ja(k) = j + 1
                k = k + 1
-            endif
+            end if
             ia(j+1) = k
          end do
       end do
@@ -146,7 +146,7 @@ data lout/6/
                               &' Warning: error exceeds 100 * tolerance'&
                              & //)
                            nerr = nerr + 1
-                        endif
+                        end if
                         tout = tout + 1.0d0
                      end do
                      if ( istate<0 ) nerr = nerr + 1
@@ -189,14 +189,14 @@ data lout/6/
 #else
                         call ssout(neq,rwork(21),iwork,lout)
 #endif
-                     endif
+                     end if
          ! Return for second run: minimal work array lengths, 1 output point.
                      irun = irun + 1
                      lrw = lenrw
                      liw = leniw
                      nout = 1
                   end do
-               endif
+               end if
             end do
          end do
       end do
