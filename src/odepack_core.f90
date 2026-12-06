@@ -35,6 +35,19 @@ public :: dstode
 public :: dstodi
 public :: dstodpk
 public :: dstoka
+
+! The step routines whose step-size and order control (set_coefficients,
+! rescale, new_order_and_step, ...) is shared; it differs a little between them.
+integer, parameter :: STEP_LSODE  = 1  !! DSTODE
+integer, parameter :: STEP_LSODA  = 2  !! DSTODA: the Adams method is limited by stability
+integer, parameter :: STEP_LSODI  = 3  !! DSTODI: ACOR and YH(*,L+1) are scaled by H
+integer, parameter :: STEP_KRYLOV = 4  !! DSTODPK and DSTOKA: EPCON is set with the coefficients
+
+!> stability limits of the Adams methods (orders 1 to 12)
+real(wp),parameter :: sm1(12) =&
+                    & [0.5_wp, 0.575_wp, 0.55_wp, 0.45_wp, 0.35_wp, 0.25_wp, 0.20_wp, 0.15_wp, 0.10_wp, 0.075_wp, 0.050_wp, &
+                       0.025_wp]
+
 contains
 !*****************************************************************************
 !> Multiply YH by the Pascal triangle matrix (sgn = +1: the prediction of
@@ -66,6 +79,229 @@ pure subroutine pascal(nyh, nq, nqnyh, sgn, yh1)
         end if
     end do
 end subroutine pascal
+
+!*****************************************************************************
+!> Predict: multiply YH by the Pascal triangle matrix (sgn = +1), or undo
+!! the prediction (sgn = -1).
+subroutine predict(me, Yh, Nyh, sgn)
+    class(odepack_class), intent(in) :: me  !! the solver state
+    integer, intent(in) :: Nyh              !! the leading dimension of YH
+    real(wp), intent(inout) :: Yh(Nyh,*)    !! the Nordsieck history array
+    integer, intent(in) :: sgn              !! +1: predict; -1: undo the prediction
+    call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
+end subroutine predict
+
+!*****************************************************************************
+!> Set the EL vector and related constants for the order NQ (whenever NQ is
+!! changed, or at the start of the problem).
+subroutine set_coefficients(me, which, Nyh)
+    class(odepack_class), intent(inout) :: me  !! the solver state
+    integer, intent(in) :: which               !! the step routine (`STEP_LSODE`, ...)
+    integer, intent(in) :: Nyh                 !! the leading dimension of YH
+    integer :: i
+    do i = 1, me%dls1%l
+        me%dls1%el(i) = me%dls1%elco(i,me%dls1%nq)
+    end do
+    me%dls1%nqnyh = me%dls1%nq*Nyh
+    me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
+    me%dls1%el0 = me%dls1%el(1)
+    me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
+    if ( which==STEP_KRYLOV ) me%dlpk%epcon = me%dls1%conit*me%dls1%tesco(2,me%dls1%nq)
+end subroutine set_coefficients
+
+!*****************************************************************************
+!> The caller has changed H: rescale YH to it.
+subroutine new_h_from_caller(me, which, Yh, Nyh, rh, iredo)
+    class(odepack_class), intent(inout) :: me  !! the solver state
+    integer, intent(in) :: which               !! the step routine (`STEP_LSODE`, ...)
+    integer, intent(in) :: Nyh                 !! the leading dimension of YH
+    real(wp), intent(inout) :: Yh(Nyh,*)       !! the Nordsieck history array
+    real(wp), intent(inout) :: rh              !! the ratio of the new H to the old one
+    integer, intent(inout) :: iredo            !! set to 3 if H is changed
+    if ( me%dls1%h/=me%dls1%hold ) then
+        rh = me%dls1%h/me%dls1%hold
+        me%dls1%h = me%dls1%hold
+        iredo = 3
+        call rescale(me,which,Yh,Nyh,rh)
+    end if
+end subroutine new_h_from_caller
+
+!*****************************************************************************
+!> If H is being changed, the H ratio RH is checked against RMAX, HMIN,
+!! and HMXI, and the YH array is rescaled.  IALTH is set to L = NQ + 1
+!! to prevent a change of H for that many steps, unless forced by a
+!! convergence or error test failure.
+!! In addition, in DSTODA, for the Adams method (METH = 1), RH is limited
+!! so that H*PDLAST stays within the stability region; then IRFLAG = 1.
+subroutine rescale(me, which, Yh, Nyh, rh)
+    class(odepack_class), intent(inout) :: me  !! the solver state
+    integer, intent(in) :: which               !! the step routine (`STEP_LSODE`, ...)
+    integer, intent(in) :: Nyh                 !! the leading dimension of YH
+    real(wp), intent(inout) :: Yh(Nyh,*)       !! the Nordsieck history array
+    real(wp), intent(inout) :: rh              !! on input, the ratio of the new H to the old one; on output,
+                                               !! the ratio used
+    integer :: i, j
+    real(wp) :: pdh, r
+    rh = min(rh,me%dls1%rmax)
+    rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
+    if ( which==STEP_LSODA ) then
+        if ( me%dls1%meth/=2 ) then
+            me%dlsa%irflag = 0
+            pdh = max(abs(me%dls1%h)*me%dlsa%pdlast,0.000001_wp)
+            if ( rh*pdh*1.00001_wp>=sm1(me%dls1%nq) ) then
+                rh = sm1(me%dls1%nq)/pdh
+                me%dlsa%irflag = 1
+            end if
+        end if
+    end if
+    r = 1.0_wp
+    do j = 2, me%dls1%l
+        r = r*rh
+        do i = 1, me%dls1%n
+            Yh(i,j) = Yh(i,j)*r
+        end do
+    end do
+    me%dls1%h = me%dls1%h*rh
+    me%dls1%rc = me%dls1%rc*rh
+    me%dls1%ialth = me%dls1%l
+end subroutine rescale
+
+!*****************************************************************************
+!> Choose the new order and step size from RHSM, RHUP, RHDN (in DSTODA, for
+!! the Adams method, limited by stability).  Returns .false. if H is not to
+!! be changed (the step is finished), and .true. if YH was rescaled to a new
+!! H (and maybe order); then the step is retried after a failure (IREDO /= 0).
+logical function new_order_and_step(me, which, Yh, Nyh, Ewt, Acor, dsm, rhup, rh) result(retry)
+    class(odepack_class), intent(inout) :: me  !! the solver state
+    integer, intent(in) :: which               !! the step routine (`STEP_LSODE`, ...)
+    integer, intent(in) :: Nyh                 !! the leading dimension of YH
+    real(wp), intent(inout) :: Yh(Nyh,*)       !! the Nordsieck history array
+    real(wp), intent(in) :: Ewt(*)             !! the error weights
+    real(wp), intent(in) :: Acor(*)            !! the accumulated corrections of the step
+    real(wp), intent(in) :: dsm                !! the weighted local error at the order NQ
+    real(wp), intent(inout) :: rhup            !! the H ratio at the order NQ + 1 (0 if not allowed)
+    real(wp), intent(inout) :: rh              !! the H ratio chosen
+    real(wp) :: ddn, exdn, exsm, pdh, r, rhdn, rhsm
+    integer :: i, newq
+    logical :: stability_limited
+    exsm = 1.0_wp/me%dls1%l
+    rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
+    rhdn = 0.0_wp
+    if ( me%dls1%nq/=1 ) then
+        if ( which==STEP_LSODA ) then
+            ddn = dmnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
+        else
+            ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
+        end if
+        exdn = 1.0_wp/me%dls1%nq
+        rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
+    end if
+    ! in DSTODA, if METH = 1, limit RH according to the stability region also
+    stability_limited = .false.
+    if ( which==STEP_LSODA ) then
+        if ( me%dls1%meth/=2 ) then
+            pdh = max(abs(me%dls1%h)*me%dlsa%pdlast,0.000001_wp)
+            if ( me%dls1%l<me%dls1%lmax ) rhup = min(rhup,sm1(me%dls1%l)/pdh)
+            rhsm = min(rhsm,sm1(me%dls1%nq)/pdh)
+            if ( me%dls1%nq>1 ) rhdn = min(rhdn,sm1(me%dls1%nq-1)/pdh)
+            me%dlsa%pdest = 0.0_wp
+        end if
+    end if
+    if ( rhsm>=rhup .and. rhsm>=rhdn ) then
+        ! the same order
+        newq = me%dls1%nq
+        rh = rhsm
+    elseif ( .not.(rhsm>=rhup) .and. rhup>rhdn ) then
+        ! one order higher: only if H can be increased by at least 1.1
+        newq = me%dls1%l
+        rh = rhup
+        if ( rh<1.1_wp ) then
+            me%dls1%ialth = 3
+            retry = .false.
+            return
+        end if
+        if ( which==STEP_LSODI ) then
+            r = me%dls1%h*me%dls1%el(me%dls1%l)/me%dls1%l
+        else
+            r = me%dls1%el(me%dls1%l)/me%dls1%l
+        end if
+        do i = 1, me%dls1%n
+            Yh(i,newq+1) = Acor(i)*r
+        end do
+        call new_order(me,which,Yh,Nyh,newq,rh)
+        retry = .true.
+        return
+    else
+        ! one order lower
+        newq = me%dls1%nq - 1
+        rh = rhdn
+        if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
+    end if
+    ! (same order, or one lower:) after a success, change H only if by a
+    ! factor of at least 1.1, unless H is limited by stability (DSTODA,
+    ! METH = 1); after two failures, by at most 0.2 (0.1 in DSTODI)
+    if ( which==STEP_LSODA ) then
+        if ( me%dls1%meth/=2 ) then
+            if ( rh*pdh*1.00001_wp>=sm1(newq) ) stability_limited = .true.
+        end if
+    end if
+    if ( .not.stability_limited ) then
+        if ( me%dls1%kflag==0 .and. rh<1.1_wp ) then
+            me%dls1%ialth = 3
+            retry = .false.
+            return
+        end if
+    end if
+    if ( which==STEP_LSODI ) then
+        if ( me%dls1%kflag<=-2 ) rh = min(rh,0.1_wp)
+    else
+        if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
+    end if
+    if ( newq==me%dls1%nq ) then
+        rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
+        call rescale(me,which,Yh,Nyh,rh)
+    else
+        call new_order(me,which,Yh,Nyh,newq,rh)
+    end if
+    retry = .true.
+end function new_order_and_step
+
+!*****************************************************************************
+!> Change to the order NEWQ, and rescale YH for the new H.
+subroutine new_order(me, which, Yh, Nyh, newq, rh)
+    class(odepack_class), intent(inout) :: me  !! the solver state
+    integer, intent(in) :: which               !! the step routine (`STEP_LSODE`, ...)
+    integer, intent(in) :: Nyh                 !! the leading dimension of YH
+    real(wp), intent(inout) :: Yh(Nyh,*)       !! the Nordsieck history array
+    integer, intent(in) :: newq                !! the new order
+    real(wp), intent(inout) :: rh              !! the ratio of the new H to the old one
+    me%dls1%nq = newq
+    me%dls1%l = me%dls1%nq + 1
+    call set_coefficients(me,which,Nyh)
+    rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
+    call rescale(me,which,Yh,Nyh,rh)
+end subroutine new_order
+
+!*****************************************************************************
+!> Successful return: ACOR is scaled by 1/TESCO(2,NQU) (by H/TESCO(2,NQU) in
+!! DSTODI) for the error estimate.
+subroutine finish(me, which, Acor)
+    class(odepack_class), intent(inout) :: me  !! the solver state
+    integer, intent(in) :: which               !! the step routine (`STEP_LSODE`, ...)
+    real(wp), intent(inout) :: Acor(*)         !! the accumulated corrections; on output, the error estimate
+    integer :: i
+    real(wp) :: r
+    if ( which==STEP_LSODI ) then
+        r = me%dls1%h/me%dls1%tesco(2,me%dls1%nqu)
+    else
+        r = 1.0_wp/me%dls1%tesco(2,me%dls1%nqu)
+    end if
+    do i = 1, me%dls1%n
+        Acor(i) = Acor(i)*r
+    end do
+    me%dls1%hold = me%dls1%h
+    me%dls1%jstart = 1
+end subroutine finish
 
 !-----------------------------------------------------------------------
 !>
@@ -4073,14 +4309,10 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                                             !! It also returns an estimate of norm(Jac) in PDNORM.
     procedure(slvs_any) :: slvs             !! name of routine to solve linear system in chord iteration.
 
-    real(wp) :: dcon, ddn, del, delp, dsm, dup, exdn, exup, pdh, pnorm, r, rate, rh, rhdn, rhup, rm, told
-    integer  :: i, iredo, j, m, ncf, newq
+    real(wp) :: dcon, del, delp, dsm, dup, exup, pdh, pnorm, rate, rh, rhup, rm, told
+    integer  :: i, iredo, j, m, ncf
     logical  :: converged  !! the corrector converged
     logical  :: failed     !! the corrector failed (or PJAC or SLVS did)
-    !> stability limits of the Adams methods (orders 1 to 12)
-    real(wp),parameter :: sm1(12) =&
-                        & [0.5_wp, 0.575_wp, 0.55_wp, 0.45_wp, 0.35_wp, 0.25_wp, 0.20_wp, 0.15_wp, 0.10_wp, 0.075_wp, 0.050_wp, &
-                           0.025_wp]
 
     me%dls1%kflag = 0
     told = me%dls1%tn
@@ -4111,11 +4343,11 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
         if ( me%dls1%meth/=me%dlsa%mused ) then
             call dcfode(me%dls1%meth,me%dls1%elco,me%dls1%tesco)
             me%dls1%ialth = me%dls1%l
-            call set_coefficients()
+            call set_coefficients(me,STEP_LSODA,Nyh)
         end if
-        call new_h_from_caller()
+        call new_h_from_caller(me,STEP_LSODA,Yh,Nyh,rh,iredo)
     elseif ( me%dls1%jstart==-2 ) then
-        call new_h_from_caller()
+        call new_h_from_caller(me,STEP_LSODA,Yh,Nyh,rh,iredo)
     else
         !-----------------------------------------------------------------------
         !  On the first call, the order is set to 1, and other variables are
@@ -4150,7 +4382,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
         do i = 1, 12
             me%dlsa%cm1(i) = me%dls1%tesco(2,i)*me%dls1%elco(i+1,i)
         end do
-        call set_coefficients()
+        call set_coefficients(me,STEP_LSODA,Nyh)
     end if
 
     ATTEMPT: do   ! attempt a step with the current H and order
@@ -4165,7 +4397,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
         if ( abs(me%dls1%rc-1.0_wp)>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
         if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
         me%dls1%tn = me%dls1%tn + me%dls1%h
-        call predict(+1)
+        call predict(me,Yh,Nyh,+1)
         pnorm = dmnorm(me%dls1%n,Yh(1:me%dls1%n,1),Ewt)
 
         CORRECTOR: do
@@ -4295,7 +4527,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             ncf = ncf + 1
             me%dls1%rmax = 2.0_wp
             me%dls1%tn = told
-            call predict(-1)
+            call predict(me,Yh,Nyh,-1)
             if ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
                 me%dls1%kflag = -3
                 exit ATTEMPT
@@ -4310,7 +4542,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             me%dls1%ipup = me%dls1%miter
             iredo = 1
             rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-            call rescale()
+            call rescale(me,STEP_LSODA,Yh,Nyh,rh)
             cycle ATTEMPT
         end do CORRECTOR
 
@@ -4332,7 +4564,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             !-----------------------------------------------------------------------
             me%dls1%kflag = me%dls1%kflag - 1
             me%dls1%tn = told
-            call predict(-1)
+            call predict(me,Yh,Nyh,-1)
             me%dls1%rmax = 2.0_wp
             if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
                 me%dls1%kflag = -1
@@ -4367,7 +4599,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                 if ( me%dls1%nq/=1 ) then
                     me%dls1%nq = 1
                     me%dls1%l = 2
-                    call set_coefficients()
+                    call set_coefficients(me,STEP_LSODA,Nyh)
                 end if
                 cycle ATTEMPT
             end if
@@ -4402,9 +4634,9 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             if ( me%dlsa%icount<0 ) then
                 if ( switch_method() ) then
                     rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-                    call rescale()
+                    call rescale(me,STEP_LSODA,Yh,Nyh,rh)
                     me%dls1%rmax = 10.0_wp   ! (IREDO = 0)
-                    call finish()
+                    call finish(me,STEP_LSODA,Acor)
                     return
                 end if
             end if
@@ -4417,7 +4649,7 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                         end do
                     end if
                 end if
-                call finish()
+                call finish(me,STEP_LSODA,Acor)
                 return
             end if
             ! RHUP is computed for an order increase, if allowed
@@ -4441,13 +4673,13 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
         !  accordingly.  If the order is to be increased, we compute one
         !  additional scaled derivative.
         !-----------------------------------------------------------------------
-        if ( .not.new_order_and_step() ) then
-            call finish()
+        if ( .not.new_order_and_step(me,STEP_LSODA,Yh,Nyh,Ewt,Acor,dsm,rhup,rh) ) then
+            call finish(me,STEP_LSODA,Acor)
             return
         end if
         if ( iredo==0 ) then   ! (after a successful step)
             me%dls1%rmax = 10.0_wp
-            call finish()
+            call finish(me,STEP_LSODA,Acor)
             return
         end if
     end do ATTEMPT
@@ -4457,66 +4689,6 @@ recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
     me%dls1%jstart = 1
 
 contains
-
-    subroutine set_coefficients()
-        !! set the EL vector and related constants for the order NQ
-        !! (whenever NQ is changed, or at the start of the problem)
-        integer :: i
-        do i = 1, me%dls1%l
-            me%dls1%el(i) = me%dls1%elco(i,me%dls1%nq)
-        end do
-        me%dls1%nqnyh = me%dls1%nq*Nyh
-        me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
-        me%dls1%el0 = me%dls1%el(1)
-        me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
-    end subroutine set_coefficients
-
-    subroutine new_h_from_caller()
-        !! the caller has changed H: rescale YH to it
-        if ( me%dls1%h/=me%dls1%hold ) then
-            rh = me%dls1%h/me%dls1%hold
-            me%dls1%h = me%dls1%hold
-            iredo = 3
-            call rescale()
-        end if
-    end subroutine new_h_from_caller
-
-    subroutine rescale()
-        !! If H is being changed, the H ratio RH is checked against RMAX, HMIN,
-        !! and HMXI, and the YH array is rescaled.  IALTH is set to L = NQ + 1
-        !! to prevent a change of H for that many steps, unless forced by a
-        !! convergence or error test failure.
-        !! In addition, for the Adams method (METH = 1), RH is limited so that
-        !! H*PDLAST stays within the stability region; then IRFLAG = 1.
-        integer :: i, j
-        rh = min(rh,me%dls1%rmax)
-        rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
-        if ( me%dls1%meth/=2 ) then
-            me%dlsa%irflag = 0
-            pdh = max(abs(me%dls1%h)*me%dlsa%pdlast,0.000001_wp)
-            if ( rh*pdh*1.00001_wp>=sm1(me%dls1%nq) ) then
-                rh = sm1(me%dls1%nq)/pdh
-                me%dlsa%irflag = 1
-            end if
-        end if
-        r = 1.0_wp
-        do j = 2, me%dls1%l
-            r = r*rh
-            do i = 1, me%dls1%n
-                Yh(i,j) = Yh(i,j)*r
-            end do
-        end do
-        me%dls1%h = me%dls1%h*rh
-        me%dls1%rc = me%dls1%rc*rh
-        me%dls1%ialth = me%dls1%l
-    end subroutine rescale
-
-    subroutine predict(sgn)
-        !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
-        !! or by its inverse (sgn = -1: undo the prediction)
-        integer, intent(in) :: sgn  !! +1: predict; -1: undo the prediction
-        call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
-    end subroutine predict
 
     logical function switch_method() result(switch)
         !! Consider switching methods (every 20 steps).  If a switch is made,
@@ -4604,102 +4776,6 @@ contains
             switch = .true.
         end if
     end function switch_method
-
-    logical function new_order_and_step() result(retry)
-        !! Choose the new order and step size from RHSM, RHUP, RHDN (for the
-        !! Adams method, limited by stability).  Returns .false. if H is not
-        !! to be changed (the step is finished), and .true. if YH was rescaled
-        !! to a new H (and maybe order); then the step is retried after a
-        !! failure (IREDO /= 0).
-        real(wp) :: exsm, rhsm
-        integer :: i
-        logical :: stability_limited
-        exsm = 1.0_wp/me%dls1%l
-        rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
-        rhdn = 0.0_wp
-        if ( me%dls1%nq/=1 ) then
-            ddn = dmnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
-            exdn = 1.0_wp/me%dls1%nq
-            rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-        end if
-        ! if METH = 1, limit RH according to the stability region also
-        if ( me%dls1%meth/=2 ) then
-            pdh = max(abs(me%dls1%h)*me%dlsa%pdlast,0.000001_wp)
-            if ( me%dls1%l<me%dls1%lmax ) rhup = min(rhup,sm1(me%dls1%l)/pdh)
-            rhsm = min(rhsm,sm1(me%dls1%nq)/pdh)
-            if ( me%dls1%nq>1 ) rhdn = min(rhdn,sm1(me%dls1%nq-1)/pdh)
-            me%dlsa%pdest = 0.0_wp
-        end if
-        if ( rhsm>=rhup .and. rhsm>=rhdn ) then
-            ! the same order
-            newq = me%dls1%nq
-            rh = rhsm
-        elseif ( .not.(rhsm>=rhup) .and. rhup>rhdn ) then
-            ! one order higher: only if H can be increased by at least 1.1
-            newq = me%dls1%l
-            rh = rhup
-            if ( rh<1.1_wp ) then
-                me%dls1%ialth = 3
-                retry = .false.
-                return
-            end if
-            r = me%dls1%el(me%dls1%l)/me%dls1%l
-            do i = 1, me%dls1%n
-                Yh(i,newq+1) = Acor(i)*r
-            end do
-            call new_order()
-            retry = .true.
-            return
-        else
-            ! one order lower
-            newq = me%dls1%nq - 1
-            rh = rhdn
-            if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
-        end if
-        ! (same order, or one lower:) after a success, change H only if by a
-        ! factor of at least 1.1, unless H is limited by stability (METH = 1);
-        ! after two failures, by at most 0.2
-        stability_limited = .false.
-        if ( me%dls1%meth/=2 ) then
-            if ( rh*pdh*1.00001_wp>=sm1(newq) ) stability_limited = .true.
-        end if
-        if ( .not.stability_limited ) then
-            if ( me%dls1%kflag==0 .and. rh<1.1_wp ) then
-                me%dls1%ialth = 3
-                retry = .false.
-                return
-            end if
-        end if
-        if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
-        if ( newq==me%dls1%nq ) then
-            rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-            call rescale()
-        else
-            call new_order()
-        end if
-        retry = .true.
-    end function new_order_and_step
-
-    subroutine new_order()
-        !! change to the order NEWQ, and rescale YH for the new H
-        me%dls1%nq = newq
-        me%dls1%l = me%dls1%nq + 1
-        call set_coefficients()
-        rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-        call rescale()
-    end subroutine new_order
-
-    subroutine finish()
-        !! successful return: ACOR is scaled by 1/TESCO(2,NQU) for the
-        !! error estimate
-        integer :: i
-        r = 1.0_wp/me%dls1%tesco(2,me%dls1%nqu)
-        do i = 1, me%dls1%n
-            Acor(i) = Acor(i)*r
-        end do
-        me%dls1%hold = me%dls1%h
-        me%dls1%jstart = 1
-    end subroutine finish
 
 end subroutine dstoda
 
@@ -4846,8 +4922,8 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                                            !! and P = I - dls1%h*el0*JAC, if a chord method is being used.
     procedure(slvs_any) :: slvs            !! name of routine to solve linear system in chord iteration.
 
-    real(wp) :: dcon, ddn, del, delp, dsm, dup, exdn, exup, r, rh, rhdn, rhup, told
-    integer  :: i, iredo, j, m, ncf, newq
+    real(wp) :: dcon, ddn, del, delp, dsm, dup, exdn, exup, rh, rhdn, rhup, told
+    integer  :: i, iredo, j, m, ncf
     logical  :: converged  !! the corrector converged
     logical  :: failed     !! the corrector failed (or PJAC or SLVS did)
 
@@ -4884,16 +4960,16 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             me%dls1%meo = me%dls1%meth
             if ( me%dls1%nq<=me%dls1%maxord ) then
                 me%dls1%ialth = me%dls1%l
-                call set_coefficients()
+                call set_coefficients(me,STEP_LSODE,Nyh)
             end if
         end if
         if ( me%dls1%nq<=me%dls1%maxord ) then
-            call new_h_from_caller()
+            call new_h_from_caller(me,STEP_LSODE,Yh,Nyh,rh,iredo)
         else
             ! reduce the order to MAXORD
             me%dls1%nq = me%dls1%maxord
             me%dls1%l = me%dls1%lmax
-            call set_coefficients()
+            call set_coefficients(me,STEP_LSODE,Nyh)
             ddn = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(1,me%dls1%l)
             exdn = 1.0_wp/me%dls1%l
             rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
@@ -4905,10 +4981,10 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                 rh = min(rh,abs(me%dls1%h/me%dls1%hold))
                 me%dls1%h = me%dls1%hold
             end if
-            call rescale()
+            call rescale(me,STEP_LSODE,Yh,Nyh,rh)
         end if
     elseif ( me%dls1%jstart==-2 ) then
-        call new_h_from_caller()
+        call new_h_from_caller(me,STEP_LSODE,Yh,Nyh,rh,iredo)
     else
         ! the first step (JSTART = 0)
         !-----------------------------------------------------------------------
@@ -4932,7 +5008,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
         me%dls1%nslp = 0
         me%dls1%ipup = me%dls1%miter
         call dcfode(me%dls1%meth,me%dls1%elco,me%dls1%tesco)
-        call set_coefficients()
+        call set_coefficients(me,STEP_LSODE,Nyh)
     end if
 
     ATTEMPT: do   ! attempt a step with the current H and order
@@ -4947,7 +5023,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
         if ( abs(me%dls1%rc-1.0_wp)>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
         if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
         me%dls1%tn = me%dls1%tn + me%dls1%h
-        call predict(+1)
+        call predict(me,Yh,Nyh,+1)
 
         CORRECTOR: do
             !-----------------------------------------------------------------------
@@ -5054,7 +5130,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             ncf = ncf + 1
             me%dls1%rmax = 2.0_wp
             me%dls1%tn = told
-            call predict(-1)
+            call predict(me,Yh,Nyh,-1)
             if ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
                 me%dls1%kflag = -3
                 exit ATTEMPT
@@ -5069,7 +5145,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             me%dls1%ipup = me%dls1%miter
             iredo = 1
             rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-            call rescale()
+            call rescale(me,STEP_LSODE,Yh,Nyh,rh)
             cycle ATTEMPT
         end do CORRECTOR
 
@@ -5091,7 +5167,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
             !-----------------------------------------------------------------------
             me%dls1%kflag = me%dls1%kflag - 1
             me%dls1%tn = told
-            call predict(-1)
+            call predict(me,Yh,Nyh,-1)
             me%dls1%rmax = 2.0_wp
             if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
                 me%dls1%kflag = -1
@@ -5126,7 +5202,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                 if ( me%dls1%nq/=1 ) then
                     me%dls1%nq = 1
                     me%dls1%l = 2
-                    call set_coefficients()
+                    call set_coefficients(me,STEP_LSODE,Nyh)
                 end if
                 cycle ATTEMPT
             end if
@@ -5162,7 +5238,7 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
                         end do
                     end if
                 end if
-                call finish()
+                call finish(me,STEP_LSODE,Acor)
                 return
             end if
             ! RHUP is computed for an order increase, if allowed
@@ -5185,13 +5261,13 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
         !  accordingly.  If the order is to be increased, we compute one
         !  additional scaled derivative.
         !-----------------------------------------------------------------------
-        if ( .not.new_order_and_step() ) then
-            call finish()
+        if ( .not.new_order_and_step(me,STEP_LSODE,Yh,Nyh,Ewt,Acor,dsm,rhup,rh) ) then
+            call finish(me,STEP_LSODE,Acor)
             return
         end if
         if ( iredo==0 ) then   ! (after a successful step)
             me%dls1%rmax = 10.0_wp
-            call finish()
+            call finish(me,STEP_LSODE,Acor)
             return
         end if
     end do ATTEMPT
@@ -5200,136 +5276,6 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
     me%dls1%hold = me%dls1%h
     me%dls1%jstart = 1
 
-contains
-
-    subroutine set_coefficients()
-        !! set the EL vector and related constants for the order NQ
-        !! (whenever NQ is changed, or at the start of the problem)
-        integer :: i
-        do i = 1, me%dls1%l
-            me%dls1%el(i) = me%dls1%elco(i,me%dls1%nq)
-        end do
-        me%dls1%nqnyh = me%dls1%nq*Nyh
-        me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
-        me%dls1%el0 = me%dls1%el(1)
-        me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
-    end subroutine set_coefficients
-
-    subroutine new_h_from_caller()
-        !! the caller has changed H: rescale YH to it
-        if ( me%dls1%h/=me%dls1%hold ) then
-            rh = me%dls1%h/me%dls1%hold
-            me%dls1%h = me%dls1%hold
-            iredo = 3
-            call rescale()
-        end if
-    end subroutine new_h_from_caller
-
-    subroutine rescale()
-        !! If H is being changed, the H ratio RH is checked against
-        !! RMAX, HMIN, and HMXI, and the YH array rescaled.  IALTH is set to
-        !! L = NQ + 1 to prevent a change of H for that many steps, unless
-        !! forced by a convergence or error test failure.
-        integer :: i, j
-        rh = min(rh,me%dls1%rmax)
-        rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
-        r = 1.0_wp
-        do j = 2, me%dls1%l
-            r = r*rh
-            do i = 1, me%dls1%n
-                Yh(i,j) = Yh(i,j)*r
-            end do
-        end do
-        me%dls1%h = me%dls1%h*rh
-        me%dls1%rc = me%dls1%rc*rh
-        me%dls1%ialth = me%dls1%l
-    end subroutine rescale
-
-    subroutine predict(sgn)
-        !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
-        !! or by its inverse (sgn = -1: undo the prediction)
-        integer, intent(in) :: sgn  !! +1: predict; -1: undo the prediction
-        call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
-    end subroutine predict
-
-    logical function new_order_and_step() result(retry)
-        !! Choose the new order and step size from RHSM, RHUP, RHDN.
-        !! Returns .false. if H is not to be changed (the step is finished),
-        !! and .true. if YH was rescaled to a new H (and maybe order);
-        !! then the step is retried after a failure (IREDO /= 0).
-        real(wp) :: exsm, rhsm
-        integer :: i
-        exsm = 1.0_wp/me%dls1%l
-        rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
-        rhdn = 0.0_wp
-        if ( me%dls1%nq/=1 ) then
-            ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
-            exdn = 1.0_wp/me%dls1%nq
-            rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-        end if
-        if ( rhsm>=rhup .and. rhsm>=rhdn ) then
-            ! the same order
-            newq = me%dls1%nq
-            rh = rhsm
-        elseif ( .not.(rhsm>=rhup) .and. rhup>rhdn ) then
-            ! one order higher: only if H can be increased by at least 1.1
-            newq = me%dls1%l
-            rh = rhup
-            if ( rh<1.1_wp ) then
-                me%dls1%ialth = 3
-                retry = .false.
-                return
-            end if
-            r = me%dls1%el(me%dls1%l)/me%dls1%l
-            do i = 1, me%dls1%n
-                Yh(i,newq+1) = Acor(i)*r
-            end do
-            call new_order()
-            retry = .true.
-            return
-        else
-            ! one order lower
-            newq = me%dls1%nq - 1
-            rh = rhdn
-            if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
-        end if
-        ! (same order, or one lower:) change H only if by a factor of at least
-        ! 1.1 after a success; after two failures, by at most 0.2
-        if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
-            me%dls1%ialth = 3
-            retry = .false.
-            return
-        end if
-        if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
-        if ( newq==me%dls1%nq ) then
-            rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-            call rescale()
-        else
-            call new_order()
-        end if
-        retry = .true.
-    end function new_order_and_step
-
-    subroutine new_order()
-        !! change to the order NEWQ, and rescale YH for the new H
-        me%dls1%nq = newq
-        me%dls1%l = me%dls1%nq + 1
-        call set_coefficients()
-        rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-        call rescale()
-    end subroutine new_order
-
-    subroutine finish()
-        !! successful return: ACOR is scaled by 1/TESCO(2,NQU) for the
-        !! error estimate
-        integer :: i
-        r = 1.0_wp/me%dls1%tesco(2,me%dls1%nqu)
-        do i = 1, me%dls1%n
-            Acor(i) = Acor(i)*r
-        end do
-        me%dls1%hold = me%dls1%h
-        me%dls1%jstart = 1
-    end subroutine finish
 
 end subroutine dstode
 
@@ -5458,8 +5404,8 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
     procedure(pjac_implicit) :: pjac                 !! name of routine to evaluate and preprocess Jacobian matrix.
     procedure(slvs_any) :: slvs                      !! name of routine to solve linear system in chord iteration.
 
-    real(wp) :: dcon, ddn, del, delp, dsm, dup, el1h, eljh, exdn, exup, r, rh, rhdn, rhup, told
-    integer  :: i, iredo, ires, j, m, ncf, newq
+    real(wp) :: dcon, ddn, del, delp, dsm, dup, el1h, eljh, exdn, exup, rh, rhdn, rhup, told
+    integer  :: i, iredo, ires, j, m, ncf
     integer  :: outcome   !! of a corrector attempt: one of the following
     integer, parameter :: converged = 0   !! the corrector converged
     integer, parameter :: fail_700 = 1    !! convergence failure (counted in NCF)
@@ -5499,16 +5445,16 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
             me%dls1%meo = me%dls1%meth
             if ( me%dls1%nq<=me%dls1%maxord ) then
                 me%dls1%ialth = me%dls1%l
-                call set_coefficients()
+                call set_coefficients(me,STEP_LSODI,Nyh)
             end if
         end if
         if ( me%dls1%nq<=me%dls1%maxord ) then
-            call new_h_from_caller()
+            call new_h_from_caller(me,STEP_LSODI,Yh,Nyh,rh,iredo)
         else
             ! reduce the order to MAXORD
             me%dls1%nq = me%dls1%maxord
             me%dls1%l = me%dls1%lmax
-            call set_coefficients()
+            call set_coefficients(me,STEP_LSODI,Nyh)
             ddn = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(1,me%dls1%l)
             exdn = 1.0_wp/me%dls1%l
             rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
@@ -5520,10 +5466,10 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
                 rh = min(rh,abs(me%dls1%h/me%dls1%hold))
                 me%dls1%h = me%dls1%hold
             end if
-            call rescale()
+            call rescale(me,STEP_LSODI,Yh,Nyh,rh)
         end if
     elseif ( me%dls1%jstart==-2 ) then
-        call new_h_from_caller()
+        call new_h_from_caller(me,STEP_LSODI,Yh,Nyh,rh,iredo)
     else
         !-----------------------------------------------------------------------
         !  On the first call, the order is set to 1, and other variables are
@@ -5546,7 +5492,7 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
         me%dls1%nslp = 0
         me%dls1%ipup = me%dls1%miter
         call dcfode(me%dls1%meth,me%dls1%elco,me%dls1%tesco)
-        call set_coefficients()
+        call set_coefficients(me,STEP_LSODI,Nyh)
     end if
 
     ATTEMPT: do   ! attempt a step with the current H and order
@@ -5561,7 +5507,7 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
         if ( abs(me%dls1%rc-1.0_wp)>me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
         if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
         me%dls1%tn = me%dls1%tn + me%dls1%h
-        call predict(+1)
+        call predict(me,Yh,Nyh,+1)
 
         CORRECTOR: do
             !-----------------------------------------------------------------------
@@ -5667,7 +5613,7 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
                 me%dls1%rmax = 2.0_wp
             end if
             me%dls1%tn = told
-            call predict(-1)
+            call predict(me,Yh,Nyh,-1)
             if ( ires==2 ) then
                 me%dls1%kflag = -1 - ires
             elseif ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
@@ -5677,7 +5623,7 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
                 me%dls1%ipup = me%dls1%miter
                 iredo = 1
                 rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-                call rescale()
+                call rescale(me,STEP_LSODI,Yh,Nyh,rh)
                 cycle ATTEMPT
             elseif ( ires==3 ) then
                 me%dls1%kflag = -1 - ires
@@ -5706,7 +5652,7 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
             !-----------------------------------------------------------------------
             me%dls1%kflag = me%dls1%kflag - 1
             me%dls1%tn = told
-            call predict(-1)
+            call predict(me,Yh,Nyh,-1)
             me%dls1%rmax = 2.0_wp
             if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
                 me%dls1%kflag = -1
@@ -5748,7 +5694,7 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
                         end do
                     end if
                 end if
-                call finish()
+                call finish(me,STEP_LSODI,Acor)
                 return
             end if
             ! RHUP is computed for an order increase, if allowed
@@ -5771,13 +5717,13 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
         !  accordingly.  If the order is to be increased, we compute one
         !  additional scaled derivative.
         !-----------------------------------------------------------------------
-        if ( .not.new_order_and_step() ) then
-            call finish()
+        if ( .not.new_order_and_step(me,STEP_LSODI,Yh,Nyh,Ewt,Acor,dsm,rhup,rh) ) then
+            call finish(me,STEP_LSODI,Acor)
             return
         end if
         if ( iredo==0 ) then   ! (after a successful step)
             me%dls1%rmax = 10.0_wp
-            call finish()
+            call finish(me,STEP_LSODI,Acor)
             return
         end if
     end do ATTEMPT
@@ -5803,135 +5749,6 @@ contains
             outcome = converged
         endselect
     end subroutine residual
-
-    subroutine set_coefficients()
-        !! set the EL vector and related constants for the order NQ
-        !! (whenever NQ is changed, or at the start of the problem)
-        integer :: i
-        do i = 1, me%dls1%l
-            me%dls1%el(i) = me%dls1%elco(i,me%dls1%nq)
-        end do
-        me%dls1%nqnyh = me%dls1%nq*Nyh
-        me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
-        me%dls1%el0 = me%dls1%el(1)
-        me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
-    end subroutine set_coefficients
-
-    subroutine new_h_from_caller()
-        !! the caller has changed H: rescale YH to it
-        if ( me%dls1%h/=me%dls1%hold ) then
-            rh = me%dls1%h/me%dls1%hold
-            me%dls1%h = me%dls1%hold
-            iredo = 3
-            call rescale()
-        end if
-    end subroutine new_h_from_caller
-
-    subroutine rescale()
-        !! If H is being changed, the H ratio RH is checked against
-        !! RMAX, HMIN, and HMXI, and the YH array rescaled.  IALTH is set to
-        !! L = NQ + 1 to prevent a change of H for that many steps, unless
-        !! forced by a convergence or error test failure.
-        integer :: i, j
-        rh = min(rh,me%dls1%rmax)
-        rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
-        r = 1.0_wp
-        do j = 2, me%dls1%l
-            r = r*rh
-            do i = 1, me%dls1%n
-                Yh(i,j) = Yh(i,j)*r
-            end do
-        end do
-        me%dls1%h = me%dls1%h*rh
-        me%dls1%rc = me%dls1%rc*rh
-        me%dls1%ialth = me%dls1%l
-    end subroutine rescale
-
-    subroutine predict(sgn)
-        !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
-        !! or by its inverse (sgn = -1: undo the prediction)
-        integer, intent(in) :: sgn  !! +1: predict; -1: undo the prediction
-        call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
-    end subroutine predict
-
-    logical function new_order_and_step() result(retry)
-        !! Choose the new order and step size from RHSM, RHUP, RHDN.
-        !! Returns .false. if H is not to be changed (the step is finished),
-        !! and .true. if YH was rescaled to a new H (and maybe order);
-        !! then the step is retried after a failure (IREDO /= 0).
-        real(wp) :: exsm, rhsm
-        integer :: i
-        exsm = 1.0_wp/me%dls1%l
-        rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
-        rhdn = 0.0_wp
-        if ( me%dls1%nq/=1 ) then
-            ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
-            exdn = 1.0_wp/me%dls1%nq
-            rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-        end if
-        if ( rhsm>=rhup .and. rhsm>=rhdn ) then
-            ! the same order
-            newq = me%dls1%nq
-            rh = rhsm
-        elseif ( .not.(rhsm>=rhup) .and. rhup>rhdn ) then
-            ! one order higher: only if H can be increased by at least 1.1
-            newq = me%dls1%l
-            rh = rhup
-            if ( rh<1.1_wp ) then
-                me%dls1%ialth = 3
-                retry = .false.
-                return
-            end if
-            r = me%dls1%h*me%dls1%el(me%dls1%l)/me%dls1%l
-            do i = 1, me%dls1%n
-                Yh(i,newq+1) = Acor(i)*r
-            end do
-            call new_order()
-            retry = .true.
-            return
-        else
-            ! one order lower
-            newq = me%dls1%nq - 1
-            rh = rhdn
-            if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
-        end if
-        ! (same order, or one lower:) change H only if by a factor of at least
-        ! 1.1 after a success; after two failures, by at most 0.1
-        if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
-            me%dls1%ialth = 3
-            retry = .false.
-            return
-        end if
-        if ( me%dls1%kflag<=-2 ) rh = min(rh,0.1_wp)
-        if ( newq==me%dls1%nq ) then
-            rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-            call rescale()
-        else
-            call new_order()
-        end if
-        retry = .true.
-    end function new_order_and_step
-
-    subroutine new_order()
-        !! change to the order NEWQ, and rescale YH for the new H
-        me%dls1%nq = newq
-        me%dls1%l = me%dls1%nq + 1
-        call set_coefficients()
-        rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-        call rescale()
-    end subroutine new_order
-
-    subroutine finish()
-        !! successful return: ACOR is scaled by H/TESCO(2,NQU) for the
-        !! error estimate
-        integer :: i
-        r = me%dls1%h/me%dls1%tesco(2,me%dls1%nqu)
-        do i = 1, me%dls1%n
-            Acor(i) = Acor(i)*r
-        end do
-        me%dls1%hold = me%dls1%h
-        me%dls1%jstart = 1
-    end subroutine finish
 
 end subroutine dstodi
 
@@ -6070,8 +5887,8 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
     integer, dimension(*) :: Iwm                     !! integer work array associated with matrix
                                                      !! operations in chord iteration (MITER .ne. 0).
 
-    real(wp) :: dcon, ddn, del, delp, dsm, dup, exdn, exup, r, rh, rhdn, rhup, told
-    integer  :: i, iredo, j, m, ncf, newq
+    real(wp) :: dcon, ddn, del, delp, dsm, dup, exdn, exup, rh, rhdn, rhup, told
+    integer  :: i, iredo, j, m, ncf
     logical  :: converged  !! the corrector converged
     logical  :: failed     !! the corrector failed (or PJAC or SLVS did)
 
@@ -6108,16 +5925,16 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             me%dls1%meo = me%dls1%meth
             if ( me%dls1%nq<=me%dls1%maxord ) then
                 me%dls1%ialth = me%dls1%l
-                call set_coefficients()
+                call set_coefficients(me,STEP_KRYLOV,Nyh)
             end if
         end if
         if ( me%dls1%nq<=me%dls1%maxord ) then
-            call new_h_from_caller()
+            call new_h_from_caller(me,STEP_KRYLOV,Yh,Nyh,rh,iredo)
         else
             ! reduce the order to MAXORD
             me%dls1%nq = me%dls1%maxord
             me%dls1%l = me%dls1%lmax
-            call set_coefficients()
+            call set_coefficients(me,STEP_KRYLOV,Nyh)
             ddn = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(1,me%dls1%l)
             exdn = 1.0_wp/me%dls1%l
             rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
@@ -6129,10 +5946,10 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                 rh = min(rh,abs(me%dls1%h/me%dls1%hold))
                 me%dls1%h = me%dls1%hold
             end if
-            call rescale()
+            call rescale(me,STEP_KRYLOV,Yh,Nyh,rh)
         end if
     elseif ( me%dls1%jstart==-2 ) then
-        call new_h_from_caller()
+        call new_h_from_caller(me,STEP_KRYLOV,Yh,Nyh,rh,iredo)
     else
         ! the first step (JSTART = 0)
         !-----------------------------------------------------------------------
@@ -6156,7 +5973,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
         me%dls1%nslp = 0
         me%dls1%ipup = me%dls1%miter
         call dcfode(me%dls1%meth,me%dls1%elco,me%dls1%tesco)
-        call set_coefficients()
+        call set_coefficients(me,STEP_KRYLOV,Nyh)
     end if
 
     ATTEMPT: do   ! attempt a step with the current H and order
@@ -6177,7 +5994,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             me%dls1%crate = 0.7_wp
         end if
         me%dls1%tn = me%dls1%tn + me%dls1%h
-        call predict(+1)
+        call predict(me,Yh,Nyh,+1)
 
         CORRECTOR: do
             !-----------------------------------------------------------------------
@@ -6288,7 +6105,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             me%dlpk%ncfn = me%dlpk%ncfn + 1
             me%dls1%rmax = 2.0_wp
             me%dls1%tn = told
-            call predict(-1)
+            call predict(me,Yh,Nyh,-1)
             if ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
                 me%dls1%kflag = -3
                 exit ATTEMPT
@@ -6303,7 +6120,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             me%dls1%ipup = me%dls1%miter
             iredo = 1
             rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-            call rescale()
+            call rescale(me,STEP_KRYLOV,Yh,Nyh,rh)
             cycle ATTEMPT
         end do CORRECTOR
 
@@ -6325,7 +6142,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             !-----------------------------------------------------------------------
             me%dls1%kflag = me%dls1%kflag - 1
             me%dls1%tn = told
-            call predict(-1)
+            call predict(me,Yh,Nyh,-1)
             me%dls1%rmax = 2.0_wp
             if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
                 me%dls1%kflag = -1
@@ -6360,7 +6177,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                 if ( me%dls1%nq/=1 ) then
                     me%dls1%nq = 1
                     me%dls1%l = 2
-                    call set_coefficients()
+                    call set_coefficients(me,STEP_KRYLOV,Nyh)
                 end if
                 cycle ATTEMPT
             end if
@@ -6396,7 +6213,7 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                         end do
                     end if
                 end if
-                call finish()
+                call finish(me,STEP_KRYLOV,Acor)
                 return
             end if
             ! RHUP is computed for an order increase, if allowed
@@ -6419,13 +6236,13 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
         !  accordingly.  If the order is to be increased, we compute one
         !  additional scaled derivative.
         !-----------------------------------------------------------------------
-        if ( .not.new_order_and_step() ) then
-            call finish()
+        if ( .not.new_order_and_step(me,STEP_KRYLOV,Yh,Nyh,Ewt,Acor,dsm,rhup,rh) ) then
+            call finish(me,STEP_KRYLOV,Acor)
             return
         end if
         if ( iredo==0 ) then   ! (after a successful step)
             me%dls1%rmax = 10.0_wp
-            call finish()
+            call finish(me,STEP_KRYLOV,Acor)
             return
         end if
     end do ATTEMPT
@@ -6434,137 +6251,6 @@ recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
     me%dls1%hold = me%dls1%h
     me%dls1%jstart = 1
 
-contains
-
-    subroutine set_coefficients()
-        !! set the EL vector and related constants for the order NQ
-        !! (whenever NQ is changed, or at the start of the problem)
-        integer :: i
-        do i = 1, me%dls1%l
-            me%dls1%el(i) = me%dls1%elco(i,me%dls1%nq)
-        end do
-        me%dls1%nqnyh = me%dls1%nq*Nyh
-        me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
-        me%dls1%el0 = me%dls1%el(1)
-        me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
-        me%dlpk%epcon = me%dls1%conit*me%dls1%tesco(2,me%dls1%nq)
-    end subroutine set_coefficients
-
-    subroutine new_h_from_caller()
-        !! the caller has changed H: rescale YH to it
-        if ( me%dls1%h/=me%dls1%hold ) then
-            rh = me%dls1%h/me%dls1%hold
-            me%dls1%h = me%dls1%hold
-            iredo = 3
-            call rescale()
-        end if
-    end subroutine new_h_from_caller
-
-    subroutine rescale()
-        !! If H is being changed, the H ratio RH is checked against
-        !! RMAX, HMIN, and HMXI, and the YH array rescaled.  IALTH is set to
-        !! L = NQ + 1 to prevent a change of H for that many steps, unless
-        !! forced by a convergence or error test failure.
-        integer :: i, j
-        rh = min(rh,me%dls1%rmax)
-        rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
-        r = 1.0_wp
-        do j = 2, me%dls1%l
-            r = r*rh
-            do i = 1, me%dls1%n
-                Yh(i,j) = Yh(i,j)*r
-            end do
-        end do
-        me%dls1%h = me%dls1%h*rh
-        me%dls1%rc = me%dls1%rc*rh
-        me%dls1%ialth = me%dls1%l
-    end subroutine rescale
-
-    subroutine predict(sgn)
-        !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
-        !! or by its inverse (sgn = -1: undo the prediction)
-        integer, intent(in) :: sgn  !! +1: predict; -1: undo the prediction
-        call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
-    end subroutine predict
-
-    logical function new_order_and_step() result(retry)
-        !! Choose the new order and step size from RHSM, RHUP, RHDN.
-        !! Returns .false. if H is not to be changed (the step is finished),
-        !! and .true. if YH was rescaled to a new H (and maybe order);
-        !! then the step is retried after a failure (IREDO /= 0).
-        real(wp) :: exsm, rhsm
-        integer :: i
-        exsm = 1.0_wp/me%dls1%l
-        rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
-        rhdn = 0.0_wp
-        if ( me%dls1%nq/=1 ) then
-            ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
-            exdn = 1.0_wp/me%dls1%nq
-            rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-        end if
-        if ( rhsm>=rhup .and. rhsm>=rhdn ) then
-            ! the same order
-            newq = me%dls1%nq
-            rh = rhsm
-        elseif ( .not.(rhsm>=rhup) .and. rhup>rhdn ) then
-            ! one order higher: only if H can be increased by at least 1.1
-            newq = me%dls1%l
-            rh = rhup
-            if ( rh<1.1_wp ) then
-                me%dls1%ialth = 3
-                retry = .false.
-                return
-            end if
-            r = me%dls1%el(me%dls1%l)/me%dls1%l
-            do i = 1, me%dls1%n
-                Yh(i,newq+1) = Acor(i)*r
-            end do
-            call new_order()
-            retry = .true.
-            return
-        else
-            ! one order lower
-            newq = me%dls1%nq - 1
-            rh = rhdn
-            if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
-        end if
-        ! (same order, or one lower:) change H only if by a factor of at least
-        ! 1.1 after a success; after two failures, by at most 0.2
-        if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
-            me%dls1%ialth = 3
-            retry = .false.
-            return
-        end if
-        if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
-        if ( newq==me%dls1%nq ) then
-            rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-            call rescale()
-        else
-            call new_order()
-        end if
-        retry = .true.
-    end function new_order_and_step
-
-    subroutine new_order()
-        !! change to the order NEWQ, and rescale YH for the new H
-        me%dls1%nq = newq
-        me%dls1%l = me%dls1%nq + 1
-        call set_coefficients()
-        rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-        call rescale()
-    end subroutine new_order
-
-    subroutine finish()
-        !! successful return: ACOR is scaled by 1/TESCO(2,NQU) for the
-        !! error estimate
-        integer :: i
-        r = 1.0_wp/me%dls1%tesco(2,me%dls1%nqu)
-        do i = 1, me%dls1%n
-            Acor(i) = Acor(i)*r
-        end do
-        me%dls1%hold = me%dls1%h
-        me%dls1%jstart = 1
-    end subroutine finish
 
 end subroutine dstodpk
 
@@ -6692,8 +6378,8 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
     integer, dimension(*) :: Iwm                     !! integer work array associated with matrix
                                                      !! operations in chord iteration (MITER .ne. 0).
 
-    real(wp) :: dcon, ddn, del, delp, dfnrm, drc, dsm, dup, exdn, exup, r, rh, rhdn, rhup, roc, stiff, told
-    integer  :: i, iredo, j, jok, m, ncf, newq, nslow
+    real(wp) :: dcon, ddn, del, delp, dfnrm, drc, dsm, dup, exdn, exup, rh, rhdn, rhup, roc, stiff, told
+    integer  :: i, iredo, j, jok, m, ncf, nslow
     logical  :: converged  !! the corrector converged
     logical  :: failed     !! the corrector failed (or PJAC or SLVS did)
 
@@ -6730,16 +6416,16 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             me%dls1%meo = me%dls1%meth
             if ( me%dls1%nq<=me%dls1%maxord ) then
                 me%dls1%ialth = me%dls1%l
-                call set_coefficients()
+                call set_coefficients(me,STEP_KRYLOV,Nyh)
             end if
         end if
         if ( me%dls1%nq<=me%dls1%maxord ) then
-            call new_h_from_caller()
+            call new_h_from_caller(me,STEP_KRYLOV,Yh,Nyh,rh,iredo)
         else
             ! reduce the order to MAXORD
             me%dls1%nq = me%dls1%maxord
             me%dls1%l = me%dls1%lmax
-            call set_coefficients()
+            call set_coefficients(me,STEP_KRYLOV,Nyh)
             ddn = dvnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(1,me%dls1%l)
             exdn = 1.0_wp/me%dls1%l
             rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
@@ -6751,10 +6437,10 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                 rh = min(rh,abs(me%dls1%h/me%dls1%hold))
                 me%dls1%h = me%dls1%hold
             end if
-            call rescale()
+            call rescale(me,STEP_KRYLOV,Yh,Nyh,rh)
         end if
     elseif ( me%dls1%jstart==-2 ) then
-        call new_h_from_caller()
+        call new_h_from_caller(me,STEP_KRYLOV,Yh,Nyh,rh,iredo)
     else
         ! the first step (JSTART = 0)
         !-----------------------------------------------------------------------
@@ -6781,7 +6467,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
         me%dls%newt = 0
         me%dls%stifr = 0.0_wp
         call dcfode(me%dls1%meth,me%dls1%elco,me%dls1%tesco)
-        call set_coefficients()
+        call set_coefficients(me,STEP_KRYLOV,Nyh)
     end if
 
     ATTEMPT: do   ! attempt a step with the current H and order
@@ -6804,7 +6490,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             if ( me%dls1%nst>=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
         end if
         me%dls1%tn = me%dls1%tn + me%dls1%h
-        call predict(+1)
+        call predict(me,Yh,Nyh,+1)
 
         CORRECTOR: do
             !-----------------------------------------------------------------------
@@ -6955,7 +6641,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             me%dlpk%ncfn = me%dlpk%ncfn + 1
             me%dls1%rmax = 2.0_wp
             me%dls1%tn = told
-            call predict(-1)
+            call predict(me,Yh,Nyh,-1)
             if ( me%dls1%ierpj<0 .or. me%dls1%iersl<0 ) then
                 me%dls1%kflag = -3
                 exit ATTEMPT
@@ -6970,7 +6656,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             me%dls1%ipup = me%dls1%miter
             iredo = 1
             rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-            call rescale()
+            call rescale(me,STEP_KRYLOV,Yh,Nyh,rh)
             cycle ATTEMPT
         end do CORRECTOR
 
@@ -6994,7 +6680,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
             !-----------------------------------------------------------------------
             me%dls1%kflag = me%dls1%kflag - 1
             me%dls1%tn = told
-            call predict(-1)
+            call predict(me,Yh,Nyh,-1)
             me%dls1%rmax = 2.0_wp
             if ( abs(me%dls1%h)<=me%dls1%hmin*1.00001_wp ) then
                 me%dls1%kflag = -1
@@ -7029,7 +6715,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                 if ( me%dls1%nq/=1 ) then
                     me%dls1%nq = 1
                     me%dls1%l = 2
-                    call set_coefficients()
+                    call set_coefficients(me,STEP_KRYLOV,Nyh)
                 end if
                 cycle ATTEMPT
             end if
@@ -7069,7 +6755,7 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
                         end do
                     end if
                 end if
-                call finish()
+                call finish(me,STEP_KRYLOV,Acor)
                 return
             end if
             ! RHUP is computed for an order increase, if allowed
@@ -7092,13 +6778,13 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
         !  accordingly.  If the order is to be increased, we compute one
         !  additional scaled derivative.
         !-----------------------------------------------------------------------
-        if ( .not.new_order_and_step() ) then
-            call finish()
+        if ( .not.new_order_and_step(me,STEP_KRYLOV,Yh,Nyh,Ewt,Acor,dsm,rhup,rh) ) then
+            call finish(me,STEP_KRYLOV,Acor)
             return
         end if
         if ( iredo==0 ) then   ! (after a successful step)
             me%dls1%rmax = 10.0_wp
-            call finish()
+            call finish(me,STEP_KRYLOV,Acor)
             return
         end if
     end do ATTEMPT
@@ -7107,137 +6793,6 @@ recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
     me%dls1%hold = me%dls1%h
     me%dls1%jstart = 1
 
-contains
-
-    subroutine set_coefficients()
-        !! set the EL vector and related constants for the order NQ
-        !! (whenever NQ is changed, or at the start of the problem)
-        integer :: i
-        do i = 1, me%dls1%l
-            me%dls1%el(i) = me%dls1%elco(i,me%dls1%nq)
-        end do
-        me%dls1%nqnyh = me%dls1%nq*Nyh
-        me%dls1%rc = me%dls1%rc*me%dls1%el(1)/me%dls1%el0
-        me%dls1%el0 = me%dls1%el(1)
-        me%dls1%conit = 0.5_wp/(me%dls1%nq+2)
-        me%dlpk%epcon = me%dls1%conit*me%dls1%tesco(2,me%dls1%nq)
-    end subroutine set_coefficients
-
-    subroutine new_h_from_caller()
-        !! the caller has changed H: rescale YH to it
-        if ( me%dls1%h/=me%dls1%hold ) then
-            rh = me%dls1%h/me%dls1%hold
-            me%dls1%h = me%dls1%hold
-            iredo = 3
-            call rescale()
-        end if
-    end subroutine new_h_from_caller
-
-    subroutine rescale()
-        !! If H is being changed, the H ratio RH is checked against
-        !! RMAX, HMIN, and HMXI, and the YH array rescaled.  IALTH is set to
-        !! L = NQ + 1 to prevent a change of H for that many steps, unless
-        !! forced by a convergence or error test failure.
-        integer :: i, j
-        rh = min(rh,me%dls1%rmax)
-        rh = rh/max(1.0_wp,abs(me%dls1%h)*me%dls1%hmxi*rh)
-        r = 1.0_wp
-        do j = 2, me%dls1%l
-            r = r*rh
-            do i = 1, me%dls1%n
-                Yh(i,j) = Yh(i,j)*r
-            end do
-        end do
-        me%dls1%h = me%dls1%h*rh
-        me%dls1%rc = me%dls1%rc*rh
-        me%dls1%ialth = me%dls1%l
-    end subroutine rescale
-
-    subroutine predict(sgn)
-        !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
-        !! or by its inverse (sgn = -1: undo the prediction)
-        integer, intent(in) :: sgn  !! +1: predict; -1: undo the prediction
-        call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
-    end subroutine predict
-
-    logical function new_order_and_step() result(retry)
-        !! Choose the new order and step size from RHSM, RHUP, RHDN.
-        !! Returns .false. if H is not to be changed (the step is finished),
-        !! and .true. if YH was rescaled to a new H (and maybe order);
-        !! then the step is retried after a failure (IREDO /= 0).
-        real(wp) :: exsm, rhsm
-        integer :: i
-        exsm = 1.0_wp/me%dls1%l
-        rhsm = 1.0_wp/(1.2_wp*dsm**exsm+0.0000012_wp)
-        rhdn = 0.0_wp
-        if ( me%dls1%nq/=1 ) then
-            ddn = dvnorm(me%dls1%n,Yh(1,me%dls1%l),Ewt)/me%dls1%tesco(1,me%dls1%nq)
-            exdn = 1.0_wp/me%dls1%nq
-            rhdn = 1.0_wp/(1.3_wp*ddn**exdn+0.0000013_wp)
-        end if
-        if ( rhsm>=rhup .and. rhsm>=rhdn ) then
-            ! the same order
-            newq = me%dls1%nq
-            rh = rhsm
-        elseif ( .not.(rhsm>=rhup) .and. rhup>rhdn ) then
-            ! one order higher: only if H can be increased by at least 1.1
-            newq = me%dls1%l
-            rh = rhup
-            if ( rh<1.1_wp ) then
-                me%dls1%ialth = 3
-                retry = .false.
-                return
-            end if
-            r = me%dls1%el(me%dls1%l)/me%dls1%l
-            do i = 1, me%dls1%n
-                Yh(i,newq+1) = Acor(i)*r
-            end do
-            call new_order()
-            retry = .true.
-            return
-        else
-            ! one order lower
-            newq = me%dls1%nq - 1
-            rh = rhdn
-            if ( me%dls1%kflag<0 .and. rh>1.0_wp ) rh = 1.0_wp
-        end if
-        ! (same order, or one lower:) change H only if by a factor of at least
-        ! 1.1 after a success; after two failures, by at most 0.2
-        if ( (me%dls1%kflag==0) .and. (rh<1.1_wp) ) then
-            me%dls1%ialth = 3
-            retry = .false.
-            return
-        end if
-        if ( me%dls1%kflag<=-2 ) rh = min(rh,0.2_wp)
-        if ( newq==me%dls1%nq ) then
-            rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-            call rescale()
-        else
-            call new_order()
-        end if
-        retry = .true.
-    end function new_order_and_step
-
-    subroutine new_order()
-        !! change to the order NEWQ, and rescale YH for the new H
-        me%dls1%nq = newq
-        me%dls1%l = me%dls1%nq + 1
-        call set_coefficients()
-        rh = max(rh,me%dls1%hmin/abs(me%dls1%h))
-        call rescale()
-    end subroutine new_order
-
-    subroutine finish()
-        !! successful return: ACOR is scaled by 1/TESCO(2,NQU) for the
-        !! error estimate
-        integer :: i
-        r = 1.0_wp/me%dls1%tesco(2,me%dls1%nqu)
-        do i = 1, me%dls1%n
-            Acor(i) = Acor(i)*r
-        end do
-        me%dls1%hold = me%dls1%h
-        me%dls1%jstart = 1
-    end subroutine finish
 
 end subroutine dstoka
 

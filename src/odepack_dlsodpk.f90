@@ -9,9 +9,14 @@ use odepack_sparse
 use odepack_state
 use odepack_norms
 use odepack_core
+use odepack_driver_common
 implicit none
 private
-public :: dlsodpk
+public :: dlsodpk, dlsodpk_common
+public :: VARIANT_DLSODPK, VARIANT_DLSODKR
+
+integer, parameter :: VARIANT_DLSODPK = 1  !! `dlsodpk_common` as DLSODPK
+integer, parameter :: VARIANT_DLSODKR = 2  !! `dlsodpk_common` as DLSODKR (with root finding)
 
 contains
 
@@ -1322,7 +1327,6 @@ contains
 recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
-    logical :: first_step   !! the first step of the problem (ISTATE = 1)
     real(wp), dimension(*) :: Y                 !! a real array for the vector of dependent variables, of
                                                 !! length NEQ or more.  Used for both input and output on the
                                                 !! first call (ISTATE = 1), and only for output on other
@@ -1332,11 +1336,6 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
     real(wp), dimension(*), intent(in) :: Rtol   !! a relative error tolerance parameter, either a scalar or
                                                  !! an array of length NEQ.  See the description under ATOL.
                                                  !! Input only.
-    real(wp) :: atoli, avdim, ayi, big, ewti, h0, hmax, hmx, rcfl, rcfn, rh, rtoli, size, sum, tcrit, tdist, tnext ,&
-              & tol, tolsf, tp, w0
-    integer :: i, i1, i2, iflag, imxer, kgo, leniw, leniwk, lenrw, lenwk, lenwm, lf0, liwp, lwp, ncfl0, ncfn0, nli0,   &
-             & nni0, nnid, nstd, nwarn
-    logical :: ihit, lavd, lcfl, lcfn, lwarn
     integer, intent(in) :: Iopt                 !! an integer flag to specify whether or not any optional
                                                 !! inputs are being used on this call.  Input only.
     integer, intent(inout) :: Istate            !! an index used for input and output to specify the state of
@@ -1351,9 +1350,6 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
     integer, intent(in) :: Mf                   !! the method flag.  Used only for input.  The legal values of
                                                 !! MF are 10, 11, 12, 13, 14, 19, 20, 21, 22, 23, 24, and 29.
     integer, intent(inout), dimension(Liw) :: Iwork   !! an integer work array.
-    integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
-    character(60) :: msg
-    integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
     integer, dimension(*) :: Neq                !! the size of the ODE system (number of first order ordinary
                                                 !! differential equations).  Used only for input.  NEQ may be
                                                 !! decreased, but not increased, during the problem.
@@ -1364,20 +1360,95 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                 !! solution y is evaluated (usually the same as TOUT).
     real(wp), intent(in) :: Tout                !! the next value of t at which a computed solution is
                                                 !! desired.  Used only for input.
+    integer :: jroot(1)   !! (no root finding: a placeholder for JROOT)
+
+    call dlsodpk_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf,0,jroot, &
+                        VARIANT_DLSODPK)
+
+end subroutine dlsodpk
+
+!-----------------------------------------------------------------------
+!> The body of DLSODPK and DLSODKR (`variant`): DLSODKR adds root finding
+!! (NG, JROOT), uses DSTOKA for the steps and DLHIN for the initial step
+!! size, and returns the counts NSFI, NJEV and NGE too.
+recursive subroutine dlsodpk_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf,Ng,Jroot,variant)
+
+    class(odepack_class), intent(inout) :: me   !! the solver state
+    integer, intent(in) :: variant              !! the driver: `VARIANT_DLSODPK` or `VARIANT_DLSODKR`
+    logical :: first_step   !! the first step of the problem (ISTATE = 1)
+    real(wp), dimension(*) :: Y                 !! a real array for the vector of dependent variables, of
+                                                !! length NEQ or more.  Used for both input and output on the
+                                                !! first call (ISTATE = 1), and only for output on other
+                                                !! calls.
+    real(wp), dimension(*), intent(in) :: Atol   !! an absolute error tolerance parameter, either a scalar or
+                                                 !! an array of length NEQ.  Input only.
+    real(wp), dimension(*), intent(in) :: Rtol   !! a relative error tolerance parameter, either a scalar or
+                                                 !! an array of length NEQ.  See the description under ATOL.
+                                                 !! Input only.
+    real(wp) :: atoli, avdim, ewti, h0, hmax, rcfl, rcfn, rh, rtoli, tcrit, &
+              & tolsf, tp
+    integer :: i, i1, ier, imxer, irfp, irt, kgo, leniw, leniwk, lenrw, lenwk, lenwm, lenyh, lf0, liwp, &
+             & lwp, lyhnew, ncfl0, ncfn0, niter, nli0, nni0, nnid, nstd, nwarn
+    integer :: psol_error   !! the error number of the message for an error return from PSOL
+    logical :: h_cut   !! H was cut so as not to pass TCRIT
+    logical :: ihit, lavd, lcfl, lcfn, lwarn
+    integer, intent(in) :: Iopt                 !! an integer flag to specify whether or not any optional
+                                                !! inputs are being used on this call.  Input only.
+    integer, intent(inout) :: Istate            !! an index used for input and output to specify the state of
+                                                !! the calculation.
+    integer, intent(in) :: Itask                !! an index specifying the task to be performed.  Input only.
+    integer, intent(in) :: Itol                 !! an indicator for the type of error control.  See the
+                                                !! description under ATOL.  Used only for input.
+    integer, intent(in) :: Liw                  !! the length of the array IWORK, as declared by the user.
+                                                !! (This will be checked by the solver.)
+    integer, intent(in) :: Lrw                  !! the length of the array RWORK, as declared by the user.
+                                                !! (This will be checked by the solver.)
+    integer, intent(in) :: Mf                   !! the method flag.  Used only for input.  The legal values of
+                                                !! MF are 10, 11, 12, 13, 14, 19, 20, 21, 22, 23, 24, and 29.
+    integer, intent(in) :: Ng                   !! number of constraint functions g(i) (DLSODKR; 0 for
+                                                !! DLSODPK).
+    integer, intent(inout), dimension(Liw) :: Iwork   !! an integer work array.
+    integer, dimension(*) :: Neq                !! the size of the ODE system (number of first order ordinary
+                                                !! differential equations).  Used only for input.  NEQ may be
+                                                !! decreased, but not increased, during the problem.
+    integer, intent(inout) :: Jroot(*)          !! integer array of length NG (DLSODKR).  Used only for
+                                                !! output.  On a return with ISTATE = 3 (one or more roots
+                                                !! found), JROOT(i) = 1 if g(i) has a root at t, or
+                                                !! JROOT(i) = 0 if not.
+    integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
+    character(60) :: msg
+    character(7) :: name   !! the name of the driver, for the messages
+    integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
+    real(wp), intent(inout), dimension(Lrw) :: Rwork   !! a real working array (double precision).
+    real(wp), intent(inout) :: T                !! the independent variable.  On input, T is used only on the
+                                                !! first call, as the initial point of the integration.  On
+                                                !! output, after each call, T is the value at which a computed
+                                                !! solution y is evaluated (usually the same as TOUT).
+    real(wp), intent(in) :: Tout                !! the next value of t at which a computed solution is
+                                                !! desired.  Used only for input.
     !
     ! -----------------------------------------------------------------------
-    !  The following two internal Common blocks contain
+    !  The following internal Common blocks contain
     !  (a) variables which are local to any subroutine but whose values must
     !      be preserved between calls to the routine ("own" variables), and
     !  (b) variables which are communicated between subroutines.
-    !  The block DLS001 is declared in subroutines DLSODPK, DINTDY, DSTODPK,
-    !  DSOLPK, and DATV.
-    !  The block DLPK01 is declared in subroutines DLSODPK, DSTODPK, DPKSET,
-    !  and DSOLPK.
+    !  The block DLS001 is declared in subroutines DLSODPK, DLSODKR, DINTDY,
+    !  DSTODPK, DSTOKA, DSOLPK, and DATV.
+    !  The block DLS002 is declared in subroutines DLSODKR and DSTOKA.
+    !  The block DLSR01 is declared in subroutines DLSODKR, DRCHEK, DROOTS.
+    !  The block DLPK01 is declared in subroutines DLSODPK, DLSODKR, DSTODPK,
+    !  DSTOKA, DPKSET, DSETPK, and DSOLPK.
     !  Groups of variables are replaced by dummy arrays in the Common
     !  declarations in routines where those variables are not used.
     ! -----------------------------------------------------------------------
     !
+    if ( variant==VARIANT_DLSODKR ) then
+        name = 'DLSODKR'
+        psol_error = 206
+    else
+        name = 'DLSODPK'
+        psol_error = 205
+    end if
     ihit = .false.
     ! -----------------------------------------------------------------------
     !  Block A.
@@ -1387,6 +1458,10 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
     !  not yet been done, an error return occurs.
     !  If ISTATE = 1 and TOUT = T, return immediately.
     ! -----------------------------------------------------------------------
+    if ( variant==VARIANT_DLSODKR ) then
+        if (ng.ne.0) jroot(:ng) = 0
+    end if
+
     first_step = .false.
     if ( Istate<1 .or. Istate>3 ) then
         ! -----------------------------------------------------------------------
@@ -1396,28 +1471,33 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
         !  First the error message routine is called.  If the illegal input
         !  is a negative ISTATE, the run is aborted (apparent infinite loop).
         ! -----------------------------------------------------------------------
-        msg = 'DLSODPK-  ISTATE(=I1) illegal.'
+        msg = name//'-  ISTATE(=I1) illegal.'
         call me%xerrwd(msg,30,1,0,1,Istate,0,0,0.0_wp,0.0_wp)
         if ( Istate>=0 ) then
             call illegal_input()
             return
         end if
         !
-        msg = 'DLSODPK-  Run aborted.. apparent infinite loop.   '
+        msg = name//'-  Run aborted.. apparent infinite loop.   '
         call me%xerrwd(msg,50,303,2,0,0,0,0,0.0_wp,0.0_wp)
         return
     else
         if ( Itask<1 .or. Itask>5 ) then
-            msg = 'DLSODPK-  ITASK (=I1) illegal.'
+            msg = name//'-  ITASK (=I1) illegal.'
             call me%xerrwd(msg,30,2,0,1,Itask,0,0,0.0_wp,0.0_wp)
             call illegal_input()
             return
         else
+            if ( variant==VARIANT_DLSODKR ) me%dlsr%itaskc = Itask
             if ( Istate==1 ) then
                 me%dls1%init = 0
                 if ( Tout==T ) return
             elseif ( me%dls1%init==0 ) then
-                msg = 'DLSODPK-  ISTATE.gt.1 but DLSODPK not initialized.'
+                if ( variant==VARIANT_DLSODKR ) then
+                    msg = name//'- ISTATE.gt.1 but '//name//' not initialized. '
+                else
+                    msg = name//'-  ISTATE.gt.1 but '//name//' not initialized.'
+                end if
                 call me%xerrwd(msg,50,3,0,0,0,0,0,0.0_wp,0.0_wp)
                 call illegal_input()
                 return
@@ -1429,17 +1509,18 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 !  or for a continuation call with parameter changes (ISTATE = 3).
                 !  It contains checking of all inputs and various initializations.
                 !
-                !  First check legality of the non-optional inputs NEQ, ITOL, IOPT, MF.
+                !  First check legality of the non-optional inputs NEQ, ITOL, IOPT, MF,
+                !  and (DLSODKR) NG.
                 ! -----------------------------------------------------------------------
                 if ( Neq(1)<=0 ) then
-                    msg = 'DLSODPK-  NEQ (=I1) .lt. 1    '
+                    msg = name//'-  NEQ (=I1) .lt. 1    '
                     call me%xerrwd(msg,30,4,0,1,Neq(1),0,0,0.0_wp,0.0_wp)
                     call illegal_input()
                     return
                 else
                     if ( Istate/=1 ) then
                         if ( Neq(1)>me%dls1%n ) then
-                            msg = 'DLSODPK-  ISTATE = 3 and NEQ increased (I1 to I2).'
+                            msg = name//'-  ISTATE = 3 and NEQ increased (I1 to I2).'
                             call me%xerrwd(msg,50,5,0,2,me%dls1%n,Neq(1),0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
@@ -1447,12 +1528,12 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                     end if
                     me%dls1%n = Neq(1)
                     if ( Itol<1 .or. Itol>4 ) then
-                        msg = 'DLSODPK-  ITOL (=I1) illegal. '
+                        msg = name//'-  ITOL (=I1) illegal. '
                         call me%xerrwd(msg,30,6,0,1,Itol,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
                     elseif ( Iopt<0 .or. Iopt>1 ) then
-                        msg = 'DLSODPK-  IOPT (=I1) illegal. '
+                        msg = name//'-  IOPT (=I1) illegal. '
                         call me%xerrwd(msg,30,7,0,1,Iopt,0,0,0.0_wp,0.0_wp)
                         call illegal_input()
                         return
@@ -1474,11 +1555,30 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         if ( me%dls1%miter>=1 ) me%dlpk%jpre = Iwork(3)
                         me%dlpk%jacflg = 0
                         if ( me%dls1%miter>=1 ) me%dlpk%jacflg = Iwork(4)
+                        if ( variant==VARIANT_DLSODKR ) then
+                            if ( Ng<0 ) then
+                                msg = name//'-  NG (=I1) .lt. 0     '
+                                call me%xerrwd(msg,30,30,0,1,Ng,0,0,0.0_wp,0.0_wp)
+                                call illegal_input()
+                                return
+                            end if
+                            if ( Istate/=1 ) then
+                                if ( me%dlsr%irfnd==0 .and. Ng/=me%dlsr%ngc ) then
+                                    msg = name//'-  NG changed (from I1 to I2) illegally,   '
+                                    call me%xerrwd(msg,50,31,0,0,0,0,0,0.0_wp,0.0_wp)
+                                    msg = '      i.e. not immediately after a root was found.'
+                                    call me%xerrwd(msg,50,31,0,2,me%dlsr%ngc,Ng,0,0.0_wp,0.0_wp)
+                                    call illegal_input()
+                                    return
+                                end if
+                            end if
+                            me%dlsr%ngc = Ng
+                        end if
                         !  Next process and check the optional inputs. --------------------------
                         if ( Iopt==1 ) then
                             me%dls1%maxord = Iwork(5)
                             if ( me%dls1%maxord<0 ) then
-                                msg = 'DLSODPK-  MAXORD (=I1) .lt. 0 '
+                                msg = name//'-  MAXORD (=I1) .lt. 0 '
                                 call me%xerrwd(msg,30,11,0,1,me%dls1%maxord,0,0,0.0_wp,0.0_wp)
                                 call illegal_input()
                                 return
@@ -1487,7 +1587,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 me%dls1%maxord = min(me%dls1%maxord,mord(me%dls1%meth))
                                 me%dls1%mxstep = Iwork(6)
                                 if ( me%dls1%mxstep<0 ) then
-                                    msg = 'DLSODPK-  MXSTEP (=I1) .lt. 0 '
+                                    msg = name//'-  MXSTEP (=I1) .lt. 0 '
                                     call me%xerrwd(msg,30,12,0,1,me%dls1%mxstep,0,0,0.0_wp,0.0_wp)
                                     call illegal_input()
                                     return
@@ -1495,7 +1595,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     if ( me%dls1%mxstep==0 ) me%dls1%mxstep = mxstp0
                                     me%dls1%mxhnil = Iwork(7)
                                     if ( me%dls1%mxhnil<0 ) then
-                                        msg = 'DLSODPK-  MXHNIL (=I1) .lt. 0 '
+                                        msg = name//'-  MXHNIL (=I1) .lt. 0 '
                                         call me%xerrwd(msg,30,13,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
                                         call illegal_input()
                                         return
@@ -1504,7 +1604,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         if ( Istate==1 ) then
                                             h0 = Rwork(5)
                                             if ( (Tout-T)*h0<0.0_wp ) then
-                                                msg = 'DLSODPK-  TOUT (=R1) behind T (=R2)     '
+                                                msg = name//'-  TOUT (=R1) behind T (=R2)     '
                                                 call me%xerrwd(msg,40,14,0,0,0,0,2,Tout,T)
                                                 msg = '      Integration direction is given by H0 (=R1)  '
                                                 call me%xerrwd(msg,50,14,0,0,0,0,1,h0,0.0_wp)
@@ -1514,7 +1614,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         end if
                                         hmax = Rwork(6)
                                         if ( hmax<0.0_wp ) then
-                                            msg = 'DLSODPK-  HMAX (=R1) .lt. 0.0 '
+                                            msg = name//'-  HMAX (=R1) .lt. 0.0 '
                                             call me%xerrwd(msg,30,15,0,0,0,0,1,hmax,0.0_wp)
                                             call illegal_input()
                                             return
@@ -1523,7 +1623,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                             if ( hmax>0.0_wp ) me%dls1%hmxi = 1.0_wp/hmax
                                             me%dls1%hmin = Rwork(7)
                                             if ( me%dls1%hmin<0.0_wp ) then
-                                                msg = 'DLSODPK-  HMIN (=R1) .lt. 0.0 '
+                                                msg = name//'-  HMIN (=R1) .lt. 0.0 '
                                                 call me%xerrwd(msg,30,16,0,0,0,0,1,me%dls1%hmin,0.0_wp)
                                                 call illegal_input()
                                                 return
@@ -1555,17 +1655,37 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         !  Set work array pointers and check lengths LRW and LIW.
                         !  Pointers to segments of RWORK and IWORK are named by prefixing L to
                         !  the name of the segment.  E.g., the segment YH starts at RWORK(LYH).
-                        !  RWORK segments (in order) are denoted  YH, WM, EWT, SAVF, SAVX, ACOR.
+                        !  RWORK segments (in order) are denoted  (DLSODKR: G0, G1, GX,) YH, WM,
+                        !  EWT, SAVF, SAVX, ACOR.
                         ! -----------------------------------------------------------------------
-                        me%dls1%lyh = 21
-                        if ( Istate==1 ) me%dls1%nyh = me%dls1%n
+                        if ( variant==VARIANT_DLSODKR ) then
+                            if ( Istate==1 ) me%dls1%nyh = me%dls1%n
+                            me%dlsr%lg0 = 21
+                            me%dlsr%lg1 = me%dlsr%lg0 + Ng
+                            me%dlsr%lgx = me%dlsr%lg1 + Ng
+                            lyhnew = me%dlsr%lgx + Ng
+                            if ( Istate==1 ) me%dls1%lyh = lyhnew
+                            if ( lyhnew/=me%dls1%lyh ) then
+                                !  If ISTATE = 3 and NG was changed, shift YH to its new location. ------
+                                lenyh = me%dls1%l*me%dls1%nyh
+                                if ( Lrw>=lyhnew-1+lenyh ) then
+                                    i1 = 1
+                                    if ( lyhnew>me%dls1%lyh ) i1 = -1
+                                    !X!call dcopy(lenyh,Rwork(dls1%lyh),i1,Rwork(lyhnew),i1)
+                                    Rwork(lyhnew:lyhnew+lenyh-1:i1) = Rwork(me%dls1%lyh:me%dls1%lyh+lenyh-1:i1) !X!
+                                    me%dls1%lyh = lyhnew
+                                end if
+                            end if
+                        else
+                            me%dls1%lyh = 21
+                            if ( Istate==1 ) me%dls1%nyh = me%dls1%n
+                        end if
                         me%dls1%lwm = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh
                         if ( me%dls1%miter==0 ) lenwk = 0
                         if ( me%dls1%miter==1 ) lenwk = me%dls1%n*(me%dlpk%maxl+2) + me%dlpk%maxl*me%dlpk%maxl
                         if ( me%dls1%miter==2 ) lenwk = me%dls1%n*(me%dlpk%maxl+2+min(1, &
-                                                                                      me%dlpk%maxl-me%dlpk%kmp)) + (me%dlpk%maxl+ &
-                                                                                                                    3)* &
-                                                        me%dlpk%maxl + 1
+                                                                                      me%dlpk%maxl-me%dlpk%kmp)) + &
+                                                        (me%dlpk%maxl+3)*me%dlpk%maxl + 1
                         if ( me%dls1%miter==3 .or. me%dls1%miter==4 ) lenwk = 5*me%dls1%n
                         if ( me%dls1%miter==9 ) lenwk = 2*me%dls1%n
                         lwp = 0
@@ -1588,12 +1708,12 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         me%dlpk%lociwp = leniwk + 1
                         Iwork(18) = leniw
                         if ( lenrw>Lrw ) then
-                            msg = 'DLSODPK-  RWORK length needed, LENRW(=I1), exceeds LRW(=I2) '
+                            msg = name//'-  RWORK length needed, LENRW(=I1), exceeds LRW(=I2) '
                             call me%xerrwd(msg,60,17,0,2,lenrw,Lrw,0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
                         elseif ( leniw>Liw ) then
-                            msg = 'DLSODPK-  IWORK length needed, LENIW(=I1), exceeds LIW(=I2) '
+                            msg = name//'-  IWORK length needed, LENIW(=I1), exceeds LIW(=I2) '
                             call me%xerrwd(msg,60,18,0,2,leniw,Liw,0,0.0_wp,0.0_wp)
                             call illegal_input()
                             return
@@ -1605,12 +1725,12 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 if ( Itol>=3 ) rtoli = Rtol(i)
                                 if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
                                 if ( rtoli<0.0_wp ) then
-                                    msg = 'DLSODPK-  RTOL(I1) is R1 .lt. 0.0       '
+                                    msg = name//'-  RTOL(I1) is R1 .lt. 0.0       '
                                     call me%xerrwd(msg,40,19,0,1,i,0,1,rtoli,0.0_wp)
                                     call illegal_input()
                                     return
                                 elseif ( atoli<0.0_wp ) then
-                                    msg = 'DLSODPK-  ATOL(I1) is R1 .lt. 0.0       '
+                                    msg = name//'-  ATOL(I1) is R1 .lt. 0.0       '
                                     call me%xerrwd(msg,40,20,0,1,i,0,1,atoli,0.0_wp)
                                     call illegal_input()
                                     return
@@ -1658,6 +1778,10 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 me%dlpk%nps = 0
                                 me%dlpk%ncfn = 0
                                 me%dlpk%ncfl = 0
+                                if ( variant==VARIANT_DLSODKR ) then
+                                    me%dls%nsfi = 0
+                                    me%dls%njev = 0
+                                end if
                                 !  Initial call to F.  (LF0 points to YH(*,2).) -------------------------
                                 lf0 = me%dls1%lyh + me%dls1%nyh
                                 call me%call_ode_f(Neq,T,Y,Rwork(lf0))
@@ -1669,64 +1793,39 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 !  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------
                                 me%dls1%nq = 1
                                 me%dls1%h = 1.0_wp
-                                call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
-                                do i = 1, me%dls1%n
-                                    if ( Rwork(i+me%dls1%lewt-1)<=0.0_wp ) then
-                                        ewti = Rwork(me%dls1%lewt+i-1)
-                                        msg = 'DLSODPK-  EWT(I1) is R1 .le. 0.0        '
-                                        call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
-                                        call illegal_input()
-                                        return
-                                    else
-                                        Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
+                                i = update_ewt(me,Itol,Rtol,Atol,Rwork)
+                                if ( i/=0 ) then
+                                    ewti = Rwork(me%dls1%lewt+i-1)
+                                    msg = name//'-  EWT(I1) is R1 .le. 0.0        '
+                                    call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
+                                    call illegal_input()
+                                    return
+                                end if
+                                if ( variant==VARIANT_DLSODKR ) then
+                                    if ( h0==0.0_wp ) then
+                                        !  Call DLHIN to set initial step size H0 to be attempted. --------------
+                                        call dlhin(me,Neq,me%dls1%n,T,Rwork(me%dls1%lyh),Rwork(lf0),Tout,me%dls1%uround, &
+                                                   Rwork(me%dls1%lewt),Itol,Atol,Y,     &
+                                                 & Rwork(me%dls1%lacor),h0,niter,ier)
+                                        me%dls1%nfe = me%dls1%nfe + niter
+                                        if ( ier/=0 ) then
+                                            msg = name//'- TOUT(=R1) too close to T(=R2) to start integration.'
+                                            call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
+                                            call illegal_input()
+                                            return
+                                        end if
                                     end if
-                                end do
-                                ! -----------------------------------------------------------------------
-                                !  The coding below computes the step size, H0, to be attempted on the
-                                !  first step, unless the user has supplied a value for this.
-                                !  First check that TOUT - T differs significantly from zero.
-                                !  A scalar tolerance quantity TOL is computed, as MAX(RTOL(i))
-                                !  if this is positive, or MAX(ATOL(i)/ABS(Y(i))) otherwise, adjusted
-                                !  so as to be between 100*UROUND and 1.0E-3.
-                                !  Then the computed value H0 is given by..
-                                !                                       NEQ
-                                !    H0**2 = TOL / ( w0**-2 + (1/NEQ) * Sum ( f(i)/ywt(i) )**2  )
-                                !                                        1
-                                !  where   w0     = MAX ( ABS(T), ABS(TOUT) ),
-                                !          f(i)   = i-th component of initial value of f,
-                                !          ywt(i) = EWT(i)/TOL  (a weight for y(i)).
-                                !  The sign of H0 is inferred from the initial values of TOUT and T.
-                                ! -----------------------------------------------------------------------
-                                if ( h0==0.0_wp ) then
-                                    tdist = abs(Tout-T)
-                                    w0 = max(abs(T),abs(Tout))
-                                    if ( tdist<2.0_wp*me%dls1%uround*w0 ) then
-                                        msg = 'DLSODPK- TOUT(=R1) too close to T(=R2) to start integration.'
-                                        call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
-                                        call illegal_input()
-                                        return
-                                    else
-                                        tol = Rtol(1)
-                                        if ( Itol>2 ) then
-                                            do i = 1, me%dls1%n
-                                                tol = max(tol,Rtol(i))
-                                            end do
+                                else
+                                    !  The step size H0 to be attempted on the first step, unless the user has
+                                    !  supplied a value for this (initial_step_size). -----------------------
+                                    if ( h0==0.0_wp ) then
+                                        if ( .not.initial_step_size(me,Itol,Rtol,Atol,Y,T,Tout,Rwork(lf0),Rwork(me%dls1%lewt), &
+                                                                    .false.,h0) ) then
+                                            msg = name//'- TOUT(=R1) too close to T(=R2) to start integration.'
+                                            call me%xerrwd(msg,60,22,0,0,0,0,2,Tout,T)
+                                            call illegal_input()
+                                            return
                                         end if
-                                        if ( tol<=0.0_wp ) then
-                                            atoli = Atol(1)
-                                            do i = 1, me%dls1%n
-                                                if ( Itol==2 .or. Itol==4 ) atoli = Atol(i)
-                                                ayi = abs(Y(i))
-                                                if ( ayi/=0.0_wp ) tol = max(tol,atoli/ayi)
-                                            end do
-                                        end if
-                                        tol = max(tol,100.0_wp*me%dls1%uround)
-                                        tol = min(tol,0.001_wp)
-                                        sum = dvnorm(me%dls1%n,Rwork(lf0),Rwork(me%dls1%lewt))
-                                        sum = 1.0_wp/(tol*w0*w0) + tol*sum**2
-                                        h0 = 1.0_wp/sqrt(sum)
-                                        h0 = min(h0,tdist)
-                                        h0 = sign(h0,Tout-T)
                                     end if
                                 end if
                                 !  Adjust H0 if necessary to meet HMAX bound. ---------------------------
@@ -1738,8 +1837,26 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                     Rwork(i+lf0-1) = h0*Rwork(i+lf0-1)
                                 end do
                                 first_step = .true.   ! (skip Block D, and the EWT update before the first step)
+                                if ( variant==VARIANT_DLSODKR ) then
+                                    !  Check for a zero of g at T. ------------------------------------------
+                                    me%dlsr%irfnd = 0
+                                    me%dlsr%toutc = Tout
+                                    if ( me%dlsr%ngc/=0 ) then
+                                        call drchek(me,1,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0), &
+                                                    Rwork(me%dlsr%lg1),Rwork(me%dlsr%lgx),Jroot,irt)
+                                        if ( irt/=0 ) then   ! (a root at the initial point)
+                                            msg = name//'-  One or more components of g has a root  '
+                                            call me%xerrwd(msg,50,32,0,0,0,0,0,0.0_wp,0.0_wp)
+                                            msg = '      too near to the initial point.    '
+                                            call me%xerrwd(msg,40,32,0,0,0,0,0,0.0_wp,0.0_wp)
+                                            call illegal_input()
+                                            return
+                                        end if
+                                    end if
+                                end if
                             else
-                                !  If ISTATE = 3, set flag to signal parameter changes to DSTODPK. ------
+                                !  If ISTATE = 3, set flag to signal parameter changes to DSTODPK
+                                !  (DSTOKA). ------------------------------------------------------------
                                 me%dls1%jstart = -1
                                 if ( me%dls1%nq>me%dls1%maxord ) then
                                     !  MAXORD was reduced below NQ.  Copy YH(*,MAXORD+2) into SAVF. ---------
@@ -1747,16 +1864,8 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                         Rwork(i+me%dls1%lsavf-1) = Rwork(i+me%dls1%lwm-1)
                                     end do
                                 end if
-                                if ( me%dls1%n/=me%dls1%nyh ) then
-                                    !  NEQ was reduced.  Zero part of YH to avoid undefined references. -----
-                                    i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
-                                    i2 = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh - 1
-                                    if ( i1<=i2 ) then
-                                        do i = i1, i2
-                                            Rwork(i) = 0.0_wp
-                                        end do
-                                    end if
-                                end if
+                                !  If NEQ was reduced, zero part of YH to avoid undefined references. --
+                                call zero_yh_beyond_order(me,Rwork)
                             end if
                         end if
                     end if
@@ -1767,87 +1876,70 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
         !  Block D.
         !  The next code block is for continuation calls only (ISTATE = 2 or 3)
         !  and is to check stop conditions before taking a step.
+        !  In DLSODKR, first DRCHEK is called to check for a root within the
+        !  last step taken, other than the last root found there, if any.
+        !  If ITASK = 2 or 5, and y(TN) has not yet been returned to the user
+        !  because of an intervening root, return through Block G.
         ! -----------------------------------------------------------------------
         if ( .not.first_step ) then
-            BLOCKD: block
-                me%dls1%nslast = me%dls1%nst
-                nli0 = me%dlpk%nli
-                nni0 = me%dlpk%nni
-                ncfn0 = me%dlpk%ncfn
-                ncfl0 = me%dlpk%ncfl
-                nwarn = 0
-                select case (Itask)
-                case (2)
-                    exit BLOCKD
-                case (3)
-                    tp = me%dls1%tn - me%dls1%hu*(1.0_wp+100.0_wp*me%dls1%uround)
-                    if ( (tp-Tout)*me%dls1%h>0.0_wp ) then
-                        msg = 'DLSODPK-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2) '
-                        call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
-                        call illegal_input()
-                        return
-                    else
-                        if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0_wp ) then
-                            call return_at_tn()
-                            return
-                        end if
-                        exit BLOCKD
-                    end if
-                case (4)
-                    tcrit = Rwork(1)
-                    if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0_wp ) then
-                        call tcrit_behind_tcur()
+            me%dls1%nslast = me%dls1%nst
+            !
+            if ( variant==VARIANT_DLSODKR ) then
+                irfp = me%dlsr%irfnd
+                if ( me%dlsr%ngc/=0 ) then
+                    if ( Itask==1 .or. Itask==4 ) me%dlsr%toutc = Tout
+                    call drchek(me,2,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1), &
+                                Rwork(me%dlsr%lgx),Jroot,irt)
+                    if ( irt==1 ) then
+                        me%dlsr%irfnd = 1
+                        Istate = 3
+                        T = me%dlsr%t0
+                        call return_outputs()
                         return
                     end if
-                    if ( (tcrit-Tout)*me%dls1%h<0.0_wp ) then
-                        call tcrit_behind_tout()
-                        return
-                    end if
-                    if ( (me%dls1%tn-Tout)*me%dls1%h>=0.0_wp ) then
-                        call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
-                        if ( iflag/=0 ) then
-                            call trouble_in_dintdy()
-                            return
-                        end if
-                        T = Tout
-                        call return_ok()
-                        return
-                    end if
-                case (5)
-                    tcrit = Rwork(1)
-                    if ( (me%dls1%tn-tcrit)*me%dls1%h>0.0_wp ) then
-                        call tcrit_behind_tcur()
-                        return
-                    end if
-                case default
-                    if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) exit BLOCKD
-                    call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
-                    if ( iflag/=0 ) then
-                        call trouble_in_dintdy()
-                        return
-                    end if
-                    T = Tout
-                    call return_ok()
-                    return
-                endselect
-                hmx = abs(me%dls1%tn) + abs(me%dls1%h)
-                ihit = abs(me%dls1%tn-tcrit)<=100.0_wp*me%dls1%uround*hmx
-                if ( ihit ) then
+                end if
+                me%dlsr%irfnd = 0
+                if ( irfp==1 .and. me%dlsr%tlast/=me%dls1%tn .and. Itask==2 ) then
                     call return_at_tn()
                     return
                 end if
-                tnext = me%dls1%tn + me%dls1%h*(1.0_wp+4.0_wp*me%dls1%uround)
-                if ( (tnext-tcrit)*me%dls1%h>0.0_wp ) then
-                    me%dls1%h = (tcrit-me%dls1%tn)*(1.0_wp-4.0_wp*me%dls1%uround)
-                    if ( Istate==2 ) me%dls1%jstart = -2
-                end if
-            end block BLOCKD
+            end if
+            !
+            nli0 = me%dlpk%nli
+            nni0 = me%dlpk%nni
+            ncfn0 = me%dlpk%ncfn
+            ncfl0 = me%dlpk%ncfl
+            nwarn = 0
+            select case (stop_before_step(me,Itask,Tout,Rwork,Y,T,tcrit,ihit,tp,h_cut, &
+                                          variant==VARIANT_DLSODKR .and. irfp==1 .and. me%dlsr%tlast/=me%dls1%tn))
+            case (STOP_AT_TN)
+                call return_at_tn()
+                return
+            case (STOP_AT_TOUT)
+                call return_ok()
+                return
+            case (STOP_TOUT_BEHIND_TCUR)
+                msg = name//'-  ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2) '
+                call me%xerrwd(msg,60,23,0,1,Itask,0,2,Tout,tp)
+                call illegal_input()
+                return
+            case (STOP_TCRIT_BEHIND_TCUR)
+                call tcrit_behind_tcur()
+                return
+            case (STOP_TCRIT_BEHIND_TOUT)
+                call tcrit_behind_tout()
+                return
+            case (STOP_DINTDY_FAILED)
+                call trouble_in_dintdy()
+                return
+            end select
+            if ( h_cut .and. Istate==2 ) me%dls1%jstart = -2
         end if   ! (.not.first_step)
     end if
     ! -----------------------------------------------------------------------
     !  Block E.
     !  The next block is normally executed for all calls and contains
-    !  the call to the one-step core integrator DSTODPK.
+    !  the call to the one-step core integrator DSTODPK (DSTOKA).
     !
     !  This is a looping point for the integration steps.
     !
@@ -1868,7 +1960,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 !  The optional outputs are loaded into the work arrays before returning.
                 ! -----------------------------------------------------------------------
                 !  The maximum number of steps was taken before reaching TOUT. ----------
-                msg = 'DLSODPK-  At current T (=R1), MXSTEP (=I1) steps  '
+                msg = name//'-  At current T (=R1), MXSTEP (=I1) steps  '
                 call me%xerrwd(msg,50,201,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      taken on this call before reaching TOUT     '
                 call me%xerrwd(msg,50,201,0,1,me%dls1%mxstep,0,1,me%dls1%tn,0.0_wp)
@@ -1890,7 +1982,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         nwarn = nwarn + 1
                         if ( nwarn<=10 ) then
                             if ( lavd ) then
-                                msg = 'DLSODPK- Warning. Poor iterative algorithm performance seen '
+                                msg = name//'- Warning. Poor iterative algorithm performance seen '
                                 call me%xerrwd(msg,60,111,0,0,0,0,0,0.0_wp,0.0_wp)
                             end if
                             if ( lavd ) then
@@ -1898,7 +1990,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 call me%xerrwd(msg,60,111,0,0,0,0,2,me%dls1%tn,avdim)
                             end if
                             if ( lcfn ) then
-                                msg = 'DLSODPK- Warning. Poor iterative algorithm performance seen '
+                                msg = name//'- Warning. Poor iterative algorithm performance seen '
                                 call me%xerrwd(msg,60,112,0,0,0,0,0,0.0_wp,0.0_wp)
                             end if
                             if ( lcfn ) then
@@ -1906,7 +1998,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                 call me%xerrwd(msg,60,112,0,0,0,0,2,me%dls1%tn,rcfn)
                             end if
                             if ( lcfl ) then
-                                msg = 'DLSODPK- Warning. Poor iterative algorithm performance seen '
+                                msg = name//'- Warning. Poor iterative algorithm performance seen '
                                 call me%xerrwd(msg,60,113,0,0,0,0,0,0.0_wp,0.0_wp)
                             end if
                             if ( lcfl ) then
@@ -1916,20 +2008,20 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                         end if
                     end if
                 end if
-                call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
-                do i = 1, me%dls1%n
-                    if ( Rwork(i+me%dls1%lewt-1)<=0.0_wp ) then
-                        !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
-                        ewti = Rwork(me%dls1%lewt+i-1)
-                        msg = 'DLSODPK-  At T (=R1), EWT(I1) has become R2.le.0. '
-                        call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
-                        Istate = -6
-                        call error_return()
-                        return
+                i = update_ewt(me,Itol,Rtol,Atol,Rwork)
+                if ( i/=0 ) then
+                    !  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------
+                    ewti = Rwork(me%dls1%lewt+i-1)
+                    if ( variant==VARIANT_DLSODKR ) then
+                        msg = name//'-  At T(=R1), EWT(I1) has become R2 .le. 0.'
                     else
-                        Rwork(i+me%dls1%lewt-1) = 1.0_wp/Rwork(i+me%dls1%lewt-1)
+                        msg = name//'-  At T (=R1), EWT(I1) has become R2.le.0. '
                     end if
-                end do
+                    call me%xerrwd(msg,50,202,0,1,i,0,2,me%dls1%tn,ewti)
+                    Istate = -6
+                    call error_return()
+                    return
+                end if
             end if
         end if
         first_step = .false.
@@ -1938,14 +2030,18 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             if ( (me%dls1%tn+me%dls1%h)==me%dls1%tn ) then
                 me%dls1%nhnil = me%dls1%nhnil + 1
                 if ( me%dls1%nhnil<=me%dls1%mxhnil ) then
-                    msg = 'DLSODPK-  Warning..Internal T(=R1) and H(=R2) are '
+                    if ( variant==VARIANT_DLSODKR ) then
+                        msg = name//'-  Warning.. Internal T(=R1) and H(=R2) are'
+                    else
+                        msg = name//'-  Warning..Internal T(=R1) and H(=R2) are '
+                    end if
                     call me%xerrwd(msg,50,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '      such that in the machine, T + H = T on the next step  '
                     call me%xerrwd(msg,60,101,0,0,0,0,0,0.0_wp,0.0_wp)
                     msg = '     (H = step size). Solver will continue anyway.'
                     call me%xerrwd(msg,50,101,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                     if ( me%dls1%nhnil>=me%dls1%mxhnil ) then
-                        msg = 'DLSODPK-  Above warning has been issued I1 times. '
+                        msg = name//'-  Above warning has been issued I1 times. '
                         call me%xerrwd(msg,50,102,0,0,0,0,0,0.0_wp,0.0_wp)
                         msg = '     It will not be issued again for this problem.'
                         call me%xerrwd(msg,50,102,0,1,me%dls1%mxhnil,0,0,0.0_wp,0.0_wp)
@@ -1954,15 +2050,26 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
             end if
             ! -----------------------------------------------------------------------
             !      CALL DSTODPK(NEQ,Y,YH,NYH,YH,EWT,SAVF,SAVX,ACOR,WM,IWM,f,JAC,PSOL)
+            !  (DSTOKA in DLSODKR)
             ! -----------------------------------------------------------------------
-            call dstodpk(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lewt), &
-                       & Rwork(me%dls1%lsavf),Rwork(me%dlpk%lsavx),                &
-                       & Rwork(me%dls1%lacor),Rwork(me%dls1%lwm),Iwork(me%dls1%liwm))
+            if ( variant==VARIANT_DLSODKR ) then
+                call dstoka(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lewt), &
+                          & Rwork(me%dls1%lsavf),Rwork(me%dlpk%lsavx),Rwork(me%dls1%lacor)&
+                          & ,Rwork(me%dls1%lwm),Iwork(me%dls1%liwm))
+            else
+                call dstodpk(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lewt), &
+                           & Rwork(me%dls1%lsavf),Rwork(me%dlpk%lsavx),                &
+                           & Rwork(me%dls1%lacor),Rwork(me%dls1%lwm),Iwork(me%dls1%liwm))
+            end if
             kgo = 1 - me%dls1%kflag
             select case (kgo)
             case (2)
                 !  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----
-                msg = 'DLSODPK-  At T(=R1), step size H(=R2), the error  '
+                if ( variant==VARIANT_DLSODKR ) then
+                    msg = name//'- At T(=R1) and step size H(=R2), the error'
+                else
+                    msg = name//'-  At T(=R1), step size H(=R2), the error  '
+                end if
                 call me%xerrwd(msg,50,204,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      test failed repeatedly or with ABS(H) = HMIN'
                 call me%xerrwd(msg,50,204,0,0,0,0,2,me%dls1%tn,me%dls1%h)
@@ -1971,21 +2078,26 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 return
             case (3)
                 !  KFLAG = -2.  Convergence failed repeatedly or with ABS(H) = HMIN. ----
-                msg = 'DLSODPK-  At T (=R1) and step size H (=R2), the   '
+                msg = name//'-  At T (=R1) and step size H (=R2), the   '
                 call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      corrector convergence failed repeatedly     '
                 call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      or with ABS(H) = HMIN   '
                 call me%xerrwd(msg,30,205,0,0,0,0,2,me%dls1%tn,me%dls1%h)
                 Istate = -5
-                call compute_imxer()
+                ! (IMXER is set here by DLSODPK only)
+                if ( variant==VARIANT_DLSODKR ) then
+                    call error_return()
+                else
+                    call compute_imxer()
+                end if
                 return
             case (4)
                 !  KFLAG = -3.  Unrecoverable error from PSOL. --------------------------
-                msg = 'DLSODPK-  At T (=R1) an unrecoverable error return'
-                call me%xerrwd(msg,50,205,0,0,0,0,0,0.0_wp,0.0_wp)
+                msg = name//'-  At T (=R1) an unrecoverable error return'
+                call me%xerrwd(msg,50,psol_error,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      was made from Subroutine PSOL     '
-                call me%xerrwd(msg,40,205,0,0,0,0,1,me%dls1%tn,0.0_wp)
+                call me%xerrwd(msg,40,psol_error,0,0,0,0,1,me%dls1%tn,0.0_wp)
                 Istate = -7
                 call error_return()
                 return
@@ -1993,50 +2105,38 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 ! -----------------------------------------------------------------------
                 !  Block F.
                 !  The following block handles the case of a successful return from the
-                !  core integrator (KFLAG = 0).  Test for stop conditions.
+                !  core integrator (KFLAG = 0).
+                !  In DLSODKR, call DRCHEK to check for a root within the last step.
+                !  Then, if no root was found, check for stop conditions.
                 ! -----------------------------------------------------------------------
                 me%dls1%init = 1
-                select case (Itask)
-                case (2)
-                case (3)
-                    !  ITASK = 3.  Jump to exit if TOUT was reached. ------------------------
-                    if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) cycle STEP
-                case (4)
-                    !  ITASK = 4.  See if TOUT or TCRIT was reached.  Adjust H if necessary.
-                    if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) then
-                        hmx = abs(me%dls1%tn) + abs(me%dls1%h)
-                        ihit = abs(me%dls1%tn-tcrit)<=100.0_wp*me%dls1%uround*hmx
-                        if ( .not.(ihit) ) then
-                            tnext = me%dls1%tn + me%dls1%h*(1.0_wp+4.0_wp*me%dls1%uround)
-                            if ( (tnext-tcrit)*me%dls1%h>0.0_wp ) then
-                                me%dls1%h = (tcrit-me%dls1%tn)*(1.0_wp-4.0_wp*me%dls1%uround)
-                                me%dls1%jstart = -2
-                            end if
-                            cycle STEP
+                !
+                if ( variant==VARIANT_DLSODKR ) then
+                    if ( me%dlsr%ngc/=0 ) then
+                        call drchek(me,3,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dlsr%lg0),Rwork(me%dlsr%lg1), &
+                                    Rwork(me%dlsr%lgx),Jroot,irt)
+                        if ( irt==1 ) then
+                            me%dlsr%irfnd = 1
+                            Istate = 3
+                            T = me%dlsr%t0
+                            call return_outputs()
+                            return
                         end if
-                    else
-                        call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
-                        T = Tout
-                        call return_ok()
-                        return
                     end if
-                case (5)
-                    !  ITASK = 5.  see if TCRIT was reached and jump to exit. ---------------
-                    hmx = abs(me%dls1%tn) + abs(me%dls1%h)
-                    ihit = abs(me%dls1%tn-tcrit)<=100.0_wp*me%dls1%uround*hmx
-                case default
-                    !  ITASK = 1.  If TOUT has been reached, interpolate. -------------------
-                    if ( (me%dls1%tn-Tout)*me%dls1%h<0.0_wp ) cycle STEP
-                    call dintdy(me,Tout,0,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
-                    T = Tout
+                end if
+                !
+                select case (stop_after_step(me,Itask,Tout,Rwork,Y,T,tcrit,ihit))
+                case (STOP_CONTINUE)
+                    cycle STEP
+                case (STOP_AT_TOUT)
                     call return_ok()
                     return
-                endselect
+                end select   ! (STOP_AT_TN: Block G)
             endselect
         else
             tolsf = tolsf*2.0_wp
             if ( me%dls1%nst==0 ) then
-                msg = 'DLSODPK-  At start of problem, too much accuracy  '
+                msg = name//'-  At start of problem, too much accuracy  '
                 call me%xerrwd(msg,50,26,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      requested for precision of machine..  See TOLSF (=R1) '
                 call me%xerrwd(msg,60,26,0,0,0,0,1,tolsf,0.0_wp)
@@ -2045,7 +2145,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                 return
             else
                 !  Too much accuracy requested for machine precision. -------------------
-                msg = 'DLSODPK-  At T (=R1), too much accuracy requested '
+                msg = name//'-  At T (=R1), too much accuracy requested '
                 call me%xerrwd(msg,50,203,0,0,0,0,0,0.0_wp,0.0_wp)
                 msg = '      for precision of machine..  See TOLSF (=R2) '
                 call me%xerrwd(msg,50,203,0,0,0,0,2,me%dls1%tn,tolsf)
@@ -2057,7 +2157,8 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
         end if
         ! -----------------------------------------------------------------------
         !  Block G.
-        !  The following block handles all successful returns from DLSODPK.
+        !  The following block handles all successful returns from DLSODPK
+        !  (DLSODKR).
         !  If ITASK .ne. 1, Y is loaded from YH and T is set accordingly.
         !  ISTATE is set to 2, and the optional outputs are loaded into the
         !  work arrays before returning.
@@ -2069,10 +2170,7 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
 contains
 
     subroutine return_at_tn()   ! (label 300)
-        integer :: i
-        do i = 1, me%dls1%n
-            Y(i) = Rwork(i+me%dls1%lyh-1)
-        end do
+        call load_y_from_yh(me,Rwork,Y)
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
             if ( ihit ) T = tcrit
@@ -2082,78 +2180,59 @@ contains
 
     subroutine return_ok()   ! (label 400)
         Istate = 2
-        Rwork(11) = me%dls1%hu
-        Rwork(12) = me%dls1%h
-        Rwork(13) = me%dls1%tn
-        Iwork(11) = me%dls1%nst
-        Iwork(12) = me%dls1%nfe
-        Iwork(13) = me%dls1%nje
-        Iwork(14) = me%dls1%nqu
-        Iwork(15) = me%dls1%nq
+        call return_outputs()
+    end subroutine return_ok
+
+    subroutine return_outputs()
+        !! load the optional outputs into the work arrays (and, in DLSODKR,
+        !! remember T as the last output time)
+        call common_outputs(me,Rwork,Iwork)
         Iwork(19) = me%dlpk%nni
         Iwork(20) = me%dlpk%nli
         Iwork(21) = me%dlpk%nps
         Iwork(22) = me%dlpk%ncfn
         Iwork(23) = me%dlpk%ncfl
-    end subroutine return_ok
+        if ( variant==VARIANT_DLSODKR ) then
+            Iwork(24) = me%dls%nsfi
+            Iwork(25) = me%dls%njev
+            Iwork(10) = me%dlsr%nge
+            me%dlsr%tlast = T
+        end if
+    end subroutine return_outputs
 
     subroutine compute_imxer()   ! (label 500)
-        integer :: i
-        big = 0.0_wp
-        imxer = 1
-        do i = 1, me%dls1%n
-            size = abs(Rwork(i+me%dls1%lacor-1)*Rwork(i+me%dls1%lewt-1))
-            if ( big<size ) then
-                big = size
-                imxer = i
-            end if
-        end do
+        imxer = largest_error_component(me,Rwork)
         Iwork(16) = imxer
         !  Set Y vector, T, and optional outputs. -------------------------------
         call error_return()
     end subroutine compute_imxer
 
     subroutine error_return()   ! (label 600)
-        integer :: i
-        do i = 1, me%dls1%n
-            Y(i) = Rwork(i+me%dls1%lyh-1)
-        end do
+        call load_y_from_yh(me,Rwork,Y)
         T = me%dls1%tn
-        Rwork(11) = me%dls1%hu
-        Rwork(12) = me%dls1%h
-        Rwork(13) = me%dls1%tn
-        Iwork(11) = me%dls1%nst
-        Iwork(12) = me%dls1%nfe
-        Iwork(13) = me%dls1%nje
-        Iwork(14) = me%dls1%nqu
-        Iwork(15) = me%dls1%nq
-        Iwork(19) = me%dlpk%nni
-        Iwork(20) = me%dlpk%nli
-        Iwork(21) = me%dlpk%nps
-        Iwork(22) = me%dlpk%ncfn
-        Iwork(23) = me%dlpk%ncfl
+        call return_outputs()
     end subroutine error_return
 
     subroutine mf_illegal()   ! (label 700)
-        msg = 'DLSODPK-  MF (=I1) illegal.   '
+        msg = name//'-  MF (=I1) illegal.   '
         call me%xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine mf_illegal
 
     subroutine tcrit_behind_tcur()   ! (label 800)
-        msg = 'DLSODPK-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)  '
+        msg = name//'-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)  '
         call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         call illegal_input()
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()   ! (label 900)
-        msg = 'DLSODPK-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)  '
+        msg = name//'-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)  '
         call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         call illegal_input()
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()   ! (label 1000)
-        msg = 'DLSODPK-  Trouble in DINTDY. ITASK = I1, TOUT = R1'
+        msg = name//'-  Trouble in DINTDY. ITASK = I1, TOUT = R1'
         call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         !
         call illegal_input()
@@ -2163,6 +2242,6 @@ contains
         Istate = -3
     end subroutine illegal_input
 
-end subroutine dlsodpk
+end subroutine dlsodpk_common
 
 end module odepack_dlsodpk
