@@ -615,14 +615,14 @@ end subroutine ddecbt
 !!  vector-valued polynomial of degree NQCUR or less, and DKY is set
 !!  to the K-th derivative of this polynomial at T.
 !!  The formula for DKY is:
-!!```text
-!!               q
-!!   DKY(i)  =  sum  c(j,K) * (T - tn)**(j-K) * h**(-j) * YH(i,j+1)
-!!              j=K
-!!```
-!!  where  c(j,K) = j*(j-1)*...*(j-K+1), q = NQCUR, tn = TCUR, h = HCUR.
 !!
-!!  The quantities  nq = NQCUR, l = nq+1, N = NEQ, tn, and h are
+!!  $$ \mathrm{DKY}(i) = \sum_{j=K}^{q} c(j,K) \, (T - t_n)^{j-K} \, h^{-j} \, \mathrm{YH}(i,j+1) $$
+!!
+!!  where \( c(j,K) = j(j-1)\cdots(j-K+1) \), \( q = \mathrm{NQCUR} \),
+!!  \( t_n = \mathrm{TCUR} \), \( h = \mathrm{HCUR} \).
+!!
+!!  The quantities  \( nq = \mathrm{NQCUR} \), \( l = nq+1 \),
+!!  \( N = \mathrm{NEQ} \), \( t_n \), and \( h \) are
 !!  communicated by COMMON.  The above sum is done in reverse order.
 !!  IFLAG is returned negative if either K or T is out of bounds.
 !!
