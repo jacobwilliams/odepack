@@ -22,9 +22,10 @@ contains
 !!
 recursive subroutine adjlr(N,Isp,Ldif)
 
-    integer,intent(in)  :: N
-    integer,intent(in)  :: Isp(*)
-    integer,intent(out) :: Ldif
+    integer,intent(in)  :: N       !! the order of the matrix
+    integer,intent(in)  :: Isp(*)  !! the integer sparse matrix work space (IWK) after the symbolic LU
+                                   !! factorization (NSFC): it begins with IL, IJL, IU and IJU
+    integer,intent(out) :: Ldif    !! the adjustment to the required integer storage space (nonnegative)
 
     integer :: ip , jlmax , jumax , lnfc , lsfc , nzlu
 
@@ -52,17 +53,7 @@ end subroutine adjlr
 !!   driver for subroutines for solving sparse nonsymmetric systems of
 !!   linear equations (compressed pointer storage)
 !!
-!!### PARAMETERS
-!!
-!!    class abbreviations are--
-!!       n - integer variable
-!!       f - real variable
-!!       v - supplies a value to the driver
-!!       r - returns a result from the driver
-!!       i - used internally by the driver
-!!       a - array
-!!
-!!### class - parameter
+!!### storage of the matrix
 !!
 !!   the nonzero entries of the coefficient matrix m are stored
 !!   row-by-row in the array a.  to identify the individual nonzero
@@ -98,21 +89,6 @@ end subroutine adjlr
 !!             a - 1. 2. 3. 4. 5. 6. 7. 8. 9.         .
 !!```
 !!
-!!```text
-!!     nv    - n     - number of variables/equations.
-!!     fva   - a     - nonzero entries of the coefficient matrix m, stored
-!!           -           by rows.
-!!           -           size = number of nonzero entries in m.
-!!     nva   - ia    - pointers to delimit the rows in a.
-!!           -           size = n+1.
-!!     nva   - ja    - column numbers corresponding to the elements of a.
-!!           -           size = size of a.
-!!     fva   - b     - right-hand side b.  b and z can the same array.
-!!           -           size = n.
-!!     fra   - z     - solution x.  b and z can be the same array.
-!!           -           size = n.
-!!```
-!!
 !!   the rows and columns of the original matrix m can be
 !!   reordered (e.g., to reduce fillin or ensure numerical stability)
 !!   before calling the driver.  if no reordering is done, then set
@@ -125,16 +101,6 @@ end subroutine adjlr
 !!   placing the elements of each row in increasing order with respect
 !!   to the new ordering.  if  path.ne.1,  then nroc is assumed to have
 !!   been called already.
-!!
-!!```text
-!! nva   - r     - ordering of the rows of m.
-!!       -           size = n.
-!! nva   - c     - ordering of the columns of m.
-!!       -           size = n.
-!! nva   - ic    - inverse of the ordering of the columns of m.  i.e.,
-!!       -           ic(c(i)) = i  for i=1,...,n.
-!!       -           size = n.
-!!```
 !!
 !!   the solution of the system of linear equations is divided into
 !!   three stages --
@@ -158,80 +124,79 @@ end subroutine adjlr
 !!   several systems with the same coefficient matrix, nsfc and nnfc
 !!   need be done only once (for the first system).  then nnsc or nntc
 !!   is done once for each additional right-hand side.
-!!```text
-!! nv    - path  - path specification.  values and their meanings are --
-!!       -           1  perform nroc, nsfc, and nnfc.
-!!       -           2  perform nnfc only  (nsfc is assumed to have been
-!!       -               done in a manner compatible with the storage
-!!       -               allocation used in the driver).
-!!       -           3  perform nnsc only  (nsfc and nnfc are assumed to
-!!       -               have been done in a manner compatible with the
-!!       -               storage allocation used in the driver).
-!!       -           4  perform nntc only  (nsfc and nnfc are assumed to
-!!       -               have been done in a manner compatible with the
-!!       -               storage allocation used in the driver).
-!!       -           5  perform nroc and nsfc.
-!!```
 !!
 !!   various errors are detected by the driver and the individual
 !!   subroutines.
-!!
-!!```text
-!! nr    - flag  - error flag.  values and their meanings are --
-!!       -             0     no errors detected
-!!       -             n+k   null row in a  --  row = k
-!!       -            2n+k   duplicate entry in a  --  row = k
-!!       -            3n+k   insufficient storage in nsfc  --  row = k
-!!       -            4n+1   insufficient storage in nnfc
-!!       -            5n+k   null pivot  --  row = k
-!!       -            6n+k   insufficient storage in nsfc  --  row = k
-!!       -            7n+1   insufficient storage in nnfc
-!!       -            8n+k   zero pivot  --  row = k
-!!       -           10n+1   insufficient storage in cdrv
-!!       -           11n+1   illegal path specification
-!!```
 !!
 !!   working storage is needed for the factored form of the matrix
 !!   m plus various temporary vectors.  the arrays isp and rsp should be
 !!   equivalenced.  integer storage is allocated from the beginning of
 !!   isp and real storage from the end of rsp.
 !!
-!!```text
-!!        nv    - nsp   - declared dimension of rsp.  nsp generally must
-!!                        be larger than  8n+2 + 2k  (where  k = (number of
-!!                        nonzero entries in m)).
-!!        nvira - isp   - integer working storage divided up into various arrays
-!!                        needed by the subroutines.  isp and rsp should be
-!!                        equivalenced.
-!!                             size = lratio*nsp.
-!!        fvira - rsp   - real working storage divided up into various arrays
-!!                        needed by the subroutines.  isp and rsp should be
-!!                        equivalenced.
-!!                             size = nsp.
-!!        nr    - esp   - if sufficient storage was available to perform the
-!!                        symbolic factorization (nsfc), then esp is set to
-!!                        the amount of excess storage provided (negative if
-!!                        insufficient storage was available to perform the
-!!                        numeric factorization (nnfc)).
-!!```
-!!
 recursive subroutine cdrv(N,R,C,Ic,Ia,Ja,A,B,Z,Nsp,Isp,Rsp,Esp,Path,Flag)
     !
-    integer, intent(in) :: N
-    integer, intent(inout) :: R(*)
-    integer, intent(in) :: C(*)
-    integer, intent(in) :: Ic(*)
-    integer, intent(in) :: Ia(*)
-    integer, intent(inout) :: Ja(*)
-    real(wp), intent(inout) :: A(*)
-    real(wp), intent(in) :: B(*)
-    real(wp), intent(inout) :: Z(*)
-    integer,intent(inout) :: Isp(*)
-    integer,intent(in)    :: Nsp
-    real(wp), intent(inout) :: Rsp(*)
-    integer,intent(out)   :: Esp
-    integer,intent(in)    :: Path
-    integer,intent(inout) :: Flag
+    integer, intent(in) :: N           !! number of variables/equations.
+    integer, intent(inout) :: R(*)     !! ordering of the rows of m.
+                                       !! size = n.
+    integer, intent(in) :: C(*)        !! ordering of the columns of m.
+                                       !! size = n.
+    integer, intent(in) :: Ic(*)       !! inverse of the ordering of the columns of m.  i.e.,
+                                       !! ic(c(i)) = i  for i=1,...,n.
+                                       !! size = n.
+    integer, intent(in) :: Ia(*)       !! pointers to delimit the rows in a.
+                                       !! size = n+1.
+    integer, intent(inout) :: Ja(*)    !! column numbers corresponding to the elements of a.
+                                       !! size = size of a.
+    real(wp), intent(inout) :: A(*)    !! nonzero entries of the coefficient matrix m, stored
+                                       !! by rows.
+                                       !! size = number of nonzero entries in m.
+    real(wp), intent(in) :: B(*)       !! right-hand side b.  b and z can the same array.
+                                       !! size = n.
+    real(wp), intent(inout) :: Z(*)    !! solution x.  b and z can be the same array.
+                                       !! size = n.
+    integer,intent(inout) :: Isp(*)    !! integer working storage divided up into various arrays
+                                       !! needed by the subroutines.  isp and rsp should be
+                                       !! equivalenced.
+                                       !! size = lratio*nsp.
+    integer,intent(in)    :: Nsp       !! declared dimension of rsp.  nsp generally must
+                                       !! be larger than  8n+2 + 2k  (where  k = (number of
+                                       !! nonzero entries in m)).
+    real(wp), intent(inout) :: Rsp(*)  !! real working storage divided up into various arrays
+                                       !! needed by the subroutines.  isp and rsp should be
+                                       !! equivalenced.
+                                       !! size = nsp.
+    integer,intent(out)   :: Esp       !! if sufficient storage was available to perform the
+                                       !! symbolic factorization (nsfc), then esp is set to
+                                       !! the amount of excess storage provided (negative if
+                                       !! insufficient storage was available to perform the
+                                       !! numeric factorization (nnfc)).
+    integer,intent(in)    :: Path      !! path specification.  values and their meanings are --
+                                       !!
+                                       !! * 1  perform nroc, nsfc, and nnfc.
+                                       !! * 2  perform nnfc only  (nsfc is assumed to have been
+                                       !!   done in a manner compatible with the storage
+                                       !!   allocation used in the driver).
+                                       !! * 3  perform nnsc only  (nsfc and nnfc are assumed to
+                                       !!   have been done in a manner compatible with the
+                                       !!   storage allocation used in the driver).
+                                       !! * 4  perform nntc only  (nsfc and nnfc are assumed to
+                                       !!   have been done in a manner compatible with the
+                                       !!   storage allocation used in the driver).
+                                       !! * 5  perform nroc and nsfc.
+    integer,intent(inout) :: Flag      !! error flag.  values and their meanings are --
+                                       !! ```text
+                                       !!     0     no errors detected
+                                       !!     n+k   null row in a  --  row = k
+                                       !!    2n+k   duplicate entry in a  --  row = k
+                                       !!    3n+k   insufficient storage in nsfc  --  row = k
+                                       !!    4n+1   insufficient storage in nnfc
+                                       !!    5n+k   null pivot  --  row = k
+                                       !!    6n+k   insufficient storage in nsfc  --  row = k
+                                       !!    7n+1   insufficient storage in nnfc
+                                       !!    8n+k   zero pivot  --  row = k
+                                       !!   10n+1   insufficient storage in cdrv
+                                       !!   11n+1   illegal path specification
+                                       !! ```
     !
     integer :: ar, d, i, ijl, iju, il, ira, irac, irl, iru, iu, j, jl, jlmax, jra, jrl, jru, ju, jumax, jutmp, l,  &
              & lmax, max, q, row, tmp, u, umax
@@ -349,10 +314,11 @@ end subroutine cdrv
 
 recursive subroutine cntnzu(N,Ia,Ja,Nzsut)
     !
-    integer , intent(in)  :: N
-    integer , intent(in)  :: Ia(*)
-    integer , intent(in)  :: Ja(*)
-    integer , intent(out) :: Nzsut
+    integer , intent(in)  :: N      !! the order of the matrix M
+    integer , intent(in)  :: Ia(*)  !! pointers to delimit the rows of M in JA (size N+1)
+    integer , intent(in)  :: Ja(*)  !! the column indices of the nonzero elements of M, by rows
+    integer , intent(out) :: Nzsut  !! the number of nonzero elements in the strict upper triangle
+                                    !! of M + M(transpose)
     !
     integer :: ii , j , jj , jmax , jmin , k , kmax , kmin , num
     !
@@ -391,50 +357,6 @@ end subroutine cntnzu
 !!    general sparse matrix m stored in (ia,ja,a) format.
 !!    when the structure of m is nonsymmetric, the ordering is that
 !!    obtained for the symmetric matrix  m + m-transpose.
-!!
-!!
-!!### additional parameters
-!!
-!!    MAX
-!!
-!!    : declared dimension of the one-dimensional arrays v and l.
-!!    max must be at least  n+2k,  where k is the number of
-!!    nonzeroes in the strict upper triangle of m + m-transpose
-!!
-!!    V
-!!
-!!    : integer one-dimensional work array.  dimension = max
-!!
-!!    L
-!!
-!!    : integer one-dimensional work array.  dimension = max
-!!
-!!    HEAD
-!!
-!!    : integer one-dimensional work array.  dimension = n
-!!
-!!    LAST
-!!
-!!    : integer one-dimensional array used to return the permutation
-!!    of the rows and columns of m corresponding to the minimum
-!!    degree ordering.  dimension = n
-!!
-!!    NEXT
-!!
-!!    : integer one-dimensional array used to return the inverse of
-!!    the permutation returned in last.  dimension = n
-!!
-!!    MARK
-!!
-!!    : integer one-dimensional work array (may be the same as v).
-!!    dimension = n
-!!
-!!    FLAG
-!!
-!!    : integer error flag.  values and their meanings are -
-!!
-!!             0     no errors detected
-!!             9n+k  insufficient storage in md
 !!
 !!
 !!### definitions of internal parameters
@@ -482,17 +404,29 @@ end subroutine cntnzu
 !!
 recursive subroutine md(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Flag)
 
-    integer, intent(in) :: N
-    integer, intent(in) :: Ia(*)
-    integer, intent(in) :: Ja(*)
-    integer, intent(in) :: Max
-    integer, intent(inout) :: V(*)
-    integer, intent(inout) :: L(*)
-    integer,intent(inout) :: Head(*)
-    integer,intent(inout) :: Last(*)
-    integer,intent(inout) :: Next(*)
-    integer, intent(inout) :: Mark(*)
-    integer, intent(inout) :: Flag
+    integer, intent(in) :: N           !! order of the matrix
+    integer, intent(in) :: Ia(*)       !! integer one-dimensional array containing pointers to delimit
+                                       !! rows in ja and a.  dimension = n+1
+    integer, intent(in) :: Ja(*)       !! integer one-dimensional array containing the column indices
+                                       !! corresponding to the elements of a.  dimension = number of
+                                       !! nonzero entries in (the upper triangle of) m
+    integer, intent(in) :: Max         !! declared dimension of the one-dimensional arrays v and l.
+                                       !! max must be at least  n+2k,  where k is the number of
+                                       !! nonzeroes in the strict upper triangle of m + m-transpose
+    integer, intent(inout) :: V(*)     !! integer one-dimensional work array.  dimension = max
+    integer, intent(inout) :: L(*)     !! integer one-dimensional work array.  dimension = max
+    integer,intent(inout) :: Head(*)   !! integer one-dimensional work array.  dimension = n
+    integer,intent(inout) :: Last(*)   !! integer one-dimensional array used to return the permutation
+                                       !! of the rows and columns of m corresponding to the minimum
+                                       !! degree ordering.  dimension = n
+    integer,intent(inout) :: Next(*)   !! integer one-dimensional array used to return the inverse of
+                                       !! the permutation returned in last.  dimension = n
+    integer, intent(inout) :: Mark(*)  !! integer one-dimensional work array (may be the same as v).
+                                       !! dimension = n
+    integer, intent(inout) :: Flag     !! integer error flag.  values and their meanings are -
+                                       !!
+                                       !! * 0     no errors detected
+                                       !! * 9n+k  insufficient storage in md
 
     integer :: dmin, k, tag, tail
     integer :: vk   !! vertex k, which becomes element k (formerly EK, an EQUIVALENCE alias)
@@ -550,18 +484,24 @@ end subroutine md
 
 recursive subroutine mdi(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Tag,Flag)
     !
-    integer,intent(in)    :: N
-    integer,intent(in)    :: Ia(*)
-    integer,intent(in)    :: Ja(*)
-    integer,intent(in)    :: Max
-    integer,intent(inout) :: V(*)
-    integer,intent(inout) :: L(*)
-    integer,intent(inout) :: Head(*)
-    integer,intent(out)   :: Last(*)
-    integer,intent(inout) :: Next(*)
-    integer,intent(inout) :: Mark(*)
-    integer,intent(in)    :: Tag
-    integer, intent(inout) :: Flag
+    integer,intent(in)    :: N        !! order of the matrix
+    integer,intent(in)    :: Ia(*)    !! integer one-dimensional array containing pointers to delimit
+                                      !! rows in ja and a.  dimension = n+1
+    integer,intent(in)    :: Ja(*)    !! integer one-dimensional array containing the column indices
+                                      !! corresponding to the elements of a.  dimension = number of
+                                      !! nonzero entries in (the upper triangle of) m
+    integer,intent(in)    :: Max      !! declared dimension of the one-dimensional arrays v and l.
+                                      !! max must be at least  n+2k,  where k is the number of
+                                      !! nonzeroes in the strict upper triangle of m + m-transpose
+    integer,intent(inout) :: V(*)     !! value fields of the list entries (see md)
+    integer,intent(inout) :: L(*)     !! link fields of the list entries, and the element lists (see md)
+    integer,intent(inout) :: Head(*)  !! the heads of the degree lists (see md)
+    integer,intent(out)   :: Last(*)  !! the previous vertices in the degree lists (see md)
+    integer,intent(inout) :: Next(*)  !! the next vertices in the degree lists (see md)
+    integer,intent(inout) :: Mark(*)  !! on return, the tag of each vertex (see md)
+    integer,intent(in)    :: Tag      !! the initial tag, given to every vertex in mark
+    integer, intent(inout) :: Flag    !! error flag: 9n+k if the storage (max) is insufficient,
+                                      !! at row k; otherwise unchanged
     !
     integer :: dvi, j, jmax, jmin, k, kmax, lvk, nextvi, sfs, vi, vj
        !
@@ -641,13 +581,13 @@ end subroutine mdi
 !!
 recursive subroutine mdm(Vk,Tail,V,L,Last,Next,Mark)
 
-    integer,intent(in)    :: Vk
-    integer,intent(inout) :: Tail
-    integer,intent(in)    :: V(*)
-    integer,intent(inout) :: L(*)
-    integer,intent(in)    :: Last(*)
-    integer,intent(in)    :: Next(*)
-    integer,intent(inout) :: Mark(*)
+    integer,intent(in)    :: Vk       !! the vertex being eliminated (it becomes element ek)
+    integer,intent(inout) :: Tail     !! on return, the end of the list of uneliminated neighbors of vk
+    integer,intent(in)    :: V(*)     !! value fields of the list entries (see md)
+    integer,intent(inout) :: L(*)     !! link fields of the list entries (see md)
+    integer,intent(in)    :: Last(*)  !! the sizes of the active elements (see md)
+    integer,intent(in)    :: Next(*)  !! negative for eliminated vertices (see md)
+    integer,intent(inout) :: Mark(*)  !! the tags of the vertices and elements (see md)
 
     integer :: b, blp, blpmax, lb, ls, s, tag, vb
     integer :: vs   !! a vertex, or the element it has become (formerly also ES, an EQUIVALENCE alias)
@@ -711,15 +651,18 @@ end subroutine mdm
 !!
 recursive subroutine mdp(K,Ek,Tail,V,L,Head,Last,Next,Mark)
     !
-    integer,intent(inout) :: K
-    integer,intent(in)    :: Ek
-    integer,intent(inout) :: Tail
-    integer,intent(inout) :: V(*)
-    integer,intent(inout) :: L(*)
-    integer,intent(out)   :: Head(*)
-    integer,intent(inout) :: Last(*)
-    integer,intent(inout) :: Next(*)
-    integer,intent(inout) :: Mark(*)
+    integer,intent(inout) :: K        !! the number of vertices eliminated so far (increased by the
+                                      !! mass elimination)
+    integer,intent(in)    :: Ek       !! the new element
+    integer,intent(inout) :: Tail     !! the end of the boundary list of ek
+    integer,intent(inout) :: V(*)     !! value fields of the list entries (see md)
+    integer,intent(inout) :: L(*)     !! link fields of the list entries (see md)
+    integer,intent(out)   :: Head(*)  !! the heads of the degree lists (see md)
+    integer,intent(inout) :: Last(*)  !! the previous vertices in the degree lists, and the sizes of
+                                      !! the elements (see md)
+    integer,intent(inout) :: Next(*)  !! the next vertices in the degree lists (see md)
+    integer,intent(inout) :: Mark(*)  !! the tags of the vertices, and the overlap counts of the
+                                      !! elements (see md)
     !
     integer :: es, evi, i, ilp, ilpmax, li, ls, lvi, s, tag, vi
     integer :: free
@@ -828,14 +771,16 @@ end subroutine mdp
 !!
 recursive subroutine mdu(Ek,Dmin,V,L,Head,Last,Next,Mark)
     !
-    integer,intent(in)    :: Ek
-    integer,intent(inout) :: Dmin
-    integer,intent(in)    :: V(*)
-    integer,intent(in)    :: L(*)
-    integer,intent(inout) :: Head(*)
-    integer,intent(inout) :: Last(*)
-    integer,intent(inout) :: Next(*)
-    integer,intent(inout) :: Mark(*)
+    integer,intent(in)    :: Ek       !! the new element
+    integer,intent(inout) :: Dmin     !! the minimum degree (lowered if a vertex of ek gets a smaller one)
+    integer,intent(in)    :: V(*)     !! value fields of the list entries (see md)
+    integer,intent(in)    :: L(*)     !! link fields of the list entries (see md)
+    integer,intent(inout) :: Head(*)  !! the heads of the degree lists (see md)
+    integer,intent(inout) :: Last(*)  !! the previous vertices in the degree lists, and the sizes of
+                                      !! the elements (see md)
+    integer,intent(inout) :: Next(*)  !! the next vertices in the degree lists (see md)
+    integer,intent(inout) :: Mark(*)  !! the tags of the vertices, and the overlap counts of the
+                                      !! elements (see md)
 
     integer :: b, blp, blpmax, dvi, evi, i, ilp, ilpmax, s, tag, vb, vi
     integer :: vs   !! a vertex, or the element it has become (formerly also ES, an EQUIVALENCE alias)
@@ -933,27 +878,6 @@ end subroutine mdu
 !!   numerical ldu-factorization of sparse nonsymmetric matrix and
 !!   solution of system of linear equations (compressed pointer
 !!   storage)
-!!```text
-!!       input variables..  n, r, c, ic, ia, ja, a, b,
-!!                          il, jl, ijl, lmax, iu, ju, iju, umax
-!!       output variables.. z, l, d, u, flag
-!!```
-!!       parameters used internally..
-!!```text
-!! nia   - irl,  - vectors used to find the rows of  l.  at the kth step
-!! nia   - jrl       of the factorization,  jrl(k)  points to the head
-!!       -           of a linked list in  jrl  of column indices j
-!!       -           such j .lt. k and  l(k,j)  is nonzero.  zero
-!!       -           indicates the end of the list.  irl(j)  (j.lt.k)
-!!       -           points to the smallest i such that i .ge. k and
-!!       -           l(i,j)  is nonzero.
-!!       -           size of each = n.
-!! fia   - row   - holds intermediate values in calculation of  u and l.
-!!       -           size = n.
-!! fia   - tmp   - holds new right-hand side  b*  for solution of the
-!!       -           equation ux = b*.
-!!       -           size = n.
-!!```
 !!
 !!### internal variables..
 !!
@@ -966,31 +890,75 @@ recursive subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju
     !
     !      real  a(*), l(*), d(*), u(*), z(*), b(*), row(*)
     !      real tmp(*), lki, sum, dk
-    integer , intent(in) :: N
-    integer , intent(in) , dimension(*) :: R
-    integer , intent(in) , dimension(*) :: C
-    integer , intent(in) , dimension(*) :: Ic
-    integer , intent(in) , dimension(*) :: Ia
-    integer , intent(in) , dimension(*) :: Ja
-    real(wp) , intent(in) , dimension(*) :: A
-    real(wp) , intent(out) , dimension(*) :: Z
-    real(wp) , intent(in) , dimension(*) :: B
-    integer , intent(in) :: Lmax
-    integer , intent(in) , dimension(*) :: Il
-    integer , intent(in) , dimension(*) :: Jl
-    integer , intent(in) , dimension(*) :: Ijl
-    real(wp) , intent(out) , dimension(*) :: L
-    real(wp) , intent(out) , dimension(*) :: D
-    integer , intent(in) :: Umax
-    integer , intent(in) , dimension(*) :: Iu
-    integer , intent(in) , dimension(*) :: Ju
-    integer , intent(in) , dimension(*) :: Iju
-    real(wp) , intent(inout) , dimension(*) :: U
-    real(wp) , intent(inout) , dimension(*) :: Row
-    real(wp) , intent(inout) , dimension(*) :: Tmp
-    integer , intent(inout) , dimension(*) :: Irl
-    integer , intent(inout) , dimension(*) :: Jrl
-    integer , intent(out) :: Flag
+    integer , intent(in) :: N                       !! number of variables/equations.
+    integer , intent(in) , dimension(*) :: R        !! ordering of the rows of m.
+                                                    !! size = n.
+    integer , intent(in) , dimension(*) :: C        !! ordering of the columns of m.
+                                                    !! size = n.
+    integer , intent(in) , dimension(*) :: Ic       !! inverse of the ordering of the columns of m.  i.e.,
+                                                    !! ic(c(i)) = i  for i=1,...,n.
+                                                    !! size = n.
+    integer , intent(in) , dimension(*) :: Ia       !! pointers to delimit the rows of a.
+                                                    !! size = n+1.
+    integer , intent(in) , dimension(*) :: Ja       !! column numbers corresponding to the elements of a.
+                                                    !! size = size of a.
+    real(wp) , intent(in) , dimension(*) :: A       !! nonzero entries of the coefficient matrix m, stored
+                                                    !! by rows.
+                                                    !! size = number of nonzero entries in m.
+    real(wp) , intent(out) , dimension(*) :: Z      !! solution x.
+                                                    !! size = n.
+    real(wp) , intent(in) , dimension(*) :: B       !! right-hand side b.
+                                                    !! size = n.
+    integer , intent(in) :: Lmax                    !! declared dimension of l.  lmax must be larger than
+                                                    !! the number of nonzeros in the strict lower triangle
+                                                    !! of m plus fillin  (il(n+1)-1 after nsfc).
+    integer , intent(in) , dimension(*) :: Il       !! pointers to delimit the columns of l.
+                                                    !! size = n+1.
+    integer , intent(in) , dimension(*) :: Jl       !! row numbers corresponding to the elements of l.
+                                                    !! size = jlmax.
+    integer , intent(in) , dimension(*) :: Ijl      !! pointers to the first element in each column in jl,
+                                                    !! used to compress storage in jl.
+                                                    !! size = n.
+    real(wp) , intent(out) , dimension(*) :: L      !! nonzero entries in the strict lower triangular portion
+                                                    !! of the matrix l, stored by columns.
+                                                    !! size = lmax.
+    real(wp) , intent(out) , dimension(*) :: D      !! reciprocals of the diagonal entries of the matrix d.
+                                                    !! size = n.
+    integer , intent(in) :: Umax                    !! declared dimension of u.  umax must be larger than
+                                                    !! the number of nonzeros in the strict upper triangle
+                                                    !! of m plus fillin  (iu(n+1)-1 after nsfc).
+    integer , intent(in) , dimension(*) :: Iu       !! pointers to delimit the rows of u.
+                                                    !! size = n+1.
+    integer , intent(in) , dimension(*) :: Ju       !! column numbers corresponding to the elements of u.
+                                                    !! size = jumax.
+    integer , intent(in) , dimension(*) :: Iju      !! pointers to the first element in each row in ju, used
+                                                    !! to compress storage in ju.
+                                                    !! size = n.
+    real(wp) , intent(inout) , dimension(*) :: U    !! nonzero entries in the strict upper triangular portion
+                                                    !! of the matrix u, stored by rows.
+                                                    !! size = umax.
+    real(wp) , intent(inout) , dimension(*) :: Row  !! holds intermediate values in calculation of  u and l.
+                                                    !! size = n.
+    real(wp) , intent(inout) , dimension(*) :: Tmp  !! holds new right-hand side  b*  for solution of the
+                                                    !! equation ux = b*.
+                                                    !! size = n.
+    integer , intent(inout) , dimension(*) :: Irl   !! vectors used to find the rows of  l.  at the kth step
+                                                    !! of the factorization,  jrl(k)  points to the head
+                                                    !! of a linked list in  jrl  of column indices j
+                                                    !! such j .lt. k and  l(k,j)  is nonzero.  zero
+                                                    !! indicates the end of the list.  irl(j)  (j.lt.k)
+                                                    !! points to the smallest i such that i .ge. k and
+                                                    !! l(i,j)  is nonzero.
+                                                    !! size of each = n.
+    integer , intent(inout) , dimension(*) :: Jrl   !! used with irl to find the rows of  l  (see irl).
+                                                    !! size = n.
+    integer , intent(out) :: Flag                   !! error flag.  values and their meanings are --
+                                                    !! ```text
+                                                    !!     0     no errors detected
+                                                    !!    4n+1   insufficient storage for l
+                                                    !!    7n+1   insufficient storage for u
+                                                    !!    8n+k   zero pivot  --  row = k
+                                                    !! ```
     !
     real(wp) :: dk , lki , sum
     integer :: i , i1 , i2 , ijlb , j , jmax , jmin , k , mu , rk
@@ -1137,15 +1105,6 @@ end subroutine nnfc
 !!     equations given ldu-factorization (compressed pointer storage)
 !!
 !!
-!!       input variables..  n, r, c, il, jl, ijl, l, d, iu, ju, iju, u, b
-!!       output variables.. z
-!!
-!!       parameters used internally..
-!!```text
-!! fia   - tmp   - temporary vector which gets result of solving  ly = b.
-!!       -           size = n.
-!!```
-!!
 !!### internal variables..
 !!    jmin, jmax - indices of the first and last positions in a row of
 !!      u or l  to be used.
@@ -1153,21 +1112,39 @@ end subroutine nnfc
 recursive subroutine nnsc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
     !
     !      real l(*), d(*), u(*), b(*), z(*), tmp(*), tmpk, sum
-    integer , intent(in) :: N
-    integer , intent(in) , dimension(*) :: R
-    integer , intent(in) , dimension(*) :: C
-    integer , intent(in) , dimension(*) :: Il
-    integer , intent(in) , dimension(*) :: Jl
-    integer , intent(in) , dimension(*) :: Ijl
-    real(wp) , intent(in) , dimension(*) :: L
-    real(wp) , intent(in) , dimension(*) :: D
-    integer , intent(in) , dimension(*) :: Iu
-    integer , intent(in) , dimension(*) :: Ju
-    integer , intent(in) , dimension(*) :: Iju
-    real(wp) , intent(in) , dimension(*) :: U
-    real(wp) , intent(out) , dimension(*) :: Z
-    real(wp) , intent(in) , dimension(*) :: B
-    real(wp) , intent(inout) , dimension(*) :: Tmp
+    integer , intent(in) :: N                       !! number of variables/equations.
+    integer , intent(in) , dimension(*) :: R        !! ordering of the rows of m.
+                                                    !! size = n.
+    integer , intent(in) , dimension(*) :: C        !! ordering of the columns of m.
+                                                    !! size = n.
+    integer , intent(in) , dimension(*) :: Il       !! pointers to delimit the columns of l.
+                                                    !! size = n+1.
+    integer , intent(in) , dimension(*) :: Jl       !! row numbers corresponding to the elements of l.
+                                                    !! size = jlmax.
+    integer , intent(in) , dimension(*) :: Ijl      !! pointers to the first element in each column in jl,
+                                                    !! used to compress storage in jl.
+                                                    !! size = n.
+    real(wp) , intent(in) , dimension(*) :: L       !! nonzero entries in the strict lower triangular portion
+                                                    !! of the matrix l, stored by columns.
+                                                    !! size = lmax.
+    real(wp) , intent(in) , dimension(*) :: D       !! reciprocals of the diagonal entries of the matrix d.
+                                                    !! size = n.
+    integer , intent(in) , dimension(*) :: Iu       !! pointers to delimit the rows of u.
+                                                    !! size = n+1.
+    integer , intent(in) , dimension(*) :: Ju       !! column numbers corresponding to the elements of u.
+                                                    !! size = jumax.
+    integer , intent(in) , dimension(*) :: Iju      !! pointers to the first element in each row in ju, used
+                                                    !! to compress storage in ju.
+                                                    !! size = n.
+    real(wp) , intent(in) , dimension(*) :: U       !! nonzero entries in the strict upper triangular portion
+                                                    !! of the matrix u, stored by rows.
+                                                    !! size = umax.
+    real(wp) , intent(out) , dimension(*) :: Z      !! solution x.
+                                                    !! size = n.
+    real(wp) , intent(in) , dimension(*) :: B       !! right-hand side b.
+                                                    !! size = n.
+    real(wp) , intent(inout) , dimension(*) :: Tmp  !! temporary vector which gets result of solving  ly = b.
+                                                    !! size = n.
     !
     integer :: i , j , jmax , jmin , k , ml , mu
     real(wp) :: sum , tmpk
@@ -1216,15 +1193,6 @@ end subroutine nnsc
 !!   storage)
 !!
 !!
-!!       input variables..  n, r, c, il, jl, ijl, l, d, iu, ju, iju, u, b
-!!       output variables.. z
-!!
-!!       parameters used internally..
-!!```text
-!! fia   - tmp   - temporary vector which gets result of solving ut y = b
-!!       -           size = n.
-!!```
-!!
 !!  internal variables..
 !!    jmin, jmax - indices of the first and last positions in a row of
 !!      u or l  to be used.
@@ -1232,21 +1200,39 @@ end subroutine nnsc
 recursive subroutine nntc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
     !
     !      real l(*), d(*), u(*), b(*), z(*), tmp(*), tmpk,sum
-    integer , intent(in) :: N
-    integer , intent(in) , dimension(*) :: R
-    integer , intent(in) , dimension(*) :: C
-    integer , intent(in) , dimension(*) :: Il
-    integer , intent(in) , dimension(*) :: Jl
-    integer , intent(in) , dimension(*) :: Ijl
-    real(wp) , intent(in) , dimension(*) :: L
-    real(wp) , intent(in) , dimension(*) :: D
-    integer , intent(in) , dimension(*) :: Iu
-    integer , intent(in) , dimension(*) :: Ju
-    integer , intent(in) , dimension(*) :: Iju
-    real(wp) , intent(in) , dimension(*) :: U
-    real(wp) , intent(out) , dimension(*) :: Z
-    real(wp) , intent(in) , dimension(*) :: B
-    real(wp) , intent(inout) , dimension(*) :: Tmp
+    integer , intent(in) :: N                       !! number of variables/equations.
+    integer , intent(in) , dimension(*) :: R        !! ordering of the rows of m.
+                                                    !! size = n.
+    integer , intent(in) , dimension(*) :: C        !! ordering of the columns of m.
+                                                    !! size = n.
+    integer , intent(in) , dimension(*) :: Il       !! pointers to delimit the columns of l.
+                                                    !! size = n+1.
+    integer , intent(in) , dimension(*) :: Jl       !! row numbers corresponding to the elements of l.
+                                                    !! size = jlmax.
+    integer , intent(in) , dimension(*) :: Ijl      !! pointers to the first element in each column in jl,
+                                                    !! used to compress storage in jl.
+                                                    !! size = n.
+    real(wp) , intent(in) , dimension(*) :: L       !! nonzero entries in the strict lower triangular portion
+                                                    !! of the matrix l, stored by columns.
+                                                    !! size = lmax.
+    real(wp) , intent(in) , dimension(*) :: D       !! reciprocals of the diagonal entries of the matrix d.
+                                                    !! size = n.
+    integer , intent(in) , dimension(*) :: Iu       !! pointers to delimit the rows of u.
+                                                    !! size = n+1.
+    integer , intent(in) , dimension(*) :: Ju       !! column numbers corresponding to the elements of u.
+                                                    !! size = jumax.
+    integer , intent(in) , dimension(*) :: Iju      !! pointers to the first element in each row in ju, used
+                                                    !! to compress storage in ju.
+                                                    !! size = n.
+    real(wp) , intent(in) , dimension(*) :: U       !! nonzero entries in the strict upper triangular portion
+                                                    !! of the matrix u, stored by rows.
+                                                    !! size = umax.
+    real(wp) , intent(out) , dimension(*) :: Z      !! solution x.
+                                                    !! size = n.
+    real(wp) , intent(in) , dimension(*) :: B       !! right-hand side b.
+                                                    !! size = n.
+    real(wp) , intent(inout) , dimension(*) :: Tmp  !! temporary vector which gets result of solving ut y = b
+                                                    !! size = n.
     !
     integer :: i , j , jmax , jmin , k , ml , mu
     real(wp) :: sum , tmpk
@@ -1406,114 +1392,40 @@ end subroutine nntc
 !!    same.  z and b can be the same array.  however, then b will be
 !!    destroyed.
 !!
-!!### iv.  parameters
-!!         following is a list of parameters to the programs.  names are
-!!    uniform among the various subroutines.  class abbreviations are --
-!!```text
-!!       n - integer variable
-!!       f - real variable
-!!       v - supplies a value to a subroutine
-!!       r - returns a result from a subroutine
-!!       i - used internally by a subroutine
-!!       a - array
-!!
-!! class - parameter
-!! ------+----------
-!! fva   - a     - nonzero entries of the coefficient matrix m, stored
-!!       -           by rows.
-!!       -           size = number of nonzero entries in m.
-!! fva   - b     - right-hand side b.
-!!       -           size = n.
-!! nva   - c     - ordering of the columns of m.
-!!       -           size = n.
-!! fvra  - d     - reciprocals of the diagonal entries of the matrix d.
-!!       -           size = n.
-!! nr    - flag  - error flag.  values and their meanings are --
-!!       -            0     no errors detected
-!!       -            n+k   null row in a  --  row = k
-!!       -           2n+k   duplicate entry in a  --  row = k
-!!       -           3n+k   insufficient storage for jl  --  row = k
-!!       -           4n+1   insufficient storage for l
-!!       -           5n+k   null pivot  --  row = k
-!!       -           6n+k   insufficient storage for ju  --  row = k
-!!       -           7n+1   insufficient storage for u
-!!       -           8n+k   zero pivot  --  row = k
-!! nva   - ia    - pointers to delimit the rows of a.
-!!       -           size = n+1.
-!! nvra  - ijl   - pointers to the first element in each column in jl,
-!!       -           used to compress storage in jl.
-!!       -           size = n.
-!! nvra  - iju   - pointers to the first element in each row in ju, used
-!!       -           to compress storage in ju.
-!!       -           size = n.
-!! nvra  - il    - pointers to delimit the columns of l.
-!!       -           size = n+1.
-!! nvra  - iu    - pointers to delimit the rows of u.
-!!       -           size = n+1.
-!! nva   - ja    - column numbers corresponding to the elements of a.
-!!       -           size = size of a.
-!! nvra  - jl    - row numbers corresponding to the elements of l.
-!!       -           size = jlmax.
-!! nv    - jlmax - declared dimension of jl.  jlmax must be larger than
-!!       -           the number of nonzeros in the strict lower triangle
-!!       -           of m plus fillin minus compression.
-!! nvra  - ju    - column numbers corresponding to the elements of u.
-!!       -           size = jumax.
-!! nv    - jumax - declared dimension of ju.  jumax must be larger than
-!!       -           the number of nonzeros in the strict upper triangle
-!!       -           of m plus fillin minus compression.
-!! fvra  - l     - nonzero entries in the strict lower triangular portion
-!!       -           of the matrix l, stored by columns.
-!!       -           size = lmax.
-!! nv    - lmax  - declared dimension of l.  lmax must be larger than
-!!       -           the number of nonzeros in the strict lower triangle
-!!       -           of m plus fillin  (il(n+1)-1 after nsfc).
-!! nv    - n     - number of variables/equations.
-!! nva   - r     - ordering of the rows of m.
-!!       -           size = n.
-!! fvra  - u     - nonzero entries in the strict upper triangular portion
-!!       -           of the matrix u, stored by rows.
-!!       -           size = umax.
-!! nv    - umax  - declared dimension of u.  umax must be larger than
-!!       -           the number of nonzeros in the strict upper triangle
-!!       -           of m plus fillin  (iu(n+1)-1 after nsfc).
-!! fra   - z     - solution x.
-!!       -           size = n.
-!!
-!!```
 !!       ----------------------------------------------------------------
 !!
 !!###  subroutine nroc
 !!###  reorders rows of a, leaving row order unchanged
 !!
 !!
-!!       input parameters.. n, ic, ia, ja, a
-!!       output parameters.. ja, a, flag
-!!
-!!       parameters used internally..
-!! nia   - p     - at the kth step, p is a linked list of the reordered
-!!       -           column indices of the kth row of a.  p(n+1) points
-!!       -           to the first entry in the list.
-!!       -           size = n+1.
-!! nia   - jar   - at the kth step,jar contains the elements of the
-!!       -           reordered column indices of a.
-!!       -           size = n.
-!! fia   - ar    - at the kth step, ar contains the elements of the
-!!       -           reordered row of a.
-!!       -           size = n.
-!!
 recursive subroutine nroc(N,Ic,Ia,Ja,A,Jar,Ar,P,Flag)
     !
     !      real  a(*), ar(*)
-    integer , intent(in) :: N
-    integer , intent(in) , dimension(*) :: Ic
-    integer , intent(in) , dimension(*) :: Ia
-    integer , intent(inout) , dimension(*) :: Ja
-    real(wp) , intent(inout) , dimension(*) :: A
-    integer , intent(inout) , dimension(*) :: Jar
-    real(wp) , intent(inout) , dimension(*) :: Ar
-    integer , intent(inout) , dimension(*) :: P
-    integer , intent(out) :: Flag
+    integer , intent(in) :: N                      !! number of variables/equations.
+    integer , intent(in) , dimension(*) :: Ic      !! inverse of the ordering of the columns of m.  i.e.,
+                                                   !! ic(c(i)) = i  for i=1,...,n.
+                                                   !! size = n.
+    integer , intent(in) , dimension(*) :: Ia      !! pointers to delimit the rows of a.
+                                                   !! size = n+1.
+    integer , intent(inout) , dimension(*) :: Ja   !! column numbers corresponding to the elements of a.
+                                                   !! size = size of a.
+                                                   !! on output, reordered as a.
+    real(wp) , intent(inout) , dimension(*) :: A   !! nonzero entries of the coefficient matrix m, stored
+                                                   !! by rows.
+                                                   !! size = number of nonzero entries in m.
+                                                   !! on output, each row reordered (the rows themselves stay in order).
+    integer , intent(inout) , dimension(*) :: Jar  !! at the kth step,jar contains the elements of the
+                                                   !! reordered column indices of a.
+                                                   !! size = n.
+    real(wp) , intent(inout) , dimension(*) :: Ar  !! at the kth step, ar contains the elements of the
+                                                   !! reordered row of a.
+                                                   !! size = n.
+    integer , intent(inout) , dimension(*) :: P    !! at the kth step, p is a linked list of the reordered
+                                                   !! column indices of the kth row of a.  p(n+1) points
+                                                   !! to the first entry in the list.
+                                                   !! size = n+1.
+    integer , intent(out) :: Flag                  !! error flag: zero if no errors were detected, or
+                                                   !! n+k for a duplicate entry in a  --  row = k
     !
     integer :: i , j , jmax , jmin , k , newj
        !
@@ -1562,49 +1474,6 @@ end subroutine nroc
 !!      (compressed pointer storage)
 !!
 !!
-!!       input variables.. n, r, ic, ia, ja, jlmax, jumax.
-
-!!       output variables.. il, jl, ijl, iu, ju, iju, flag.
-!!
-!!       parameters used internally..
-!!```text
-!! nia   - q     - suppose  m*  is the result of reordering  m.  if
-!!       -           processing of the ith row of  m*  (hence the ith
-!!       -           row of  u) is being done,  q(j)  is initially
-!!       -           nonzero if  m*(i,j) is nonzero (j.ge.i).  since
-!!       -           values need not be stored, each entry points to the
-!!       -           next nonzero and  q(n+1)  points to the first.  n+1
-!!       -           indicates the end of the list.  for example, if n=9
-!!       -           and the 5th row of  m*  is
-!!       -              0 x x 0 x 0 0 x 0
-!!       -           then  q  will initially be
-!!       -              a a a a 8 a a 10 5           (a - arbitrary).
-!!       -           as the algorithm proceeds, other elements of  q
-!!       -           are inserted in the list because of fillin.
-!!       -           q  is used in an analogous manner to compute the
-!!       -           ith column of  l.
-!!       -           size = n+1.
-!! nia   - ira,  - vectors used to find the columns of  m.  at the kth
-!! nia   - jra,      step of the factorization,  irac(k)  points to the
-!! nia   - irac      head of a linked list in  jra  of row indices i
-!!       -           such that i .ge. k and  m(i,k)  is nonzero.  zero
-!!       -           indicates the end of the list.  ira(i)  (i.ge.k)
-!!       -           points to the smallest j such that j .ge. k and
-!!       -           m(i,j)  is nonzero.
-!!       -           size of each = n.
-!! nia   - irl,  - vectors used to find the rows of  l.  at the kth step
-!! nia   - jrl       of the factorization,  jrl(k)  points to the head
-!!       -           of a linked list in  jrl  of column indices j
-!!       -           such j .lt. k and  l(k,j)  is nonzero.  zero
-!!       -           indicates the end of the list.  irl(j)  (j.lt.k)
-!!       -           points to the smallest i such that i .ge. k and
-!!       -           l(i,j)  is nonzero.
-!!       -           size of each = n.
-!! nia   - iru,  - vectors used in a manner analogous to  irl and jrl
-!! nia   - jru       to find the columns of  u.
-!!       -           size of each = n.
-!!```
-!!
 !!### internal variables..
 !!
 !!```text
@@ -1617,28 +1486,92 @@ end subroutine nroc
 !!
 recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra,Irac,Irl,Jrl,Iru,Jru,Flag)
     !
-    integer,intent(in)    :: N
-    integer,intent(inout) :: R(*)
-    integer,intent(in)    :: Ic(*)
-    integer,intent(in)    :: Ia(*)
-    integer,intent(in)    :: Ja(*)
-    integer,intent(in)    :: Jlmax
-    integer,intent(inout) :: Il(*)
-    integer,intent(inout) :: Jl(*)
-    integer,intent(inout) :: Ijl(*)
-    integer,intent(in)    :: Jumax
-    integer,intent(inout) :: Iu(*)
-    integer,intent(inout) :: Ju(*)
-    integer,intent(inout) :: Iju(*)
-    integer,intent(inout) :: Q(*)
-    integer,intent(inout) :: Ira(*)
-    integer,intent(inout) :: Jra(*)
-    integer,intent(inout) :: Irac(*)
-    integer,intent(inout) :: Irl(*)
-    integer,intent(inout) :: Jrl(*)
-    integer,intent(inout) :: Iru(*)
-    integer,intent(inout) :: Jru(*)
-    integer,intent(out)   :: Flag
+    integer,intent(in)    :: N        !! number of variables/equations.
+    integer,intent(inout) :: R(*)     !! ordering of the rows of m.
+                                      !! size = n.
+    integer,intent(in)    :: Ic(*)    !! inverse of the ordering of the columns of m.  i.e.,
+                                      !! ic(c(i)) = i  for i=1,...,n.
+                                      !! size = n.
+    integer,intent(in)    :: Ia(*)    !! pointers to delimit the rows of a.
+                                      !! size = n+1.
+    integer,intent(in)    :: Ja(*)    !! column numbers corresponding to the elements of a.
+                                      !! size = size of a.
+    integer,intent(in)    :: Jlmax    !! declared dimension of jl.  jlmax must be larger than
+                                      !! the number of nonzeros in the strict lower triangle
+                                      !! of m plus fillin minus compression.
+    integer,intent(inout) :: Il(*)    !! pointers to delimit the columns of l.
+                                      !! size = n+1.
+    integer,intent(inout) :: Jl(*)    !! row numbers corresponding to the elements of l.
+                                      !! size = jlmax.
+    integer,intent(inout) :: Ijl(*)   !! pointers to the first element in each column in jl,
+                                      !! used to compress storage in jl.
+                                      !! size = n.
+    integer,intent(in)    :: Jumax    !! declared dimension of ju.  jumax must be larger than
+                                      !! the number of nonzeros in the strict upper triangle
+                                      !! of m plus fillin minus compression.
+    integer,intent(inout) :: Iu(*)    !! pointers to delimit the rows of u.
+                                      !! size = n+1.
+    integer,intent(inout) :: Ju(*)    !! column numbers corresponding to the elements of u.
+                                      !! size = jumax.
+    integer,intent(inout) :: Iju(*)   !! pointers to the first element in each row in ju, used
+                                      !! to compress storage in ju.
+                                      !! size = n.
+    integer,intent(inout) :: Q(*)     !! suppose  m*  is the result of reordering  m.  if
+                                      !! processing of the ith row of  m*  (hence the ith
+                                      !! row of  u) is being done,  q(j)  is initially
+                                      !! nonzero if  m*(i,j) is nonzero (j.ge.i).  since
+                                      !! values need not be stored, each entry points to the
+                                      !! next nonzero and  q(n+1)  points to the first.  n+1
+                                      !! indicates the end of the list.  for example, if n=9
+                                      !! and the 5th row of  m*  is
+                                      !! ```text
+                                      !!    0 x x 0 x 0 0 x 0
+                                      !! ```
+                                      !! then  q  will initially be
+                                      !! ```text
+                                      !!    a a a a 8 a a 10 5           (a - arbitrary).
+                                      !! ```
+                                      !! as the algorithm proceeds, other elements of  q
+                                      !! are inserted in the list because of fillin.
+                                      !! q  is used in an analogous manner to compute the
+                                      !! ith column of  l.
+                                      !! size = n+1.
+    integer,intent(inout) :: Ira(*)   !! (with jra and irac) vectors used to find the columns of  m.  at the kth
+                                      !! step of the factorization,  irac(k)  points to the
+                                      !! head of a linked list in  jra  of row indices i
+                                      !! such that i .ge. k and  m(i,k)  is nonzero.  zero
+                                      !! indicates the end of the list.  ira(i)  (i.ge.k)
+                                      !! points to the smallest j such that j .ge. k and
+                                      !! m(i,j)  is nonzero.
+                                      !! size of each = n.
+    integer,intent(inout) :: Jra(*)   !! used with ira and irac to find the columns of  m  (see ira).
+                                      !! size = n.
+    integer,intent(inout) :: Irac(*)  !! used with ira and jra to find the columns of  m  (see ira).
+                                      !! size = n.
+    integer,intent(inout) :: Irl(*)   !! vectors used to find the rows of  l.  at the kth step
+                                      !! of the factorization,  jrl(k)  points to the head
+                                      !! of a linked list in  jrl  of column indices j
+                                      !! such j .lt. k and  l(k,j)  is nonzero.  zero
+                                      !! indicates the end of the list.  irl(j)  (j.lt.k)
+                                      !! points to the smallest i such that i .ge. k and
+                                      !! l(i,j)  is nonzero.
+                                      !! size of each = n.
+    integer,intent(inout) :: Jrl(*)   !! used with irl to find the rows of  l  (see irl).
+                                      !! size = n.
+    integer,intent(inout) :: Iru(*)   !! (with jru) vectors used in a manner analogous to  irl and jrl
+                                      !! to find the columns of  u.
+                                      !! size of each = n.
+    integer,intent(inout) :: Jru(*)   !! used with iru to find the columns of  u  (see iru).
+                                      !! size = n.
+    integer,intent(out)   :: Flag     !! error flag.  values and their meanings are --
+                                      !! ```text
+                                      !!     0     no errors detected
+                                      !!     n+k   null row in a  --  row = k
+                                      !!    2n+k   duplicate entry in a  --  row = k
+                                      !!    3n+k   insufficient storage for jl  --  row = k
+                                      !!    5n+k   null pivot  --  row = k
+                                      !!    6n+k   insufficient storage for ju  --  row = k
+                                      !! ```
     !
     integer :: cend, i, i1, iak, irai, irll, irul, j, jaiak, jairai, jlmin, jlptr, jmax, jmin, jtmp, jumin, juptr, k, &
              & lasti, lastid, long, luk, m, np1, qm, rend, rk, vj
@@ -2061,66 +1994,46 @@ end subroutine nsfc
 !!          a - 1  2  3  4  5  6  7  8  9          .
 !!```
 !!
-!!### parameters
-!!```text
-!!    n    - order of the matrix
-!!
-!!    ia   - integer one-dimensional array containing pointers to delimit
-!!           rows in ja and a.  dimension = n+1
-!!
-!!    ja   - integer one-dimensional array containing the column indices
-!!           corresponding to the elements of a.  dimension = number of
-!!           nonzero entries in (the upper triangle of) m
-!!
-!!    a    - real one-dimensional array containing the nonzero entries in
-!!           (the upper triangle of) m, stored by rows.  dimension =
-!!           number of nonzero entries in (the upper triangle of) m
-!!
-!!    p    - integer one-dimensional array used to return the permutation
-!!           of the rows and columns of m corresponding to the minimum
-!!           degree ordering.  dimension = n
-!!
-!!    ip   - integer one-dimensional array used to return the inverse of
-!!           the permutation returned in p.  dimension = n
-!!
-!!    nsp  - declared dimension of the one-dimensional array isp.  nsp
-!!           must be at least  3n+4k,  where k is the number of nonzeroes
-!!           in the strict upper triangle of m
-!!
-!!    isp  - integer one-dimensional array used for working storage.
-!!           dimension = nsp
-!!
-!!    path - integer path specification.  values and their meanings are -
-!!             1  find minimum degree ordering only
-!!             2  find minimum degree ordering and reorder symmetrically
-!!                  stored matrix (used when only the nonzero entries in
-!!                  the upper triangle of m are being stored)
-!!             3  reorder symmetrically stored matrix as specified by
-!!                  input permutation (used when an ordering has already
-!!                  been determined and only the nonzero entries in the
-!!                  upper triangle of m are being stored)
-!!             4  same as 2 but put diagonal entries at start of each row
-!!             5  same as 3 but put diagonal entries at start of each row
-!!
-!!    flag - integer error flag.  values and their meanings are -
-!!               0    no errors detected
-!!              9n+k  insufficient storage in md
-!!             10n+1  insufficient storage in odrv
-!!             11n+1  illegal path specification
-!!```
-!!
 recursive subroutine odrv(N,Ia,Ja,A,P,Ip,Nsp,Isp,Path,Flag)
 
-    integer, intent(in) :: N
-    integer,        dimension(*), intent(inout) :: Ia
-    integer,        dimension(*), intent(inout) :: Ja
-    real(wp),  dimension(*), intent(inout) :: A
-    integer,        dimension(*), intent(inout) :: P
-    integer,        dimension(*), intent(inout) :: Ip
-    integer,        intent(in)     :: Nsp
-    integer,        dimension(*), intent(inout) :: Isp
-    integer,        intent(in)     :: Path
-    integer,        intent(inout)  :: Flag
+    integer, intent(in) :: N                            !! order of the matrix
+    integer,        dimension(*), intent(inout) :: Ia   !! integer one-dimensional array containing pointers to delimit
+                                                        !! rows in ja and a.  dimension = n+1
+    integer,        dimension(*), intent(inout) :: Ja   !! integer one-dimensional array containing the column indices
+                                                        !! corresponding to the elements of a.  dimension = number of
+                                                        !! nonzero entries in (the upper triangle of) m
+    real(wp),  dimension(*), intent(inout) :: A         !! real one-dimensional array containing the nonzero entries in
+                                                        !! (the upper triangle of) m, stored by rows.  dimension =
+                                                        !! number of nonzero entries in (the upper triangle of) m
+    integer,        dimension(*), intent(inout) :: P    !! integer one-dimensional array used to return the permutation
+                                                        !! of the rows and columns of m corresponding to the minimum
+                                                        !! degree ordering.  dimension = n
+    integer,        dimension(*), intent(inout) :: Ip   !! integer one-dimensional array used to return the inverse of
+                                                        !! the permutation returned in p.  dimension = n
+    integer,        intent(in)     :: Nsp               !! declared dimension of the one-dimensional array isp.  nsp
+                                                        !! must be at least  3n+4k,  where k is the number of nonzeroes
+                                                        !! in the strict upper triangle of m
+    integer,        dimension(*), intent(inout) :: Isp  !! integer one-dimensional array used for working storage.
+                                                        !! dimension = nsp
+    integer,        intent(in)     :: Path              !! integer path specification.  values and their meanings are -
+                                                        !!
+                                                        !! * 1  find minimum degree ordering only
+                                                        !! * 2  find minimum degree ordering and reorder symmetrically
+                                                        !!   stored matrix (used when only the nonzero entries in
+                                                        !!   the upper triangle of m are being stored)
+                                                        !! * 3  reorder symmetrically stored matrix as specified by
+                                                        !!   input permutation (used when an ordering has already
+                                                        !!   been determined and only the nonzero entries in the
+                                                        !!   upper triangle of m are being stored)
+                                                        !! * 4  same as 2 but put diagonal entries at start of each row
+                                                        !! * 5  same as 3 but put diagonal entries at start of each row
+    integer,        intent(inout)  :: Flag              !! integer error flag.  values and their meanings are -
+                                                        !! ```text
+                                                        !!    0    no errors detected
+                                                        !!   9n+k  insufficient storage in md
+                                                        !!  10n+1  insufficient storage in odrv
+                                                        !!  11n+1  illegal path specification
+                                                        !! ```
 
     logical :: dflag
     integer :: head, l, max, next, q, tmp, v
@@ -2202,31 +2115,22 @@ end subroutine odrv
 !!    stored in row j (and thus m(i,j) is not stored).
 !!
 !!
-!!### additional parameters
-!!
-!!   q
-!!
-!!   : integer one-dimensional work array.  dimension = n
-!!
-!!   r
-!!
-!!   : integer one-dimensional work array.  dimension = number of
-!!   nonzero entries in the upper triangle of m
-!!
-!!   dflag
-!!
-!!   : logical variable.  if dflag = .true., then store nonzero
-!!   diagonal elements at the beginning of the row
-!!
 recursive subroutine sro(N,Ip,Ia,Ja,A,Q,R,Dflag)
-    integer,intent(in)          :: N
-    integer,intent(in)          :: Ip(*)
-    integer,intent(inout)       :: Ia(*)
-    integer,intent(inout)       :: Ja(*)
-    real(wp),intent(inout) :: A(*)
-    integer,intent(inout)       :: Q(*)
-    integer,intent(inout)       :: R(*)
-    logical,intent(in)          :: Dflag
+    integer,intent(in)          :: N      !! order of the matrix
+    integer,intent(in)          :: Ip(*)  !! the inverse of the permutation of the rows and columns of m
+                                          !! (the new ordering)  dimension = n
+    integer,intent(inout)       :: Ia(*)  !! integer one-dimensional array containing pointers to delimit
+                                          !! rows in ja and a.  dimension = n+1
+    integer,intent(inout)       :: Ja(*)  !! integer one-dimensional array containing the column indices
+                                          !! corresponding to the elements of a.  dimension = number of
+                                          !! nonzero entries in (the upper triangle of) m
+    real(wp),intent(inout) :: A(*)        !! real one-dimensional array containing the nonzero entries in
+                                          !! the upper triangle of m, stored by rows (on return, reordered)
+    integer,intent(inout)       :: Q(*)   !! integer one-dimensional work array.  dimension = n
+    integer,intent(inout)       :: R(*)   !! integer one-dimensional work array.  dimension = number of
+                                          !! nonzero entries in the upper triangle of m
+    logical,intent(in)          :: Dflag  !! logical variable.  if dflag = .true., then store nonzero
+                                          !! diagonal elements at the beginning of the row
     !
     real(wp) :: ak
     integer       :: i, ilast, j, jak, jdummy, jmax, jmin, k
@@ -2306,53 +2210,22 @@ end subroutine sro
 !! the Jacobian matrix, used in the numerical evaluation of the
 !! Jacobian by finite differences.
 !!
-!!### Input:
-!!
-!! N
-!!
-!! : the order of the matrix.
-!!
-!! IA,JA
-!!
-!! : sparse structure descriptors of the matrix by rows.
-!!
-!! MAXG
-!!
-!! : length of available storage in the IGP array.
-!!
-!!### Output:
-!!
-!! NGRP
-!!
-!! : number of groups.
-!!
-!! JGP
-!!
-!! : array of length N containing the column indices by groups.
-!!
-!! IGP
-!!
-!! : pointer array of length NGRP + 1 to the locations in JGP
-!! of the beginning of each group.
-!!
-!! IER
-!!
-!! : error indicator.  IER = 0 if no error occurred, or 1 if
-!! MAXG was insufficient.
-!!
-!! INCL and JDONE are working arrays of length N.
 recursive subroutine jgroup(N,Ia,Ja,Maxg,Ngrp,Igp,Jgp,Incl,Jdone,Ier)
     !
-    integer , intent(in) :: N
-    integer , intent(in) , dimension(*) :: Ia
-    integer , intent(in) , dimension(*) :: Ja
-    integer , intent(in) :: Maxg
-    integer , intent(out) :: Ngrp
-    integer , intent(inout) , dimension(*) :: Igp
-    integer , intent(out) , dimension(*) :: Jgp
-    integer , intent(inout) , dimension(*) :: Incl
-    integer , intent(inout) , dimension(*) :: Jdone
-    integer , intent(out) :: Ier
+    integer , intent(in) :: N                        !! the order of the matrix.
+    integer , intent(in) , dimension(*) :: Ia        !! sparse structure descriptors of the matrix by rows
+                                                     !! (with JA): the row pointers
+    integer , intent(in) , dimension(*) :: Ja        !! sparse structure descriptors of the matrix by rows
+                                                     !! (with IA): the column indices
+    integer , intent(in) :: Maxg                     !! length of available storage in the IGP array.
+    integer , intent(out) :: Ngrp                    !! number of groups.
+    integer , intent(inout) , dimension(*) :: Igp    !! pointer array of length NGRP + 1 to the locations in JGP
+                                                     !! of the beginning of each group.
+    integer , intent(out) , dimension(*) :: Jgp      !! array of length N containing the column indices by groups.
+    integer , intent(inout) , dimension(*) :: Incl   !! working array of length N.
+    integer , intent(inout) , dimension(*) :: Jdone  !! working array of length N.
+    integer , intent(out) :: Ier                     !! error indicator.  IER = 0 if no error occurred, or 1 if
+                                                     !! MAXG was insufficient.
     !
     integer :: i , j , k , kmax , kmin , ncol , ng
     !

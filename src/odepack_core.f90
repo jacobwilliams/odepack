@@ -76,25 +76,24 @@ end subroutine pascal
 !!
 !! when A is nonsingular.  It is called by DLSOIBT for
 !! initialization only, when ISTATE = 0 .
-!! DAIGBT returns an error flag IER:
-!!
-!!     IER  =  0  means DAIGBT was successful.
-!!     IER .ge. 2 means RES returned an error flag IRES = IER.
-!!     IER .lt. 0 means the A matrix was found to have a singular
-!!                diagonal block (hence YDOT could not be solved for).
-!!
 recursive subroutine daigbt(me,Neq,T,Y,Ydot,Mb,Nb,Pw,Ipvt,Ier)
     class(odepack_class), intent(inout) :: me   !! the solver state
     !
-    integer               :: Neq(*)
-    real(wp)         :: T
-    real(wp)         :: Y(*)
-    real(wp)         :: Ydot(*)
-    integer,intent(inout) :: Mb
-    integer,intent(inout) :: Nb
-    real(wp)         :: Pw(*)
-    integer, intent(inout) :: Ipvt(*)
-    integer,intent(inout) :: Ier
+    integer               :: Neq(*)    !! (NEQ(1) is the number of equations)
+    real(wp)         :: T              !! the initial value of t
+    real(wp)         :: Y(*)           !! the initial value of y
+    real(wp)         :: Ydot(*)        !! on output, the initial dy/dt
+    integer,intent(inout) :: Mb        !! the block size
+    integer,intent(inout) :: Nb        !! the number of blocks
+    real(wp)         :: Pw(*)          !! work space for the block tridiagonal matrix A and its
+                                       !! LU factors (3*MB*MB*NB)
+    integer, intent(inout) :: Ipvt(*)  !! work space for the pivots (MB*NB)
+    integer,intent(inout) :: Ier       !! the error flag DAIGBT returns:
+                                       !!
+                                       !! * IER  =  0  means DAIGBT was successful.
+                                       !! * IER .ge. 2 means RES returned an error flag IRES = IER.
+                                       !! * IER .lt. 0 means the A matrix was found to have a singular
+                                       !!   diagonal block (hence YDOT could not be solved for).
 
     integer :: i , lblox , lenpw , lpb , lpc
     !
@@ -129,25 +128,24 @@ end subroutine daigbt
 !!
 !! when A is nonsingular.  It is called by DLSODI for
 !! initialization only, when ISTATE = 0 .
-!! DAINVG returns an error flag IER:
-!!
-!!     IER  =  0  means DAINVG was successful.
-!!     IER .ge. 2 means RES returned an error flag IRES = IER.
-!!     IER .lt. 0 means the a-matrix was found to be singular.
-!!
 recursive subroutine dainvg(me,Neq,T,Y,Ydot,Miter,Ml,Mu,Pw,Ipvt,Ier)
     class(odepack_class), intent(inout) :: me   !! the solver state
     !
     integer , intent(inout) :: Neq(*)   !! (NEQ(1) is the number of equations)
-    real(wp) :: T
-    real(wp) :: Y(*)
-    real(wp) :: Ydot(*)
-    integer,intent(inout) :: Miter
-    integer,intent(inout) :: Ml
-    integer,intent(inout) :: Mu
-    real(wp) :: Pw(*)
-    integer, intent(inout) :: Ipvt(*)
-    integer , intent(inout) :: Ier
+    real(wp) :: T                      !! the initial value of t
+    real(wp) :: Y(*)                   !! the initial value of y
+    real(wp) :: Ydot(*)                !! on output, the initial dy/dt
+    integer,intent(inout) :: Miter     !! the iteration method: A is full (MITER < 4) or banded
+                                       !! (4 or 5)
+    integer,intent(inout) :: Ml        !! the lower half-bandwidth (banded A)
+    integer,intent(inout) :: Mu        !! the upper half-bandwidth (banded A)
+    real(wp) :: Pw(*)                  !! work space for the matrix A and its LU factors
+    integer, intent(inout) :: Ipvt(*)  !! work space for the pivots (NEQ(1))
+    integer , intent(inout) :: Ier     !! the error flag DAINVG returns:
+                                       !!
+                                       !! * IER  =  0  means DAINVG was successful.
+                                       !! * IER .ge. 2 means RES returned an error flag IRES = IER.
+                                       !! * IER .lt. 0 means the a-matrix was found to be singular.
 
     integer :: i , lenpw , mlp1 , nrowpw
     !
@@ -209,59 +207,33 @@ end subroutine dainvg
 !! only, when ISTATE = 0.  The matrix A is subjected to LU
 !! decomposition in CDRV.  Then the system A*YDOT = g(t,y) is solved
 !! in CDRV.
-!!
-!! In addition to variables described previously, communication
-!! with DAINVGS uses the following:
-!!
-!! Y
-!!
-!! : array of initial values.
-!!
-!! WK
-!!
-!! : real work space for matrices.  On output it contains A and
-!!   its LU decomposition.  The LU decomposition is not entirely
-!!   sparse unless the structure of the matrix A is identical to
-!!   the structure of the Jacobian matrix dr/dy.
-!!   Storage of matrix elements starts at WK(3).
-!!   WK(1) = SQRT(UROUND), not used here.
-!!
-!! IWK
-!!
-!! : integer work space for matrix-related data, assumed to
-!!   be equivalenced to WK.  In addition, WK(IPRSP) and WK(IPISP)
-!!   are assumed to have identical locations.
-!!
-!! TEM
-!!
-!! : vector of work space of length N (ACOR in DSTODI).
-!!
-!! YDOT
-!!
-!! : output vector containing the initial dy/dt. YDOT(i) contains
-!!   dy(i)/dt when the matrix A is non-singular.
-!!
-!! IER
-!!
-!! : output error flag with the following values and meanings:
-!!       = 0  if DAINVGS was successful.
-!!       = 1  if the A-matrix was found to be singular.
-!!       = 2  if RES returned an error flag IRES = IER = 2.
-!!       = 3  if RES returned an error flag IRES = IER = 3.
-!!       = 4  if insufficient storage for CDRV (should not occur here).
-!!       = 5  if other error found in CDRV (should not occur here).
 recursive subroutine dainvgs(me,Neq,T,Y,Wk,Iwk,Tem,Ydot,Ier)
     implicit none
     class(odepack_class), intent(inout) :: me   !! the solver state
 
     integer                     :: Neq(*)   !! (NEQ(1) is the number of equations)
-    real(wp)               :: T
-    real(wp)               :: Y(*)
-    real(wp)               :: Wk(*)
-    integer                     :: Iwk(*)
-    real(wp),intent(inout) :: Tem(*)
-    real(wp)               :: Ydot(*)
-    integer, intent(inout)     :: Ier
+    real(wp)               :: T            !! the initial value of t
+    real(wp)               :: Y(*)         !! array of initial values.
+    real(wp)               :: Wk(*)        !! real work space for matrices.  On output it contains A and
+                                           !! its LU decomposition.  The LU decomposition is not entirely
+                                           !! sparse unless the structure of the matrix A is identical to
+                                           !! the structure of the Jacobian matrix dr/dy.
+                                           !! Storage of matrix elements starts at WK(3).
+                                           !! WK(1) = SQRT(UROUND), not used here.
+    integer                     :: Iwk(*)  !! integer work space for matrix-related data, assumed to
+                                           !! be equivalenced to WK.  In addition, WK(IPRSP) and WK(IPISP)
+                                           !! are assumed to have identical locations.
+    real(wp),intent(inout) :: Tem(*)       !! vector of work space of length N (ACOR in DSTODI).
+    real(wp)               :: Ydot(*)      !! output vector containing the initial dy/dt. YDOT(i) contains
+                                           !! dy(i)/dt when the matrix A is non-singular.
+    integer, intent(inout)     :: Ier      !! output error flag with the following values and meanings:
+                                           !!
+                                           !! * = 0  if DAINVGS was successful.
+                                           !! * = 1  if the A-matrix was found to be singular.
+                                           !! * = 2  if RES returned an error flag IRES = IER = 2.
+                                           !! * = 3  if RES returned an error flag IRES = IER = 3.
+                                           !! * = 4  if insufficient storage for CDRV (should not occur here).
+                                           !! * = 5  if other error found in CDRV (should not occur here).
 
     integer :: i, imul, j, k, kmax, kmin
 
@@ -341,37 +313,6 @@ end subroutine dainvgs
 !!   DCFODE is called once at the beginning of the problem,
 !!   and is not called again unless and until METH is changed.
 !!
-!!### OPTIONS
-!!
-!!   METH
-!!
-!!   : The coefficients for the current method, as
-!!   given by the value of METH, are set for all orders and saved.
-!!   The maximum order assumed here is 12 if METH = 1 and 5 if METH = 2.
-!!   (A smaller value of the maximum order is also allowed.)
-!!
-!!   ELCO
-!!
-!!   : The ELCO array contains the basic method coefficients.
-!!   The coefficients el(i), \( 1 \le i \le nq+1 \), for the method of
-!!   order nq are stored in ELCO(i,nq).  They are given by a genetrating
-!!   polynomial, i.e.,
-!!$$ l(x) = \mathrm{el}(1) + \mathrm{el}(2)\,x + \cdots + \mathrm{el}(nq+1)\,x^{nq}. $$
-!!   For the implicit Adams methods, l(x) is given by
-!!       dl/dx = (x+1)*(x+2)*...*(x+nq-1)/factorial(nq-1),    l(-1) = 0.
-!!   For the BDF methods, l(x) is given by
-!!       l(x) = (x+1)*(x+2)* ... *(x+nq)/K,
-!!   where
-!!       K = factorial(nq)*(1 + 1/2 + ... + 1/nq).
-!!
-!!   TESCO
-!!
-!!   : The TESCO array contains test constants used for the
-!!   local error test and the selection of step size and/or order.
-!!   At order nq, TESCO(k,nq) is used for the selection of step
-!!   size at order nq - 1 if k = 1, at order nq if k = 2, and at order
-!!   nq + 1 if k = 3.
-!!
 ! ### BEGIN PROLOGUE  DCFODE
 ! ### SUBSIDIARY
 ! ### PURPOSE  Set ODE integrator coefficients.
@@ -387,9 +328,31 @@ end subroutine dainvgs
 !     930809  Renamed to allow single/double precision versions. (ACH)
 ! ### END PROLOGUE  DCFODE
 recursive subroutine dcfode (meth, elco, tesco)
-    integer,intent(in)          :: meth
-    real(wp),intent(inout) :: elco(13,12)
-    real(wp),intent(out)   :: tesco(3,12)
+    integer,intent(in)          :: meth    !! the coefficients for the current method, as
+                                           !! given by the value of METH, are set for all orders and saved.
+                                           !! The maximum order assumed here is 12 if METH = 1 and 5 if METH = 2.
+                                           !! (A smaller value of the maximum order is also allowed.)
+    real(wp),intent(inout) :: elco(13,12)  !! the ELCO array contains the basic method coefficients.
+                                           !! The coefficients el(i), \( 1 \le i \le nq+1 \), for the method of
+                                           !! order nq are stored in ELCO(i,nq).  They are given by a genetrating
+                                           !! polynomial, i.e.,
+                                           !! $$ l(x) = \mathrm{el}(1) + \mathrm{el}(2)\,x + \cdots + \mathrm{el}(nq+1)\,x^{nq}. $$
+                                           !! For the implicit Adams methods, l(x) is given by
+                                           !!
+                                           !!     dl/dx = (x+1)*(x+2)*...*(x+nq-1)/factorial(nq-1),    l(-1) = 0.
+                                           !!
+                                           !! For the BDF methods, l(x) is given by
+                                           !!
+                                           !!     l(x) = (x+1)*(x+2)* ... *(x+nq)/K,
+                                           !!
+                                           !! where
+                                           !!
+                                           !!     K = factorial(nq)*(1 + 1/2 + ... + 1/nq).
+    real(wp),intent(out)   :: tesco(3,12)  !! the TESCO array contains test constants used for the
+                                           !! local error test and the selection of step size and/or order.
+                                           !! At order nq, TESCO(k,nq) is used for the selection of step
+                                           !! size at order nq - 1 if k = 1, at order nq if k = 2, and at order
+                                           !! nq + 1 if k = 3.
 
     integer          :: i, ib, nq, nqm1, nqp1
     real(wp) :: agamq, fnq, fnqm1, pc(12), pint, ragq, rqfac, rq1fac, tsign, xpin
@@ -492,56 +455,6 @@ end subroutine dcfode
 !! of dec/sol for solution of blocks, and it uses the BLAS routine DDOT
 !! for dot product calculations.
 !!
-!!### INPUT
-!!
-!! M
-!!
-!! : order of each block.
-!!
-!! N
-!!
-!! : number of blocks in each direction of the matrix.
-!!   N must be 4 or more.  The complete matrix has order M*N.
-!!
-!! A
-!!
-!! : M by M by N array containing diagonal blocks.
-!!   A(i,j,k) contains the (i,j) element of the k-th block.
-!!
-!! B
-!!
-!! : M by M by N array containing the super-diagonal blocks
-!!   (in B(*,*,k) for k = 1,...,N-1) and the block in the (N,N-2)
-!!   block position (in B(*,*,N)).
-!!
-!! C
-!!
-!! : M by M by N array containing the subdiagonal blocks
-!!   (in C(*,*,k) for k = 2,3,...,N) and the block in the
-!!   (1,3) block position (in C(*,*,1)).
-!!
-!! IP
-!!
-!! : integer array of length M*N for working storage.
-!!
-!!### OUTPUT
-!!
-!! A,B,C
-!!
-!! : M by M by N arrays containing the block-LU decomposition
-!!   of the input matrix.
-!!
-!! IP
-!!
-!! : M by N array of pivot information.  IP(*,k) contains
-!!   information for the k-th digonal block.
-!!
-!! IER
-!!
-!! : 0  if no trouble occurred, or
-!!       = -1 if the input value of M or N was illegal, or
-!!       = k  if a singular matrix was found in the k-th diagonal block.
-!!
 !! Use DSOLBT to solve the associated linear system.
 !!
 !! External routines required: DGEFA and DGESL (from LINPACK) and
@@ -556,13 +469,29 @@ end subroutine dcfode
 !              February 1977
 recursive subroutine ddecbt(M,N,A,B,C,Ip,Ier)
     !
-    integer, intent(in) :: M
-    integer,intent(in)          :: N
-    real(wp),intent(inout) :: A(M,M,N)
-    real(wp),intent(inout) :: B(M,M,N)
-    real(wp),intent(inout) :: C(M,M,N)
-    integer, intent(inout) :: Ip(M,N)
-    integer, intent(inout)      :: Ier
+    integer, intent(in) :: M            !! order of each block.
+    integer,intent(in)          :: N    !! number of blocks in each direction of the matrix.
+                                        !! N must be 4 or more.  The complete matrix has order M*N.
+    real(wp),intent(inout) :: A(M,M,N)  !! on input, M by M by N array containing diagonal blocks.
+                                        !! A(i,j,k) contains the (i,j) element of the k-th block;
+                                        !! on output, M by M by N arrays containing the block-LU decomposition
+                                        !! of the input matrix (A, B and C together).
+    real(wp),intent(inout) :: B(M,M,N)  !! on input, M by M by N array containing the super-diagonal blocks
+                                        !! (in B(*,*,k) for k = 1,...,N-1) and the block in the (N,N-2)
+                                        !! block position (in B(*,*,N));
+                                        !! on output, M by M by N arrays containing the block-LU decomposition
+                                        !! of the input matrix (A, B and C together).
+    real(wp),intent(inout) :: C(M,M,N)  !! on input, M by M by N array containing the subdiagonal blocks
+                                        !! (in C(*,*,k) for k = 2,3,...,N) and the block in the
+                                        !! (1,3) block position (in C(*,*,1));
+                                        !! on output, M by M by N arrays containing the block-LU decomposition
+                                        !! of the input matrix (A, B and C together).
+    integer, intent(inout) :: Ip(M,N)   !! on input, integer array of length M*N for working storage;
+                                        !! on output, M by N array of pivot information.  IP(*,k) contains
+                                        !! information for the k-th digonal block.
+    integer, intent(inout)      :: Ier  !! on output, 0  if no trouble occurred, or
+                                        !! = -1 if the input value of M or N was illegal, or
+                                        !! = k  if a singular matrix was found in the k-th diagonal block.
     !
     real(wp) :: dpp
     integer :: i , j , k , km1 , nm1 , nm2
@@ -652,7 +581,6 @@ end subroutine ddecbt
 !!  The quantities  \( nq = \mathrm{NQCUR} \), \( l = nq+1 \),
 !!  \( N = \mathrm{NEQ} \), \( t_n \), and \( h \) are
 !!  communicated by COMMON.  The above sum is done in reverse order.
-!!  IFLAG is returned negative if either K or T is out of bounds.
 !!
 ! ### SUBSIDIARY
 ! ### PURPOSE  Interpolate solution derivatives.
@@ -673,12 +601,12 @@ end subroutine ddecbt
 recursive subroutine dintdy(me,T,K,Yh,Nyh,Dky,Iflag)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp), intent(in) :: T
-    integer, intent(in) :: K
-    integer,intent(in)          :: Nyh
-    real(wp),intent(in)    :: Yh(Nyh,*)
-    real(wp),intent(inout) :: Dky(*)
-    integer,intent(out)         :: Iflag
+    real(wp), intent(in) :: T             !! the value of t at which to interpolate (within the last step)
+    integer, intent(in) :: K              !! the order of the derivative (0 to NQCUR)
+    integer,intent(in)          :: Nyh    !! the leading dimension of YH
+    real(wp),intent(in)    :: Yh(Nyh,*)   !! the Nordsieck history array
+    real(wp),intent(inout) :: Dky(*)      !! on output, the K-th derivative of y at T
+    integer,intent(out)         :: Iflag  !! 0, or negative if either K or T is out of bounds
     !
     real(wp)     :: c , r , s , tp
     integer           :: i , ic , j , jb , jb2 , jj , jj1 , jp1
@@ -756,21 +684,21 @@ end subroutine dintdy
 !!  * move YH back to its final location (following WM in RWORK),
 !!  * reset pointers for YH, SAVF, EWT, and ACOR, and
 !!  * move EWT to its new position if ISTATE = 1.
-!!
-!! IPFLAG is an output error indication flag.  IPFLAG = 0 if there was
-!! no trouble, and IPFLAG is the value of the DPREP error flag IPPER
-!! if there was trouble in Subroutine DPREP.
 recursive subroutine diprep(me,Neq,Y,Rwork,Lrw,Ia,Ja,Ipflag)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer                     :: Neq(*)
-    real(wp)               :: Y(*)
-    integer,intent(in)          :: Lrw
-    real(wp),intent(inout) :: Rwork(Lrw)
+    integer                     :: Neq(*)  !! (NEQ(1) is the number of equations)
+    real(wp)               :: Y(*)         !! the current y vector (for the structure, if MOSS = 1 or 2)
+    integer,intent(in)          :: Lrw     !! the length of RWORK
+    real(wp),intent(inout) :: Rwork(Lrw)   !! the real work array of the driver
     integer, allocatable :: iwm(:)   !! the integer work space of the sparse solvers
-    integer, intent(in) :: Ia(*)
-    integer, intent(in) :: Ja(*)
-    integer,intent(inout)       :: Ipflag
+    integer, intent(in) :: Ia(*)           !! the sparsity structure of the Jacobian, if given (MOSS = 0): the
+                                           !! starting locations in JA of the descriptions of columns 1,...,NEQ
+    integer, intent(in) :: Ja(*)           !! the sparsity structure of the Jacobian, if given (MOSS = 0): the row
+                                           !! indices where nonzero elements occur, reading in columnwise order
+    integer,intent(inout)       :: Ipflag  !! an output error indication flag.  IPFLAG = 0 if there was
+                                           !! no trouble, and IPFLAG is the value of the DPREP error flag IPPER
+                                           !! if there was trouble in Subroutine DPREP.
 
     integer :: i, imax, lewtn, lyhd, lyhn
 
@@ -841,24 +769,26 @@ end subroutine diprep
 !!  * move YH back to its final location (following WM in RWORK),
 !!  * reset pointers for YH, SAVR, EWT, and ACOR, and
 !!  * move EWT to its new position if ISTATE = 0 or 1.
-!!
-!! IPFLAG is an output error indication flag.  IPFLAG = 0 if there was
-!! no trouble, and IPFLAG is the value of the DPREPI error flag IPPER
-!! if there was trouble in Subroutine DPREPI.
 recursive subroutine diprepi(me,Neq,Y,S,Rwork,Lrw,Ia,Ja,Ic,Jc,Ipflag)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer                        :: Neq(*)
-    real(wp)                  :: Y(*)
-    real(wp)                  :: S(*)
-    integer, intent(in)           :: Lrw
-    real(wp), intent(inout) :: Rwork(Lrw)
+    integer                        :: Neq(*)  !! (NEQ(1) is the number of equations)
+    real(wp)                  :: Y(*)         !! work space for DPREPI
+    real(wp)                  :: S(*)         !! the current dy/dt (YDOTI in the driver; used if MOSS .ne. 0)
+    integer, intent(in)           :: Lrw      !! the length of RWORK
+    real(wp), intent(inout) :: Rwork(Lrw)     !! the real work array of the driver
     integer, allocatable :: iwm(:)   !! the integer work space of the sparse solvers
-    integer, intent(in) :: Ia(*)
-    integer, intent(in) :: Ja(*)
-    integer, intent(in) :: Ic(*)
-    integer, intent(in) :: Jc(*)
-    integer,intent(inout)          :: Ipflag
+    integer, intent(in) :: Ia(*)              !! the sparsity structure of the matrix A, if given (MOSS = 0, 3 or 4):
+                                              !! the starting locations in JA of the descriptions of columns 1,...,NEQ
+    integer, intent(in) :: Ja(*)              !! the sparsity structure of the matrix A, if given (MOSS = 0, 3 or 4):
+                                              !! the row indices where nonzero elements occur, reading in columnwise order
+    integer, intent(in) :: Ic(*)              !! the sparsity structure of the Jacobian matrix dr/dy, if given
+                                              !! (MOSS = 0), in the manner of IA
+    integer, intent(in) :: Jc(*)              !! the sparsity structure of the Jacobian matrix dr/dy, if given
+                                              !! (MOSS = 0), in the manner of JA
+    integer,intent(inout)          :: Ipflag  !! an output error indication flag.  IPFLAG = 0 if there was
+                                              !! no trouble, and IPFLAG is the value of the DPREPI error flag IPPER
+                                              !! if there was trouble in Subroutine DPREPI.
 
     integer :: i, imax, lewtn, lyhd, lyhn
 
@@ -929,85 +859,33 @@ end subroutine diprepi
 !! Subroutines called by DLHIN: F
 !! Function routines called by DLHIN: DVNORM
 !!
-!!### INPUT OPTIONS
-!!
-!! NEQ
-!!
-!! : NEQ array of solver, passed to F.
-!!
-!! N
-!!
-!! : size of ODE system, input.
-!!
-!! T0
-!!
-!! : initial value of independent variable, input.
-!!
-!! Y0
-!!
-!! : vector of initial conditions, input.
-!!
-!! YDOT
-!!
-!! : vector of initial first derivatives, input.
-!!
-!! F
-!!
-!! : name of subroutine for right-hand side f(t,y), input.
-!!
-!! TOUT
-!!
-!! : first output value of independent variable
-!!
-!! UROUND
-!!
-!! : machine unit roundoff
-!!
-!! EWT, ITOL, ATOL
-!!
-!! : error weights and tolerance parameters
-!! as described in the driver routine, input.
-!!
-!! Y, TEMP
-!!
-!! : work arrays of length N.
-!!
-!!### RETURNS
-!!
-!! H0
-!!
-!! : step size to be attempted, output.
-!!
-!! NITER
-!!
-!! : number of iterations (and of f evaluations) to compute H0,
-!! output.
-!!
-!! IER
-!!
-!! : the error flag, returned with the value
-!!       IER = 0  if no trouble occurred, or
-!!       IER = -1 if TOUT and t0 are considered too close to proceed.
+!! F, the subroutine for the right-hand side f(t,y), is called through
+!! the solver state.
 recursive subroutine dlhin(me,Neq,N,T0,Y0,Ydot,Tout,Uround,Ewt,Itol,Atol,Y,Temp,H0,Niter,Ier)
     class(odepack_class), intent(inout) :: me   !! the solver state
 
     real(wp),parameter :: HALF = 0.50_wp , TWO = 2.0_wp , HUN = 100.0_wp , PT1 = 0.1_wp
     !
-    integer                     :: Neq(*)
-    integer, intent(in) :: N
-    real(wp),intent(in)    :: T0
-    real(wp), intent(in) :: Y0(*)
-    real(wp),intent(in)    :: Ydot(*)
-    real(wp),intent(in)    :: Tout
-    real(wp),intent(in)    :: Uround
-    real(wp), intent(in) :: Ewt(*)
-    integer,intent(in)          :: Itol
-    real(wp),intent(in)    :: Atol(*)
-    real(wp)               :: Y(*)
-    real(wp)               :: Temp(*)
-    real(wp),intent(inout) :: H0
-    integer, intent(out)        :: Niter
-    integer, intent(out)        :: Ier
+    integer                     :: Neq(*)  !! the problem size array, passed on to F
+    integer, intent(in) :: N               !! size of ODE system, input.
+    real(wp),intent(in)    :: T0           !! initial value of independent variable, input.
+    real(wp), intent(in) :: Y0(*)          !! vector of initial conditions, input.
+    real(wp),intent(in)    :: Ydot(*)      !! vector of initial first derivatives, input.
+    real(wp),intent(in)    :: Tout         !! first output value of independent variable
+    real(wp),intent(in)    :: Uround       !! machine unit roundoff
+    real(wp), intent(in) :: Ewt(*)         !! the error weights, as described in the driver routine
+    integer,intent(in)          :: Itol    !! the type of the tolerances, as described in the driver
+                                           !! routine
+    real(wp),intent(in)    :: Atol(*)      !! the absolute tolerance, as described in the driver
+                                           !! routine
+    real(wp)               :: Y(*)         !! work array of length N.
+    real(wp)               :: Temp(*)      !! work array of length N.
+    real(wp),intent(inout) :: H0           !! step size to be attempted, output.
+    integer, intent(out)        :: Niter   !! number of iterations (and of f evaluations) to compute H0,
+                                           !! output.
+    integer, intent(out)        :: Ier     !! the error flag, returned with the value
+                                           !! 0  if no trouble occurred, or
+                                           !! -1 if TOUT and t0 are considered too close to proceed.
 
     real(wp) :: afi, atoli, delyi, hg, hlb, hnew, hrat, hub, t1, tdist, tround, yddnrm
     integer       :: i, iter
@@ -1107,36 +985,6 @@ end subroutine dlhin
 !! In addition to variables described previously, communication
 !! with DPJIBT uses the following:
 !!
-!! Y
-!!
-!! : array containing predicted values on entry.
-!!
-!! RTEM
-!!
-!! : work array of length N (ACOR in DSTODI).
-!!
-!! SAVR
-!!
-!! : array used for output only.  On output it contains the
-!! residual evaluated at current values of t and y.
-!!
-!! S
-!!
-!! : array containing predicted values of dy/dt (SAVF in DSTODI).
-!!
-!! WM
-!!
-!! : real work space for matrices.  On output it contains the
-!! LU decomposition of P.
-!! Storage of matrix elements starts at WM(3).
-!! WM also contains the following matrix-related data:
-!! WM(1) = SQRT(UROUND), used in numerical Jacobian increments.
-!!
-!! IWM
-!!
-!! : integer work space containing pivot information, starting at
-!! IWM(21).  IWM also contains block structure parameters
-!! MB = IWM(1) and NB = IWM(2).
 !! EL0
 !!
 !! : EL(1) (input).
@@ -1158,16 +1006,23 @@ end subroutine dlhin
 recursive subroutine dpjibt(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer, dimension(*) :: Neq
-    real(wp),intent(inout), dimension(*) :: Y
-    integer,intent(in) :: Nyh
-    real(wp),intent(in), dimension(Nyh,*) :: Yh
-    real(wp),intent(in), dimension(*) :: Ewt
-    real(wp),intent(inout), dimension(*) :: Rtem
-    real(wp),dimension(*) :: Savr
-    real(wp),dimension(*) :: S
-    real(wp),intent(inout), dimension(*) :: Wm
-    integer, dimension(*) :: Iwm
+    integer, dimension(*) :: Neq                  !! (NEQ(1) is the number of equations)
+    real(wp),intent(inout), dimension(*) :: Y     !! array containing predicted values on entry.
+    integer,intent(in) :: Nyh                     !! the leading dimension of YH
+    real(wp),intent(in), dimension(Nyh,*) :: Yh   !! the Nordsieck history array (the predicted y in its first column)
+    real(wp),intent(in), dimension(*) :: Ewt      !! the error weights
+    real(wp),intent(inout), dimension(*) :: Rtem  !! work array of length N (ACOR in DSTODI).
+    real(wp),dimension(*) :: Savr                 !! array used for output only.  On output it contains the
+                                                  !! residual evaluated at current values of t and y.
+    real(wp),dimension(*) :: S                    !! array containing predicted values of dy/dt (SAVF in DSTODI).
+    real(wp),intent(inout), dimension(*) :: Wm    !! real work space for matrices.  On output it contains the
+                                                  !! LU decomposition of P.
+                                                  !! Storage of matrix elements starts at WM(3).
+                                                  !! WM also contains the following matrix-related data:
+                                                  !! WM(1) = SQRT(UROUND), used in numerical Jacobian increments.
+    integer, dimension(*) :: Iwm                  !! integer work space containing pivot information, starting at
+                                                  !! IWM(21).  IWM also contains block structure parameters
+                                                  !! MB = IWM(1) and NB = IWM(2).
     !
     real(wp) :: con, fac, hl0, r, srur
     integer :: i, ier, iia, iib, iic, ipa, ipb, ipc, ires, j, j1, j2, k, k1, lblox, lenp, lpb, lpc, mb, mbsq, mwid, nb
@@ -1310,32 +1165,6 @@ end subroutine dpjibt
 !! In addition to variables described previously, communication
 !! with DPKSET uses the following:
 !!
-!! Y
-!!
-!! : array containing predicted values on entry.
-!!
-!! YSV
-!!
-!! : array containing predicted y, to be saved (the first column of YH in DSTODPK).
-!!
-!! FTEM
-!!
-!! : work array of length N (ACOR in DSTODPK).
-!!
-!! SAVF
-!!
-!! : array containing f evaluated at predicted y.
-!!
-!! WM
-!!
-!! : real work space for matrices.
-!! Space for preconditioning data starts at WM(LOCWP).
-!!
-!! IWM
-!!
-!! : integer work space.
-!! Space for preconditioning data starts at IWM(LOCIWP).
-!!
 !! IERPJ
 !!
 !! : output error flag,  = 0 if no trouble, .gt. 0 if
@@ -1350,14 +1179,16 @@ end subroutine dpjibt
 recursive subroutine dpkset(me,Neq,Y,Ysv,Ewt,Ftem,Savf,Wm,Iwm)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer       :: Neq(*)
-    real(wp) :: Y(*)
-    real(wp) :: Ysv(*)
-    real(wp) :: Ewt(*)
-    real(wp) :: Ftem(*)
-    real(wp) :: Savf(*)
-    real(wp) :: Wm(*)
-    integer       :: Iwm(*)
+    integer       :: Neq(*)  !! (NEQ(1) is the number of equations)
+    real(wp) :: Y(*)         !! array containing predicted values on entry.
+    real(wp) :: Ysv(*)       !! array containing predicted y, to be saved (the first column of YH in DSTODPK).
+    real(wp) :: Ewt(*)       !! the reciprocal error weights (REWT of JAC)
+    real(wp) :: Ftem(*)      !! work array of length N (ACOR in DSTODPK).
+    real(wp) :: Savf(*)      !! array containing f evaluated at predicted y.
+    real(wp) :: Wm(*)        !! real work space for matrices.
+                             !! Space for preconditioning data starts at WM(LOCWP).
+    integer       :: Iwm(*)  !! integer work space.
+                             !! Space for preconditioning data starts at IWM(LOCIWP).
 
     real(wp) :: hl0
     integer       :: ier
@@ -1391,34 +1222,6 @@ end subroutine dpkset
 !! In addition to variables described previously, DPREP uses the
 !! following for communication:
 !!
-!! YH
-!!
-!! : the history array.  Only the first column, containing the
-!! current Y vector, is used.  Used only if MOSS .ne. 0.
-!!
-!! SAVF
-!!
-!! : a work array of length NEQ, used only if MOSS .ne. 0.
-!!
-!! EWT
-!!
-!! : array of length NEQ containing (inverted) error weights.
-!! Used only if MOSS = 2 or if ISTATE = MOSS = 1.
-!!
-!! FTEM
-!!
-!! : a work array of length NEQ, identical to ACOR in the driver,
-!! used only if MOSS = 2.
-!!
-!! WK
-!!
-!! : a real work array of length LENWK, identical to WM in
-!! the driver.
-!!
-!! IWK
-!!
-!! : integer work array, assumed to occupy the same space as WK.
-!!
 !! LENWK
 !!
 !! : the length of the work arrays WK and IWK.
@@ -1431,32 +1234,36 @@ end subroutine dpkset
 !! IYS
 !!
 !! : flag value from ODRV or CDRV.
-!!
-!! IPPER
-!!
-!! : output error flag with the following values and meanings:
-!!          0  no error.
-!!         -1  insufficient storage for internal structure pointers.
-!!         -2  insufficient storage for JGROUP.
-!!         -3  insufficient storage for ODRV.
-!!         -4  other error flag from ODRV (should never occur).
-!!         -5  insufficient storage for CDRV.
-!!         -6  other error flag from CDRV.
 recursive subroutine dprep(me,Neq,Y,Yh,Savf,Ewt,Ftem,Ia,Ja,Wk,Iwk,Ipper)
     implicit none
     class(odepack_class), intent(inout) :: me   !! the solver state
 
-    integer                      :: Neq(*)
-    real(wp),intent(inout)  :: Y(*)
-    real(wp),intent(in)     :: Yh(*)
-    real(wp),intent(inout)  :: Savf(*)
-    real(wp),intent(in)     :: Ewt(*)
-    real(wp)                :: Ftem(*)
-    integer,intent(in)           :: Ia(*)
-    integer,intent(in)           :: Ja(*)
-    real(wp), intent(inout) :: Wk(*)
-    integer,intent(inout)        :: Iwk(*)
-    integer,intent(out)          :: Ipper
+    integer                      :: Neq(*)  !! (NEQ(1) is the number of equations)
+    real(wp),intent(inout)  :: Y(*)         !! work space for the perturbed y of the difference quotients
+                                            !! (MOSS = 2)
+    real(wp),intent(in)     :: Yh(*)        !! the history array.  Only the first column, containing the
+                                            !! current Y vector, is used.  Used only if MOSS .ne. 0.
+    real(wp),intent(inout)  :: Savf(*)      !! a work array of length NEQ, used only if MOSS .ne. 0.
+    real(wp),intent(in)     :: Ewt(*)       !! array of length NEQ containing (inverted) error weights.
+                                            !! Used only if MOSS = 2 or if ISTATE = MOSS = 1.
+    real(wp)                :: Ftem(*)      !! a work array of length NEQ, identical to ACOR in the driver,
+                                            !! used only if MOSS = 2.
+    integer,intent(in)           :: Ia(*)   !! the sparsity structure of the Jacobian, if given (MOSS = 0): the
+                                            !! starting locations in JA of the descriptions of columns 1,...,NEQ
+    integer,intent(in)           :: Ja(*)   !! the sparsity structure of the Jacobian, if given (MOSS = 0): the row
+                                            !! indices where nonzero elements occur, reading in columnwise order
+    real(wp), intent(inout) :: Wk(*)        !! a real work array of length LENWK, identical to WM in
+                                            !! the driver.
+    integer,intent(inout)        :: Iwk(*)  !! integer work array, assumed to occupy the same space as WK.
+    integer,intent(out)          :: Ipper   !! output error flag with the following values and meanings:
+                                            !!
+                                            !! *  0  no error.
+                                            !! * -1  insufficient storage for internal structure pointers.
+                                            !! * -2  insufficient storage for JGROUP.
+                                            !! * -3  insufficient storage for ODRV.
+                                            !! * -4  other error flag from ODRV (should never occur).
+                                            !! * -5  insufficient storage for CDRV.
+                                            !! * -6  other error flag from CDRV.
 
     real(wp) :: erwt, fac
     integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, ldif, lenigp, liwk, maxg, np1, nzsut
@@ -1760,39 +1567,6 @@ end subroutine dprep
 !! In addition to variables described previously, DPREPI uses the
 !! following for communication:
 !!
-!! YH
-!!
-!! : the history array.  Only the first column, containing the
-!! current Y vector, is used.  Used only if MOSS .ne. 0.
-!!
-!! S
-!!
-!! : array of length NEQ, identical to YDOTI in the driver, used
-!! only if MOSS .ne. 0.
-!!
-!! SAVR
-!!
-!! : a work array of length NEQ, used only if MOSS .ne. 0.
-!!
-!! EWT
-!!
-!! : array of length NEQ containing (inverted) error weights.
-!! Used only if MOSS = 2 or 4 or if ISTATE = MOSS = 1.
-!!
-!! RTEM
-!!
-!! : a work array of length NEQ, identical to ACOR in the driver,
-!! used only if MOSS = 2 or 4.
-!!
-!! WK
-!!
-!! : a real work array of length LENWK, identical to WM in
-!! the driver.
-!!
-!! IWK
-!!
-!! : integer work array, assumed to occupy the same space as WK.
-!!
 !! LENWK
 !!
 !! : the length of the work arrays WK and IWK.
@@ -1805,36 +1579,43 @@ end subroutine dprep
 !! IYS
 !!
 !! : flag value from ODRV or CDRV.
-!!
-!! IPPER
-!!
-!! : output error flag, with the following values and meanings:
-!!        =   0  no error.
-!!        =  -1  insufficient storage for internal structure pointers.
-!!        =  -2  insufficient storage for JGROUP.
-!!        =  -3  insufficient storage for ODRV.
-!!        =  -4  other error flag from ODRV (should never occur).
-!!        =  -5  insufficient storage for CDRV.
-!!        =  -6  other error flag from CDRV.
-!!        =  -7  if the RES routine returned error flag IRES = IER = 2.
-!!        =  -8  if the RES routine returned error flag IRES = IER = 3.
 recursive subroutine dprepi(me,Neq,Y,S,Yh,Savr,Ewt,Rtem,Ia,Ja,Ic,Jc,Wk,Iwk,Ipper)
     implicit none
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer                     :: Neq(*)
-    real(wp),intent(inout) :: Y(*)
-    real(wp)               :: S(*)
-    real(wp),intent(in)    :: Yh(*)
-    real(wp),intent(inout) :: Savr(*)
-    real(wp),intent(in)    :: Ewt(*)
-    real(wp),intent(inout) :: Rtem(*)
-    integer,intent(in)          :: Ia(*)
-    integer,intent(in)          :: Ja(*)
-    integer,intent(in)          :: Ic(*)
-    integer,intent(in)          :: Jc(*)
-    real(wp),intent(inout) :: Wk(*)
-    integer,intent(inout)       :: Iwk(*)
-    integer,intent(out)         :: Ipper
+    integer                     :: Neq(*)  !! (NEQ(1) is the number of equations)
+    real(wp),intent(inout) :: Y(*)         !! work space: the current y, perturbed for the difference
+                                           !! quotients (MOSS = 2 or 4)
+    real(wp)               :: S(*)         !! array of length NEQ, identical to YDOTI in the driver, used
+                                           !! only if MOSS .ne. 0.
+    real(wp),intent(in)    :: Yh(*)        !! the history array.  Only the first column, containing the
+                                           !! current Y vector, is used.  Used only if MOSS .ne. 0.
+    real(wp),intent(inout) :: Savr(*)      !! a work array of length NEQ, used only if MOSS .ne. 0.
+    real(wp),intent(in)    :: Ewt(*)       !! array of length NEQ containing (inverted) error weights.
+                                           !! Used only if MOSS = 2 or 4 or if ISTATE = MOSS = 1.
+    real(wp),intent(inout) :: Rtem(*)      !! a work array of length NEQ, identical to ACOR in the driver,
+                                           !! used only if MOSS = 2 or 4.
+    integer,intent(in)          :: Ia(*)   !! the sparsity structure of the matrix A, if given (MOSS = 0, 3 or 4):
+                                           !! the starting locations in JA of the descriptions of columns 1,...,NEQ
+    integer,intent(in)          :: Ja(*)   !! the sparsity structure of the matrix A, if given (MOSS = 0, 3 or 4):
+                                           !! the row indices where nonzero elements occur, reading in columnwise order
+    integer,intent(in)          :: Ic(*)   !! the sparsity structure of the Jacobian matrix dr/dy, if given
+                                           !! (MOSS = 0), in the manner of IA
+    integer,intent(in)          :: Jc(*)   !! the sparsity structure of the Jacobian matrix dr/dy, if given
+                                           !! (MOSS = 0), in the manner of JA
+    real(wp),intent(inout) :: Wk(*)        !! a real work array of length LENWK, identical to WM in
+                                           !! the driver.
+    integer,intent(inout)       :: Iwk(*)  !! integer work array, assumed to occupy the same space as WK.
+    integer,intent(out)         :: Ipper   !! output error flag, with the following values and meanings:
+                                           !!
+                                           !! * =   0  no error.
+                                           !! * =  -1  insufficient storage for internal structure pointers.
+                                           !! * =  -2  insufficient storage for JGROUP.
+                                           !! * =  -3  insufficient storage for ODRV.
+                                           !! * =  -4  other error flag from ODRV (should never occur).
+                                           !! * =  -5  insufficient storage for CDRV.
+                                           !! * =  -6  other error flag from CDRV.
+                                           !! * =  -7  if the RES routine returned error flag IRES = IER = 2.
+                                           !! * =  -8  if the RES routine returned error flag IRES = IER = 3.
 
     real(wp) :: erwt, fac
     integer :: i, ibr, ier, ipil, ipiu, iptt1, iptt2, ldif, lenigp, lenwk1, liwk, maxg, np1, nzsut, status
@@ -2267,34 +2048,6 @@ end subroutine dprepi
 !!  In addition to variables described in DSTODE and DLSODE prologues,
 !!  communication with DPREPJ uses the following:
 !!
-!!  Y
-!!
-!!  : array containing predicted values on entry.
-!!
-!!  FTEM
-!!
-!!  : work array of length N (ACOR in DSTODE).
-!!
-!!  SAVF
-!!
-!!  : array containing f evaluated at predicted y.
-!!
-!!  WM
-!!
-!!  : real work space for matrices.  On output it contains the
-!!    inverse diagonal matrix if MITER = 3 and the LU decomposition
-!!    of P if MITER is 1, 2 , 4, or 5.
-!!    Storage of matrix elements starts at WM(3).
-!!    WM also contains the following matrix-related data:
-!!    WM(1) = SQRT(UROUND), used in numerical Jacobian increments.
-!!    WM(2) = H*EL0, saved for later use if MITER = 3.
-!!
-!!  IWM
-!!
-!!  : integer work space containing pivot information, starting at
-!!    IWM(21), if MITER is 1, 2, 4, or 5.  IWM also contains band
-!!    parameters ML = IWM(1) and MU = IWM(2) if MITER is 4 or 5.
-!!
 !!  EL0
 !!
 !!  : EL(1) (input).
@@ -2332,15 +2085,23 @@ end subroutine dprepi
 recursive subroutine dprepj(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer                     :: Neq(*)
-    real(wp),intent(inout) :: Y(*)
-    integer, intent(in)         :: Nyh
-    real(wp),intent(in)    :: Yh(Nyh,*)
-    real(wp), intent(in) :: Ewt(*)
-    real(wp),intent(inout) :: Ftem(*)
-    real(wp), intent(in) :: Savf(*)
-    real(wp),intent(inout) :: Wm(*)
-    integer :: Iwm(*)
+    integer                     :: Neq(*)  !! (NEQ(1) is the number of equations)
+    real(wp),intent(inout) :: Y(*)         !! array containing predicted values on entry.
+    integer, intent(in)         :: Nyh     !! the leading dimension of YH
+    real(wp),intent(in)    :: Yh(Nyh,*)    !! the Nordsieck history array (the predicted y in its first column)
+    real(wp), intent(in) :: Ewt(*)         !! the error weights
+    real(wp),intent(inout) :: Ftem(*)      !! work array of length N (ACOR in DSTODE).
+    real(wp), intent(in) :: Savf(*)        !! array containing f evaluated at predicted y.
+    real(wp),intent(inout) :: Wm(*)        !! real work space for matrices.  On output it contains the
+                                           !! inverse diagonal matrix if MITER = 3 and the LU decomposition
+                                           !! of P if MITER is 1, 2 , 4, or 5.
+                                           !! Storage of matrix elements starts at WM(3).
+                                           !! WM also contains the following matrix-related data:
+                                           !! WM(1) = SQRT(UROUND), used in numerical Jacobian increments.
+                                           !! WM(2) = H*EL0, saved for later use if MITER = 3.
+    integer :: Iwm(*)                      !! integer work space containing pivot information, starting at
+                                           !! IWM(21), if MITER is 1, 2, 4, or 5.  IWM also contains band
+                                           !! parameters ML = IWM(1) and MU = IWM(2) if MITER is 4 or 5.
     !
     real(wp) :: con, di, fac, hl0, r, r0, srur, yi, yj, yjj
     integer :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml3, mu, np1
@@ -2505,37 +2266,6 @@ end subroutine dprepj
 !! In addition to variables described previously, communication
 !! with DPREPJI uses the following:
 !!
-!! Y
-!!
-!! : array containing predicted values on entry.
-!!
-!! RTEM
-!!
-!! : work array of length N (ACOR in DSTODI).
-!!
-!! SAVR
-!!
-!! : array used for output only.  On output it contains the
-!! residual evaluated at current values of t and y.
-!!
-!! S
-!!
-!! : array containing predicted values of dy/dt (SAVF in DSTODI).
-!!
-!! WM
-!!
-!! : real work space for matrices.  On output it contains the
-!! LU decomposition of P.
-!! Storage of matrix elements starts at WM(3).
-!! WM also contains the following matrix-related data:
-!! WM(1) = SQRT(UROUND), used in numerical Jacobian increments.
-!!
-!! IWM
-!!
-!! : integer work space containing pivot information, starting at
-!! IWM(21).  IWM also contains the band parameters
-!! ML = IWM(1) and MU = IWM(2) if MITER is 4 or 5.
-!!
 !! EL0
 !!
 !! : el(1) (input).
@@ -2543,8 +2273,6 @@ end subroutine dprepj
 !! IERPJ
 !!
 !! : output error flag.
-
-!-----------------------------------------------------------------------
 !!         = 0 if no trouble occurred,
 !!         = 1 if the P matrix was found to be singular,
 !!         = IRES (= 2 or 3) if RES returned IRES = 2 or 3.
@@ -2560,16 +2288,23 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
 
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer  :: Neq(*)
-    real(wp),intent(inout) :: Y(*)
-    integer,intent(in)          :: Nyh
-    real(wp),intent(in)    :: Yh(Nyh,*)
-    real(wp),intent(in)    :: Ewt(*)
-    real(wp),intent(inout) :: Rtem(*)
-    real(wp)               :: Savr(*)
-    real(wp)               :: S(*)
-    real(wp),intent(inout) :: Wm(*)
-    integer :: Iwm(*)
+    integer  :: Neq(*)                   !! (NEQ(1) is the number of equations)
+    real(wp),intent(inout) :: Y(*)       !! array containing predicted values on entry.
+    integer,intent(in)          :: Nyh   !! the leading dimension of YH
+    real(wp),intent(in)    :: Yh(Nyh,*)  !! the Nordsieck history array (the predicted y in its first column)
+    real(wp),intent(in)    :: Ewt(*)     !! the error weights
+    real(wp),intent(inout) :: Rtem(*)    !! work array of length N (ACOR in DSTODI).
+    real(wp)               :: Savr(*)    !! array used for output only.  On output it contains the
+                                         !! residual evaluated at current values of t and y.
+    real(wp)               :: S(*)       !! array containing predicted values of dy/dt (SAVF in DSTODI).
+    real(wp),intent(inout) :: Wm(*)      !! real work space for matrices.  On output it contains the
+                                         !! LU decomposition of P.
+                                         !! Storage of matrix elements starts at WM(3).
+                                         !! WM also contains the following matrix-related data:
+                                         !! WM(1) = SQRT(UROUND), used in numerical Jacobian increments.
+    integer :: Iwm(*)                    !! integer work space containing pivot information, starting at
+                                         !! IWM(21).  IWM also contains the band parameters
+                                         !! ML = IWM(1) and MU = IWM(2) if MITER is 4 or 5.
 
     !
     real(wp) :: con, fac, hl0, r, srur, yi, yj, yjj
@@ -2760,32 +2495,6 @@ end subroutine dprepji
 !! In addition to variables described previously, communication
 !! with DPRJA uses the following:
 !!
-!! Y
-!!
-!! : array containing predicted values on entry.
-!!
-!! FTEM
-!!
-!! : work array of length N (ACOR in DSTODA).
-!!
-!! SAVF
-!!
-!! : array containing f evaluated at predicted y.
-!!
-!! WM
-!!
-!! : real work space for matrices.  On output it contains the
-!! LU decomposition of P.
-!! Storage of matrix elements starts at WM(3).
-!! WM also contains the following matrix-related data:
-!! WM(1) = SQRT(UROUND), used in numerical Jacobian increments.
-!!
-!! IWM
-!!
-!! : integer work space containing pivot information, starting at
-!! IWM(21).   IWM also contains the band parameters
-!! ML = IWM(1) and MU = IWM(2) if MITER is 4 or 5.
-!!
 !! EL0
 !!
 !! : EL(1) (input).
@@ -2809,15 +2518,21 @@ end subroutine dprepji
 recursive subroutine dprja(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer, dimension(*) :: Neq
-    real(wp), intent(inout), dimension(*) :: Y
-    integer, intent(in) :: Nyh
-    real(wp), intent(in), dimension(Nyh,*) :: Yh
-    real(wp), dimension(*), intent(in) :: Ewt
-    real(wp), intent(inout), dimension(*) :: Ftem
-    real(wp), dimension(*), intent(in) :: Savf
-    real(wp), intent(inout), dimension(*) :: Wm
-    integer, dimension(*) :: Iwm
+    integer, dimension(*) :: Neq                   !! (NEQ(1) is the number of equations)
+    real(wp), intent(inout), dimension(*) :: Y     !! array containing predicted values on entry.
+    integer, intent(in) :: Nyh                     !! the leading dimension of YH
+    real(wp), intent(in), dimension(Nyh,*) :: Yh   !! the Nordsieck history array (the predicted y in its first column)
+    real(wp), dimension(*), intent(in) :: Ewt      !! the error weights
+    real(wp), intent(inout), dimension(*) :: Ftem  !! work array of length N (ACOR in DSTODA).
+    real(wp), dimension(*), intent(in) :: Savf     !! array containing f evaluated at predicted y.
+    real(wp), intent(inout), dimension(*) :: Wm    !! real work space for matrices.  On output it contains the
+                                                   !! LU decomposition of P.
+                                                   !! Storage of matrix elements starts at WM(3).
+                                                   !! WM also contains the following matrix-related data:
+                                                   !! WM(1) = SQRT(UROUND), used in numerical Jacobian increments.
+    integer, dimension(*) :: Iwm                   !! integer work space containing pivot information, starting at
+                                                   !! IWM(21).   IWM also contains the band parameters
+                                                   !! ML = IWM(1) and MU = IWM(2) if MITER is 4 or 5.
     !
     real(wp) :: con, fac, hl0, r, r0, srur, yi, yj, yjj
     integer :: i, i1, i2, ier, ii, j, j1, jj, lenp, mba, mband, meb1, meband, ml, ml3, mu, np1
@@ -2971,37 +2686,6 @@ end subroutine dprja
 !! In addition to variables described previously, communication
 !! with DPRJIS uses the following:
 !!
-!! Y
-!!
-!! : array containing predicted values on entry.
-!!
-!! RTEM
-!!
-!! : work array of length N (ACOR in DSTODI).
-!!
-!! SAVR
-!!
-!! : array containing r evaluated at predicted y. On output it
-!! contains the residual evaluated at current values of t and y.
-!!
-!! S
-!!
-!! : array containing predicted values of dy/dt (SAVF in DSTODI).
-!!
-!! WK
-!!
-!! : real work space for matrices.  On output it contains P and
-!! its sparse LU decomposition.  Storage of matrix elements
-!! starts at WK(3).
-!! WK also contains the following matrix-related data.
-!! WK(1) = SQRT(UROUND), used in numerical Jacobian increments.
-!!
-!! IWK
-!!
-!! : integer work space for matrix-related data, assumed to be
-!! equivalenced to WK.  In addition,  WK(IPRSP) and IWK(IPISP)
-!! are assumed to have identical locations.
-!!
 !! EL0
 !!
 !! : EL(1) (input).
@@ -3025,16 +2709,23 @@ recursive subroutine dprjis(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wk,Iwk)
 
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer, dimension(*) :: Neq
-    real(wp), intent(inout), dimension(*) :: Y
-    integer, intent(in) :: Nyh
-    real(wp), intent(in), dimension(Nyh,*) :: Yh
-    real(wp), intent(in), dimension(*) :: Ewt
-    real(wp), intent(inout), dimension(*) :: Rtem
-    real(wp), dimension(*) :: Savr
-    real(wp), dimension(*) :: S
-    real(wp), intent(inout), dimension(*) :: Wk
-    integer, dimension(*) :: Iwk
+    integer, dimension(*) :: Neq                   !! (NEQ(1) is the number of equations)
+    real(wp), intent(inout), dimension(*) :: Y     !! array containing predicted values on entry.
+    integer, intent(in) :: Nyh                     !! the leading dimension of YH
+    real(wp), intent(in), dimension(Nyh,*) :: Yh   !! the Nordsieck history array (the predicted y in its first column)
+    real(wp), intent(in), dimension(*) :: Ewt      !! the error weights
+    real(wp), intent(inout), dimension(*) :: Rtem  !! work array of length N (ACOR in DSTODI).
+    real(wp), dimension(*) :: Savr                 !! array containing r evaluated at predicted y. On output it
+                                                   !! contains the residual evaluated at current values of t and y.
+    real(wp), dimension(*) :: S                    !! array containing predicted values of dy/dt (SAVF in DSTODI).
+    real(wp), intent(inout), dimension(*) :: Wk    !! real work space for matrices.  On output it contains P and
+                                                   !! its sparse LU decomposition.  Storage of matrix elements
+                                                   !! starts at WK(3).
+                                                   !! WK also contains the following matrix-related data.
+                                                   !! WK(1) = SQRT(UROUND), used in numerical Jacobian increments.
+    integer, dimension(*) :: Iwk                   !! integer work space for matrix-related data, assumed to be
+                                                   !! equivalenced to WK.  In addition,  WK(IPRSP) and IWK(IPISP)
+                                                   !! are assumed to have identical locations.
     !
     real(wp) :: con, fac, hl0, r, srur
 
@@ -3166,34 +2857,6 @@ end subroutine dprjis
 !! In addition to variables described previously, communication
 !! with DPRJS uses the following:
 !!
-!! Y
-!!
-!! : array containing predicted values on entry.
-!!
-!! FTEM
-!!
-!! : work array of length N (ACOR in DSTODE).
-!!
-!! SAVF
-!!
-!! : array containing f evaluated at predicted y.
-!!
-!! WK
-!!
-!! : real work space for matrices.  On output it contains the
-!! inverse diagonal matrix if MITER = 3, and P and its sparse
-!! LU decomposition if MITER is 1 or 2.
-!! Storage of matrix elements starts at WK(3).
-!! WK also contains the following matrix-related data:
-!! WK(1) = SQRT(UROUND), used in numerical Jacobian increments.
-!! WK(2) = H*EL0, saved for later use if MITER = 3.
-!!
-!! IWK
-!!
-!! : integer work space for matrix-related data, assumed to
-!! be equivalenced to WK.  In addition, WK(IPRSP) and IWK(IPISP)
-!! are assumed to have identical locations.
-!!
 !! EL0
 !!
 !! : EL(1) (input).
@@ -3216,15 +2879,23 @@ end subroutine dprjis
 recursive subroutine dprjs(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wk,Iwk)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer                       :: Neq(*)
-    real(wp),intent(inout)   :: Y(*)
-    integer,intent(in)            :: Nyh
-    real(wp),intent(in)      :: Yh(Nyh,*)
-    real(wp), intent(in) :: Ewt(*)
-    real(wp),intent(inout)   :: Ftem(*)
-    real(wp), intent(in) :: Savf(*)
-    real(wp),intent(inout)   :: Wk(*)
-    integer                       :: Iwk(*)
+    integer                       :: Neq(*)  !! (NEQ(1) is the number of equations)
+    real(wp),intent(inout)   :: Y(*)         !! array containing predicted values on entry.
+    integer,intent(in)            :: Nyh     !! the leading dimension of YH
+    real(wp),intent(in)      :: Yh(Nyh,*)    !! the Nordsieck history array (the predicted y in its first column)
+    real(wp), intent(in) :: Ewt(*)           !! the error weights
+    real(wp),intent(inout)   :: Ftem(*)      !! work array of length N (ACOR in DSTODE).
+    real(wp), intent(in) :: Savf(*)          !! array containing f evaluated at predicted y.
+    real(wp),intent(inout)   :: Wk(*)        !! real work space for matrices.  On output it contains the
+                                             !! inverse diagonal matrix if MITER = 3, and P and its sparse
+                                             !! LU decomposition if MITER is 1 or 2.
+                                             !! Storage of matrix elements starts at WK(3).
+                                             !! WK also contains the following matrix-related data:
+                                             !! WK(1) = SQRT(UROUND), used in numerical Jacobian increments.
+                                             !! WK(2) = H*EL0, saved for later use if MITER = 3.
+    integer                       :: Iwk(*)  !! integer work space for matrix-related data, assumed to
+                                             !! be equivalenced to WK.  In addition, WK(IPRSP) and IWK(IPISP)
+                                             !! are assumed to have identical locations.
 
     real(wp) :: con, di, fac, hl0, pij, r, r0, rcon, rcont, srur
     integer :: i, imul, j, jj, jmax, jmin, jok, k, kmax, kmin, ng
@@ -3391,44 +3062,6 @@ end subroutine dprjs
 !! In addition to variables described previously, DRCHEK
 !! uses the following for communication:
 !!
-!! JOB
-!!
-!! : integer flag indicating type of call:
-!!
-!!  JOB | Description
-!!  --- | ----------------------------------------------------------
-!!   1  | means the problem is being initialized, and DRCHEK
-!!      | is to look for a root at or very near the initial T.
-!!      !
-!!   2  | means a continuation call to the solver was just
-!!      | made, and DRCHEK is to check for a root in the
-!!      | relevant part of the step dlsr taken.
-!!      !
-!!   3  | means a successful step was just taken, and DRCHEK
-!!      | is to look for a root in the interval of the step.
-!!
-!! G0
-!!
-!! : array of length NG, containing the value of g at T = T0.
-!! G0 is input for JOB .ge. 2, and output in all cases.
-!!
-!! G1,GX
-!!
-!! : arrays of length NG for work space.
-!!
-!! IRT
-!!
-!! : completion flag:
-!!
-!!  IRT | Description
-!!  --- | ----------------------------------------------------------
-!!   0  | means no root was found.
-!!  -1  | means JOB = 1 and a root was found too near to T.
-!!   1  | means a legitimate root was found (JOB = 2 or 3).
-!!
-!! On return, T0 is the root location, and Y is the
-!! corresponding solution vector.
-!!
 !! T0
 !!
 !! : value of T at one endpoint of interval of interest.  Only
@@ -3461,16 +3094,38 @@ end subroutine dprjs
 recursive subroutine drchek(me,Job,Neq,Y,Yh,Nyh,G0,G1,Gx,Jroot,Irt)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer, intent(in) :: Job
-    integer             :: Neq(*)
-    real(wp)       :: Y(*)
-    integer,intent(in)  :: Nyh
-    real(wp), intent(in) :: Yh(Nyh,*)
-    real(wp)       :: G0(*)
-    real(wp)       :: G1(*)
-    real(wp)       :: Gx(*)
-    integer, intent(inout) :: Jroot(*)
-    integer,intent(out) :: Irt
+    integer, intent(in) :: Job          !! integer flag indicating type of call:
+                                        !!
+                                        !!  JOB | Description
+                                        !!  --- | ----------------------------------------------------------
+                                        !!   1  | means the problem is being initialized, and DRCHEK
+                                        !!      | is to look for a root at or very near the initial T.
+                                        !!   2  | means a continuation call to the solver was just
+                                        !!      | made, and DRCHEK is to check for a root in the
+                                        !!      | relevant part of the step dlsr taken.
+                                        !!   3  | means a successful step was just taken, and DRCHEK
+                                        !!      | is to look for a root in the interval of the step.
+    integer             :: Neq(*)       !! (NEQ(1) is the number of equations)
+    real(wp)       :: Y(*)              !! work space; on return with a root (IRT = 1), the solution
+                                        !! vector at the root T0
+    integer,intent(in)  :: Nyh          !! the leading dimension of YH
+    real(wp), intent(in) :: Yh(Nyh,*)   !! the Nordsieck history array (the predicted y in its first column)
+    real(wp)       :: G0(*)             !! array of length NG, containing the value of g at T = T0.
+                                        !! G0 is input for JOB .ge. 2, and output in all cases.
+    real(wp)       :: G1(*)             !! array of length NG for work space.
+    real(wp)       :: Gx(*)             !! array of length NG for work space.
+    integer, intent(inout) :: Jroot(*)  !! on output, with a root found, JROOT(i) = 1 if the i-th component
+                                        !! of g has a root at T0, and 0 otherwise
+    integer,intent(out) :: Irt          !! completion flag:
+                                        !!
+                                        !!  IRT | Description
+                                        !!  --- | ----------------------------------------------------------
+                                        !!   0  | means no root was found.
+                                        !!  -1  | means JOB = 1 and a root was found too near to T.
+                                        !!   1  | means a legitimate root was found (JOB = 2 or 3).
+                                        !!
+                                        !! On return, T0 is the root location, and Y is the
+                                        !! corresponding solution vector.
 
     real(wp)       :: hming, t1, temp1, temp2, x
     integer             :: i, iflag, jflag
@@ -3615,99 +3270,61 @@ end subroutine drchek
 !! Kathie L. Hiebert and Lawrence F. Shampine, Implicitly Defined
 !! Output Points for Solutions of ODEs, Sandia Report SAND80-0180,
 !! February 1980.
-!!
-!!### Description of parameters.
-!!
-!! NG
-!!
-!! : number of functions gi, or the number of components of
-!! the vector valued function g(x).  Input only.
-!!
-!! HMIN
-!!
-!! : resolution parameter in X.  Input only.  When a root is
-!! found, it is located only to within an error of HMIN in X.
-!! Typically, HMIN should be set to something on the order of
-!!               100 * UROUND * MAX(ABS(X0),ABS(X1)),
-!! where UROUND is the unit roundoff of the machine.
-!!
-!! JFLAG
-!!
-!! : integer flag for input and output communication.
-!!
-!! On input, set JFLAG = 0 on the first call for the problem,
-!! and leave it unchanged until the problem is completed.
-!! (The problem is completed when JFLAG .ge. 2 on return.)
-!!
-!!### On output
-!! JFLAG
-!!
-!! :JFLAG has the following values and meanings:
-!!
-!!          JFLAG = 1 means DROOTS needs a value of g(x).  Set GX = g(X)
-!!                    and call DROOTS again.
-!!          JFLAG = 2 means a root has been found.  The root is
-!!                    at X, and GX contains g(X).  (Actually, X is the
-!!                    rightmost approximation to the root on an interval
-!!                    (X0,X1) of size HMIN or less.)
-!!          JFLAG = 3 means X = X1 is a root, with one or more of the gi
-!!                    being zero at X1 and no sign changes in (X0,X1).
-!!                    GX contains g(X) on output.
-!!          JFLAG = 4 means no roots (of odd multiplicity) were
-!!                    found in (X0,X1) (no sign changes).
-!!
-!! X0,X1
-!!
-!! : endpoints of the interval where roots are sought.
-!! X1 and X0 are input when JFLAG = 0 (first call), and
-!! must be left unchanged between calls until the problem is
-!! completed.  X0 and X1 must be distinct, but X1 - X0 may be
-!! of either sign.  However, the notion of -left- and -right-
-!! will be used to mean nearer to X0 or X1, respectively.
-!! When JFLAG .ge. 2 on return, X0 and X1 are output, and
-!! are the endpoints of the relevant interval.
-!!
-!! G0,G1
-!!
-!! : arrays of length NG containing the vectors g(X0) and g(X1),
-!! respectively.  When JFLAG = 0, G0 and G1 are input and
-!! none of the G0(i) should be zero.
-!! When JFLAG .ge. 2 on return, G0 and G1 are output.
-!!
-!! GX
-!!
-!! : array of length NG containing g(X).  GX is input
-!! when JFLAG = 1, and output when JFLAG .ge. 2.
-!!
-!! X
-!!
-!! : independent variable value.  Output only.
-!! When JFLAG = 1 on output, X is the point at which g(x)
-!! is to be evaluated and loaded into GX.
-!!
-!!          When JFLAG = 2 or 3, X is the root.
-!!
-!!          When JFLAG = 4, X is the right endpoint of the interval, X1.
-!!
-!! JROOT
-!!
-!! : integer array of length NG.  Output only.
-!! When JFLAG = 2 or 3, JROOT indicates which components
-!! of g(x) have a root at X.  JROOT(i) is 1 if the i-th
-!! component has a root, and JROOT(i) = 0 otherwise.
 recursive subroutine droots(me,Ng,Hmin,Jflag,X0,X1,G0,G1,Gx,X,Jroot)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer, intent(in) :: Ng
-    real(wp),intent(in)     :: Hmin
-    integer,intent(inout)        :: Jflag
-    real(wp),intent(inout)  :: X0
-    real(wp),intent(inout)  :: X1
-    real(wp), intent(inout) :: G0(Ng)
-    real(wp), intent(inout) :: G1(Ng)
-    real(wp), intent(inout) :: Gx(Ng)
-    real(wp),intent(out)    :: X
-    integer,intent(out)          :: Jroot(Ng)
+    integer, intent(in) :: Ng                  !! number of functions gi, or the number of components of
+                                               !! the vector valued function g(x).  Input only.
+    real(wp),intent(in)     :: Hmin            !! resolution parameter in X.  Input only.  When a root is
+                                               !! found, it is located only to within an error of HMIN in X.
+                                               !! Typically, HMIN should be set to something on the order of
+                                               !!
+                                               !!     100 * UROUND * MAX(ABS(X0),ABS(X1)),
+                                               !!
+                                               !! where UROUND is the unit roundoff of the machine.
+    integer,intent(inout)        :: Jflag      !! integer flag for input and output communication.
+                                               !!
+                                               !! On input, set JFLAG = 0 on the first call for the problem,
+                                               !! and leave it unchanged until the problem is completed.
+                                               !! (The problem is completed when JFLAG .ge. 2 on return.)
+                                               !!
+                                               !! On output, JFLAG has the following values and meanings:
+                                               !!
+                                               !! * JFLAG = 1 means DROOTS needs a value of g(x).  Set GX = g(X)
+                                               !!   and call DROOTS again.
+                                               !! * JFLAG = 2 means a root has been found.  The root is
+                                               !!   at X, and GX contains g(X).  (Actually, X is the
+                                               !!   rightmost approximation to the root on an interval
+                                               !!   (X0,X1) of size HMIN or less.)
+                                               !! * JFLAG = 3 means X = X1 is a root, with one or more of the gi
+                                               !!   being zero at X1 and no sign changes in (X0,X1).
+                                               !!   GX contains g(X) on output.
+                                               !! * JFLAG = 4 means no roots (of odd multiplicity) were
+                                               !!   found in (X0,X1) (no sign changes).
+    real(wp),intent(inout)  :: X0              !! the left endpoint of the interval where roots are sought.
+                                               !! X1 and X0 are input when JFLAG = 0 (first call), and
+                                               !! must be left unchanged between calls until the problem is
+                                               !! completed.  X0 and X1 must be distinct, but X1 - X0 may be
+                                               !! of either sign.  However, the notion of -left- and -right-
+                                               !! will be used to mean nearer to X0 or X1, respectively.
+                                               !! When JFLAG .ge. 2 on return, X0 and X1 are output, and
+                                               !! are the endpoints of the relevant interval.
+    real(wp),intent(inout)  :: X1              !! the right endpoint of the interval (see X0)
+    real(wp), intent(inout) :: G0(Ng)          !! g(X0), an array of length NG.  When JFLAG = 0, G0 and G1 are
+                                               !! input and none of the G0(i) should be zero.
+                                               !! When JFLAG .ge. 2 on return, G0 and G1 are output.
+    real(wp), intent(inout) :: G1(Ng)          !! g(X1), an array of length NG (see G0)
+    real(wp), intent(inout) :: Gx(Ng)          !! array of length NG containing g(X).  GX is input
+                                               !! when JFLAG = 1, and output when JFLAG .ge. 2.
+    real(wp),intent(out)    :: X               !! independent variable value.  Output only.
+                                               !! When JFLAG = 1 on output, X is the point at which g(x)
+                                               !! is to be evaluated and loaded into GX.
+                                               !! When JFLAG = 2 or 3, X is the root.
+                                               !! When JFLAG = 4, X is the right endpoint of the interval, X1.
+    integer,intent(out)          :: Jroot(Ng)  !! integer array of length NG.  Output only.
+                                               !! When JFLAG = 2 or 3, JROOT indicates which components
+                                               !! of g(x) have a root at X.  JROOT(i) is 1 if the i-th
+                                               !! component has a root, and JROOT(i) = 0 otherwise.
     !
     real(wp) :: fracint , fracsub , t2 , tmax
     integer :: i , imxold , nxlast
@@ -3870,37 +3487,6 @@ end subroutine droots
 !! In addition to variables described previously, communication
 !! with DSETPK uses the following:
 !!
-!! Y
-!!
-!! : array containing predicted values on entry.
-!!
-!! YSV
-!!
-!! : array containing predicted y, to be saved (the first column of YH in DSTOKA).
-!!
-!! FTEM
-!!
-!! : work array of length N (ACOR in DSTOKA).
-!!
-!! SAVF
-!!
-!! : array containing f evaluated at predicted y.
-!!
-!! JOK
-!!
-!! : input flag showing whether it was judged that Jacobian matrix
-!! data need not be recomputed (JOK = 1) or needs to be (JOK = -1).
-!!
-!! WM
-!!
-!! : real work space for matrices.
-!! Space for preconditioning data starts at WM(LOCWP).
-!!
-!! IWM
-!!
-!! : integer work space.
-!! Space for preconditioning data starts at IWM(LOCIWP).
-!!
 !! IERPJ
 !!
 !! : output error flag,  = 0 if no trouble, .gt. 0 if
@@ -3915,15 +3501,18 @@ end subroutine droots
 recursive subroutine dsetpk(me,Neq,Y,Ysv,Ewt,Ftem,Savf,Jok,Wm,Iwm)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer       :: Neq(*)
-    real(wp) :: Y(*)
-    real(wp) :: Ysv(*)
-    real(wp) :: Ewt(*)
-    real(wp) :: Ftem(*)
-    real(wp) :: Savf(*)
-    integer       :: Jok
-    real(wp) :: Wm(*)
-    integer       :: Iwm(*)
+    integer       :: Neq(*)  !! (NEQ(1) is the number of equations)
+    real(wp) :: Y(*)         !! array containing predicted values on entry.
+    real(wp) :: Ysv(*)       !! array containing predicted y, to be saved (the first column of YH in DSTOKA).
+    real(wp) :: Ewt(*)       !! the reciprocal error weights (REWT of JAC)
+    real(wp) :: Ftem(*)      !! work array of length N (ACOR in DSTOKA).
+    real(wp) :: Savf(*)      !! array containing f evaluated at predicted y.
+    integer       :: Jok     !! input flag showing whether it was judged that Jacobian matrix
+                             !! data need not be recomputed (1) or needs to be (-1).
+    real(wp) :: Wm(*)        !! real work space for matrices.
+                             !! Space for preconditioning data starts at WM(LOCWP).
+    integer       :: Iwm(*)  !! integer work space.
+                             !! Space for preconditioning data starts at IWM(LOCIWP).
 
     real(wp) :: hl0
     integer       :: ier
@@ -3948,34 +3537,17 @@ end subroutine dsetpk
 !! This routine acts as an interface between the core integrator
 !! routine and the DSOLBT routine for the solution of the linear system
 !! arising from chord iteration.
-!! Communication with DSLSBT uses the following variables:
-!!
-!! WM
-!!
-!! : real work space containing the LU decomposition,
-!! starting at WM(3).
-!!
-!! IWM
-!!
-!! : integer work space containing pivot information, starting at
-!! IWM(21).  IWM also contains block structure parameters
-!! MB = IWM(1) and NB = IWM(2).
-!!
-!! X
-!!
-!! : the right-hand side vector on input, and the solution vector
-!! on output, of length N.
-!!
-!! TEM
-!!
-!! : vector of work space of length N, not used in this version.
 recursive subroutine dslsbt(me,Wm,Iwm,X,Tem)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp),intent(inout) :: Wm(*)
-    integer, intent(inout) :: Iwm(*)
-    real(wp),intent(inout) :: X(*)
-    real(wp), intent(in) :: Tem(*)
+    real(wp),intent(inout) :: Wm(*)   !! real work space containing the LU decomposition,
+                                      !! starting at WM(3).
+    integer, intent(inout) :: Iwm(*)  !! integer work space containing pivot information, starting at
+                                      !! IWM(21).  IWM also contains block structure parameters
+                                      !! MB = IWM(1) and NB = IWM(2).
+    real(wp),intent(inout) :: X(*)    !! the right-hand side vector on input, and the solution vector
+                                      !! on output, of length N.
+    real(wp), intent(in) :: Tem(*)    !! vector of work space of length N, not used in this version.
     !
     integer :: lblox, lpb, lpc, mb, nb
     !
@@ -3994,46 +3566,21 @@ end subroutine dslsbt
 !! Coefficient matrix must have been previously processed by DDECBT.
 !! M, N, A,B,C, and IP  must not have been changed since call to DDECBT.
 !! Written by A. C. Hindmarsh.
-!!### Input
-!!
-!! M
-!!
-!! : order of each block.
-!!
-!! N
-!!
-!! : number of blocks in each direction of matrix.
-!!
-!! A,B,C
-!!
-!! : M by M by N arrays containing block LU decomposition
-!! of coefficient matrix from DDECBT.
-!!
-!! IP
-!!
-!! : M by N integer array of pivot information from DDECBT.
-!!
-!! Y
-!!
-!! : array of length M*N containg the right-hand side vector
-!! (treated as an M by N array here).
-!!
-!!### Output
-!!
-!! Y
-!!
-!! : solution vector, of length M*N.
 !!
 !! External routines required: DGESL (LINPACK) and DDOT (BLAS).
 recursive subroutine dsolbt(M,N,A,B,C,Y,Ip)
     !
-    integer, intent(in) :: M
-    integer,intent(in)          :: N
-    real(wp), intent(in) :: A(M,M,N)
-    real(wp), intent(in) :: B(M,M,N)
-    real(wp), intent(in) :: C(M,M,N)
-    real(wp),intent(inout) :: Y(M,N)
-    integer, intent(in) :: Ip(M,N)
+    integer, intent(in) :: M          !! order of each block.
+    integer,intent(in)          :: N  !! number of blocks in each direction of matrix.
+    real(wp), intent(in) :: A(M,M,N)  !! M by M by N arrays containing block LU decomposition
+                                      !! of coefficient matrix from DDECBT (A, B and C together).
+    real(wp), intent(in) :: B(M,M,N)  !! M by M by N arrays containing block LU decomposition
+                                      !! of coefficient matrix from DDECBT (A, B and C together).
+    real(wp), intent(in) :: C(M,M,N)  !! M by M by N arrays containing block LU decomposition
+                                      !! of coefficient matrix from DDECBT (A, B and C together).
+    real(wp),intent(inout) :: Y(M,N)  !! on input, array of length M*N containg the right-hand side vector
+                                      !! (treated as an M by N array here); on output, solution vector, of length M*N.
+    integer, intent(in) :: Ip(M,N)    !! M by N integer array of pivot information from DDECBT.
     !
     real(wp) :: dpr
     integer :: i , k , kb , km1 , kp1 , nm1 , nm2
@@ -4084,18 +3631,6 @@ end subroutine dsolbt
 !! In addition to variables described elsewhere,
 !! communication with DSOLPK uses the following variables:
 !!
-!! WM
-!!
-!! : real work space containing data for the algorithm
-!! (Krylov basis vectors, Hessenberg matrix, etc.)
-!! IWM
-!! : integer work space containing data for the algorithm
-!!
-!! X
-!!
-!! : the right-hand side vector on input, and the solution vector
-!! on output, of length N.
-!!
 !! IERSL
 !!
 !! : output flag (in Common):
@@ -4115,13 +3650,15 @@ end subroutine dsolbt
 recursive subroutine dsolpk(me,Neq,Y,Savf,X,Ewt,Wm,Iwm)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer        :: Neq(*)
-    real(wp)  :: Y(*)
-    real(wp)  :: Savf(*)
-    real(wp)  :: X(*)
-    real(wp), intent(inout) :: Ewt(*)
-    real(wp)  :: Wm(*)
-    integer        :: Iwm(*)
+    integer        :: Neq(*)           !! (NEQ(1) is the number of equations)
+    real(wp)  :: Y(*)                  !! the current (predicted) y vector
+    real(wp)  :: Savf(*)               !! f evaluated at the current (predicted) y
+    real(wp)  :: X(*)                  !! the right-hand side vector on input, and the solution vector
+                                       !! on output, of length N.
+    real(wp), intent(inout) :: Ewt(*)  !! the error weights (reciprocals, see DSTODPK); scaled and restored here
+    real(wp)  :: Wm(*)                 !! real work space containing data for the algorithm
+                                       !! (Krylov basis vectors, Hessenberg matrix, etc.)
+    integer        :: Iwm(*)           !! integer work space containing data for the algorithm
 
     real(wp) :: delta, hl0
     integer :: iflag, lb, ldl, lgmr, lhes, liom, lp, lpcg, lq, lr, lv, lw, lwk, lz, maxlp1, npsl
@@ -4245,32 +3782,8 @@ end subroutine dsolpk
 !!
 !! If MITER = 3 it updates the coefficient H*EL0 in the diagonal
 !! matrix, and then computes the solution.
-!! communication with DSOLSS uses the following variables:
 !!
-!! WK
-!!
-!! : real work space containing the inverse diagonal matrix if
-!! MITER = 3 and the LU decomposition of the matrix otherwise.
-!! Storage of matrix elements starts at WK(3).
-!! WK also contains the following matrix-related data:
-!!
-!!         WK(1) = SQRT(UROUND) (not used here),
-!!         WK(2) = HL0, the previous value of H*EL0, used if MITER = 3.
-!!
-!! IWK
-!!
-!! : integer work space for matrix-related data, assumed to
-!! be equivalenced to WK.  In addition, WK(IPRSP) and IWK(IPISP)
-!! are assumed to have identical locations.
-!!
-!! X
-!!
-!! : the right-hand side vector on input, and the solution vector
-!! on output, of length N.
-!!
-!! TEM
-!!
-!! : vector of work space of length N, not used in this version.
+!! Communication with DSOLSS uses the following variables:
 !!
 !! IERSL
 !!
@@ -4286,10 +3799,19 @@ end subroutine dsolpk
 recursive subroutine dsolss(me,Wk,Iwk,X,Tem)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp),intent(inout) :: Wk(*)
-    integer, intent(inout) :: Iwk(*)
-    real(wp),intent(inout) :: X(*)
-    real(wp), intent(in) :: Tem(*)
+    real(wp),intent(inout) :: Wk(*)   !! real work space containing the inverse diagonal matrix if
+                                      !! MITER = 3 and the LU decomposition of the matrix otherwise.
+                                      !! Storage of matrix elements starts at WK(3).
+                                      !! WK also contains the following matrix-related data:
+                                      !!
+                                      !!     WK(1) = SQRT(UROUND) (not used here),
+                                      !!     WK(2) = HL0, the previous value of H*EL0, used if MITER = 3.
+    integer, intent(inout) :: Iwk(*)  !! integer work space for matrix-related data, assumed to
+                                      !! be equivalenced to WK.  In addition, WK(IPRSP) and IWK(IPISP)
+                                      !! are assumed to have identical locations.
+    real(wp),intent(inout) :: X(*)    !! the right-hand side vector on input, and the solution vector
+                                      !! on output, of length N.
+    real(wp), intent(in) :: Tem(*)    !! vector of work space of length N, not used in this version.
     !
     real(wp) :: di, hl0, phl0, r
     integer :: i
@@ -4345,33 +3867,6 @@ end subroutine dsolss
 !!
 !!  Communication with DSOLSY uses the following variables:
 !!
-!!  WM
-!!
-!!  : real work space containing the inverse diagonal matrix if
-!!  MITER = 3 and the LU decomposition of the matrix otherwise.
-!!  Storage of matrix elements starts at WM(3).
-!!  WM also contains the following matrix-related data:
-!!
-!!          WM(1) = SQRT(UROUND) (not used here),
-!!          WM(2) = HL0, the previous value of h*EL0, used if MITER = 3.
-!!
-!!  IWM
-!!
-!!  : integer work space containing pivot information, starting at
-!!  IWM(21), if MITER is 1, 2, 4, or 5.
-!!
-!!  IWM also contains band parameters ML = IWM(1)
-!!  and MU = IWM(2) if MITER is 4 or 5.
-!!
-!!  X
-!!
-!!  : the right-hand side vector on input, and the solution vector
-!!  on output, of length N.
-!!
-!!  TEM
-!!
-!!  : vector of work space of length N, not used in this version.
-!!
 !!  IERSL
 !!
 !!  : output flag (in COMMON).  IERSL = 0 if no trouble occurred.
@@ -4402,10 +3897,20 @@ end subroutine dsolss
 recursive subroutine dsolsy(me,Wm,Iwm,X,Tem)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp),intent(inout) :: Wm(*)
-    integer, intent(inout) :: Iwm(*)
-    real(wp),intent(inout) :: X(*)
-    real(wp), intent(in) :: Tem(*)
+    real(wp),intent(inout) :: Wm(*)   !! real work space containing the inverse diagonal matrix if
+                                      !! MITER = 3 and the LU decomposition of the matrix otherwise.
+                                      !! Storage of matrix elements starts at WM(3).
+                                      !! WM also contains the following matrix-related data:
+                                      !!
+                                      !!     WM(1) = SQRT(UROUND) (not used here),
+                                      !!     WM(2) = HL0, the previous value of h*EL0, used if MITER = 3.
+    integer, intent(inout) :: Iwm(*)  !! integer work space containing pivot information, starting at
+                                      !! IWM(21), if MITER is 1, 2, 4, or 5.
+                                      !! IWM also contains band parameters ML = IWM(1)
+                                      !! and MU = IWM(2) if MITER is 4 or 5.
+    real(wp),intent(inout) :: X(*)    !! the right-hand side vector on input, and the solution vector
+                                      !! on output, of length N.
+    real(wp), intent(in) :: Tem(*)    !! vector of work space of length N, not used in this version.
 
     real(wp) :: di, hl0, phl0, r
     integer :: i, meband, ml, mu
@@ -4451,60 +3956,6 @@ end subroutine dsolsy
 !! of the type of chord method used, or the Jacobian structure.
 !!
 !! Communication with DSTODA is done with the following variables:
-!!
-!! Y
-!!
-!! : an array of length .ge. N used as the Y argument in
-!! all calls to F and JAC.
-!!
-!! NEQ
-!!
-!! : integer array containing problem size in NEQ(1), and
-!! passed as the NEQ argument in all calls to F and JAC.
-!!
-!! YH
-!!
-!! : an NYH by LMAX array containing the dependent variables
-!! and their approximate scaled derivatives, where
-!! LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate
-!! j-th derivative of y(i), scaled by \( H^j/j! \)
-!! (j = 0,1,...,NQ).  On entry for the first step, the first
-!! two columns of YH must be set from the initial values.
-!!
-!! NYH
-!!
-!! : a constant integer .ge. N, the first dimension of YH.
-!!
-!! EWT
-!!
-!! : an array of length N containing multiplicative weights
-!! for local error measurements.  Local errors in y(i) are
-!! compared to 1.0/EWT(i) in various error tests.
-!!
-!! SAVF
-!!
-!! : an array of working storage, of length N.
-!!
-!! ACOR
-!!
-!! : a work array of length N, used for the accumulated
-!! corrections.  On a successful return, ACOR(i) contains
-!! the estimated one-step local error in y(i).
-!!
-!! WM,IWM
-!!
-!! : real and integer work arrays associated with matrix
-!! operations in chord iteration (MITER .ne. 0).
-!!
-!! PJAC
-!!
-!! : name of routine to evaluate and preprocess Jacobian matrix
-!! and P = I - H*EL0*Jac, if a chord method is being used.
-!! It also returns an estimate of norm(Jac) in PDNORM.
-!!
-!! SLVS
-!!
-!! : name of routine to solve linear system in chord iteration.
 !!
 !! CCMAX
 !!
@@ -4595,17 +4046,32 @@ end subroutine dsolsy
 !! : the number of first-order differential equations.
 recursive subroutine dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer                      :: Neq(*)
-    real(wp),intent(inout)  :: Y(*)
-    integer                      :: Nyh
-    real(wp),intent(inout)  :: Yh(Nyh,*)
-    real(wp)                :: Ewt(*)
-    real(wp),intent(inout)  :: Savf(*)
-    real(wp),intent(inout)  :: Acor(*)
-    real(wp)                :: Wm(*)
-    integer                      :: Iwm(*)
-    procedure(pjac_explicit) :: pjac
-    procedure(slvs_any) :: slvs
+    integer                      :: Neq(*)  !! integer array containing problem size in NEQ(1), and
+                                            !! passed as the NEQ argument in all calls to F and JAC.
+    real(wp),intent(inout)  :: Y(*)         !! an array of length .ge. N used as the Y argument in
+                                            !! all calls to F and JAC.
+    integer                      :: Nyh     !! a constant integer .ge. N, the first dimension of YH.
+    real(wp),intent(inout)  :: Yh(Nyh,*)    !! an NYH by LMAX array containing the dependent variables
+                                            !! and their approximate scaled derivatives, where
+                                            !! LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate
+                                            !! j-th derivative of y(i), scaled by \( H^j/j! \)
+                                            !! (j = 0,1,...,NQ).  On entry for the first step, the first
+                                            !! two columns of YH must be set from the initial values.
+    real(wp)                :: Ewt(*)       !! an array of length N containing multiplicative weights
+                                            !! for local error measurements.  Local errors in y(i) are
+                                            !! compared to 1.0/EWT(i) in various error tests.
+    real(wp),intent(inout)  :: Savf(*)      !! an array of working storage, of length N.
+    real(wp),intent(inout)  :: Acor(*)      !! a work array of length N, used for the accumulated
+                                            !! corrections.  On a successful return, ACOR(i) contains
+                                            !! the estimated one-step local error in y(i).
+    real(wp)                :: Wm(*)        !! real work array associated with matrix
+                                            !! operations in chord iteration (MITER .ne. 0).
+    integer                      :: Iwm(*)  !! integer work array associated with matrix
+                                            !! operations in chord iteration (MITER .ne. 0).
+    procedure(pjac_explicit) :: pjac        !! name of routine to evaluate and preprocess Jacobian matrix
+                                            !! and P = I - H*EL0*Jac, if a chord method is being used.
+                                            !! It also returns an estimate of norm(Jac) in PDNORM.
+    procedure(slvs_any) :: slvs             !! name of routine to solve linear system in chord iteration.
 
     real(wp) :: dcon, ddn, del, delp, dsm, dup, exdn, exup, pdh, pnorm, r, rate, rh, rhdn, rhup, rm, told
     integer  :: i, iredo, j, m, ncf, newq
@@ -5048,7 +4514,7 @@ contains
     subroutine predict(sgn)
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
-        integer, intent(in) :: sgn
+        integer, intent(in) :: sgn  !! +1: predict; -1: undo the prediction
         call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
     end subroutine predict
 
@@ -5249,63 +4715,6 @@ end subroutine dstoda
 !!  indicator dls1%MITER, when this is .ne. 0, and hence is independent
 !!  of the type of chord method used, or the Jacobian structure.
 !!
-!!  Communication with DSTODE is done with the following variables:
-!!
-!!  NEQ
-!!
-!!  : integer array containing problem size in NEQ(1), and
-!!  passed as the NEQ argument in all calls to F and JAC.
-!!
-!!  Y
-!!
-!!  : an array of length .ge. dls1%N used as the Y argument in
-!!  all calls to F and JAC.
-!!
-!!  YH
-!!
-!!  : an NYH by LMAX array containing the dependent variables
-!!  and their approximate scaled derivatives, where
-!!  LMAX = dls1%MAXORD + 1.  YH(i,j+1) contains the approximate
-!!  j-th derivative of y(i), scaled by \( H^j/j! \) (H = dls1%h)
-!!  (j = 0,1,...,NQ).  on entry for the first step, the first
-!!  two columns of YH must be set from the initial values.
-!!
-!!  NYH
-!!
-!!  : a constant integer .ge. dls1%N, the first dimension of YH.
-!!
-!!  EWT
-!!
-!!  : an array of length dls1%N containing multiplicative weights
-!!  for local error measurements.  Local errors in Y(i) are
-!!  compared to 1.0/EWT(i) in various error tests.
-!!
-!!  SAVF
-!!
-!!  : an array of working storage, of length dls1%N.
-!!  Also used for input of YH(*,dls1%MAXORD+2) when dls1%JSTART = -1
-!!  and dls1%MAXORD .lt. the current order NQ.
-!!
-!!  ACOR
-!!
-!!  : a work array of length dls1%N, used for the accumulated
-!!  corrections.  On a successful return, ACOR(i) contains
-!!  the estimated one-step local error in Y(i).
-!!
-!!  WM,IWM
-!!
-!!  : real and integer work arrays associated with matrix
-!!  operations in chord iteration (dls1%MITER .ne. 0).
-!!
-!!  PJAC
-!!
-!!  : name of routine to evaluate and preprocess Jacobian matrix
-!!  and P = I - dls1%h*el0*JAC, if a chord method is being used.
-!!
-!!  SLVS
-!!
-!!  : name of routine to solve linear system in chord iteration.
-!!
 !!### GLOBAL VARIABLES
 !!
 !!  dls1%CCMAX
@@ -5409,17 +4818,33 @@ recursive subroutine dstode(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
     implicit none
     class(odepack_class), intent(inout) :: me   !! the solver state
 
-    integer                     :: Neq(*)
-    real(wp),intent(inout) :: Y(*)
-    integer                     :: Nyh
-    real(wp),intent(inout) :: Yh(Nyh,*)
-    real(wp)               :: Ewt(*)
-    real(wp),intent(inout) :: Savf(*)
-    real(wp),intent(inout) :: Acor(*)
-    real(wp)               :: Wm(*)
-    integer                     :: Iwm(*)
-    procedure(pjac_explicit) :: pjac
-    procedure(slvs_any) :: slvs
+    integer                     :: Neq(*)  !! integer array containing problem size in NEQ(1), and
+                                           !! passed as the NEQ argument in all calls to F and JAC.
+    real(wp),intent(inout) :: Y(*)         !! an array of length .ge. dls1%N used as the Y argument in
+                                           !! all calls to F and JAC.
+    integer                     :: Nyh     !! a constant integer .ge. dls1%N, the first dimension of YH.
+    real(wp),intent(inout) :: Yh(Nyh,*)    !! an NYH by LMAX array containing the dependent variables
+                                           !! and their approximate scaled derivatives, where
+                                           !! LMAX = dls1%MAXORD + 1.  YH(i,j+1) contains the approximate
+                                           !! j-th derivative of y(i), scaled by \( H^j/j! \) (H = dls1%h)
+                                           !! (j = 0,1,...,NQ).  on entry for the first step, the first
+                                           !! two columns of YH must be set from the initial values.
+    real(wp)               :: Ewt(*)       !! an array of length dls1%N containing multiplicative weights
+                                           !! for local error measurements.  Local errors in Y(i) are
+                                           !! compared to 1.0/EWT(i) in various error tests.
+    real(wp),intent(inout) :: Savf(*)      !! an array of working storage, of length dls1%N.
+                                           !! Also used for input of YH(*,dls1%MAXORD+2) when dls1%JSTART = -1
+                                           !! and dls1%MAXORD .lt. the current order NQ.
+    real(wp),intent(inout) :: Acor(*)      !! a work array of length dls1%N, used for the accumulated
+                                           !! corrections.  On a successful return, ACOR(i) contains
+                                           !! the estimated one-step local error in Y(i).
+    real(wp)               :: Wm(*)        !! real work array associated with matrix
+                                           !! operations in chord iteration (dls1%MITER .ne. 0).
+    integer                     :: Iwm(*)  !! integer work array associated with matrix
+                                           !! operations in chord iteration (dls1%MITER .ne. 0).
+    procedure(pjac_explicit) :: pjac       !! name of routine to evaluate and preprocess Jacobian matrix
+                                           !! and P = I - dls1%h*el0*JAC, if a chord method is being used.
+    procedure(slvs_any) :: slvs            !! name of routine to solve linear system in chord iteration.
 
     real(wp) :: dcon, ddn, del, delp, dsm, dup, exdn, exup, r, rh, rhdn, rhup, told
     integer  :: i, iredo, j, m, ncf, newq
@@ -5823,7 +5248,7 @@ contains
     subroutine predict(sgn)
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
-        integer, intent(in) :: sgn
+        integer, intent(in) :: sgn  !! +1: predict; -1: undo the prediction
         call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
     end subroutine predict
 
@@ -5919,75 +5344,6 @@ end subroutine dstode
 !!
 !! Communication with DSTODI is done with the following variables:
 !!
-!! NEQ
-!!
-!! : integer array containing problem size in NEQ(1), and
-!! passed as the NEQ argument in all calls to RES, ADDA,
-!! and JAC.
-!!
-!! Y
-!!
-!! : an array of length .ge. N used as the Y argument in
-!! all calls to RES, JAC, and ADDA.
-!!
-!! NEQ
-!!
-!! : integer array containing problem size in NEQ(1), and
-!! passed as the NEQ argument in all calls tO RES, G, ADDA,
-!! and JAC.
-!!
-!! YH
-!!
-!! : an NYH by LMAX array containing the dependent variables
-!! and their approximate scaled derivatives, where
-!!
-!! LMAX
-!!
-!! : MAXORD + 1.  YH(i,j+1) contains the approximate
-!! j-th derivative of y(i), scaled by \( H^j/j! \)
-!! (j = 0,1,...,NQ).  On entry for the first step, the first
-!! two columns of YH must be set from the initial values.
-!!
-!! NYH
-!!
-!! : a constant integer .ge. N, the first dimension of YH.
-!!
-!! EWT
-!!
-!! : an array of length N containing multiplicative weights
-!! for local error measurements.  Local errors in y(i) are
-!! compared to 1.0/EWT(i) in various error tests.
-!!
-!! SAVF
-!!
-!! : an array of working storage, of length N. also used for
-!! input of YH(*,MAXORD+2) when JSTART = -1 and MAXORD is less
-!! than the current order NQ.
-!! Same as YDOTI in the driver.
-!!
-!! SAVR
-!!
-!! : an array of working storage, of length N.
-!!
-!! ACOR
-!!
-!! : a work array of length N used for the accumulated
-!! corrections. On a succesful return, ACOR(i) contains
-!! the estimated one-step local error in y(i).
-!!
-!! WM,IWM
-!!
-!! : real and integer work arrays associated with matrix
-!! operations in chord iteration.
-!!
-!! PJAC
-!!
-!! : name of routine to evaluate and preprocess Jacobian matrix.
-!!
-!! SLVS
-!!
-!! : name of routine to solve linear system in chord iteration.
-!!
 !! CCMAX
 !!
 !! : maximum relative change in H*EL0 before PJAC is called.
@@ -6039,10 +5395,7 @@ end subroutine dstode
 !!              -5  fatal error in PJAC or SLVS.
 !!
 !! A return with KFLAG = -1, -2, or -4 means either
-!!
-!! ABS(H)
-!!
-!! : HMIN or 10 consecutive failures occurred.
+!! \( |H| = \mathrm{HMIN} \) or 10 consecutive failures occurred.
 !!
 !! On a return with KFLAG negative, the values of TN and
 !! the YH array are as of the beginning of the last
@@ -6063,7 +5416,10 @@ end subroutine dstode
 !! MXNCF
 !!
 !! : maximum number of convergence failures allowed.
-!! METH/MITER = the method flags.  See description in driver.
+!!
+!! METH/MITER
+!!
+!! : the method flags.  See description in driver.
 !!
 !! N
 !!
@@ -6072,18 +5428,35 @@ recursive subroutine dstodi(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savr,Acor,Wm,Iwm,pjac,slvs)
     implicit none
     class(odepack_class), intent(inout) :: me   !! the solver state
 
-    integer, dimension(*) :: Neq
-    real(wp), dimension(*) :: Y
-    integer :: Nyh
-    real(wp), intent(inout), dimension(Nyh,*) :: Yh
-    real(wp), dimension(*) :: Ewt
-    real(wp), dimension(*) :: Savf
-    real(wp), dimension(*) :: Savr
-    real(wp), intent(inout), dimension(*) :: Acor
-    real(wp), dimension(*) :: Wm
-    integer, dimension(*) :: Iwm
-    procedure(pjac_implicit) :: pjac
-    procedure(slvs_any) :: slvs
+    integer, dimension(*) :: Neq                     !! integer array containing problem size in NEQ(1), and
+                                                     !! passed as the NEQ argument in all calls to RES, ADDA,
+                                                     !! and JAC.
+    real(wp), dimension(*) :: Y                      !! an array of length .ge. N used as the Y argument in
+                                                     !! all calls to RES, JAC, and ADDA.
+    integer :: Nyh                                   !! a constant integer .ge. N, the first dimension of YH.
+    real(wp), intent(inout), dimension(Nyh,*) :: Yh  !! an NYH by LMAX array containing the dependent variables
+                                                     !! and their approximate scaled derivatives, where
+                                                     !! LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate
+                                                     !! j-th derivative of y(i), scaled by \( H^j/j! \)
+                                                     !! (j = 0,1,...,NQ).  On entry for the first step, the first
+                                                     !! two columns of YH must be set from the initial values.
+    real(wp), dimension(*) :: Ewt                    !! an array of length N containing multiplicative weights
+                                                     !! for local error measurements.  Local errors in y(i) are
+                                                     !! compared to 1.0/EWT(i) in various error tests.
+    real(wp), dimension(*) :: Savf                   !! an array of working storage, of length N. also used for
+                                                     !! input of YH(*,MAXORD+2) when JSTART = -1 and MAXORD is less
+                                                     !! than the current order NQ.
+                                                     !! Same as YDOTI in the driver.
+    real(wp), dimension(*) :: Savr                   !! an array of working storage, of length N.
+    real(wp), intent(inout), dimension(*) :: Acor    !! a work array of length N used for the accumulated
+                                                     !! corrections. On a succesful return, ACOR(i) contains
+                                                     !! the estimated one-step local error in y(i).
+    real(wp), dimension(*) :: Wm                     !! real work array associated with matrix
+                                                     !! operations in chord iteration.
+    integer, dimension(*) :: Iwm                     !! integer work array associated with matrix
+                                                     !! operations in chord iteration.
+    procedure(pjac_implicit) :: pjac                 !! name of routine to evaluate and preprocess Jacobian matrix.
+    procedure(slvs_any) :: slvs                      !! name of routine to solve linear system in chord iteration.
 
     real(wp) :: dcon, ddn, del, delp, dsm, dup, el1h, eljh, exdn, exup, r, rh, rhdn, rhup, told
     integer  :: i, iredo, ires, j, m, ncf, newq
@@ -6477,7 +5850,7 @@ contains
     subroutine predict(sgn)
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
-        integer, intent(in) :: sgn
+        integer, intent(in) :: sgn  !! +1: predict; -1: undo the prediction
         call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
     end subroutine predict
 
@@ -6590,56 +5963,6 @@ end subroutine dstodi
 !!
 !! Communication with DSTODPK is done with the following variables:
 !!
-!! NEQ
-!!
-!! : integer array containing problem size in NEQ(1), and
-!! passed as the NEQ argument in all calls to F and JAC.
-!!
-!! Y
-!!
-!! : an array of length .ge. N used as the Y argument in
-!! all calls to F and JAC.
-!!
-!! YH
-!!
-!! : an NYH by LMAX array containing the dependent variables
-!! and their approximate scaled derivatives, where
-!! LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate
-!! j-th derivative of y(i), scaled by \( H^j/j! \)
-!! (j = 0,1,...,NQ).  On entry for the first step, the first
-!! two columns of YH must be set from the initial values.
-!!
-!! NYH
-!!
-!! : a constant integer .ge. N, the first dimension of YH.
-!!
-!! EWT
-!!
-!! : an array of length N containing multiplicative weights
-!! for local error measurements.  Local errors in y(i) are
-!! compared to 1.0/EWT(i) in various error tests.
-!!
-!! SAVF
-!!
-!! : an array of working storage, of length N.
-!! Also used for input of YH(*,MAXORD+2) when JSTART = -1
-!! and MAXORD .lt. the current order NQ.
-!!
-!! SAVX
-!!
-!! : an array of working storage, of length N.
-!!
-!! ACOR
-!!
-!! : a work array of length N, used for the accumulated
-!! corrections.  On a successful return, ACOR(i) contains
-!! the estimated one-step local error in y(i).
-!!
-!! WM,IWM
-!!
-!! : real and integer work arrays associated with matrix
-!! operations in chord iteration (MITER .ne. 0).
-!!
 !! CCMAX
 !!
 !! : maximum relative change in H*EL0 before DPKSET is called.
@@ -6721,16 +6044,31 @@ end subroutine dstodi
 recursive subroutine dstodpk(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer, dimension(*) :: Neq
-    real(wp), dimension(*) :: Y
-    integer, intent(in) :: Nyh
-    real(wp), intent(inout), dimension(Nyh,*) :: Yh
-    real(wp), dimension(*) :: Ewt
-    real(wp), intent(inout), dimension(*) :: Savf
-    real(wp), intent(inout), dimension(*) :: Savx
-    real(wp), intent(inout), dimension(*) :: Acor
-    real(wp), dimension(*) :: Wm
-    integer, dimension(*) :: Iwm
+    integer, dimension(*) :: Neq                     !! integer array containing problem size in NEQ(1), and
+                                                     !! passed as the NEQ argument in all calls to F and JAC.
+    real(wp), dimension(*) :: Y                      !! an array of length .ge. N used as the Y argument in
+                                                     !! all calls to F and JAC.
+    integer, intent(in) :: Nyh                       !! a constant integer .ge. N, the first dimension of YH.
+    real(wp), intent(inout), dimension(Nyh,*) :: Yh  !! an NYH by LMAX array containing the dependent variables
+                                                     !! and their approximate scaled derivatives, where
+                                                     !! LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate
+                                                     !! j-th derivative of y(i), scaled by \( H^j/j! \)
+                                                     !! (j = 0,1,...,NQ).  On entry for the first step, the first
+                                                     !! two columns of YH must be set from the initial values.
+    real(wp), dimension(*) :: Ewt                    !! an array of length N containing multiplicative weights
+                                                     !! for local error measurements.  Local errors in y(i) are
+                                                     !! compared to 1.0/EWT(i) in various error tests.
+    real(wp), intent(inout), dimension(*) :: Savf    !! an array of working storage, of length N.
+                                                     !! Also used for input of YH(*,MAXORD+2) when JSTART = -1
+                                                     !! and MAXORD .lt. the current order NQ.
+    real(wp), intent(inout), dimension(*) :: Savx    !! an array of working storage, of length N.
+    real(wp), intent(inout), dimension(*) :: Acor    !! a work array of length N, used for the accumulated
+                                                     !! corrections.  On a successful return, ACOR(i) contains
+                                                     !! the estimated one-step local error in y(i).
+    real(wp), dimension(*) :: Wm                     !! real work array associated with matrix
+                                                     !! operations in chord iteration (MITER .ne. 0).
+    integer, dimension(*) :: Iwm                     !! integer work array associated with matrix
+                                                     !! operations in chord iteration (MITER .ne. 0).
 
     real(wp) :: dcon, ddn, del, delp, dsm, dup, exdn, exup, r, rh, rhdn, rhup, told
     integer  :: i, iredo, j, m, ncf, newq
@@ -7145,7 +6483,7 @@ contains
     subroutine predict(sgn)
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
-        integer, intent(in) :: sgn
+        integer, intent(in) :: sgn  !! +1: predict; -1: undo the prediction
         call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
     end subroutine predict
 
@@ -7245,56 +6583,6 @@ end subroutine dstodpk
 !!
 !! Communication with DSTOKA is done with the following variables:
 !!
-!! NEQ
-!!
-!! : integer array containing problem size in NEQ(1), and
-!! passed as the NEQ argument in all calls to F and JAC.
-!!
-!! Y
-!!
-!! : an array of length .ge. N used as the Y argument in
-!! all calls to F and JAC.
-!!
-!! YH
-!!
-!! : an NYH by LMAX array containing the dependent variables
-!! and their approximate scaled derivatives, where
-!! LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate
-!! j-th derivative of y(i), scaled by \( H^j/j! \)
-!! (j = 0,1,...,NQ).  On entry for the first step, the first
-!! two columns of YH must be set from the initial values.
-!!
-!! NYH
-!!
-!! : a constant integer .ge. N, the first dimension of YH.
-!!
-!! EWT
-!!
-!! : an array of length N containing multiplicative weights
-!! for local error measurements.  Local errors in y(i) are
-!! compared to 1.0/EWT(i) in various error tests.
-!!
-!! SAVF
-!!
-!! : an array of working storage, of length N.
-!! Also used for input of YH(*,MAXORD+2) when JSTART = -1
-!! and MAXORD .lt. the current order NQ.
-!!
-!! SAVX
-!!
-!! : an array of working storage, of length N.
-!!
-!! ACOR
-!!
-!! : a work array of length N, used for the accumulated
-!! corrections.  On a successful return, ACOR(i) contains
-!! the estimated one-step local error in y(i).
-!!
-!! WM,IWM
-!!
-!! : real and integer work arrays associated with matrix
-!! operations in chord iteration (MITER .ne. 0).
-!!
 !! CCMAX
 !!
 !! : maximum relative change in H*EL0 before DSETPK is called.
@@ -7314,9 +6602,7 @@ end subroutine dstodpk
 !!
 !! : inverse of the maximum absolute value of H to be used.
 !!
-!!
 !! HMXI = 0.0 is allowed and corresponds to an infinite HMAX.
-!!
 !!
 !! HMIN and HMXI may be changed at any time, but will not
 !! take effect until the next change of H is considered.
@@ -7369,7 +6655,10 @@ end subroutine dstodpk
 !! MXNCF
 !!
 !! : maximum number of convergence failures allowed.
-!! METH/MITER = the method flags.  See description in driver.
+!!
+!! METH/MITER
+!!
+!! : the method flags.  See description in driver.
 !!
 !! N
 !!
@@ -7377,16 +6666,31 @@ end subroutine dstodpk
 recursive subroutine dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
 
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer, dimension(*) :: Neq
-    real(wp), dimension(*) :: Y
-    integer, intent(in) :: Nyh
-    real(wp), intent(inout), dimension(Nyh,*) :: Yh
-    real(wp), dimension(*) :: Ewt
-    real(wp), intent(inout), dimension(*) :: Savf
-    real(wp), intent(inout), dimension(*) :: Savx
-    real(wp), intent(inout), dimension(*) :: Acor
-    real(wp), dimension(*) :: Wm
-    integer, dimension(*) :: Iwm
+    integer, dimension(*) :: Neq                     !! integer array containing problem size in NEQ(1), and
+                                                     !! passed as the NEQ argument in all calls to F and JAC.
+    real(wp), dimension(*) :: Y                      !! an array of length .ge. N used as the Y argument in
+                                                     !! all calls to F and JAC.
+    integer, intent(in) :: Nyh                       !! a constant integer .ge. N, the first dimension of YH.
+    real(wp), intent(inout), dimension(Nyh,*) :: Yh  !! an NYH by LMAX array containing the dependent variables
+                                                     !! and their approximate scaled derivatives, where
+                                                     !! LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate
+                                                     !! j-th derivative of y(i), scaled by \( H^j/j! \)
+                                                     !! (j = 0,1,...,NQ).  On entry for the first step, the first
+                                                     !! two columns of YH must be set from the initial values.
+    real(wp), dimension(*) :: Ewt                    !! an array of length N containing multiplicative weights
+                                                     !! for local error measurements.  Local errors in y(i) are
+                                                     !! compared to 1.0/EWT(i) in various error tests.
+    real(wp), intent(inout), dimension(*) :: Savf    !! an array of working storage, of length N.
+                                                     !! Also used for input of YH(*,MAXORD+2) when JSTART = -1
+                                                     !! and MAXORD .lt. the current order NQ.
+    real(wp), intent(inout), dimension(*) :: Savx    !! an array of working storage, of length N.
+    real(wp), intent(inout), dimension(*) :: Acor    !! a work array of length N, used for the accumulated
+                                                     !! corrections.  On a successful return, ACOR(i) contains
+                                                     !! the estimated one-step local error in y(i).
+    real(wp), dimension(*) :: Wm                     !! real work array associated with matrix
+                                                     !! operations in chord iteration (MITER .ne. 0).
+    integer, dimension(*) :: Iwm                     !! integer work array associated with matrix
+                                                     !! operations in chord iteration (MITER .ne. 0).
 
     real(wp) :: dcon, ddn, del, delp, dfnrm, drc, dsm, dup, exdn, exup, r, rh, rhdn, rhup, roc, stiff, told
     integer  :: i, iredo, j, jok, m, ncf, newq, nslow
@@ -7852,7 +7156,7 @@ contains
     subroutine predict(sgn)
         !! multiply YH by the Pascal triangle matrix (sgn = +1: predict),
         !! or by its inverse (sgn = -1: undo the prediction)
-        integer, intent(in) :: sgn
+        integer, intent(in) :: sgn  !! +1: predict; -1: undo the prediction
         call pascal(Nyh, me%dls1%nq, me%dls1%nqnyh, sgn, Yh)
     end subroutine predict
 

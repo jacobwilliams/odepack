@@ -25,7 +25,7 @@ contains
 !! or, in component form,
 !!$$ \frac{dy_i}{dt} = f_i = f_i(t, y_1, y_2, \ldots, y_N), \quad i = 1, \ldots, N. $$
 !!
-!!  **NOTE**: The "Usage" and "Arguments" sections treat only a subset of
+!!  **NOTE**: The "Usage" section and the argument descriptions treat only a subset of
 !!  available options, in condensed fashion.  The options
 !!  covered and the information supplied will support most
 !!  standard uses of DLSODE.
@@ -73,7 +73,7 @@ contains
 !!        CALL DLSODE (F, NEQ, Y, T, TOUT, ITOL, RTOL, ATOL, ITASK,
 !!       &            ISTATE, IOPT, RWORK, LRW, IWORK, LIW, JAC, MF)
 !!```
-!!### Arguments
+!!### User routines
 !!
 !! F (external)
 !!
@@ -87,167 +87,6 @@ contains
 !!```
 !! The inputs are NEQ, T, Y.  F is to set
 !!$$ \mathrm{YDOT}(i) = f_i(T, Y(1), Y(2), \ldots, Y(\mathrm{NEQ})), \quad i = 1, \ldots, \mathrm{NEQ}. $$
-!!
-!! NEQ (intent IN)
-!!
-!! : Number of first-order ODE's.
-!!
-!! Y (intent INOUT)
-!!
-!! : Array of values of the y(t) vector, of length NEQ.
-!!
-!! Input:  For the first call, Y should contain the
-!!         values of y(t) at t = T. (Y is an input
-!!         variable only if ISTATE = 1.)
-!!
-!! Output: On return, Y will contain the values at the
-!!         new t-value.
-!!
-!! T (intent INOUT)
-!!
-!! : Value of the independent variable.  On return it
-!! will be the current value of t (normally TOUT).
-!!
-!! TOUT  (intent IN)
-!!
-!! : Next point where output is desired (.NE. T).
-!!
-!! ITOL  (intent IN)
-!!
-!! : 1 or 2 according as ATOL (below) is a scalar or
-!! an array.
-!!
-!! RTOL  (intent IN)
-!!
-!! : Relative tolerance parameter (scalar).
-!!
-!! ATOL  (intent IN)
-!!
-!! : Absolute tolerance parameter (scalar or array).
-!!```text
-!!    If ITOL = 1, ATOL need not be dimensioned.
-!!    If ITOL = 2, ATOL must be dimensioned at least NEQ.
-!!```
-!!
-!! The estimated local error in Y(i) will be controlled
-!! so as to be roughly less (in magnitude) than
-!!$$ \mathrm{EWT}(i) = \begin{cases}
-!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL} & \text{if ITOL = 1, or} \\
-!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL}(i) & \text{if ITOL = 2.}
-!!   \end{cases} $$
-!!
-!! Thus the local error test passes if, in each
-!! component, either the absolute error is less than
-!! ATOL (or ATOL(i)), or the relative error is less
-!! than RTOL.
-!!
-!! Use RTOL = 0.0 for pure absolute error control, and
-!! use ATOL = 0.0 (or ATOL(i) = 0.0) for pure relative
-!! error control.  Caution:  Actual (global) errors may
-!! exceed these local tolerances, so choose them
-!! conservatively.
-!!
-!! ITASK (intent IN)
-!!
-!! : Flag indicating the task DLSODE is to perform.
-!! Use ITASK = 1 for normal computation of output
-!! values of y at t = TOUT.
-!!
-!! ISTATE (intent INOUT)
-!!
-!! : Index used for input and output to specify the state
-!! of the calculation.
-!!
-!! Input:
-!!
-!!  value | description
-!! ------ | -----------
-!!      1 | This is the first call for a problem.
-!!      2 | This is a subsequent call.
-!!
-!! Output:
-!!
-!!  value | description
-!! ------ | -----------
-!!      1 | Nothing was done, because TOUT was equal to T.
-!!      2 | DLSODE was successful (otherwise, negative).
-!!        | Note that ISTATE need not be modified after a
-!!        | successful return.
-!!     -1 | Excess work done on this call (perhaps wrong
-!!        | MF).
-!!     -2 | Excess accuracy requested (tolerances too
-!!        | small).
-!!     -3 | Illegal input detected (see printed message).
-!!     -4 | Repeated error test failures (check all
-!!        | inputs).
-!!     -5 | Repeated convergence failures (perhaps bad
-!!        | Jacobian supplied or wrong choice of MF or
-!!        | tolerances).
-!!     -6 | Error weight became zero during problem
-!!        | (solution component i vanished, and ATOL or
-!!        | ATOL(i) = 0.).
-!!
-!! IOPT (intent IN)
-!!
-!! : Flag indicating whether optional inputs are used:
-!!
-!!  value | description
-!!  ----- | -----------
-!!      0 | No.
-!!      1 | Yes.  (See "Optional inputs" under "Long
-!!        | Description," Part 1.)
-!!
-!! RWORK (WORK)
-!!
-!! : Real work array of length at least:
-!!$$ \begin{cases}
-!!   20 + 16\,\mathrm{NEQ} & \text{for MF = 10,} \\
-!!   22 + 9\,\mathrm{NEQ} + \mathrm{NEQ}^2 & \text{for MF = 21 or 22,} \\
-!!   22 + 10\,\mathrm{NEQ} + (2\,\mathrm{ML} + \mathrm{MU})\,\mathrm{NEQ} & \text{for MF = 24 or 25.}
-!!   \end{cases} $$
-!!
-!! LRW (intent IN)
-!!
-!! : Declared length of RWORK (in user's DIMENSION
-!! statement).
-!!
-!! IWORK (WORK)
-!!
-!! : Integer work array of length at least:
-!!$$ \begin{cases}
-!!   20 & \text{for MF = 10,} \\
-!!   20 + \mathrm{NEQ} & \text{for MF = 21, 22, 24, or 25.}
-!!   \end{cases} $$
-!!
-!! If MF = 24 or 25, input in IWORK(1),IWORK(2) the
-!! lower and upper Jacobian half-bandwidths ML,MU.
-!!
-!! On return, IWORK contains information that may be
-!! of interest to the user:
-!!
-!!  Name  | Location  | Meaning
-!!  ----- | --------- | -----------------------------------------
-!!  NST   | IWORK(11) | Number of steps taken for the problem so
-!!        |           | far.
-!!  NFE   | IWORK(12) | Number of f evaluations for the problem
-!!        |           | so far.
-!!  NJE   | IWORK(13) | Number of Jacobian evaluations (and of
-!!        |           | matrix LU decompositions) for the problem
-!!        |           | so far.
-!!  NQU   | IWORK(14) | Method order last used (successfully).
-!!  LENRW | IWORK(17) | Length of RWORK actually required.  This
-!!        |           | is defined on normal returns and on an
-!!        |           | illegal input return for insufficient
-!!        |           | storage.
-!!  LENIW | IWORK(18) | Length of IWORK actually required.  This
-!!        |           | is defined on normal returns and on an
-!!        |           | illegal input return for insufficient
-!!        |           | storage.
-!!
-!! LIW (intent IN)
-!!
-!! : Declared length of IWORK (in user's DIMENSION
-!! statement).
 !!
 !! JAC (external)
 !!
@@ -263,20 +102,6 @@ contains
 !!
 !! See item c, under "Description" below for more
 !! information about JAC.
-!!
-!! MF (intent IN)
-!!
-!! : Method flag.  Standard values are:
-!!
-!!   value | definition
-!!   ----- | ----------
-!!      10 | Nonstiff (Adams) method, no Jacobian used.
-!!      21 | Stiff (BDF) method, user-supplied full Jacobian.
-!!      22 | Stiff method, internally generated full
-!!         | Jacobian.
-!!      24 | Stiff method, user-supplied banded Jacobian.
-!!      25 | Stiff method, internally generated banded
-!!         | Jacobian.
 !!
 !!### Long Description
 !!   DLSODE solves the initial value problem for stiff or nonstiff
@@ -1353,28 +1178,135 @@ contains
 recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp), dimension(*) :: Y
-    real(wp), dimension(*), intent(in) :: Atol
-    real(wp), dimension(*), intent(in) :: Rtol
+    real(wp), dimension(*) :: Y   !! array of values of the y(t) vector, of length NEQ.
+                                  !!
+                                  !! Input:  For the first call, Y should contain the
+                                  !!         values of y(t) at t = T. (Y is an input
+                                  !!         variable only if ISTATE = 1.)
+                                  !!
+                                  !! Output: On return, Y will contain the values at the
+                                  !!         new t-value.
+    real(wp), dimension(*), intent(in) :: Atol   !! absolute tolerance parameter (scalar or array).
+                                                 !! ```text
+                                                 !!    If ITOL = 1, ATOL need not be dimensioned.
+                                                 !!    If ITOL = 2, ATOL must be dimensioned at least NEQ.
+                                                 !! ```
+                                                 !!
+                                                 !! The estimated local error in Y(i) will be controlled
+                                                 !! so as to be roughly less (in magnitude) than
+                                                 !! $$ \mathrm{EWT}(i) = \begin{cases}
+                                                 !!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL} & \text{if ITOL = 1, or} \\
+                                                 !!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL}(i) & \text{if ITOL = 2.}
+                                                 !!   \end{cases} $$
+                                                 !!
+                                                 !! Thus the local error test passes if, in each
+                                                 !! component, either the absolute error is less than
+    real(wp), dimension(*), intent(in) :: Rtol   !! relative tolerance parameter (scalar).
     real(wp) :: atoli, ayi, ewti, h0, hmax, hmx, rh, rtoli, sum, tcrit, tdist, tnext, tol, tolsf, tp, w0
     integer :: i, i1, i2, iflag, imxer, kgo, leniw, lenrw, lenwm, lf0, ml, mu
     logical :: ihit
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
-    integer, intent(in) :: Iopt
-    integer, intent(inout) :: Istate
-    integer, intent(in) :: Itask
-    integer, intent(in) :: Itol
-    integer, intent(in) :: Liw
-    integer, intent(in) :: Lrw
-    integer, intent(in) :: Mf
-    integer, intent(inout), dimension(Liw) :: Iwork
+    integer, intent(in) :: Iopt   !! flag indicating whether optional inputs are used:
+                                  !!
+                                  !!  value | description
+                                  !!  ----- | -----------
+                                  !!      0 | No.
+                                  !!      1 | Yes.  (See "Optional inputs" under "Long
+                                  !!        | Description," Part 1.)
+    integer, intent(inout) :: Istate   !! index used for input and output to specify the state
+                                       !! of the calculation.
+                                       !!
+                                       !! Input:
+                                       !!
+                                       !!  value | description
+                                       !! ------ | -----------
+                                       !!      1 | This is the first call for a problem.
+                                       !!      2 | This is a subsequent call.
+                                       !!
+                                       !! Output:
+                                       !!
+                                       !!  value | description
+                                       !! ------ | -----------
+                                       !!      1 | Nothing was done, because TOUT was equal to T.
+                                       !!      2 | DLSODE was successful (otherwise, negative).
+                                       !!        | Note that ISTATE need not be modified after a
+                                       !!        | successful return.
+                                       !!     -1 | Excess work done on this call (perhaps wrong
+                                       !!        | MF).
+                                       !!     -2 | Excess accuracy requested (tolerances too
+                                       !!        | small).
+                                       !!     -3 | Illegal input detected (see printed message).
+                                       !!     -4 | Repeated error test failures (check all
+                                       !!        | inputs).
+                                       !!     -5 | Repeated convergence failures (perhaps bad
+                                       !!        | Jacobian supplied or wrong choice of MF or
+                                       !!        | tolerances).
+                                       !!     -6 | Error weight became zero during problem
+                                       !!        | (solution component i vanished, and ATOL or
+                                       !!        | ATOL(i) = 0.).
+    integer, intent(in) :: Itask   !! flag indicating the task DLSODE is to perform.
+                                   !! Use ITASK = 1 for normal computation of output
+                                   !! values of y at t = TOUT.
+    integer, intent(in) :: Itol   !! 1 or 2 according as ATOL (below) is a scalar or
+                                  !! an array.
+    integer, intent(in) :: Liw   !! declared length of IWORK (in user's DIMENSION
+                                 !! statement).
+    integer, intent(in) :: Lrw   !! declared length of RWORK (in user's DIMENSION
+                                 !! statement).
+    integer, intent(in) :: Mf   !! method flag.  Standard values are:
+                                !!
+                                !!   value | definition
+                                !!   ----- | ----------
+                                !!      10 | Nonstiff (Adams) method, no Jacobian used.
+                                !!      21 | Stiff (BDF) method, user-supplied full Jacobian.
+                                !!      22 | Stiff method, internally generated full
+                                !!         | Jacobian.
+                                !!      24 | Stiff method, user-supplied banded Jacobian.
+                                !!      25 | Stiff method, internally generated banded
+                                !!         | Jacobian.
+    integer, intent(inout), dimension(Liw) :: Iwork   !! integer work array of length at least:
+                                                      !! $$ \begin{cases}
+                                                      !!   20 & \text{for MF = 10,} \\
+                                                      !!   20 + \mathrm{NEQ} & \text{for MF = 21, 22, 24, or 25.}
+                                                      !!   \end{cases} $$
+                                                      !!
+                                                      !! If MF = 24 or 25, input in IWORK(1),IWORK(2) the
+                                                      !! lower and upper Jacobian half-bandwidths ML,MU.
+                                                      !!
+                                                      !! On return, IWORK contains information that may be
+                                                      !! of interest to the user:
+                                                      !!
+                                                      !!  Name  | Location  | Meaning
+                                                      !!  ----- | --------- | -----------------------------------------
+                                                      !!  NST   | IWORK(11) | Number of steps taken for the problem so
+                                                      !!        |           | far.
+                                                      !!  NFE   | IWORK(12) | Number of f evaluations for the problem
+                                                      !!        |           | so far.
+                                                      !!  NJE   | IWORK(13) | Number of Jacobian evaluations (and of
+                                                      !!        |           | matrix LU decompositions) for the problem
+                                                      !!        |           | so far.
+                                                      !!  NQU   | IWORK(14) | Method order last used (successfully).
+                                                      !!  LENRW | IWORK(17) | Length of RWORK actually required.  This
+                                                      !!        |           | is defined on normal returns and on an
+                                                      !!        |           | illegal input return for insufficient
+                                                      !!        |           | storage.
+                                                      !!  LENIW | IWORK(18) | Length of IWORK actually required.  This
+                                                      !!        |           | is defined on normal returns and on an
+                                                      !!        |           | illegal input return for insufficient
+                                                      !!        |           | storage.
     integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
     character(80) :: msg
     integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
-    integer, dimension(*) :: Neq
-    real(wp), intent(inout), dimension(Lrw) :: Rwork
-    real(wp), intent(inout) :: T
-    real(wp), intent(in) :: Tout
+    integer, dimension(*) :: Neq   !! number of first-order ODE's.
+    real(wp), intent(inout), dimension(Lrw) :: Rwork   !! real work array of length at least:
+                                                       !! $$ \begin{cases}
+                                                       !!   20 + 16\,\mathrm{NEQ} & \text{for MF = 10,} \\
+                                                       !!   22 + 9\,\mathrm{NEQ} + \mathrm{NEQ}^2 & \text{for MF = 21 or 22,} \\
+                                                       !!   22 + 10\,\mathrm{NEQ} + (2\,\mathrm{ML} + \mathrm{MU})\,\mathrm{NEQ} & \text{for MF = 24 or 25.}
+                                                       !!   \end{cases} $$
+    real(wp), intent(inout) :: T   !! value of the independent variable.  On return it
+                                   !! will be the current value of t (normally TOUT).
+    real(wp), intent(in) :: Tout   !! next point where output is desired (.NE. T).
     !
     !   Declare all other variables.
     ! -----------------------------------------------------------------------
@@ -2021,7 +1953,8 @@ contains
         !! error return after a failed step (ISTATE < 0 is set): Y and T as of
         !! the last successful step; IMXER (with_imxer) is the index of the
         !! component with the largest weighted local error
-        logical, intent(in) :: with_imxer
+        logical, intent(in) :: with_imxer   !! also report IMXER, the index of the component with the largest
+                                            !! weighted local error
         integer :: i
         real(wp) :: big, size
         if ( with_imxer ) then

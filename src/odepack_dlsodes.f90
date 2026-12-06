@@ -1479,29 +1479,42 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
     !
-    real(wp), dimension(*) :: Y
-    real(wp), dimension(*), intent(in) :: Atol
-    real(wp), dimension(*), intent(in) :: Rtol
+    real(wp), dimension(*) :: Y   !! on input (ISTATE = 1), the initial values of y(t) at t = T, of length
+                                  !! NEQ(1); on output, the values at the new T
+    real(wp), dimension(*), intent(in) :: Atol   !! the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)
+    real(wp), dimension(*), intent(in) :: Rtol   !! the relative tolerance (an array of length NEQ if ITOL = 3 or 4)
     real(wp) :: atoli, ayi, big, ewti, h0, hmax, hmx, rh, rtoli, size, sum, tcrit, tdist, tnext, tol, tolsf, tp, w0
     integer :: i, i1, i2, iflag, imax, imul, imxer, ipflag, ipgo, irem, j, kgo, leniw, lenrw, lenyht, lf0, lia, lja,  &
              & lrtem, lwtem, lyhd, lyhn, mf1, ncolm
     logical :: ihit
-    integer, intent(in) :: Iopt
-    integer, intent(inout) :: Istate
-    integer, intent(in) :: Itask
-    integer, intent(in) :: Itol
-    integer, intent(in) :: Liw
-    integer, intent(in) :: Lrw
-    integer, intent(in) :: Mf
-    integer, intent(inout), dimension(Liw) :: Iwork
+    integer, intent(in) :: Iopt   !! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)
+    integer, intent(inout) :: Istate   !! on input, 1 for the first call of a problem, 2 for a subsequent call,
+                                       !! 3 for a subsequent call with changed inputs; on output, 2 on success,
+                                       !! 1 if nothing was done (TOUT = T), or negative on an error (see Part 1 of the description above)
+    integer, intent(in) :: Itask   !! the task: 1 for normal computation of output values of y at
+                                   !! t = TOUT; 2 to 5 for the other options (see Part 1 of the description above)
+    integer, intent(in) :: Itol   !! the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL
+                                  !! an array (2), RTOL an array (3), or both arrays (4)
+    integer, intent(in) :: Liw   !! the declared length of IWORK
+    integer, intent(in) :: Lrw   !! the declared length of RWORK
+    integer, intent(in) :: Mf   !! the method flag, 100*MOSS + 10*METH + MITER: 10 for a nonstiff
+                                !! problem; 21 or 22 for a stiff problem with IA/JA supplied (21 if JAC
+                                !! is supplied, 22 if not); 121 for a stiff problem with JAC supplied,
+                                !! but not IA/JA; 222 with neither (see Part 1 of the description above)
+    integer, intent(inout), dimension(Liw) :: Iwork   !! the integer work array, with the optional inputs (and IA and JA if
+                                                      !! MOSS = 0) and outputs; its minimum length is given in Part 1 of the
+                                                      !! description above
     integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
     integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
     character(60) :: msg
-    integer, dimension(*) :: Neq
-    real(wp), intent(inout), dimension(Lrw) :: Rwork
+    integer, dimension(*) :: Neq   !! the number of first-order ODEs, in NEQ(1); NEQ(2),... may hold
+                                   !! other integer data for F and JAC
+    real(wp), intent(inout), dimension(Lrw) :: Rwork   !! the real work array, with the optional inputs and outputs; its
+                                                       !! minimum length is given in Part 1 of the description above
     integer, allocatable :: iwm(:)   !! the integer work space of the sparse solvers
-    real(wp), intent(inout) :: T
-    real(wp), intent(in) :: Tout
+    real(wp), intent(inout) :: T   !! on input, the value of the independent variable; on output, the
+                                   !! current value of t (normally TOUT)
+    real(wp), intent(in) :: Tout   !! the next value of t at which output is desired
     !
     ! -----------------------------------------------------------------------
     !  The following two internal Common blocks contain

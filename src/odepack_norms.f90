@@ -33,9 +33,9 @@ contains
 !     19890503  Minor cosmetic changes.  (FNF)
 !     19930809  Renamed to allow single/real(kind=dp) versions. (ACH)
 pure recursive function dvnorm (n, v, w)
-    integer,intent(in)       :: n
-    real(wp),intent(in) :: v(n)
-    real(wp),intent(in) :: w(n)
+    integer,intent(in)       :: n     !! the length of the vectors
+    real(wp),intent(in) :: v(n)  !! the vector
+    real(wp),intent(in) :: w(n)  !! the weights
     real(wp)            :: dvnorm
 
     integer                  :: i
@@ -56,9 +56,9 @@ end function dvnorm
 !! contained in the array w of length N:
 !!$$ \mathrm{DMNORM} = \max_{i=1,\ldots,N} |V(i)|\,W(i) $$
 pure recursive function dmnorm (n, v, w)
-    integer,intent(in)       :: n
-    real(wp),intent(in) :: v(n)
-    real(wp),intent(in) :: w(n)
+    integer,intent(in)       :: n     !! the length of the vectors
+    real(wp),intent(in) :: v(n)  !! the vector
+    real(wp),intent(in) :: w(n)  !! the weights
     real(wp) :: dmnorm
 
     integer       :: i
@@ -81,9 +81,9 @@ end function dmnorm
 !!
 !!$$ \mathrm{DFNORM} = \max_{i=1,\ldots,N} \left( W(i) \sum_{j=1}^{N} \frac{|a(i,j)|}{W(j)} \right) $$
 pure recursive function dfnorm (n, a, w)
-    integer,intent(in)       :: n
-    real(wp),intent(in) :: a(n,n)
-    real(wp),intent(in) :: w(n)
+    integer,intent(in)       :: n       !! the order of the matrix
+    real(wp),intent(in) :: a(n,n)  !! the matrix
+    real(wp),intent(in) :: w(n)    !! the weights
     real(wp)            :: dfnorm
 
     real(wp) an, sum
@@ -105,19 +105,18 @@ end function dfnorm
 !! This function computes the norm of a banded N by N matrix,
 !! stored in the array A, that is consistent with the weighted max-norm
 !! on vectors, with weights stored in the array W.
-!! ML and MU are the lower and upper half-bandwidths of the matrix.
-!! NRA is the first dimension of the A array, \( \mathrm{NRA} \ge \mathrm{ML}+\mathrm{MU}+1 \).
 !! In terms of the matrix elements a(i,j), the norm is given by:
 !!
 !!$$ \mathrm{DBNORM} = \max_{i=1,\ldots,N} \left( W(i) \sum_{j=1}^{N} \frac{|a(i,j)|}{W(j)} \right) $$
 !!
 pure recursive function dbnorm (n, a, nra, ml, mu, w)
-    integer,intent(in)       :: n
-    integer,intent(in)       :: nra
-    real(wp),intent(in) :: a(nra,n)
-    integer,intent(in)       :: ml
-    integer,intent(in)       :: mu
-    real(wp),intent(in) :: w(n)
+    integer,intent(in)       :: n         !! the order of the matrix
+    integer,intent(in)       :: nra       !! the first dimension of the A array,
+                                          !! \( \mathrm{NRA} \ge \mathrm{ML}+\mathrm{MU}+1 \)
+    real(wp),intent(in) :: a(nra,n)  !! the matrix, in band form
+    integer,intent(in)       :: ml        !! the lower half-bandwidth of the matrix
+    integer,intent(in)       :: mu        !! the upper half-bandwidth of the matrix
+    real(wp),intent(in) :: w(n)      !! the weights
     real(wp)            :: dbnorm
 
     integer :: i, i1, jlo, jhi, j
@@ -168,12 +167,14 @@ end function dbnorm
 !     19930809  Renamed to allow single/double precision versions. (ACH)
 recursive subroutine dewset(N,Itol,Rtol,Atol,Ycur,Ewt)
     !
-    integer,intent(in)        :: N
-    integer,intent(in)        :: Itol
-    real(wp),intent(in)  :: Rtol(*)
-    real(wp),intent(in)  :: Atol(*)
-    real(wp),intent(in)  :: Ycur(N)
-    real(wp),intent(out) :: Ewt(N)
+    integer,intent(in)        :: N        !! the number of equations
+    integer,intent(in)        :: Itol     !! whether RTOL and ATOL are scalars or arrays: 1,
+                                          !! both scalars; 2, ATOL an array; 3, RTOL an array;
+                                          !! 4, both arrays
+    real(wp),intent(in)  :: Rtol(*)  !! the relative tolerance (scalar or array)
+    real(wp),intent(in)  :: Atol(*)  !! the absolute tolerance (scalar or array)
+    real(wp),intent(in)  :: Ycur(N)  !! the current solution
+    real(wp),intent(out) :: Ewt(N)   !! the error weights
     !
     integer :: i
     !

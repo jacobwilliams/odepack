@@ -1323,29 +1323,47 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
 
     class(odepack_class), intent(inout) :: me   !! the solver state
     logical :: first_step   !! the first step of the problem (ISTATE = 1)
-    real(wp), dimension(*) :: Y
-    real(wp), dimension(*), intent(in) :: Atol
-    real(wp), dimension(*), intent(in) :: Rtol
+    real(wp), dimension(*) :: Y                 !! a real array for the vector of dependent variables, of
+                                                !! length NEQ or more.  Used for both input and output on the
+                                                !! first call (ISTATE = 1), and only for output on other
+                                                !! calls.
+    real(wp), dimension(*), intent(in) :: Atol   !! an absolute error tolerance parameter, either a scalar or
+                                                 !! an array of length NEQ.  Input only.
+    real(wp), dimension(*), intent(in) :: Rtol   !! a relative error tolerance parameter, either a scalar or
+                                                 !! an array of length NEQ.  See the description under ATOL.
+                                                 !! Input only.
     real(wp) :: atoli, avdim, ayi, big, ewti, h0, hmax, hmx, rcfl, rcfn, rh, rtoli, size, sum, tcrit, tdist, tnext ,&
               & tol, tolsf, tp, w0
     integer :: i, i1, i2, iflag, imxer, kgo, leniw, leniwk, lenrw, lenwk, lenwm, lf0, liwp, lwp, ncfl0, ncfn0, nli0,   &
              & nni0, nnid, nstd, nwarn
     logical :: ihit, lavd, lcfl, lcfn, lwarn
-    integer, intent(in) :: Iopt
-    integer, intent(inout) :: Istate
-    integer, intent(in) :: Itask
-    integer, intent(in) :: Itol
-    integer, intent(in) :: Liw
-    integer, intent(in) :: Lrw
-    integer, intent(in) :: Mf
-    integer, intent(inout), dimension(Liw) :: Iwork
+    integer, intent(in) :: Iopt                 !! an integer flag to specify whether or not any optional
+                                                !! inputs are being used on this call.  Input only.
+    integer, intent(inout) :: Istate            !! an index used for input and output to specify the state of
+                                                !! the calculation.
+    integer, intent(in) :: Itask                !! an index specifying the task to be performed.  Input only.
+    integer, intent(in) :: Itol                 !! an indicator for the type of error control.  See the
+                                                !! description under ATOL.  Used only for input.
+    integer, intent(in) :: Liw                  !! the length of the array IWORK, as declared by the user.
+                                                !! (This will be checked by the solver.)
+    integer, intent(in) :: Lrw                  !! the length of the array RWORK, as declared by the user.
+                                                !! (This will be checked by the solver.)
+    integer, intent(in) :: Mf                   !! the method flag.  Used only for input.  The legal values of
+                                                !! MF are 10, 11, 12, 13, 14, 19, 20, 21, 22, 23, 24, and 29.
+    integer, intent(inout), dimension(Liw) :: Iwork   !! an integer work array.
     integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
     character(60) :: msg
     integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
-    integer, dimension(*) :: Neq
-    real(wp), intent(inout), dimension(Lrw) :: Rwork
-    real(wp), intent(inout) :: T
-    real(wp), intent(in) :: Tout
+    integer, dimension(*) :: Neq                !! the size of the ODE system (number of first order ordinary
+                                                !! differential equations).  Used only for input.  NEQ may be
+                                                !! decreased, but not increased, during the problem.
+    real(wp), intent(inout), dimension(Lrw) :: Rwork   !! a real working array (double precision).
+    real(wp), intent(inout) :: T                !! the independent variable.  On input, T is used only on the
+                                                !! first call, as the initial point of the integration.  On
+                                                !! output, after each call, T is the value at which a computed
+                                                !! solution y is evaluated (usually the same as TOUT).
+    real(wp), intent(in) :: Tout                !! the next value of t at which a computed solution is
+                                                !! desired.  Used only for input.
     !
     ! -----------------------------------------------------------------------
     !  The following two internal Common blocks contain
