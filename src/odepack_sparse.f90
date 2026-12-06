@@ -1,4 +1,120 @@
 !> The Yale sparse matrix package (ODRV, CDRV and their routines), and JGROUP.
+!!
+!! yale sparse matrix package - nonsymmetric codes
+!! solving the system of equations mx = b
+!!
+!!### i.   calling sequences
+!!
+!!  the coefficient matrix can be processed by an ordering routine
+!!  (e.g., to reduce fillin or ensure numerical stability) before using
+!!  the remaining subroutines.  if no reordering is done, then set
+!!  r(i) = c(i) = ic(i) = i  for i=1,...,n.  if an ordering subroutine
+!!  is used, then nroc should be used to reorder the coefficient matrix
+!!
+!!### the calling sequence is --
+!!
+!!| Routine | Step |
+!!|---------|------|
+!!| (any)   | (optional) matrix ordering |
+!!| [[nroc]]    | (optional) matrix reordering |
+!!| [[nsfc]]    | symbolic factorization to determine where fillin will occur during numeric factorization |
+!!| [[nnfc]]    | numeric factorization into product ldu of unit lower triangular matrix l, diagonal matrix d, and unit upper triangular matrix u, and solution of linear system |
+!!| [[nnsc]]    | solution of linear system for additional right-hand side using ldu factorization from nnfc |
+!!
+!!  (if only one system of equations is to be solved, then the
+!!  subroutine trk should be used.)
+!!
+!!### ii.  storage of sparse matrices
+!!  the nonzero entries of the coefficient matrix m are stored
+!!
+!!  row-by-row in the array a.  to identify the individual nonzero
+!!  entries in each row, we need to know in which column each entry
+!!  lies.  the column indices which correspond to the nonzero entries
+!!  of m are stored in the array ja.  i.e., if  a(k) = m(i,j),  then
+!!  ja(k) = j.  in addition, we need to know where each row starts and
+!!  how long it is.  the index positions in ja and a where the rows of
+!!  m begin are stored in the array ia.  i.e., if m(i,j) is the first
+!!  (leftmost) entry in the i-th row and  a(k) = m(i,j),  then
+!!  ia(i) = k.  moreover, the index in ja and a of the first location
+!!  following the last element in the last row is stored in ia(n+1).
+!!  thus, the number of entries in the i-th row is given by
+!!  ia(i+1) - ia(i),  the nonzero entries of the i-th row are stored
+!!  consecutively in
+!!
+!!          a(ia(i)),  a(ia(i)+1),  ..., a(ia(i+1)-1),
+!!
+!!  and the corresponding column indices are stored consecutively in
+!!
+!!          ja(ia(i)), ja(ia(i)+1), ..., ja(ia(i+1)-1).
+!!
+!!  for example, the 5 by 5 matrix
+!!$$ m = \begin{pmatrix}
+!!   1 & 0 & 2 & 0 & 0 \\
+!!   0 & 3 & 0 & 0 & 0 \\
+!!   0 & 4 & 5 & 6 & 0 \\
+!!   0 & 0 & 0 & 7 & 0 \\
+!!   0 & 0 & 0 & 8 & 9
+!!   \end{pmatrix} $$
+!!  would be stored as
+!!
+!!|     |  1 |  2 |  3 |  4 |  5 |  6 |  7 |  8 |  9 |
+!!|-----|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+!!|  ia |  1 |  3 |  4 |  7 |  8 | 10 |    |    |    |
+!!|  ja |  1 |  3 |  2 |  2 |  3 |  4 |  4 |  4 |  5 |
+!!|   a | 1. | 2. | 3. | 4. | 5. | 6. | 7. | 8. | 9. |
+!!
+!!  the strict upper (lower) triangular portion of the matrix
+!!  u (l) is stored in a similar fashion using the arrays  iu, ju, u
+!!  (il, jl, l)  except that an additional array iju (ijl) is used to
+!!  compress storage of ju (jl) by allowing some sequences of column
+!!  (row) indices to used for more than one row (column)  (n.b., l is
+!!  stored by columns).  iju(k) (ijl(k)) points to the starting
+!!  location in ju (jl) of entries for the kth row (column).
+!!  compression in ju (jl) occurs in two ways.  first, if a row
+!!  (column) i was merged into the current row (column) k, and the
+!!  number of elements merged in from (the tail portion of) row
+!!  (column) i is the same as the final length of row (column) k, then
+!!  the kth row (column) and the tail of row (column) i are identical
+!!  and iju(k) (ijl(k)) points to the start of the tail.  second, if
+!!  some tail portion of the (k-1)st row (column) is identical to the
+!!  head of the kth row (column), then iju(k) (ijl(k)) points to the
+!!  start of that tail portion.  for example, the nonzero structure of
+!!  the strict upper triangular part of the matrix
+!!$$ \begin{pmatrix}
+!!   d & 0 & x & x & x \\
+!!   0 & d & 0 & x & x \\
+!!   0 & 0 & d & x & 0 \\
+!!   0 & 0 & 0 & d & x \\
+!!   0 & 0 & 0 & 0 & d
+!!   \end{pmatrix} $$
+!!    would be represented as
+!!
+!!|     |  1 |  2 |  3 |  4 |  5 |  6 |
+!!|-----|---:|---:|---:|---:|---:|---:|
+!!|  iu |  1 |  4 |  6 |  7 |  8 |  8 |
+!!|  ju |  3 |  4 |  5 |  4 |    |    |
+!!| iju |  1 |  2 |  4 |  3 |    |    |
+!!
+!!  the diagonal entries of l and u are assumed to be equal to one and
+!!  are not stored.  the array d contains the reciprocals of the
+!!  diagonal entries of the matrix d.
+!!
+!!### iii. additional storage savings
+!!
+!!  in nsfc, r and ic can be the same array in the calling
+!!  sequence if no reordering of the coefficient matrix has been done.
+!!
+!!  in nnfc, r, c, and ic can all be the same array if no
+!!  reordering has been done.  if only the rows have been reordered,
+!!  then c and ic can be the same array.  if the row and column
+!!  orderings are the same, then r and c can be the same array.  z and
+!!  row can be the same array.
+!!
+!!  in nnsc or nntc, r and c can be the same array if no
+!!  reordering has been done or if the row and column orderings are the
+!!  same.  z and b can be the same array.  however, then b will be
+!!  destroyed.
+
 module odepack_sparse
 use odepack_kinds, only: wp, lenrat
 implicit none
@@ -349,14 +465,14 @@ end subroutine cntnzu
 
 !-----------------------------------------------------------------------
 !>
-!!  md -- minimum degree algorithm (based on element model)
+!!  minimum degree algorithm (based on element model)
 !!
 !!### description
 !!
-!!    md finds a minimum degree ordering of the rows and columns of a
-!!    general sparse matrix m stored in (ia,ja,a) format.
-!!    when the structure of m is nonsymmetric, the ordering is that
-!!    obtained for the symmetric matrix  m + m-transpose.
+!!  md finds a minimum degree ordering of the rows and columns of a
+!!  general sparse matrix m stored in (ia,ja,a) format.
+!!  when the structure of m is nonsymmetric, the ordering is that
+!!  obtained for the symmetric matrix  m + m-transpose.
 !!
 !!
 !!### definitions of internal parameters
@@ -480,7 +596,7 @@ recursive subroutine md(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Flag)
 end subroutine md
 
 !>
-!!  mdi -- initialization
+!!  initialization
 
 recursive subroutine mdi(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Tag,Flag)
     !
@@ -577,7 +693,7 @@ end subroutine mdi
 
 !-----------------------------------------------------------------------
 !>
-!!  mdm -- form element from uneliminated neighbors of vk
+!!  form element from uneliminated neighbors of vk
 !!
 recursive subroutine mdm(Vk,Tail,V,L,Last,Next,Mark)
 
@@ -647,7 +763,7 @@ end subroutine mdm
 
 !-----------------------------------------------------------------------
 !>
-!!  mdp -- purge inactive elements and do mass elimination
+!!  purge inactive elements and do mass elimination
 !!
 recursive subroutine mdp(K,Ek,Tail,V,L,Head,Last,Next,Mark)
     !
@@ -767,7 +883,7 @@ end subroutine mdp
 
 !-----------------------------------------------------------------------
 !>
-!!  mdu -- update degrees of uneliminated vertices in ek
+!!  update degrees of uneliminated vertices in ek
 !!
 recursive subroutine mdu(Ek,Dmin,V,L,Head,Last,Next,Mark)
     !
@@ -1100,12 +1216,10 @@ end subroutine nnfc
 
 !-----------------------------------------------------------------------
 !>
-!!###  subroutine nnsc
-!!###  numerical solution of sparse nonsymmetric system of linear
-!!     equations given ldu-factorization (compressed pointer storage)
+!! numerical solution of sparse nonsymmetric system of linear
+!! equations given ldu-factorization (compressed pointer storage)
 !!
-!!
-!!### internal variables..
+!!### internal variables
 !!    jmin, jmax - indices of the first and last positions in a row of
 !!      u or l  to be used.
 !!
@@ -1186,14 +1300,11 @@ end subroutine nnsc
 
 !-----------------------------------------------------------------------
 !>
-!!###  subroutine nntc
-!!### DESCRIPTION
 !!   numeric solution of the transpose of a sparse nonsymmetric system
 !!   of linear equations given lu-factorization (compressed pointer
 !!   storage)
 !!
-!!
-!!  internal variables..
+!!  internal variables
 !!    jmin, jmax - indices of the first and last positions in a row of
 !!      u or l  to be used.
 !!
@@ -1272,135 +1383,10 @@ recursive subroutine nntc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
 end subroutine nntc
 
 !-----------------------------------------------------------------------
-!>
-!!
-!!               yale sparse matrix package - nonsymmetric codes
-!!                    solving the system of equations mx = b
-!!
-!!### i.   calling sequences
-!!
-!!         the coefficient matrix can be processed by an ordering routine
-!!    (e.g., to reduce fillin or ensure numerical stability) before using
-!!    the remaining subroutines.  if no reordering is done, then set
-!!    r(i) = c(i) = ic(i) = i  for i=1,...,n.  if an ordering subroutine
-!!    is used, then nroc should be used to reorder the coefficient matrix
-!!
-!!### the calling sequence is --
-!!```text
-!!        (       (matrix ordering))
-!!        (nroc   (matrix reordering))
-!!         nsfc   (symbolic factorization to determine where fillin will
-!!                  occur during numeric factorization)
-!!         nnfc   (numeric factorization into product ldu of unit lower
-!!                  triangular matrix l, diagonal matrix d, and unit
-!!                  upper triangular matrix u, and solution of linear
-!!                  system)
-!!         nnsc   (solution of linear system for additional right-hand
-!!                  side using ldu factorization from nnfc)
-!!```
-!!    (if only one system of equations is to be solved, then the
-!!    subroutine trk should be used.)
-!!
-!!### ii.  storage of sparse matrices
-!!         the nonzero entries of the coefficient matrix m are stored
-!!
-!!    row-by-row in the array a.  to identify the individual nonzero
-!!    entries in each row, we need to know in which column each entry
-!!    lies.  the column indices which correspond to the nonzero entries
-!!    of m are stored in the array ja.  i.e., if  a(k) = m(i,j),  then
-!!    ja(k) = j.  in addition, we need to know where each row starts and
-!!    how long it is.  the index positions in ja and a where the rows of
-!!    m begin are stored in the array ia.  i.e., if m(i,j) is the first
-!!    (leftmost) entry in the i-th row and  a(k) = m(i,j),  then
-!!    ia(i) = k.  moreover, the index in ja and a of the first location
-!!    following the last element in the last row is stored in ia(n+1).
-!!    thus, the number of entries in the i-th row is given by
-!!    ia(i+1) - ia(i),  the nonzero entries of the i-th row are stored
-!!    consecutively in
-!!
-!!            a(ia(i)),  a(ia(i)+1),  ..., a(ia(i+1)-1),
-!!
-!!    and the corresponding column indices are stored consecutively in
-!!
-!!            ja(ia(i)), ja(ia(i)+1), ..., ja(ia(i+1)-1).
-!!
-!!    for example, the 5 by 5 matrix
-!!$$ m = \begin{pmatrix}
-!!   1 & 0 & 2 & 0 & 0 \\
-!!   0 & 3 & 0 & 0 & 0 \\
-!!   0 & 4 & 5 & 6 & 0 \\
-!!   0 & 0 & 0 & 7 & 0 \\
-!!   0 & 0 & 0 & 8 & 9
-!!   \end{pmatrix} $$
-!!    would be stored as
-!!```text
-!!               - 1  2  3  4  5  6  7  8  9
-!!            ---+--------------------------
-!!            ia - 1  3  4  7  8 10
-!!            ja - 1  3  2  2  3  4  4  4  5
-!!             a - 1. 2. 3. 4. 5. 6. 7. 8. 9.         .
-!!```
-!!
-!!         the strict upper (lower) triangular portion of the matrix
-!!    u (l) is stored in a similar fashion using the arrays  iu, ju, u
-!!    (il, jl, l)  except that an additional array iju (ijl) is used to
-!!    compress storage of ju (jl) by allowing some sequences of column
-!!    (row) indices to used for more than one row (column)  (n.b., l is
-!!    stored by columns).  iju(k) (ijl(k)) points to the starting
-!!    location in ju (jl) of entries for the kth row (column).
-!!    compression in ju (jl) occurs in two ways.  first, if a row
-!!    (column) i was merged into the current row (column) k, and the
-!!    number of elements merged in from (the tail portion of) row
-!!    (column) i is the same as the final length of row (column) k, then
-!!    the kth row (column) and the tail of row (column) i are identical
-!!    and iju(k) (ijl(k)) points to the start of the tail.  second, if
-!!    some tail portion of the (k-1)st row (column) is identical to the
-!!    head of the kth row (column), then iju(k) (ijl(k)) points to the
-!!    start of that tail portion.  for example, the nonzero structure of
-!!    the strict upper triangular part of the matrix
-!!$$ \begin{pmatrix}
-!!   d & 0 & x & x & x \\
-!!   0 & d & 0 & x & x \\
-!!   0 & 0 & d & x & 0 \\
-!!   0 & 0 & 0 & d & x \\
-!!   0 & 0 & 0 & 0 & d
-!!   \end{pmatrix} $$
-!!    would be represented as
-!!```text
-!!                - 1 2 3 4 5 6
-!!            ----+------------
-!!             iu - 1 4 6 7 8 8
-!!             ju - 3 4 5 4
-!!            iju - 1 2 4 3           .
-!!```
-!!    the diagonal entries of l and u are assumed to be equal to one and
-!!    are not stored.  the array d contains the reciprocals of the
-!!    diagonal entries of the matrix d.
-!!
-!!### iii. additional storage savings
-!!         in nsfc, r and ic can be the same array in the calling
-!!    sequence if no reordering of the coefficient matrix has been done.
-!!
-!!         in nnfc, r, c, and ic can all be the same array if no
-!!    reordering has been done.  if only the rows have been reordered,
-!!    then c and ic can be the same array.  if the row and column
-!!    orderings are the same, then r and c can be the same array.  z and
-!!    row can be the same array.
-!!
-!!         in nnsc or nntc, r and c can be the same array if no
-!!    reordering has been done or if the row and column orderings are the
-!!    same.  z and b can be the same array.  however, then b will be
-!!    destroyed.
-!!
-!!       ----------------------------------------------------------------
-!!
-!!###  subroutine nroc
-!!###  reorders rows of a, leaving row order unchanged
-!!
-!!
+!!>
+!!  reorders rows of a, leaving row order unchanged
+
 recursive subroutine nroc(N,Ic,Ia,Ja,A,Jar,Ar,P,Flag)
-    !
-    !      real  a(*), ar(*)
     integer , intent(in) :: N                      !! number of variables/equations.
     integer , intent(in) , dimension(*) :: Ic      !! inverse of the ordering of the columns of m.  i.e.,
                                                    !! ic(c(i)) = i  for i=1,...,n.
@@ -1468,13 +1454,10 @@ end subroutine nroc
 
 !-----------------------------------------------------------------------
 !>
-!!###  subroutine nsfc
+!!  symbolic ldu-factorization of nonsymmetric sparse matrix
+!!  (compressed pointer storage)
 !!
-!!###  symbolic ldu-factorization of nonsymmetric sparse matrix
-!!      (compressed pointer storage)
-!!
-!!
-!!### internal variables..
+!!### internal variables
 !!
 !!```text
 !!    jlptr - points to the last position used in  jl.
@@ -2098,8 +2081,7 @@ end subroutine odrv
 
 !-----------------------------------------------------------------------
 !>
-!!### Name
-!!  sro -- symmetric reordering of sparse symmetric matrix
+!!  symmetric reordering of sparse symmetric matrix
 !!
 !!### Description
 !!
@@ -2113,8 +2095,7 @@ end subroutine odrv
 !!    m(i,j) is stored in row i (and thus m(j,i) is not stored),  whereas
 !!    if m(i,j) will be in the strict lower triangle of m, then m(j,i) is
 !!    stored in row j (and thus m(i,j) is not stored).
-!!
-!!
+
 recursive subroutine sro(N,Ip,Ia,Ja,A,Q,R,Dflag)
     integer,intent(in)          :: N      !! order of the matrix
     integer,intent(in)          :: Ip(*)  !! the inverse of the permutation of the rows and columns of m
