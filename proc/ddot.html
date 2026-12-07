@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ddot &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#result">Result</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_linalg.f90.html">odepack_linalg.F90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_linalg.html">odepack_linalg</a></div>
+<h1><span class="kind">function</span>ddot<span class="attr attr-pure" title="Has no side effects">pure</span><span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">pure</span> <span class="k">recursive</span> real(kind=wp) <span class="k">function</span> ddot(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-in" title="intent(in)">Dx</span>, <span class="intent attr-in" title="intent(in)">Incx</span>, <span class="intent attr-in" title="intent(in)">Dy</span>, <span class="intent attr-in" title="intent(in)">Incy</span>)</div>
+<div class="doc">
+<p>Compute the inner product of two vectors.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-n"><td class="name">N</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>number of elements in input vector(s)</p></td></tr>
+<tr id="variable-dx"><td class="name">Dx</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>double precision vector with N elements</p></td></tr>
+<tr id="variable-incx"><td class="name">Incx</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>storage spacing between elements of DX</p></td></tr>
+<tr id="variable-dy"><td class="name">Dy</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>double precision vector with N elements</p></td></tr>
+<tr id="variable-incy"><td class="name">Incy</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>storage spacing between elements of DY</p></td></tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-ddot"><td class="name">ddot</td><td class="type">real(kind=wp)</td><td class="attributes"><span class="attr attr-private">private</span></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<h3 id="description">DESCRIPTION</h3>
+<p>Returns the dot product of double precision DX and DY.
+
+<script type="math/tex; mode=display"> \mathrm{DDOT} = \sum_{I=0}^{N-1} \mathrm{DX}(\mathrm{LX}+I \cdot \mathrm{INCX}) \, \mathrm{DY}(\mathrm{LY}+I \cdot \mathrm{INCY}), </script>
+
+   where LX = 1 if INCX .GE. 0, else LX = 1+(1-N)*INCX, and LY is
+   defined in a similar way using INCY.</p>
+<p>The result is the double precision dot product (zero if N .LE. 0).</p>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/daigbt.html">daigbt</a></li><li><a href="../proc/dgbsl.html">dgbsl</a></li><li><a href="../proc/dgesl.html">dgesl</a></li><li><a href="../proc/dpcg.html">dpcg</a></li><li><a href="../proc/dpjibt.html">dpjibt</a></li><li><a href="../proc/dslsbt.html">dslsbt</a></li><li><a href="../proc/dspigmr.html">dspigmr</a></li><li><a href="../proc/dspiom.html">dspiom</a></li></ul>
+<div class="graph"><svg width="587pt" height="330pt"
+ viewBox="0 0 587 330" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 325.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/ddot.html" fill="white" stroke="none"><rect fill="#0b7285" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-162.6" width="54" height="21.6"/><text x="27" y="-147.1">ddot</text></a><a href="../proc/daigbt.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="189.6" y="-321.6" width="54" height="21.6"/><text x="216.6" y="-306.1">daigbt</text></a><path d="M189.5,-309.2C169.8,-307 142.6,-302.1 121.3,-290.8"/><a href="../proc/dgesl.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="93.3" y="-240.6" width="54" height="21.6"/><text x="120.3" y="-225.1">dgesl</text></a><path d="M198.5,-299.6C194.5,-296.8 190.3,-293.8 186.6,-290.8 169.2,-276.8 150.6,-259.1 137.8,-246.5"/><polygon fill="#8a93a5" points="139.7,-244.9 133,-241.7 136.3,-248.4"/><a href="../proc/dpjibt.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="189.6" y="-281.6" width="54" height="21.6"/><text x="216.6" y="-266.1">dpjibt</text></a><path d="M196.5,-282.1C176.6,-292.2 145.2,-303.6 121.3,-290.8"/><path d="M119.3,-290.8C71.6,-265.4 44.8,-202.8 33.9,-171"/><polygon fill="#8a93a5" points="36.3,-170.6 31.8,-164.7 31.7,-172.1"/><path d="M189.8,-259.6C179,-254.9 166.3,-249.4 154.8,-244.4"/><polygon fill="#8a93a5" points="155.8,-242.1 148.4,-241.6 153.9,-246.6"/><a href="../proc/dslsbt.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="189.6" y="-241.6" width="54" height="21.6"/><text x="216.6" y="-226.1">dslsbt</text></a><path d="M189.1,-219.6C155.9,-205.7 99,-181.7 62.4,-166.3"/><polygon fill="#8a93a5" points="63.8,-164.2 56.3,-163.7 61.8,-168.7"/><path d="M189.3,-230.5C179,-230.4 167,-230.3 156,-230.2"/><polygon fill="#8a93a5" points="156.3,-227.7 149.3,-230.1 156.3,-232.6"/><a href="../proc/dspiom.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="92.2" y="-42.6" width="56.3" height="21.6"/><text x="120.3" y="-27.1">dspiom</text></a><path d="M100.4,-43C96.7,-45.6 93.1,-48.6 90,-51.8 66.5,-76.4 47.3,-111.4 36.8,-132.8"/><polygon fill="#8a93a5" points="34.7,-131.5 33.8,-138.9 39.1,-133.6"/><a href="../proc/dspigmr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-122.6" width="60.6" height="21.6"/><text x="120.3" y="-107.1">dspigmr</text></a><path d="M93.9,-122.9C84.2,-127.2 73,-132.1 62.6,-136.6"/><polygon fill="#8a93a5" points="61.7,-134.4 56.3,-139.4 63.7,-138.8"/><a href="../proc/dpcg.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="93.3" y="-82.6" width="54" height="21.6"/><text x="120.3" y="-67.1">dpcg</text></a><path d="M101.9,-83C97.9,-85.7 93.7,-88.8 90,-91.8 73.8,-105 56.8,-121.7 44.7,-134.1"/><polygon fill="#8a93a5" points="43,-132.3 39.9,-139 46.6,-135.7"/><a href="../proc/dgbsl.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="93.3" y="-162.6" width="54" height="21.6"/><text x="120.3" y="-147.1">dgbsl</text></a><path d="M92.9,-151.8C83.7,-151.8 73.2,-151.8 63.4,-151.8"/><polygon fill="#8a93a5" points="63.5,-149.4 56.5,-151.8 63.5,-154.3"/><path d="M106.2,-218.6C101.1,-214.3 95.3,-209.3 90,-204.8 76,-192.9 60.2,-179.4 48.1,-169"/><polygon fill="#8a93a5" points="49.8,-167.3 42.9,-164.6 46.7,-171"/><a href="../proc/dlsodi_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="288" y="-178.6" width="105.4" height="21.6"/><text x="340.7" y="-163.1">dlsodi_common</text></a><path d="M333,-178.9C318.9,-201.7 284.5,-254.5 246.6,-290.8 245.2,-292.1 243.8,-293.3 242.4,-294.5"/><polygon fill="#8a93a5" points="241,-292.5 237,-298.7 244,-296.4"/><a href="../proc/dainvg.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="189.6" y="-161.6" width="54" height="21.6"/><text x="216.6" y="-146.1">dainvg</text></a><path d="M287.6,-160.5C275.6,-158.9 263.1,-157.1 252.1,-155.6"/><polygon fill="#8a93a5" points="252.8,-153.2 245.5,-154.7 252.1,-158.1"/><a href="../proc/dstode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="189.6" y="-41.6" width="54" height="21.6"/><text x="216.6" y="-26.1">dstode</text></a><path d="M189.3,-31.1C179.4,-31.2 167.8,-31.3 157.1,-31.4"/><polygon fill="#8a93a5" points="157.2,-29 150.3,-31.5 157.3,-33.9"/><path d="M197.9,-42C194.1,-44.7 190.1,-47.7 186.6,-50.8 168.5,-66.9 168.8,-75.7 150.6,-91.8 149.1,-93.2 147.5,-94.5 145.8,-95.8"/><polygon fill="#8a93a5" points="144.6,-93.6 140.4,-99.7 147.5,-97.6"/><path d="M189.8,-42C179,-46.7 166.3,-52.2 154.8,-57.2"/><polygon fill="#8a93a5" points="153.9,-55 148.4,-60 155.8,-59.5"/><a href="../proc/dstodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="186.6" y="-121.6" width="59.9" height="21.6"/><text x="216.6" y="-106.1">dstodpk</text></a><path d="M198,-99.6C194.1,-96.8 190.1,-93.8 186.6,-90.8 168.8,-75.3 168.5,-67.2 150.6,-51.8 149.1,-50.5 147.4,-49.1 145.8,-47.8"/><polygon fill="#8a93a5" points="147.5,-46.1 140.4,-43.9 144.6,-50"/><path d="M186.3,-111.1C177.8,-111.2 168.3,-111.3 159.4,-111.4"/><polygon fill="#8a93a5" points="159.4,-108.9 152.5,-111.5 159.5,-113.8"/><path d="M188.3,-99.5C178,-95.2 166.1,-90.3 155.3,-85.8"/><polygon fill="#8a93a5" points="156.4,-83.6 149,-83.2 154.5,-88.2"/><a href="../proc/dstoka.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="189.6" y="-81.6" width="54" height="21.6"/><text x="216.6" y="-66.1">dstoka</text></a><path d="M189.3,-59.9C179.1,-55.7 167.2,-50.8 156.2,-46.2"/><polygon fill="#8a93a5" points="157.2,-44 149.8,-43.6 155.4,-48.5"/><path d="M189.8,-82C179,-86.7 166.3,-92.2 154.8,-97.2"/><polygon fill="#8a93a5" points="153.9,-95 148.4,-100 155.8,-99.5"/><path d="M189.3,-71.1C179,-71.2 167,-71.3 156,-71.4"/><polygon fill="#8a93a5" points="156.3,-69 149.3,-71.5 156.3,-73.9"/><path d="M189.3,-151.1C179,-151.2 167,-151.3 156,-151.4"/><polygon fill="#8a93a5" points="156.3,-149 149.3,-151.5 156.3,-153.9"/><path d="M198.5,-162.1C194.5,-164.8 190.4,-167.8 186.6,-170.8 169.5,-184.3 151.2,-201.1 138.3,-213.3"/><polygon fill="#8a93a5" points="137,-211.2 133.6,-217.8 140.3,-214.8"/><a href="../proc/dsolsy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="189.6" y="-201.6" width="54" height="21.6"/><text x="216.6" y="-186.1">dsolsy</text></a><path d="M189.3,-179.9C178.8,-175.6 166.5,-170.5 155.3,-165.9"/><polygon fill="#8a93a5" points="156.6,-163.7 149.2,-163.3 154.7,-168.3"/><path d="M189.3,-201.7C178.8,-206 166.5,-211.1 155.3,-215.7"/><polygon fill="#8a93a5" points="154.7,-213.3 149.2,-218.3 156.6,-217.9"/><a href="../proc/dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="434.9" y="-156.6" width="54" height="21.6"/><text x="461.9" y="-141.1">dlsodi</text></a><path d="M434.4,-150.7C424.7,-152.5 413.3,-154.6 401.8,-156.7"/><polygon fill="#8a93a5" points="401.4,-154.3 395,-158 402.3,-159.1"/><a href="../proc/dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="434.9" y="-196.6" width="54" height="21.6"/><text x="461.9" y="-181.1">dlsoibt</text></a><path d="M434.4,-181.8C424.7,-180.3 413.3,-178.6 401.8,-176.9"/><polygon fill="#8a93a5" points="402.3,-174.5 395,-175.8 401.5,-179.3"/><a href="../proc/dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="313.7" y="-21.6" width="54" height="21.6"/><text x="340.7" y="-6.1">dlsode</text></a><path d="M313.2,-15.1C295.4,-18.1 271.7,-21.9 252.3,-25.1"/><polygon fill="#8a93a5" points="252.1,-22.7 245.5,-26.2 252.8,-27.5"/><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="282.6" y="-61.6" width="116.3" height="21.6"/><text x="340.7" y="-46.1">dlsodes_common</text></a><path d="M282.2,-41.4C272,-39.7 261.6,-38 252.3,-36.5"/><polygon fill="#8a93a5" points="252.8,-34.1 245.5,-35.4 252,-38.9"/><a href="../proc/dlsodpk_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="282.6" y="-106.6" width="116.3" height="21.6"/><text x="340.7" y="-91.1">dlsodpk_common</text></a><path d="M282.2,-102.9C273,-104 263.8,-105.1 255.2,-106.2"/><polygon fill="#8a93a5" points="255,-103.7 248.4,-107 255.6,-108.6"/><path d="M284.7,-84.5C273.7,-82.3 262.3,-80 252.2,-77.9"/><polygon fill="#8a93a5" points="252.8,-75.5 245.4,-76.5 251.8,-80.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="524.9" y="-156.6" width="54" height="21.6"/><text x="551.9" y="-141.1" fill="white">...</text><path stroke-dasharray="5,2" d="M524.5,-145.8C516,-145.8 506.5,-145.8 497.6,-145.8"/><polygon fill="#8a93a5" points="497.8,-143.4 490.8,-145.8 497.8,-148.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="524.9" y="-196.6" width="54" height="21.6"/><text x="551.9" y="-181.1" fill="white">...</text><path stroke-dasharray="5,2" d="M524.5,-185.8C516,-185.8 506.5,-185.8 497.6,-185.8"/><polygon fill="#8a93a5" points="497.8,-183.4 490.8,-185.8 497.8,-188.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="434.9" y="-21.6" width="54" height="21.6"/><text x="461.9" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M434.4,-10.8C417.4,-10.8 395,-10.8 376.5,-10.8"/><polygon fill="#8a93a5" points="376.6,-8.4 369.6,-10.8 376.6,-13.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="434.9" y="-61.6" width="54" height="21.6"/><text x="461.9" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M434.4,-50.8C426.4,-50.8 417.1,-50.8 407.6,-50.8"/><polygon fill="#8a93a5" points="407.8,-48.4 400.8,-50.8 407.8,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="434.9" y="-106.6" width="54" height="21.6"/><text x="461.9" y="-91.1" fill="white">...</text><path stroke-dasharray="5,2" d="M434.4,-95.8C426.4,-95.8 417.1,-95.8 407.6,-95.8"/><polygon fill="#8a93a5" points="407.8,-93.4 400.8,-95.8 407.8,-98.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">pure</span> <span class="k">recursive</span> <span class="k">function</span> ddot(N,Dx,Incx,Dy,Incy)
+    <span class="c">!</span>
+    <span class="k">real</span>(wp)            :: ddot
+    <span class="k">integer</span>,<span class="k">intent</span>(in)  :: N     <span class="d">!! number of elements in input vector(s)</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: Dx(*) <span class="d">!! double precision vector with N elements</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)  :: Incx  <span class="d">!! storage spacing between elements of DX</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: Dy(*) <span class="d">!! double precision vector with N elements</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Incy  <span class="d">!! storage spacing between elements of DY</span>
+    <span class="c">!</span>
+    <span class="k">integer</span> :: i, ix, iy, m, mp1, ns
+    <span class="c">!</span>
+    ddot = <span class="n">0.0_wp</span>
+    <span class="k">if</span> ( N&lt;=<span class="n">0</span> ) <span class="k">return</span>
+    <span class="k">if</span> ( Incx==Incy ) <span class="k">then</span>
+        <span class="k">if</span> ( Incx&lt;<span class="n">1</span> ) <span class="k">then</span>
+        <span class="k">elseif</span> ( Incx==<span class="n">1</span> ) <span class="k">then</span>
+            <span class="c">!</span>
+            <span class="c">!      Code for both increments equal to 1.</span>
+            <span class="c">!</span>
+            <span class="c">!      Clean-up loop so remaining vector length is a multiple of 5.</span>
+            <span class="c">!</span>
+            m = <span class="k">mod</span>(N,<span class="n">5</span>)
+            <span class="k">if</span> ( m/=<span class="n">0</span> ) <span class="k">then</span>
+                <span class="k">do</span> i = <span class="n">1</span> , m
+                    ddot = ddot + Dx(i)*Dy(i)
+                <span class="k">end</span> <span class="k">do</span>
+                <span class="k">if</span> ( N&lt;<span class="n">5</span> ) <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            mp1 = m + <span class="n">1</span>
+            <span class="k">do</span> i = mp1 , N , <span class="n">5</span>
+                ddot = ddot + Dx(i)*Dy(i) + Dx(i+<span class="n">1</span>)*Dy(i+<span class="n">1</span>) + Dx(i+<span class="n">2</span>)*Dy(i+<span class="n">2</span>) + Dx(i+<span class="n">3</span>)*Dy(i+<span class="n">3</span>) + Dx(i+<span class="n">4</span>)*Dy(i+<span class="n">4</span>)
+            <span class="k">end</span> <span class="k">do</span>
+            <span class="k">return</span>
+        <span class="k">else</span>
+            <span class="c">!</span>
+            <span class="c">!      Code for equal, positive, non-unit increments.</span>
+            <span class="c">!</span>
+            ns = N*Incx
+            <span class="k">do</span> i = <span class="n">1</span> , ns , Incx
+                ddot = ddot + Dx(i)*Dy(i)
+            <span class="k">end</span> <span class="k">do</span>
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="c">!</span>
+    <span class="c">!      Code for unequal or nonpositive increments.</span>
+    <span class="c">!</span>
+    ix = <span class="n">1</span>
+    iy = <span class="n">1</span>
+    <span class="k">if</span> ( Incx&lt;<span class="n">0</span> ) ix = (-N+<span class="n">1</span>)*Incx + <span class="n">1</span>
+    <span class="k">if</span> ( Incy&lt;<span class="n">0</span> ) iy = (-N+<span class="n">1</span>)*Incy + <span class="n">1</span>
+
+    <span class="k">do</span> i = <span class="n">1</span> , N
+        ddot = ddot + Dx(ix)*Dy(iy)
+        ix = ix + Incx
+        iy = iy + Incy
+    <span class="k">end</span> <span class="k">do</span>
+<span class="k">end</span> <span class="k">function</span> ddot</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

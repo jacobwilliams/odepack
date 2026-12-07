@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>call_krylov_psol &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_state.f90.html">odepack_state.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_state.html">odepack_state</a></div>
+<h1><span class="kind">subroutine</span>call_krylov_psol<span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_krylov_psol(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)</div>
+<div class="doc">
+<p>Call the user routine with interface krylov_psol (by default: the stored routine, user_<interface>).</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the number of equations, in neq(1) (an array: it may carry
+user data)</p></td></tr>
+<tr id="variable-t"><td class="name">t</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td><p>the value of the independent variable</p></td></tr>
+<tr id="variable-y"><td class="name">y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the current values of the dependent variables</p></td></tr>
+<tr id="variable-fty"><td class="name">fty</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the current value of f(t,y)</p></td></tr>
+<tr id="variable-wk"><td class="name">wk</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>work space of length NEQ</p></td></tr>
+<tr id="variable-hl0"><td class="name">hl0</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td><p>the current value of the scalar in identity - HL0 * (df/dy)</p></td></tr>
+<tr id="variable-wpre"><td class="name">wpre</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the real work space of the preconditioner (WP)</p></td></tr>
+<tr id="variable-iwp"><td class="name">iwp</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the integer work space of the preconditioner</p></td></tr>
+<tr id="variable-b"><td class="name">b</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>on input, the right-hand side vector; on return, the solution
+of P x = b</p></td></tr>
+<tr id="variable-lr"><td class="name">lr</td><td class="type">integer</td><td></td><td class="attributes"></td><td><p>which preconditioner: P1 (1), P2 (2), P (3: PCG and PCGS),
+or none (0: no Krylov iteration)</p></td></tr>
+<tr id="variable-ier"><td class="name">ier</td><td class="type">integer</td><td></td><td class="attributes"></td><td><p>on return, 0 if successful, &gt; 0 for a recoverable error (the
+step is retried), &lt; 0 for an unrecoverable one (the
+integration stops)</p></td></tr>
+</tbody>
+</table>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dpcg.html">dpcg</a></li><li><a href="../proc/dpcgs.html">dpcgs</a></li><li><a href="../proc/dspigmr.html">dspigmr</a></li><li><a href="../proc/dspiom.html">dspiom</a></li><li><a href="../proc/dusol.html">dusol</a></li></ul>
+<div class="graph"><svg width="649pt" height="190pt"
+ viewBox="0 0 649 190" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 185.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/call_krylov_psol.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="0" y="-101.6" width="206.6" height="21.6"/><text x="153.5" y="-86.1" fill="white">call_krylov_psol</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M7.2,-101.6H100.4V-80H7.2A7.2,7.2 0 0 1 0,-87.2V-94.4A7.2,7.2 0 0 1 7.2,-101.6Z"/><text x="50.2" y="-86.1" fill="white">odepack_class</text></a><rect fill="none" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-101.6" width="206.6" height="21.6"/><a href="../proc/dspiom.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="244.7" y="-141.6" width="56.3" height="21.6"/><text x="272.9" y="-126.1">dspiom</text></a><path d="M244.6,-124.3C222.2,-118.9 189.8,-111.2 161.7,-104.5"/><polygon fill="#8a93a5" points="162.4,-102.2 155,-102.9 161.3,-106.9"/><a href="../proc/dspigmr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="242.6" y="-101.6" width="60.6" height="21.6"/><text x="272.9" y="-86.1">dspigmr</text></a><path d="M242.3,-90.8C234.5,-90.8 225.5,-90.8 216,-90.8"/><polygon fill="#8a93a5" points="216,-88.4 209,-90.8 216,-93.3"/><a href="../proc/dpcg.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="245.9" y="-61.6" width="54" height="21.6"/><text x="272.9" y="-46.1">dpcg</text></a><path d="M245.7,-57.1C223.2,-62.4 190,-70.3 161.5,-77.2"/><polygon fill="#8a93a5" points="161.3,-74.7 155,-78.7 162.4,-79.4"/><a href="../proc/dpcgs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="245.9" y="-21.6" width="54" height="21.6"/><text x="272.9" y="-6.1">dpcgs</text></a><path d="M248.2,-22.1C219,-36 169.1,-59.9 136.4,-75.5"/><polygon fill="#8a93a5" points="135.5,-73.2 130.3,-78.4 137.6,-77.6"/><a href="../proc/dusol.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="245.9" y="-181.6" width="54" height="21.6"/><text x="272.9" y="-166.1">dusol</text></a><path d="M248.2,-159.5C219,-145.6 169.1,-121.7 136.4,-106.1"/><polygon fill="#8a93a5" points="137.6,-104 130.3,-103.2 135.5,-108.4"/><a href="../proc/dstode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="342.2" y="-141.6" width="54" height="21.6"/><text x="369.2" y="-126.1">dstode</text></a><path d="M341.9,-130.8C331.9,-130.8 320.4,-130.8 309.7,-130.8"/><polygon fill="#8a93a5" points="309.8,-128.4 302.8,-130.8 309.8,-133.3"/><path d="M341.9,-119.7C331.4,-115.2 319.1,-110 307.9,-105.2"/><polygon fill="#8a93a5" points="309.1,-103.1 301.7,-102.6 307.2,-107.6"/><path d="M350.5,-119.6C346.7,-116.9 342.7,-113.9 339.2,-110.8 321.2,-95 321.2,-86.5 303.2,-70.8 301.7,-69.5 300,-68.1 298.3,-66.8"/><polygon fill="#8a93a5" points="300.1,-65 293,-62.9 297.2,-69"/><path d="M348.8,-119.7C345.3,-117.1 341.9,-114.1 339.2,-110.8 314.2,-80.8 328.2,-60.7 303.2,-30.8 302.2,-29.6 301,-28.4 299.8,-27.2"/><polygon fill="#8a93a5" points="301.5,-25.5 294.6,-22.9 298.4,-29.2"/><path d="M341.9,-141.9C331.4,-146.4 319.1,-151.6 307.9,-156.4"/><polygon fill="#8a93a5" points="307.2,-154 301.7,-159 309.1,-158.5"/><a href="../proc/dstodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="339.2" y="-61.6" width="59.9" height="21.6"/><text x="369.2" y="-46.1">dstodpk</text></a><path d="M350.5,-62C346.7,-64.7 342.7,-67.7 339.2,-70.8 321.2,-86.6 321.2,-95.1 303.2,-110.8 301.7,-112.1 300,-113.5 298.3,-114.8"/><polygon fill="#8a93a5" points="297.2,-112.6 293,-118.7 300.1,-116.6"/><path d="M341.6,-62C331.1,-66.5 318.9,-71.7 307.7,-76.4"/><polygon fill="#8a93a5" points="307.1,-74.1 301.6,-79 309,-78.6"/><path d="M338.8,-50.8C329.3,-50.8 318.6,-50.8 308.7,-50.8"/><polygon fill="#8a93a5" points="308.8,-48.4 301.8,-50.8 308.8,-53.3"/><path d="M341.6,-39.6C331.1,-35.1 318.9,-29.9 307.7,-25.2"/><polygon fill="#8a93a5" points="309,-23 301.6,-22.6 307.1,-27.5"/><path d="M348.8,-61.9C345.3,-64.5 341.9,-67.5 339.2,-70.8 314.2,-100.8 328.2,-120.9 303.2,-150.8 302.2,-152 301,-153.2 299.8,-154.4"/><polygon fill="#8a93a5" points="298.4,-152.4 294.6,-158.7 301.5,-156.1"/><a href="../proc/dstoka.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="342.2" y="-101.6" width="54" height="21.6"/><text x="369.2" y="-86.1">dstoka</text></a><path d="M341.9,-101.9C331.4,-106.4 319.1,-111.6 307.9,-116.4"/><polygon fill="#8a93a5" points="307.2,-114 301.7,-119 309.1,-118.5"/><path d="M341.9,-90.8C332.6,-90.8 322,-90.8 311.9,-90.8"/><polygon fill="#8a93a5" points="312.2,-88.4 305.2,-90.8 312.2,-93.3"/><path d="M341.9,-79.7C331.4,-75.2 319.1,-70 307.9,-65.2"/><polygon fill="#8a93a5" points="309.1,-63.1 301.7,-62.6 307.2,-67.6"/><path d="M350.5,-79.6C346.7,-76.9 342.7,-73.9 339.2,-70.8 321.2,-55 321.2,-46.5 303.2,-30.8 301.7,-29.5 300,-28.1 298.3,-26.8"/><polygon fill="#8a93a5" points="300.1,-25 293,-22.9 297.2,-29"/><path d="M350.5,-102C346.7,-104.7 342.7,-107.7 339.2,-110.8 321.2,-126.6 321.2,-135.1 303.2,-150.8 301.7,-152.1 300,-153.5 298.3,-154.8"/><polygon fill="#8a93a5" points="297.2,-152.6 293,-158.7 300.1,-156.6"/><a href="../proc/dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="466.3" y="-121.6" width="54" height="21.6"/><text x="493.3" y="-106.1">dlsode</text></a><path d="M465.8,-115.1C447.9,-118.1 424.2,-121.9 404.9,-125.1"/><polygon fill="#8a93a5" points="404.6,-122.7 398.1,-126.2 405.4,-127.5"/><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="435.1" y="-161.6" width="116.3" height="21.6"/><text x="493.3" y="-146.1">dlsodes_common</text></a><path d="M434.8,-141.4C424.6,-139.7 414.2,-138 404.9,-136.5"/><polygon fill="#8a93a5" points="405.4,-134.1 398.1,-135.4 404.6,-138.9"/><a href="../proc/dlsodpk_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="435.1" y="-81.6" width="116.3" height="21.6"/><text x="493.3" y="-66.1">dlsodpk_common</text></a><path d="M434.8,-61.4C425.6,-59.9 416.3,-58.4 407.7,-57"/><polygon fill="#8a93a5" points="408.2,-54.6 400.9,-55.8 407.5,-59.4"/><path d="M434.8,-80.2C424.6,-81.9 414.2,-83.6 404.9,-85.1"/><polygon fill="#8a93a5" points="404.6,-82.7 398.1,-86.2 405.4,-87.5"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="587.4" y="-121.6" width="54" height="21.6"/><text x="614.4" y="-106.1" fill="white">...</text><path stroke-dasharray="5,2" d="M587,-110.8C569.9,-110.8 547.6,-110.8 529.1,-110.8"/><polygon fill="#8a93a5" points="529.2,-108.4 522.2,-110.8 529.2,-113.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="587.4" y="-161.6" width="54" height="21.6"/><text x="614.4" y="-146.1" fill="white">...</text><path stroke-dasharray="5,2" d="M587,-150.8C578.9,-150.8 569.7,-150.8 560.2,-150.8"/><polygon fill="#8a93a5" points="560.4,-148.4 553.4,-150.8 560.4,-153.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="587.4" y="-81.6" width="54" height="21.6"/><text x="614.4" y="-66.1" fill="white">...</text><path stroke-dasharray="5,2" d="M587,-70.8C578.9,-70.8 569.7,-70.8 560.2,-70.8"/><polygon fill="#8a93a5" points="560.4,-68.4 553.4,-70.8 560.4,-73.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> call_krylov_psol(me, neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+                                                  <span class="d">!! user data)</span>
+    <span class="k">integer</span> :: iwp(*) <span class="d">!! the integer work space of the preconditioner</span>
+    <span class="k">integer</span> :: lr     <span class="d">!! which preconditioner: P1 (1), P2 (2), P (3: PCG and PCGS),</span>
+                      <span class="d">!! or none (0: no Krylov iteration)</span>
+    <span class="k">integer</span> :: ier                             <span class="d">!! on return, 0 if successful, &gt; 0 for a recoverable error (the</span>
+                                               <span class="d">!! step is retried), &lt; 0 for an unrecoverable one (the</span>
+                                               <span class="d">!! integration stops)</span>
+    <span class="k">real</span>(wp) :: t       <span class="d">!! the value of the independent variable</span>
+    <span class="k">real</span>(wp) :: y(*)    <span class="d">!! the current values of the dependent variables</span>
+    <span class="k">real</span>(wp) :: fty(*)  <span class="d">!! the current value of f(t,y)</span>
+    <span class="k">real</span>(wp) :: wk(*)   <span class="d">!! work space of length NEQ</span>
+    <span class="k">real</span>(wp) :: hl0     <span class="d">!! the current value of the scalar in identity - HL0 * (df/dy)</span>
+    <span class="k">real</span>(wp) :: wpre(*) <span class="d">!! the real work space of the preconditioner (WP)</span>
+    <span class="k">real</span>(wp) :: b(*)    <span class="d">!! on input, the right-hand side vector; on return, the solution</span>
+                        <span class="d">!! of P x = b</span>
+    <span class="k">procedure</span>(krylov_psol), <span class="k">pointer</span> :: routine
+    routine =&gt; me%user_krylov_psol   <span class="c">! (gfortran: not called through the component)</span>
+    <span class="k">call</span> routine(neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+<span class="k">end</span> <span class="k">subroutine</span> call_krylov_psol</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dlsode &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_legacy.f90.html">odepack_legacy.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_legacy.html">odepack_legacy</a></div>
+<h1><span class="kind">subroutine</span>dlsode</h1>
+<div class="sig"><span class="k">subroutine</span> dlsode(f, neq, y, t, <span class="intent attr-in" title="intent(in)">tout</span>, <span class="intent attr-in" title="intent(in)">itol</span>, <span class="intent attr-in" title="intent(in)">rtol</span>, <span class="intent attr-in" title="intent(in)">atol</span>, <span class="intent attr-in" title="intent(in)">itask</span>, <span class="intent attr-inout" title="intent(inout)">istate</span>, <span class="intent attr-in" title="intent(in)">iopt</span>, rwork, <span class="intent attr-in" title="intent(in)">lrw</span>, iwork, <span class="intent attr-in" title="intent(in)">liw</span>, jac, <span class="intent attr-in" title="intent(in)">mf</span>)</div>
+<div class="doc">
+<p>DLSODE with the original calling sequence, on the built-in solver.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-f"><td class="name">f</td><td class="type">procedure(<a href="../interface/ode_f.html">ode_f</a>)</td><td></td><td class="attributes"></td><td><p>the subroutine for the right-hand side: ydot(i) = f_i(t, y)</p></td></tr>
+<tr id="variable-neq"><td class="name">neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the number of equations, in the first element; it may be an array,
+passed on to the user routines</p></td></tr>
+<tr id="variable-y"><td class="name">y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>on input (ISTATE = 1), y at t = T; on output, y at the new
+t (array of length NEQ)</p></td></tr>
+<tr id="variable-t"><td class="name">t</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td><p>the independent variable; on return, the current value of t
+(normally TOUT)</p></td></tr>
+<tr id="variable-tout"><td class="name">tout</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the next point where output is desired (.NE. T)</p></td></tr>
+<tr id="variable-itol"><td class="name">itol</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the kind of tolerances: 1 or 2 according as ATOL is a
+scalar or an array (RTOL a scalar); 3 or 4 with RTOL an
+array</p></td></tr>
+<tr id="variable-rtol"><td class="name">rtol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the relative tolerance (a scalar, or an array of length
+NEQ: see ITOL)</p></td></tr>
+<tr id="variable-atol"><td class="name">atol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the absolute tolerance (a scalar, or an array of length
+NEQ: see ITOL)</p></td></tr>
+<tr id="variable-itask"><td class="name">itask</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the task: 1 for normal computation of output values of y at
+t = TOUT; 2 to 5 for the others (see the driver)</p></td></tr>
+<tr id="variable-istate"><td class="name">istate</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the state of the calculation: on input, 1 on the first
+call, 2 or 3 to continue (3 if inputs were changed); on
+output, 2 on success, or a negative value for an error</p></td></tr>
+<tr id="variable-iopt"><td class="name">iopt</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>whether optional inputs are used: 0 (none) or 1 (in RWORK
+and IWORK)</p></td></tr>
+<tr id="variable-rwork"><td class="name">rwork</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(lrw)</span></td><td><p>the real work array (optional inputs; optional outputs on
+return)</p></td></tr>
+<tr id="variable-lrw"><td class="name">lrw</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the declared length of RWORK</p></td></tr>
+<tr id="variable-iwork"><td class="name">iwork</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(liw)</span></td><td><p>the integer work array (optional inputs; optional outputs
+on return)</p></td></tr>
+<tr id="variable-liw"><td class="name">liw</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the declared length of IWORK</p></td></tr>
+<tr id="variable-jac"><td class="name">jac</td><td class="type">procedure(<a href="../interface/ode_jac.html">ode_jac</a>)</td><td></td><td class="attributes"></td><td><p>the subroutine for the Jacobian df/dy, full or banded
+(MF = 21 or 24; otherwise a dummy)</p></td></tr>
+<tr id="variable-mf"><td class="name">mf</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the method flag, 10*METH + MITER (10 to 15, 20 to 25)</p></td></tr>
+</tbody>
+</table>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../type/odepack_solver.html#boundprocedure-dlsode">dlsode</a></li></ul>
+<div class="graph"><svg width="844pt" height="590pt"
+ viewBox="0 0 844 590" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 585.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dlsode~2.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-321.6" width="54" height="21.6"/><text x="27" y="-306.1">dlsode</text></a><a href="../proc/solver_dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-321.6" width="200.1" height="21.6"/><text x="242.8" y="-306.1" fill="white">solver_dlsode</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-321.6H195.5V-300H97.2A7.2,7.2 0 0 1 90,-307.2V-314.4A7.2,7.2 0 0 1 97.2,-321.6Z"/><text x="142.7" y="-306.1" fill="white">odepack_solver</text></a><path d="M55,-310.8C62.8,-310.8 71.9,-310.8 81.5,-310.8"/><polygon fill="#8a93a5" points="81.2,-313.3 88.2,-310.8 81.2,-308.4"/><a href="../proc/clear_messages.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="326.1" y="-341.6" width="209.5" height="21.6"/><text x="481" y="-326.1" fill="white">clear_messages</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M333.3,-341.6H426.5V-320H333.3A7.2,7.2 0 0 1 326.1,-327.2V-334.4A7.2,7.2 0 0 1 333.3,-341.6Z"/><text x="376.3" y="-326.1" fill="white">odepack_class</text></a><path d="M290.6,-319.1C299.5,-319.9 308.5,-320.6 317.6,-321.4"/><polygon fill="#8a93a5" points="317.1,-323.8 324.3,-322 317.5,-318.9"/><a href="../proc/dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="403.8" y="-301.6" width="54" height="21.6"/><text x="430.8" y="-286.1">dlsode</text></a><path d="M290.6,-302.5C327.7,-299.3 367.6,-296 395.1,-293.7"/><polygon fill="#8a93a5" points="395.3,-296.2 402,-293.1 394.8,-291.3"/><a href="../proc/xerrwd~2.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="581.7" y="-581.6" width="153.8" height="21.6"/><text x="708.8" y="-566.1" fill="white">xerrwd</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M588.9,-581.6H682.1V-560H588.9A7.2,7.2 0 0 1 581.7,-567.2V-574.4A7.2,7.2 0 0 1 588.9,-581.6Z"/><text x="631.9" y="-566.1" fill="white">odepack_class</text></a><path d="M457.9,-288.1C481.5,-287.2 515.7,-290.2 535.5,-310.8 610.2,-388.6 498.4,-471.6 571.5,-550.8 572.8,-552.2 574.2,-553.5 575.7,-554.8"/><polygon fill="#8a93a5" points="574.1,-556.7 581.3,-558.8 577,-552.7"/><a href="../proc/check_tolerances.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="600.8" y="-541.6" width="115.6" height="21.6"/><text x="658.6" y="-526.1">check_tolerances</text></a><path d="M458.2,-288.2C481.7,-287.5 515.6,-290.6 535.5,-310.8 599,-375.1 509.3,-445.3 571.5,-510.8 577.3,-516.9 584.6,-521.3 592.4,-524.4"/><polygon fill="#8a93a5" points="591.5,-526.7 598.9,-526.7 593.1,-522.1"/><a href="../proc/start_counters.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="610.2" y="-501.6" width="96.8" height="21.6"/><text x="658.6" y="-486.1">start_counters</text></a><path d="M458,-288.4C481.4,-287.9 515.1,-291 535.5,-310.8 587.9,-361.5 520.2,-419.1 571.5,-470.8 579.7,-479 590.6,-484.1 601.8,-487.3"/><polygon fill="#8a93a5" points="601.2,-489.6 608.5,-488.9 602.3,-484.9"/><a href="../proc/call_ode_f.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="571.5" y="-461.6" width="174.1" height="21.6"/><text x="708.8" y="-446.1" fill="white">call_ode_f</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M578.7,-461.6H671.9V-440H578.7A7.2,7.2 0 0 1 571.5,-447.2V-454.4A7.2,7.2 0 0 1 578.7,-461.6Z"/><text x="621.7" y="-446.1" fill="white">odepack_class</text></a><path d="M458.1,-288.8C481.3,-288.5 514.6,-291.9 535.5,-310.8 576.8,-348.1 530.9,-392.7 571.5,-430.8 573.3,-432.4 575.1,-433.9 577,-435.3"/><polygon fill="#8a93a5" points="575.3,-437.1 582.6,-438.8 577.9,-433"/><a href="../proc/update_ewt.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="617.7" y="-421.6" width="81.6" height="21.6"/><text x="658.6" y="-406.1">update_ewt</text></a><path d="M458,-289.5C480.8,-289.6 513.5,-293.4 535.5,-310.8 566.1,-335 541.4,-366 571.5,-390.8 582.1,-399.5 595.8,-404.6 609.1,-407.5"/><polygon fill="#8a93a5" points="608.6,-409.9 615.9,-408.7 609.5,-405"/><a href="../proc/initial_step_size.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="605.5" y="-381.6" width="106.2" height="21.6"/><text x="658.6" y="-366.1">initial_step_size</text></a><path d="M458.1,-291.3C480.1,-292.7 511.6,-297.3 535.5,-310.8 556.4,-322.6 550.9,-338.6 571.5,-350.8 579.3,-355.4 588.1,-358.9 597,-361.7"/><polygon fill="#8a93a5" points="596.3,-364 603.7,-363.5 597.6,-359.3"/><a href="../proc/start_with_h0.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="612.7" y="-341.6" width="91.7" height="21.6"/><text x="658.6" y="-326.1">start_with_h0</text></a><path d="M458.1,-295.5C493.7,-301.8 558,-313.2 604,-321.3"/><polygon fill="#8a93a5" points="603.5,-323.7 610.8,-322.5 604.4,-318.9"/><a href="../proc/zero_yh_beyond_order.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="584.5" y="-301.6" width="148.1" height="21.6"/><text x="658.6" y="-286.1">zero_yh_beyond_order</text></a><path d="M458.1,-290.8C486.9,-290.8 534.3,-290.8 575.7,-290.8"/><polygon fill="#8a93a5" points="575.6,-293.3 582.6,-290.8 575.6,-288.4"/><a href="../proc/stop_before_step.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="601.1" y="-261.6" width="114.9" height="21.6"/><text x="658.6" y="-246.1">stop_before_step</text></a><path d="M458.1,-286.1C490.9,-280.3 547.9,-270.2 592.6,-262.3"/><polygon fill="#8a93a5" points="592.8,-264.8 599.3,-261.1 592,-259.9"/><a href="../proc/load_y_from_yh.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="605.1" y="-221.6" width="106.9" height="21.6"/><text x="658.6" y="-206.1">load_y_from_yh</text></a><path d="M454.6,-279.5C481.8,-266.4 529.1,-244.7 571.5,-230.8 579.6,-228.2 588.2,-225.7 596.7,-223.5"/><polygon fill="#8a93a5" points="597.2,-225.9 603.4,-221.9 596,-221.2"/><a href="../proc/common_outputs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="601.5" y="-181.6" width="114.1" height="21.6"/><text x="658.6" y="-166.1">common_outputs</text></a><path d="M443.8,-279.6C466.8,-258.9 519.3,-214.4 571.5,-190.8 578.4,-187.7 585.8,-185 593.3,-182.8"/><polygon fill="#8a93a5" points="593.9,-185.2 600,-180.9 592.6,-180.4"/><a href="../proc/largest_error_component.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="578.7" y="-141.6" width="159.6" height="21.6"/><text x="658.6" y="-126.1">largest_error_component</text></a><path d="M439.5,-279.6C458.4,-252.9 510.6,-184.7 571.5,-150.8 575.5,-148.6 579.6,-146.7 583.9,-144.9"/><polygon fill="#8a93a5" points="584.6,-147.3 590.3,-142.5 582.9,-142.7"/><a href="../proc/dvnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="629.7" y="-101.6" width="57.7" height="21.6"/><text x="658.6" y="-86.1">dvnorm</text></a><path d="M436.9,-279.8C452.4,-248 501.6,-155.6 571.5,-110.8 586.3,-101.4 605,-96.4 621.1,-93.7"/><polygon fill="#8a93a5" points="621.3,-96.2 627.9,-92.8 620.6,-91.3"/><a href="../proc/dstode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="631.6" y="-61.6" width="54" height="21.6"/><text x="658.6" y="-46.1">dstode</text></a><path d="M435.5,-279.5C448,-242.9 492.5,-126.8 571.5,-70.8 586.6,-60.1 606.5,-55.1 623.4,-52.7"/><polygon fill="#8a93a5" points="623.2,-55.2 629.9,-51.9 622.6,-50.3"/><a href="../proc/stop_after_step.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="606.6" y="-21.6" width="104" height="21.6"/><text x="658.6" y="-6.1">stop_after_step</text></a><path d="M434.3,-279.5C444,-238.8 483,-98.5 571.5,-30.8 579.3,-24.8 588.6,-20.6 598.2,-17.6"/><polygon fill="#8a93a5" points="598.6,-20 604.7,-15.8 597.3,-15.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.6" y="-421.6" width="54" height="21.6"/><text x="808.6" y="-406.1" fill="white">...</text><path stroke-dasharray="5,2" d="M699.6,-410.8C722.6,-410.8 751.2,-410.8 773.1,-410.8"/><polygon fill="#8a93a5" points="773,-413.3 780,-410.8 773,-408.4"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.6" y="-381.6" width="54" height="21.6"/><text x="808.6" y="-366.1" fill="white">...</text><path stroke-dasharray="5,2" d="M711.8,-370.8C732.1,-370.8 754.9,-370.8 773.1,-370.8"/><polygon fill="#8a93a5" points="772.6,-373.3 779.6,-370.8 772.6,-368.4"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.6" y="-261.6" width="54" height="21.6"/><text x="808.6" y="-246.1" fill="white">...</text><path stroke-dasharray="5,2" d="M716.4,-250.8C735.4,-250.8 756,-250.8 772.8,-250.8"/><polygon fill="#8a93a5" points="772.8,-253.3 779.8,-250.8 772.8,-248.4"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.6" y="-61.6" width="54" height="21.6"/><text x="808.6" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M686,-50.8C710.3,-50.8 746.5,-50.8 773.1,-50.8"/><polygon fill="#8a93a5" points="772.8,-53.3 779.8,-50.8 772.8,-48.4"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.6" y="-21.6" width="54" height="21.6"/><text x="808.6" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M710.9,-10.8C731.4,-10.8 754.4,-10.8 772.9,-10.8"/><polygon fill="#8a93a5" points="772.7,-13.3 779.7,-10.8 772.7,-8.4"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">subroutine</span> dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
+    <span class="k">procedure</span>(ode_f)   :: f   <span class="d">!! the subroutine for the right-hand side: ydot(i) = f_i(t, y)</span>
+    <span class="k">procedure</span>(ode_jac) :: jac <span class="d">!! the subroutine for the Jacobian df/dy, full or banded</span>
+                              <span class="d">!! (MF = 21 or 24; otherwise a dummy)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol                 <span class="d">!! the kind of tolerances: 1 or 2 according as ATOL is a</span>
+                                                <span class="d">!! scalar or an array (RTOL a scalar); 3 or 4 with RTOL an</span>
+                                                <span class="d">!! array</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask                <span class="d">!! the task: 1 for normal computation of output values of y at</span>
+                                                <span class="d">!! t = TOUT; 2 to 5 for the others (see the driver)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate            <span class="d">!! the state of the calculation: on input, 1 on the first</span>
+                                                <span class="d">!! call, 2 or 3 to continue (3 if inputs were changed); on</span>
+                                                <span class="d">!! output, 2 on success, or a negative value for an error</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt                 <span class="d">!! whether optional inputs are used: 0 (none) or 1 (in RWORK</span>
+                                                <span class="d">!! and IWORK)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw    <span class="d">!! the declared length of RWORK</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw    <span class="d">!! the declared length of IWORK</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf     <span class="d">!! the method flag, 10*METH + MITER (10 to 15, 20 to 25)</span>
+    <span class="k">integer</span>             :: neq(*) <span class="d">!! the number of equations, in the first element; it may be an array,</span>
+                                  <span class="d">!! passed on to the user routines</span>
+    <span class="k">integer</span> :: iwork(liw)                       <span class="d">!! the integer work array (optional inputs; optional outputs</span>
+                                                <span class="d">!! on return)</span>
+    <span class="k">real</span>(wp) :: y(*)                            <span class="d">!! on input (ISTATE = 1), y at t = T; on output, y at the new</span>
+                                                <span class="d">!! t (array of length NEQ)</span>
+    <span class="k">real</span>(wp) :: t                               <span class="d">!! the independent variable; on return, the current value of t</span>
+                                                <span class="d">!! (normally TOUT)</span>
+    <span class="k">real</span>(wp) :: rwork(lrw)                      <span class="d">!! the real work array (optional inputs; optional outputs on</span>
+                                                <span class="d">!! return)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout    <span class="d">!! the next point where output is desired (.NE. T)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*) <span class="d">!! the relative tolerance (a scalar, or an array of length</span>
+                                    <span class="d">!! NEQ: see ITOL)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)             <span class="d">!! the absolute tolerance (a scalar, or an array of length</span>
+                                                <span class="d">!! NEQ: see ITOL)</span>
+    <span class="k">call</span> legacy%dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
+<span class="k">end</span> <span class="k">subroutine</span> dlsode</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

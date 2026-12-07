@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stop_before_step &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#result">Result</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_driver_common.f90.html">odepack_driver_common.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_driver_common.html">odepack_driver_common</a></div>
+<h1><span class="kind">function</span>stop_before_step</h1>
+<div class="sig">integer <span class="k">function</span> stop_before_step(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-in" title="intent(in)">Itask</span>, <span class="intent attr-in" title="intent(in)">Tout</span>, <span class="intent attr-in" title="intent(in)">Rwork</span>, <span class="intent attr-inout" title="intent(inout)">Y</span>, <span class="intent attr-inout" title="intent(inout)">T</span>, <span class="intent attr-inout" title="intent(inout)">tcrit</span>, <span class="intent attr-inout" title="intent(inout)">ihit</span>, <span class="intent attr-out" title="intent(out)">tp</span>, <span class="intent attr-out" title="intent(out)">h_cut</span>, <span class="intent attr-in" title="intent(in)">at_tn_if_itask5</span>) <span class="k">result</span>(action)</div>
+<div class="doc">
+<p>Block D of the drivers: for a continuation call (ISTATE = 2 or 3), check
+the stop conditions before taking a step.  With ITASK = 4 or 5, if TCRIT
+is not hit, H is cut so that the next step does not pass TCRIT (then
+<code>h_cut</code> is .true., and the driver sets JSTART as it does).</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-itask"><td class="name">Itask</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the task (1 to 5)</p></td></tr>
+<tr id="variable-tout"><td class="name">Tout</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the next output point</p></td></tr>
+<tr id="variable-rwork"><td class="name">Rwork</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the real work array (TCRIT in RWORK(1), YH at LYH)</p></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>on output, y(TOUT) if it was interpolated</p></td></tr>
+<tr id="variable-t"><td class="name">T</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>on output, TOUT if y(TOUT) was interpolated</p></td></tr>
+<tr id="variable-tcrit"><td class="name">tcrit</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the critical point, from RWORK(1) with ITASK = 4 or 5</p></td></tr>
+<tr id="variable-ihit"><td class="name">ihit</td><td class="type">logical</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>whether TCRIT was hit (ITASK = 4 or 5)</p></td></tr>
+<tr id="variable-tp"><td class="name">tp</td><td class="type">real(kind=wp)</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td><p>TCUR - HU (scaled), for the message of <code>STOP_TOUT_BEHIND_TCUR</code></p></td></tr>
+<tr id="variable-h_cut"><td class="name">h_cut</td><td class="type">logical</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td><p>H was cut so as not to pass TCRIT</p></td></tr>
+<tr id="variable-at_tn_if_itask5"><td class="name">at_tn_if_itask5</td><td class="type">logical</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>with ITASK = 5, return y(TN) unless TCRIT is behind TCUR
+(DLSODAR and DLSODKR: y(TN) was not returned because of a root)</p></td></tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-action"><td class="name">action</td><td class="type">integer</td><td class="attributes"></td><td></td></tr>
+</tbody>
+</table>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li>interpolate</li></ul>
+<div class="graph"><svg width="403pt" height="30pt"
+ viewBox="0 0 403 30" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 25.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/stop_before_step.html" fill="white" stroke="none"><rect fill="#0b7285" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-21.6" width="114.9" height="21.6"/><text x="57.4" y="-6.1">stop_before_step</text></a><a href="../proc/dintdy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="150.9" y="-21.6" width="54" height="21.6"/><text x="177.9" y="-6.1">dintdy</text></a><path d="M115.6,-10.8C124.6,-10.8 133.7,-10.8 142,-10.8"/><polygon fill="#8a93a5" points="141.9,-13.3 148.9,-10.8 141.9,-8.4"/><a href="../proc/xerrwd~2.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="240.9" y="-21.6" width="153.8" height="21.6"/><text x="368" y="-6.1" fill="white">xerrwd</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M248.1,-21.6H341.3V0H248.1A7.2,7.2 0 0 1 240.9,-7.2V-14.4A7.2,7.2 0 0 1 248.1,-21.6Z"/><text x="291.1" y="-6.1" fill="white">odepack_class</text></a><path d="M205.1,-10.8C213.2,-10.8 222.5,-10.8 232.3,-10.8"/><polygon fill="#8a93a5" points="232.1,-13.3 239.1,-10.8 232.1,-8.4"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dlsoda_common.html">dlsoda_common</a></li><li><a href="../proc/dlsode.html">dlsode</a></li><li><a href="../proc/dlsodes_common.html">dlsodes_common</a></li><li><a href="../proc/dlsodi_common.html">dlsodi_common</a></li><li><a href="../proc/dlsodpk_common.html">dlsodpk_common</a></li></ul>
+<div class="graph"><svg width="844pt" height="350pt"
+ viewBox="0 0 844 350" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 345.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/stop_before_step.html" fill="white" stroke="none"><rect fill="#0b7285" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-191.6" width="114.9" height="21.6"/><text x="57.4" y="-176.1">stop_before_step</text></a><a href="../proc/dlsoda_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="154.1" y="-301.6" width="109.8" height="21.6"/><text x="209" y="-286.1">dlsoda_common</text></a><path d="M191.9,-279.8C180.4,-271.8 164.6,-260.8 150.9,-250.8 126.2,-232.9 98.4,-211.7 79.8,-197.3"/><polygon fill="#8a93a5" points="81.6,-195.6 74.6,-193.3 78.6,-199.5"/><a href="../proc/dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="182" y="-241.6" width="54" height="21.6"/><text x="209" y="-226.1">dlsode</text></a><path d="M181.6,-222C159.4,-214.6 127.3,-203.8 101.4,-195.2"/><polygon fill="#8a93a5" points="102.4,-192.9 95,-193 100.8,-197.6"/><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="150.9" y="-191.6" width="116.3" height="21.6"/><text x="209" y="-176.1">dlsodes_common</text></a><path d="M150.6,-180.8C141.9,-180.8 132.8,-180.8 123.9,-180.8"/><polygon fill="#8a93a5" points="123.9,-178.4 116.9,-180.8 123.9,-183.3"/><a href="../proc/dlsodi_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="156.3" y="-141.6" width="105.4" height="21.6"/><text x="209" y="-126.1">dlsodi_common</text></a><path d="M174.4,-142C152.9,-149.2 124.8,-158.6 101.7,-166.3"/><polygon fill="#8a93a5" points="101,-164 95.1,-168.5 102.6,-168.6"/><a href="../proc/dlsodpk_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="150.9" y="-61.6" width="116.3" height="21.6"/><text x="209" y="-46.1">dlsodpk_common</text></a><path d="M195.3,-61.9C169,-84.7 108.8,-137 77.7,-164"/><polygon fill="#8a93a5" points="76.4,-161.9 72.7,-168.4 79.6,-165.6"/><a href="../proc/dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="376.2" y="-341.6" width="54" height="21.6"/><text x="403.2" y="-326.1">dlsoda</text></a><path d="M376.1,-325.6C356.1,-321.6 327.9,-316 303.2,-310.8 292.3,-308.5 280.8,-306.1 269.7,-303.7"/><polygon fill="#8a93a5" points="270.6,-301.4 263.2,-302.3 269.5,-306.2"/><a href="../proc/dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="374.7" y="-301.6" width="57" height="21.6"/><text x="403.2" y="-286.1">dlsodar</text></a><path d="M374.2,-290.8C347.6,-290.8 306.7,-290.8 272.3,-290.8"/><polygon fill="#8a93a5" points="272.7,-288.4 265.7,-290.8 272.7,-293.3"/><a href="../proc/solver_dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="303.2" y="-261.6" width="200.1" height="21.6"/><text x="455.9" y="-246.1" fill="white">solver_dlsode</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M310.4,-261.6H408.6V-240H310.4A7.2,7.2 0 0 1 303.2,-247.2V-254.4A7.2,7.2 0 0 1 310.4,-261.6Z"/><text x="355.9" y="-246.1" fill="white">odepack_solver</text></a><path d="M302.7,-240.4C281.8,-238.3 261.1,-236.1 244.6,-234.4"/><polygon fill="#8a93a5" points="245.1,-232 237.9,-233.7 244.6,-236.9"/><a href="../proc/dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="373.6" y="-221.6" width="59.2" height="21.6"/><text x="403.2" y="-206.1">dlsodes</text></a><path d="M373.4,-206.3C347.7,-202.3 309.2,-196.3 276,-191.1"/><polygon fill="#8a93a5" points="276.4,-188.7 269.1,-190 275.7,-193.5"/><a href="../proc/dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="375.8" y="-181.6" width="54.9" height="21.6"/><text x="403.2" y="-166.1">dlsodis</text></a><path d="M375.5,-172.2C349.7,-173.5 309.6,-175.6 275.4,-177.4"/><polygon fill="#8a93a5" points="275.7,-174.9 268.8,-177.7 275.9,-179.8"/><a href="../proc/dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="376.2" y="-141.6" width="54" height="21.6"/><text x="403.2" y="-126.1">dlsodi</text></a><path d="M375.9,-130.8C348.8,-130.8 305.8,-130.8 270.4,-130.8"/><polygon fill="#8a93a5" points="270.5,-128.4 263.5,-130.8 270.5,-133.3"/><a href="../proc/dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="376.2" y="-101.6" width="54" height="21.6"/><text x="403.2" y="-86.1">dlsoibt</text></a><path d="M376.1,-96C356.1,-100 327.9,-105.6 303.2,-110.8 292.3,-113.1 280.8,-115.5 269.7,-117.9"/><polygon fill="#8a93a5" points="269.5,-115.4 263.2,-119.3 270.6,-120.2"/><a href="../proc/dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="375" y="-61.6" width="56.3" height="21.6"/><text x="403.2" y="-46.1">dlsodkr</text></a><path d="M374.7,-50.8C349,-50.8 309.8,-50.8 276,-50.8"/><polygon fill="#8a93a5" points="276.1,-48.4 269.1,-50.8 276.1,-53.3"/><a href="../proc/dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="373.6" y="-21.6" width="59.2" height="21.6"/><text x="403.2" y="-6.1">dlsodpk</text></a><path d="M373.1,-16.6C353.4,-20.5 326.7,-25.9 303.2,-30.8 292.3,-33.1 280.8,-35.5 269.7,-37.9"/><polygon fill="#8a93a5" points="269.5,-35.4 263.2,-39.3 270.6,-40.2"/><a href="../proc/solver_dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="542.5" y="-341.6" width="200.1" height="21.6"/><text x="695.2" y="-326.1" fill="white">solver_dlsoda</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M549.7,-341.6H647.9V-320H549.7A7.2,7.2 0 0 1 542.5,-327.2V-334.4A7.2,7.2 0 0 1 549.7,-341.6Z"/><text x="595.2" y="-326.1" fill="white">odepack_solver</text></a><path d="M542.2,-330.8C505.4,-330.8 466.1,-330.8 438.9,-330.8"/><polygon fill="#8a93a5" points="439,-328.4 432,-330.8 439,-333.3"/><a href="../proc/solver_dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="540.3" y="-301.6" width="204.4" height="21.6"/><text x="695.2" y="-286.1" fill="white">solver_dlsodar</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M547.5,-301.6H645.8V-280H547.5A7.2,7.2 0 0 1 540.3,-287.2V-294.4A7.2,7.2 0 0 1 547.5,-301.6Z"/><text x="593" y="-286.1" fill="white">odepack_solver</text></a><path d="M539.8,-290.8C504.4,-290.8 466.9,-290.8 440.4,-290.8"/><polygon fill="#8a93a5" points="440.7,-288.4 433.7,-290.8 440.7,-293.3"/><a href="../proc/dlsode~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="615.5" y="-261.6" width="54" height="21.6"/><text x="642.5" y="-246.1">dlsode</text></a><path d="M615.2,-250.8C590,-250.8 550.1,-250.8 511.9,-250.8"/><polygon fill="#8a93a5" points="512.2,-248.4 505.2,-250.8 512.2,-253.3"/><a href="../proc/solver_dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="539.2" y="-221.6" width="206.6" height="21.6"/><text x="695.2" y="-206.1" fill="white">solver_dlsodes</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M546.4,-221.6H644.7V-200H546.4A7.2,7.2 0 0 1 539.2,-207.2V-214.4A7.2,7.2 0 0 1 546.4,-221.6Z"/><text x="592" y="-206.1" fill="white">odepack_solver</text></a><path d="M538.8,-210.8C504.2,-210.8 467.9,-210.8 441.6,-210.8"/><polygon fill="#8a93a5" points="441.7,-208.4 434.7,-210.8 441.7,-213.3"/><a href="../proc/solver_dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="541.4" y="-181.6" width="202.2" height="21.6"/><text x="695.2" y="-166.1" fill="white">solver_dlsodis</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M548.6,-181.6H646.9V-160H548.6A7.2,7.2 0 0 1 541.4,-167.2V-174.4A7.2,7.2 0 0 1 548.6,-181.6Z"/><text x="594.1" y="-166.1" fill="white">odepack_solver</text></a><path d="M541.2,-170.8C504.9,-170.8 466.3,-170.8 439.3,-170.8"/><polygon fill="#8a93a5" points="439.5,-168.4 432.5,-170.8 439.5,-173.3"/><a href="../proc/solver_dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="544.6" y="-141.6" width="195.7" height="21.6"/><text x="695.2" y="-126.1" fill="white">solver_dlsodi</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M551.8,-141.6H650.1V-120H551.8A7.2,7.2 0 0 1 544.6,-127.2V-134.4A7.2,7.2 0 0 1 551.8,-141.6Z"/><text x="597.4" y="-126.1" fill="white">odepack_solver</text></a><path d="M544.3,-130.8C506.8,-130.8 466.4,-130.8 438.7,-130.8"/><polygon fill="#8a93a5" points="439,-128.4 432,-130.8 439,-133.3"/><a href="../proc/solver_dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="542.8" y="-101.6" width="199.3" height="21.6"/><text x="695.2" y="-86.1" fill="white">solver_dlsoibt</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M550,-101.6H648.3V-80H550A7.2,7.2 0 0 1 542.8,-87.2V-94.4A7.2,7.2 0 0 1 550,-101.6Z"/><text x="595.6" y="-86.1" fill="white">odepack_solver</text></a><path d="M542.6,-90.8C505.7,-90.8 466.3,-90.8 439,-90.8"/><polygon fill="#8a93a5" points="439.1,-88.4 432.1,-90.8 439.1,-93.3"/><a href="../proc/solver_dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="540.7" y="-61.6" width="203.7" height="21.6"/><text x="695.2" y="-46.1" fill="white">solver_dlsodkr</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M547.9,-61.6H646.1V-40H547.9A7.2,7.2 0 0 1 540.7,-47.2V-54.4A7.2,7.2 0 0 1 547.9,-61.6Z"/><text x="593.4" y="-46.1" fill="white">odepack_solver</text></a><path d="M540.2,-50.8C504.5,-50.8 466.6,-50.8 440,-50.8"/><polygon fill="#8a93a5" points="440.2,-48.4 433.2,-50.8 440.2,-53.3"/><a href="../proc/solver_dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="539.2" y="-21.6" width="206.6" height="21.6"/><text x="695.2" y="-6.1" fill="white">solver_dlsodpk</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M546.4,-21.6H644.7V0H546.4A7.2,7.2 0 0 1 539.2,-7.2V-14.4A7.2,7.2 0 0 1 546.4,-21.6Z"/><text x="592" y="-6.1" fill="white">odepack_solver</text></a><path d="M538.8,-10.8C504.2,-10.8 467.9,-10.8 441.6,-10.8"/><polygon fill="#8a93a5" points="441.7,-8.4 434.7,-10.8 441.7,-13.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.8" y="-341.6" width="54" height="21.6"/><text x="808.8" y="-326.1" fill="white">...</text><path stroke-dasharray="5,2" d="M781.4,-330.8C772.6,-330.8 762.1,-330.8 751,-330.8"/><polygon fill="#8a93a5" points="751.2,-328.4 744.2,-330.8 751.2,-333.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.8" y="-301.6" width="54" height="21.6"/><text x="808.8" y="-286.1" fill="white">...</text><path stroke-dasharray="5,2" d="M781.4,-290.8C773.2,-290.8 763.7,-290.8 753.5,-290.8"/><polygon fill="#8a93a5" points="753.7,-288.4 746.7,-290.8 753.7,-293.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.8" y="-221.6" width="54" height="21.6"/><text x="808.8" y="-206.1" fill="white">...</text><path stroke-dasharray="5,2" d="M781.4,-210.8C773.5,-210.8 764.4,-210.8 754.6,-210.8"/><polygon fill="#8a93a5" points="754.8,-208.4 747.8,-210.8 754.8,-213.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.8" y="-181.6" width="54" height="21.6"/><text x="808.8" y="-166.1" fill="white">...</text><path stroke-dasharray="5,2" d="M781.4,-170.8C772.9,-170.8 762.8,-170.8 752.1,-170.8"/><polygon fill="#8a93a5" points="752.3,-168.4 745.3,-170.8 752.3,-173.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.8" y="-141.6" width="54" height="21.6"/><text x="808.8" y="-126.1" fill="white">...</text><path stroke-dasharray="5,2" d="M781.4,-130.8C772,-130.8 760.9,-130.8 749,-130.8"/><polygon fill="#8a93a5" points="749.1,-128.4 742.1,-130.8 749.1,-133.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.8" y="-101.6" width="54" height="21.6"/><text x="808.8" y="-86.1" fill="white">...</text><path stroke-dasharray="5,2" d="M781.4,-90.8C772.5,-90.8 761.9,-90.8 750.7,-90.8"/><polygon fill="#8a93a5" points="750.9,-88.4 743.9,-90.8 750.9,-93.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.8" y="-61.6" width="54" height="21.6"/><text x="808.8" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M781.4,-50.8C773.2,-50.8 763.5,-50.8 753.2,-50.8"/><polygon fill="#8a93a5" points="753.4,-48.4 746.4,-50.8 753.4,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="781.8" y="-21.6" width="54" height="21.6"/><text x="808.8" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M781.4,-10.8C773.5,-10.8 764.4,-10.8 754.6,-10.8"/><polygon fill="#8a93a5" points="754.8,-8.4 747.8,-10.8 754.8,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">integer</span> <span class="k">function</span> stop_before_step(me, Itask, Tout, Rwork, Y, T, tcrit, ihit, tp, h_cut, at_tn_if_itask5) &amp;
+    <span class="k">result</span>(action)
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me              <span class="d">!! the solver state</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: Itask           <span class="d">!! the task (1 to 5)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in)                :: Tout            <span class="d">!! the next output point</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in)                :: Rwork(*)        <span class="d">!! the real work array (TCRIT in RWORK(1), YH at LYH)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: Y(*)            <span class="d">!! on output, y(TOUT) if it was interpolated</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: T               <span class="d">!! on output, TOUT if y(TOUT) was interpolated</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: tcrit           <span class="d">!! the critical point, from RWORK(1) with ITASK = 4 or 5</span>
+    <span class="k">logical</span>, <span class="k">intent</span>(inout)              :: ihit            <span class="d">!! whether TCRIT was hit (ITASK = 4 or 5)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(out)               :: tp              <span class="d">!! TCUR - HU (scaled), for the message of `STOP_TOUT_BEHIND_TCUR`</span>
+    <span class="k">logical</span>, <span class="k">intent</span>(out)                :: h_cut           <span class="d">!! H was cut so as not to pass TCRIT</span>
+    <span class="k">logical</span>, <span class="k">intent</span>(in)                 :: at_tn_if_itask5 <span class="d">!! with ITASK = 5, return y(TN) unless TCRIT is behind TCUR</span>
+                                                           <span class="d">!! (DLSODAR and DLSODKR: y(TN) was not returned because of a root)</span>
+    <span class="k">integer</span>  :: iflag
+    <span class="k">real</span>(wp) :: hmx, tnext
+
+    action = STOP_CONTINUE
+    h_cut = <span class="k">.false.</span>
+    tp = <span class="n">0.0_wp</span>
+    <span class="k">select</span> <span class="k">case</span> (Itask)
+    <span class="k">case</span> (<span class="n">2</span>)
+        <span class="k">return</span>
+    <span class="k">case</span> (<span class="n">3</span>)
+        tp = me%dls1%tn - me%dls1%hu*(<span class="n">1.0_wp</span>+<span class="n">100.0_wp</span>*me%dls1%uround)
+        <span class="k">if</span> ( (tp-Tout)*me%dls1%h&gt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+            action = STOP_TOUT_BEHIND_TCUR
+        <span class="k">elseif</span> ( (me%dls1%tn-Tout)*me%dls1%h&gt;=<span class="n">0.0_wp</span> ) <span class="k">then</span>
+            action = STOP_AT_TN
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">return</span>
+    <span class="k">case</span> (<span class="n">4</span>)
+        tcrit = Rwork(<span class="n">1</span>)
+        <span class="k">if</span> ( (me%dls1%tn-tcrit)*me%dls1%h&gt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+            action = STOP_TCRIT_BEHIND_TCUR
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">if</span> ( (tcrit-Tout)*me%dls1%h&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+            action = STOP_TCRIT_BEHIND_TOUT
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">if</span> ( (me%dls1%tn-Tout)*me%dls1%h&gt;=<span class="n">0.0_wp</span> ) <span class="k">then</span>
+            action = interpolate()
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">case</span> (<span class="n">5</span>)
+        tcrit = Rwork(<span class="n">1</span>)
+        <span class="k">if</span> ( (me%dls1%tn-tcrit)*me%dls1%h&gt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+            action = STOP_TCRIT_BEHIND_TCUR
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">case</span> default
+        <span class="k">if</span> ( (me%dls1%tn-Tout)*me%dls1%h&gt;=<span class="n">0.0_wp</span> ) action = interpolate()
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">select</span>
+    <span class="c">! ITASK = 4 or 5</span>
+    hmx = <span class="k">abs</span>(me%dls1%tn) + <span class="k">abs</span>(me%dls1%h)
+    ihit = <span class="k">abs</span>(me%dls1%tn-tcrit)&lt;=<span class="n">100.0_wp</span>*me%dls1%uround*hmx
+    <span class="k">if</span> ( Itask==<span class="n">5</span> <span class="k">.and.</span> at_tn_if_itask5 ) <span class="k">then</span>
+        action = STOP_AT_TN
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> ( ihit ) <span class="k">then</span>
+        action = STOP_AT_TN
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+    tnext = me%dls1%tn + me%dls1%h*(<span class="n">1.0_wp</span>+<span class="n">4.0_wp</span>*me%dls1%uround)
+    <span class="k">if</span> ( (tnext-tcrit)*me%dls1%h&gt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+        me%dls1%h = (tcrit-me%dls1%tn)*(<span class="n">1.0_wp</span>-<span class="n">4.0_wp</span>*me%dls1%uround)
+        h_cut = <span class="k">.true.</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+<span class="k">contains</span>
+
+    <span class="k">integer</span> <span class="k">function</span> interpolate() <span class="k">result</span>(act)
+        <span class="d">!! y(TOUT) by interpolation, and T = TOUT</span>
+        <span class="k">call</span> dintdy(me,Tout,<span class="n">0</span>,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
+        <span class="k">if</span> ( iflag/=<span class="n">0</span> ) <span class="k">then</span>
+            act = STOP_DINTDY_FAILED
+        <span class="k">else</span>
+            T = Tout
+            act = STOP_AT_TOUT
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span> <span class="k">function</span> interpolate
+
+<span class="k">end</span> <span class="k">function</span> stop_before_step</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

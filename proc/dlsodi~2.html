@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dlsodi &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_legacy.f90.html">odepack_legacy.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_legacy.html">odepack_legacy</a></div>
+<h1><span class="kind">subroutine</span>dlsodi</h1>
+<div class="sig"><span class="k">subroutine</span> dlsodi(res, adda, jac, neq, y, ydoti, t, <span class="intent attr-in" title="intent(in)">tout</span>, <span class="intent attr-in" title="intent(in)">itol</span>, <span class="intent attr-in" title="intent(in)">rtol</span>, <span class="intent attr-in" title="intent(in)">atol</span>, <span class="intent attr-in" title="intent(in)">itask</span>, <span class="intent attr-inout" title="intent(inout)">istate</span>, <span class="intent attr-in" title="intent(in)">iopt</span>, rwork, <span class="intent attr-in" title="intent(in)">lrw</span>, iwork, <span class="intent attr-in" title="intent(in)">liw</span>, <span class="intent attr-in" title="intent(in)">mf</span>)</div>
+<div class="doc">
+<p>DLSODI with the original calling sequence, on the built-in solver.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-res"><td class="name">res</td><td class="type">procedure(<a href="../interface/ode_res.html">ode_res</a>)</td><td></td><td class="attributes"></td><td><p>the subroutine for the residual r = g(t,y) - A(t,y)*s</p></td></tr>
+<tr id="variable-adda"><td class="name">adda</td><td class="type">procedure(<a href="../interface/lsodi_adda.html">lsodi_adda</a>)</td><td></td><td class="attributes"></td><td><p>the subroutine that adds the matrix A(t,y) to a full or
+banded matrix P</p></td></tr>
+<tr id="variable-jac"><td class="name">jac</td><td class="type">procedure(<a href="../interface/lsodi_jac.html">lsodi_jac</a>)</td><td></td><td class="attributes"></td><td><p>the subroutine for dr/dy, full or banded (MITER = 1 or 4;
+otherwise a dummy)</p></td></tr>
+<tr id="variable-neq"><td class="name">neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the number of equations, in the first element; it may be an array,
+passed on to the user routines</p></td></tr>
+<tr id="variable-y"><td class="name">y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>on input (ISTATE = 1), y at t = T; on output, y at the new
+t (array of length NEQ)</p></td></tr>
+<tr id="variable-ydoti"><td class="name">ydoti</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the initial value of dy/dt: an input if ISTATE = 0
+(otherwise computed by the solver); may be used for other
+purposes between calls</p></td></tr>
+<tr id="variable-t"><td class="name">t</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td><p>the independent variable; on return, the current value of t
+(normally TOUT)</p></td></tr>
+<tr id="variable-tout"><td class="name">tout</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the next point where output is desired (.NE. T)</p></td></tr>
+<tr id="variable-itol"><td class="name">itol</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the kind of tolerances: 1 or 2 according as ATOL is a
+scalar or an array (RTOL a scalar); 3 or 4 with RTOL an
+array</p></td></tr>
+<tr id="variable-rtol"><td class="name">rtol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the relative tolerance (a scalar, or an array of length
+NEQ: see ITOL)</p></td></tr>
+<tr id="variable-atol"><td class="name">atol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the absolute tolerance (a scalar, or an array of length
+NEQ: see ITOL)</p></td></tr>
+<tr id="variable-itask"><td class="name">itask</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the task: 1 for normal computation of output values of y at
+t = TOUT; 2 to 5 for the others (see the driver)</p></td></tr>
+<tr id="variable-istate"><td class="name">istate</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the state of the calculation: on input, 0 or 1 on the first
+call (0 if YDOTI is given), 2 or 3 to continue (3 if inputs
+were changed); on output, 2 on success, or a negative value
+for an error</p></td></tr>
+<tr id="variable-iopt"><td class="name">iopt</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>whether optional inputs are used: 0 (none) or 1 (in RWORK
+and IWORK)</p></td></tr>
+<tr id="variable-rwork"><td class="name">rwork</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(lrw)</span></td><td><p>the real work array (optional inputs; optional outputs on
+return)</p></td></tr>
+<tr id="variable-lrw"><td class="name">lrw</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the declared length of RWORK</p></td></tr>
+<tr id="variable-iwork"><td class="name">iwork</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(liw)</span></td><td><p>the integer work array (optional inputs; optional outputs
+on return)</p></td></tr>
+<tr id="variable-liw"><td class="name">liw</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the declared length of IWORK</p></td></tr>
+<tr id="variable-mf"><td class="name">mf</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the method flag, 10*METH + MITER (METH = 1 or 2;
+MITER = 1, 2, 4 or 5)</p></td></tr>
+</tbody>
+</table>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../type/odepack_solver.html#boundprocedure-dlsodi">dlsodi</a></li></ul>
+<div class="graph"><svg width="771pt" height="70pt"
+ viewBox="0 0 771 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dlsodi~2.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">dlsodi</text></a><a href="../proc/solver_dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-41.6" width="195.7" height="21.6"/><text x="240.6" y="-26.1" fill="white">solver_dlsodi</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-41.6H195.5V-20H97.2A7.2,7.2 0 0 1 90,-27.2V-34.4A7.2,7.2 0 0 1 97.2,-41.6Z"/><text x="142.7" y="-26.1" fill="white">odepack_solver</text></a><path d="M54.9,-30.8C62.7,-30.8 71.6,-30.8 81.1,-30.8"/><polygon fill="#8a93a5" points="81.1,-33.3 88.1,-30.8 81.1,-28.4"/><a href="../proc/clear_messages.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="321.7" y="-61.6" width="209.5" height="21.6"/><text x="476.7" y="-46.1" fill="white">clear_messages</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M328.9,-61.6H422.1V-40H328.9A7.2,7.2 0 0 1 321.7,-47.2V-54.4A7.2,7.2 0 0 1 328.9,-61.6Z"/><text x="371.9" y="-46.1" fill="white">odepack_class</text></a><path d="M286.1,-39C295,-39.8 304,-40.5 313,-41.3"/><polygon fill="#8a93a5" points="312.6,-43.7 319.8,-41.9 313,-38.8"/><a href="../proc/dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="399.5" y="-21.6" width="54" height="21.6"/><text x="426.5" y="-6.1">dlsodi</text></a><path d="M286.1,-22.6C323.3,-19.4 363.4,-16 390.9,-13.7"/><polygon fill="#8a93a5" points="390.8,-16.2 397.6,-13.2 390.4,-11.3"/><a href="../proc/dlsodi_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="567.2" y="-21.6" width="105.4" height="21.6"/><text x="619.9" y="-6.1">dlsodi_common</text></a><path d="M453.7,-10.8C480.5,-10.8 523.1,-10.8 558.4,-10.8"/><polygon fill="#8a93a5" points="558.2,-13.3 565.2,-10.8 558.2,-8.4"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="708.6" y="-21.6" width="54" height="21.6"/><text x="735.6" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M673.1,-10.8C682.1,-10.8 691.3,-10.8 699.7,-10.8"/><polygon fill="#8a93a5" points="699.7,-13.3 706.7,-10.8 699.7,-8.4"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">subroutine</span> dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+    <span class="k">procedure</span>(ode_res)    :: res  <span class="d">!! the subroutine for the residual r = g(t,y) - A(t,y)*s</span>
+    <span class="k">procedure</span>(lsodi_adda) :: adda <span class="d">!! the subroutine that adds the matrix A(t,y) to a full or</span>
+                                  <span class="d">!! banded matrix P</span>
+    <span class="k">procedure</span>(lsodi_jac) :: jac                 <span class="d">!! the subroutine for dr/dy, full or banded (MITER = 1 or 4;</span>
+                                                <span class="d">!! otherwise a dummy)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol                 <span class="d">!! the kind of tolerances: 1 or 2 according as ATOL is a</span>
+                                                <span class="d">!! scalar or an array (RTOL a scalar); 3 or 4 with RTOL an</span>
+                                                <span class="d">!! array</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask                <span class="d">!! the task: 1 for normal computation of output values of y at</span>
+                                                <span class="d">!! t = TOUT; 2 to 5 for the others (see the driver)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate            <span class="d">!! the state of the calculation: on input, 0 or 1 on the first</span>
+                                                <span class="d">!! call (0 if YDOTI is given), 2 or 3 to continue (3 if inputs</span>
+                                                <span class="d">!! were changed); on output, 2 on success, or a negative value</span>
+                                                <span class="d">!! for an error</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt                 <span class="d">!! whether optional inputs are used: 0 (none) or 1 (in RWORK</span>
+                                                <span class="d">!! and IWORK)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw <span class="d">!! the declared length of RWORK</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw <span class="d">!! the declared length of IWORK</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf  <span class="d">!! the method flag, 10*METH + MITER (METH = 1 or 2;</span>
+                               <span class="d">!! MITER = 1, 2, 4 or 5)</span>
+    <span class="k">integer</span> :: neq(*)                           <span class="d">!! the number of equations, in the first element; it may be an array,</span>
+                                                <span class="d">!! passed on to the user routines</span>
+    <span class="k">integer</span> :: iwork(liw)                       <span class="d">!! the integer work array (optional inputs; optional outputs</span>
+                                                <span class="d">!! on return)</span>
+    <span class="k">real</span>(wp) :: y(*)                            <span class="d">!! on input (ISTATE = 1), y at t = T; on output, y at the new</span>
+                                                <span class="d">!! t (array of length NEQ)</span>
+    <span class="k">real</span>(wp) :: ydoti(*)                        <span class="d">!! the initial value of dy/dt: an input if ISTATE = 0</span>
+                                                <span class="d">!! (otherwise computed by the solver); may be used for other</span>
+                                                <span class="d">!! purposes between calls</span>
+    <span class="k">real</span>(wp) :: t                               <span class="d">!! the independent variable; on return, the current value of t</span>
+                                                <span class="d">!! (normally TOUT)</span>
+    <span class="k">real</span>(wp) :: rwork(lrw)                      <span class="d">!! the real work array (optional inputs; optional outputs on</span>
+                                                <span class="d">!! return)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout    <span class="d">!! the next point where output is desired (.NE. T)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*) <span class="d">!! the relative tolerance (a scalar, or an array of length</span>
+                                    <span class="d">!! NEQ: see ITOL)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)             <span class="d">!! the absolute tolerance (a scalar, or an array of length</span>
+                                                <span class="d">!! NEQ: see ITOL)</span>
+    <span class="k">call</span> legacy%dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+<span class="k">end</span> <span class="k">subroutine</span> dlsodi</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

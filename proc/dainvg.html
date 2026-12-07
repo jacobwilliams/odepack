@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dainvg &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_core.f90.html">odepack_core.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_core.html">odepack_core</a></div>
+<h1><span class="kind">subroutine</span>dainvg<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dainvg(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-inout" title="intent(inout)">Neq</span>, T, Y, Ydot, <span class="intent attr-inout" title="intent(inout)">Miter</span>, <span class="intent attr-inout" title="intent(inout)">Ml</span>, <span class="intent attr-inout" title="intent(inout)">Mu</span>, Pw, <span class="intent attr-inout" title="intent(inout)">Ipvt</span>, <span class="intent attr-inout" title="intent(inout)">Ier</span>)</div>
+<div class="doc">
+<p>This subroutine computes the initial value
+of the vector YDOT satisfying</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">Neq</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>(NEQ(1) is the number of equations)</p></td></tr>
+<tr id="variable-t"><td class="name">T</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td><p>the initial value of t</p></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the initial value of y</p></td></tr>
+<tr id="variable-ydot"><td class="name">Ydot</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>on output, the initial dy/dt</p></td></tr>
+<tr id="variable-miter"><td class="name">Miter</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the iteration method: A is full (MITER &lt; 4) or banded
+(4 or 5)</p></td></tr>
+<tr id="variable-ml"><td class="name">Ml</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the lower half-bandwidth (banded A)</p></td></tr>
+<tr id="variable-mu"><td class="name">Mu</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the upper half-bandwidth (banded A)</p></td></tr>
+<tr id="variable-pw"><td class="name">Pw</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>work space for the matrix A and its LU factors</p></td></tr>
+<tr id="variable-ipvt"><td class="name">Ipvt</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>work space for the pivots (NEQ(1))</p></td></tr>
+<tr id="variable-ier"><td class="name">Ier</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the error flag DAINVG returns:</p>
+<ul>
+<li>IER  =  0  means DAINVG was successful.</li>
+<li>IER .ge. 2 means RES returned an error flag IRES = IER.</li>
+<li>IER .lt. 0 means the a-matrix was found to be singular.</li>
+</ul></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<div class="codehilite"><pre><code> A * YDOT = g(t,y)
+</code></pre></div>
+<p>when A is nonsingular.  It is called by DLSODI for
+initialization only, when ISTATE = 0 .</p>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../type/odepack_class.html#boundprocedure-call_ode_res">call_ode_res</a></li><li><a href="../type/odepack_class.html#boundprocedure-call_lsodi_adda">call_lsodi_adda</a></li><li><a href="../proc/dgbfa.html">dgbfa</a></li><li><a href="../proc/dgbsl.html">dgbsl</a></li><li><a href="../proc/dgefa.html">dgefa</a></li><li><a href="../proc/dgesl.html">dgesl</a></li></ul>
+<div class="graph"><svg width="395pt" height="230pt"
+ viewBox="0 0 395 230" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 225.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dainvg.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-121.6" width="54" height="21.6"/><text x="27" y="-106.1">dainvg</text></a><a href="../proc/call_ode_res.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="98" y="-221.6" width="188.5" height="21.6"/><text x="242.4" y="-206.1" fill="white">call_ode_res</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M105.2,-221.6H198.4V-200H105.2A7.2,7.2 0 0 1 98,-207.2V-214.4A7.2,7.2 0 0 1 105.2,-221.6Z"/><text x="148.2" y="-206.1" fill="white">odepack_class</text></a><path d="M33.6,-122.5C42.7,-140.3 62.6,-173.9 90,-190.8 93.3,-192.9 96.9,-194.7 100.5,-196.4"/><polygon fill="#8a93a5" points="99.3,-198.6 106.7,-199 101.2,-194"/><a href="../proc/call_lsodi_adda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-181.6" width="204.4" height="21.6"/><text x="242.4" y="-166.1" fill="white">call_lsodi_adda</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-181.6H190.4V-160H97.2A7.2,7.2 0 0 1 90,-167.2V-174.4A7.2,7.2 0 0 1 97.2,-181.6Z"/><text x="140.2" y="-166.1" fill="white">odepack_class</text></a><path d="M42.4,-122.4C54.4,-131.4 72.4,-143.7 90,-150.8 96.1,-153.3 102.6,-155.5 109.2,-157.4"/><polygon fill="#8a93a5" points="108.2,-159.6 115.6,-159.1 109.4,-154.9"/><a href="../proc/dgbfa.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="165.2" y="-141.6" width="54" height="21.6"/><text x="192.2" y="-126.1">dgbfa</text></a><path d="M55,-114.1C82.8,-117.5 126.2,-122.8 156.6,-126.6"/><polygon fill="#8a93a5" points="156,-129 163.3,-127.4 156.6,-124.1"/><a href="../proc/dgbsl.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="165.2" y="-61.6" width="54" height="21.6"/><text x="192.2" y="-46.1">dgbsl</text></a><path d="M42.4,-99.2C54.4,-90.2 72.4,-77.9 90,-70.8 111.4,-62.2 136.8,-57.2 156.8,-54.3"/><polygon fill="#8a93a5" points="156.9,-56.8 163.6,-53.4 156.3,-51.9"/><a href="../proc/dgefa.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="165.2" y="-101.6" width="54" height="21.6"/><text x="192.2" y="-86.1">dgefa</text></a><path d="M55,-107.5C82.8,-104.1 126.2,-98.8 156.6,-95"/><polygon fill="#8a93a5" points="156.6,-97.5 163.3,-94.2 156,-92.6"/><a href="../proc/dgesl.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="165.2" y="-21.6" width="54" height="21.6"/><text x="192.2" y="-6.1">dgesl</text></a><path d="M33.6,-99.1C42.7,-81.3 62.6,-47.7 90,-30.8 109.9,-18.5 135.7,-13.6 156.4,-11.7"/><polygon fill="#8a93a5" points="156.5,-14.1 163.3,-11.1 156.2,-9.2"/><a href="../proc/idamax.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="330.4" y="-141.6" width="56.3" height="21.6"/><text x="358.6" y="-126.1">idamax</text></a><path d="M219.6,-130.8C247.3,-130.8 291,-130.8 321.8,-130.8"/><polygon fill="#8a93a5" points="321.6,-133.3 328.6,-130.8 321.6,-128.4"/><a href="../proc/dscal.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="331.6" y="-101.6" width="54" height="21.6"/><text x="358.6" y="-86.1">dscal</text></a><path d="M219.6,-126.4C240.1,-122.8 269.3,-117.2 294.4,-110.8 303.9,-108.4 314.1,-105.3 323.4,-102.4"/><polygon fill="#8a93a5" points="324,-104.8 329.9,-100.3 322.5,-100.1"/><a href="../proc/daxpy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="331.6" y="-61.6" width="54" height="21.6"/><text x="358.6" y="-46.1">daxpy</text></a><path d="M219.3,-130.1C240.7,-128.6 271.2,-124 294.4,-110.8 315.2,-99 312.7,-86.9 330.4,-70.8 331.8,-69.6 333.2,-68.3 334.7,-67.1"/><polygon fill="#8a93a5" points="336.2,-69.1 340.2,-62.8 333.1,-65.2"/><path d="M219.6,-50.8C247.7,-50.8 292.1,-50.8 322.9,-50.8"/><polygon fill="#8a93a5" points="322.7,-53.3 329.7,-50.8 322.7,-48.4"/><a href="../proc/ddot.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="331.6" y="-21.6" width="54" height="21.6"/><text x="358.6" y="-6.1">ddot</text></a><path d="M219.6,-46.4C240.1,-42.8 269.3,-37.2 294.4,-30.8 303.9,-28.4 314.1,-25.3 323.4,-22.4"/><polygon fill="#8a93a5" points="324,-24.8 329.9,-20.3 322.5,-20.1"/><path d="M219.6,-95.2C240.1,-98.8 269.3,-104.4 294.4,-110.8 303.5,-113.1 313.1,-116 322.1,-118.8"/><polygon fill="#8a93a5" points="321.2,-121.1 328.7,-120.9 322.7,-116.4"/><path d="M219.6,-90.8C247.7,-90.8 292.1,-90.8 322.9,-90.8"/><polygon fill="#8a93a5" points="322.7,-93.3 329.7,-90.8 322.7,-88.4"/><path d="M219.6,-86.4C240.1,-82.8 269.3,-77.2 294.4,-70.8 303.9,-68.4 314.1,-65.3 323.4,-62.4"/><polygon fill="#8a93a5" points="324,-64.8 329.9,-60.3 322.5,-60.1"/><path d="M219.6,-15.2C240.1,-18.8 269.3,-24.4 294.4,-30.8 303.9,-33.2 314.1,-36.3 323.4,-39.2"/><polygon fill="#8a93a5" points="322.5,-41.5 329.9,-41.3 324,-36.8"/><path d="M219.6,-10.8C247.7,-10.8 292.1,-10.8 322.9,-10.8"/><polygon fill="#8a93a5" points="322.7,-13.3 329.7,-10.8 322.7,-8.4"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dlsodi_common.html">dlsodi_common</a></li></ul>
+<div class="graph"><svg width="619pt" height="70pt"
+ viewBox="0 0 619 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dainvg.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">dainvg</text></a><a href="../proc/dlsodi_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-41.6" width="105.4" height="21.6"/><text x="142.7" y="-26.1">dlsodi_common</text></a><path d="M89.5,-30.8C80.6,-30.8 71.5,-30.8 63.2,-30.8"/><polygon fill="#8a93a5" points="63.3,-28.4 56.3,-30.8 63.3,-33.3"/><a href="../proc/dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="231.4" y="-61.6" width="54" height="21.6"/><text x="258.4" y="-46.1">dlsodi</text></a><path d="M231.1,-46.2C222.9,-44.7 213.7,-43.1 204.2,-41.4"/><polygon fill="#8a93a5" points="204.7,-39 197.4,-40.2 203.9,-43.9"/><a href="../proc/dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="231.4" y="-21.6" width="54" height="21.6"/><text x="258.4" y="-6.1">dlsoibt</text></a><path d="M231.1,-15.4C222.9,-16.9 213.7,-18.5 204.2,-20.2"/><polygon fill="#8a93a5" points="203.9,-17.7 197.4,-21.4 204.7,-22.6"/><a href="../proc/solver_dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="323.3" y="-61.6" width="195.7" height="21.6"/><text x="473.8" y="-46.1" fill="white">solver_dlsodi</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M330.5,-61.6H428.7V-40H330.5A7.2,7.2 0 0 1 323.3,-47.2V-54.4A7.2,7.2 0 0 1 330.5,-61.6Z"/><text x="376" y="-46.1" fill="white">odepack_solver</text></a><path d="M322.9,-50.8C312.7,-50.8 302.9,-50.8 294.2,-50.8"/><polygon fill="#8a93a5" points="294.3,-48.4 287.3,-50.8 294.3,-53.3"/><a href="../proc/solver_dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="321.4" y="-21.6" width="199.3" height="21.6"/><text x="473.8" y="-6.1" fill="white">solver_dlsoibt</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M328.6,-21.6H426.9V0H328.6A7.2,7.2 0 0 1 321.4,-7.2V-14.4A7.2,7.2 0 0 1 328.6,-21.6Z"/><text x="374.2" y="-6.1" fill="white">odepack_solver</text></a><path d="M321.1,-10.8C311.6,-10.8 302.5,-10.8 294.3,-10.8"/><polygon fill="#8a93a5" points="294.4,-8.4 287.4,-10.8 294.4,-13.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="556.8" y="-61.6" width="54" height="21.6"/><text x="583.8" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M556.6,-50.8C548.1,-50.8 538.1,-50.8 527.4,-50.8"/><polygon fill="#8a93a5" points="527.7,-48.4 520.7,-50.8 527.7,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="556.8" y="-21.6" width="54" height="21.6"/><text x="583.8" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M556.6,-10.8C548.7,-10.8 539.5,-10.8 529.6,-10.8"/><polygon fill="#8a93a5" points="529.7,-8.4 522.7,-10.8 529.7,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dainvg(me,Neq,T,Y,Ydot,Miter,Ml,Mu,Pw,Ipvt,Ier)
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver state</span>
+    <span class="c">!</span>
+    <span class="k">integer</span> , <span class="k">intent</span>(inout) :: Neq(*)  <span class="d">!! (NEQ(1) is the number of equations)</span>
+    <span class="k">real</span>(wp)                :: T       <span class="d">!! the initial value of t</span>
+    <span class="k">real</span>(wp)                :: Y(*)    <span class="d">!! the initial value of y</span>
+    <span class="k">real</span>(wp)                :: Ydot(*) <span class="d">!! on output, the initial dy/dt</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout)   :: Miter   <span class="d">!! the iteration method: A is full (MITER &lt; 4) or banded</span>
+                                       <span class="d">!! (4 or 5)</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout)   :: Ml      <span class="d">!! the lower half-bandwidth (banded A)</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout)   :: Mu      <span class="d">!! the upper half-bandwidth (banded A)</span>
+    <span class="k">real</span>(wp)                :: Pw(*)   <span class="d">!! work space for the matrix A and its LU factors</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(inout)  :: Ipvt(*) <span class="d">!! work space for the pivots (NEQ(1))</span>
+    <span class="k">integer</span> , <span class="k">intent</span>(inout) :: Ier     <span class="d">!! the error flag DAINVG returns:</span>
+                                       <span class="d">!!</span>
+                                       <span class="d">!! * IER  =  0  means DAINVG was successful.</span>
+                                       <span class="d">!! * IER .ge. 2 means RES returned an error flag IRES = IER.</span>
+                                       <span class="d">!! * IER .lt. 0 means the a-matrix was found to be singular.</span>
+
+    <span class="k">integer</span> :: i , lenpw , mlp1 , nrowpw
+    <span class="c">!</span>
+    <span class="k">if</span> ( Miter&gt;=<span class="n">4</span> ) <span class="k">then</span>
+        <span class="c">!</span>
+        <span class="c">!  Band matrix case -----------------------------------------------------</span>
+        <span class="c">!</span>
+        nrowpw = <span class="n">2</span>*Ml + Mu + <span class="n">1</span>
+        lenpw = Neq(<span class="n">1</span>)*nrowpw
+        <span class="k">do</span> i = <span class="n">1</span> , lenpw
+            Pw(i) = <span class="n">0.0_wp</span>
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="c">!</span>
+        Ier = <span class="n">1</span>
+        <span class="k">call</span> me%call_ode_res(Neq,T,Y,Pw,Ydot,Ier)
+        <span class="k">if</span> ( Ier&gt;<span class="n">1</span> ) <span class="k">return</span>
+        <span class="c">!</span>
+        mlp1 = Ml + <span class="n">1</span>
+        <span class="k">call</span> me%call_lsodi_adda(Neq,T,Y,Ml,Mu,Pw(mlp1),nrowpw)
+        <span class="k">call</span> dgbfa(Pw,nrowpw,Neq(<span class="n">1</span>),Ml,Mu,Ipvt,Ier)
+        <span class="k">if</span> ( Ier==<span class="n">0</span> ) <span class="k">then</span>
+            <span class="k">call</span> dgbsl(Pw,nrowpw,Neq(<span class="n">1</span>),Ml,Mu,Ipvt,Ydot,<span class="n">0</span>)
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">else</span>
+        <span class="c">!</span>
+        <span class="c">!  Full matrix case -----------------------------------------------------</span>
+        <span class="c">!</span>
+        lenpw = Neq(<span class="n">1</span>)*Neq(<span class="n">1</span>)
+        <span class="k">do</span> i = <span class="n">1</span> , lenpw
+            Pw(i) = <span class="n">0.0_wp</span>
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="c">!</span>
+        Ier = <span class="n">1</span>
+        <span class="k">call</span> me%call_ode_res(Neq,T,Y,Pw,Ydot,Ier)
+        <span class="k">if</span> ( Ier&gt;<span class="n">1</span> ) <span class="k">return</span>
+        <span class="c">!</span>
+        <span class="k">call</span> me%call_lsodi_adda(Neq,T,Y,<span class="n">0</span>,<span class="n">0</span>,Pw,Neq(<span class="n">1</span>))
+        <span class="k">call</span> dgefa(Pw,Neq(<span class="n">1</span>),Neq(<span class="n">1</span>),Ipvt,Ier)
+        <span class="k">if</span> ( Ier==<span class="n">0</span> ) <span class="k">then</span>
+            <span class="k">call</span> dgesl(Pw,Neq(<span class="n">1</span>),Neq(<span class="n">1</span>),Ipvt,Ydot,<span class="n">0</span>)
+            <span class="k">return</span>
+        <span class="k">else</span>
+            Ier = -Ier
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span> <span class="k">if</span>
+    Ier = -Ier
+<span class="k">end</span> <span class="k">subroutine</span> dainvg</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abstract Interfaces &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a class="here" href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><ul data-list="absint"></ul>
+<h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<h1>Abstract Interfaces</h1>
+<table class="listing">
+<thead><tr><th>Abstract Interface</th><th>Location</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><a href="../interface/krylov_psol.html">krylov_psol</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The preconditioner solve PSOL (DLSODPK, DLSODKR)</p></td></tr>
+<tr><td><a href="../interface/lsodes_jac.html">lsodes_jac</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The Jacobian JAC, column j of df/dy (DLSODES)</p></td></tr>
+<tr><td><a href="../interface/lsodi_adda.html">lsodi_adda</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The routine ADDA, which adds A to the full or banded matrix P (DLSODI)</p></td></tr>
+<tr><td><a href="../interface/lsodi_jac.html">lsodi_jac</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The Jacobian JAC, full or banded dr/dy (DLSODI)</p></td></tr>
+<tr><td><a href="../interface/lsodis_adda.html">lsodis_adda</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The routine ADDA, which adds column j of A (DLSODIS)</p></td></tr>
+<tr><td><a href="../interface/lsodis_jac.html">lsodis_jac</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The Jacobian JAC, column j of dr/dy (DLSODIS)</p></td></tr>
+<tr><td><a href="../interface/lsodkr_jac.html">lsodkr_jac</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The preconditioner setup JAC, with the JOK flag (DLSODKR)</p></td></tr>
+<tr><td><a href="../interface/lsodpk_jac.html">lsodpk_jac</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The preconditioner setup JAC (DLSODPK)</p></td></tr>
+<tr><td><a href="../interface/lsoibt_adda.html">lsoibt_adda</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The routine ADDA, which adds A to the block tridiagonal matrix P (DLSOIBT)</p></td></tr>
+<tr><td><a href="../interface/lsoibt_jac.html">lsoibt_jac</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The Jacobian JAC, block tridiagonal dr/dy (DLSOIBT)</p></td></tr>
+<tr><td><a href="../interface/ode_add_a.html">ode_add_a</a></td><td class="link"><a href="../module/odepack.html">odepack</a></td><td><p><code>lsodi_solver</code>: add A(t,y) to p: p(i,j) += a(i,j) (full), or
+p(i-j+mu+1,j) += a(i,j) (banded).</p></td></tr>
+<tr><td><a href="../interface/ode_block_add_a.html">ode_block_add_a</a></td><td class="link"><a href="../module/odepack.html">odepack</a></td><td><p><code>lsoibt_solver</code>: add the blocks of A(t,y) to pa (the diagonal blocks),
+pb (the superdiagonal ones) and pc (the subdiagonal ones), each
+(mb,mb,nb): row block k of A is pc(:,:,k), pa(:,:,k), pb(:,:,k) in
+the columns of blocks k-1, k, k+1 (pc(:,:,1) is in block 3, and
+pb(:,:,nb) in block nb-2).</p></td></tr>
+<tr><td><a href="../interface/ode_block_jacobian.html">ode_block_jacobian</a></td><td class="link"><a href="../module/odepack.html">odepack</a></td><td><p><code>lsoibt_solver</code>: the blocks of dr/dy at (t,y,s), as in
+ode_block_add_a (pa, pb and pc are zero on entry).</p></td></tr>
+<tr><td><a href="../interface/ode_f.html">ode_f</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The derivatives F, dy/dt = f(t,y) (DLSODE, DLSODA, DLSODAR, DLSODES, DLSODPK, DLSODKR)</p></td></tr>
+<tr><td><a href="../interface/ode_g.html">ode_g</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The root functions G (DLSODAR, DLSODKR)</p></td></tr>
+<tr><td><a href="../interface/ode_jac.html">ode_jac</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The Jacobian JAC, full or banded df/dy (DLSODE, DLSODA, DLSODAR)</p></td></tr>
+<tr><td><a href="../interface/ode_jacobian.html">ode_jacobian</a></td><td class="link"><a href="../module/odepack.html">odepack</a></td><td><p>the Jacobian df/dy: full, pd(n,n), with pd(i,j) = df_i/dy_j; or
+banded, pd(ml+mu+1,n), with df_i/dy_j in pd(i-j+mu+1,j). The
+elements not set are zero.</p></td></tr>
+<tr><td><a href="../interface/ode_preconditioner_setup.html">ode_preconditioner_setup</a></td><td class="link"><a href="../module/odepack.html">odepack</a></td><td><p>Krylov solvers: compute and preprocess the data for the
+preconditioners, approximating I - hl0*df/dy, in wp and iwp.</p></td></tr>
+<tr><td><a href="../interface/ode_preconditioner_solve.html">ode_preconditioner_solve</a></td><td class="link"><a href="../module/odepack.html">odepack</a></td><td><p>Krylov solvers: solve P x = b, with P the left (lr = 1) or right
+(lr = 2) preconditioner, the preconditioner P (lr = 3, PCG and
+PCGS), or an approximation of I - hl0*df/dy (lr = 0,
+ODE_PRECONDITIONER_ONLY); x is returned in b.</p></td></tr>
+<tr><td><a href="../interface/ode_res.html">ode_res</a></td><td class="link"><a href="../module/odepack_callbacks.html">odepack_callbacks</a></td><td><p>The residual RES, r = g(t,y) - A(t,y)*s (DLSODI, DLSOIBT, DLSODIS)</p></td></tr>
+<tr><td><a href="../interface/ode_residual.html">ode_residual</a></td><td class="link"><a href="../module/odepack.html">odepack</a></td><td><p>The implicit solvers: the residual r = g(t,y) - A(t,y)*s.</p></td></tr>
+<tr><td><a href="../interface/ode_residual_jacobian.html">ode_residual_jacobian</a></td><td class="link"><a href="../module/odepack.html">odepack</a></td><td><p><code>lsodi_solver</code>: dr/dy at (t,y,s), in p, full or banded (p is zero on
+entry).</p></td></tr>
+<tr><td><a href="../interface/ode_rhs.html">ode_rhs</a></td><td class="link"><a href="../module/odepack.html">odepack</a></td><td><p>f(t,y): the derivatives dy/dt</p></td></tr>
+<tr><td><a href="../interface/ode_roots.html">ode_roots</a></td><td class="link"><a href="../module/odepack.html">odepack</a></td><td><p>the functions g(t,y) whose roots are found</p></td></tr>
+<tr><td><a href="../interface/ode_sparse_add_a.html">ode_sparse_add_a</a></td><td class="link"><a href="../module/odepack.html">odepack</a></td><td><p><code>lsodis_solver</code>: add column j of A(t,y) to p.</p></td></tr>
+<tr><td><a href="../interface/ode_sparse_jacobian.html">ode_sparse_jacobian</a></td><td class="link"><a href="../module/odepack.html">odepack</a></td><td><p><code>lsodes_solver</code>: column j of df/dy (only its nonzeros need be set:
+pdj is zero on entry).</p></td></tr>
+<tr><td><a href="../interface/ode_sparse_residual_jacobian.html">ode_sparse_residual_jacobian</a></td><td class="link"><a href="../module/odepack.html">odepack</a></td><td><p><code>lsodis_solver</code>: column j of dr/dy at (t,y,s) (pdj is zero on entry).</p></td></tr>
+<tr><td><a href="../interface/pjac_explicit.html">pjac_explicit</a></td><td class="link"><a href="../module/odepack_interfaces.html">odepack_interfaces</a></td><td><p>PJAC of DSTODE and DSTODA: DPREPJ, DPRJS, DPRJA</p></td></tr>
+<tr><td><a href="../interface/pjac_implicit.html">pjac_implicit</a></td><td class="link"><a href="../module/odepack_interfaces.html">odepack_interfaces</a></td><td><p>PJAC of DSTODI: DPREPJI, DPJIBT, DPRJIS</p></td></tr>
+<tr><td><a href="../interface/slvs_any.html">slvs_any</a></td><td class="link"><a href="../module/odepack_interfaces.html">odepack_interfaces</a></td><td><p>SLVS of the step routines: DSOLSY, DSOLSS, DSLSBT</p></td></tr>
+</tbody>
+</table>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dintdy &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_core.f90.html">odepack_core.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_core.html">odepack_core</a></div>
+<h1><span class="kind">subroutine</span>dintdy<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dintdy(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-in" title="intent(in)">T</span>, <span class="intent attr-in" title="intent(in)">K</span>, <span class="intent attr-in" title="intent(in)">Yh</span>, <span class="intent attr-in" title="intent(in)">Nyh</span>, <span class="intent attr-inout" title="intent(inout)">Dky</span>, <span class="intent attr-out" title="intent(out)">Iflag</span>)</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-t"><td class="name">T</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the value of t at which to interpolate (within the last step)</p></td></tr>
+<tr id="variable-k"><td class="name">K</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the order of the derivative (0 to NQCUR)</p></td></tr>
+<tr id="variable-yh"><td class="name">Yh</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Nyh,*)</span></td><td><p>the Nordsieck history array</p></td></tr>
+<tr id="variable-nyh"><td class="name">Nyh</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the leading dimension of YH</p></td></tr>
+<tr id="variable-dky"><td class="name">Dky</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>on output, the K-th derivative of y at T</p></td></tr>
+<tr id="variable-iflag"><td class="name">Iflag</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td><p>0, or negative if either K or T is out of bounds</p></td></tr>
+</tbody>
+</table>
+<div class="doc">
+<h3 id="description">DESCRIPTION</h3>
+<p>DINTDY computes interpolated values of the K-th derivative of the
+  dependent variable vector y, and stores it in DKY.  This routine
+  is called within the package with K = 0 and T = TOUT, but may
+  also be called by the user for any K up to the current order.
+  (See detailed instructions in the usage documentation.)</p>
+<p>The computed values in DKY are gotten by interpolation using the
+  Nordsieck history array YH.  This array corresponds uniquely to a
+  vector-valued polynomial of degree NQCUR or less, and DKY is set
+  to the K-th derivative of this polynomial at T.
+  The formula for DKY is:</p>
+<p>
+<script type="math/tex; mode=display"> \mathrm{DKY}(i) = \sum_{j=K}^{q} c(j,K) \, (T - t_n)^{j-K} \, h^{-j} \, \mathrm{YH}(i,j+1) </script>
+</p>
+<p>where <script type="math/tex"> c(j,K) = j(j-1)\cdots(j-K+1) </script>, <script type="math/tex"> q = \mathrm{NQCUR} </script>,
+  <script type="math/tex"> t_n = \mathrm{TCUR} </script>, <script type="math/tex"> h = \mathrm{HCUR} </script>.</p>
+<p>The quantities  <script type="math/tex"> nq = \mathrm{NQCUR} </script>, <script type="math/tex"> l = nq+1 </script>,
+  <script type="math/tex"> N = \mathrm{NEQ} </script>, <script type="math/tex"> t_n </script>, and <script type="math/tex"> h </script> are
+  communicated by COMMON.  The above sum is done in reverse order.</p>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../type/odepack_class.html#boundprocedure-xerrwd">xerrwd</a></li></ul>
+<div class="graph"><svg width="252pt" height="30pt"
+ viewBox="0 0 252 30" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 25.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dintdy.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-21.6" width="54" height="21.6"/><text x="27" y="-6.1">dintdy</text></a><a href="../proc/xerrwd~2.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-21.6" width="153.8" height="21.6"/><text x="217.1" y="-6.1" fill="white">xerrwd</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-21.6H190.4V0H97.2A7.2,7.2 0 0 1 90,-7.2V-14.4A7.2,7.2 0 0 1 97.2,-21.6Z"/><text x="140.2" y="-6.1" fill="white">odepack_class</text></a><path d="M54.9,-10.8C62.8,-10.8 71.9,-10.8 81.3,-10.8"/><polygon fill="#8a93a5" points="81.3,-13.3 88.3,-10.8 81.3,-8.4"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dintdy~2.html">dintdy</a></li><li><a href="../proc/drchek.html">drchek</a></li><li><a href="../proc/interpolate.html">interpolate</a></li><li><a href="../proc/solver_dintdy.html">solver_dintdy</a></li><li><a href="../proc/stop_after_step.html">stop_after_step</a></li><li><a href="../proc/stop_before_step.html">stop_before_step</a></li></ul>
+<div class="graph"><svg width="773pt" height="350pt"
+ viewBox="0 0 773 350" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 345.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dintdy.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-181.6" width="54" height="21.6"/><text x="27" y="-166.1">dintdy</text></a><a href="../proc/interpolate.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="111.7" y="-281.6" width="153.1" height="21.6"/><text x="227.2" y="-266.1" fill="white">interpolate</text></a><a href="../type/ode_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M118.9,-281.6H189.7V-260H118.9A7.2,7.2 0 0 1 111.7,-267.2V-274.4A7.2,7.2 0 0 1 118.9,-281.6Z"/><text x="150.7" y="-266.1" fill="white">ode_solver</text></a><path d="M111.4,-260.8C103.9,-258.2 96.6,-254.9 90,-250.8 66.1,-235.9 47.9,-208.4 37.5,-189.8"/><polygon fill="#8a93a5" points="39.8,-188.8 34.3,-183.8 35.5,-191.1"/><a href="../proc/drchek.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="161.2" y="-241.6" width="54" height="21.6"/><text x="188.2" y="-226.1">drchek</text></a><path d="M160.9,-228.1C140.9,-225.3 113,-220.2 90,-210.8 75.5,-204.9 60.6,-195.4 49.1,-187.2"/><polygon fill="#8a93a5" points="50.7,-185.4 43.6,-183.2 47.8,-189.3"/><a href="../proc/stop_before_step.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="130.8" y="-201.6" width="114.9" height="21.6"/><text x="188.2" y="-186.1">stop_before_step</text></a><path d="M130.6,-183.7C108.2,-180.9 83.1,-177.7 63.4,-175.2"/><polygon fill="#8a93a5" points="63.7,-172.8 56.5,-174.4 63.1,-177.7"/><a href="../proc/stop_after_step.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="136.2" y="-161.6" width="104" height="21.6"/><text x="188.2" y="-146.1">stop_after_step</text></a><path d="M136,-157.2C112.1,-160.2 84.2,-163.7 62.8,-166.4"/><polygon fill="#8a93a5" points="62.8,-164 56.1,-167.3 63.4,-168.8"/><a href="../proc/solver_dintdy.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-121.6" width="196.5" height="21.6"/><text x="241" y="-106.1" fill="white">solver_dintdy</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-121.6H195.5V-100H97.2A7.2,7.2 0 0 1 90,-107.2V-114.4A7.2,7.2 0 0 1 97.2,-121.6Z"/><text x="142.7" y="-106.1" fill="white">odepack_solver</text></a><path d="M116.7,-122.1C107.6,-124.5 98.5,-127.3 90,-130.8 75.5,-136.7 60.6,-146.2 49.1,-154.4"/><polygon fill="#8a93a5" points="47.8,-152.3 43.6,-158.4 50.7,-156.2"/><a href="../proc/dintdy~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="161.2" y="-81.6" width="54" height="21.6"/><text x="188.2" y="-66.1">dintdy</text></a><path d="M161.1,-71.3C140.4,-72.8 111.5,-77.4 90,-90.8 66.1,-105.7 47.9,-133.2 37.5,-151.8"/><polygon fill="#8a93a5" points="35.5,-150.5 34.3,-157.8 39.8,-152.8"/><a href="../proc/dlsoda_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="325.7" y="-221.6" width="109.8" height="21.6"/><text x="380.6" y="-206.1">dlsoda_common</text></a><path d="M325.3,-216.5C292.7,-219.9 252.3,-224.2 224,-227.1"/><polygon fill="#8a93a5" points="223.8,-224.7 217.1,-227.9 224.3,-229.6"/><path d="M325.3,-205.1C303.2,-202.8 277.4,-200.1 254.3,-197.6"/><polygon fill="#8a93a5" points="254.6,-195.2 247.4,-196.9 254.1,-200.1"/><path d="M344.5,-199.6C337.1,-196.9 329.5,-193.9 322.5,-190.8 305.8,-183.3 303.6,-177.2 286.5,-170.8 274.5,-166.4 261.4,-162.8 248.7,-160.1"/><polygon fill="#8a93a5" points="249.3,-157.7 242,-158.6 248.3,-162.5"/><a href="../proc/dlsodpk_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="322.5" y="-261.6" width="116.3" height="21.6"/><text x="380.6" y="-246.1">dlsodpk_common</text></a><path d="M322,-244.7C290.1,-241.4 251.5,-237.3 224.1,-234.5"/><polygon fill="#8a93a5" points="224.4,-232 217.2,-233.7 223.9,-236.9"/><path d="M344.5,-239.6C337.1,-236.9 329.5,-233.9 322.5,-230.8 305.8,-223.3 303.6,-217.2 286.5,-210.8 276.3,-207 265.2,-203.9 254.4,-201.3"/><polygon fill="#8a93a5" points="254.9,-199 247.6,-199.8 253.9,-203.7"/><path d="M336.6,-239.5C331.6,-237.1 326.7,-234.3 322.5,-230.8 298.3,-211.2 311.8,-188.8 286.5,-170.8 275.5,-163 262.1,-158.1 248.8,-155.1"/><polygon fill="#8a93a5" points="249.5,-152.7 242.1,-153.7 248.5,-157.5"/><a href="../proc/dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="353.6" y="-181.6" width="54" height="21.6"/><text x="380.6" y="-166.1">dlsode</text></a><path d="M353.1,-173.6C327.7,-176.3 288.3,-180.4 254.4,-183.9"/><polygon fill="#8a93a5" points="254.2,-181.5 247.5,-184.7 254.7,-186.4"/><path d="M353.1,-168C326.3,-165.2 283.8,-160.7 248.8,-157.1"/><polygon fill="#8a93a5" points="249.2,-154.6 242,-156.3 248.7,-159.5"/><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="322.5" y="-141.6" width="116.3" height="21.6"/><text x="380.6" y="-126.1">dlsodes_common</text></a><path d="M344.5,-142C337.1,-144.7 329.5,-147.7 322.5,-150.8 305.8,-158.3 303.6,-164.4 286.5,-170.8 276.3,-174.6 265.2,-177.7 254.4,-180.3"/><polygon fill="#8a93a5" points="253.9,-177.9 247.6,-181.8 254.9,-182.6"/><path d="M322,-136.9C298.9,-139.3 272.3,-142.1 248.9,-144.5"/><polygon fill="#8a93a5" points="248.7,-142.1 242,-145.3 249.2,-147"/><a href="../proc/dlsodi_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="327.9" y="-81.6" width="105.4" height="21.6"/><text x="380.6" y="-66.1">dlsodi_common</text></a><path d="M359.5,-82C347.8,-89.1 333.2,-99.3 322.5,-110.8 301.3,-133.5 311.8,-152.8 286.5,-170.8 276.9,-177.6 265.5,-182.2 253.9,-185.3"/><polygon fill="#8a93a5" points="253.6,-182.8 247.4,-186.8 254.8,-187.6"/><path d="M363.7,-82.1C341.6,-97.6 302.4,-124.3 286.5,-130.8 274.6,-135.6 261.5,-139.3 248.8,-142.2"/><polygon fill="#8a93a5" points="248.3,-139.8 242,-143.6 249.3,-144.6"/><a href="../proc/dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="547.8" y="-221.6" width="54" height="21.6"/><text x="574.8" y="-206.1">dlsoda</text></a><path d="M547.5,-210.8C521,-210.8 479.2,-210.8 444.2,-210.8"/><polygon fill="#8a93a5" points="444.5,-208.4 437.5,-210.8 444.5,-213.3"/><a href="../proc/dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="546.3" y="-261.6" width="57" height="21.6"/><text x="574.8" y="-246.1">dlsodar</text></a><path d="M546,-245.3C526.1,-241.3 498.8,-235.8 474.7,-230.8 463.9,-228.5 452.4,-226.1 441.3,-223.7"/><polygon fill="#8a93a5" points="442.1,-221.4 434.8,-222.3 441.1,-226.2"/><a href="../proc/dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="546.6" y="-301.6" width="56.3" height="21.6"/><text x="574.8" y="-286.1">dlsodkr</text></a><path d="M546.4,-285.4C526.5,-281.4 499,-275.8 474.7,-270.8 463.9,-268.5 452.4,-266.1 441.3,-263.7"/><polygon fill="#8a93a5" points="442.1,-261.4 434.8,-262.3 441.1,-266.2"/><a href="../proc/dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="545.2" y="-341.6" width="59.2" height="21.6"/><text x="574.8" y="-326.1">dlsodpk</text></a><path d="M544.8,-327.8C524.6,-325.1 497.3,-320 474.7,-310.8 447.7,-299.8 420,-280.7 401.9,-267.1"/><polygon fill="#8a93a5" points="403.4,-265.2 396.4,-262.8 400.4,-269.1"/><a href="../proc/solver_dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="474.7" y="-181.6" width="200.1" height="21.6"/><text x="627.5" y="-166.1" fill="white">solver_dlsode</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M481.9,-181.6H580.2V-160H481.9A7.2,7.2 0 0 1 474.7,-167.2V-174.4A7.2,7.2 0 0 1 481.9,-181.6Z"/><text x="527.5" y="-166.1" fill="white">odepack_solver</text></a><path d="M474.3,-170.8C453.4,-170.8 432.7,-170.8 416.2,-170.8"/><polygon fill="#8a93a5" points="416.5,-168.4 409.5,-170.8 416.5,-173.3"/><a href="../proc/dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="545.2" y="-141.6" width="59.2" height="21.6"/><text x="574.8" y="-126.1">dlsodes</text></a><path d="M545,-130.8C519.3,-130.8 480.8,-130.8 447.5,-130.8"/><polygon fill="#8a93a5" points="447.7,-128.4 440.7,-130.8 447.7,-133.3"/><a href="../proc/dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="547.3" y="-101.6" width="54.9" height="21.6"/><text x="574.8" y="-86.1">dlsodis</text></a><path d="M546.9,-96.1C526.9,-100.1 499.1,-105.7 474.7,-110.8 463.9,-113.1 452.4,-115.5 441.3,-117.9"/><polygon fill="#8a93a5" points="441.1,-115.4 434.8,-119.3 442.1,-120.2"/><a href="../proc/dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="547.8" y="-61.6" width="54" height="21.6"/><text x="574.8" y="-46.1">dlsodi</text></a><path d="M547.5,-53.5C520.4,-56.4 477.4,-60.8 442,-64.5"/><polygon fill="#8a93a5" points="441.8,-62.1 435.1,-65.2 442.3,-66.9"/><a href="../proc/dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="547.8" y="-21.6" width="54" height="21.6"/><text x="574.8" y="-6.1">dlsoibt</text></a><path d="M547.3,-14.6C527.2,-17.9 498.9,-23.3 474.7,-30.8 453,-37.6 429.4,-47.7 411.4,-56.1"/><polygon fill="#8a93a5" points="410.7,-53.7 405.4,-58.9 412.8,-58.2"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="710.8" y="-221.6" width="54" height="21.6"/><text x="737.8" y="-206.1" fill="white">...</text><path stroke-dasharray="5,2" d="M710.6,-210.8C683.4,-210.8 640.8,-210.8 610.8,-210.8"/><polygon fill="#8a93a5" points="610.8,-208.4 603.8,-210.8 610.8,-213.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="710.8" y="-261.6" width="54" height="21.6"/><text x="737.8" y="-246.1" fill="white">...</text><path stroke-dasharray="5,2" d="M710.6,-250.8C683.8,-250.8 642.1,-250.8 612.1,-250.8"/><polygon fill="#8a93a5" points="612.1,-248.4 605.1,-250.8 612.1,-253.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="710.8" y="-301.6" width="54" height="21.6"/><text x="737.8" y="-286.1" fill="white">...</text><path stroke-dasharray="5,2" d="M710.6,-290.8C683.7,-290.8 641.8,-290.8 611.8,-290.8"/><polygon fill="#8a93a5" points="611.9,-288.4 604.9,-290.8 611.9,-293.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="710.8" y="-341.6" width="54" height="21.6"/><text x="737.8" y="-326.1" fill="white">...</text><path stroke-dasharray="5,2" d="M710.6,-330.8C684.1,-330.8 643.1,-330.8 613.2,-330.8"/><polygon fill="#8a93a5" points="613.2,-328.4 606.2,-330.8 613.2,-333.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="710.8" y="-181.6" width="54" height="21.6"/><text x="737.8" y="-166.1" fill="white">...</text><path stroke-dasharray="5,2" d="M710.6,-170.8C702.6,-170.8 693.4,-170.8 683.5,-170.8"/><polygon fill="#8a93a5" points="683.6,-168.4 676.6,-170.8 683.6,-173.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="710.8" y="-141.6" width="54" height="21.6"/><text x="737.8" y="-126.1" fill="white">...</text><path stroke-dasharray="5,2" d="M710.6,-130.8C684.1,-130.8 643.1,-130.8 613.2,-130.8"/><polygon fill="#8a93a5" points="613.2,-128.4 606.2,-130.8 613.2,-133.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="710.8" y="-101.6" width="54" height="21.6"/><text x="737.8" y="-86.1" fill="white">...</text><path stroke-dasharray="5,2" d="M710.6,-90.8C683.5,-90.8 641,-90.8 611,-90.8"/><polygon fill="#8a93a5" points="611,-88.4 604,-90.8 611,-93.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="710.8" y="-61.6" width="54" height="21.6"/><text x="737.8" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M710.6,-50.8C683.4,-50.8 640.8,-50.8 610.8,-50.8"/><polygon fill="#8a93a5" points="610.8,-48.4 603.8,-50.8 610.8,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="710.8" y="-21.6" width="54" height="21.6"/><text x="737.8" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M710.6,-10.8C683.4,-10.8 640.8,-10.8 610.8,-10.8"/><polygon fill="#8a93a5" points="610.8,-8.4 603.8,-10.8 610.8,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dintdy(me,T,K,Yh,Nyh,Dky,Iflag)
+    <span class="c">!</span>
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me        <span class="d">!! the solver state</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in)                :: T         <span class="d">!! the value of t at which to interpolate (within the last step)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: K         <span class="d">!! the order of the derivative (0 to NQCUR)</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)                  :: Nyh       <span class="d">!! the leading dimension of YH</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in)                 :: Yh(Nyh,*) <span class="d">!! the Nordsieck history array</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout)              :: Dky(*)    <span class="d">!! on output, the K-th derivative of y at T</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(out)                 :: Iflag     <span class="d">!! 0, or negative if either K or T is out of bounds</span>
+    <span class="c">!</span>
+    <span class="k">real</span>(wp)          :: c , r , s , tp
+    <span class="k">integer</span>           :: i , ic , j , jb , jb2 , jj , jj1 , jp1
+    <span class="k">character</span>(<span class="k">len</span>=<span class="n">80</span>) :: msg
+       <span class="c">!</span>
+    Iflag = <span class="n">0</span>
+    <span class="k">if</span> ( K&lt;<span class="n">0</span> <span class="k">.or.</span> K&gt;me%dls1%nq ) <span class="k">then</span>
+        msg = <span class="s">'DINTDY-  K (=I1) illegal      '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">51</span>,<span class="n">0</span>,<span class="n">1</span>,K,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        Iflag = -<span class="n">1</span>
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+    tp = me%dls1%tn - me%dls1%hu - <span class="n">100.0_wp</span>*me%dls1%uround*<span class="k">sign</span>(<span class="k">abs</span>(me%dls1%tn)+<span class="k">abs</span>(me%dls1%hu),me%dls1%hu)
+    <span class="k">if</span> ( (T-tp)*(T-me%dls1%tn)&gt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+        msg = <span class="s">'DINTDY-  T (=R1) illegal      '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">52</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">1</span>,T,<span class="n">0.0_wp</span>)
+        msg = <span class="s">'      T not in interval TCUR - HU (= R1) to TCUR (=R2)      '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">52</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">2</span>,tp,me%dls1%tn)
+        Iflag = -<span class="n">2</span>
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="c">!</span>
+    s = (T-me%dls1%tn)/me%dls1%h
+    ic = <span class="n">1</span>
+
+    <span class="k">if</span> ( K/=<span class="n">0</span> ) <span class="k">then</span>
+        jj1 = me%dls1%l - K
+        <span class="k">do</span> jj = jj1 , me%dls1%nq
+            ic = ic*jj
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+    c = ic
+
+    <span class="k">do</span> i = <span class="n">1</span> , me%dls1%n
+        Dky(i) = c*Yh(i,me%dls1%l)
+    <span class="k">end</span> <span class="k">do</span>
+
+    <span class="k">if</span> ( K/=me%dls1%nq ) <span class="k">then</span>
+        jb2 = me%dls1%nq - K
+        <span class="k">do</span> jb = <span class="n">1</span> , jb2
+            j = me%dls1%nq - jb
+            jp1 = j + <span class="n">1</span>
+            ic = <span class="n">1</span>
+            <span class="k">if</span> ( K/=<span class="n">0</span> ) <span class="k">then</span>
+                jj1 = jp1 - K
+                <span class="k">do</span> jj = jj1 , j
+                    ic = ic*jj
+                <span class="k">end</span> <span class="k">do</span>
+            <span class="k">end</span> <span class="k">if</span>
+            c = ic
+            <span class="k">do</span> i = <span class="n">1</span> , me%dls1%n
+                Dky(i) = c*Yh(i,jp1) + s*Dky(i)
+            <span class="k">end</span> <span class="k">do</span>
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="k">if</span> ( K==<span class="n">0</span> ) <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+    r = me%dls1%h**(-K)
+
+    <span class="k">do</span> i = <span class="n">1</span> , me%dls1%n
+        Dky(i) = r*Dky(i)
+    <span class="k">end</span> <span class="k">do</span>
+
+<span class="k">end</span> <span class="k">subroutine</span> dintdy</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

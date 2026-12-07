@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dstoda &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_core.f90.html">odepack_core.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_core.html">odepack_core</a></div>
+<h1><span class="kind">subroutine</span>dstoda<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dstoda(<span class="intent attr-inout" title="intent(inout)">me</span>, Neq, <span class="intent attr-inout" title="intent(inout)">Y</span>, <span class="intent attr-inout" title="intent(inout)">Yh</span>, Nyh, Ewt, <span class="intent attr-inout" title="intent(inout)">Savf</span>, <span class="intent attr-inout" title="intent(inout)">Acor</span>, Wm, Iwm, pjac, slvs)</div>
+<div class="doc">
+<p>DSTODA performs one step of the integration of an initial value
+problem for a system of ordinary differential equations.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">Neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>integer array containing problem size in NEQ(1), and
+passed as the NEQ argument in all calls to F and JAC.</p></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>an array of length .ge. N used as the Y argument in
+all calls to F and JAC.</p></td></tr>
+<tr id="variable-yh"><td class="name">Yh</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Nyh,*)</span></td><td><p>an NYH by LMAX array containing the dependent variables
+and their approximate scaled derivatives, where
+LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate
+j-th derivative of y(i), scaled by <script type="math/tex"> H^j/j! </script>
+(j = 0,1,&hellip;,NQ).  On entry for the first step, the first
+two columns of YH must be set from the initial values.</p></td></tr>
+<tr id="variable-nyh"><td class="name">Nyh</td><td class="type">integer</td><td></td><td class="attributes"></td><td><p>a constant integer .ge. N, the first dimension of YH.</p></td></tr>
+<tr id="variable-ewt"><td class="name">Ewt</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>an array of length N containing multiplicative weights
+for local error measurements.  Local errors in y(i) are
+compared to 1.0/EWT(i) in various error tests.</p></td></tr>
+<tr id="variable-savf"><td class="name">Savf</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>an array of working storage, of length N.</p></td></tr>
+<tr id="variable-acor"><td class="name">Acor</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>a work array of length N, used for the accumulated
+corrections.  On a successful return, ACOR(i) contains
+the estimated one-step local error in y(i).</p></td></tr>
+<tr id="variable-wm"><td class="name">Wm</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>real work array associated with matrix
+operations in chord iteration (MITER .ne. 0).</p></td></tr>
+<tr id="variable-iwm"><td class="name">Iwm</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>integer work array associated with matrix
+operations in chord iteration (MITER .ne. 0).</p></td></tr>
+<tr id="variable-pjac"><td class="name">pjac</td><td class="type">procedure(<a href="../interface/pjac_explicit.html">pjac_explicit</a>)</td><td></td><td class="attributes"></td><td><p>name of routine to evaluate and preprocess Jacobian matrix
+and P = I - H<em>EL0</em>Jac, if a chord method is being used.
+It also returns an estimate of norm(Jac) in PDNORM.</p></td></tr>
+<tr id="variable-slvs"><td class="name">slvs</td><td class="type">procedure(<a href="../interface/slvs_any.html">slvs_any</a>)</td><td></td><td class="attributes"></td><td><p>name of routine to solve linear system in chord iteration.</p></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<p>Note: DSTODA is independent of the value of the iteration method
+indicator MITER, when this is .ne. 0, and hence is independent
+of the type of chord method used, or the Jacobian structure.</p>
+<p>Communication with DSTODA is done with the following variables:</p>
+<dl>
+<dt>CCMAX</dt>
+<dd>maximum relative change in H*EL0 before PJAC is called.</dd>
+</dl>
+<dl>
+<dt>H</dt>
+<dd>the step size to be attempted on the next step.
+H is altered by the error control algorithm during the
+problem.  H can be either positive or negative, but its
+sign must remain constant throughout the problem.</dd>
+</dl>
+<dl>
+<dt>HMIN</dt>
+<dd>the minimum absolute value of the step size H to be used.</dd>
+</dl>
+<dl>
+<dt>HMXI</dt>
+<dd>inverse of the maximum absolute value of H to be used.
+HMXI = 0.0 is allowed and corresponds to an infinite HMAX.
+HMIN and HMXI may be changed at any time, but will not
+take effect until the next change of H is considered.</dd>
+</dl>
+<dl>
+<dt>TN</dt>
+<dd>the independent variable. TN is updated on each step taken.</dd>
+</dl>
+<dl>
+<dt>JSTART</dt>
+<dd>an integer used for input only, with the following
+values and meanings:
+0  perform the first step.
+.gt.0  take a new step continuing from the last.
+-1  take the next step with a new value of H,
+N, METH, MITER, and/or matrix parameters.
+-2  take the next step with a new value of H,
+but with other inputs unchanged.
+On return, JSTART is set to 1 to facilitate continuation.</dd>
+</dl>
+<dl>
+<dt>KFLAG</dt>
+<dd>a completion code with the following meanings:
+0  the step was succesful.
+-1  the requested error could not be achieved.
+-2  corrector convergence could not be achieved.
+-3  fatal error in PJAC or SLVS.
+A return with KFLAG = -1 or -2 means either
+<script type="math/tex"> |H| = \mathrm{HMIN} </script> or 10 consecutive failures occurred.
+On a return with KFLAG negative, the values of TN and
+the YH array are as of the beginning of the last
+step, and H is the last step size attempted.</dd>
+</dl>
+<dl>
+<dt>MAXORD</dt>
+<dd>the maximum order of integration method to be allowed.</dd>
+</dl>
+<dl>
+<dt>MAXCOR</dt>
+<dd>the maximum number of corrector iterations allowed.</dd>
+</dl>
+<dl>
+<dt>MSBP</dt>
+<dd>maximum number of steps between PJAC calls (MITER .gt. 0).</dd>
+</dl>
+<dl>
+<dt>MXNCF</dt>
+<dd>maximum number of convergence failures allowed.</dd>
+</dl>
+<dl>
+<dt>METH</dt>
+<dd>current method.
+METH = 1 means Adams method (nonstiff)
+METH = 2 means BDF method (stiff)
+METH may be reset by DSTODA.</dd>
+</dl>
+<dl>
+<dt>MITER</dt>
+<dd>corrector iteration method.
+MITER = 0 means functional iteration.
+MITER = JT .gt. 0 means a chord iteration corresponding
+to Jacobian type JT.  (The DLSODA/DLSODAR argument JT is
+communicated here as JTYP, but is not used in DSTODA
+except to load MITER following a method switch.)
+MITER may be reset by DSTODA.</dd>
+</dl>
+<dl>
+<dt>N</dt>
+<dd>the number of first-order differential equations.</dd>
+</dl>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../proc/dcfode.html">dcfode</a></li><li>set_coefficients</li><li>new_h_from_caller</li><li>predict</li><li><a href="../proc/dmnorm.html">dmnorm</a></li><li><a href="../type/odepack_class.html#boundprocedure-call_ode_f">call_ode_f</a></li><li>rescale</li><li>switch_method</li><li>finish</li><li>new_order_and_step</li></ul>
+<div class="graph"><svg width="272pt" height="150pt"
+ viewBox="0 0 272 150" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 145.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dstoda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-81.6" width="54" height="21.6"/><text x="27" y="-66.1">dstoda</text></a><a href="../proc/dcfode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="150" y="-141.6" width="54" height="21.6"/><text x="177" y="-126.1">dcfode</text></a><path d="M43,-82.6C55,-91.5 72.8,-103.5 90,-110.8 106.4,-117.7 125.5,-122.5 141.6,-125.6"/><polygon fill="#8a93a5" points="140.9,-128 148.2,-126.8 141.8,-123.1"/><a href="../proc/dmnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="146" y="-101.6" width="62.1" height="21.6"/><text x="177" y="-86.1">dmnorm</text></a><path d="M54.8,-74.4C77.9,-77.5 111.5,-82.1 137.5,-85.6"/><polygon fill="#8a93a5" points="136.8,-88 144.1,-86.5 137.5,-83.1"/><a href="../proc/call_ode_f.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-61.6" width="174.1" height="21.6"/><text x="227.2" y="-46.1" fill="white">call_ode_f</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-61.6H190.4V-40H97.2A7.2,7.2 0 0 1 90,-47.2V-54.4A7.2,7.2 0 0 1 97.2,-61.6Z"/><text x="140.2" y="-46.1" fill="white">odepack_class</text></a><path d="M54.8,-67.2C63.5,-66 73.7,-64.6 84.4,-63.2"/><polygon fill="#8a93a5" points="84.6,-65.6 91.2,-62.3 83.9,-60.8"/><a href="../proc/dvnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="148.2" y="-21.6" width="57.7" height="21.6"/><text x="177" y="-6.1">dvnorm</text></a><path d="M43,-59C55,-50.1 72.8,-38.1 90,-30.8 105.8,-24.1 124.1,-19.5 139.8,-16.3"/><polygon fill="#8a93a5" points="139.8,-18.8 146.3,-15.1 138.9,-14"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dlsoda_common.html">dlsoda_common</a></li></ul>
+<div class="graph"><svg width="631pt" height="70pt"
+ viewBox="0 0 631 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dstoda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">dstoda</text></a><a href="../proc/dlsoda_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-41.6" width="109.8" height="21.6"/><text x="144.9" y="-26.1">dlsoda_common</text></a><path d="M89.7,-30.8C80.7,-30.8 71.5,-30.8 63.2,-30.8"/><polygon fill="#8a93a5" points="63.3,-28.4 56.3,-30.8 63.3,-33.3"/><a href="../proc/dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="237.3" y="-61.6" width="54" height="21.6"/><text x="264.3" y="-46.1">dlsoda</text></a><path d="M237,-46.3C228.3,-44.8 218.3,-43.1 208.2,-41.4"/><polygon fill="#8a93a5" points="208.8,-39 201.5,-40.3 208,-43.9"/><a href="../proc/dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="235.8" y="-21.6" width="57" height="21.6"/><text x="264.3" y="-6.1">dlsodar</text></a><path d="M235.5,-15.5C227.3,-16.9 218,-18.5 208.6,-20.1"/><polygon fill="#8a93a5" points="208.2,-17.7 201.7,-21.3 209.1,-22.5"/><a href="../proc/solver_dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="331" y="-61.6" width="200.1" height="21.6"/><text x="483.8" y="-46.1" fill="white">solver_dlsoda</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M338.2,-61.6H436.4V-40H338.2A7.2,7.2 0 0 1 331,-47.2V-54.4A7.2,7.2 0 0 1 338.2,-61.6Z"/><text x="383.7" y="-46.1" fill="white">odepack_solver</text></a><path d="M330.9,-50.8C319.8,-50.8 309.2,-50.8 299.8,-50.8"/><polygon fill="#8a93a5" points="300.1,-48.4 293.1,-50.8 300.1,-53.3"/><a href="../proc/solver_dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="328.8" y="-21.6" width="204.4" height="21.6"/><text x="483.8" y="-6.1" fill="white">solver_dlsodar</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M336,-21.6H434.3V0H336A7.2,7.2 0 0 1 328.8,-7.2V-14.4A7.2,7.2 0 0 1 336,-21.6Z"/><text x="381.6" y="-6.1" fill="white">odepack_solver</text></a><path d="M328.5,-10.8C319.1,-10.8 310,-10.8 301.8,-10.8"/><polygon fill="#8a93a5" points="301.8,-8.4 294.8,-10.8 301.8,-13.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="569.2" y="-61.6" width="54" height="21.6"/><text x="596.2" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M569,-50.8C560.5,-50.8 550.4,-50.8 539.6,-50.8"/><polygon fill="#8a93a5" points="539.8,-48.4 532.8,-50.8 539.8,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="569.2" y="-21.6" width="54" height="21.6"/><text x="596.2" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M569,-10.8C561,-10.8 551.8,-10.8 541.8,-10.8"/><polygon fill="#8a93a5" points="541.9,-8.4 534.9,-10.8 541.9,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dstoda(me,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,pjac,slvs)
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+    <span class="k">integer</span>                             :: Neq(*) <span class="d">!! integer array containing problem size in NEQ(1), and</span>
+                                                  <span class="d">!! passed as the NEQ argument in all calls to F and JAC.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout)  :: Y(*)         <span class="d">!! an array of length .ge. N used as the Y argument in</span>
+                                            <span class="d">!! all calls to F and JAC.</span>
+    <span class="k">integer</span>                :: Nyh       <span class="d">!! a constant integer .ge. N, the first dimension of YH.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Yh(Nyh,*) <span class="d">!! an NYH by LMAX array containing the dependent variables</span>
+                                        <span class="d">!! and their approximate scaled derivatives, where</span>
+                                        <span class="d">!! LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate</span>
+                                        <span class="d">!! j-th derivative of y(i), scaled by \( H^j/j! \)</span>
+                                        <span class="d">!! (j = 0,1,...,NQ).  On entry for the first step, the first</span>
+                                        <span class="d">!! two columns of YH must be set from the initial values.</span>
+    <span class="k">real</span>(wp)                :: Ewt(*)       <span class="d">!! an array of length N containing multiplicative weights</span>
+                                            <span class="d">!! for local error measurements.  Local errors in y(i) are</span>
+                                            <span class="d">!! compared to 1.0/EWT(i) in various error tests.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Savf(*) <span class="d">!! an array of working storage, of length N.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Acor(*) <span class="d">!! a work array of length N, used for the accumulated</span>
+                                      <span class="d">!! corrections.  On a successful return, ACOR(i) contains</span>
+                                      <span class="d">!! the estimated one-step local error in y(i).</span>
+    <span class="k">real</span>(wp)                :: Wm(*)        <span class="d">!! real work array associated with matrix</span>
+                                            <span class="d">!! operations in chord iteration (MITER .ne. 0).</span>
+    <span class="k">integer</span>                      :: Iwm(*)  <span class="d">!! integer work array associated with matrix</span>
+                                            <span class="d">!! operations in chord iteration (MITER .ne. 0).</span>
+    <span class="k">procedure</span>(pjac_explicit) :: pjac        <span class="d">!! name of routine to evaluate and preprocess Jacobian matrix</span>
+                                            <span class="d">!! and P = I - H*EL0*Jac, if a chord method is being used.</span>
+                                            <span class="d">!! It also returns an estimate of norm(Jac) in PDNORM.</span>
+    <span class="k">procedure</span>(slvs_any) :: slvs             <span class="d">!! name of routine to solve linear system in chord iteration.</span>
+
+    <span class="k">real</span>(wp) :: dcon, del, delp, dsm, dup, exup, pdh, pnorm, rate, rh, rhup, rm, told
+    <span class="k">integer</span>  :: i, iredo, j, m, ncf
+    <span class="k">logical</span>  :: converged <span class="d">!! the corrector converged</span>
+    <span class="k">logical</span>  :: failed    <span class="d">!! the corrector failed (or PJAC or SLVS did)</span>
+
+    me%dls1%kflag = <span class="n">0</span>
+    told = me%dls1%tn
+    ncf = <span class="n">0</span>
+    me%dls1%ierpj = <span class="n">0</span>
+    me%dls1%iersl = <span class="n">0</span>
+    me%dls1%jcur = <span class="n">0</span>
+    me%dls1%icf = <span class="n">0</span>
+    delp = <span class="n">0.0_wp</span>
+
+    <span class="k">if</span> ( me%dls1%jstart&gt;<span class="n">0</span> ) <span class="k">then</span>
+        <span class="c">! a new step, continuing from the last one</span>
+    <span class="k">elseif</span> ( me%dls1%jstart==-<span class="n">1</span> ) <span class="k">then</span>
+        <span class="c">!-----------------------------------------------------------------------</span>
+        <span class="c">!  Preliminaries needed when JSTART = -1.</span>
+        <span class="c">!  IPUP is set to MITER to force a matrix update.</span>
+        <span class="c">!  If an order increase is about to be considered (IALTH = 1),</span>
+        <span class="c">!  IALTH is reset to 2 to postpone consideration one more step.</span>
+        <span class="c">!  If the caller has changed METH, DCFODE is called to reset</span>
+        <span class="c">!  the coefficients of the method.</span>
+        <span class="c">!  If H is to be changed, YH must be rescaled.</span>
+        <span class="c">!  If H or METH is being changed, IALTH is reset to L = NQ + 1</span>
+        <span class="c">!  to prevent further changes in H for that many steps.</span>
+        <span class="c">!-----------------------------------------------------------------------</span>
+        me%dls1%ipup = me%dls1%miter
+        me%dls1%lmax = me%dls1%maxord + <span class="n">1</span>
+        <span class="k">if</span> ( me%dls1%ialth==<span class="n">1</span> ) me%dls1%ialth = <span class="n">2</span>
+        <span class="k">if</span> ( me%dls1%meth/=me%dlsa%mused ) <span class="k">then</span>
+            <span class="k">call</span> dcfode(me%dls1%meth,me%dls1%elco,me%dls1%tesco)
+            me%dls1%ialth = me%dls1%l
+            <span class="k">call</span> set_coefficients(me,STEP_LSODA,Nyh)
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">call</span> new_h_from_caller(me,STEP_LSODA,Yh,Nyh,rh,iredo)
+    <span class="k">elseif</span> ( me%dls1%jstart==-<span class="n">2</span> ) <span class="k">then</span>
+        <span class="k">call</span> new_h_from_caller(me,STEP_LSODA,Yh,Nyh,rh,iredo)
+    <span class="k">else</span>
+        <span class="c">!-----------------------------------------------------------------------</span>
+        <span class="c">!  On the first call, the order is set to 1, and other variables are</span>
+        <span class="c">!  initialized.  RMAX is the maximum ratio by which H can be increased</span>
+        <span class="c">!  in a single step.  It is initially 1.E4 to compensate for the small</span>
+        <span class="c">!  initial H, but then is normally equal to 10.  If a failure</span>
+        <span class="c">!  occurs (in corrector convergence or error test), RMAX is set to 2</span>
+        <span class="c">!  for the next increase.</span>
+        <span class="c">!  DCFODE is called to get the needed coefficients for both methods.</span>
+        <span class="c">!-----------------------------------------------------------------------</span>
+        me%dls1%lmax = me%dls1%maxord + <span class="n">1</span>
+        me%dls1%nq = <span class="n">1</span>
+        me%dls1%l = <span class="n">2</span>
+        me%dls1%ialth = <span class="n">2</span>
+        me%dls1%rmax = <span class="n">10000.0_wp</span>
+        me%dls1%rc = <span class="n">0.0_wp</span>
+        me%dls1%el0 = <span class="n">1.0_wp</span>
+        me%dls1%crate = <span class="n">0.7_wp</span>
+        me%dls1%hold = me%dls1%h
+        me%dls1%nslp = <span class="n">0</span>
+        me%dls1%ipup = me%dls1%miter
+        me%dlsa%icount = <span class="n">20</span>
+        me%dlsa%irflag = <span class="n">0</span>
+        me%dlsa%pdest = <span class="n">0.0_wp</span>
+        me%dlsa%pdlast = <span class="n">0.0_wp</span>
+        me%dlsa%ratio = <span class="n">5.0_wp</span>
+        <span class="k">call</span> dcfode(<span class="n">2</span>,me%dls1%elco,me%dls1%tesco)
+        <span class="k">do</span> i = <span class="n">1</span>, <span class="n">5</span>
+            me%dlsa%cm2(i) = me%dls1%tesco(<span class="n">2</span>,i)*me%dls1%elco(i+<span class="n">1</span>,i)
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="k">call</span> dcfode(<span class="n">1</span>,me%dls1%elco,me%dls1%tesco)
+        <span class="k">do</span> i = <span class="n">1</span>, <span class="n">12</span>
+            me%dlsa%cm1(i) = me%dls1%tesco(<span class="n">2</span>,i)*me%dls1%elco(i+<span class="n">1</span>,i)
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="k">call</span> set_coefficients(me,STEP_LSODA,Nyh)
+    <span class="k">end</span> <span class="k">if</span>
+
+    ATTEMPT: <span class="k">do</span>   <span class="c">! attempt a step with the current H and order</span>
+        <span class="c">!-----------------------------------------------------------------------</span>
+        <span class="c">!  This section computes the predicted values by effectively</span>
+        <span class="c">!  multiplying the YH array by the Pascal triangle matrix.</span>
+        <span class="c">!  RC is the ratio of new to old values of the coefficient  H*EL(1).</span>
+        <span class="c">!  When RC differs from 1 by more than CCMAX, IPUP is set to MITER</span>
+        <span class="c">!  to force PJAC to be called, if a Jacobian is involved.</span>
+        <span class="c">!  In any case, PJAC is called at least every MSBP steps.</span>
+        <span class="c">!-----------------------------------------------------------------------</span>
+        <span class="k">if</span> ( <span class="k">abs</span>(me%dls1%rc-<span class="n">1.0_wp</span>)&gt;me%dls1%ccmax ) me%dls1%ipup = me%dls1%miter
+        <span class="k">if</span> ( me%dls1%nst&gt;=me%dls1%nslp+me%dls1%msbp ) me%dls1%ipup = me%dls1%miter
+        me%dls1%tn = me%dls1%tn + me%dls1%h
+        <span class="k">call</span> predict(me,Yh,Nyh,+<span class="n">1</span>)
+        pnorm = dmnorm(me%dls1%n,Yh(<span class="n">1</span>:me%dls1%n,<span class="n">1</span>),Ewt)
+
+        CORRECTOR: <span class="k">do</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="c">!  Up to MAXCOR corrector iterations are taken.  A convergence test is</span>
+            <span class="c">!  made on the RMS-norm of each correction, weighted by the error</span>
+            <span class="c">!  weight vector EWT.  The sum of the corrections is accumulated in the</span>
+            <span class="c">!  vector ACOR(i).  The YH array is not altered in the corrector loop.</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            m = <span class="n">0</span>
+            rate = <span class="n">0.0_wp</span>
+            del = <span class="n">0.0_wp</span>
+            <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                Y(i) = Yh(i,<span class="n">1</span>)
+            <span class="k">end</span> <span class="k">do</span>
+            <span class="k">call</span> me%call_ode_f(Neq,me%dls1%tn,Y,Savf)
+            me%dls1%nfe = me%dls1%nfe + <span class="n">1</span>
+            converged = <span class="k">.false.</span>
+            failed = <span class="k">.false.</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="c">!  If indicated, the matrix P = I - h*el(1)*J is reevaluated and</span>
+            <span class="c">!  preprocessed before starting the corrector iteration.  IPUP is set</span>
+            <span class="c">!  to 0 as an indicator that this has been done.</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="k">if</span> ( me%dls1%ipup&gt;<span class="n">0</span> ) <span class="k">then</span>
+                <span class="k">call</span> pjac(me,Neq,Y,Yh,Nyh,Ewt,Acor,Savf,Wm,Iwm)
+                me%dls1%ipup = <span class="n">0</span>
+                me%dls1%rc = <span class="n">1.0_wp</span>
+                me%dls1%nslp = me%dls1%nst
+                me%dls1%crate = <span class="n">0.7_wp</span>
+                failed = me%dls1%ierpj/=<span class="n">0</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="k">if</span> ( <span class="k">.not.</span>failed ) <span class="k">then</span>
+                <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                    Acor(i) = <span class="n">0.0_wp</span>
+                <span class="k">end</span> <span class="k">do</span>
+                ITERATION: <span class="k">do</span>
+                    <span class="k">if</span> ( me%dls1%miter/=<span class="n">0</span> ) <span class="k">then</span>
+                        <span class="c">!-----------------------------------------------------------------------</span>
+                        <span class="c">!  In the case of the chord method, compute the corrector error,</span>
+                        <span class="c">!  and solve the linear system with that as right-hand side and</span>
+                        <span class="c">!  P as coefficient matrix.</span>
+                        <span class="c">!-----------------------------------------------------------------------</span>
+                        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                            Y(i) = me%dls1%h*Savf(i) - (Yh(i,<span class="n">2</span>)+Acor(i))
+                        <span class="k">end</span> <span class="k">do</span>
+                        <span class="k">call</span> slvs(me,Wm,Iwm,Y,Savf)
+                        <span class="k">if</span> ( me%dls1%iersl&lt;<span class="n">0</span> ) <span class="k">then</span>
+                            failed = <span class="k">.true.</span>
+                            <span class="k">exit</span> ITERATION
+                        <span class="k">end</span> <span class="k">if</span>
+                        <span class="k">if</span> ( me%dls1%iersl&gt;<span class="n">0</span> ) <span class="k">exit</span> ITERATION
+                        del = dmnorm(me%dls1%n,Y,Ewt)
+                        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                            Acor(i) = Acor(i) + Y(i)
+                            Y(i) = Yh(i,<span class="n">1</span>) + me%dls1%el(<span class="n">1</span>)*Acor(i)
+                        <span class="k">end</span> <span class="k">do</span>
+                    <span class="k">else</span>
+                        <span class="c">!-----------------------------------------------------------------------</span>
+                        <span class="c">!  In the case of functional iteration, update Y directly from</span>
+                        <span class="c">!  the result of the last function evaluation.</span>
+                        <span class="c">!-----------------------------------------------------------------------</span>
+                        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                            Savf(i) = me%dls1%h*Savf(i) - Yh(i,<span class="n">2</span>)
+                            Y(i) = Savf(i) - Acor(i)
+                        <span class="k">end</span> <span class="k">do</span>
+                        del = dmnorm(me%dls1%n,Y,Ewt)
+                        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                            Y(i) = Yh(i,<span class="n">1</span>) + me%dls1%el(<span class="n">1</span>)*Savf(i)
+                            Acor(i) = Savf(i)
+                        <span class="k">end</span> <span class="k">do</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                    <span class="c">!-----------------------------------------------------------------------</span>
+                    <span class="c">!  Test for convergence.  If M .gt. 0, an estimate of the convergence</span>
+                    <span class="c">!  rate constant is stored in CRATE, and this is used in the test.</span>
+                    <span class="c">!</span>
+                    <span class="c">!  We first check for a change of iterates that is the size of</span>
+                    <span class="c">!  roundoff error.  If this occurs, the iteration has converged, and a</span>
+                    <span class="c">!  new rate estimate is not formed.</span>
+                    <span class="c">!  In all other cases, force at least two iterations to estimate a</span>
+                    <span class="c">!  local Lipschitz constant estimate for Adams methods.</span>
+                    <span class="c">!  On convergence, form PDEST = local maximum Lipschitz constant</span>
+                    <span class="c">!  estimate.  PDLAST is the most recent nonzero estimate.</span>
+                    <span class="c">!-----------------------------------------------------------------------</span>
+                    <span class="k">if</span> ( del&lt;=<span class="n">100.0_wp</span>*pnorm*me%dls1%uround ) <span class="k">then</span>
+                        converged = <span class="k">.true.</span>
+                        <span class="k">exit</span> ITERATION
+                    <span class="k">end</span> <span class="k">if</span>
+                    <span class="k">if</span> ( m/=<span class="n">0</span> <span class="k">.or.</span> me%dls1%meth/=<span class="n">1</span> ) <span class="k">then</span>
+                        <span class="k">if</span> ( m/=<span class="n">0</span> ) <span class="k">then</span>
+                            rm = <span class="n">1024.0_wp</span>
+                            <span class="k">if</span> ( del&lt;=<span class="n">1024.0_wp</span>*delp ) rm = del/delp
+                            rate = <span class="k">max</span>(rate,rm)
+                            me%dls1%crate = <span class="k">max</span>(<span class="n">0.2_wp</span>*me%dls1%crate,rm)
+                        <span class="k">end</span> <span class="k">if</span>
+                        dcon = del*<span class="k">min</span>(<span class="n">1.0_wp</span>,<span class="n">1.5_wp</span>*me%dls1%crate)/(me%dls1%tesco(<span class="n">2</span>,me%dls1%nq)*me%dls1%conit)
+                        <span class="k">if</span> ( dcon&lt;=<span class="n">1.0_wp</span> ) <span class="k">then</span>
+                            me%dlsa%pdest = <span class="k">max</span>(me%dlsa%pdest,rate/<span class="k">abs</span>(me%dls1%h*me%dls1%el(<span class="n">1</span>)))
+                            <span class="k">if</span> ( me%dlsa%pdest/=<span class="n">0.0_wp</span> ) me%dlsa%pdlast = me%dlsa%pdest
+                            converged = <span class="k">.true.</span>
+                            <span class="k">exit</span> ITERATION
+                        <span class="k">end</span> <span class="k">if</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                    <span class="c">!-----------------------------------------------------------------------</span>
+                    <span class="c">!  The corrector iteration failed to converge.</span>
+                    <span class="c">!  If MITER .ne. 0 and the Jacobian is out of date, PJAC is called for</span>
+                    <span class="c">!  the next try.  Otherwise the YH array is retracted to its values</span>
+                    <span class="c">!  before prediction, and H is reduced, if possible.  If H cannot be</span>
+                    <span class="c">!  reduced or MXNCF failures have occurred, exit with KFLAG = -2.</span>
+                    <span class="c">!-----------------------------------------------------------------------</span>
+                    m = m + <span class="n">1</span>
+                    <span class="k">if</span> ( m==me%dls1%maxcor ) <span class="k">exit</span> ITERATION
+                    <span class="k">if</span> ( <span class="k">.not.</span>(m&lt;<span class="n">2</span> <span class="k">.or.</span> del&lt;=<span class="n">2.0_wp</span>*delp) ) <span class="k">exit</span> ITERATION
+                    delp = del
+                    <span class="k">call</span> me%call_ode_f(Neq,me%dls1%tn,Y,Savf)
+                    me%dls1%nfe = me%dls1%nfe + <span class="n">1</span>
+                <span class="k">end</span> <span class="k">do</span> ITERATION
+                <span class="k">if</span> ( converged ) <span class="k">exit</span> CORRECTOR
+                <span class="c">! with an old Jacobian, try again with a new one</span>
+                <span class="k">if</span> ( <span class="k">.not.</span>failed <span class="k">.and.</span> me%dls1%miter/=<span class="n">0</span> <span class="k">.and.</span> me%dls1%jcur/=<span class="n">1</span> ) <span class="k">then</span>
+                    me%dls1%icf = <span class="n">1</span>
+                    me%dls1%ipup = me%dls1%miter
+                    <span class="k">cycle</span> CORRECTOR
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">if</span>
+            me%dls1%icf = <span class="n">2</span>
+            ncf = ncf + <span class="n">1</span>
+            me%dls1%rmax = <span class="n">2.0_wp</span>
+            me%dls1%tn = told
+            <span class="k">call</span> predict(me,Yh,Nyh,-<span class="n">1</span>)
+            <span class="k">if</span> ( me%dls1%ierpj&lt;<span class="n">0</span> <span class="k">.or.</span> me%dls1%iersl&lt;<span class="n">0</span> ) <span class="k">then</span>
+                me%dls1%kflag = -<span class="n">3</span>
+                <span class="k">exit</span> ATTEMPT
+            <span class="k">elseif</span> ( <span class="k">abs</span>(me%dls1%h)&lt;=me%dls1%hmin*<span class="n">1.00001_wp</span> ) <span class="k">then</span>
+                me%dls1%kflag = -<span class="n">2</span>
+                <span class="k">exit</span> ATTEMPT
+            <span class="k">elseif</span> ( ncf==me%dls1%mxncf ) <span class="k">then</span>
+                me%dls1%kflag = -<span class="n">2</span>
+                <span class="k">exit</span> ATTEMPT
+            <span class="k">end</span> <span class="k">if</span>
+            rh = <span class="n">0.25_wp</span>
+            me%dls1%ipup = me%dls1%miter
+            iredo = <span class="n">1</span>
+            rh = <span class="k">max</span>(rh,me%dls1%hmin/<span class="k">abs</span>(me%dls1%h))
+            <span class="k">call</span> rescale(me,STEP_LSODA,Yh,Nyh,rh)
+            <span class="k">cycle</span> ATTEMPT
+        <span class="k">end</span> <span class="k">do</span> CORRECTOR
+
+        <span class="c">!-----------------------------------------------------------------------</span>
+        <span class="c">!  The corrector has converged.  JCUR is set to 0</span>
+        <span class="c">!  to signal that the Jacobian involved may need updating later.</span>
+        <span class="c">!  The local error test is made.</span>
+        <span class="c">!-----------------------------------------------------------------------</span>
+        me%dls1%jcur = <span class="n">0</span>
+        <span class="k">if</span> ( m==<span class="n">0</span> ) dsm = del/me%dls1%tesco(<span class="n">2</span>,me%dls1%nq)
+        <span class="k">if</span> ( m&gt;<span class="n">0</span> ) dsm = dmnorm(me%dls1%n,Acor,Ewt)/me%dls1%tesco(<span class="n">2</span>,me%dls1%nq)
+        <span class="k">if</span> ( dsm&gt;<span class="n">1.0_wp</span> ) <span class="k">then</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="c">!  The error test failed.  KFLAG keeps track of multiple failures.</span>
+            <span class="c">!  Restore TN and the YH array to their previous values, and prepare</span>
+            <span class="c">!  to try the step again.  Compute the optimum step size for this or</span>
+            <span class="c">!  one lower order.  After 2 or more failures, H is forced to decrease</span>
+            <span class="c">!  by a factor of 0.2 or less.</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            me%dls1%kflag = me%dls1%kflag - <span class="n">1</span>
+            me%dls1%tn = told
+            <span class="k">call</span> predict(me,Yh,Nyh,-<span class="n">1</span>)
+            me%dls1%rmax = <span class="n">2.0_wp</span>
+            <span class="k">if</span> ( <span class="k">abs</span>(me%dls1%h)&lt;=me%dls1%hmin*<span class="n">1.00001_wp</span> ) <span class="k">then</span>
+                me%dls1%kflag = -<span class="n">1</span>
+                <span class="k">exit</span> ATTEMPT
+            <span class="k">elseif</span> ( me%dls1%kflag&lt;=-<span class="n">3</span> ) <span class="k">then</span>
+                <span class="c">!-----------------------------------------------------------------------</span>
+                <span class="c">!  Control reaches this section if 3 or more consecutive failures</span>
+                <span class="c">!  have occurred.  It is assumed that the elements of the YH array</span>
+                <span class="c">!  have accumulated errors of the wrong order.  The order is reduced</span>
+                <span class="c">!  by one, if possible.  Then H is reduced by a factor of 0.1 and</span>
+                <span class="c">!  the step is retried.  After a total of 7 consecutive failures,</span>
+                <span class="c">!  an exit is taken with KFLAG = -1.</span>
+                <span class="c">!  (In fact: the order is set to 1, and the exit is after 10.)</span>
+                <span class="c">!-----------------------------------------------------------------------</span>
+                <span class="k">if</span> ( me%dls1%kflag==-<span class="n">10</span> ) <span class="k">then</span>
+                    me%dls1%kflag = -<span class="n">1</span>
+                    <span class="k">exit</span> ATTEMPT
+                <span class="k">end</span> <span class="k">if</span>
+                rh = <span class="n">0.1_wp</span>
+                rh = <span class="k">max</span>(me%dls1%hmin/<span class="k">abs</span>(me%dls1%h),rh)
+                me%dls1%h = me%dls1%h*rh
+                <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                    Y(i) = Yh(i,<span class="n">1</span>)
+                <span class="k">end</span> <span class="k">do</span>
+                <span class="k">call</span> me%call_ode_f(Neq,me%dls1%tn,Y,Savf)
+                me%dls1%nfe = me%dls1%nfe + <span class="n">1</span>
+                <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                    Yh(i,<span class="n">2</span>) = me%dls1%h*Savf(i)
+                <span class="k">end</span> <span class="k">do</span>
+                me%dls1%ipup = me%dls1%miter
+                me%dls1%ialth = <span class="n">5</span>
+                <span class="k">if</span> ( me%dls1%nq/=<span class="n">1</span> ) <span class="k">then</span>
+                    me%dls1%nq = <span class="n">1</span>
+                    me%dls1%l = <span class="n">2</span>
+                    <span class="k">call</span> set_coefficients(me,STEP_LSODA,Nyh)
+                <span class="k">end</span> <span class="k">if</span>
+                <span class="k">cycle</span> ATTEMPT
+            <span class="k">end</span> <span class="k">if</span>
+            iredo = <span class="n">2</span>
+            rhup = <span class="n">0.0_wp</span>
+        <span class="k">else</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="c">!  After a successful step, update the YH array.</span>
+            <span class="c">!  Decrease ICOUNT by 1, and if it is -1, consider switching methods.</span>
+            <span class="c">!  If a method switch is made, reset various parameters,</span>
+            <span class="c">!  rescale the YH array, and exit.  If there is no switch,</span>
+            <span class="c">!  consider changing H if IALTH = 1.  Otherwise decrease IALTH by 1.</span>
+            <span class="c">!  If IALTH is then 1 and NQ .lt. MAXORD, then ACOR is saved for</span>
+            <span class="c">!  use in a possible order increase on the next step.</span>
+            <span class="c">!  If a change in H is considered, an increase or decrease in order</span>
+            <span class="c">!  by one is considered also.  A change in H is made only if it is by a</span>
+            <span class="c">!  factor of at least 1.1.  If not, IALTH is set to 3 to prevent</span>
+            <span class="c">!  testing for that many steps.</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            me%dls1%kflag = <span class="n">0</span>
+            iredo = <span class="n">0</span>
+            me%dls1%nst = me%dls1%nst + <span class="n">1</span>
+            me%dls1%hu = me%dls1%h
+            me%dls1%nqu = me%dls1%nq
+            me%dlsa%mused = me%dls1%meth
+            <span class="k">do</span> j = <span class="n">1</span>, me%dls1%l
+                <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                    Yh(i,j) = Yh(i,j) + me%dls1%el(j)*Acor(i)
+                <span class="k">end</span> <span class="k">do</span>
+            <span class="k">end</span> <span class="k">do</span>
+            me%dlsa%icount = me%dlsa%icount - <span class="n">1</span>
+            <span class="k">if</span> ( me%dlsa%icount&lt;<span class="n">0</span> ) <span class="k">then</span>
+                <span class="k">if</span> ( switch_method() ) <span class="k">then</span>
+                    rh = <span class="k">max</span>(rh,me%dls1%hmin/<span class="k">abs</span>(me%dls1%h))
+                    <span class="k">call</span> rescale(me,STEP_LSODA,Yh,Nyh,rh)
+                    me%dls1%rmax = <span class="n">10.0_wp</span>   <span class="c">! (IREDO = 0)</span>
+                    <span class="k">call</span> finish(me,STEP_LSODA,Acor)
+                    <span class="k">return</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">if</span>
+            me%dls1%ialth = me%dls1%ialth - <span class="n">1</span>
+            <span class="k">if</span> ( me%dls1%ialth/=<span class="n">0</span> ) <span class="k">then</span>
+                <span class="k">if</span> ( me%dls1%ialth&lt;=<span class="n">1</span> ) <span class="k">then</span>
+                    <span class="k">if</span> ( me%dls1%l/=me%dls1%lmax ) <span class="k">then</span>
+                        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                            Yh(i,me%dls1%lmax) = Acor(i)
+                        <span class="k">end</span> <span class="k">do</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                <span class="k">end</span> <span class="k">if</span>
+                <span class="k">call</span> finish(me,STEP_LSODA,Acor)
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="c">! RHUP is computed for an order increase, if allowed</span>
+            rhup = <span class="n">0.0_wp</span>
+            <span class="k">if</span> ( me%dls1%l/=me%dls1%lmax ) <span class="k">then</span>
+                <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                    Savf(i) = Acor(i) - Yh(i,me%dls1%lmax)
+                <span class="k">end</span> <span class="k">do</span>
+                dup = dmnorm(me%dls1%n,Savf,Ewt)/me%dls1%tesco(<span class="n">3</span>,me%dls1%nq)
+                exup = <span class="n">1.0_wp</span>/(me%dls1%l+<span class="n">1</span>)
+                rhup = <span class="n">1.0_wp</span>/(<span class="n">1.4_wp</span>*dup**exup+<span class="n">0.0000014_wp</span>)
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">end</span> <span class="k">if</span>
+
+        <span class="c">!-----------------------------------------------------------------------</span>
+        <span class="c">!  Regardless of the success or failure of the step, factors</span>
+        <span class="c">!  RHDN, RHSM, and RHUP are computed, by which H could be multiplied</span>
+        <span class="c">!  at order NQ - 1, order NQ, or order NQ + 1, respectively.</span>
+        <span class="c">!  In the case of failure, RHUP = 0.0 to avoid an order increase.</span>
+        <span class="c">!  The largest of these is determined and the new order chosen</span>
+        <span class="c">!  accordingly.  If the order is to be increased, we compute one</span>
+        <span class="c">!  additional scaled derivative.</span>
+        <span class="c">!-----------------------------------------------------------------------</span>
+        <span class="k">if</span> ( <span class="k">.not.</span>new_order_and_step(me,STEP_LSODA,Yh,Nyh,Ewt,Acor,dsm,rhup,rh) ) <span class="k">then</span>
+            <span class="k">call</span> finish(me,STEP_LSODA,Acor)
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">if</span> ( iredo==<span class="n">0</span> ) <span class="k">then</span>   <span class="c">! (after a successful step)</span>
+            me%dls1%rmax = <span class="n">10.0_wp</span>
+            <span class="k">call</span> finish(me,STEP_LSODA,Acor)
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span> <span class="k">do</span> ATTEMPT
+
+    <span class="c">! failure exit (KFLAG &lt; 0)</span>
+    me%dls1%hold = me%dls1%h
+    me%dls1%jstart = <span class="n">1</span>
+
+<span class="k">contains</span>
+
+    <span class="k">logical</span> <span class="k">function</span> switch_method() <span class="k">result</span>(switch)
+        <span class="d">!! Consider switching methods (every 20 steps).  If a switch is made,</span>
+        <span class="d">!! set the new method, order and RH (YH still to be rescaled).</span>
+        <span class="d">!!</span>
+        <span class="d">!! Nonstiff (Adams) to stiff (BDF): RH1 is the ratio of new to old H</span>
+        <span class="d">!! for the current (Adams) method at order NQ (limited by stability,</span>
+        <span class="d">!! with PDLAST), and RH2 for BDF at order min(NQ, MXORDS).  Switch if</span>
+        <span class="d">!! RH2 .ge. RATIO*RH1, or if the step size was limited by stability</span>
+        <span class="d">!! (IRFLAG = 1) and the error is near roundoff.</span>
+        <span class="d">!! Stiff (BDF) to nonstiff (Adams): the same, with the roles exchanged</span>
+        <span class="d">!! (switch if RH1*RATIO .ge. 5*RH2), only if the error is above roundoff.</span>
+        <span class="k">real</span>(wp) :: alpha, dm1, dm2, exm1, exm2, exsm, rh1, rh1it, rh2
+        <span class="k">integer</span>  :: lm1, lm1p1, lm2, lm2p1, nqm1, nqm2
+        switch = <span class="k">.false.</span>
+        <span class="k">if</span> ( me%dls1%meth==<span class="n">2</span> ) <span class="k">then</span>
+            <span class="c">! the current method is BDF: consider switching to Adams</span>
+            exsm = <span class="n">1.0_wp</span>/me%dls1%l
+            <span class="k">if</span> ( me%dlsa%mxordn&gt;=me%dls1%nq ) <span class="k">then</span>
+                dm1 = dsm*(me%dlsa%cm2(me%dls1%nq)/me%dlsa%cm1(me%dls1%nq))
+                rh1 = <span class="n">1.0_wp</span>/(<span class="n">1.2_wp</span>*dm1**exsm+<span class="n">0.0000012_wp</span>)
+                nqm1 = me%dls1%nq
+                exm1 = exsm
+            <span class="k">else</span>
+                nqm1 = me%dlsa%mxordn
+                lm1 = me%dlsa%mxordn + <span class="n">1</span>
+                exm1 = <span class="n">1.0_wp</span>/lm1
+                lm1p1 = lm1 + <span class="n">1</span>
+                dm1 = dmnorm(me%dls1%n,Yh(<span class="n">1</span>,lm1p1),Ewt)/me%dlsa%cm1(me%dlsa%mxordn)
+                rh1 = <span class="n">1.0_wp</span>/(<span class="n">1.2_wp</span>*dm1**exm1+<span class="n">0.0000012_wp</span>)
+            <span class="k">end</span> <span class="k">if</span>
+            rh1it = <span class="n">2.0_wp</span>*rh1
+            pdh = me%dlsa%pdnorm*<span class="k">abs</span>(me%dls1%h)
+            <span class="k">if</span> ( pdh*rh1&gt;<span class="n">0.00001_wp</span> ) rh1it = sm1(nqm1)/pdh
+            rh1 = <span class="k">min</span>(rh1,rh1it)
+            rh2 = <span class="n">1.0_wp</span>/(<span class="n">1.2_wp</span>*dsm**exsm+<span class="n">0.0000012_wp</span>)
+            <span class="k">if</span> ( rh1*me%dlsa%ratio&gt;=<span class="n">5.0_wp</span>*rh2 ) <span class="k">then</span>
+                alpha = <span class="k">max</span>(<span class="n">0.001_wp</span>,rh1)
+                dm1 = (alpha**exm1)*dm1
+                <span class="k">if</span> ( dm1&gt;<span class="n">1000.0_wp</span>*me%dls1%uround*pnorm ) <span class="k">then</span>
+                    rh = rh1
+                    me%dlsa%icount = <span class="n">20</span>
+                    me%dls1%meth = <span class="n">1</span>
+                    me%dls1%miter = <span class="n">0</span>
+                    me%dlsa%pdlast = <span class="n">0.0_wp</span>
+                    me%dls1%nq = nqm1
+                    me%dls1%l = me%dls1%nq + <span class="n">1</span>
+                    switch = <span class="k">.true.</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">elseif</span> ( me%dls1%nq&lt;=<span class="n">5</span> ) <span class="k">then</span>
+            <span class="c">! the current method is Adams: consider switching to BDF</span>
+            <span class="k">if</span> ( dsm&gt;<span class="n">100.0_wp</span>*pnorm*me%dls1%uround <span class="k">.and.</span> me%dlsa%pdest/=<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                exsm = <span class="n">1.0_wp</span>/me%dls1%l
+                rh1 = <span class="n">1.0_wp</span>/(<span class="n">1.2_wp</span>*dsm**exsm+<span class="n">0.0000012_wp</span>)
+                rh1it = <span class="n">2.0_wp</span>*rh1
+                pdh = me%dlsa%pdlast*<span class="k">abs</span>(me%dls1%h)
+                <span class="k">if</span> ( pdh*rh1&gt;<span class="n">0.00001_wp</span> ) rh1it = sm1(me%dls1%nq)/pdh
+                rh1 = <span class="k">min</span>(rh1,rh1it)
+                <span class="k">if</span> ( me%dls1%nq&lt;=me%dlsa%mxords ) <span class="k">then</span>
+                    dm2 = dsm*(me%dlsa%cm1(me%dls1%nq)/me%dlsa%cm2(me%dls1%nq))
+                    rh2 = <span class="n">1.0_wp</span>/(<span class="n">1.2_wp</span>*dm2**exsm+<span class="n">0.0000012_wp</span>)
+                    nqm2 = me%dls1%nq
+                <span class="k">else</span>
+                    nqm2 = me%dlsa%mxords
+                    lm2 = me%dlsa%mxords + <span class="n">1</span>
+                    exm2 = <span class="n">1.0_wp</span>/lm2
+                    lm2p1 = lm2 + <span class="n">1</span>
+                    dm2 = dmnorm(me%dls1%n,Yh(<span class="n">1</span>,lm2p1),Ewt)/me%dlsa%cm2(me%dlsa%mxords)
+                    rh2 = <span class="n">1.0_wp</span>/(<span class="n">1.2_wp</span>*dm2**exm2+<span class="n">0.0000012_wp</span>)
+                <span class="k">end</span> <span class="k">if</span>
+                <span class="k">if</span> ( rh2&lt;me%dlsa%ratio*rh1 ) <span class="k">return</span>
+            <span class="k">else</span>
+                <span class="k">if</span> ( me%dlsa%irflag==<span class="n">0</span> ) <span class="k">return</span>
+                rh2 = <span class="n">2.0_wp</span>
+                nqm2 = <span class="k">min</span>(me%dls1%nq,me%dlsa%mxords)
+            <span class="k">end</span> <span class="k">if</span>
+            rh = rh2
+            me%dlsa%icount = <span class="n">20</span>
+            me%dls1%meth = <span class="n">2</span>
+            me%dls1%miter = me%dlsa%jtyp
+            me%dlsa%pdlast = <span class="n">0.0_wp</span>
+            me%dls1%nq = nqm2
+            me%dls1%l = me%dls1%nq + <span class="n">1</span>
+            switch = <span class="k">.true.</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span> <span class="k">function</span> switch_method
+
+<span class="k">end</span> <span class="k">subroutine</span> dstoda</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

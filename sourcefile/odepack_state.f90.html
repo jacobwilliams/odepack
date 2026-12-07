@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack_state.f90 &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a class="here" href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4><a href="../lists/files.html">Source Files</a></h4><ul data-list="files"></ul>
+<h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<h1><span class="kind">file</span>odepack_state.f90</h1>
+<h2 id="contents">Contents</h2>
+<div class="item" id="module-odepack_state"><h3><a href="../module/odepack_state.html">odepack_state</a><span class="attr attr-private">private</span></h3>
+<p>The internal state of the solvers (formerly COMMON blocks), and the
+routines that save and restore it (DSRC*).</p>
+</div>
+<h2 id="files-this-one-depends-on">Files this one depends on</h2>
+<div class="graph"><svg width="474pt" height="49pt"
+ viewBox="0 0 474 49" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 44.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_state.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="345.1" y="-40.6" width="120.6" height="21.6"/><text x="405.4" y="-25.1">odepack_state.f90</text></a><a href="../sourcefile/odepack_kinds.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="0" y="-40.6" width="127.1" height="21.6"/><text x="63.6" y="-25.1">odepack_kinds.F90</text></a><path d="M344.1,-30.5C332.5,-30.6 320.4,-30.7 309.1,-30.8 244.2,-31.1 228,-31.1 163.1,-30.8 154.3,-30.8 145,-30.7 135.8,-30.6"/><polygon fill="#8a93a5" points="135.9,-28.2 128.9,-30.5 135.9,-33.1"/><a href="../sourcefile/odepack_callbacks.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="163.1" y="-21.6" width="145.9" height="21.6"/><text x="236.1" y="-6.1">odepack_callbacks.f90</text></a><path d="M344.5,-23C335.8,-22 326.7,-21 317.7,-20"/><polygon fill="#8a93a5" points="318.2,-17.5 311,-19.2 317.7,-22.4"/><path d="M162.8,-18.9C153.9,-19.8 144.8,-20.9 136,-21.8"/><polygon fill="#8a93a5" points="135.8,-19.4 129.1,-22.6 136.3,-24.3"/></g>
+</svg>
+</div>
+<h2 id="files-that-depend-on-this-one">Files that depend on this one</h2>
+<div class="graph"><svg width="1526pt" height="484pt"
+ viewBox="0 0 1526 484" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 479.5)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_state.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-147.6" width="120.6" height="21.6"/><text x="60.3" y="-132.1">odepack_state.f90</text></a><a href="../sourcefile/odepack.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1409.9" y="-327.6" width="85.2" height="21.6"/><text x="1452.5" y="-312.1">odepack.f90</text></a><path d="M1284.8,-413.8C1235.1,-424.3 1233.3,-455.4 1184.1,-467.8 1125.8,-482.4 1108.9,-471.8 1049,-467.8 1002.6,-464.7 991.6,-449.8 945.3,-453.8"/><a href="../sourcefile/odepack_core.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="503.9" y="-234.6" width="117.8" height="21.6"/><text x="562.8" y="-219.1">odepack_core.f90</text></a><path d="M1440,-327.9C1414.8,-351.2 1351.7,-403.8 1286.8,-413.8"/><path d="M1284.8,-413.8C1223.4,-423.2 1238.9,-346 1184.1,-316.8 1140.5,-293.6 798.5,-231 749.7,-223.8"/><path d="M747.7,-223.8C709,-218.2 665.4,-218 630.3,-219.2"/><polygon fill="#8a93a5" points="630.4,-216.8 623.6,-219.5 630.6,-221.7"/><a href="../sourcefile/odepack_drivers.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1220.1" y="-308.6" width="131.5" height="21.6"/><text x="1285.8" y="-293.1">odepack_drivers.f90</text></a><path d="M1409.5,-311.9C1394.5,-310.2 1377,-308.2 1360,-306.2"/><polygon fill="#8a93a5" points="1360.5,-303.8 1353.3,-305.4 1360,-308.7"/><path d="M403.7,-301.8C320.7,-310.4 306.2,-416.1 232.1,-377.8"/><path d="M230.1,-377.8C137.2,-329.8 84.9,-204.4 67.7,-156.1"/><polygon fill="#8a93a5" points="70.1,-155.5 65.5,-149.7 65.5,-157.2"/><a href="../sourcefile/odepack_interfaces.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="156.6" y="-147.6" width="148.8" height="21.6"/><text x="231.1" y="-132.1">odepack_interfaces.f90</text></a><path d="M548.2,-234.8C522.4,-254.9 463.5,-295.8 405.7,-301.8"/><path d="M403.7,-301.8C319.9,-310.5 260.7,-200.7 240.1,-155.6"/><polygon fill="#8a93a5" points="242.4,-154.8 237.3,-149.4 237.9,-156.8"/><a href="../sourcefile/odepack_krylov.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="341.5" y="-234.6" width="126.4" height="21.6"/><text x="404.7" y="-219.1">odepack_krylov.f90</text></a><path d="M503.6,-223.8C494.8,-223.8 485.6,-223.8 476.6,-223.8"/><polygon fill="#8a93a5" points="476.8,-221.3 469.8,-223.8 476.8,-226.2"/><a href="../sourcefile/odepack_dlsoda.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="878.9" y="-385.6" width="130.8" height="21.6"/><text x="944.3" y="-370.1">odepack_dlsoda.f90</text></a><path d="M901.5,-386.1C892.9,-388.7 883.9,-391.6 875.7,-394.8 817.9,-416.7 811.2,-447.7 749.7,-453.8"/><path d="M747.7,-453.8C666.3,-461.9 644.6,-441.7 563.8,-453.8"/><path d="M878.8,-383.6C840.7,-386.9 791.9,-387.7 749.7,-377.8"/><path d="M747.7,-377.8C707.3,-368.3 691.7,-377.3 657.6,-353.8 615.7,-324.9 585.8,-270.9 572.1,-242.4"/><polygon fill="#8a93a5" points="574.3,-241.5 569.2,-236.2 569.9,-243.6"/><a href="../sourcefile/odepack_driver_common.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="657.6" y="-273.6" width="182" height="21.6"/><text x="748.7" y="-258.1">odepack_driver_common.f90</text></a><path d="M924,-363.6C889.2,-343.5 815.6,-300.9 776.1,-278.1"/><polygon fill="#8a93a5" points="777.7,-276.2 770.5,-274.8 775.3,-280.4"/><path d="M747.7,-377.8C666.4,-358.7 647,-346.4 563.8,-339.8"/><a href="../sourcefile/odepack_dlsodar.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1049" y="-425.6" width="135.1" height="21.6"/><text x="1116.5" y="-410.1">odepack_dlsodar.f90</text></a><path d="M1079.8,-426C1045.7,-436.1 992.6,-449.8 945.3,-453.8"/><path d="M1067.6,-403.5C1047,-398.7 1022.7,-393 1001.2,-387.9"/><polygon fill="#8a93a5" points="1002,-385.6 994.6,-386.4 1000.8,-390.3"/><a href="../sourcefile/odepack_dlsode.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="878.9" y="-425.6" width="130.8" height="21.6"/><text x="944.3" y="-410.1">odepack_dlsode.f90</text></a><path d="M900.2,-426C861.2,-435.6 802,-448.6 749.7,-453.8"/><path d="M878.8,-422.8C840.7,-425.6 791.8,-425.9 749.7,-415.8"/><path d="M747.7,-415.8C707.4,-406.1 690.2,-417.4 657.6,-391.8 631.4,-371.1 637.9,-355 621.6,-325.8 605.4,-296.6 586.2,-262.9 574.5,-242.4"/><polygon fill="#8a93a5" points="576.6,-241.2 571,-236.4 572.4,-243.7"/><path d="M889.9,-403.5C884.8,-401.2 879.9,-398.3 875.7,-394.8 849,-372.8 862.5,-351.8 839.7,-325.8 822.3,-306 797.6,-289.3 778.5,-278.1"/><polygon fill="#8a93a5" points="779.8,-276 772.5,-274.6 777.3,-280.2"/><path d="M747.7,-415.8C569.5,-373 489.6,-452.7 341.5,-344.8 275.7,-296.9 246,-197.4 236.1,-155.8"/><polygon fill="#8a93a5" points="238.5,-155.3 234.6,-149.1 233.7,-156.4"/><a href="../sourcefile/odepack_dlsodes.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="875.7" y="-313.6" width="137.3" height="21.6"/><text x="944.3" y="-298.1">odepack_dlsodes.f90</text></a><path d="M747.7,-339.8C707.5,-349.7 692.3,-341.1 657.6,-363.8 636.2,-377.8 639.9,-390.8 621.6,-408.8 598.4,-431.7 596,-448.9 563.8,-453.8"/><path d="M561.8,-453.8C493.2,-464.1 474.6,-461.7 405.7,-453.8"/><path d="M904.4,-291.5C894.7,-287.9 884.5,-283.3 875.7,-277.8 856.8,-265.9 859.4,-253.3 839.7,-242.8 803.6,-223.5 790.1,-229.8 749.7,-223.8"/><path d="M888.9,-291.5C865,-286.6 837,-280.8 812.3,-275.7"/><polygon fill="#8a93a5" points="812.9,-273.3 805.5,-274.3 811.9,-278.1"/><path d="M875.3,-313.9C838,-320.5 791,-329.6 749.7,-339.8"/><path d="M747.7,-339.8C668.3,-359.4 645.4,-343.9 563.8,-339.8"/><path d="M561.8,-339.8C463.4,-334.8 424.6,-368.5 341.5,-315.8 281.4,-277.7 249.3,-193.6 237.5,-155.8"/><polygon fill="#8a93a5" points="239.9,-155.5 235.6,-149.5 235.3,-156.9"/><a href="../sourcefile/odepack_dlsodi.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="881.1" y="-235.6" width="126.4" height="21.6"/><text x="944.3" y="-220.1">odepack_dlsodi.f90</text></a><path d="M926.8,-235.9C906.9,-248.9 872.2,-270.1 839.7,-282.8 762.2,-312.9 732.6,-289.9 657.6,-325.8 639.4,-334.5 638.9,-343.2 621.6,-353.8 531.3,-408.8 511,-463.1 405.7,-453.8"/><path d="M403.7,-453.8C320.8,-444.3 307.3,-413.9 232.1,-377.8"/><path d="M747.7,-185.8C696.6,-183.3 639.2,-198.1 602.3,-209.9"/><polygon fill="#8a93a5" points="601.6,-207.6 595.7,-212.1 603.1,-212.2"/><path d="M885.7,-236.1C863.6,-240.4 838.2,-245.4 815.3,-249.9"/><polygon fill="#8a93a5" points="814.9,-247.5 808.5,-251.2 815.8,-252.3"/><path d="M905.2,-213.6C866.4,-203 804.5,-188.5 749.7,-185.8"/><path d="M747.7,-185.8C666,-181.8 645.1,-176.8 563.8,-184.8"/><a href="../sourcefile/odepack_dlsodis.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1050" y="-347.6" width="132.9" height="21.6"/><text x="1116.5" y="-332.1">odepack_dlsodis.f90</text></a><path d="M1101.8,-347.9C1088.1,-359.2 1066.4,-377.6 1049,-394.8 1031.9,-411.6 1033.3,-422.2 1013,-434.8 986.4,-451.3 976.4,-451.1 945.3,-453.8"/><path d="M943.3,-453.8C857.6,-461.1 835.3,-445.3 749.7,-453.8"/><path d="M1059.3,-325.5C1043.4,-322.4 1026,-318.9 1009.7,-315.6"/><polygon fill="#8a93a5" points="1010.6,-313.3 1003.2,-314.3 1009.6,-318.1"/><a href="../sourcefile/odepack_dlsodkr.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1049.3" y="-42.6" width="134.4" height="21.6"/><text x="1116.5" y="-27.1">odepack_dlsodkr.f90</text></a><path d="M1049.2,-34C1017.7,-34.5 979.5,-34.2 945.3,-31.8"/><a href="../sourcefile/odepack_dlsodpk.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="875.7" y="-81.6" width="137.3" height="21.6"/><text x="944.3" y="-66.1">odepack_dlsodpk.f90</text></a><path d="M1066.3,-43.1C1046.3,-47.6 1023.2,-52.9 1002.5,-57.7"/><polygon fill="#8a93a5" points="1002.2,-55.2 995.9,-59.2 1003.3,-60"/><path d="M875.6,-63.6C838,-61.4 790.7,-61.9 749.7,-71.8"/><path d="M747.7,-71.8C597.3,-108 560.3,-131.4 405.7,-136.8"/><path d="M403.7,-136.8C325.5,-137.2 310.3,-98.4 232.1,-97.8"/><path d="M747.7,-71.8C700.4,-83.2 690.3,-97.8 657.6,-133.8 635.4,-158.2 646.1,-176.6 621.6,-198.8 617.4,-202.6 612.6,-205.9 607.5,-208.7"/><polygon fill="#8a93a5" points="606.4,-206.5 601.3,-211.8 608.6,-210.9"/><path d="M927.3,-82.1C912,-93.5 889.5,-112.5 875.7,-133.8 849,-174.8 875.3,-204.3 839.7,-237.8 835.4,-241.8 830.5,-245.2 825.2,-248.1"/><polygon fill="#8a93a5" points="824.5,-245.7 819.2,-251 826.6,-250.1"/><path d="M403.7,-136.8C374.4,-137.8 342.3,-138 313.9,-137.9"/><polygon fill="#8a93a5" points="314.1,-135.5 307.1,-137.9 314.1,-140.4"/><a href="../sourcefile/odepack_dlsoibt.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1051.5" y="-158.6" width="130" height="21.6"/><text x="1116.5" y="-143.1">odepack_dlsoibt.f90</text></a><path d="M1106.9,-136.7C1090.7,-116.5 1053.7,-73.9 1013,-50.8 985.8,-35.4 976.5,-34 945.3,-31.8"/><path d="M943.3,-147.8C857.3,-143.6 834.1,-131.2 749.7,-147.8"/><path d="M1083.4,-159.1C1072.4,-163.1 1060,-167.9 1049,-172.8 1023,-184.1 994.2,-198.8 973.5,-209.6"/><polygon fill="#8a93a5" points="972.4,-207.4 967.4,-212.9 974.7,-211.7"/><path d="M1051.2,-149.2C1019.4,-149.6 980.3,-149.5 945.3,-147.8"/><path d="M943.3,-147.8C896.9,-145.5 886.1,-136.9 839.7,-133.8 759,-128.3 736.1,-113.8 657.6,-133.8 611.6,-145.5 611,-180.1 563.8,-184.8"/><path d="M561.8,-184.8C460.2,-192.3 342.5,-166.8 278.8,-150.1"/><polygon fill="#8a93a5" points="279.8,-147.8 272.4,-148.4 278.5,-152.6"/><path d="M704.5,-274C584.3,-305 253.4,-388.8 232.1,-377.8"/><path d="M694.5,-251.5C672.7,-246.9 647.5,-241.5 625,-236.8"/><polygon fill="#8a93a5" points="625.7,-234.4 618.3,-235.3 624.7,-239.2"/><path d="M1115.5,-453.8C1043.6,-477.3 1020.7,-447.4 945.3,-453.8"/><path d="M1274,-286.5C1249.3,-261.7 1185.3,-203.1 1117.5,-186.8"/><path d="M1115.5,-186.8C1011.3,-161.6 982.2,-173.2 875.7,-161.8 819.7,-155.7 805,-136.9 749.7,-147.8"/><path d="M1270.4,-309.1C1251.8,-323.1 1217.5,-346.3 1184.1,-356.8 1130.3,-373.5 1066.7,-377.6 1018.6,-377.7"/><polygon fill="#8a93a5" points="1018.6,-375.3 1011.6,-377.7 1018.6,-380.2"/><path d="M1275.3,-308.9C1258.6,-327.8 1222,-366.5 1184.1,-389.8 1177.5,-393.8 1170.2,-397.3 1162.8,-400.4"/><polygon fill="#8a93a5" points="1162,-398.1 1156.3,-403 1163.8,-402.7"/><path d="M1277.9,-309C1259.5,-338.5 1209.1,-417.3 1184.1,-434.8 1158.8,-452.3 1146.7,-444.2 1117.5,-453.8"/><path d="M1115.5,-453.8C1091.5,-461.6 1026.9,-442.8 984.5,-428.7"/><polygon fill="#8a93a5" points="985.5,-426.4 978.1,-426.5 983.9,-431.1"/><path d="M1219.7,-298.7C1163.2,-299.6 1081.2,-300.8 1021.6,-301.7"/><polygon fill="#8a93a5" points="1021.8,-299.2 1014.9,-301.8 1021.9,-304.1"/><path d="M1115.5,-186.8C1091.5,-181 1029.1,-198 986.9,-211.1"/><polygon fill="#8a93a5" points="986.4,-208.7 980.4,-213.1 987.9,-213.3"/><path d="M1236.4,-309.1C1216.9,-313.6 1194.3,-318.9 1174,-323.6"/><polygon fill="#8a93a5" points="1173.5,-321.2 1167.3,-325.2 1174.6,-326"/><path d="M1280.8,-286.8C1264.3,-241.9 1202.1,-74.2 1184.1,-56.8 1180,-52.9 1175.3,-49.5 1170.2,-46.7"/><polygon fill="#8a93a5" points="1171.4,-44.6 1164,-43.7 1169.2,-49"/><path d="M1281.6,-286.6C1272.1,-255.9 1241.5,-170.1 1184.1,-127.8 1137,-93.1 1071.9,-79.2 1021.5,-73.8"/><polygon fill="#8a93a5" points="1022,-71.4 1014.8,-73.1 1021.5,-76.3"/><path d="M1278.7,-286.8C1264.9,-262.8 1229,-205.3 1184.1,-172.8 1178.4,-168.7 1172.1,-165.2 1165.6,-162.3"/><polygon fill="#8a93a5" points="1166.8,-160.1 1159.4,-159.6 1164.9,-164.6"/><path d="M156.5,-136.8C147.7,-136.8 138.6,-136.8 129.8,-136.8"/><polygon fill="#8a93a5" points="130,-134.3 123,-136.8 130,-139.2"/><path d="M394.2,-212.8C371.8,-186.8 316.4,-123.4 305.5,-116.8 276.6,-99.4 265.8,-98.1 232.1,-97.8"/><path d="M373.3,-212.5C363,-208.4 351.6,-203.7 341.5,-198.8 311.9,-184.5 279.4,-165.7 257.5,-152.5"/><polygon fill="#8a93a5" points="258.8,-150.4 251.5,-148.9 256.3,-154.6"/><a href="../sourcefile/odepack_legacy.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1387.5" y="-213.6" width="130" height="21.6"/><text x="1452.5" y="-198.1">odepack_legacy.f90</text></a><path d="M1434.2,-191.7C1404.7,-173.1 1342.5,-135.1 1286.8,-108.8"/><path d="M1284.8,-108.8C1228.6,-82.2 1241.7,-35 1184.1,-11.8 1128.4,10.7 1108.7,-6.1 1049,-11.8 1002.3,-16.2 992.1,-35.1 945.3,-31.8"/><path d="M943.3,-31.8C627,-5.1 549.5,-100.4 232.1,-97.8"/><path d="M230.1,-97.8C184,-96.3 132.6,-110.6 98.8,-122.3"/><polygon fill="#8a93a5" points="98.2,-119.9 92.5,-124.5 99.9,-124.5"/><path d="M1284.8,-108.8C1176,-60 866.2,-122.8 749.7,-147.8"/><path d="M747.7,-147.8C707.2,-156.4 694.9,-153.7 657.6,-171.8 639.6,-180.5 638.9,-188.7 621.6,-198.8 615.2,-202.5 608,-206.1 601,-209.2"/><polygon fill="#8a93a5" points="600.4,-206.8 594.9,-211.9 602.3,-211.3"/><path d="M1432,-214C1402.5,-231 1346.6,-263.3 1313.4,-282.4"/><polygon fill="#8a93a5" points="1312.5,-280.1 1307.6,-285.8 1314.9,-284.4"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<pre class="source"><code><a class="ln" id="ln-1" href="#ln-1"></a><span class="d">!&gt; The internal state of the solvers (formerly COMMON blocks), and the</span>
+<a class="ln" id="ln-2" href="#ln-2"></a><span class="d">!! routines that save and restore it (DSRC*).</span>
+<a class="ln" id="ln-3" href="#ln-3"></a><span class="k">module</span> odepack_state
+<a class="ln" id="ln-4" href="#ln-4"></a><span class="k">use</span>, <span class="k">intrinsic</span> :: iso_fortran_env, <span class="k">only</span>: output_unit
+<a class="ln" id="ln-5" href="#ln-5"></a><span class="k">use</span> odepack_kinds, <span class="k">only</span>: wp
+<a class="ln" id="ln-6" href="#ln-6"></a><span class="k">use</span> odepack_callbacks
+<a class="ln" id="ln-7" href="#ln-7"></a><span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-8" href="#ln-8"></a><span class="k">private</span>
+<a class="ln" id="ln-9" href="#ln-9"></a><span class="k">type</span> dls002
+<a class="ln" id="ln-10" href="#ln-10"></a>    <span class="k">real</span>(wp) :: stifr = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-11" href="#ln-11"></a>    <span class="k">integer</span>  :: newt = <span class="n">0</span>, nsfi = <span class="n">0</span>, nslj = <span class="n">0</span>, njev = <span class="n">0</span>
+<a class="ln" id="ln-12" href="#ln-12"></a><span class="k">end</span> <span class="k">type</span> dls002
+<a class="ln" id="ln-13" href="#ln-13"></a>
+<a class="ln" id="ln-14" href="#ln-14"></a><span class="k">type</span> dlss01
+<a class="ln" id="ln-15" href="#ln-15"></a>    <span class="k">real</span>(wp) :: con0 = <span class="n">0.0_wp</span>, conmin = <span class="n">0.0_wp</span>, ccmxj = <span class="n">0.0_wp</span>, psmall = <span class="n">0.0_wp</span>, rbig = <span class="n">0.0_wp</span>, seth = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-16" href="#ln-16"></a>    <span class="k">integer</span>  :: iplost = <span class="n">0</span>, iesp = <span class="n">0</span>, istatc = <span class="n">0</span>, iys = <span class="n">0</span>, iba = <span class="n">0</span>, ibian = <span class="n">0</span>, ibjan = <span class="n">0</span>, ibjgp = <span class="n">0</span>, ipian = <span class="n">0</span>, ipjan = <span class="n">0</span>, &amp;
+<a class="ln" id="ln-17" href="#ln-17"></a>                ipjgp = <span class="n">0</span>, ipigp = <span class="n">0</span>, ipr = <span class="n">0</span>, ipc = <span class="n">0</span>, ipic = <span class="n">0</span>, ipisp = <span class="n">0</span>, iprsp = <span class="n">0</span>
+<a class="ln" id="ln-18" href="#ln-18"></a>    <span class="k">integer</span>  :: ipa = <span class="n">0</span>, lenyh = <span class="n">0</span>, lenyhm = <span class="n">0</span>, lenwk = <span class="n">0</span>, lreq = <span class="n">0</span>, lrat = <span class="n">0</span>, lrest = <span class="n">0</span>, lwmin = <span class="n">0</span>, moss = <span class="n">0</span>, msbj = <span class="n">0</span>, &amp;
+<a class="ln" id="ln-19" href="#ln-19"></a>                nslj = <span class="n">0</span>, ngp = <span class="n">0</span>, nlu = <span class="n">0</span>, nnz = <span class="n">0</span>, nsp = <span class="n">0</span>, nzl = <span class="n">0</span>, nzu = <span class="n">0</span>
+<a class="ln" id="ln-20" href="#ln-20"></a>    <span class="d">!&gt; The integer work space of the sparse solvers (DLSODES, DLSODIS): their</span>
+<a class="ln" id="ln-21" href="#ln-21"></a>    <span class="d">!! IWK, which the original code kept in RWORK(LWM:) (LRAT integers per</span>
+<a class="ln" id="ln-22" href="#ln-22"></a>    <span class="d">!! real). It has the same layout: integer k of the original's view of</span>
+<a class="ln" id="ln-23" href="#ln-23"></a>    <span class="d">!! RWORK(LWM:) is iwk(k).</span>
+<a class="ln" id="ln-24" href="#ln-24"></a>    <span class="k">integer</span>, <span class="k">allocatable</span> :: iwk(:)
+<a class="ln" id="ln-25" href="#ln-25"></a>    <span class="k">integer</span>, <span class="k">allocatable</span> :: iwk_sav(:)   <span class="d">!! (a copy saved by DSRCMS)</span>
+<a class="ln" id="ln-26" href="#ln-26"></a><span class="k">end</span> <span class="k">type</span> dlss01
+<a class="ln" id="ln-27" href="#ln-27"></a>
+<a class="ln" id="ln-28" href="#ln-28"></a><span class="k">type</span> dlsa01
+<a class="ln" id="ln-29" href="#ln-29"></a>    <span class="k">real</span>(wp) :: tsw = <span class="n">0.0_wp</span>, cm1(<span class="n">12</span>) = <span class="n">0.0_wp</span>, cm2(<span class="n">5</span>) = <span class="n">0.0_wp</span>, pdest = <span class="n">0.0_wp</span>, pdlast = <span class="n">0.0_wp</span>, ratio = <span class="n">0.0_wp</span>, pdnorm = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-30" href="#ln-30"></a>    <span class="k">integer</span>  :: insufr = <span class="n">0</span>, insufi = <span class="n">0</span>, ixpr = <span class="n">0</span>, icount = <span class="n">0</span>, irflag = <span class="n">0</span>, jtyp = <span class="n">0</span>, mused = <span class="n">0</span>, mxordn = <span class="n">0</span>, mxords = <span class="n">0</span>
+<a class="ln" id="ln-31" href="#ln-31"></a><span class="k">end</span> <span class="k">type</span> dlsa01
+<a class="ln" id="ln-32" href="#ln-32"></a>
+<a class="ln" id="ln-33" href="#ln-33"></a><span class="k">type</span> dlsr01
+<a class="ln" id="ln-34" href="#ln-34"></a>    <span class="k">real</span>(wp) :: alpha = <span class="n">0.0_wp</span>, x2 = <span class="n">0.0_wp</span>, t0 = <span class="n">0.0_wp</span>, tlast = <span class="n">0.0_wp</span>, toutc = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-35" href="#ln-35"></a>    <span class="k">integer</span>  :: lg0 = <span class="n">0</span>, lg1 = <span class="n">0</span>, lgx = <span class="n">0</span>, imax = <span class="n">0</span>, last = <span class="n">0</span>, irfnd = <span class="n">0</span>, itaskc = <span class="n">0</span>, ngc = <span class="n">0</span>, nge = <span class="n">0</span>
+<a class="ln" id="ln-36" href="#ln-36"></a><span class="k">end</span> <span class="k">type</span> dlsr01
+<a class="ln" id="ln-37" href="#ln-37"></a>
+<a class="ln" id="ln-38" href="#ln-38"></a><span class="k">type</span> dlpk01
+<a class="ln" id="ln-39" href="#ln-39"></a>    <span class="k">real</span>(wp) :: delt = <span class="n">0.0_wp</span>, epcon = <span class="n">0.0_wp</span>, sqrtn = <span class="n">0.0_wp</span>, rsqrtn = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-40" href="#ln-40"></a>    <span class="k">integer</span>  :: jpre = <span class="n">0</span>, jacflg = <span class="n">0</span>, locwp = <span class="n">0</span>, lociwp = <span class="n">0</span>, lsavx = <span class="n">0</span>, kmp = <span class="n">0</span>, maxl = <span class="n">0</span>, mnewt = <span class="n">0</span>, nni = <span class="n">0</span>, nli = <span class="n">0</span>, &amp;
+<a class="ln" id="ln-41" href="#ln-41"></a>                nps = <span class="n">0</span>, ncfn = <span class="n">0</span>, ncfl = <span class="n">0</span>
+<a class="ln" id="ln-42" href="#ln-42"></a><span class="k">end</span> <span class="k">type</span> dlpk01
+<a class="ln" id="ln-43" href="#ln-43"></a>
+<a class="ln" id="ln-44" href="#ln-44"></a><span class="k">type</span> dls001
+<a class="ln" id="ln-45" href="#ln-45"></a>    <span class="k">real</span>(wp) :: conit = <span class="n">0.0_wp</span>, crate = <span class="n">0.0_wp</span>, el(<span class="n">13</span>) = <span class="n">0.0_wp</span>, elco(<span class="n">13</span>,<span class="n">12</span>) = <span class="n">0.0_wp</span>, hold = <span class="n">0.0_wp</span>, rmax = <span class="n">0.0_wp</span>, tesco(<span class="n">3</span>, &amp;
+<a class="ln" id="ln-46" href="#ln-46"></a>                                                                                                                           <span class="n">12</span>) = &amp;
+<a class="ln" id="ln-47" href="#ln-47"></a>                <span class="n">0.0_wp</span>, ccmax = <span class="n">0.0_wp</span>, el0 = <span class="n">0.0_wp</span>, h = <span class="n">0.0_wp</span>, hmin = <span class="n">0.0_wp</span>, hmxi = <span class="n">0.0_wp</span>, hu = <span class="n">0.0_wp</span>, rc = <span class="n">0.0_wp</span>, &amp;
+<a class="ln" id="ln-48" href="#ln-48"></a>                tn = <span class="n">0.0_wp</span>, uround = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-49" href="#ln-49"></a>    <span class="k">integer</span>  :: init = <span class="n">0</span>, mxstep = <span class="n">0</span>, mxhnil = <span class="n">0</span>, nhnil = <span class="n">0</span>, nslast = <span class="n">0</span>, nyh = <span class="n">0</span>, ialth = <span class="n">0</span>, ipup = <span class="n">0</span>, lmax = <span class="n">0</span>, meo = <span class="n">0</span>
+<a class="ln" id="ln-50" href="#ln-50"></a>    <span class="k">integer</span>  :: nqnyh = <span class="n">0</span>, nslp = <span class="n">0</span>, icf = <span class="n">0</span>, ierpj = <span class="n">0</span>, iersl = <span class="n">0</span>, jcur = <span class="n">0</span>, jstart = <span class="n">0</span>, kflag = <span class="n">0</span>, l = <span class="n">0</span>, lyh = <span class="n">0</span>
+<a class="ln" id="ln-51" href="#ln-51"></a>    <span class="k">integer</span>  :: lewt = <span class="n">0</span>, lacor = <span class="n">0</span>, lsavf = <span class="n">0</span>, lwm = <span class="n">0</span>, liwm = <span class="n">0</span>, meth = <span class="n">0</span>, miter = <span class="n">0</span>, maxord = <span class="n">0</span>, maxcor = <span class="n">0</span>, msbp = <span class="n">0</span>
+<a class="ln" id="ln-52" href="#ln-52"></a>    <span class="k">integer</span>  :: mxncf = <span class="n">0</span>, n = <span class="n">0</span>, nq = <span class="n">0</span>, nst = <span class="n">0</span>, nfe = <span class="n">0</span>, nje = <span class="n">0</span>, nqu = <span class="n">0</span>
+<a class="ln" id="ln-53" href="#ln-53"></a><span class="k">end</span> <span class="k">type</span> dls001
+<a class="ln" id="ln-54" href="#ln-54"></a>
+<a class="ln" id="ln-55" href="#ln-55"></a>
+<a class="ln" id="ln-56" href="#ln-56"></a><span class="d">!&gt; The state of one integration: the former COMMON blocks, default-initialized</span>
+<a class="ln" id="ln-57" href="#ln-57"></a><span class="d">!! to zero (as the static COMMON storage was). Each solver has its own.</span>
+<a class="ln" id="ln-58" href="#ln-58"></a><span class="k">type</span>, <span class="k">public</span> :: odepack_class
+<a class="ln" id="ln-59" href="#ln-59"></a>    <span class="k">type</span>(dls001) :: dls1 <span class="d">!! common to all solvers (DLS001)</span>
+<a class="ln" id="ln-60" href="#ln-60"></a>    <span class="k">type</span>(dls002) :: dls  <span class="d">!! DLSODKR (DLS002)</span>
+<a class="ln" id="ln-61" href="#ln-61"></a>    <span class="k">type</span>(dlss01) :: dlss <span class="d">!! sparse solvers (DLSS01)</span>
+<a class="ln" id="ln-62" href="#ln-62"></a>    <span class="k">type</span>(dlsa01) :: dlsa <span class="d">!! method switching (DLSA01)</span>
+<a class="ln" id="ln-63" href="#ln-63"></a>    <span class="k">type</span>(dlsr01) :: dlsr <span class="d">!! root finding (DLSR01)</span>
+<a class="ln" id="ln-64" href="#ln-64"></a>    <span class="k">type</span>(dlpk01) :: dlpk <span class="d">!! Krylov solvers (DLPK01)</span>
+<a class="ln" id="ln-65" href="#ln-65"></a>    <span class="c">! The messages (formerly printed by XERRWD, with the global settings of</span>
+<a class="ln" id="ln-66" href="#ln-66"></a>    <span class="c">! XSETF and XSETUN, in IXSAV):</span>
+<a class="ln" id="ln-67" href="#ln-67"></a>    <span class="k">integer</span>                       :: mesflg = <span class="n">1</span>          <span class="d">!! print the messages (1) or not (0)</span>
+<a class="ln" id="ln-68" href="#ln-68"></a>    <span class="k">integer</span>                       :: lunit = output_unit <span class="d">!! the unit they are printed on</span>
+<a class="ln" id="ln-69" href="#ln-69"></a>    <span class="k">character</span>(<span class="k">len</span>=:), <span class="k">allocatable</span> :: message_log         <span class="d">!! the messages since clear_messages</span>
+<a class="ln" id="ln-70" href="#ln-70"></a>        <span class="c">! The user routines with the original interfaces (stored by the</span>
+<a class="ln" id="ln-71" href="#ln-71"></a>        <span class="c">! original calling sequences, odepack_legacy), called by the call_&lt;interface&gt;</span>
+<a class="ln" id="ln-72" href="#ln-72"></a>        <span class="c">! procedures below; the solver types of the odepack module override</span>
+<a class="ln" id="ln-73" href="#ln-73"></a>        <span class="c">! those, to call their own routines.</span>
+<a class="ln" id="ln-74" href="#ln-74"></a>    <span class="k">procedure</span>(ode_f), <span class="k">pointer</span>, <span class="k">nopass</span>       :: user_ode_f =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-75" href="#ln-75"></a>    <span class="k">procedure</span>(ode_jac), <span class="k">pointer</span>, <span class="k">nopass</span>     :: user_ode_jac =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-76" href="#ln-76"></a>    <span class="k">procedure</span>(lsodes_jac), <span class="k">pointer</span>, <span class="k">nopass</span>  :: user_lsodes_jac =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-77" href="#ln-77"></a>    <span class="k">procedure</span>(ode_res), <span class="k">pointer</span>, <span class="k">nopass</span>     :: user_ode_res =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-78" href="#ln-78"></a>    <span class="k">procedure</span>(lsodi_adda), <span class="k">pointer</span>, <span class="k">nopass</span>  :: user_lsodi_adda =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-79" href="#ln-79"></a>    <span class="k">procedure</span>(lsodi_jac), <span class="k">pointer</span>, <span class="k">nopass</span>   :: user_lsodi_jac =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-80" href="#ln-80"></a>    <span class="k">procedure</span>(lsoibt_adda), <span class="k">pointer</span>, <span class="k">nopass</span> :: user_lsoibt_adda =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-81" href="#ln-81"></a>    <span class="k">procedure</span>(lsoibt_jac), <span class="k">pointer</span>, <span class="k">nopass</span>  :: user_lsoibt_jac =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-82" href="#ln-82"></a>    <span class="k">procedure</span>(lsodis_adda), <span class="k">pointer</span>, <span class="k">nopass</span> :: user_lsodis_adda =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-83" href="#ln-83"></a>    <span class="k">procedure</span>(lsodis_jac), <span class="k">pointer</span>, <span class="k">nopass</span>  :: user_lsodis_jac =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-84" href="#ln-84"></a>    <span class="k">procedure</span>(ode_g), <span class="k">pointer</span>, <span class="k">nopass</span>       :: user_ode_g =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-85" href="#ln-85"></a>    <span class="k">procedure</span>(lsodpk_jac), <span class="k">pointer</span>, <span class="k">nopass</span>  :: user_lsodpk_jac =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-86" href="#ln-86"></a>    <span class="k">procedure</span>(lsodkr_jac), <span class="k">pointer</span>, <span class="k">nopass</span>  :: user_lsodkr_jac =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-87" href="#ln-87"></a>    <span class="k">procedure</span>(krylov_psol), <span class="k">pointer</span>, <span class="k">nopass</span> :: user_krylov_psol =&gt; <span class="k">null</span>()
+<a class="ln" id="ln-88" href="#ln-88"></a><span class="k">contains</span>
+<a class="ln" id="ln-89" href="#ln-89"></a>    <span class="k">procedure</span> :: xerrwd
+<a class="ln" id="ln-90" href="#ln-90"></a>    <span class="k">procedure</span> :: clear_messages
+<a class="ln" id="ln-91" href="#ln-91"></a>    <span class="c">! The calls of the user routines, made by the core (with the arguments</span>
+<a class="ln" id="ln-92" href="#ln-92"></a>    <span class="c">! of the original interfaces, without the routine): by default they call</span>
+<a class="ln" id="ln-93" href="#ln-93"></a>    <span class="c">! the stored routine (user_&lt;interface&gt;); the solver types of the odepack</span>
+<a class="ln" id="ln-94" href="#ln-94"></a>    <span class="c">! module override them, to call the user's routines with the solver.</span>
+<a class="ln" id="ln-95" href="#ln-95"></a>    <span class="k">procedure</span> :: call_ode_f
+<a class="ln" id="ln-96" href="#ln-96"></a>    <span class="k">procedure</span> :: call_ode_jac
+<a class="ln" id="ln-97" href="#ln-97"></a>    <span class="k">procedure</span> :: call_lsodes_jac
+<a class="ln" id="ln-98" href="#ln-98"></a>    <span class="k">procedure</span> :: call_ode_res
+<a class="ln" id="ln-99" href="#ln-99"></a>    <span class="k">procedure</span> :: call_lsodi_adda
+<a class="ln" id="ln-100" href="#ln-100"></a>    <span class="k">procedure</span> :: call_lsodi_jac
+<a class="ln" id="ln-101" href="#ln-101"></a>    <span class="k">procedure</span> :: call_lsoibt_adda
+<a class="ln" id="ln-102" href="#ln-102"></a>    <span class="k">procedure</span> :: call_lsoibt_jac
+<a class="ln" id="ln-103" href="#ln-103"></a>    <span class="k">procedure</span> :: call_lsodis_adda
+<a class="ln" id="ln-104" href="#ln-104"></a>    <span class="k">procedure</span> :: call_lsodis_jac
+<a class="ln" id="ln-105" href="#ln-105"></a>    <span class="k">procedure</span> :: call_ode_g
+<a class="ln" id="ln-106" href="#ln-106"></a>    <span class="k">procedure</span> :: call_lsodpk_jac
+<a class="ln" id="ln-107" href="#ln-107"></a>    <span class="k">procedure</span> :: call_lsodkr_jac
+<a class="ln" id="ln-108" href="#ln-108"></a>    <span class="k">procedure</span> :: call_krylov_psol
+<a class="ln" id="ln-109" href="#ln-109"></a><span class="k">end</span> <span class="k">type</span> odepack_class
+<a class="ln" id="ln-110" href="#ln-110"></a>
+<a class="ln" id="ln-111" href="#ln-111"></a><span class="k">private</span> :: return_dls1_real
+<a class="ln" id="ln-112" href="#ln-112"></a><span class="k">private</span> :: return_dls1_int
+<a class="ln" id="ln-113" href="#ln-113"></a><span class="k">private</span> :: set_dls1_real
+<a class="ln" id="ln-114" href="#ln-114"></a><span class="k">private</span> :: set_dls1_int
+<a class="ln" id="ln-115" href="#ln-115"></a>
+<a class="ln" id="ln-116" href="#ln-116"></a><span class="k">public</span> :: dsrcar
+<a class="ln" id="ln-117" href="#ln-117"></a><span class="k">public</span> :: dsrckr
+<a class="ln" id="ln-118" href="#ln-118"></a><span class="k">public</span> :: dsrcma
+<a class="ln" id="ln-119" href="#ln-119"></a><span class="k">public</span> :: dsrcms
+<a class="ln" id="ln-120" href="#ln-120"></a><span class="k">public</span> :: dsrcom
+<a class="ln" id="ln-121" href="#ln-121"></a><span class="k">public</span> :: dsrcpk
+<a class="ln" id="ln-122" href="#ln-122"></a><span class="k">public</span> :: take_iwk, give_iwk, trim_iwk
+<a class="ln" id="ln-123" href="#ln-123"></a><span class="k">contains</span>
+<a class="ln" id="ln-124" href="#ln-124"></a><span class="d">!&gt; The real variables of DLS001, in one array (for DSRCOM and the others).</span>
+<a class="ln" id="ln-125" href="#ln-125"></a><span class="k">recursive</span> <span class="k">function</span> return_dls1_real(me)
+<a class="ln" id="ln-126" href="#ln-126"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver state</span>
+<a class="ln" id="ln-127" href="#ln-127"></a>    <span class="k">real</span>(wp),<span class="k">allocatable</span>                :: return_dls1_real(:)
+<a class="ln" id="ln-128" href="#ln-128"></a>
+<a class="ln" id="ln-129" href="#ln-129"></a>    return_dls1_real = [ me%dls1%conit, me%dls1%crate, me%dls1%el(:), me%dls1%elco(:,:), me%dls1%hold, &amp;
+<a class="ln" id="ln-130" href="#ln-130"></a>                       &amp; me%dls1%rmax, me%dls1%tesco(:,:), me%dls1%ccmax, me%dls1%el0, me%dls1%h, me%dls1%hmin, &amp;
+<a class="ln" id="ln-131" href="#ln-131"></a>                       &amp; me%dls1%hmxi, me%dls1%hu, me%dls1%rc, me%dls1%tn, me%dls1%uround ]
+<a class="ln" id="ln-132" href="#ln-132"></a>
+<a class="ln" id="ln-133" href="#ln-133"></a><span class="k">end</span> <span class="k">function</span> return_dls1_real
+<a class="ln" id="ln-134" href="#ln-134"></a>
+<a class="ln" id="ln-135" href="#ln-135"></a><span class="d">!&gt; The integer variables of DLS001, in one array (for DSRCOM and the others).</span>
+<a class="ln" id="ln-136" href="#ln-136"></a><span class="k">recursive</span> <span class="k">function</span> return_dls1_int(me)
+<a class="ln" id="ln-137" href="#ln-137"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver state</span>
+<a class="ln" id="ln-138" href="#ln-138"></a>    <span class="k">integer</span>,<span class="k">allocatable</span>                 :: return_dls1_int(:)
+<a class="ln" id="ln-139" href="#ln-139"></a>
+<a class="ln" id="ln-140" href="#ln-140"></a>    return_dls1_int = [ me%dls1%init, me%dls1%mxstep, me%dls1%mxhnil, me%dls1%nhnil, me%dls1%nslast, me%dls1%nyh, me%dls1%ialth, &amp;
+<a class="ln" id="ln-141" href="#ln-141"></a>                      &amp; me%dls1%ipup, me%dls1%lmax, me%dls1%meo, me%dls1%nqnyh, me%dls1%nslp, me%dls1%icf, me%dls1%ierpj, &amp;
+<a class="ln" id="ln-142" href="#ln-142"></a>                      &amp; me%dls1%iersl, me%dls1%jcur, me%dls1%jstart, me%dls1%kflag, me%dls1%l, me%dls1%lyh, me%dls1%lewt, &amp;
+<a class="ln" id="ln-143" href="#ln-143"></a>                      &amp; me%dls1%lacor, me%dls1%lsavf, me%dls1%lwm, me%dls1%liwm, me%dls1%meth, me%dls1%miter, me%dls1%maxord, &amp;
+<a class="ln" id="ln-144" href="#ln-144"></a>                      &amp; me%dls1%maxcor, me%dls1%msbp, me%dls1%mxncf, me%dls1%n, me%dls1%nq, me%dls1%nst, me%dls1%nfe, &amp;
+<a class="ln" id="ln-145" href="#ln-145"></a>                      &amp; me%dls1%nje, me%dls1%nqu ]
+<a class="ln" id="ln-146" href="#ln-146"></a>
+<a class="ln" id="ln-147" href="#ln-147"></a><span class="k">end</span> <span class="k">function</span> return_dls1_int
+<a class="ln" id="ln-148" href="#ln-148"></a>
+<a class="ln" id="ln-149" href="#ln-149"></a><span class="d">!&gt; Restore the real variables of DLS001 from one array.</span>
+<a class="ln" id="ln-150" href="#ln-150"></a><span class="k">recursive</span> <span class="k">subroutine</span> set_dls1_real(me,r)
+<a class="ln" id="ln-151" href="#ln-151"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-152" href="#ln-152"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in)                 :: r(<span class="n">218</span>) <span class="d">!! the real variables of DLS001, as return_dls1_real gives them</span>
+<a class="ln" id="ln-153" href="#ln-153"></a>    me%dls1%conit        =  r(<span class="n">1</span>)
+<a class="ln" id="ln-154" href="#ln-154"></a>    me%dls1%crate        =  r(<span class="n">2</span>)
+<a class="ln" id="ln-155" href="#ln-155"></a>    me%dls1%el           =  r(<span class="n">3</span>:<span class="n">15</span>)
+<a class="ln" id="ln-156" href="#ln-156"></a>    me%dls1%elco         =  <span class="k">reshape</span>(r(<span class="n">16</span>:<span class="n">16</span>+<span class="n">156</span>-<span class="n">1</span>),[<span class="n">13</span>,<span class="n">12</span>])
+<a class="ln" id="ln-157" href="#ln-157"></a>    me%dls1%hold         =  r(<span class="n">172</span>)
+<a class="ln" id="ln-158" href="#ln-158"></a>    me%dls1%rmax         =  r(<span class="n">173</span>)
+<a class="ln" id="ln-159" href="#ln-159"></a>    me%dls1%tesco        =  <span class="k">reshape</span>(r(<span class="n">174</span>:<span class="n">174</span>+<span class="n">36</span>-<span class="n">1</span>),[<span class="n">3</span>,<span class="n">12</span>])
+<a class="ln" id="ln-160" href="#ln-160"></a>    me%dls1%ccmax        =  r(<span class="n">210</span>)
+<a class="ln" id="ln-161" href="#ln-161"></a>    me%dls1%el0          =  r(<span class="n">211</span>)
+<a class="ln" id="ln-162" href="#ln-162"></a>    me%dls1%h            =  r(<span class="n">212</span>)
+<a class="ln" id="ln-163" href="#ln-163"></a>    me%dls1%hmin         =  r(<span class="n">213</span>)
+<a class="ln" id="ln-164" href="#ln-164"></a>    me%dls1%hmxi         =  r(<span class="n">214</span>)
+<a class="ln" id="ln-165" href="#ln-165"></a>    me%dls1%hu           =  r(<span class="n">215</span>)
+<a class="ln" id="ln-166" href="#ln-166"></a>    me%dls1%rc           =  r(<span class="n">216</span>)
+<a class="ln" id="ln-167" href="#ln-167"></a>    me%dls1%tn           =  r(<span class="n">217</span>)
+<a class="ln" id="ln-168" href="#ln-168"></a>    me%dls1%uround       =  r(<span class="n">218</span>)
+<a class="ln" id="ln-169" href="#ln-169"></a>
+<a class="ln" id="ln-170" href="#ln-170"></a><span class="k">end</span> <span class="k">subroutine</span> set_dls1_real
+<a class="ln" id="ln-171" href="#ln-171"></a>
+<a class="ln" id="ln-172" href="#ln-172"></a><span class="d">!&gt; Restore the integer variables of DLS001 from one array.</span>
+<a class="ln" id="ln-173" href="#ln-173"></a><span class="k">recursive</span> <span class="k">subroutine</span> set_dls1_int(me,<span class="k">int</span>)
+<a class="ln" id="ln-174" href="#ln-174"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me      <span class="d">!! the solver state</span>
+<a class="ln" id="ln-175" href="#ln-175"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)                  :: <span class="k">int</span>(<span class="n">37</span>) <span class="d">!! the integer variables of DLS001, as return_dls1_int gives them</span>
+<a class="ln" id="ln-176" href="#ln-176"></a>    me%dls1%init    =  <span class="k">int</span>(<span class="n">1</span>)
+<a class="ln" id="ln-177" href="#ln-177"></a>    me%dls1%mxstep  =  <span class="k">int</span>(<span class="n">2</span>)
+<a class="ln" id="ln-178" href="#ln-178"></a>    me%dls1%mxhnil  =  <span class="k">int</span>(<span class="n">3</span>)
+<a class="ln" id="ln-179" href="#ln-179"></a>    me%dls1%nhnil   =  <span class="k">int</span>(<span class="n">4</span>)
+<a class="ln" id="ln-180" href="#ln-180"></a>    me%dls1%nslast  =  <span class="k">int</span>(<span class="n">5</span>)
+<a class="ln" id="ln-181" href="#ln-181"></a>    me%dls1%nyh     =  <span class="k">int</span>(<span class="n">6</span>)
+<a class="ln" id="ln-182" href="#ln-182"></a>    me%dls1%ialth   =  <span class="k">int</span>(<span class="n">7</span>)
+<a class="ln" id="ln-183" href="#ln-183"></a>    me%dls1%ipup    =  <span class="k">int</span>(<span class="n">8</span>)
+<a class="ln" id="ln-184" href="#ln-184"></a>    me%dls1%lmax    =  <span class="k">int</span>(<span class="n">9</span>)
+<a class="ln" id="ln-185" href="#ln-185"></a>    me%dls1%meo     =  <span class="k">int</span>(<span class="n">10</span>)
+<a class="ln" id="ln-186" href="#ln-186"></a>    me%dls1%nqnyh   =  <span class="k">int</span>(<span class="n">11</span>)
+<a class="ln" id="ln-187" href="#ln-187"></a>    me%dls1%nslp    =  <span class="k">int</span>(<span class="n">12</span>)
+<a class="ln" id="ln-188" href="#ln-188"></a>    me%dls1%icf     =  <span class="k">int</span>(<span class="n">13</span>)
+<a class="ln" id="ln-189" href="#ln-189"></a>    me%dls1%ierpj   =  <span class="k">int</span>(<span class="n">14</span>)
+<a class="ln" id="ln-190" href="#ln-190"></a>    me%dls1%iersl   =  <span class="k">int</span>(<span class="n">15</span>)
+<a class="ln" id="ln-191" href="#ln-191"></a>    me%dls1%jcur    =  <span class="k">int</span>(<span class="n">16</span>)
+<a class="ln" id="ln-192" href="#ln-192"></a>    me%dls1%jstart  =  <span class="k">int</span>(<span class="n">17</span>)
+<a class="ln" id="ln-193" href="#ln-193"></a>    me%dls1%kflag   =  <span class="k">int</span>(<span class="n">18</span>)
+<a class="ln" id="ln-194" href="#ln-194"></a>    me%dls1%l       =  <span class="k">int</span>(<span class="n">19</span>)
+<a class="ln" id="ln-195" href="#ln-195"></a>    me%dls1%lyh     =  <span class="k">int</span>(<span class="n">20</span>)
+<a class="ln" id="ln-196" href="#ln-196"></a>    me%dls1%lewt    =  <span class="k">int</span>(<span class="n">21</span>)
+<a class="ln" id="ln-197" href="#ln-197"></a>    me%dls1%lacor   =  <span class="k">int</span>(<span class="n">22</span>)
+<a class="ln" id="ln-198" href="#ln-198"></a>    me%dls1%lsavf   =  <span class="k">int</span>(<span class="n">23</span>)
+<a class="ln" id="ln-199" href="#ln-199"></a>    me%dls1%lwm     =  <span class="k">int</span>(<span class="n">24</span>)
+<a class="ln" id="ln-200" href="#ln-200"></a>    me%dls1%liwm    =  <span class="k">int</span>(<span class="n">25</span>)
+<a class="ln" id="ln-201" href="#ln-201"></a>    me%dls1%meth    =  <span class="k">int</span>(<span class="n">26</span>)
+<a class="ln" id="ln-202" href="#ln-202"></a>    me%dls1%miter   =  <span class="k">int</span>(<span class="n">27</span>)
+<a class="ln" id="ln-203" href="#ln-203"></a>    me%dls1%maxord  =  <span class="k">int</span>(<span class="n">28</span>)
+<a class="ln" id="ln-204" href="#ln-204"></a>    me%dls1%maxcor  =  <span class="k">int</span>(<span class="n">29</span>)
+<a class="ln" id="ln-205" href="#ln-205"></a>    me%dls1%msbp    =  <span class="k">int</span>(<span class="n">30</span>)
+<a class="ln" id="ln-206" href="#ln-206"></a>    me%dls1%mxncf   =  <span class="k">int</span>(<span class="n">31</span>)
+<a class="ln" id="ln-207" href="#ln-207"></a>    me%dls1%n       =  <span class="k">int</span>(<span class="n">32</span>)
+<a class="ln" id="ln-208" href="#ln-208"></a>    me%dls1%nq      =  <span class="k">int</span>(<span class="n">33</span>)
+<a class="ln" id="ln-209" href="#ln-209"></a>    me%dls1%nst     =  <span class="k">int</span>(<span class="n">34</span>)
+<a class="ln" id="ln-210" href="#ln-210"></a>    me%dls1%nfe     =  <span class="k">int</span>(<span class="n">35</span>)
+<a class="ln" id="ln-211" href="#ln-211"></a>    me%dls1%nje     =  <span class="k">int</span>(<span class="n">36</span>)
+<a class="ln" id="ln-212" href="#ln-212"></a>    me%dls1%nqu     =  <span class="k">int</span>(<span class="n">37</span>)
+<a class="ln" id="ln-213" href="#ln-213"></a>
+<a class="ln" id="ln-214" href="#ln-214"></a><span class="k">end</span> <span class="k">subroutine</span> set_dls1_int
+<a class="ln" id="ln-215" href="#ln-215"></a>
+<a class="ln" id="ln-216" href="#ln-216"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-217" href="#ln-217"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-218" href="#ln-218"></a><span class="d">!! This routine saves or restores (depending on JOB) the contents of</span>
+<a class="ln" id="ln-219" href="#ln-219"></a><span class="d">!! the Common blocks DLS001, type(dlsa01)::DLSA, DLSR01, which are used</span>
+<a class="ln" id="ln-220" href="#ln-220"></a><span class="d">!! internally by one or more ODEPACK solvers.</span>
+<a class="ln" id="ln-221" href="#ln-221"></a><span class="d">!!</span>
+<a class="ln" id="ln-222" href="#ln-222"></a><span class="k">recursive</span> <span class="k">subroutine</span> dsrcar(me,Rsav,Isav,Job)
+<a class="ln" id="ln-223" href="#ln-223"></a>    <span class="c">!</span>
+<a class="ln" id="ln-224" href="#ln-224"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver state</span>
+<a class="ln" id="ln-225" href="#ln-225"></a>    <span class="k">integer</span>,<span class="k">parameter</span>                   ::  LENRLS = <span class="n">218</span>, LENILS = <span class="n">37</span>
+<a class="ln" id="ln-226" href="#ln-226"></a>    <span class="c">!</span>
+<a class="ln" id="ln-227" href="#ln-227"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Rsav(*) <span class="d">!! real array of length 245 or more.</span>
+<a class="ln" id="ln-228" href="#ln-228"></a>    <span class="k">integer</span>,<span class="k">intent</span>(inout)  :: Isav(*) <span class="d">!! integer array of length 55 or more.</span>
+<a class="ln" id="ln-229" href="#ln-229"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)     :: Job     <span class="d">!! flag indicating to save or restore the Common blocks:</span>
+<a class="ln" id="ln-230" href="#ln-230"></a>                                      <span class="d">!!</span>
+<a class="ln" id="ln-231" href="#ln-231"></a>                                      <span class="d">!!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)</span>
+<a class="ln" id="ln-232" href="#ln-232"></a>                                      <span class="d">!!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)</span>
+<a class="ln" id="ln-233" href="#ln-233"></a>                                      <span class="d">!!</span>
+<a class="ln" id="ln-234" href="#ln-234"></a>                                      <span class="d">!! A call with JOB = 2 presumes a prior call with JOB = 1.</span>
+<a class="ln" id="ln-235" href="#ln-235"></a>    <span class="c">!</span>
+<a class="ln" id="ln-236" href="#ln-236"></a>    <span class="k">integer</span> :: ioff
+<a class="ln" id="ln-237" href="#ln-237"></a>    <span class="c">!</span>
+<a class="ln" id="ln-238" href="#ln-238"></a>    <span class="k">select</span> <span class="k">case</span> (Job)
+<a class="ln" id="ln-239" href="#ln-239"></a>    <span class="k">case</span> (<span class="n">1</span>)
+<a class="ln" id="ln-240" href="#ln-240"></a>
+<a class="ln" id="ln-241" href="#ln-241"></a>        Rsav(<span class="n">1</span>:LENRLS) = return_dls1_real(me)
+<a class="ln" id="ln-242" href="#ln-242"></a>
+<a class="ln" id="ln-243" href="#ln-243"></a>        Rsav(LENRLS+<span class="n">1</span>) = me%dlsa%tsw
+<a class="ln" id="ln-244" href="#ln-244"></a>        Rsav(LENRLS+<span class="n">2</span>:LENRLS+<span class="n">13</span>) = me%dlsa%cm1(<span class="n">1</span>:<span class="n">12</span>)
+<a class="ln" id="ln-245" href="#ln-245"></a>        Rsav(LENRLS+<span class="n">14</span>:LENRLS+<span class="n">18</span>) = me%dlsa%cm2(<span class="n">1</span>:<span class="n">5</span>)
+<a class="ln" id="ln-246" href="#ln-246"></a>        Rsav(LENRLS+<span class="n">19</span>) = me%dlsa%pdest
+<a class="ln" id="ln-247" href="#ln-247"></a>        Rsav(LENRLS+<span class="n">20</span>) = me%dlsa%pdlast
+<a class="ln" id="ln-248" href="#ln-248"></a>        Rsav(LENRLS+<span class="n">21</span>) = me%dlsa%ratio
+<a class="ln" id="ln-249" href="#ln-249"></a>        Rsav(LENRLS+<span class="n">22</span>) = me%dlsa%pdnorm
+<a class="ln" id="ln-250" href="#ln-250"></a>
+<a class="ln" id="ln-251" href="#ln-251"></a>        Isav(<span class="n">1</span>:LENILS) = return_dls1_int(me)
+<a class="ln" id="ln-252" href="#ln-252"></a>
+<a class="ln" id="ln-253" href="#ln-253"></a>        Isav(LENILS+<span class="n">1</span>) = me%dlsa%insufr
+<a class="ln" id="ln-254" href="#ln-254"></a>        Isav(LENILS+<span class="n">2</span>) = me%dlsa%insufi
+<a class="ln" id="ln-255" href="#ln-255"></a>        Isav(LENILS+<span class="n">3</span>) = me%dlsa%ixpr
+<a class="ln" id="ln-256" href="#ln-256"></a>        Isav(LENILS+<span class="n">4</span>) = me%dlsa%icount
+<a class="ln" id="ln-257" href="#ln-257"></a>        Isav(LENILS+<span class="n">5</span>) = me%dlsa%irflag
+<a class="ln" id="ln-258" href="#ln-258"></a>        Isav(LENILS+<span class="n">6</span>) = me%dlsa%jtyp
+<a class="ln" id="ln-259" href="#ln-259"></a>        Isav(LENILS+<span class="n">7</span>) = me%dlsa%mused
+<a class="ln" id="ln-260" href="#ln-260"></a>        Isav(LENILS+<span class="n">8</span>) = me%dlsa%mxordn
+<a class="ln" id="ln-261" href="#ln-261"></a>        Isav(LENILS+<span class="n">9</span>) = me%dlsa%mxords
+<a class="ln" id="ln-262" href="#ln-262"></a>
+<a class="ln" id="ln-263" href="#ln-263"></a>        ioff = LENRLS + <span class="n">22</span>
+<a class="ln" id="ln-264" href="#ln-264"></a>        Rsav(ioff+<span class="n">1</span>) = me%dlsr%alpha
+<a class="ln" id="ln-265" href="#ln-265"></a>        Rsav(ioff+<span class="n">2</span>) = me%dlsr%x2
+<a class="ln" id="ln-266" href="#ln-266"></a>        Rsav(ioff+<span class="n">3</span>) = me%dlsr%t0
+<a class="ln" id="ln-267" href="#ln-267"></a>        Rsav(ioff+<span class="n">4</span>) = me%dlsr%tlast
+<a class="ln" id="ln-268" href="#ln-268"></a>        Rsav(ioff+<span class="n">5</span>) = me%dlsr%toutc
+<a class="ln" id="ln-269" href="#ln-269"></a>
+<a class="ln" id="ln-270" href="#ln-270"></a>        ioff = LENILS + <span class="n">9</span>
+<a class="ln" id="ln-271" href="#ln-271"></a>        Isav(ioff+<span class="n">1</span>) = me%dlsr%lg0
+<a class="ln" id="ln-272" href="#ln-272"></a>        Isav(ioff+<span class="n">2</span>) = me%dlsr%lg1
+<a class="ln" id="ln-273" href="#ln-273"></a>        Isav(ioff+<span class="n">3</span>) = me%dlsr%lgx
+<a class="ln" id="ln-274" href="#ln-274"></a>        Isav(ioff+<span class="n">4</span>) = me%dlsr%imax
+<a class="ln" id="ln-275" href="#ln-275"></a>        Isav(ioff+<span class="n">5</span>) = me%dlsr%last
+<a class="ln" id="ln-276" href="#ln-276"></a>        Isav(ioff+<span class="n">6</span>) = me%dlsr%irfnd
+<a class="ln" id="ln-277" href="#ln-277"></a>        Isav(ioff+<span class="n">7</span>) = me%dlsr%itaskc
+<a class="ln" id="ln-278" href="#ln-278"></a>        Isav(ioff+<span class="n">8</span>) = me%dlsr%ngc
+<a class="ln" id="ln-279" href="#ln-279"></a>        Isav(ioff+<span class="n">9</span>) = me%dlsr%nge
+<a class="ln" id="ln-280" href="#ln-280"></a>
+<a class="ln" id="ln-281" href="#ln-281"></a>    <span class="k">case</span> (<span class="n">2</span>)
+<a class="ln" id="ln-282" href="#ln-282"></a>
+<a class="ln" id="ln-283" href="#ln-283"></a>        <span class="k">call</span> set_dls1_real(me,Rsav(<span class="n">1</span>:LENRLS))
+<a class="ln" id="ln-284" href="#ln-284"></a>
+<a class="ln" id="ln-285" href="#ln-285"></a>        me%dlsa%tsw = Rsav(LENRLS+<span class="n">1</span>)
+<a class="ln" id="ln-286" href="#ln-286"></a>        me%dlsa%cm1(<span class="n">1</span>:<span class="n">12</span>) = Rsav(LENRLS+<span class="n">2</span>:LENRLS+<span class="n">13</span>)
+<a class="ln" id="ln-287" href="#ln-287"></a>        me%dlsa%cm2(<span class="n">1</span>:<span class="n">5</span>) = Rsav(LENRLS+<span class="n">14</span>:LENRLS+<span class="n">18</span>)
+<a class="ln" id="ln-288" href="#ln-288"></a>        me%dlsa%pdest = Rsav(LENRLS+<span class="n">19</span>)
+<a class="ln" id="ln-289" href="#ln-289"></a>        me%dlsa%pdlast = Rsav(LENRLS+<span class="n">20</span>)
+<a class="ln" id="ln-290" href="#ln-290"></a>        me%dlsa%ratio = Rsav(LENRLS+<span class="n">21</span>)
+<a class="ln" id="ln-291" href="#ln-291"></a>        me%dlsa%pdnorm = Rsav(LENRLS+<span class="n">22</span>)
+<a class="ln" id="ln-292" href="#ln-292"></a>
+<a class="ln" id="ln-293" href="#ln-293"></a>        me%dlsa%insufr = Isav(LENILS+<span class="n">1</span>)
+<a class="ln" id="ln-294" href="#ln-294"></a>        me%dlsa%insufi = Isav(LENILS+<span class="n">2</span>)
+<a class="ln" id="ln-295" href="#ln-295"></a>        me%dlsa%ixpr = Isav(LENILS+<span class="n">3</span>)
+<a class="ln" id="ln-296" href="#ln-296"></a>        me%dlsa%icount = Isav(LENILS+<span class="n">4</span>)
+<a class="ln" id="ln-297" href="#ln-297"></a>        me%dlsa%irflag = Isav(LENILS+<span class="n">5</span>)
+<a class="ln" id="ln-298" href="#ln-298"></a>        me%dlsa%jtyp = Isav(LENILS+<span class="n">6</span>)
+<a class="ln" id="ln-299" href="#ln-299"></a>        me%dlsa%mused = Isav(LENILS+<span class="n">7</span>)
+<a class="ln" id="ln-300" href="#ln-300"></a>        me%dlsa%mxordn = Isav(LENILS+<span class="n">8</span>)
+<a class="ln" id="ln-301" href="#ln-301"></a>        me%dlsa%mxords = Isav(LENILS+<span class="n">9</span>)
+<a class="ln" id="ln-302" href="#ln-302"></a>
+<a class="ln" id="ln-303" href="#ln-303"></a>        ioff = LENRLS + <span class="n">22</span>
+<a class="ln" id="ln-304" href="#ln-304"></a>        me%dlsr%alpha = Rsav(ioff+<span class="n">1</span>)
+<a class="ln" id="ln-305" href="#ln-305"></a>        me%dlsr%x2 = Rsav(ioff+<span class="n">2</span>)
+<a class="ln" id="ln-306" href="#ln-306"></a>        me%dlsr%t0 = Rsav(ioff+<span class="n">3</span>)
+<a class="ln" id="ln-307" href="#ln-307"></a>        me%dlsr%tlast = Rsav(ioff+<span class="n">4</span>)
+<a class="ln" id="ln-308" href="#ln-308"></a>        me%dlsr%toutc = Rsav(ioff+<span class="n">5</span>)
+<a class="ln" id="ln-309" href="#ln-309"></a>
+<a class="ln" id="ln-310" href="#ln-310"></a>        ioff = LENILS + <span class="n">9</span>
+<a class="ln" id="ln-311" href="#ln-311"></a>        me%dlsr%lg0 = Isav(ioff+<span class="n">1</span>)
+<a class="ln" id="ln-312" href="#ln-312"></a>        me%dlsr%lg1 = Isav(ioff+<span class="n">2</span>)
+<a class="ln" id="ln-313" href="#ln-313"></a>        me%dlsr%lgx = Isav(ioff+<span class="n">3</span>)
+<a class="ln" id="ln-314" href="#ln-314"></a>        me%dlsr%imax = Isav(ioff+<span class="n">4</span>)
+<a class="ln" id="ln-315" href="#ln-315"></a>        me%dlsr%last = Isav(ioff+<span class="n">5</span>)
+<a class="ln" id="ln-316" href="#ln-316"></a>        me%dlsr%irfnd = Isav(ioff+<span class="n">6</span>)
+<a class="ln" id="ln-317" href="#ln-317"></a>        me%dlsr%itaskc = Isav(ioff+<span class="n">7</span>)
+<a class="ln" id="ln-318" href="#ln-318"></a>        me%dlsr%ngc = Isav(ioff+<span class="n">8</span>)
+<a class="ln" id="ln-319" href="#ln-319"></a>        me%dlsr%nge = Isav(ioff+<span class="n">9</span>)
+<a class="ln" id="ln-320" href="#ln-320"></a>
+<a class="ln" id="ln-321" href="#ln-321"></a>        <span class="k">call</span> set_dls1_int(me,Isav(<span class="n">1</span>:LENILS))
+<a class="ln" id="ln-322" href="#ln-322"></a>
+<a class="ln" id="ln-323" href="#ln-323"></a>    <span class="k">case</span> default
+<a class="ln" id="ln-324" href="#ln-324"></a>
+<a class="ln" id="ln-325" href="#ln-325"></a>        <span class="k">write</span>(*,*)<span class="s">'&lt;ERROR&gt;*dsrcar* unknown value for JOB='</span>,job
+<a class="ln" id="ln-326" href="#ln-326"></a>        <span class="k">stop</span> <span class="n">1</span>
+<a class="ln" id="ln-327" href="#ln-327"></a>
+<a class="ln" id="ln-328" href="#ln-328"></a>    <span class="k">end</span> <span class="k">select</span>
+<a class="ln" id="ln-329" href="#ln-329"></a>
+<a class="ln" id="ln-330" href="#ln-330"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcar
+<a class="ln" id="ln-331" href="#ln-331"></a>
+<a class="ln" id="ln-332" href="#ln-332"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-333" href="#ln-333"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-334" href="#ln-334"></a><span class="d">!! This routine saves or restores (depending on JOB) the contents of</span>
+<a class="ln" id="ln-335" href="#ln-335"></a><span class="d">!! the Common blocks DLS001, DLSR01, DLPK01, which</span>
+<a class="ln" id="ln-336" href="#ln-336"></a><span class="d">!! are used internally by the DLSODKR solver.</span>
+<a class="ln" id="ln-337" href="#ln-337"></a><span class="d">!!</span>
+<a class="ln" id="ln-338" href="#ln-338"></a><span class="k">recursive</span> <span class="k">subroutine</span> dsrckr(me,Rsav,Isav,Job)
+<a class="ln" id="ln-339" href="#ln-339"></a>    <span class="c">!</span>
+<a class="ln" id="ln-340" href="#ln-340"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver state</span>
+<a class="ln" id="ln-341" href="#ln-341"></a>    <span class="k">integer</span>, <span class="k">parameter</span>                  ::  LENRLS = <span class="n">218</span>, LENILS = <span class="n">37</span>
+<a class="ln" id="ln-342" href="#ln-342"></a>    <span class="c">!</span>
+<a class="ln" id="ln-343" href="#ln-343"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Rsav(*) <span class="d">!! real array of length 228 or more.</span>
+<a class="ln" id="ln-344" href="#ln-344"></a>    <span class="k">integer</span>,<span class="k">intent</span>(inout)  :: Isav(*) <span class="d">!! integer array of length 63 or more.</span>
+<a class="ln" id="ln-345" href="#ln-345"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)     :: Job     <span class="d">!! flag indicating to save or restore the Common blocks:</span>
+<a class="ln" id="ln-346" href="#ln-346"></a>                                      <span class="d">!!</span>
+<a class="ln" id="ln-347" href="#ln-347"></a>                                      <span class="d">!!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)</span>
+<a class="ln" id="ln-348" href="#ln-348"></a>                                      <span class="d">!!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)</span>
+<a class="ln" id="ln-349" href="#ln-349"></a>                                      <span class="d">!!</span>
+<a class="ln" id="ln-350" href="#ln-350"></a>                                      <span class="d">!! A call with JOB = 2 presumes a prior call with JOB = 1.</span>
+<a class="ln" id="ln-351" href="#ln-351"></a>    <span class="c">!</span>
+<a class="ln" id="ln-352" href="#ln-352"></a>    <span class="k">integer</span> :: ioff
+<a class="ln" id="ln-353" href="#ln-353"></a>    <span class="c">!</span>
+<a class="ln" id="ln-354" href="#ln-354"></a>    <span class="k">select</span> <span class="k">case</span> (Job)
+<a class="ln" id="ln-355" href="#ln-355"></a>    <span class="k">case</span> (<span class="n">1</span>)
+<a class="ln" id="ln-356" href="#ln-356"></a>        Rsav(<span class="n">1</span>:LENRLS) = return_dls1_real(me)
+<a class="ln" id="ln-357" href="#ln-357"></a>
+<a class="ln" id="ln-358" href="#ln-358"></a>        Rsav(LENRLS+<span class="n">1</span>) = me%dls%stifr
+<a class="ln" id="ln-359" href="#ln-359"></a>
+<a class="ln" id="ln-360" href="#ln-360"></a>        Rsav(LENRLS+<span class="n">1</span>+<span class="n">1</span>) = me%dlsr%alpha
+<a class="ln" id="ln-361" href="#ln-361"></a>        Rsav(LENRLS+<span class="n">2</span>+<span class="n">1</span>) = me%dlsr%x2
+<a class="ln" id="ln-362" href="#ln-362"></a>        Rsav(LENRLS+<span class="n">3</span>+<span class="n">1</span>) = me%dlsr%t0
+<a class="ln" id="ln-363" href="#ln-363"></a>        Rsav(LENRLS+<span class="n">4</span>+<span class="n">1</span>) = me%dlsr%tlast
+<a class="ln" id="ln-364" href="#ln-364"></a>        Rsav(LENRLS+<span class="n">5</span>+<span class="n">1</span>) = me%dlsr%toutc
+<a class="ln" id="ln-365" href="#ln-365"></a>
+<a class="ln" id="ln-366" href="#ln-366"></a>        Rsav(LENRLS+<span class="n">5</span>+<span class="n">2</span>) = me%dlpk%delt
+<a class="ln" id="ln-367" href="#ln-367"></a>        Rsav(LENRLS+<span class="n">5</span>+<span class="n">3</span>) = me%dlpk%epcon
+<a class="ln" id="ln-368" href="#ln-368"></a>        Rsav(LENRLS+<span class="n">5</span>+<span class="n">4</span>) = me%dlpk%sqrtn
+<a class="ln" id="ln-369" href="#ln-369"></a>        Rsav(LENRLS+<span class="n">5</span>+<span class="n">5</span>) = me%dlpk%rsqrtn
+<a class="ln" id="ln-370" href="#ln-370"></a>
+<a class="ln" id="ln-371" href="#ln-371"></a>        Isav(<span class="n">1</span>:LENILS) = return_dls1_int(me)
+<a class="ln" id="ln-372" href="#ln-372"></a>
+<a class="ln" id="ln-373" href="#ln-373"></a>        Isav(LENILS+<span class="n">1</span>) = me%dls%newt
+<a class="ln" id="ln-374" href="#ln-374"></a>        Isav(LENILS+<span class="n">2</span>) = me%dls%nsfi
+<a class="ln" id="ln-375" href="#ln-375"></a>        Isav(LENILS+<span class="n">3</span>) = me%dls%nslj
+<a class="ln" id="ln-376" href="#ln-376"></a>        Isav(LENILS+<span class="n">4</span>) = me%dls%njev
+<a class="ln" id="ln-377" href="#ln-377"></a>        ioff = LENILS + <span class="n">2</span>
+<a class="ln" id="ln-378" href="#ln-378"></a>
+<a class="ln" id="ln-379" href="#ln-379"></a>        Isav(ioff+<span class="n">1</span>) = me%dlsr%lg0
+<a class="ln" id="ln-380" href="#ln-380"></a>        Isav(ioff+<span class="n">2</span>) = me%dlsr%lg1
+<a class="ln" id="ln-381" href="#ln-381"></a>        Isav(ioff+<span class="n">3</span>) = me%dlsr%lgx
+<a class="ln" id="ln-382" href="#ln-382"></a>        Isav(ioff+<span class="n">4</span>) = me%dlsr%imax
+<a class="ln" id="ln-383" href="#ln-383"></a>        Isav(ioff+<span class="n">5</span>) = me%dlsr%last
+<a class="ln" id="ln-384" href="#ln-384"></a>        Isav(ioff+<span class="n">6</span>) = me%dlsr%irfnd
+<a class="ln" id="ln-385" href="#ln-385"></a>        Isav(ioff+<span class="n">7</span>) = me%dlsr%itaskc
+<a class="ln" id="ln-386" href="#ln-386"></a>        Isav(ioff+<span class="n">8</span>) = me%dlsr%ngc
+<a class="ln" id="ln-387" href="#ln-387"></a>        Isav(ioff+<span class="n">9</span>) = me%dlsr%nge
+<a class="ln" id="ln-388" href="#ln-388"></a>
+<a class="ln" id="ln-389" href="#ln-389"></a>        ioff = ioff + <span class="n">9</span>
+<a class="ln" id="ln-390" href="#ln-390"></a>
+<a class="ln" id="ln-391" href="#ln-391"></a>        Isav(ioff+<span class="n">1</span>) = me%dlpk%jpre
+<a class="ln" id="ln-392" href="#ln-392"></a>        Isav(ioff+<span class="n">2</span>) = me%dlpk%jacflg
+<a class="ln" id="ln-393" href="#ln-393"></a>        Isav(ioff+<span class="n">3</span>) = me%dlpk%locwp
+<a class="ln" id="ln-394" href="#ln-394"></a>        Isav(ioff+<span class="n">4</span>) = me%dlpk%lociwp
+<a class="ln" id="ln-395" href="#ln-395"></a>        Isav(ioff+<span class="n">5</span>) = me%dlpk%lsavx
+<a class="ln" id="ln-396" href="#ln-396"></a>        Isav(ioff+<span class="n">6</span>) = me%dlpk%kmp
+<a class="ln" id="ln-397" href="#ln-397"></a>        Isav(ioff+<span class="n">7</span>) = me%dlpk%maxl
+<a class="ln" id="ln-398" href="#ln-398"></a>        Isav(ioff+<span class="n">8</span>) = me%dlpk%mnewt
+<a class="ln" id="ln-399" href="#ln-399"></a>        Isav(ioff+<span class="n">9</span>) = me%dlpk%nni
+<a class="ln" id="ln-400" href="#ln-400"></a>        Isav(ioff+<span class="n">10</span>) = me%dlpk%nli
+<a class="ln" id="ln-401" href="#ln-401"></a>        Isav(ioff+<span class="n">11</span>) = me%dlpk%nps
+<a class="ln" id="ln-402" href="#ln-402"></a>        Isav(ioff+<span class="n">12</span>) = me%dlpk%ncfn
+<a class="ln" id="ln-403" href="#ln-403"></a>        Isav(ioff+<span class="n">13</span>) = me%dlpk%ncfl
+<a class="ln" id="ln-404" href="#ln-404"></a>
+<a class="ln" id="ln-405" href="#ln-405"></a>    <span class="k">case</span> (<span class="n">2</span>)
+<a class="ln" id="ln-406" href="#ln-406"></a>        <span class="k">call</span> set_dls1_real(me,Rsav(<span class="n">1</span>:LENRLS))
+<a class="ln" id="ln-407" href="#ln-407"></a>
+<a class="ln" id="ln-408" href="#ln-408"></a>        me%dls%stifr = Rsav(LENRLS+<span class="n">1</span>)
+<a class="ln" id="ln-409" href="#ln-409"></a>
+<a class="ln" id="ln-410" href="#ln-410"></a>        me%dlsr%alpha  =  Rsav(LENRLS+<span class="n">1</span>+<span class="n">1</span>)
+<a class="ln" id="ln-411" href="#ln-411"></a>        me%dlsr%x2     =  Rsav(LENRLS+<span class="n">2</span>+<span class="n">1</span>)
+<a class="ln" id="ln-412" href="#ln-412"></a>        me%dlsr%t0     =  Rsav(LENRLS+<span class="n">3</span>+<span class="n">1</span>)
+<a class="ln" id="ln-413" href="#ln-413"></a>        me%dlsr%tlast  =  Rsav(LENRLS+<span class="n">4</span>+<span class="n">1</span>)
+<a class="ln" id="ln-414" href="#ln-414"></a>        me%dlsr%toutc  =  Rsav(LENRLS+<span class="n">5</span>+<span class="n">1</span>)
+<a class="ln" id="ln-415" href="#ln-415"></a>
+<a class="ln" id="ln-416" href="#ln-416"></a>        me%dlpk%delt    =  Rsav(LENRLS+<span class="n">5</span>+<span class="n">2</span>)
+<a class="ln" id="ln-417" href="#ln-417"></a>        me%dlpk%epcon   =  Rsav(LENRLS+<span class="n">5</span>+<span class="n">3</span>)
+<a class="ln" id="ln-418" href="#ln-418"></a>        me%dlpk%sqrtn   =  Rsav(LENRLS+<span class="n">5</span>+<span class="n">4</span>)
+<a class="ln" id="ln-419" href="#ln-419"></a>        me%dlpk%rsqrtn  =  Rsav(LENRLS+<span class="n">5</span>+<span class="n">5</span>)
+<a class="ln" id="ln-420" href="#ln-420"></a>
+<a class="ln" id="ln-421" href="#ln-421"></a>        <span class="k">call</span> set_dls1_int(me,Isav(<span class="n">1</span>:LENILS))
+<a class="ln" id="ln-422" href="#ln-422"></a>
+<a class="ln" id="ln-423" href="#ln-423"></a>        me%dls%newt = Isav(LENILS+<span class="n">1</span>)
+<a class="ln" id="ln-424" href="#ln-424"></a>        me%dls%nsfi = Isav(LENILS+<span class="n">2</span>)
+<a class="ln" id="ln-425" href="#ln-425"></a>        me%dls%nslj = Isav(LENILS+<span class="n">3</span>)
+<a class="ln" id="ln-426" href="#ln-426"></a>        me%dls%njev = Isav(LENILS+<span class="n">4</span>)
+<a class="ln" id="ln-427" href="#ln-427"></a>
+<a class="ln" id="ln-428" href="#ln-428"></a>        ioff = LENILS + <span class="n">2</span>
+<a class="ln" id="ln-429" href="#ln-429"></a>
+<a class="ln" id="ln-430" href="#ln-430"></a>        me%dlsr%lg0     =  Isav(ioff+<span class="n">1</span>)
+<a class="ln" id="ln-431" href="#ln-431"></a>        me%dlsr%lg1     =  Isav(ioff+<span class="n">2</span>)
+<a class="ln" id="ln-432" href="#ln-432"></a>        me%dlsr%lgx     =  Isav(ioff+<span class="n">3</span>)
+<a class="ln" id="ln-433" href="#ln-433"></a>        me%dlsr%imax    =  Isav(ioff+<span class="n">4</span>)
+<a class="ln" id="ln-434" href="#ln-434"></a>        me%dlsr%last    =  Isav(ioff+<span class="n">5</span>)
+<a class="ln" id="ln-435" href="#ln-435"></a>        me%dlsr%irfnd   =  Isav(ioff+<span class="n">6</span>)
+<a class="ln" id="ln-436" href="#ln-436"></a>        me%dlsr%itaskc  =  Isav(ioff+<span class="n">7</span>)
+<a class="ln" id="ln-437" href="#ln-437"></a>        me%dlsr%ngc     =  Isav(ioff+<span class="n">8</span>)
+<a class="ln" id="ln-438" href="#ln-438"></a>        me%dlsr%nge     =  Isav(ioff+<span class="n">9</span>)
+<a class="ln" id="ln-439" href="#ln-439"></a>
+<a class="ln" id="ln-440" href="#ln-440"></a>        ioff = ioff + <span class="n">9</span>
+<a class="ln" id="ln-441" href="#ln-441"></a>
+<a class="ln" id="ln-442" href="#ln-442"></a>        me%dlpk%jpre    =  Isav(ioff+<span class="n">1</span>)
+<a class="ln" id="ln-443" href="#ln-443"></a>        me%dlpk%jacflg  =  Isav(ioff+<span class="n">2</span>)
+<a class="ln" id="ln-444" href="#ln-444"></a>        me%dlpk%locwp   =  Isav(ioff+<span class="n">3</span>)
+<a class="ln" id="ln-445" href="#ln-445"></a>        me%dlpk%lociwp  =  Isav(ioff+<span class="n">4</span>)
+<a class="ln" id="ln-446" href="#ln-446"></a>        me%dlpk%lsavx   =  Isav(ioff+<span class="n">5</span>)
+<a class="ln" id="ln-447" href="#ln-447"></a>        me%dlpk%kmp     =  Isav(ioff+<span class="n">6</span>)
+<a class="ln" id="ln-448" href="#ln-448"></a>        me%dlpk%maxl    =  Isav(ioff+<span class="n">7</span>)
+<a class="ln" id="ln-449" href="#ln-449"></a>        me%dlpk%mnewt   =  Isav(ioff+<span class="n">8</span>)
+<a class="ln" id="ln-450" href="#ln-450"></a>        me%dlpk%nni     =  Isav(ioff+<span class="n">9</span>)
+<a class="ln" id="ln-451" href="#ln-451"></a>        me%dlpk%nli     =  Isav(ioff+<span class="n">10</span>)
+<a class="ln" id="ln-452" href="#ln-452"></a>        me%dlpk%nps     =  Isav(ioff+<span class="n">11</span>)
+<a class="ln" id="ln-453" href="#ln-453"></a>        me%dlpk%ncfn    =  Isav(ioff+<span class="n">12</span>)
+<a class="ln" id="ln-454" href="#ln-454"></a>        me%dlpk%ncfl    =  Isav(ioff+<span class="n">13</span>)
+<a class="ln" id="ln-455" href="#ln-455"></a>
+<a class="ln" id="ln-456" href="#ln-456"></a>    <span class="k">case</span> default
+<a class="ln" id="ln-457" href="#ln-457"></a>
+<a class="ln" id="ln-458" href="#ln-458"></a>        <span class="k">write</span> (*,*) <span class="s">'&lt;ERROR&gt;*dsrckr* unknown value for JOB='</span>, Job
+<a class="ln" id="ln-459" href="#ln-459"></a>        <span class="k">stop</span> <span class="n">1</span>
+<a class="ln" id="ln-460" href="#ln-460"></a>
+<a class="ln" id="ln-461" href="#ln-461"></a>    endselect
+<a class="ln" id="ln-462" href="#ln-462"></a>
+<a class="ln" id="ln-463" href="#ln-463"></a><span class="k">end</span> <span class="k">subroutine</span> dsrckr
+<a class="ln" id="ln-464" href="#ln-464"></a>
+<a class="ln" id="ln-465" href="#ln-465"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-466" href="#ln-466"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-467" href="#ln-467"></a><span class="d">!! This routine saves or restores (depending on JOB) the contents of</span>
+<a class="ln" id="ln-468" href="#ln-468"></a><span class="d">!! the Common blocks DLS001, type(DLSA01)::DLSA, which are used</span>
+<a class="ln" id="ln-469" href="#ln-469"></a><span class="d">!! internally by one or more ODEPACK solvers.</span>
+<a class="ln" id="ln-470" href="#ln-470"></a><span class="d">!!</span>
+<a class="ln" id="ln-471" href="#ln-471"></a><span class="k">recursive</span> <span class="k">subroutine</span> dsrcma(me,Rsav,Isav,Job)
+<a class="ln" id="ln-472" href="#ln-472"></a>    <span class="c">!</span>
+<a class="ln" id="ln-473" href="#ln-473"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver state</span>
+<a class="ln" id="ln-474" href="#ln-474"></a>    <span class="k">integer</span>,<span class="k">parameter</span>                   ::  LENRLS = <span class="n">218</span> , LENILS = <span class="n">37</span>
+<a class="ln" id="ln-475" href="#ln-475"></a>    <span class="c">!</span>
+<a class="ln" id="ln-476" href="#ln-476"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Rsav(*) <span class="d">!! real array of length 240 or more.</span>
+<a class="ln" id="ln-477" href="#ln-477"></a>    <span class="k">integer</span>,<span class="k">intent</span>(inout)  :: Isav(*) <span class="d">!! integer array of length 46 or more.</span>
+<a class="ln" id="ln-478" href="#ln-478"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)     :: Job     <span class="d">!! flag indicating to save or restore the Common blocks:</span>
+<a class="ln" id="ln-479" href="#ln-479"></a>                                      <span class="d">!!</span>
+<a class="ln" id="ln-480" href="#ln-480"></a>                                      <span class="d">!!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)</span>
+<a class="ln" id="ln-481" href="#ln-481"></a>                                      <span class="d">!!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)</span>
+<a class="ln" id="ln-482" href="#ln-482"></a>                                      <span class="d">!!</span>
+<a class="ln" id="ln-483" href="#ln-483"></a>                                      <span class="d">!! A call with JOB = 2 presumes a prior call with JOB = 1.</span>
+<a class="ln" id="ln-484" href="#ln-484"></a>    <span class="c">!</span>
+<a class="ln" id="ln-485" href="#ln-485"></a>    <span class="k">select</span> <span class="k">case</span> (Job)
+<a class="ln" id="ln-486" href="#ln-486"></a>    <span class="k">case</span> (<span class="n">1</span>)
+<a class="ln" id="ln-487" href="#ln-487"></a>
+<a class="ln" id="ln-488" href="#ln-488"></a>        Rsav(<span class="n">1</span>:LENRLS) = return_dls1_real(me)
+<a class="ln" id="ln-489" href="#ln-489"></a>
+<a class="ln" id="ln-490" href="#ln-490"></a>        Rsav(LENRLS+<span class="n">1</span>)             =  me%dlsa%tsw
+<a class="ln" id="ln-491" href="#ln-491"></a>        Rsav(LENRLS+<span class="n">2</span>:LENRLS+<span class="n">13</span>)   =  me%dlsa%cm1(<span class="n">1</span>:<span class="n">12</span>)
+<a class="ln" id="ln-492" href="#ln-492"></a>        Rsav(LENRLS+<span class="n">14</span>:LENRLS+<span class="n">18</span>)  =  me%dlsa%cm2(<span class="n">1</span>:<span class="n">5</span>)
+<a class="ln" id="ln-493" href="#ln-493"></a>        Rsav(LENRLS+<span class="n">19</span>)            =  me%dlsa%pdest
+<a class="ln" id="ln-494" href="#ln-494"></a>        Rsav(LENRLS+<span class="n">20</span>)            =  me%dlsa%pdlast
+<a class="ln" id="ln-495" href="#ln-495"></a>        Rsav(LENRLS+<span class="n">21</span>)            =  me%dlsa%ratio
+<a class="ln" id="ln-496" href="#ln-496"></a>        Rsav(LENRLS+<span class="n">22</span>)            =  me%dlsa%pdnorm
+<a class="ln" id="ln-497" href="#ln-497"></a>
+<a class="ln" id="ln-498" href="#ln-498"></a>        Isav(<span class="n">1</span>:LENILS) = return_dls1_int(me)
+<a class="ln" id="ln-499" href="#ln-499"></a>
+<a class="ln" id="ln-500" href="#ln-500"></a>        Isav(LENILS+<span class="n">1</span>) = me%dlsa%insufr
+<a class="ln" id="ln-501" href="#ln-501"></a>        Isav(LENILS+<span class="n">2</span>) = me%dlsa%insufi
+<a class="ln" id="ln-502" href="#ln-502"></a>        Isav(LENILS+<span class="n">3</span>) = me%dlsa%ixpr
+<a class="ln" id="ln-503" href="#ln-503"></a>        Isav(LENILS+<span class="n">4</span>) = me%dlsa%icount
+<a class="ln" id="ln-504" href="#ln-504"></a>        Isav(LENILS+<span class="n">5</span>) = me%dlsa%irflag
+<a class="ln" id="ln-505" href="#ln-505"></a>        Isav(LENILS+<span class="n">6</span>) = me%dlsa%jtyp
+<a class="ln" id="ln-506" href="#ln-506"></a>        Isav(LENILS+<span class="n">7</span>) = me%dlsa%mused
+<a class="ln" id="ln-507" href="#ln-507"></a>        Isav(LENILS+<span class="n">8</span>) = me%dlsa%mxordn
+<a class="ln" id="ln-508" href="#ln-508"></a>        Isav(LENILS+<span class="n">9</span>) = me%dlsa%mxords
+<a class="ln" id="ln-509" href="#ln-509"></a>
+<a class="ln" id="ln-510" href="#ln-510"></a>    <span class="k">case</span> (<span class="n">2</span>)
+<a class="ln" id="ln-511" href="#ln-511"></a>
+<a class="ln" id="ln-512" href="#ln-512"></a>        <span class="k">call</span> set_dls1_real(me,Rsav(<span class="n">1</span>:LENRLS))
+<a class="ln" id="ln-513" href="#ln-513"></a>
+<a class="ln" id="ln-514" href="#ln-514"></a>        me%dlsa%tsw        =  Rsav(LENRLS+<span class="n">1</span>)
+<a class="ln" id="ln-515" href="#ln-515"></a>        me%dlsa%cm1(<span class="n">1</span>:<span class="n">12</span>)  =  Rsav(LENRLS+<span class="n">2</span>:LENRLS+<span class="n">13</span>)
+<a class="ln" id="ln-516" href="#ln-516"></a>        me%dlsa%cm2(<span class="n">1</span>:<span class="n">5</span>)   =  Rsav(LENRLS+<span class="n">14</span>:LENRLS+<span class="n">18</span>)
+<a class="ln" id="ln-517" href="#ln-517"></a>        me%dlsa%pdest      =  Rsav(LENRLS+<span class="n">19</span>)
+<a class="ln" id="ln-518" href="#ln-518"></a>        me%dlsa%pdlast     =  Rsav(LENRLS+<span class="n">20</span>)
+<a class="ln" id="ln-519" href="#ln-519"></a>        me%dlsa%ratio      =  Rsav(LENRLS+<span class="n">21</span>)
+<a class="ln" id="ln-520" href="#ln-520"></a>        me%dlsa%pdnorm     =  Rsav(LENRLS+<span class="n">22</span>)
+<a class="ln" id="ln-521" href="#ln-521"></a>
+<a class="ln" id="ln-522" href="#ln-522"></a>        <span class="k">call</span> set_dls1_int(me,Isav(<span class="n">1</span>:LENILS))
+<a class="ln" id="ln-523" href="#ln-523"></a>
+<a class="ln" id="ln-524" href="#ln-524"></a>        me%dlsa%insufr  =  Isav(LENILS+<span class="n">1</span>)
+<a class="ln" id="ln-525" href="#ln-525"></a>        me%dlsa%insufi  =  Isav(LENILS+<span class="n">2</span>)
+<a class="ln" id="ln-526" href="#ln-526"></a>        me%dlsa%ixpr    =  Isav(LENILS+<span class="n">3</span>)
+<a class="ln" id="ln-527" href="#ln-527"></a>        me%dlsa%icount  =  Isav(LENILS+<span class="n">4</span>)
+<a class="ln" id="ln-528" href="#ln-528"></a>        me%dlsa%irflag  =  Isav(LENILS+<span class="n">5</span>)
+<a class="ln" id="ln-529" href="#ln-529"></a>        me%dlsa%jtyp    =  Isav(LENILS+<span class="n">6</span>)
+<a class="ln" id="ln-530" href="#ln-530"></a>        me%dlsa%mused   =  Isav(LENILS+<span class="n">7</span>)
+<a class="ln" id="ln-531" href="#ln-531"></a>        me%dlsa%mxordn  =  Isav(LENILS+<span class="n">8</span>)
+<a class="ln" id="ln-532" href="#ln-532"></a>        me%dlsa%mxords  =  Isav(LENILS+<span class="n">9</span>)
+<a class="ln" id="ln-533" href="#ln-533"></a>
+<a class="ln" id="ln-534" href="#ln-534"></a>    <span class="k">case</span> default
+<a class="ln" id="ln-535" href="#ln-535"></a>
+<a class="ln" id="ln-536" href="#ln-536"></a>        <span class="k">write</span> (*,*) <span class="s">'&lt;ERROR&gt;*dsrcma* unknown value for JOB='</span> , Job
+<a class="ln" id="ln-537" href="#ln-537"></a>        <span class="k">stop</span> <span class="n">1</span>
+<a class="ln" id="ln-538" href="#ln-538"></a>
+<a class="ln" id="ln-539" href="#ln-539"></a>    endselect
+<a class="ln" id="ln-540" href="#ln-540"></a>
+<a class="ln" id="ln-541" href="#ln-541"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcma
+<a class="ln" id="ln-542" href="#ln-542"></a>
+<a class="ln" id="ln-543" href="#ln-543"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-544" href="#ln-544"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-545" href="#ln-545"></a><span class="d">!! This routine saves or restores (depending on JOB) the contents of</span>
+<a class="ln" id="ln-546" href="#ln-546"></a><span class="d">!! the Common blocks DLS001, DLSS01, which are used</span>
+<a class="ln" id="ln-547" href="#ln-547"></a><span class="d">!! internally by one or more ODEPACK solvers.</span>
+<a class="ln" id="ln-548" href="#ln-548"></a><span class="d">!!</span>
+<a class="ln" id="ln-549" href="#ln-549"></a><span class="k">recursive</span> <span class="k">subroutine</span> dsrcms (me,rsav, isav, job)
+<a class="ln" id="ln-550" href="#ln-550"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me      <span class="d">!! the solver state</span>
+<a class="ln" id="ln-551" href="#ln-551"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(inout)              :: Rsav(*) <span class="d">!! real array of length 224 or more.</span>
+<a class="ln" id="ln-552" href="#ln-552"></a>    <span class="k">integer</span>,<span class="k">intent</span>(inout)               :: Isav(*) <span class="d">!! integer array of length 71 or more.</span>
+<a class="ln" id="ln-553" href="#ln-553"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)                  :: Job     <span class="d">!! flag indicating to save or restore the Common blocks:</span>
+<a class="ln" id="ln-554" href="#ln-554"></a>                                                   <span class="d">!!</span>
+<a class="ln" id="ln-555" href="#ln-555"></a>                                                   <span class="d">!!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)</span>
+<a class="ln" id="ln-556" href="#ln-556"></a>                                                   <span class="d">!!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)</span>
+<a class="ln" id="ln-557" href="#ln-557"></a>                                                   <span class="d">!!</span>
+<a class="ln" id="ln-558" href="#ln-558"></a>                                                   <span class="d">!! A call with JOB = 2 presumes a prior call with JOB = 1.</span>
+<a class="ln" id="ln-559" href="#ln-559"></a>
+<a class="ln" id="ln-560" href="#ln-560"></a>    <span class="k">integer</span>,<span class="k">parameter</span> ::  lenils = <span class="n">37</span>, lenrls = <span class="n">218</span>
+<a class="ln" id="ln-561" href="#ln-561"></a>
+<a class="ln" id="ln-562" href="#ln-562"></a>    <span class="k">select</span> <span class="k">case</span> (job)
+<a class="ln" id="ln-563" href="#ln-563"></a>
+<a class="ln" id="ln-564" href="#ln-564"></a>    <span class="k">case</span> (<span class="n">1</span>)
+<a class="ln" id="ln-565" href="#ln-565"></a>
+<a class="ln" id="ln-566" href="#ln-566"></a>        rsav(<span class="n">1</span>:lenrls) = return_dls1_real(me)
+<a class="ln" id="ln-567" href="#ln-567"></a>
+<a class="ln" id="ln-568" href="#ln-568"></a>        rsav( <span class="n">1</span> + lenrls) = me%dlss%con0
+<a class="ln" id="ln-569" href="#ln-569"></a>        rsav( <span class="n">2</span> + lenrls) = me%dlss%conmin
+<a class="ln" id="ln-570" href="#ln-570"></a>        rsav( <span class="n">3</span> + lenrls) = me%dlss%ccmxj
+<a class="ln" id="ln-571" href="#ln-571"></a>        rsav( <span class="n">4</span> + lenrls) = me%dlss%psmall
+<a class="ln" id="ln-572" href="#ln-572"></a>        rsav( <span class="n">5</span> + lenrls) = me%dlss%rbig
+<a class="ln" id="ln-573" href="#ln-573"></a>        rsav( <span class="n">6</span> + lenrls) = me%dlss%seth
+<a class="ln" id="ln-574" href="#ln-574"></a>
+<a class="ln" id="ln-575" href="#ln-575"></a>        isav(<span class="n">1</span>:lenils) = return_dls1_int(me)
+<a class="ln" id="ln-576" href="#ln-576"></a>
+<a class="ln" id="ln-577" href="#ln-577"></a>        isav( <span class="n">1</span> + lenils) = me%dlss%iplost
+<a class="ln" id="ln-578" href="#ln-578"></a>        isav( <span class="n">2</span> + lenils) = me%dlss%iesp
+<a class="ln" id="ln-579" href="#ln-579"></a>        <span class="c">! (the integer work space, which the original kept in RWORK)</span>
+<a class="ln" id="ln-580" href="#ln-580"></a>        <span class="k">if</span> (<span class="k">allocated</span>(me%dlss%iwk)) <span class="k">then</span>
+<a class="ln" id="ln-581" href="#ln-581"></a>            me%dlss%iwk_sav = me%dlss%iwk
+<a class="ln" id="ln-582" href="#ln-582"></a>        <span class="k">else</span> <span class="k">if</span> (<span class="k">allocated</span>(me%dlss%iwk_sav)) <span class="k">then</span>
+<a class="ln" id="ln-583" href="#ln-583"></a>            <span class="k">deallocate</span> (me%dlss%iwk_sav)
+<a class="ln" id="ln-584" href="#ln-584"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-585" href="#ln-585"></a>        isav( <span class="n">3</span> + lenils) = me%dlss%istatc
+<a class="ln" id="ln-586" href="#ln-586"></a>        isav( <span class="n">4</span> + lenils) = me%dlss%iys
+<a class="ln" id="ln-587" href="#ln-587"></a>        isav( <span class="n">5</span> + lenils) = me%dlss%iba
+<a class="ln" id="ln-588" href="#ln-588"></a>        isav( <span class="n">6</span> + lenils) = me%dlss%ibian
+<a class="ln" id="ln-589" href="#ln-589"></a>        isav( <span class="n">7</span> + lenils) = me%dlss%ibjan
+<a class="ln" id="ln-590" href="#ln-590"></a>        isav( <span class="n">8</span> + lenils) = me%dlss%ibjgp
+<a class="ln" id="ln-591" href="#ln-591"></a>        isav( <span class="n">9</span> + lenils) = me%dlss%ipian
+<a class="ln" id="ln-592" href="#ln-592"></a>        isav(<span class="n">10</span> + lenils) = me%dlss%ipjan
+<a class="ln" id="ln-593" href="#ln-593"></a>        isav(<span class="n">11</span> + lenils) = me%dlss%ipjgp
+<a class="ln" id="ln-594" href="#ln-594"></a>        isav(<span class="n">12</span> + lenils) = me%dlss%ipigp
+<a class="ln" id="ln-595" href="#ln-595"></a>        isav(<span class="n">13</span> + lenils) = me%dlss%ipr
+<a class="ln" id="ln-596" href="#ln-596"></a>        isav(<span class="n">14</span> + lenils) = me%dlss%ipc
+<a class="ln" id="ln-597" href="#ln-597"></a>        isav(<span class="n">15</span> + lenils) = me%dlss%ipic
+<a class="ln" id="ln-598" href="#ln-598"></a>        isav(<span class="n">16</span> + lenils) = me%dlss%ipisp
+<a class="ln" id="ln-599" href="#ln-599"></a>        isav(<span class="n">17</span> + lenils) = me%dlss%iprsp
+<a class="ln" id="ln-600" href="#ln-600"></a>        isav(<span class="n">18</span> + lenils) = me%dlss%ipa
+<a class="ln" id="ln-601" href="#ln-601"></a>        isav(<span class="n">19</span> + lenils) = me%dlss%lenyh
+<a class="ln" id="ln-602" href="#ln-602"></a>        isav(<span class="n">20</span> + lenils) = me%dlss%lenyhm
+<a class="ln" id="ln-603" href="#ln-603"></a>        isav(<span class="n">21</span> + lenils) = me%dlss%lenwk
+<a class="ln" id="ln-604" href="#ln-604"></a>        isav(<span class="n">22</span> + lenils) = me%dlss%lreq
+<a class="ln" id="ln-605" href="#ln-605"></a>        isav(<span class="n">23</span> + lenils) = me%dlss%lrat
+<a class="ln" id="ln-606" href="#ln-606"></a>        isav(<span class="n">24</span> + lenils) = me%dlss%lrest
+<a class="ln" id="ln-607" href="#ln-607"></a>        isav(<span class="n">25</span> + lenils) = me%dlss%lwmin
+<a class="ln" id="ln-608" href="#ln-608"></a>        isav(<span class="n">26</span> + lenils) = me%dlss%moss
+<a class="ln" id="ln-609" href="#ln-609"></a>        isav(<span class="n">27</span> + lenils) = me%dlss%msbj
+<a class="ln" id="ln-610" href="#ln-610"></a>        isav(<span class="n">28</span> + lenils) = me%dlss%nslj
+<a class="ln" id="ln-611" href="#ln-611"></a>        isav(<span class="n">29</span> + lenils) = me%dlss%ngp
+<a class="ln" id="ln-612" href="#ln-612"></a>        isav(<span class="n">30</span> + lenils) = me%dlss%nlu
+<a class="ln" id="ln-613" href="#ln-613"></a>        isav(<span class="n">31</span> + lenils) = me%dlss%nnz
+<a class="ln" id="ln-614" href="#ln-614"></a>        isav(<span class="n">32</span> + lenils) = me%dlss%nsp
+<a class="ln" id="ln-615" href="#ln-615"></a>        isav(<span class="n">33</span> + lenils) = me%dlss%nzl
+<a class="ln" id="ln-616" href="#ln-616"></a>        isav(<span class="n">34</span> + lenils) = me%dlss%nzu
+<a class="ln" id="ln-617" href="#ln-617"></a>
+<a class="ln" id="ln-618" href="#ln-618"></a>    <span class="k">case</span> (<span class="n">2</span>)
+<a class="ln" id="ln-619" href="#ln-619"></a>        <span class="k">call</span> set_dls1_real(me,rsav(<span class="n">1</span>:lenrls))
+<a class="ln" id="ln-620" href="#ln-620"></a>
+<a class="ln" id="ln-621" href="#ln-621"></a>        me%dlss%con0    =  rsav( <span class="n">1</span> + lenrls)
+<a class="ln" id="ln-622" href="#ln-622"></a>        me%dlss%conmin  =  rsav( <span class="n">2</span> + lenrls)
+<a class="ln" id="ln-623" href="#ln-623"></a>        me%dlss%ccmxj   =  rsav( <span class="n">3</span> + lenrls)
+<a class="ln" id="ln-624" href="#ln-624"></a>        me%dlss%psmall  =  rsav( <span class="n">4</span> + lenrls)
+<a class="ln" id="ln-625" href="#ln-625"></a>        me%dlss%rbig    =  rsav( <span class="n">5</span> + lenrls)
+<a class="ln" id="ln-626" href="#ln-626"></a>        me%dlss%seth    =  rsav( <span class="n">6</span> + lenrls)
+<a class="ln" id="ln-627" href="#ln-627"></a>
+<a class="ln" id="ln-628" href="#ln-628"></a>        <span class="k">call</span> set_dls1_int(me,isav(<span class="n">1</span>:lenils))
+<a class="ln" id="ln-629" href="#ln-629"></a>
+<a class="ln" id="ln-630" href="#ln-630"></a>        me%dlss%iplost  =  isav( <span class="n">1</span> + lenils)
+<a class="ln" id="ln-631" href="#ln-631"></a>        me%dlss%iesp    =  isav( <span class="n">2</span> + lenils)
+<a class="ln" id="ln-632" href="#ln-632"></a>        me%dlss%istatc  =  isav( <span class="n">3</span> + lenils)
+<a class="ln" id="ln-633" href="#ln-633"></a>        me%dlss%iys     =  isav( <span class="n">4</span> + lenils)
+<a class="ln" id="ln-634" href="#ln-634"></a>        me%dlss%iba     =  isav( <span class="n">5</span> + lenils)
+<a class="ln" id="ln-635" href="#ln-635"></a>        me%dlss%ibian   =  isav( <span class="n">6</span> + lenils)
+<a class="ln" id="ln-636" href="#ln-636"></a>        me%dlss%ibjan   =  isav( <span class="n">7</span> + lenils)
+<a class="ln" id="ln-637" href="#ln-637"></a>        me%dlss%ibjgp   =  isav( <span class="n">8</span> + lenils)
+<a class="ln" id="ln-638" href="#ln-638"></a>        me%dlss%ipian   =  isav( <span class="n">9</span> + lenils)
+<a class="ln" id="ln-639" href="#ln-639"></a>        me%dlss%ipjan   =  isav(<span class="n">10</span> + lenils)
+<a class="ln" id="ln-640" href="#ln-640"></a>        me%dlss%ipjgp   =  isav(<span class="n">11</span> + lenils)
+<a class="ln" id="ln-641" href="#ln-641"></a>        me%dlss%ipigp   =  isav(<span class="n">12</span> + lenils)
+<a class="ln" id="ln-642" href="#ln-642"></a>        me%dlss%ipr     =  isav(<span class="n">13</span> + lenils)
+<a class="ln" id="ln-643" href="#ln-643"></a>        me%dlss%ipc     =  isav(<span class="n">14</span> + lenils)
+<a class="ln" id="ln-644" href="#ln-644"></a>        me%dlss%ipic    =  isav(<span class="n">15</span> + lenils)
+<a class="ln" id="ln-645" href="#ln-645"></a>        me%dlss%ipisp   =  isav(<span class="n">16</span> + lenils)
+<a class="ln" id="ln-646" href="#ln-646"></a>        me%dlss%iprsp   =  isav(<span class="n">17</span> + lenils)
+<a class="ln" id="ln-647" href="#ln-647"></a>        me%dlss%ipa     =  isav(<span class="n">18</span> + lenils)
+<a class="ln" id="ln-648" href="#ln-648"></a>        me%dlss%lenyh   =  isav(<span class="n">19</span> + lenils)
+<a class="ln" id="ln-649" href="#ln-649"></a>        me%dlss%lenyhm  =  isav(<span class="n">20</span> + lenils)
+<a class="ln" id="ln-650" href="#ln-650"></a>        me%dlss%lenwk   =  isav(<span class="n">21</span> + lenils)
+<a class="ln" id="ln-651" href="#ln-651"></a>        me%dlss%lreq    =  isav(<span class="n">22</span> + lenils)
+<a class="ln" id="ln-652" href="#ln-652"></a>        me%dlss%lrat    =  isav(<span class="n">23</span> + lenils)
+<a class="ln" id="ln-653" href="#ln-653"></a>        me%dlss%lrest   =  isav(<span class="n">24</span> + lenils)
+<a class="ln" id="ln-654" href="#ln-654"></a>        me%dlss%lwmin   =  isav(<span class="n">25</span> + lenils)
+<a class="ln" id="ln-655" href="#ln-655"></a>        me%dlss%moss    =  isav(<span class="n">26</span> + lenils)
+<a class="ln" id="ln-656" href="#ln-656"></a>        me%dlss%msbj    =  isav(<span class="n">27</span> + lenils)
+<a class="ln" id="ln-657" href="#ln-657"></a>        me%dlss%nslj    =  isav(<span class="n">28</span> + lenils)
+<a class="ln" id="ln-658" href="#ln-658"></a>        me%dlss%ngp     =  isav(<span class="n">29</span> + lenils)
+<a class="ln" id="ln-659" href="#ln-659"></a>        me%dlss%nlu     =  isav(<span class="n">30</span> + lenils)
+<a class="ln" id="ln-660" href="#ln-660"></a>        me%dlss%nnz     =  isav(<span class="n">31</span> + lenils)
+<a class="ln" id="ln-661" href="#ln-661"></a>        me%dlss%nsp     =  isav(<span class="n">32</span> + lenils)
+<a class="ln" id="ln-662" href="#ln-662"></a>        me%dlss%nzl     =  isav(<span class="n">33</span> + lenils)
+<a class="ln" id="ln-663" href="#ln-663"></a>        me%dlss%nzu     =  isav(<span class="n">34</span> + lenils)
+<a class="ln" id="ln-664" href="#ln-664"></a>        <span class="k">if</span> (<span class="k">allocated</span>(me%dlss%iwk_sav)) <span class="k">then</span>
+<a class="ln" id="ln-665" href="#ln-665"></a>            me%dlss%iwk = me%dlss%iwk_sav
+<a class="ln" id="ln-666" href="#ln-666"></a>        <span class="k">else</span> <span class="k">if</span> (<span class="k">allocated</span>(me%dlss%iwk)) <span class="k">then</span>
+<a class="ln" id="ln-667" href="#ln-667"></a>            <span class="k">deallocate</span> (me%dlss%iwk)
+<a class="ln" id="ln-668" href="#ln-668"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-669" href="#ln-669"></a>    <span class="k">case</span> default
+<a class="ln" id="ln-670" href="#ln-670"></a>
+<a class="ln" id="ln-671" href="#ln-671"></a>        <span class="k">write</span>(*,*)<span class="s">'&lt;ERROR&gt;*dsrcms* unknown value for JOB='</span>,job
+<a class="ln" id="ln-672" href="#ln-672"></a>        <span class="k">stop</span> <span class="n">1</span>
+<a class="ln" id="ln-673" href="#ln-673"></a>
+<a class="ln" id="ln-674" href="#ln-674"></a>    <span class="k">end</span> <span class="k">select</span>
+<a class="ln" id="ln-675" href="#ln-675"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcms
+<a class="ln" id="ln-676" href="#ln-676"></a>
+<a class="ln" id="ln-677" href="#ln-677"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-678" href="#ln-678"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-679" href="#ln-679"></a><span class="d">!! Save/restore ODEPACK COMMON blocks.</span>
+<a class="ln" id="ln-680" href="#ln-680"></a><span class="d">!!</span>
+<a class="ln" id="ln-681" href="#ln-681"></a><span class="d">!!### DESCRIPTION</span>
+<a class="ln" id="ln-682" href="#ln-682"></a><span class="d">!!  This routine saves or restores (depending on JOB) the contents of</span>
+<a class="ln" id="ln-683" href="#ln-683"></a><span class="d">!!  the internal types used to store the current state</span>
+<a class="ln" id="ln-684" href="#ln-684"></a><span class="d">!!  by one (or more) of the ODEPACK solvers.</span>
+<a class="ln" id="ln-685" href="#ln-685"></a><span class="d">!!</span>
+<a class="ln" id="ln-686" href="#ln-686"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-687" href="#ln-687"></a><span class="c">! ### BEGIN PROLOGUE  DSRCOM</span>
+<a class="ln" id="ln-688" href="#ln-688"></a><span class="c">! ### SUBSIDIARY</span>
+<a class="ln" id="ln-689" href="#ln-689"></a><span class="c">! ### PURPOSE  Save/restore ODEPACK COMMON blocks.</span>
+<a class="ln" id="ln-690" href="#ln-690"></a><span class="c">! ### TYPE      DOUBLE PRECISION (SSRCOM-S, DSRCOM-D)</span>
+<a class="ln" id="ln-691" href="#ln-691"></a><span class="c">! ### AUTHOR  Hindmarsh, Alan C., (LLNL)</span>
+<a class="ln" id="ln-692" href="#ln-692"></a><span class="c">! ### DESCRIPTION</span>
+<a class="ln" id="ln-693" href="#ln-693"></a><span class="c">! ### SEE ALSO  DLSODE</span>
+<a class="ln" id="ln-694" href="#ln-694"></a><span class="c">! ### ROUTINES CALLED  (NONE)</span>
+<a class="ln" id="ln-695" href="#ln-695"></a><span class="c">! ### COMMON BLOCKS    DLS001</span>
+<a class="ln" id="ln-696" href="#ln-696"></a><span class="c">! ### REVISION HISTORY  (YYMMDD)</span>
+<a class="ln" id="ln-697" href="#ln-697"></a><span class="c">!     19791129  DATE WRITTEN</span>
+<a class="ln" id="ln-698" href="#ln-698"></a><span class="c">!     19890501  Modified prologue to SLATEC/LDOC format.  (FNF)</span>
+<a class="ln" id="ln-699" href="#ln-699"></a><span class="c">!     19890503  Minor cosmetic changes.  (FNF)</span>
+<a class="ln" id="ln-700" href="#ln-700"></a><span class="c">!     19921116  Deleted treatment of block /EH0001/.  (ACH)</span>
+<a class="ln" id="ln-701" href="#ln-701"></a><span class="c">!     19930801  Reduced Common block length by 2.  (ACH)</span>
+<a class="ln" id="ln-702" href="#ln-702"></a><span class="c">!     19930809  Renamed to allow single/double precision versions. (ACH)</span>
+<a class="ln" id="ln-703" href="#ln-703"></a><span class="c">!     20010418  Reduced Common block length by 209+12. (ACH)</span>
+<a class="ln" id="ln-704" href="#ln-704"></a><span class="c">!     20031105  Restored 'own' variables to Common block /DLS001/, to</span>
+<a class="ln" id="ln-705" href="#ln-705"></a><span class="c">!               enable interrupt/restart feature. (ACH)</span>
+<a class="ln" id="ln-706" href="#ln-706"></a><span class="c">!     20031112  Added SAVE statement for data-loaded constants.</span>
+<a class="ln" id="ln-707" href="#ln-707"></a><span class="c">! ### END PROLOGUE  DSRCOM</span>
+<a class="ln" id="ln-708" href="#ln-708"></a><span class="k">recursive</span> <span class="k">subroutine</span> dsrcom (me,rsav, isav, job)
+<a class="ln" id="ln-709" href="#ln-709"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me      <span class="d">!! the solver state</span>
+<a class="ln" id="ln-710" href="#ln-710"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: Rsav(*) <span class="d">!! real array of length 218 or more.</span>
+<a class="ln" id="ln-711" href="#ln-711"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout)              :: Isav(*) <span class="d">!! integer array of length 37 or more.</span>
+<a class="ln" id="ln-712" href="#ln-712"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)                  :: Job     <span class="d">!! flag indicating to save or restore the COMMON blocks:</span>
+<a class="ln" id="ln-713" href="#ln-713"></a>                                                   <span class="d">!!</span>
+<a class="ln" id="ln-714" href="#ln-714"></a>                                                   <span class="d">!!        JOB  = 1 if COMMON is to be saved (written to RSAV/ISAV)</span>
+<a class="ln" id="ln-715" href="#ln-715"></a>                                                   <span class="d">!!        JOB  = 2 if COMMON is to be restored (read from RSAV/ISAV)</span>
+<a class="ln" id="ln-716" href="#ln-716"></a>                                                   <span class="d">!!</span>
+<a class="ln" id="ln-717" href="#ln-717"></a>                                                   <span class="d">!! A call with JOB = 2 presumes a prior call with JOB = 1.</span>
+<a class="ln" id="ln-718" href="#ln-718"></a>
+<a class="ln" id="ln-719" href="#ln-719"></a>    <span class="k">integer</span>,<span class="k">parameter</span> :: lenils = <span class="n">37</span>, lenrls = <span class="n">218</span>
+<a class="ln" id="ln-720" href="#ln-720"></a>
+<a class="ln" id="ln-721" href="#ln-721"></a>    <span class="k">select</span> <span class="k">case</span> (job)
+<a class="ln" id="ln-722" href="#ln-722"></a>
+<a class="ln" id="ln-723" href="#ln-723"></a>    <span class="k">case</span> (<span class="n">1</span>)
+<a class="ln" id="ln-724" href="#ln-724"></a>
+<a class="ln" id="ln-725" href="#ln-725"></a>        rsav(<span class="n">1</span>:lenrls) = return_dls1_real(me)
+<a class="ln" id="ln-726" href="#ln-726"></a>        isav(<span class="n">1</span>:lenils) = return_dls1_int(me)
+<a class="ln" id="ln-727" href="#ln-727"></a>
+<a class="ln" id="ln-728" href="#ln-728"></a>    <span class="k">case</span> (<span class="n">2</span>)
+<a class="ln" id="ln-729" href="#ln-729"></a>
+<a class="ln" id="ln-730" href="#ln-730"></a>        <span class="k">call</span> set_dls1_real(me,rsav(<span class="n">1</span>:lenrls))
+<a class="ln" id="ln-731" href="#ln-731"></a>        <span class="k">call</span> set_dls1_int(me,isav(<span class="n">1</span>:lenils))
+<a class="ln" id="ln-732" href="#ln-732"></a>
+<a class="ln" id="ln-733" href="#ln-733"></a>    <span class="k">case</span> default
+<a class="ln" id="ln-734" href="#ln-734"></a>
+<a class="ln" id="ln-735" href="#ln-735"></a>        <span class="k">write</span>(*,*)<span class="s">'&lt;ERROR&gt;*dsrcom* unknown JOB value='</span>,job
+<a class="ln" id="ln-736" href="#ln-736"></a>        <span class="k">stop</span> <span class="n">1</span>
+<a class="ln" id="ln-737" href="#ln-737"></a>
+<a class="ln" id="ln-738" href="#ln-738"></a>    <span class="k">end</span> <span class="k">select</span>
+<a class="ln" id="ln-739" href="#ln-739"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcom
+<a class="ln" id="ln-740" href="#ln-740"></a>
+<a class="ln" id="ln-741" href="#ln-741"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-742" href="#ln-742"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-743" href="#ln-743"></a><span class="d">!! This routine saves or restores (depending on JOB) the contents of</span>
+<a class="ln" id="ln-744" href="#ln-744"></a><span class="d">!! the internal types used internally by the DLSODPK solver.</span>
+<a class="ln" id="ln-745" href="#ln-745"></a><span class="d">!!</span>
+<a class="ln" id="ln-746" href="#ln-746"></a><span class="k">recursive</span> <span class="k">subroutine</span> dsrcpk (me,rsav, isav, job)
+<a class="ln" id="ln-747" href="#ln-747"></a>
+<a class="ln" id="ln-748" href="#ln-748"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me      <span class="d">!! the solver state</span>
+<a class="ln" id="ln-749" href="#ln-749"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: Rsav(*) <span class="d">!! real array of length 222 or more.</span>
+<a class="ln" id="ln-750" href="#ln-750"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout)              :: Isav(*) <span class="d">!! integer array of length 50 or more.</span>
+<a class="ln" id="ln-751" href="#ln-751"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)                  :: Job     <span class="d">!! flag indicating to save or restore the Common blocks:</span>
+<a class="ln" id="ln-752" href="#ln-752"></a>                                                   <span class="d">!!</span>
+<a class="ln" id="ln-753" href="#ln-753"></a>                                                   <span class="d">!!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)</span>
+<a class="ln" id="ln-754" href="#ln-754"></a>                                                   <span class="d">!!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)</span>
+<a class="ln" id="ln-755" href="#ln-755"></a>                                                   <span class="d">!!</span>
+<a class="ln" id="ln-756" href="#ln-756"></a>                                                   <span class="d">!! A call with JOB = 2 presumes a prior call with JOB = 1.</span>
+<a class="ln" id="ln-757" href="#ln-757"></a>
+<a class="ln" id="ln-758" href="#ln-758"></a>    <span class="k">integer</span>,<span class="k">parameter</span> :: lenils = <span class="n">37</span>, lenrls = <span class="n">218</span>
+<a class="ln" id="ln-759" href="#ln-759"></a>
+<a class="ln" id="ln-760" href="#ln-760"></a>    <span class="k">select</span> <span class="k">case</span> (job)
+<a class="ln" id="ln-761" href="#ln-761"></a>    <span class="k">case</span> (<span class="n">1</span>)
+<a class="ln" id="ln-762" href="#ln-762"></a>
+<a class="ln" id="ln-763" href="#ln-763"></a>        rsav(<span class="n">1</span>:lenrls) = return_dls1_real(me)
+<a class="ln" id="ln-764" href="#ln-764"></a>
+<a class="ln" id="ln-765" href="#ln-765"></a>        rsav(lenrls+<span class="n">1</span>)   =  me%dlpk%delt
+<a class="ln" id="ln-766" href="#ln-766"></a>        rsav(lenrls+<span class="n">2</span>)   =  me%dlpk%epcon
+<a class="ln" id="ln-767" href="#ln-767"></a>        rsav(lenrls+<span class="n">3</span>)   =  me%dlpk%sqrtn
+<a class="ln" id="ln-768" href="#ln-768"></a>        rsav(lenrls+<span class="n">4</span>)   =  me%dlpk%rsqrtn
+<a class="ln" id="ln-769" href="#ln-769"></a>
+<a class="ln" id="ln-770" href="#ln-770"></a>        isav(<span class="n">1</span>:lenils) = return_dls1_int(me)
+<a class="ln" id="ln-771" href="#ln-771"></a>
+<a class="ln" id="ln-772" href="#ln-772"></a>        isav(lenils+<span class="n">1</span>)   =  me%dlpk%jpre
+<a class="ln" id="ln-773" href="#ln-773"></a>        isav(lenils+<span class="n">2</span>)   =  me%dlpk%jacflg
+<a class="ln" id="ln-774" href="#ln-774"></a>        isav(lenils+<span class="n">3</span>)   =  me%dlpk%locwp
+<a class="ln" id="ln-775" href="#ln-775"></a>        isav(lenils+<span class="n">4</span>)   =  me%dlpk%lociwp
+<a class="ln" id="ln-776" href="#ln-776"></a>        isav(lenils+<span class="n">5</span>)   =  me%dlpk%lsavx
+<a class="ln" id="ln-777" href="#ln-777"></a>        isav(lenils+<span class="n">6</span>)   =  me%dlpk%kmp
+<a class="ln" id="ln-778" href="#ln-778"></a>        isav(lenils+<span class="n">7</span>)   =  me%dlpk%maxl
+<a class="ln" id="ln-779" href="#ln-779"></a>        isav(lenils+<span class="n">8</span>)   =  me%dlpk%mnewt
+<a class="ln" id="ln-780" href="#ln-780"></a>        isav(lenils+<span class="n">9</span>)   =  me%dlpk%nni
+<a class="ln" id="ln-781" href="#ln-781"></a>        isav(lenils+<span class="n">10</span>)  =  me%dlpk%nli
+<a class="ln" id="ln-782" href="#ln-782"></a>        isav(lenils+<span class="n">11</span>)  =  me%dlpk%nps
+<a class="ln" id="ln-783" href="#ln-783"></a>        isav(lenils+<span class="n">12</span>)  =  me%dlpk%ncfn
+<a class="ln" id="ln-784" href="#ln-784"></a>        isav(lenils+<span class="n">13</span>)  =  me%dlpk%ncfl
+<a class="ln" id="ln-785" href="#ln-785"></a>
+<a class="ln" id="ln-786" href="#ln-786"></a>    <span class="k">case</span> (<span class="n">2</span>)
+<a class="ln" id="ln-787" href="#ln-787"></a>
+<a class="ln" id="ln-788" href="#ln-788"></a>        <span class="k">call</span> set_dls1_real(me,rsav(<span class="n">1</span>:lenrls))
+<a class="ln" id="ln-789" href="#ln-789"></a>
+<a class="ln" id="ln-790" href="#ln-790"></a>        me%dlpk%delt    =  rsav(lenrls+<span class="n">1</span>)
+<a class="ln" id="ln-791" href="#ln-791"></a>        me%dlpk%epcon   =  rsav(lenrls+<span class="n">2</span>)
+<a class="ln" id="ln-792" href="#ln-792"></a>        me%dlpk%sqrtn   =  rsav(lenrls+<span class="n">3</span>)
+<a class="ln" id="ln-793" href="#ln-793"></a>        me%dlpk%rsqrtn  =  rsav(lenrls+<span class="n">4</span>)
+<a class="ln" id="ln-794" href="#ln-794"></a>
+<a class="ln" id="ln-795" href="#ln-795"></a>        <span class="k">call</span> set_dls1_int(me,isav(<span class="n">1</span>:lenils))
+<a class="ln" id="ln-796" href="#ln-796"></a>
+<a class="ln" id="ln-797" href="#ln-797"></a>        me%dlpk%jpre    =  isav(lenils+<span class="n">1</span>)
+<a class="ln" id="ln-798" href="#ln-798"></a>        me%dlpk%jacflg  =  isav(lenils+<span class="n">2</span>)
+<a class="ln" id="ln-799" href="#ln-799"></a>        me%dlpk%locwp   =  isav(lenils+<span class="n">3</span>)
+<a class="ln" id="ln-800" href="#ln-800"></a>        me%dlpk%lociwp  =  isav(lenils+<span class="n">4</span>)
+<a class="ln" id="ln-801" href="#ln-801"></a>        me%dlpk%lsavx   =  isav(lenils+<span class="n">5</span>)
+<a class="ln" id="ln-802" href="#ln-802"></a>        me%dlpk%kmp     =  isav(lenils+<span class="n">6</span>)
+<a class="ln" id="ln-803" href="#ln-803"></a>        me%dlpk%maxl    =  isav(lenils+<span class="n">7</span>)
+<a class="ln" id="ln-804" href="#ln-804"></a>        me%dlpk%mnewt   =  isav(lenils+<span class="n">8</span>)
+<a class="ln" id="ln-805" href="#ln-805"></a>        me%dlpk%nni     =  isav(lenils+<span class="n">9</span>)
+<a class="ln" id="ln-806" href="#ln-806"></a>        me%dlpk%nli     =  isav(lenils+<span class="n">10</span>)
+<a class="ln" id="ln-807" href="#ln-807"></a>        me%dlpk%nps     =  isav(lenils+<span class="n">11</span>)
+<a class="ln" id="ln-808" href="#ln-808"></a>        me%dlpk%ncfn    =  isav(lenils+<span class="n">12</span>)
+<a class="ln" id="ln-809" href="#ln-809"></a>        me%dlpk%ncfl    =  isav(lenils+<span class="n">13</span>)
+<a class="ln" id="ln-810" href="#ln-810"></a>
+<a class="ln" id="ln-811" href="#ln-811"></a>    <span class="k">case</span> default
+<a class="ln" id="ln-812" href="#ln-812"></a>
+<a class="ln" id="ln-813" href="#ln-813"></a>        <span class="k">write</span> (*,*) <span class="s">'&lt;ERROR&gt;*dsrcpk* unknown value for JOB='</span>, Job
+<a class="ln" id="ln-814" href="#ln-814"></a>        <span class="k">stop</span> <span class="n">1</span>
+<a class="ln" id="ln-815" href="#ln-815"></a>
+<a class="ln" id="ln-816" href="#ln-816"></a>    <span class="k">end</span> <span class="k">select</span>
+<a class="ln" id="ln-817" href="#ln-817"></a>
+<a class="ln" id="ln-818" href="#ln-818"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcpk
+<a class="ln" id="ln-819" href="#ln-819"></a>
+<a class="ln" id="ln-820" href="#ln-820"></a>
+<a class="ln" id="ln-821" href="#ln-821"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-822" href="#ln-822"></a><span class="d">!&gt; Call the user routine with interface ode_f (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-823" href="#ln-823"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_ode_f(me, neq, t, y, ydot)
+<a class="ln" id="ln-824" href="#ln-824"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-825" href="#ln-825"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-826" href="#ln-826"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-827" href="#ln-827"></a>    <span class="k">real</span>(wp)                  :: t       <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-828" href="#ln-828"></a>    <span class="k">real</span>(wp)                  :: y(*)    <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-829" href="#ln-829"></a>    <span class="k">real</span>(wp)                  :: ydot(*) <span class="d">!! on return, dy/dt = f(t,y)</span>
+<a class="ln" id="ln-830" href="#ln-830"></a>    <span class="k">procedure</span>(ode_f), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-831" href="#ln-831"></a>    routine =&gt; me%user_ode_f   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-832" href="#ln-832"></a>    <span class="k">call</span> routine(neq, t, y, ydot)
+<a class="ln" id="ln-833" href="#ln-833"></a><span class="k">end</span> <span class="k">subroutine</span> call_ode_f
+<a class="ln" id="ln-834" href="#ln-834"></a>
+<a class="ln" id="ln-835" href="#ln-835"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-836" href="#ln-836"></a><span class="d">!&gt; Call the user routine with interface ode_jac (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-837" href="#ln-837"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_ode_jac(me, neq, t, y, ml, mu, pd, nrowpd)
+<a class="ln" id="ln-838" href="#ln-838"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-839" href="#ln-839"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-840" href="#ln-840"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-841" href="#ln-841"></a>    <span class="k">integer</span>  :: ml           <span class="d">!! the lower half-bandwidth (a banded matrix)</span>
+<a class="ln" id="ln-842" href="#ln-842"></a>    <span class="k">integer</span>  :: mu           <span class="d">!! the upper half-bandwidth (a banded matrix)</span>
+<a class="ln" id="ln-843" href="#ln-843"></a>    <span class="k">integer</span>  :: nrowpd       <span class="d">!! the leading dimension of pd</span>
+<a class="ln" id="ln-844" href="#ln-844"></a>    <span class="k">real</span>(wp) :: t            <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-845" href="#ln-845"></a>    <span class="k">real</span>(wp) :: y(*)         <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-846" href="#ln-846"></a>    <span class="k">real</span>(wp) :: pd(nrowpd,*) <span class="d">!! on return, the Jacobian df/dy, full or banded (it is zero on</span>
+<a class="ln" id="ln-847" href="#ln-847"></a>                             <span class="d">!! entry)</span>
+<a class="ln" id="ln-848" href="#ln-848"></a>    <span class="k">procedure</span>(ode_jac), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-849" href="#ln-849"></a>    routine =&gt; me%user_ode_jac   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-850" href="#ln-850"></a>    <span class="k">call</span> routine(neq, t, y, ml, mu, pd, nrowpd)
+<a class="ln" id="ln-851" href="#ln-851"></a><span class="k">end</span> <span class="k">subroutine</span> call_ode_jac
+<a class="ln" id="ln-852" href="#ln-852"></a>
+<a class="ln" id="ln-853" href="#ln-853"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-854" href="#ln-854"></a><span class="d">!&gt; Call the user routine with interface lsodes_jac (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-855" href="#ln-855"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodes_jac(me, neq, t, y, j, ian, jan, pdj)
+<a class="ln" id="ln-856" href="#ln-856"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-857" href="#ln-857"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-858" href="#ln-858"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-859" href="#ln-859"></a>    <span class="k">integer</span>                        :: j      <span class="d">!! the column of df/dy wanted</span>
+<a class="ln" id="ln-860" href="#ln-860"></a>    <span class="k">integer</span>                        :: ian(*) <span class="d">!! the structure of df/dy: the start of each column in jan</span>
+<a class="ln" id="ln-861" href="#ln-861"></a>    <span class="k">integer</span>                        :: jan(*) <span class="d">!! the structure of df/dy: the row indices of the nonzeros</span>
+<a class="ln" id="ln-862" href="#ln-862"></a>    <span class="k">real</span>(wp)                       :: t      <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-863" href="#ln-863"></a>    <span class="k">real</span>(wp)                       :: y(*)   <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-864" href="#ln-864"></a>    <span class="k">real</span>(wp)                       :: pdj(*) <span class="d">!! on return, column j of df/dy (it is zero on entry)</span>
+<a class="ln" id="ln-865" href="#ln-865"></a>    <span class="k">procedure</span>(lsodes_jac), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-866" href="#ln-866"></a>    routine =&gt; me%user_lsodes_jac   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-867" href="#ln-867"></a>    <span class="k">call</span> routine(neq, t, y, j, ian, jan, pdj)
+<a class="ln" id="ln-868" href="#ln-868"></a><span class="k">end</span> <span class="k">subroutine</span> call_lsodes_jac
+<a class="ln" id="ln-869" href="#ln-869"></a>
+<a class="ln" id="ln-870" href="#ln-870"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-871" href="#ln-871"></a><span class="d">!&gt; Call the user routine with interface ode_res (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-872" href="#ln-872"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_ode_res(me, neq, t, y, s, r, ires)
+<a class="ln" id="ln-873" href="#ln-873"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-874" href="#ln-874"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-875" href="#ln-875"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-876" href="#ln-876"></a>    <span class="k">integer</span> :: ires                            <span class="d">!! on input, 1 (the full residual is needed) or -1 (only for</span>
+<a class="ln" id="ln-877" href="#ln-877"></a>                                               <span class="d">!! dr/dy); on output, unchanged, or 2 (return now) or 3 (an</span>
+<a class="ln" id="ln-878" href="#ln-878"></a>                                               <span class="d">!! error, such as an illegal y: a smaller step is tried)</span>
+<a class="ln" id="ln-879" href="#ln-879"></a>    <span class="k">real</span>(wp)                    :: t    <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-880" href="#ln-880"></a>    <span class="k">real</span>(wp)                    :: y(*) <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-881" href="#ln-881"></a>    <span class="k">real</span>(wp)                    :: s(*) <span class="d">!! the vector s in r = g(t,y) - A(t,y)*s</span>
+<a class="ln" id="ln-882" href="#ln-882"></a>    <span class="k">real</span>(wp)                    :: r(*) <span class="d">!! on return, the residual r = g(t,y) - A(t,y)*s</span>
+<a class="ln" id="ln-883" href="#ln-883"></a>    <span class="k">procedure</span>(ode_res), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-884" href="#ln-884"></a>    routine =&gt; me%user_ode_res   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-885" href="#ln-885"></a>    <span class="k">call</span> routine(neq, t, y, s, r, ires)
+<a class="ln" id="ln-886" href="#ln-886"></a><span class="k">end</span> <span class="k">subroutine</span> call_ode_res
+<a class="ln" id="ln-887" href="#ln-887"></a>
+<a class="ln" id="ln-888" href="#ln-888"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-889" href="#ln-889"></a><span class="d">!&gt; Call the user routine with interface lsodi_adda (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-890" href="#ln-890"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodi_adda(me, neq, t, y, ml, mu, p, nrowp)
+<a class="ln" id="ln-891" href="#ln-891"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-892" href="#ln-892"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-893" href="#ln-893"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-894" href="#ln-894"></a>    <span class="k">integer</span>                        :: ml         <span class="d">!! the lower half-bandwidth (a banded matrix)</span>
+<a class="ln" id="ln-895" href="#ln-895"></a>    <span class="k">integer</span>                        :: mu         <span class="d">!! the upper half-bandwidth (a banded matrix)</span>
+<a class="ln" id="ln-896" href="#ln-896"></a>    <span class="k">integer</span>                        :: nrowp      <span class="d">!! the leading dimension of p</span>
+<a class="ln" id="ln-897" href="#ln-897"></a>    <span class="k">real</span>(wp)                       :: t          <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-898" href="#ln-898"></a>    <span class="k">real</span>(wp)                       :: y(*)       <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-899" href="#ln-899"></a>    <span class="k">real</span>(wp)                       :: p(nrowp,*) <span class="d">!! the matrix, full or banded, to which A(t,y) is added</span>
+<a class="ln" id="ln-900" href="#ln-900"></a>    <span class="k">procedure</span>(lsodi_adda), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-901" href="#ln-901"></a>    routine =&gt; me%user_lsodi_adda   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-902" href="#ln-902"></a>    <span class="k">call</span> routine(neq, t, y, ml, mu, p, nrowp)
+<a class="ln" id="ln-903" href="#ln-903"></a><span class="k">end</span> <span class="k">subroutine</span> call_lsodi_adda
+<a class="ln" id="ln-904" href="#ln-904"></a>
+<a class="ln" id="ln-905" href="#ln-905"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-906" href="#ln-906"></a><span class="d">!&gt; Call the user routine with interface lsodi_jac (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-907" href="#ln-907"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodi_jac(me, neq, t, y, s, ml, mu, p, nrowp)
+<a class="ln" id="ln-908" href="#ln-908"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-909" href="#ln-909"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-910" href="#ln-910"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-911" href="#ln-911"></a>    <span class="k">integer</span>                       :: ml         <span class="d">!! the lower half-bandwidth (a banded matrix)</span>
+<a class="ln" id="ln-912" href="#ln-912"></a>    <span class="k">integer</span>                       :: mu         <span class="d">!! the upper half-bandwidth (a banded matrix)</span>
+<a class="ln" id="ln-913" href="#ln-913"></a>    <span class="k">integer</span>                       :: nrowp      <span class="d">!! the leading dimension of p</span>
+<a class="ln" id="ln-914" href="#ln-914"></a>    <span class="k">real</span>(wp)                      :: t          <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-915" href="#ln-915"></a>    <span class="k">real</span>(wp)                      :: y(*)       <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-916" href="#ln-916"></a>    <span class="k">real</span>(wp)                      :: s(*)       <span class="d">!! the vector s in r = g(t,y) - A(t,y)*s</span>
+<a class="ln" id="ln-917" href="#ln-917"></a>    <span class="k">real</span>(wp)                      :: p(nrowp,*) <span class="d">!! on return, dr/dy, full or banded (it is zero on entry)</span>
+<a class="ln" id="ln-918" href="#ln-918"></a>    <span class="k">procedure</span>(lsodi_jac), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-919" href="#ln-919"></a>    routine =&gt; me%user_lsodi_jac   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-920" href="#ln-920"></a>    <span class="k">call</span> routine(neq, t, y, s, ml, mu, p, nrowp)
+<a class="ln" id="ln-921" href="#ln-921"></a><span class="k">end</span> <span class="k">subroutine</span> call_lsodi_jac
+<a class="ln" id="ln-922" href="#ln-922"></a>
+<a class="ln" id="ln-923" href="#ln-923"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-924" href="#ln-924"></a><span class="d">!&gt; Call the user routine with interface lsoibt_adda (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-925" href="#ln-925"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_lsoibt_adda(me, neq, t, y, mb, nb, pa, pb, pc)
+<a class="ln" id="ln-926" href="#ln-926"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-927" href="#ln-927"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-928" href="#ln-928"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-929" href="#ln-929"></a>    <span class="k">integer</span>                         :: mb    <span class="d">!! the order of the blocks</span>
+<a class="ln" id="ln-930" href="#ln-930"></a>    <span class="k">integer</span>                         :: nb    <span class="d">!! the number of block rows</span>
+<a class="ln" id="ln-931" href="#ln-931"></a>    <span class="k">real</span>(wp)                        :: t     <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-932" href="#ln-932"></a>    <span class="k">real</span>(wp)                        :: y(*)  <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-933" href="#ln-933"></a>    <span class="k">real</span>(wp)                        :: pa(*) <span class="d">!! the diagonal blocks, to which those of A(t,y) are added</span>
+<a class="ln" id="ln-934" href="#ln-934"></a>    <span class="k">real</span>(wp)                        :: pb(*) <span class="d">!! the superdiagonal blocks, to which those of A(t,y) are added</span>
+<a class="ln" id="ln-935" href="#ln-935"></a>    <span class="k">real</span>(wp)                        :: pc(*) <span class="d">!! the subdiagonal blocks, to which those of A(t,y) are added</span>
+<a class="ln" id="ln-936" href="#ln-936"></a>    <span class="k">procedure</span>(lsoibt_adda), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-937" href="#ln-937"></a>    routine =&gt; me%user_lsoibt_adda   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-938" href="#ln-938"></a>    <span class="k">call</span> routine(neq, t, y, mb, nb, pa, pb, pc)
+<a class="ln" id="ln-939" href="#ln-939"></a><span class="k">end</span> <span class="k">subroutine</span> call_lsoibt_adda
+<a class="ln" id="ln-940" href="#ln-940"></a>
+<a class="ln" id="ln-941" href="#ln-941"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-942" href="#ln-942"></a><span class="d">!&gt; Call the user routine with interface lsoibt_jac (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-943" href="#ln-943"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_lsoibt_jac(me, neq, t, y, s, mb, nb, pa, pb, pc)
+<a class="ln" id="ln-944" href="#ln-944"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-945" href="#ln-945"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-946" href="#ln-946"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-947" href="#ln-947"></a>    <span class="k">integer</span>                        :: mb    <span class="d">!! the order of the blocks</span>
+<a class="ln" id="ln-948" href="#ln-948"></a>    <span class="k">integer</span>                        :: nb    <span class="d">!! the number of block rows</span>
+<a class="ln" id="ln-949" href="#ln-949"></a>    <span class="k">real</span>(wp)                       :: t     <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-950" href="#ln-950"></a>    <span class="k">real</span>(wp)                       :: y(*)  <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-951" href="#ln-951"></a>    <span class="k">real</span>(wp)                       :: s(*)  <span class="d">!! the vector s in r = g(t,y) - A(t,y)*s</span>
+<a class="ln" id="ln-952" href="#ln-952"></a>    <span class="k">real</span>(wp)                       :: pa(*) <span class="d">!! on return, the diagonal blocks of dr/dy (zero on entry)</span>
+<a class="ln" id="ln-953" href="#ln-953"></a>    <span class="k">real</span>(wp)                       :: pb(*) <span class="d">!! on return, the superdiagonal blocks of dr/dy (zero on entry)</span>
+<a class="ln" id="ln-954" href="#ln-954"></a>    <span class="k">real</span>(wp)                       :: pc(*) <span class="d">!! on return, the subdiagonal blocks of dr/dy (zero on entry)</span>
+<a class="ln" id="ln-955" href="#ln-955"></a>    <span class="k">procedure</span>(lsoibt_jac), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-956" href="#ln-956"></a>    routine =&gt; me%user_lsoibt_jac   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-957" href="#ln-957"></a>    <span class="k">call</span> routine(neq, t, y, s, mb, nb, pa, pb, pc)
+<a class="ln" id="ln-958" href="#ln-958"></a><span class="k">end</span> <span class="k">subroutine</span> call_lsoibt_jac
+<a class="ln" id="ln-959" href="#ln-959"></a>
+<a class="ln" id="ln-960" href="#ln-960"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-961" href="#ln-961"></a><span class="d">!&gt; Call the user routine with interface lsodis_adda (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-962" href="#ln-962"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodis_adda(me, neq, t, y, j, ia, ja, p)
+<a class="ln" id="ln-963" href="#ln-963"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-964" href="#ln-964"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-965" href="#ln-965"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-966" href="#ln-966"></a>    <span class="k">integer</span>                         :: j     <span class="d">!! the column of A wanted</span>
+<a class="ln" id="ln-967" href="#ln-967"></a>    <span class="k">integer</span>                         :: ia(*) <span class="d">!! the structure of the matrix: the start of each column in ja</span>
+<a class="ln" id="ln-968" href="#ln-968"></a>    <span class="k">integer</span>                         :: ja(*) <span class="d">!! the structure of the matrix: the row indices of the nonzeros</span>
+<a class="ln" id="ln-969" href="#ln-969"></a>    <span class="k">real</span>(wp)                        :: t     <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-970" href="#ln-970"></a>    <span class="k">real</span>(wp)                        :: y(*)  <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-971" href="#ln-971"></a>    <span class="k">real</span>(wp)                        :: p(*)  <span class="d">!! column j of the matrix, to which column j of A(t,y) is added</span>
+<a class="ln" id="ln-972" href="#ln-972"></a>    <span class="k">procedure</span>(lsodis_adda), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-973" href="#ln-973"></a>    routine =&gt; me%user_lsodis_adda   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-974" href="#ln-974"></a>    <span class="k">call</span> routine(neq, t, y, j, ia, ja, p)
+<a class="ln" id="ln-975" href="#ln-975"></a><span class="k">end</span> <span class="k">subroutine</span> call_lsodis_adda
+<a class="ln" id="ln-976" href="#ln-976"></a>
+<a class="ln" id="ln-977" href="#ln-977"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-978" href="#ln-978"></a><span class="d">!&gt; Call the user routine with interface lsodis_jac (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-979" href="#ln-979"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodis_jac(me, neq, t, y, s, j, ia, ja, pdj)
+<a class="ln" id="ln-980" href="#ln-980"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-981" href="#ln-981"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-982" href="#ln-982"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-983" href="#ln-983"></a>    <span class="k">integer</span>                        :: j      <span class="d">!! the column of dr/dy wanted</span>
+<a class="ln" id="ln-984" href="#ln-984"></a>    <span class="k">integer</span>                        :: ia(*)  <span class="d">!! the structure of the matrix: the start of each column in ja</span>
+<a class="ln" id="ln-985" href="#ln-985"></a>    <span class="k">integer</span>                        :: ja(*)  <span class="d">!! the structure of the matrix: the row indices of the nonzeros</span>
+<a class="ln" id="ln-986" href="#ln-986"></a>    <span class="k">real</span>(wp)                       :: t      <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-987" href="#ln-987"></a>    <span class="k">real</span>(wp)                       :: y(*)   <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-988" href="#ln-988"></a>    <span class="k">real</span>(wp)                       :: s(*)   <span class="d">!! the vector s in r = g(t,y) - A(t,y)*s</span>
+<a class="ln" id="ln-989" href="#ln-989"></a>    <span class="k">real</span>(wp)                       :: pdj(*) <span class="d">!! on return, column j of dr/dy (it is zero on entry)</span>
+<a class="ln" id="ln-990" href="#ln-990"></a>    <span class="k">procedure</span>(lsodis_jac), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-991" href="#ln-991"></a>    routine =&gt; me%user_lsodis_jac   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-992" href="#ln-992"></a>    <span class="k">call</span> routine(neq, t, y, s, j, ia, ja, pdj)
+<a class="ln" id="ln-993" href="#ln-993"></a><span class="k">end</span> <span class="k">subroutine</span> call_lsodis_jac
+<a class="ln" id="ln-994" href="#ln-994"></a>
+<a class="ln" id="ln-995" href="#ln-995"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-996" href="#ln-996"></a><span class="d">!&gt; Call the user routine with interface ode_g (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-997" href="#ln-997"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_ode_g(me, neq, t, y, ng, gout)
+<a class="ln" id="ln-998" href="#ln-998"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-999" href="#ln-999"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-1000" href="#ln-1000"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-1001" href="#ln-1001"></a>    <span class="k">integer</span>                   :: ng      <span class="d">!! the number of root functions</span>
+<a class="ln" id="ln-1002" href="#ln-1002"></a>    <span class="k">real</span>(wp)                  :: t       <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-1003" href="#ln-1003"></a>    <span class="k">real</span>(wp)                  :: y(*)    <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-1004" href="#ln-1004"></a>    <span class="k">real</span>(wp)                  :: gout(*) <span class="d">!! on return, the values of the root functions g(t,y)</span>
+<a class="ln" id="ln-1005" href="#ln-1005"></a>    <span class="k">procedure</span>(ode_g), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-1006" href="#ln-1006"></a>    routine =&gt; me%user_ode_g   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-1007" href="#ln-1007"></a>    <span class="k">call</span> routine(neq, t, y, ng, gout)
+<a class="ln" id="ln-1008" href="#ln-1008"></a><span class="k">end</span> <span class="k">subroutine</span> call_ode_g
+<a class="ln" id="ln-1009" href="#ln-1009"></a>
+<a class="ln" id="ln-1010" href="#ln-1010"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1011" href="#ln-1011"></a><span class="d">!&gt; Call the user routine with interface lsodpk_jac (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-1012" href="#ln-1012"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodpk_jac(me, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
+<a class="ln" id="ln-1013" href="#ln-1013"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-1014" href="#ln-1014"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-1015" href="#ln-1015"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-1016" href="#ln-1016"></a>    <span class="k">integer</span> :: iwp(*) <span class="d">!! the integer work space of the preconditioner</span>
+<a class="ln" id="ln-1017" href="#ln-1017"></a>    <span class="k">integer</span> :: ier    <span class="d">!! on return, 0 if successful, nonzero if not (a smaller step is</span>
+<a class="ln" id="ln-1018" href="#ln-1018"></a>                      <span class="d">!! then tried)</span>
+<a class="ln" id="ln-1019" href="#ln-1019"></a>    <span class="k">real</span>(wp)                       :: t       <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-1020" href="#ln-1020"></a>    <span class="k">real</span>(wp)                       :: y(*)    <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-1021" href="#ln-1021"></a>    <span class="k">real</span>(wp)                       :: ysv(*)  <span class="d">!! also the current value of y</span>
+<a class="ln" id="ln-1022" href="#ln-1022"></a>    <span class="k">real</span>(wp)                       :: rewt(*) <span class="d">!! the reciprocal error weights</span>
+<a class="ln" id="ln-1023" href="#ln-1023"></a>    <span class="k">real</span>(wp)                       :: fty(*)  <span class="d">!! the current value of f(t,y)</span>
+<a class="ln" id="ln-1024" href="#ln-1024"></a>    <span class="k">real</span>(wp)                       :: v(*)    <span class="d">!! work space of length NEQ</span>
+<a class="ln" id="ln-1025" href="#ln-1025"></a>    <span class="k">real</span>(wp)                       :: hl0     <span class="d">!! the current value of the scalar in identity - HL0 * (df/dy)</span>
+<a class="ln" id="ln-1026" href="#ln-1026"></a>    <span class="k">real</span>(wp)                       :: wpre(*) <span class="d">!! the real work space of the preconditioner (WP)</span>
+<a class="ln" id="ln-1027" href="#ln-1027"></a>    <span class="k">procedure</span>(lsodpk_jac), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-1028" href="#ln-1028"></a>    routine =&gt; me%user_lsodpk_jac   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-1029" href="#ln-1029"></a>    <span class="k">call</span> routine(me%user_ode_f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
+<a class="ln" id="ln-1030" href="#ln-1030"></a><span class="k">end</span> <span class="k">subroutine</span> call_lsodpk_jac
+<a class="ln" id="ln-1031" href="#ln-1031"></a>
+<a class="ln" id="ln-1032" href="#ln-1032"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1033" href="#ln-1033"></a><span class="d">!&gt; Call the user routine with interface lsodkr_jac (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-1034" href="#ln-1034"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodkr_jac(me, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
+<a class="ln" id="ln-1035" href="#ln-1035"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-1036" href="#ln-1036"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-1037" href="#ln-1037"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-1038" href="#ln-1038"></a>    <span class="k">integer</span> :: jok                             <span class="d">!! 1, the saved Jacobian data may be used; -1, they</span>
+<a class="ln" id="ln-1039" href="#ln-1039"></a>                                               <span class="d">!! must be evaluated again</span>
+<a class="ln" id="ln-1040" href="#ln-1040"></a>    <span class="k">integer</span> :: iwp(*) <span class="d">!! the integer work space of the preconditioner</span>
+<a class="ln" id="ln-1041" href="#ln-1041"></a>    <span class="k">integer</span> :: ier    <span class="d">!! on return, 0 if successful, nonzero if not (a smaller step is</span>
+<a class="ln" id="ln-1042" href="#ln-1042"></a>                      <span class="d">!! then tried)</span>
+<a class="ln" id="ln-1043" href="#ln-1043"></a>    <span class="k">real</span>(wp)                       :: t       <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-1044" href="#ln-1044"></a>    <span class="k">real</span>(wp)                       :: y(*)    <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-1045" href="#ln-1045"></a>    <span class="k">real</span>(wp)                       :: ysv(*)  <span class="d">!! also the current value of y</span>
+<a class="ln" id="ln-1046" href="#ln-1046"></a>    <span class="k">real</span>(wp)                       :: rewt(*) <span class="d">!! the reciprocal error weights</span>
+<a class="ln" id="ln-1047" href="#ln-1047"></a>    <span class="k">real</span>(wp)                       :: fty(*)  <span class="d">!! the current value of f(t,y)</span>
+<a class="ln" id="ln-1048" href="#ln-1048"></a>    <span class="k">real</span>(wp)                       :: v(*)    <span class="d">!! work space of length NEQ</span>
+<a class="ln" id="ln-1049" href="#ln-1049"></a>    <span class="k">real</span>(wp)                       :: hl0     <span class="d">!! the current value of the scalar in identity - HL0 * (df/dy)</span>
+<a class="ln" id="ln-1050" href="#ln-1050"></a>    <span class="k">real</span>(wp)                       :: wpre(*) <span class="d">!! the real work space of the preconditioner (WP)</span>
+<a class="ln" id="ln-1051" href="#ln-1051"></a>    <span class="k">procedure</span>(lsodkr_jac), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-1052" href="#ln-1052"></a>    routine =&gt; me%user_lsodkr_jac   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-1053" href="#ln-1053"></a>    <span class="k">call</span> routine(me%user_ode_f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
+<a class="ln" id="ln-1054" href="#ln-1054"></a><span class="k">end</span> <span class="k">subroutine</span> call_lsodkr_jac
+<a class="ln" id="ln-1055" href="#ln-1055"></a>
+<a class="ln" id="ln-1056" href="#ln-1056"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1057" href="#ln-1057"></a><span class="d">!&gt; Call the user routine with interface krylov_psol (by default: the stored routine, user_&lt;interface&gt;).</span>
+<a class="ln" id="ln-1058" href="#ln-1058"></a><span class="k">recursive</span> <span class="k">subroutine</span> call_krylov_psol(me, neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+<a class="ln" id="ln-1059" href="#ln-1059"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-1060" href="#ln-1060"></a>    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+<a class="ln" id="ln-1061" href="#ln-1061"></a>                                                  <span class="d">!! user data)</span>
+<a class="ln" id="ln-1062" href="#ln-1062"></a>    <span class="k">integer</span> :: iwp(*) <span class="d">!! the integer work space of the preconditioner</span>
+<a class="ln" id="ln-1063" href="#ln-1063"></a>    <span class="k">integer</span> :: lr     <span class="d">!! which preconditioner: P1 (1), P2 (2), P (3: PCG and PCGS),</span>
+<a class="ln" id="ln-1064" href="#ln-1064"></a>                      <span class="d">!! or none (0: no Krylov iteration)</span>
+<a class="ln" id="ln-1065" href="#ln-1065"></a>    <span class="k">integer</span> :: ier                             <span class="d">!! on return, 0 if successful, &gt; 0 for a recoverable error (the</span>
+<a class="ln" id="ln-1066" href="#ln-1066"></a>                                               <span class="d">!! step is retried), &lt; 0 for an unrecoverable one (the</span>
+<a class="ln" id="ln-1067" href="#ln-1067"></a>                                               <span class="d">!! integration stops)</span>
+<a class="ln" id="ln-1068" href="#ln-1068"></a>    <span class="k">real</span>(wp) :: t       <span class="d">!! the value of the independent variable</span>
+<a class="ln" id="ln-1069" href="#ln-1069"></a>    <span class="k">real</span>(wp) :: y(*)    <span class="d">!! the current values of the dependent variables</span>
+<a class="ln" id="ln-1070" href="#ln-1070"></a>    <span class="k">real</span>(wp) :: fty(*)  <span class="d">!! the current value of f(t,y)</span>
+<a class="ln" id="ln-1071" href="#ln-1071"></a>    <span class="k">real</span>(wp) :: wk(*)   <span class="d">!! work space of length NEQ</span>
+<a class="ln" id="ln-1072" href="#ln-1072"></a>    <span class="k">real</span>(wp) :: hl0     <span class="d">!! the current value of the scalar in identity - HL0 * (df/dy)</span>
+<a class="ln" id="ln-1073" href="#ln-1073"></a>    <span class="k">real</span>(wp) :: wpre(*) <span class="d">!! the real work space of the preconditioner (WP)</span>
+<a class="ln" id="ln-1074" href="#ln-1074"></a>    <span class="k">real</span>(wp) :: b(*)    <span class="d">!! on input, the right-hand side vector; on return, the solution</span>
+<a class="ln" id="ln-1075" href="#ln-1075"></a>                        <span class="d">!! of P x = b</span>
+<a class="ln" id="ln-1076" href="#ln-1076"></a>    <span class="k">procedure</span>(krylov_psol), <span class="k">pointer</span> :: routine
+<a class="ln" id="ln-1077" href="#ln-1077"></a>    routine =&gt; me%user_krylov_psol   <span class="c">! (gfortran: not called through the component)</span>
+<a class="ln" id="ln-1078" href="#ln-1078"></a>    <span class="k">call</span> routine(neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+<a class="ln" id="ln-1079" href="#ln-1079"></a><span class="k">end</span> <span class="k">subroutine</span> call_krylov_psol
+<a class="ln" id="ln-1080" href="#ln-1080"></a>
+<a class="ln" id="ln-1081" href="#ln-1081"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1082" href="#ln-1082"></a><span class="d">!&gt; The integer work space of the sparse solvers, with at least n elements</span>
+<a class="ln" id="ln-1083" href="#ln-1083"></a><span class="d">!! (the contents kept, new elements 0), moved out of the solver state for a</span>
+<a class="ln" id="ln-1084" href="#ln-1084"></a><span class="d">!! call (as an argument next to me, it must not stay in me). give_iwk puts</span>
+<a class="ln" id="ln-1085" href="#ln-1085"></a><span class="d">!! it back.</span>
+<a class="ln" id="ln-1086" href="#ln-1086"></a><span class="k">subroutine</span> take_iwk(me, n, iwk)
+<a class="ln" id="ln-1087" href="#ln-1087"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-1088" href="#ln-1088"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: n      <span class="d">!! the least number of elements</span>
+<a class="ln" id="ln-1089" href="#ln-1089"></a>    <span class="k">integer</span>, <span class="k">allocatable</span>, <span class="k">intent</span>(out)   :: iwk(:) <span class="d">!! the integer work space</span>
+<a class="ln" id="ln-1090" href="#ln-1090"></a>    <span class="k">integer</span>, <span class="k">allocatable</span>                :: tmp(:)
+<a class="ln" id="ln-1091" href="#ln-1091"></a>    <span class="k">if</span> (<span class="k">.not.</span> <span class="k">allocated</span>(me%dlss%iwk)) <span class="k">allocate</span> (me%dlss%iwk(<span class="n">0</span>))
+<a class="ln" id="ln-1092" href="#ln-1092"></a>    <span class="k">if</span> (<span class="k">size</span>(me%dlss%iwk) &lt; n) <span class="k">then</span>
+<a class="ln" id="ln-1093" href="#ln-1093"></a>        <span class="k">allocate</span> (tmp(n), source=<span class="n">0</span>)
+<a class="ln" id="ln-1094" href="#ln-1094"></a>        tmp(<span class="n">1</span>:<span class="k">size</span>(me%dlss%iwk)) = me%dlss%iwk
+<a class="ln" id="ln-1095" href="#ln-1095"></a>        <span class="k">call</span> <span class="k">move_alloc</span>(tmp, me%dlss%iwk)
+<a class="ln" id="ln-1096" href="#ln-1096"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1097" href="#ln-1097"></a>    <span class="k">call</span> <span class="k">move_alloc</span>(me%dlss%iwk, iwk)
+<a class="ln" id="ln-1098" href="#ln-1098"></a><span class="k">end</span> <span class="k">subroutine</span> take_iwk
+<a class="ln" id="ln-1099" href="#ln-1099"></a>
+<a class="ln" id="ln-1100" href="#ln-1100"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1101" href="#ln-1101"></a><span class="d">!&gt; Shrink the integer work space to n elements (after the preprocessing,</span>
+<a class="ln" id="ln-1102" href="#ln-1102"></a><span class="d">!! which needs all the space there is, the rest of the solution needs only</span>
+<a class="ln" id="ln-1103" href="#ln-1103"></a><span class="d">!! LRAT*LENWK).</span>
+<a class="ln" id="ln-1104" href="#ln-1104"></a><span class="k">subroutine</span> trim_iwk(me, n)
+<a class="ln" id="ln-1105" href="#ln-1105"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me <span class="d">!! the solver state</span>
+<a class="ln" id="ln-1106" href="#ln-1106"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: n  <span class="d">!! the number of elements to keep</span>
+<a class="ln" id="ln-1107" href="#ln-1107"></a>    <span class="k">integer</span>, <span class="k">allocatable</span>                :: tmp(:)
+<a class="ln" id="ln-1108" href="#ln-1108"></a>    <span class="k">if</span> (<span class="k">.not.</span> <span class="k">allocated</span>(me%dlss%iwk)) <span class="k">return</span>
+<a class="ln" id="ln-1109" href="#ln-1109"></a>    <span class="k">if</span> (<span class="k">size</span>(me%dlss%iwk) &lt;= n) <span class="k">return</span>
+<a class="ln" id="ln-1110" href="#ln-1110"></a>    tmp = me%dlss%iwk(<span class="n">1</span>:n)
+<a class="ln" id="ln-1111" href="#ln-1111"></a>    <span class="k">call</span> <span class="k">move_alloc</span>(tmp, me%dlss%iwk)
+<a class="ln" id="ln-1112" href="#ln-1112"></a><span class="k">end</span> <span class="k">subroutine</span> trim_iwk
+<a class="ln" id="ln-1113" href="#ln-1113"></a>
+<a class="ln" id="ln-1114" href="#ln-1114"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1115" href="#ln-1115"></a><span class="d">!&gt; Put the integer work space back (after take_iwk).</span>
+<a class="ln" id="ln-1116" href="#ln-1116"></a><span class="k">subroutine</span> give_iwk(me, iwk)
+<a class="ln" id="ln-1117" href="#ln-1117"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-1118" href="#ln-1118"></a>    <span class="k">integer</span>, <span class="k">allocatable</span>, <span class="k">intent</span>(inout) :: iwk(:) <span class="d">!! the integer work space (deallocated on return)</span>
+<a class="ln" id="ln-1119" href="#ln-1119"></a>    <span class="k">call</span> <span class="k">move_alloc</span>(iwk, me%dlss%iwk)
+<a class="ln" id="ln-1120" href="#ln-1120"></a><span class="k">end</span> <span class="k">subroutine</span> give_iwk
+<a class="ln" id="ln-1121" href="#ln-1121"></a>
+<a class="ln" id="ln-1122" href="#ln-1122"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1123" href="#ln-1123"></a><span class="d">!&gt; Record a message (and print it, if mesflg /= 0): the text of Msg,</span>
+<a class="ln" id="ln-1124" href="#ln-1124"></a><span class="d">!! followed by the integer values I1, I2 (Ni of them) and the real values R1,</span>
+<a class="ln" id="ln-1125" href="#ln-1125"></a><span class="d">!! R2 (Nr of them), as XERRWD printed them. (The program is never stopped:</span>
+<a class="ln" id="ln-1126" href="#ln-1126"></a><span class="d">!! with Level = 2, XERRWD stopped it.)</span>
+<a class="ln" id="ln-1127" href="#ln-1127"></a><span class="k">recursive</span> <span class="k">subroutine</span> xerrwd(me, Msg, Nmes, Nerr, Level, Ni, I1, I2, Nr, R1, R2)
+<a class="ln" id="ln-1128" href="#ln-1128"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me    <span class="d">!! the solver state</span>
+<a class="ln" id="ln-1129" href="#ln-1129"></a>    <span class="k">character</span>(<span class="k">len</span>=*), <span class="k">intent</span>(in)        :: Msg   <span class="d">!! the message</span>
+<a class="ln" id="ln-1130" href="#ln-1130"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: Nmes  <span class="d">!! (the length of the message: unused)</span>
+<a class="ln" id="ln-1131" href="#ln-1131"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: Nerr  <span class="d">!! (the error number: unused)</span>
+<a class="ln" id="ln-1132" href="#ln-1132"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: Level <span class="d">!! 0, a warning; 1, an error; 2, a fatal error</span>
+<a class="ln" id="ln-1133" href="#ln-1133"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: Ni    <span class="d">!! the number of integers (0, 1, 2)</span>
+<a class="ln" id="ln-1134" href="#ln-1134"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: I1    <span class="d">!! the first integer value</span>
+<a class="ln" id="ln-1135" href="#ln-1135"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: I2    <span class="d">!! the second integer value</span>
+<a class="ln" id="ln-1136" href="#ln-1136"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: Nr    <span class="d">!! the number of reals (0, 1, 2)</span>
+<a class="ln" id="ln-1137" href="#ln-1137"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)                :: R1    <span class="d">!! the first real value</span>
+<a class="ln" id="ln-1138" href="#ln-1138"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)                :: R2    <span class="d">!! the second real value</span>
+<a class="ln" id="ln-1139" href="#ln-1139"></a>    <span class="k">character</span>(<span class="k">len</span>=<span class="n">100</span>)                  :: line
+<a class="ln" id="ln-1140" href="#ln-1140"></a>    <span class="k">call</span> add(<span class="s">' '</span>//Msg)
+<a class="ln" id="ln-1141" href="#ln-1141"></a>    <span class="k">if</span> (Ni == <span class="n">1</span>) <span class="k">then</span>
+<a class="ln" id="ln-1142" href="#ln-1142"></a>        <span class="k">write</span> (line, <span class="s">"(6x,'In above message,  I1 =',i10)"</span>) I1
+<a class="ln" id="ln-1143" href="#ln-1143"></a>        <span class="k">call</span> add(<span class="k">trim</span>(line))
+<a class="ln" id="ln-1144" href="#ln-1144"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1145" href="#ln-1145"></a>    <span class="k">if</span> (Ni == <span class="n">2</span>) <span class="k">then</span>
+<a class="ln" id="ln-1146" href="#ln-1146"></a>        <span class="k">write</span> (line, <span class="s">"(6x,'In above message,  I1 =',i10,3x,'I2 =',i10)"</span>) I1, I2
+<a class="ln" id="ln-1147" href="#ln-1147"></a>        <span class="k">call</span> add(<span class="k">trim</span>(line))
+<a class="ln" id="ln-1148" href="#ln-1148"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1149" href="#ln-1149"></a>    <span class="k">if</span> (Nr == <span class="n">1</span>) <span class="k">then</span>
+<a class="ln" id="ln-1150" href="#ln-1150"></a>        <span class="k">write</span> (line, <span class="s">"(6x,'In above message,  R1 =',d21.13)"</span>) R1
+<a class="ln" id="ln-1151" href="#ln-1151"></a>        <span class="k">call</span> add(<span class="k">trim</span>(line))
+<a class="ln" id="ln-1152" href="#ln-1152"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1153" href="#ln-1153"></a>    <span class="k">if</span> (Nr == <span class="n">2</span>) <span class="k">then</span>
+<a class="ln" id="ln-1154" href="#ln-1154"></a>        <span class="k">write</span> (line, <span class="s">"(6x,'In above,  R1 =',d21.13,3x,'R2 =',d21.13)"</span>) R1, R2
+<a class="ln" id="ln-1155" href="#ln-1155"></a>        <span class="k">call</span> add(<span class="k">trim</span>(line))
+<a class="ln" id="ln-1156" href="#ln-1156"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1157" href="#ln-1157"></a><span class="k">contains</span>
+<a class="ln" id="ln-1158" href="#ln-1158"></a>    <span class="k">subroutine</span> add(text)
+<a class="ln" id="ln-1159" href="#ln-1159"></a>        <span class="d">!! Record one line of a message (and print it, if MESFLG .ne. 0).</span>
+<a class="ln" id="ln-1160" href="#ln-1160"></a>        <span class="k">character</span>(<span class="k">len</span>=*), <span class="k">intent</span>(in) :: text   <span class="d">!! a line of the message</span>
+<a class="ln" id="ln-1161" href="#ln-1161"></a>        <span class="k">if</span> (me%mesflg /= <span class="n">0</span>) <span class="k">write</span> (me%lunit, <span class="s">'(a)'</span>) text
+<a class="ln" id="ln-1162" href="#ln-1162"></a>        <span class="k">if</span> (<span class="k">allocated</span>(me%message_log)) <span class="k">then</span>
+<a class="ln" id="ln-1163" href="#ln-1163"></a>            <span class="k">if</span> (<span class="k">len</span>(me%message_log) &gt; <span class="n">0</span>) <span class="k">then</span>
+<a class="ln" id="ln-1164" href="#ln-1164"></a>                me%message_log = me%message_log//<span class="k">new_line</span>(<span class="s">'a'</span>)//<span class="k">trim</span>(text)
+<a class="ln" id="ln-1165" href="#ln-1165"></a>                <span class="k">return</span>
+<a class="ln" id="ln-1166" href="#ln-1166"></a>            <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1167" href="#ln-1167"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-1168" href="#ln-1168"></a>        me%message_log = <span class="k">trim</span>(text)
+<a class="ln" id="ln-1169" href="#ln-1169"></a>    <span class="k">end</span> <span class="k">subroutine</span> add
+<a class="ln" id="ln-1170" href="#ln-1170"></a><span class="k">end</span> <span class="k">subroutine</span> xerrwd
+<a class="ln" id="ln-1171" href="#ln-1171"></a>
+<a class="ln" id="ln-1172" href="#ln-1172"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1173" href="#ln-1173"></a><span class="d">!&gt; Forget the messages recorded so far.</span>
+<a class="ln" id="ln-1174" href="#ln-1174"></a><span class="k">subroutine</span> clear_messages(me)
+<a class="ln" id="ln-1175" href="#ln-1175"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver state</span>
+<a class="ln" id="ln-1176" href="#ln-1176"></a>    me%message_log = <span class="s">''</span>
+<a class="ln" id="ln-1177" href="#ln-1177"></a><span class="k">end</span> <span class="k">subroutine</span> clear_messages
+<a class="ln" id="ln-1178" href="#ln-1178"></a>
+<a class="ln" id="ln-1179" href="#ln-1179"></a><span class="k">end</span> <span class="k">module</span> odepack_state
+<a class="ln" id="ln-1180" href="#ln-1180"></a></code></pre>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

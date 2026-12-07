@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>initial_step_size &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#result">Result</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_driver_common.f90.html">odepack_driver_common.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_driver_common.html">odepack_driver_common</a></div>
+<h1><span class="kind">function</span>initial_step_size</h1>
+<div class="sig">logical <span class="k">function</span> initial_step_size(<span class="intent attr-in" title="intent(in)">me</span>, <span class="intent attr-in" title="intent(in)">Itol</span>, <span class="intent attr-in" title="intent(in)">Rtol</span>, <span class="intent attr-in" title="intent(in)">Atol</span>, <span class="intent attr-in" title="intent(in)">Y</span>, <span class="intent attr-in" title="intent(in)">T</span>, <span class="intent attr-in" title="intent(in)">Tout</span>, <span class="intent attr-in" title="intent(in)">f0</span>, <span class="intent attr-in" title="intent(in)">ewt</span>, <span class="intent attr-in" title="intent(in)">max_norm</span>, <span class="intent attr-out" title="intent(out)">h0</span>) <span class="k">result</span>(ok)</div>
+<div class="doc">
+<p>The step size H0 to be attempted on the first step, unless the user has
+ supplied a value for this.  First check that TOUT - T differs
+ significantly from zero (if not, return .false.).  A scalar tolerance
+ quantity TOL is computed, as MAX(RTOL(I)) if this is positive, or
+ MAX(ATOL(I)/ABS(Y(I))) otherwise, adjusted so as to be between
+ 100*UROUND and 1.0E-3.  Then the computed value H0 is given by</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-itol"><td class="name">Itol</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>whether RTOL and ATOL are scalars or arrays (1 to 4)</p></td></tr>
+<tr id="variable-rtol"><td class="name">Rtol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the relative tolerance (scalar or array)</p></td></tr>
+<tr id="variable-atol"><td class="name">Atol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the absolute tolerance (scalar or array)</p></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the initial values of y</p></td></tr>
+<tr id="variable-t"><td class="name">T</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the initial value of t</p></td></tr>
+<tr id="variable-tout"><td class="name">Tout</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the first output point</p></td></tr>
+<tr id="variable-f0"><td class="name">f0</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the initial value of f (or of dy/dt)</p></td></tr>
+<tr id="variable-ewt"><td class="name">ewt</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the inverted error weights</p></td></tr>
+<tr id="variable-max_norm"><td class="name">max_norm</td><td class="type">logical</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>use the max-norm (DLSODA), not the RMS norm</p></td></tr>
+<tr id="variable-h0"><td class="name">h0</td><td class="type">real(kind=wp)</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td><p>the initial step size (not yet bounded by HMAX)</p></td></tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-ok"><td class="name">ok</td><td class="type">logical</td><td class="attributes"></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<p>
+<script type="math/tex; mode=display"> H0^{-2} = \frac{1}{\mathrm{TOL}\, w_0^2} + \mathrm{TOL}\, \| f \|^2 </script>
+</p>
+<p>where <script type="math/tex"> w_0 = \max(|T|, |TOUT|) </script>, f is the initial value of f, and the
+ norm is the weighted RMS norm (the max-norm in DLSODA), with the weights
+ EWT.  The sign of H0 is inferred from the initial values of TOUT and T.</p>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../proc/dmnorm.html">dmnorm</a></li><li><a href="../proc/dvnorm.html">dvnorm</a></li></ul>
+<div class="graph"><svg width="212pt" height="70pt"
+ viewBox="0 0 212 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/initial_step_size.html" fill="white" stroke="none"><rect fill="#0b7285" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="106.2" height="21.6"/><text x="53.1" y="-26.1">initial_step_size</text></a><a href="../proc/dmnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="142.2" y="-61.6" width="62.1" height="21.6"/><text x="173.2" y="-46.1">dmnorm</text></a><path d="M106.9,-39.7C115.9,-41.3 125,-42.8 133.5,-44.2"/><polygon fill="#8a93a5" points="132.9,-46.6 140.2,-45.4 133.8,-41.8"/><a href="../proc/dvnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="144.3" y="-21.6" width="57.7" height="21.6"/><text x="173.2" y="-6.1">dvnorm</text></a><path d="M106.9,-21.9C116.7,-20.2 126.7,-18.5 135.9,-17"/><polygon fill="#8a93a5" points="136,-19.4 142.5,-15.8 135.2,-14.6"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dlsoda_common.html">dlsoda_common</a></li><li><a href="../proc/dlsode.html">dlsode</a></li><li><a href="../proc/dlsodes_common.html">dlsodes_common</a></li><li><a href="../proc/dlsodi_common.html">dlsodi_common</a></li><li><a href="../proc/dlsodpk_common.html">dlsodpk_common</a></li></ul>
+<div class="graph"><svg width="835pt" height="350pt"
+ viewBox="0 0 835 350" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 345.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/initial_step_size.html" fill="white" stroke="none"><rect fill="#0b7285" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-191.6" width="106.2" height="21.6"/><text x="53.1" y="-176.1">initial_step_size</text></a><a href="../proc/dlsoda_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="145.4" y="-301.6" width="109.8" height="21.6"/><text x="200.3" y="-286.1">dlsoda_common</text></a><path d="M182.6,-279.5C171.1,-271.6 155.6,-260.8 142.2,-250.8 118.7,-233.3 92.5,-212.2 74.8,-197.8"/><polygon fill="#8a93a5" points="76.4,-196 69.4,-193.4 73.3,-199.8"/><a href="../proc/dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="173.3" y="-241.6" width="54" height="21.6"/><text x="200.3" y="-226.1">dlsode</text></a><path d="M173,-221.7C151.6,-214.4 120.8,-203.8 96,-195.2"/><polygon fill="#8a93a5" points="97,-193 89.6,-193 95.4,-197.6"/><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="142.2" y="-191.6" width="116.3" height="21.6"/><text x="200.3" y="-176.1">dlsodes_common</text></a><path d="M141.9,-180.8C133.1,-180.8 124.1,-180.8 115.2,-180.8"/><polygon fill="#8a93a5" points="115.3,-178.4 108.3,-180.8 115.3,-183.3"/><a href="../proc/dlsodi_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="147.6" y="-141.6" width="105.4" height="21.6"/><text x="200.3" y="-126.1">dlsodi_common</text></a><path d="M166.7,-142C145.9,-149.2 118.8,-158.5 96.4,-166.2"/><polygon fill="#8a93a5" points="95.6,-163.9 89.8,-168.5 97.2,-168.6"/><a href="../proc/dlsodpk_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="142.2" y="-61.6" width="116.3" height="21.6"/><text x="200.3" y="-46.1">dlsodpk_common</text></a><path d="M186.9,-61.9C161.4,-84.7 103,-137 72.8,-164"/><polygon fill="#8a93a5" points="71.6,-161.9 68,-168.4 74.8,-165.5"/><a href="../proc/dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="367.5" y="-341.6" width="54" height="21.6"/><text x="394.5" y="-326.1">dlsoda</text></a><path d="M367.4,-325.6C347.4,-321.6 319.2,-316 294.5,-310.8 283.6,-308.5 272.1,-306.1 261,-303.7"/><polygon fill="#8a93a5" points="261.9,-301.4 254.5,-302.3 260.8,-306.2"/><a href="../proc/dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="366" y="-301.6" width="57" height="21.6"/><text x="394.5" y="-286.1">dlsodar</text></a><path d="M365.6,-290.8C339,-290.8 298,-290.8 263.6,-290.8"/><polygon fill="#8a93a5" points="264,-288.4 257,-290.8 264,-293.3"/><a href="../proc/solver_dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="294.5" y="-261.6" width="200.1" height="21.6"/><text x="447.2" y="-246.1" fill="white">solver_dlsode</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M301.7,-261.6H399.9V-240H301.7A7.2,7.2 0 0 1 294.5,-247.2V-254.4A7.2,7.2 0 0 1 301.7,-261.6Z"/><text x="347.2" y="-246.1" fill="white">odepack_solver</text></a><path d="M294,-240.4C273.1,-238.3 252.4,-236.1 235.9,-234.4"/><polygon fill="#8a93a5" points="236.4,-232 229.2,-233.7 235.9,-236.9"/><a href="../proc/dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="364.9" y="-221.6" width="59.2" height="21.6"/><text x="394.5" y="-206.1">dlsodes</text></a><path d="M364.7,-206.3C339,-202.3 300.5,-196.3 267.3,-191.1"/><polygon fill="#8a93a5" points="267.7,-188.7 260.4,-190 267,-193.5"/><a href="../proc/dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="367.1" y="-181.6" width="54.9" height="21.6"/><text x="394.5" y="-166.1">dlsodis</text></a><path d="M366.8,-172.2C341,-173.5 301,-175.6 266.7,-177.4"/><polygon fill="#8a93a5" points="267,-174.9 260.1,-177.7 267.2,-179.8"/><a href="../proc/dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="367.5" y="-141.6" width="54" height="21.6"/><text x="394.5" y="-126.1">dlsodi</text></a><path d="M367.2,-130.8C340.2,-130.8 297.1,-130.8 261.7,-130.8"/><polygon fill="#8a93a5" points="261.8,-128.4 254.8,-130.8 261.8,-133.3"/><a href="../proc/dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="367.5" y="-101.6" width="54" height="21.6"/><text x="394.5" y="-86.1">dlsoibt</text></a><path d="M367.4,-96C347.4,-100 319.2,-105.6 294.5,-110.8 283.6,-113.1 272.1,-115.5 261,-117.9"/><polygon fill="#8a93a5" points="260.8,-115.4 254.5,-119.3 261.9,-120.2"/><a href="../proc/dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="366.3" y="-61.6" width="56.3" height="21.6"/><text x="394.5" y="-46.1">dlsodkr</text></a><path d="M366,-50.8C340.3,-50.8 301.1,-50.8 267.4,-50.8"/><polygon fill="#8a93a5" points="267.4,-48.4 260.4,-50.8 267.4,-53.3"/><a href="../proc/dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="364.9" y="-21.6" width="59.2" height="21.6"/><text x="394.5" y="-6.1">dlsodpk</text></a><path d="M364.4,-16.6C344.7,-20.5 318,-25.9 294.5,-30.8 283.6,-33.1 272.1,-35.5 261,-37.9"/><polygon fill="#8a93a5" points="260.8,-35.4 254.5,-39.3 261.9,-40.2"/><a href="../proc/solver_dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="533.8" y="-341.6" width="200.1" height="21.6"/><text x="686.5" y="-326.1" fill="white">solver_dlsoda</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M541,-341.6H639.2V-320H541A7.2,7.2 0 0 1 533.8,-327.2V-334.4A7.2,7.2 0 0 1 541,-341.6Z"/><text x="586.5" y="-326.1" fill="white">odepack_solver</text></a><path d="M533.5,-330.8C496.8,-330.8 457.4,-330.8 430.2,-330.8"/><polygon fill="#8a93a5" points="430.3,-328.4 423.3,-330.8 430.3,-333.3"/><a href="../proc/solver_dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="531.6" y="-301.6" width="204.4" height="21.6"/><text x="686.5" y="-286.1" fill="white">solver_dlsodar</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M538.8,-301.6H637.1V-280H538.8A7.2,7.2 0 0 1 531.6,-287.2V-294.4A7.2,7.2 0 0 1 538.8,-301.6Z"/><text x="584.3" y="-286.1" fill="white">odepack_solver</text></a><path d="M531.1,-290.8C495.7,-290.8 458.2,-290.8 431.7,-290.8"/><polygon fill="#8a93a5" points="432,-288.4 425,-290.8 432,-293.3"/><a href="../proc/dlsode~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="606.8" y="-261.6" width="54" height="21.6"/><text x="633.8" y="-246.1">dlsode</text></a><path d="M606.5,-250.8C581.3,-250.8 541.5,-250.8 503.2,-250.8"/><polygon fill="#8a93a5" points="503.5,-248.4 496.5,-250.8 503.5,-253.3"/><a href="../proc/solver_dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="530.5" y="-221.6" width="206.6" height="21.6"/><text x="686.5" y="-206.1" fill="white">solver_dlsodes</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M537.7,-221.6H636V-200H537.7A7.2,7.2 0 0 1 530.5,-207.2V-214.4A7.2,7.2 0 0 1 537.7,-221.6Z"/><text x="583.3" y="-206.1" fill="white">odepack_solver</text></a><path d="M530.1,-210.8C495.6,-210.8 459.2,-210.8 432.9,-210.8"/><polygon fill="#8a93a5" points="433,-208.4 426,-210.8 433,-213.3"/><a href="../proc/solver_dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="532.7" y="-181.6" width="202.2" height="21.6"/><text x="686.5" y="-166.1" fill="white">solver_dlsodis</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M539.9,-181.6H638.2V-160H539.9A7.2,7.2 0 0 1 532.7,-167.2V-174.4A7.2,7.2 0 0 1 539.9,-181.6Z"/><text x="585.4" y="-166.1" fill="white">odepack_solver</text></a><path d="M532.5,-170.8C496.2,-170.8 457.6,-170.8 430.6,-170.8"/><polygon fill="#8a93a5" points="430.8,-168.4 423.8,-170.8 430.8,-173.3"/><a href="../proc/solver_dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="536" y="-141.6" width="195.7" height="21.6"/><text x="686.5" y="-126.1" fill="white">solver_dlsodi</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M543.2,-141.6H641.4V-120H543.2A7.2,7.2 0 0 1 536,-127.2V-134.4A7.2,7.2 0 0 1 543.2,-141.6Z"/><text x="588.7" y="-126.1" fill="white">odepack_solver</text></a><path d="M535.6,-130.8C498.1,-130.8 457.7,-130.8 430,-130.8"/><polygon fill="#8a93a5" points="430.3,-128.4 423.3,-130.8 430.3,-133.3"/><a href="../proc/solver_dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="534.1" y="-101.6" width="199.3" height="21.6"/><text x="686.5" y="-86.1" fill="white">solver_dlsoibt</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M541.3,-101.6H639.6V-80H541.3A7.2,7.2 0 0 1 534.1,-87.2V-94.4A7.2,7.2 0 0 1 541.3,-101.6Z"/><text x="586.9" y="-86.1" fill="white">odepack_solver</text></a><path d="M533.9,-90.8C497.1,-90.8 457.6,-90.8 430.3,-90.8"/><polygon fill="#8a93a5" points="430.4,-88.4 423.4,-90.8 430.4,-93.3"/><a href="../proc/solver_dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="532" y="-61.6" width="203.7" height="21.6"/><text x="686.5" y="-46.1" fill="white">solver_dlsodkr</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M539.2,-61.6H637.4V-40H539.2A7.2,7.2 0 0 1 532,-47.2V-54.4A7.2,7.2 0 0 1 539.2,-61.6Z"/><text x="584.7" y="-46.1" fill="white">odepack_solver</text></a><path d="M531.5,-50.8C495.8,-50.8 458,-50.8 431.3,-50.8"/><polygon fill="#8a93a5" points="431.5,-48.4 424.5,-50.8 431.5,-53.3"/><a href="../proc/solver_dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="530.5" y="-21.6" width="206.6" height="21.6"/><text x="686.5" y="-6.1" fill="white">solver_dlsodpk</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M537.7,-21.6H636V0H537.7A7.2,7.2 0 0 1 530.5,-7.2V-14.4A7.2,7.2 0 0 1 537.7,-21.6Z"/><text x="583.3" y="-6.1" fill="white">odepack_solver</text></a><path d="M530.1,-10.8C495.6,-10.8 459.2,-10.8 432.9,-10.8"/><polygon fill="#8a93a5" points="433,-8.4 426,-10.8 433,-13.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="773.1" y="-341.6" width="54" height="21.6"/><text x="800.1" y="-326.1" fill="white">...</text><path stroke-dasharray="5,2" d="M772.7,-330.8C763.9,-330.8 753.4,-330.8 742.3,-330.8"/><polygon fill="#8a93a5" points="742.6,-328.4 735.6,-330.8 742.6,-333.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="773.1" y="-301.6" width="54" height="21.6"/><text x="800.1" y="-286.1" fill="white">...</text><path stroke-dasharray="5,2" d="M772.7,-290.8C764.6,-290.8 755,-290.8 744.8,-290.8"/><polygon fill="#8a93a5" points="745,-288.4 738,-290.8 745,-293.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="773.1" y="-221.6" width="54" height="21.6"/><text x="800.1" y="-206.1" fill="white">...</text><path stroke-dasharray="5,2" d="M772.7,-210.8C764.8,-210.8 755.7,-210.8 745.9,-210.8"/><polygon fill="#8a93a5" points="746.1,-208.4 739.1,-210.8 746.1,-213.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="773.1" y="-181.6" width="54" height="21.6"/><text x="800.1" y="-166.1" fill="white">...</text><path stroke-dasharray="5,2" d="M772.7,-170.8C764.2,-170.8 754.1,-170.8 743.4,-170.8"/><polygon fill="#8a93a5" points="743.6,-168.4 736.6,-170.8 743.6,-173.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="773.1" y="-141.6" width="54" height="21.6"/><text x="800.1" y="-126.1" fill="white">...</text><path stroke-dasharray="5,2" d="M772.7,-130.8C763.4,-130.8 752.2,-130.8 740.3,-130.8"/><polygon fill="#8a93a5" points="740.4,-128.4 733.4,-130.8 740.4,-133.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="773.1" y="-101.6" width="54" height="21.6"/><text x="800.1" y="-86.1" fill="white">...</text><path stroke-dasharray="5,2" d="M772.7,-90.8C763.8,-90.8 753.2,-90.8 742,-90.8"/><polygon fill="#8a93a5" points="742.2,-88.4 735.2,-90.8 742.2,-93.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="773.1" y="-61.6" width="54" height="21.6"/><text x="800.1" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M772.7,-50.8C764.5,-50.8 754.8,-50.8 744.5,-50.8"/><polygon fill="#8a93a5" points="744.7,-48.4 737.7,-50.8 744.7,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="773.1" y="-21.6" width="54" height="21.6"/><text x="800.1" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M772.7,-10.8C764.8,-10.8 755.7,-10.8 745.9,-10.8"/><polygon fill="#8a93a5" points="746.1,-8.4 739.1,-10.8 746.1,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">logical</span> <span class="k">function</span> initial_step_size(me, Itol, Rtol, Atol, Y, T, Tout, f0, ewt, max_norm, h0) <span class="k">result</span>(ok)
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(in) :: me       <span class="d">!! the solver state</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)              :: Itol     <span class="d">!! whether RTOL and ATOL are scalars or arrays (1 to 4)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: Rtol(*)  <span class="d">!! the relative tolerance (scalar or array)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: Atol(*)  <span class="d">!! the absolute tolerance (scalar or array)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: Y(*)     <span class="d">!! the initial values of y</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: T        <span class="d">!! the initial value of t</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: Tout     <span class="d">!! the first output point</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: f0(*)    <span class="d">!! the initial value of f (or of dy/dt)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: ewt(*)   <span class="d">!! the inverted error weights</span>
+    <span class="k">logical</span>, <span class="k">intent</span>(in)              :: max_norm <span class="d">!! use the max-norm (DLSODA), not the RMS norm</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(out)            :: h0       <span class="d">!! the initial step size (not yet bounded by HMAX)</span>
+    <span class="k">integer</span>                          :: i
+    <span class="k">real</span>(wp)                         :: atoli, ayi, <span class="k">sum</span>, tdist, tol, w0
+
+    h0 = <span class="n">0.0_wp</span>
+    tdist = <span class="k">abs</span>(Tout-T)
+    w0 = <span class="k">max</span>(<span class="k">abs</span>(T),<span class="k">abs</span>(Tout))
+    ok = tdist&gt;=<span class="n">2.0_wp</span>*me%dls1%uround*w0
+    <span class="k">if</span> ( <span class="k">.not.</span>ok ) <span class="k">return</span>
+    tol = Rtol(<span class="n">1</span>)
+    <span class="k">if</span> ( Itol&gt;<span class="n">2</span> ) <span class="k">then</span>
+        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+            tol = <span class="k">max</span>(tol,Rtol(i))
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> ( tol&lt;=<span class="n">0.0_wp</span> ) <span class="k">then</span>
+        atoli = Atol(<span class="n">1</span>)
+        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+            <span class="k">if</span> ( Itol==<span class="n">2</span> <span class="k">.or.</span> Itol==<span class="n">4</span> ) atoli = Atol(i)
+            ayi = <span class="k">abs</span>(Y(i))
+            <span class="k">if</span> ( ayi/=<span class="n">0.0_wp</span> ) tol = <span class="k">max</span>(tol,atoli/ayi)
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">end</span> <span class="k">if</span>
+    tol = <span class="k">max</span>(tol,<span class="n">100.0_wp</span>*me%dls1%uround)
+    tol = <span class="k">min</span>(tol,<span class="n">0.001_wp</span>)
+    <span class="k">if</span> ( max_norm ) <span class="k">then</span>
+        <span class="k">sum</span> = dmnorm(me%dls1%n,f0,ewt)
+    <span class="k">else</span>
+        <span class="k">sum</span> = dvnorm(me%dls1%n,f0,ewt)
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">sum</span> = <span class="n">1.0_wp</span>/(tol*w0*w0) + tol*<span class="k">sum</span>**<span class="n">2</span>
+    h0 = <span class="n">1.0_wp</span>/<span class="k">sqrt</span>(<span class="k">sum</span>)
+    h0 = <span class="k">min</span>(h0,tdist)
+    h0 = <span class="k">sign</span>(h0,Tout-T)
+<span class="k">end</span> <span class="k">function</span> initial_step_size</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

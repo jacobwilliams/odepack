@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ode_residual &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a class="here" href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><ul data-list="absint"></ul>
+<h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack.f90.html">odepack.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack.html">odepack</a></div>
+<h1><span class="kind">abstract interface</span>ode_residual</h1>
+<div class="sig"><span class="k">subroutine</span> ode_residual(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-in" title="intent(in)">t</span>, <span class="intent attr-in" title="intent(in)">y</span>, <span class="intent attr-in" title="intent(in)">s</span>, <span class="intent attr-out" title="intent(out)">r</span>, <span class="intent attr-inout" title="intent(inout)">ires</span>)</div>
+<div class="doc">
+<p>The implicit solvers: the residual r = g(t,y) - A(t,y)*s.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/ode_solver.html">ode_solver</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver</p></td></tr>
+<tr id="variable-t"><td class="name">t</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the independent variable</p></td></tr>
+<tr id="variable-y"><td class="name">y</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(:)</span></td><td><p>the dependent variables</p></td></tr>
+<tr id="variable-s"><td class="name">s</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(:)</span></td><td><p>the derivatives dy/dt (the current estimate)</p></td></tr>
+<tr id="variable-r"><td class="name">r</td><td class="type">real(kind=wp)</td><td><span class="attr attr-out">out</span></td><td class="attributes"><span class="attr attr-dimension">dimension(:)</span></td><td><p>the residual r = g(t,y) - A(t,y)*s</p></td></tr>
+<tr id="variable-ires"><td class="name">ires</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>on input, 1 (the full residual is needed) or -1 (only
+for dr/dy: terms that do not depend on y may be
+left out); on output, unchanged, or 2 (return now,
+with ODE_RES_STOP), or 3 (an error, such as an
+illegal y: a smaller step is tried)</p></td></tr>
+</tbody>
+</table>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code>    <span class="k">subroutine</span> ode_residual(me, t, y, s, r, ires)
+        <span class="d">!! The implicit solvers: the residual r = g(t,y) - A(t,y)*s.</span>
+        <span class="k">import</span> :: ode_solver, wp
+        <span class="k">implicit</span> <span class="k">none</span>
+        <span class="k">class</span>(ode_solver), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver</span>
+        <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: t    <span class="d">!! the independent variable</span>
+        <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: y(:) <span class="d">!! the dependent variables</span>
+        <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: s(:) <span class="d">!! the derivatives dy/dt (the current estimate)</span>
+        <span class="k">real</span>(wp), <span class="k">intent</span>(out)            :: r(:) <span class="d">!! the residual r = g(t,y) - A(t,y)*s</span>
+        <span class="k">integer</span>, <span class="k">intent</span>(inout)           :: ires <span class="d">!! on input, 1 (the full residual is needed) or -1 (only</span>
+                                                 <span class="d">!! for dr/dy: terms that do not depend on y may be</span>
+                                                 <span class="d">!! left out); on output, unchanged, or 2 (return now,</span>
+                                                 <span class="d">!! with ODE_RES_STOP), or 3 (an error, such as an</span>
+                                                 <span class="d">!! illegal y: a smaller step is tried)</span>
+    <span class="k">end</span> <span class="k">subroutine</span> ode_residual</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

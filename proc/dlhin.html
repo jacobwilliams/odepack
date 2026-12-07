@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dlhin &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_core.f90.html">odepack_core.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_core.html">odepack_core</a></div>
+<h1><span class="kind">subroutine</span>dlhin<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dlhin(<span class="intent attr-inout" title="intent(inout)">me</span>, Neq, <span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-in" title="intent(in)">T0</span>, <span class="intent attr-in" title="intent(in)">Y0</span>, <span class="intent attr-in" title="intent(in)">Ydot</span>, <span class="intent attr-in" title="intent(in)">Tout</span>, <span class="intent attr-in" title="intent(in)">Uround</span>, <span class="intent attr-in" title="intent(in)">Ewt</span>, <span class="intent attr-in" title="intent(in)">Itol</span>, <span class="intent attr-in" title="intent(in)">Atol</span>, Y, Temp, <span class="intent attr-inout" title="intent(inout)">H0</span>, <span class="intent attr-out" title="intent(out)">Niter</span>, <span class="intent attr-out" title="intent(out)">Ier</span>)</div>
+<div class="doc">
+<p>compute step size H0 to be attempted on
+ the first step, when the user supplied value is absent</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">Neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the problem size array, passed on to F</p></td></tr>
+<tr id="variable-n"><td class="name">N</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>size of ODE system, input.</p></td></tr>
+<tr id="variable-t0"><td class="name">T0</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>initial value of independent variable, input.</p></td></tr>
+<tr id="variable-y0"><td class="name">Y0</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>vector of initial conditions, input.</p></td></tr>
+<tr id="variable-ydot"><td class="name">Ydot</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>vector of initial first derivatives, input.</p></td></tr>
+<tr id="variable-tout"><td class="name">Tout</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>first output value of independent variable</p></td></tr>
+<tr id="variable-uround"><td class="name">Uround</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>machine unit roundoff</p></td></tr>
+<tr id="variable-ewt"><td class="name">Ewt</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the error weights, as described in the driver routine</p></td></tr>
+<tr id="variable-itol"><td class="name">Itol</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the type of the tolerances, as described in the driver
+routine</p></td></tr>
+<tr id="variable-atol"><td class="name">Atol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the absolute tolerance, as described in the driver
+routine</p></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>work array of length N.</p></td></tr>
+<tr id="variable-temp"><td class="name">Temp</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>work array of length N.</p></td></tr>
+<tr id="variable-h0"><td class="name">H0</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>step size to be attempted, output.</p></td></tr>
+<tr id="variable-niter"><td class="name">Niter</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td><p>number of iterations (and of f evaluations) to compute H0,
+output.</p></td></tr>
+<tr id="variable-ier"><td class="name">Ier</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td><p>the error flag, returned with the value
+0  if no trouble occurred, or
+-1 if TOUT and t0 are considered too close to proceed.</p></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<h3 id="description">Description</h3>
+<p>This routine computes the step size, H0, to be attempted on the
+ first step, when the user has not supplied a value for this.</p>
+<p>First we check that TOUT - T0 differs significantly from zero.  Then
+ an iteration is done to approximate the initial second derivative
+ and this is used to define H from <script type="math/tex"> \text{WRMS-norm}(H^2 \, \ddot{y} / 2) = 1 </script>.
+ A bias factor of 1/2 is applied to the resulting h.
+ The sign of H0 is inferred from the initial values of TOUT and T0.</p>
+<p>Communication with DLHIN is done with the following variables:</p>
+<p>Call DLHIN(NEQ,N,T0,Y0,YDOT,F,TOUT,UROUND,EWT,ITOL,ATOL,Y,TEMP &amp;
+ &amp; H0,NITER,IER</p>
+<p>Subroutines called by DLHIN: F
+ Function routines called by DLHIN: DVNORM</p>
+<p>F, the subroutine for the right-hand side f(t,y), is called through
+ the solver state.</p>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../type/odepack_class.html#boundprocedure-call_ode_f">call_ode_f</a></li><li><a href="../proc/dvnorm.html">dvnorm</a></li></ul>
+<div class="graph"><svg width="272pt" height="70pt"
+ viewBox="0 0 272 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dlhin.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">dlhin</text></a><a href="../proc/call_ode_f.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-61.6" width="174.1" height="21.6"/><text x="227.2" y="-46.1" fill="white">call_ode_f</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-61.6H190.4V-40H97.2A7.2,7.2 0 0 1 90,-47.2V-54.4A7.2,7.2 0 0 1 97.2,-61.6Z"/><text x="140.2" y="-46.1" fill="white">odepack_class</text></a><path d="M54.8,-34.4C63.5,-35.6 73.7,-37 84.4,-38.4"/><polygon fill="#8a93a5" points="83.9,-40.8 91.2,-39.3 84.6,-36"/><a href="../proc/dvnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="148.2" y="-21.6" width="57.7" height="21.6"/><text x="177" y="-6.1">dvnorm</text></a><path d="M54.8,-27.2C78.5,-24 113.2,-19.3 139.5,-15.7"/><polygon fill="#8a93a5" points="139.6,-18.2 146.2,-14.8 138.9,-13.3"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dlsodpk_common.html">dlsodpk_common</a></li></ul>
+<div class="graph"><svg width="642pt" height="70pt"
+ viewBox="0 0 642 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dlhin.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">dlhin</text></a><a href="../proc/dlsodpk_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-41.6" width="116.3" height="21.6"/><text x="148.1" y="-26.1">dlsodpk_common</text></a><path d="M89.7,-30.8C80.7,-30.8 71.6,-30.8 63.3,-30.8"/><polygon fill="#8a93a5" points="63.4,-28.4 56.4,-30.8 63.4,-33.3"/><a href="../proc/dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="243.7" y="-61.6" width="56.3" height="21.6"/><text x="271.9" y="-46.1">dlsodkr</text></a><path d="M243.3,-46.3C234.6,-44.8 224.7,-43.2 214.6,-41.6"/><polygon fill="#8a93a5" points="215.3,-39.2 208,-40.5 214.5,-44"/><a href="../proc/dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="242.3" y="-21.6" width="59.2" height="21.6"/><text x="271.9" y="-6.1">dlsodpk</text></a><path d="M242,-15.5C233.8,-16.9 224.4,-18.4 214.9,-20"/><polygon fill="#8a93a5" points="214.5,-17.6 208,-21.1 215.3,-22.4"/><a href="../proc/solver_dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="338.9" y="-61.6" width="203.7" height="21.6"/><text x="493.5" y="-46.1" fill="white">solver_dlsodkr</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M346.1,-61.6H444.4V-40H346.1A7.2,7.2 0 0 1 338.9,-47.2V-54.4A7.2,7.2 0 0 1 346.1,-61.6Z"/><text x="391.7" y="-46.1" fill="white">odepack_solver</text></a><path d="M338.8,-50.8C328.1,-50.8 317.8,-50.8 308.7,-50.8"/><polygon fill="#8a93a5" points="308.8,-48.4 301.8,-50.8 308.8,-53.3"/><a href="../proc/solver_dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="337.5" y="-21.6" width="206.6" height="21.6"/><text x="493.5" y="-6.1" fill="white">solver_dlsodpk</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M344.7,-21.6H443V0H344.7A7.2,7.2 0 0 1 337.5,-7.2V-14.4A7.2,7.2 0 0 1 344.7,-21.6Z"/><text x="390.2" y="-6.1" fill="white">odepack_solver</text></a><path d="M337.4,-10.8C327.8,-10.8 318.5,-10.8 310.2,-10.8"/><polygon fill="#8a93a5" points="310.3,-8.4 303.3,-10.8 310.3,-13.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="580.1" y="-61.6" width="54" height="21.6"/><text x="607.1" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M579.7,-50.8C571.4,-50.8 561.8,-50.8 551.5,-50.8"/><polygon fill="#8a93a5" points="551.6,-48.4 544.6,-50.8 551.6,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="580.1" y="-21.6" width="54" height="21.6"/><text x="607.1" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M579.7,-10.8C571.8,-10.8 562.6,-10.8 552.9,-10.8"/><polygon fill="#8a93a5" points="553,-8.4 546,-10.8 553,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dlhin(me,Neq,N,T0,Y0,Ydot,Tout,Uround,Ewt,Itol,Atol,Y,Temp,H0,Niter,Ier)
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver state</span>
+
+    <span class="k">real</span>(wp),<span class="k">parameter</span> :: HALF = <span class="n">0.50_wp</span> , TWO = <span class="n">2.0_wp</span> , HUN = <span class="n">100.0_wp</span> , PT1 = <span class="n">0.1_wp</span>
+    <span class="c">!</span>
+    <span class="k">integer</span>              :: Neq(*)  <span class="d">!! the problem size array, passed on to F</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)  :: N       <span class="d">!! size of ODE system, input.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in)  :: T0      <span class="d">!! initial value of independent variable, input.</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Y0(*)   <span class="d">!! vector of initial conditions, input.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in)  :: Ydot(*) <span class="d">!! vector of initial first derivatives, input.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in)  :: Tout    <span class="d">!! first output value of independent variable</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in)  :: Uround  <span class="d">!! machine unit roundoff</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Ewt(*)  <span class="d">!! the error weights, as described in the driver routine</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)   :: Itol    <span class="d">!! the type of the tolerances, as described in the driver</span>
+                                    <span class="d">!! routine</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in)    :: Atol(*)      <span class="d">!! the absolute tolerance, as described in the driver</span>
+                                           <span class="d">!! routine</span>
+    <span class="k">real</span>(wp)               :: Y(*)    <span class="d">!! work array of length N.</span>
+    <span class="k">real</span>(wp)               :: Temp(*) <span class="d">!! work array of length N.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: H0      <span class="d">!! step size to be attempted, output.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(out)   :: Niter   <span class="d">!! number of iterations (and of f evaluations) to compute H0,</span>
+                                      <span class="d">!! output.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(out)        :: Ier     <span class="d">!! the error flag, returned with the value</span>
+                                           <span class="d">!! 0  if no trouble occurred, or</span>
+                                           <span class="d">!! -1 if TOUT and t0 are considered too close to proceed.</span>
+
+    <span class="k">real</span>(wp) :: afi, atoli, delyi, hg, hlb, hnew, hrat, hub, t1, tdist, tround, yddnrm
+    <span class="k">integer</span>  :: i, iter
+
+    Niter = <span class="n">0</span>
+    tdist = <span class="k">abs</span>(Tout-T0)
+    tround = Uround*<span class="k">max</span>(<span class="k">abs</span>(T0),<span class="k">abs</span>(Tout))
+    <span class="k">if</span> ( tdist &lt; TWO*tround ) <span class="k">then</span>
+        <span class="c">!  Error return for TOUT - T0 too small. --------------------------------</span>
+        Ier = -<span class="n">1</span>
+        <span class="k">return</span>
+    <span class="k">else</span>
+        <span class="c">!</span>
+        <span class="c">!  Set a lower bound on H based on the roundoff level in T0 and TOUT. ---</span>
+        hlb = HUN*tround
+        <span class="c">!  Set an upper bound on H based on TOUT-T0 and the initial Y and YDOT. -</span>
+        hub = PT1*tdist
+        atoli = Atol(<span class="n">1</span>)
+        <span class="k">do</span> i = <span class="n">1</span> , N
+            <span class="k">if</span> ( Itol == <span class="n">2</span> <span class="k">.or.</span> Itol == <span class="n">4</span> ) atoli = Atol(i)
+            delyi = PT1*<span class="k">abs</span>(Y0(i)) + atoli
+            afi = <span class="k">abs</span>(Ydot(i))
+            <span class="k">if</span> ( afi*hub &gt; delyi ) hub = delyi/afi
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="c">!</span>
+        <span class="c">!  Set initial guess for H as geometric mean of upper and lower bounds. -</span>
+        iter = <span class="n">0</span>
+        hg = <span class="k">sqrt</span>(hlb*hub)
+        <span class="c">!  If the bounds have crossed, exit with the mean value. ----------------</span>
+        <span class="k">if</span> ( hub&lt;hlb ) <span class="k">then</span>
+            H0 = hg
+        <span class="k">else</span>
+            <span class="k">do</span>
+                <span class="c">!</span>
+                <span class="c">!  Looping point for iteration. -----------------------------------------</span>
+                <span class="c">!  Estimate the second derivative as a difference quotient in f. --------</span>
+                t1 = T0 + hg
+                <span class="k">do</span> i = <span class="n">1</span> , N
+                    Y(i) = Y0(i) + hg*Ydot(i)
+                <span class="k">end</span> <span class="k">do</span>
+                <span class="k">call</span> me%call_ode_f(Neq,t1,Y,Temp)
+                <span class="k">do</span> i = <span class="n">1</span> , N
+                    Temp(i) = (Temp(i)-Ydot(i))/hg
+                <span class="k">end</span> <span class="k">do</span>
+                yddnrm = dvnorm(N,Temp,Ewt)
+                <span class="c">!  Get the corresponding new value of H. --------------------------------</span>
+                <span class="k">if</span> ( yddnrm*hub*hub&gt;TWO ) <span class="k">then</span>
+                    hnew = <span class="k">sqrt</span>(TWO/yddnrm)
+                <span class="k">else</span>
+                    hnew = <span class="k">sqrt</span>(hg*hub)
+                <span class="k">end</span> <span class="k">if</span>
+                iter = iter + <span class="n">1</span>
+                <span class="c">!-----------------------------------------------------------------------</span>
+                <span class="c">!  Test the stopping conditions.</span>
+                <span class="c">!  Stop if the new and previous H values differ by a factor of .lt. 2.</span>
+                <span class="c">!  Stop if four iterations have been done.  Also, stop with previous H</span>
+                <span class="c">!  if hnew/hg .gt. 2 after first iteration, as this probably means that</span>
+                <span class="c">!  the second derivative value is bad because of cancellation error.</span>
+                <span class="c">!-----------------------------------------------------------------------</span>
+                <span class="k">if</span> ( iter&gt;=<span class="n">4</span> ) <span class="k">exit</span>
+                hrat = hnew/hg
+                <span class="k">if</span> ( (hrat&gt;HALF) <span class="k">.and.</span> (hrat&lt;TWO) ) <span class="k">exit</span>
+                <span class="k">if</span> ( (iter&gt;=<span class="n">2</span>) <span class="k">.and.</span> (hnew&gt;TWO*hg) ) <span class="k">then</span>
+                    hnew = hg
+                    <span class="k">exit</span>
+                <span class="k">end</span> <span class="k">if</span>
+                hg = hnew
+            <span class="k">end</span> <span class="k">do</span>
+            <span class="c">!</span>
+            <span class="c">!  Iteration done.  Apply bounds, bias factor, and sign. ----------------</span>
+            H0 = hnew*HALF
+            <span class="k">if</span> ( H0&lt;hlb ) H0 = hlb
+            <span class="k">if</span> ( H0&gt;hub ) H0 = hub
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span> <span class="k">if</span>
+    H0 = <span class="k">sign</span>(H0,Tout-T0)
+    <span class="c">!  Restore Y array from Y0, then exit. ----------------------------------</span>
+    Y(<span class="n">1</span>:N) = Y0(<span class="n">1</span>:N)
+    Niter = iter
+    Ier = <span class="n">0</span>
+<span class="k">end</span> <span class="k">subroutine</span> dlhin</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

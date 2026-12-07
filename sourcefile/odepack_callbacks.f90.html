@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack_callbacks.f90 &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a class="here" href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4><a href="../lists/files.html">Source Files</a></h4><ul data-list="files"></ul>
+<h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<h1><span class="kind">file</span>odepack_callbacks.f90</h1>
+<h2 id="contents">Contents</h2>
+<div class="item" id="module-odepack_callbacks"><h3><a href="../module/odepack_callbacks.html">odepack_callbacks</a><span class="attr attr-private">private</span></h3>
+<p>Interfaces of the user-supplied routines of the original calling sequences
+(F, JAC, RES, ADDA, G, PSOL).</p>
+</div>
+<h2 id="files-this-one-depends-on">Files this one depends on</h2>
+<div class="graph"><svg width="317pt" height="30pt"
+ viewBox="0 0 317 30" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 25.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_callbacks.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="163.1" y="-21.6" width="145.9" height="21.6"/><text x="236.1" y="-6.1">odepack_callbacks.f90</text></a><a href="../sourcefile/odepack_kinds.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="0" y="-21.6" width="127.1" height="21.6"/><text x="63.6" y="-6.1">odepack_kinds.F90</text></a><path d="M162.3,-10.8C153.5,-10.8 144.5,-10.8 135.8,-10.8"/><polygon fill="#8a93a5" points="136,-8.4 129,-10.8 136,-13.3"/></g>
+</svg>
+</div>
+<h2 id="files-that-depend-on-this-one">Files that depend on this one</h2>
+<div class="graph"><svg width="1707pt" height="625pt"
+ viewBox="0 0 1707 625" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 620.9)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_callbacks.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-51" width="145.9" height="21.6"/><text x="73" y="-35.5">odepack_callbacks.f90</text></a><a href="../sourcefile/odepack.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1591.9" y="-222" width="85.2" height="21.6"/><text x="1634.5" y="-206.5">odepack.f90</text></a><path d="M743.7,-612.2C674.5,-607.5 656.7,-618.7 587.6,-612.2"/><a href="../sourcefile/odepack_drivers.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1402" y="-222" width="131.5" height="21.6"/><text x="1467.7" y="-206.5">odepack_drivers.f90</text></a><path d="M1591.5,-211.2C1576.4,-211.2 1558.9,-211.2 1542,-211.2"/><polygon fill="#8a93a5" points="1542.2,-208.7 1535.2,-211.2 1542.2,-213.6"/><a href="../sourcefile/odepack_state.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="181.9" y="-51" width="120.6" height="21.6"/><text x="242.3" y="-35.5">odepack_state.f90</text></a><path d="M1630.4,-222.3C1611.8,-287.1 1508.3,-612.2 1299.4,-612.2 1299.4,-612.2 1299.4,-612.2 1125.2,-612.2 956.6,-612.2 914.1,-622.3 745.7,-612.2"/><path d="M743.7,-612.2C672.5,-607.3 654.4,-599.3 587.6,-574.2"/><a href="../sourcefile/odepack_core.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="685.8" y="-280" width="117.8" height="21.6"/><text x="744.7" y="-264.5">odepack_core.f90</text></a><path d="M1591.4,-200.8C1573.6,-197 1552.7,-193.1 1533.5,-191.2 1430,-180.9 1403.4,-192 1299.4,-192.2"/><path d="M1297.4,-192.2C1221.8,-190.4 1202.8,-196.4 1127.2,-192.2"/><path d="M1125.2,-192.2C997.5,-185 850,-231 782.6,-255.1"/><polygon fill="#8a93a5" points="782,-252.8 776.3,-257.4 783.7,-257.4"/><path d="M743.7,-574.2C672.4,-578.5 658.9,-607.9 587.6,-612.2"/><path d="M585.6,-612.2C282.2,-630.3 113.3,-162 80.1,-59.7"/><polygon fill="#8a93a5" points="82.4,-59.1 78,-53.2 77.8,-60.6"/><path d="M1465.5,-222.5C1460.6,-260.7 1439.4,-386.7 1366,-450.2 1153.2,-633.9 1026.3,-557.4 745.7,-574.2"/><path d="M743.7,-574.2C674.4,-578.4 652.5,-598.6 587.6,-574.2"/><path d="M1401.8,-200.3C1370.9,-196 1333.3,-192.1 1299.4,-192.2"/><a href="../sourcefile/odepack_dlsoda.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1060.9" y="-322" width="130.8" height="21.6"/><text x="1126.2" y="-306.5">odepack_dlsoda.f90</text></a><path d="M1297.4,-271.2C1256.4,-278.2 1210.6,-289.2 1176.8,-297.9"/><polygon fill="#8a93a5" points="1176.6,-295.4 1170.4,-299.5 1177.8,-300.1"/><a href="../sourcefile/odepack_dlsode.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1060.9" y="-164" width="130.8" height="21.6"/><text x="1126.2" y="-148.5">odepack_dlsode.f90</text></a><path d="M1438.1,-200C1418.2,-192.7 1390.8,-183.5 1366,-178.2 1311.1,-166.5 1247.9,-160.1 1200.3,-156.8"/><polygon fill="#8a93a5" points="1200.6,-154.4 1193.4,-156.3 1200.2,-159.3"/><a href="../sourcefile/odepack_dlsodes.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1057.6" y="-362" width="137.3" height="21.6"/><text x="1126.2" y="-346.5">odepack_dlsodes.f90</text></a><path d="M1461.3,-222.4C1448.7,-247.3 1414.5,-307 1366,-332.2 1316.2,-358 1252.5,-361.9 1203.5,-359.8"/><polygon fill="#8a93a5" points="1203.8,-357.3 1196.6,-359.4 1203.5,-362.2"/><a href="../sourcefile/odepack_dlsodi.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1063" y="-242" width="126.4" height="21.6"/><text x="1126.2" y="-226.5">odepack_dlsodi.f90</text></a><path d="M1443.6,-222.4C1412,-237.1 1353,-262 1299.4,-271.2"/><path d="M1297.4,-271.2C1285.4,-273.2 1221.7,-257 1175.7,-244.6"/><polygon fill="#8a93a5" points="1176.5,-242.3 1169.1,-242.8 1175.2,-247"/><a href="../sourcefile/odepack_dlsodpk.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1057.6" y="-282" width="137.3" height="21.6"/><text x="1126.2" y="-266.5">odepack_dlsodpk.f90</text></a><path d="M1297.4,-271.2C1267,-276.4 1233,-277.4 1203.4,-276.7"/><polygon fill="#8a93a5" points="1203.8,-274.2 1196.7,-276.5 1203.6,-279.1"/><a href="../sourcefile/odepack_dlsoibt.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1233.4" y="-242" width="130" height="21.6"/><text x="1298.4" y="-226.5">odepack_dlsoibt.f90</text></a><path d="M1401.6,-219C1391.9,-220.1 1381.9,-221.3 1372,-222.5"/><polygon fill="#8a93a5" points="1372,-220 1365.4,-223.3 1372.6,-224.9"/><a href="../sourcefile/odepack_dlsodar.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1230.9" y="-401" width="135.1" height="21.6"/><text x="1298.4" y="-385.5">odepack_dlsodar.f90</text></a><path d="M1462.4,-222.2C1450.9,-250.1 1417.1,-324.2 1366,-365.2 1361,-369.2 1355.2,-372.6 1349.3,-375.5"/><polygon fill="#8a93a5" points="1348.5,-373.2 1343.1,-378.3 1350.5,-377.7"/><a href="../sourcefile/odepack_dlsodis.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1232" y="-441" width="132.9" height="21.6"/><text x="1298.4" y="-425.5">odepack_dlsodis.f90</text></a><path d="M1464.4,-222.1C1456.7,-255.6 1428.9,-357.5 1366,-410.2 1363.9,-411.9 1361.7,-413.5 1359.3,-415"/><polygon fill="#8a93a5" points="1358.4,-412.7 1353.4,-418.2 1360.7,-417"/><a href="../sourcefile/odepack_dlsodkr.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1231.2" y="-323" width="134.4" height="21.6"/><text x="1298.4" y="-307.5">odepack_dlsodkr.f90</text></a><path d="M1453.8,-222.4C1435.2,-237.9 1399.7,-266.3 1366,-285.2 1357.7,-289.8 1348.3,-294.1 1339.4,-297.8"/><polygon fill="#8a93a5" points="1338.6,-295.5 1333.1,-300.4 1340.5,-300"/><a href="../sourcefile/odepack_interfaces.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="338.6" y="-128" width="148.8" height="21.6"/><text x="413" y="-112.5">odepack_interfaces.f90</text></a><path d="M398.6,-106C383.7,-93.5 359.2,-72.7 338.6,-54.2 322.2,-39.5 321.5,-31.4 302.6,-20.2 278.7,-6.1 270.8,-3.9 243.3,-1.2"/><path d="M374.9,-105.9C363.1,-102 350.2,-97.3 338.6,-92.2 314,-81.4 287.4,-66.6 268.5,-55.5"/><polygon fill="#8a93a5" points="270,-53.5 262.7,-52.1 267.5,-57.7"/><a href="../sourcefile/odepack_legacy.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1569.5" y="-163" width="130" height="21.6"/><text x="1634.5" y="-147.5">odepack_legacy.f90</text></a><path d="M1569.2,-148.2C1501.6,-143.2 1392.3,-132.9 1299.4,-114.2"/><path d="M1297.4,-114.2C1246.8,-100.1 1244.1,-73.7 1194.9,-55.2 1083.2,-13.1 1051,-2.2 931.6,-2.2 931.6,-2.2 931.6,-2.2 743.7,-2.2 596.2,-2.2 561.3,-32.7 414,-40.2"/><path d="M412,-40.2C335,-40.8 319.8,-8.8 243.3,-1.2"/><path d="M241.3,-1.2C194.3,3.5 141.4,-12.5 107.9,-25.4"/><polygon fill="#8a93a5" points="107.3,-23 101.7,-27.9 109.1,-27.6"/><path d="M1602.1,-163.4C1575.4,-173 1536.9,-186.8 1508.1,-197.1"/><polygon fill="#8a93a5" points="1507.4,-194.7 1501.7,-199.4 1509.1,-199.3"/><path d="M412,-40.2C379,-41.9 342.3,-42.1 311.5,-41.8"/><polygon fill="#8a93a5" points="311.6,-39.3 304.5,-41.7 311.5,-44.2"/><path d="M1297.4,-114.2C1096.1,-82.3 1002.2,-17.3 839.6,-140.2 800.5,-169.7 836.8,-208.3 803.6,-244.2 800,-248 795.9,-251.2 791.4,-254"/><polygon fill="#8a93a5" points="790.4,-251.7 785.4,-257.2 792.7,-256"/><path d="M181.8,-40.2C173.1,-40.2 164,-40.2 155,-40.2"/><polygon fill="#8a93a5" points="155.2,-37.7 148.2,-40.2 155.2,-42.6"/><path d="M686.5,-257.9C656.6,-251.3 619.6,-241.9 587.6,-230.2"/><path d="M738.1,-280C721.1,-311.9 665.6,-404.3 587.6,-422.2"/><path d="M585.6,-422.2C511.3,-439.2 478,-463.6 414,-422.2"/><a href="../sourcefile/odepack_krylov.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="523.4" y="-280" width="126.4" height="21.6"/><text x="586.6" y="-264.5">odepack_krylov.f90</text></a><path d="M685.6,-269.2C676.7,-269.2 667.6,-269.2 658.5,-269.2"/><polygon fill="#8a93a5" points="658.7,-266.7 651.7,-269.2 658.7,-271.6"/><path d="M1069.9,-322.5C1065.4,-324.8 1061.2,-327.7 1057.6,-331.2 1022,-365.3 1057.7,-402.5 1021.6,-436.2 991.3,-464.4 968.4,-441.3 931.6,-460.2"/><path d="M929.6,-460.2C911,-469.7 766.5,-497.1 745.7,-498.2"/><path d="M743.7,-498.2C549.8,-508.1 444.3,-214.4 419.6,-136.1"/><polygon fill="#8a93a5" points="422,-135.5 417.6,-129.5 417.3,-136.9"/><path d="M929.6,-460.2C892.7,-479.1 876.7,-465.8 839.6,-484.2 821.4,-493.2 821.1,-502 803.6,-512.2 779.5,-526.2 772.9,-530.1 745.7,-536.2"/><path d="M743.7,-536.2C674,-551.7 654.4,-599.3 587.6,-574.2"/><path d="M585.6,-574.2C490.2,-538.3 499.5,-477.5 414,-422.2"/><path d="M1076.8,-322.5C1070.1,-324.9 1063.6,-327.8 1057.6,-331.2 1038.5,-342.2 1042.1,-357 1021.6,-365.2 946.4,-395.1 914.1,-396.6 839.6,-365.2 802,-349.3 771.9,-310.3 756.6,-287.2"/><polygon fill="#8a93a5" points="758.9,-286.1 753,-281.5 754.7,-288.7"/><a href="../sourcefile/odepack_driver_common.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="839.6" y="-356" width="182" height="21.6"/><text x="930.6" y="-340.5">odepack_driver_common.f90</text></a><path d="M1061,-322.5C1042.7,-325.7 1022.6,-329.2 1003.9,-332.5"/><polygon fill="#8a93a5" points="1003.6,-330 997.1,-333.7 1004.4,-334.9"/><path d="M1060.7,-146.1C1022.6,-143.7 973.7,-143.9 931.6,-154.2"/><path d="M929.6,-154.2C889.4,-164 878,-162.7 839.6,-178.2 795.3,-196 793.1,-225.4 745.7,-230.2"/><path d="M743.7,-230.2C674.7,-237.2 652.8,-254 587.6,-230.2"/><path d="M585.6,-230.2C523.9,-207.7 462.2,-159.1 432.4,-133.6"/><polygon fill="#8a93a5" points="434.2,-131.9 427.4,-129.2 431,-135.6"/><path d="M1091.7,-141.9C1026,-121 875.7,-78.2 745.7,-78.2 745.7,-78.2 745.7,-78.2 585.6,-78.2 489.9,-78.2 380.1,-63.3 311.2,-52.2"/><polygon fill="#8a93a5" points="311.8,-49.8 304.5,-51.1 311,-54.7"/><path d="M929.6,-154.2C889.4,-164 872.1,-152.6 839.6,-178.2 813.3,-198.8 828.2,-221.7 803.6,-244.2 799.4,-248 794.5,-251.3 789.4,-254.1"/><polygon fill="#8a93a5" points="788.4,-251.9 783.2,-257.3 790.6,-256.3"/><path d="M1108.9,-164.3C1094.1,-175 1072.4,-192.3 1057.6,-211.2 1035.8,-239 1044.8,-255.5 1021.6,-282.2 1004.5,-301.9 980,-318.5 960.8,-329.7"/><polygon fill="#8a93a5" points="959.7,-327.6 954.8,-333.2 962.1,-331.8"/><path d="M929.6,-498.2C848.9,-511 826.2,-512.2 745.7,-498.2"/><path d="M929.6,-498.2C847.2,-511.2 827.2,-518.1 745.7,-536.2"/><path d="M1078.4,-362.4C1070.8,-365.8 1063.4,-370.3 1057.6,-376.2 1024.8,-409 1055.9,-442.9 1021.6,-474.2 991,-502.1 972.5,-491.7 931.6,-498.2"/><path d="M929.6,-498.2C888.7,-504.7 871.2,-500.9 839.6,-474.2 824.1,-461.2 772.7,-336.2 753.2,-288"/><polygon fill="#8a93a5" points="755.5,-287.2 750.7,-281.6 751,-289"/><path d="M1057.2,-349.1C1048.5,-348.8 1039.4,-348.5 1030.2,-348.2"/><polygon fill="#8a93a5" points="1030.4,-345.8 1023.4,-348 1030.3,-350.7"/><path d="M1062.8,-232.4C1024.9,-232.7 975.4,-232.5 931.6,-230.2"/><path d="M929.6,-230.2C848,-225.8 827,-222 745.7,-230.2"/><path d="M1077.6,-242.5C1070.7,-244.9 1063.8,-247.8 1057.6,-251.2 1039.1,-261.3 1040.4,-272.6 1021.6,-282.2 947.5,-319.9 911.8,-284.1 839.6,-325.2 787.4,-354.8 804.9,-412.2 745.7,-422.2"/><path d="M743.7,-422.2C675.3,-433.8 655.2,-406.7 587.6,-422.2"/><path d="M1084.8,-242.4C1045.9,-252.3 985.3,-265.7 931.6,-268.2"/><path d="M929.6,-268.2C890.6,-270 846.9,-270.3 811.9,-270.1"/><polygon fill="#8a93a5" points="812.2,-267.7 805.2,-270.1 812.2,-272.6"/><path d="M1071.8,-242.4C1066.7,-244.8 1061.9,-247.7 1057.6,-251.2 1030.9,-273.2 1048.5,-298.4 1021.6,-320.2 1016.6,-324.3 1010.9,-327.7 1004.9,-330.6"/><polygon fill="#8a93a5" points="1004,-328.3 998.6,-333.3 1006,-332.8"/><path d="M1088.9,-260C1050.4,-248.9 987.4,-233.2 931.6,-230.2"/><path d="M1071.4,-282.4C1066.4,-284.8 1061.7,-287.7 1057.6,-291.2 1029.7,-314.8 1050.5,-342.7 1021.6,-365.2 922.8,-442 869.1,-401.2 745.7,-422.2"/><path d="M1057.6,-268.1C1020.4,-266.9 973.4,-266.3 931.6,-268.2"/><path d="M1078.5,-282.4C1071.3,-284.9 1064.1,-287.8 1057.6,-291.2 1039.4,-300.7 1039.9,-310.8 1021.6,-320.2 1012.9,-324.6 1003.4,-328.4 993.8,-331.5"/><polygon fill="#8a93a5" points="993.2,-329.1 987.2,-333.5 994.6,-333.8"/><path d="M1288.4,-219.9C1271.9,-199.8 1234.7,-157.7 1194.9,-133.2 1089.2,-68.2 1055.7,-40.2 931.6,-40.2 931.6,-40.2 931.6,-40.2 743.7,-40.2 634.3,-40.2 509.7,-80.9 449.8,-103.1"/><polygon fill="#8a93a5" points="449.2,-100.7 443.6,-105.4 451,-105.3"/><path d="M1252.5,-242.4C1244.5,-246 1236.8,-250.8 1230.9,-257.2 1194.6,-296 1233.1,-334.2 1194.9,-371.2 1172.5,-392.9 1155.2,-376.3 1127.2,-390.2"/><path d="M1125.2,-390.2C1061.5,-421.7 1084.8,-479.5 1021.6,-512.2 912.2,-568.7 865.9,-509.5 745.7,-536.2"/><path d="M1263.7,-219.9C1229.7,-209.4 1175.5,-194.9 1127.2,-192.2"/><path d="M1233.1,-231.2C1221.7,-231.2 1209.7,-231.2 1198.1,-231.2"/><polygon fill="#8a93a5" points="1198.2,-228.7 1191.2,-231.2 1198.2,-233.6"/><path d="M549.2,-257.9C540.3,-254.3 531.2,-249.7 523.4,-244.2 480.3,-213.4 443.2,-162.2 425.4,-135.2"/><polygon fill="#8a93a5" points="427.5,-134 421.7,-129.5 423.4,-136.7"/><path d="M580.8,-280.2C561.5,-322.6 487.7,-469.9 414,-422.2"/><path d="M412,-422.2C280.9,-337.4 251,-124.9 244.7,-59.6"/><polygon fill="#8a93a5" points="247.2,-59.6 244.2,-52.9 242.3,-60.1"/><path d="M1244.6,-378.9C1209.7,-374.1 1163.7,-373 1127.2,-390.2"/><path d="M1281,-379.1C1261.3,-366.2 1226.8,-344.8 1194.9,-331.2 1189.7,-329 1184.3,-326.9 1178.8,-325"/><polygon fill="#8a93a5" points="1179.6,-322.7 1172.2,-322.9 1178,-327.4"/><path d="M1260.3,-418.9C1213.9,-405.2 1139.2,-384.5 1127.2,-390.2"/><path d="M1250.1,-419C1243.4,-416.5 1236.8,-413.6 1230.9,-410.2 1211.8,-399.2 1213.6,-387.8 1194.9,-376.2 1188.2,-372 1180.7,-368.4 1173.2,-365.3"/><polygon fill="#8a93a5" points="1174.5,-363.2 1167.1,-362.9 1172.7,-367.7"/><path d="M1281,-323.3C1261.3,-336.3 1226.9,-357.7 1194.9,-371.2 1166.1,-383.3 1155.5,-376.9 1127.2,-390.2"/><path d="M1250.9,-301C1229.6,-295.8 1204.2,-289.7 1182,-284.4"/><polygon fill="#8a93a5" points="1182.8,-282 1175.5,-282.8 1181.7,-286.8"/><path d="M910.9,-356.5C878.6,-375.1 809.7,-411.4 745.7,-422.2"/><path d="M902.5,-334C870.1,-320.6 816.1,-298.3 780.6,-283.6"/><polygon fill="#8a93a5" points="781.7,-281.4 774.3,-281 779.9,-286"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<pre class="source"><code><a class="ln" id="ln-1" href="#ln-1"></a><span class="d">!&gt; Interfaces of the user-supplied routines of the original calling sequences</span>
+<a class="ln" id="ln-2" href="#ln-2"></a><span class="d">!! (F, JAC, RES, ADDA, G, PSOL).</span>
+<a class="ln" id="ln-3" href="#ln-3"></a><span class="d">!!</span>
+<a class="ln" id="ln-4" href="#ln-4"></a><span class="d">!! The drivers declare their procedure arguments with these interfaces, and</span>
+<a class="ln" id="ln-5" href="#ln-5"></a><span class="d">!! the library calls the routines through procedure pointers of the same</span>
+<a class="ln" id="ln-6" href="#ln-6"></a><span class="d">!! interfaces (the type-bound procedures of odepack_class).</span>
+<a class="ln" id="ln-7" href="#ln-7"></a><span class="k">module</span> odepack_callbacks
+<a class="ln" id="ln-8" href="#ln-8"></a><span class="k">use</span> odepack_kinds, <span class="k">only</span>: wp
+<a class="ln" id="ln-9" href="#ln-9"></a><span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-10" href="#ln-10"></a><span class="k">private</span>
+<a class="ln" id="ln-11" href="#ln-11"></a>
+<a class="ln" id="ln-12" href="#ln-12"></a><span class="k">public</span> :: ode_f, ode_jac, lsodes_jac
+<a class="ln" id="ln-13" href="#ln-13"></a><span class="k">public</span> :: ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, lsoibt_jac, lsodis_adda, lsodis_jac
+<a class="ln" id="ln-14" href="#ln-14"></a><span class="k">public</span> :: ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
+<a class="ln" id="ln-15" href="#ln-15"></a>
+<a class="ln" id="ln-16" href="#ln-16"></a><span class="k">abstract</span> <span class="k">interface</span>
+<a class="ln" id="ln-17" href="#ln-17"></a>
+<a class="ln" id="ln-18" href="#ln-18"></a>    <span class="d">!&gt; The derivatives F, dy/dt = f(t,y) (DLSODE, DLSODA, DLSODAR, DLSODES, DLSODPK, DLSODKR)</span>
+<a class="ln" id="ln-19" href="#ln-19"></a>    <span class="k">subroutine</span> ode_f(neq, t, y, ydot)
+<a class="ln" id="ln-20" href="#ln-20"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-21" href="#ln-21"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-22" href="#ln-22"></a>        <span class="k">integer</span>  :: neq(*)  <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-23" href="#ln-23"></a>        <span class="k">real</span>(wp) :: t       <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-24" href="#ln-24"></a>        <span class="k">real</span>(wp) :: y(*)    <span class="d">!! the dependent variables (length NEQ)</span>
+<a class="ln" id="ln-25" href="#ln-25"></a>        <span class="k">real</span>(wp) :: ydot(*) <span class="d">!! the derivatives f(t,y) (length NEQ)</span>
+<a class="ln" id="ln-26" href="#ln-26"></a>    <span class="k">end</span> <span class="k">subroutine</span> ode_f
+<a class="ln" id="ln-27" href="#ln-27"></a>
+<a class="ln" id="ln-28" href="#ln-28"></a>    <span class="d">!&gt; The Jacobian JAC, full or banded df/dy (DLSODE, DLSODA, DLSODAR)</span>
+<a class="ln" id="ln-29" href="#ln-29"></a>    <span class="k">subroutine</span> ode_jac(neq, t, y, ml, mu, pd, nrowpd)
+<a class="ln" id="ln-30" href="#ln-30"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-31" href="#ln-31"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-32" href="#ln-32"></a>        <span class="k">integer</span>  :: neq(*)       <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-33" href="#ln-33"></a>        <span class="k">real</span>(wp) :: t            <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-34" href="#ln-34"></a>        <span class="k">real</span>(wp) :: y(*)         <span class="d">!! the dependent variables (length NEQ)</span>
+<a class="ln" id="ln-35" href="#ln-35"></a>        <span class="k">integer</span>  :: ml           <span class="d">!! the lower half-bandwidth (banded Jacobian)</span>
+<a class="ln" id="ln-36" href="#ln-36"></a>        <span class="k">integer</span>  :: mu           <span class="d">!! the upper half-bandwidth (banded Jacobian)</span>
+<a class="ln" id="ln-37" href="#ln-37"></a>        <span class="k">real</span>(wp) :: pd(nrowpd,*) <span class="d">!! df/dy: pd(i,j) = df(i)/dy(j) (full), or pd(i-j+mu+1,j)</span>
+<a class="ln" id="ln-38" href="#ln-38"></a>                                 <span class="d">!! (banded); zero on entry</span>
+<a class="ln" id="ln-39" href="#ln-39"></a>        <span class="k">integer</span> :: nrowpd           <span class="d">!! the leading dimension of PD</span>
+<a class="ln" id="ln-40" href="#ln-40"></a>    <span class="k">end</span> <span class="k">subroutine</span> ode_jac
+<a class="ln" id="ln-41" href="#ln-41"></a>
+<a class="ln" id="ln-42" href="#ln-42"></a>    <span class="d">!&gt; The Jacobian JAC, column j of df/dy (DLSODES)</span>
+<a class="ln" id="ln-43" href="#ln-43"></a>    <span class="k">subroutine</span> lsodes_jac(neq, t, y, j, ian, jan, pdj)
+<a class="ln" id="ln-44" href="#ln-44"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-45" href="#ln-45"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-46" href="#ln-46"></a>        <span class="k">integer</span>  :: neq(*) <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-47" href="#ln-47"></a>        <span class="k">real</span>(wp) :: t      <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-48" href="#ln-48"></a>        <span class="k">real</span>(wp) :: y(*)   <span class="d">!! the dependent variables (length NEQ)</span>
+<a class="ln" id="ln-49" href="#ln-49"></a>        <span class="k">integer</span>  :: j      <span class="d">!! the column of df/dy wanted</span>
+<a class="ln" id="ln-50" href="#ln-50"></a>        <span class="k">integer</span>  :: ian(*) <span class="d">!! the structure descriptor (column starts in JAN)</span>
+<a class="ln" id="ln-51" href="#ln-51"></a>        <span class="k">integer</span>  :: jan(*) <span class="d">!! the structure descriptor (row indices)</span>
+<a class="ln" id="ln-52" href="#ln-52"></a>        <span class="k">real</span>(wp) :: pdj(*) <span class="d">!! column J of df/dy: pdj(i) = df(i)/dy(j) (zero on entry)</span>
+<a class="ln" id="ln-53" href="#ln-53"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodes_jac
+<a class="ln" id="ln-54" href="#ln-54"></a>
+<a class="ln" id="ln-55" href="#ln-55"></a>    <span class="d">!&gt; The residual RES, r = g(t,y) - A(t,y)*s (DLSODI, DLSOIBT, DLSODIS)</span>
+<a class="ln" id="ln-56" href="#ln-56"></a>    <span class="k">subroutine</span> ode_res(neq, t, y, s, r, ires)
+<a class="ln" id="ln-57" href="#ln-57"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-58" href="#ln-58"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-59" href="#ln-59"></a>        <span class="k">integer</span>  :: neq(*) <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-60" href="#ln-60"></a>        <span class="k">real</span>(wp) :: t      <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-61" href="#ln-61"></a>        <span class="k">real</span>(wp) :: y(*)   <span class="d">!! the dependent variables (length NEQ)</span>
+<a class="ln" id="ln-62" href="#ln-62"></a>        <span class="k">real</span>(wp) :: s(*)   <span class="d">!! an approximation to dy/dt (length NEQ)</span>
+<a class="ln" id="ln-63" href="#ln-63"></a>        <span class="k">real</span>(wp) :: r(*)   <span class="d">!! the residual g(t,y) - A(t,y)*s (length NEQ)</span>
+<a class="ln" id="ln-64" href="#ln-64"></a>        <span class="k">integer</span>  :: ires   <span class="d">!! on input, 1 (the full residual is needed) or -1 (only for</span>
+<a class="ln" id="ln-65" href="#ln-65"></a>                           <span class="d">!! dr/dy: terms that do not depend on y may be left out); on</span>
+<a class="ln" id="ln-66" href="#ln-66"></a>                           <span class="d">!! output, unchanged, or 2 (return to the caller at once), or 3 (an</span>
+<a class="ln" id="ln-67" href="#ln-67"></a>                           <span class="d">!! error condition, such as an illegal y)</span>
+<a class="ln" id="ln-68" href="#ln-68"></a>    <span class="k">end</span> <span class="k">subroutine</span> ode_res
+<a class="ln" id="ln-69" href="#ln-69"></a>
+<a class="ln" id="ln-70" href="#ln-70"></a>    <span class="d">!&gt; The routine ADDA, which adds A to the full or banded matrix P (DLSODI)</span>
+<a class="ln" id="ln-71" href="#ln-71"></a>    <span class="k">subroutine</span> lsodi_adda(neq, t, y, ml, mu, p, nrowp)
+<a class="ln" id="ln-72" href="#ln-72"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-73" href="#ln-73"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-74" href="#ln-74"></a>        <span class="k">integer</span>  :: neq(*)     <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-75" href="#ln-75"></a>        <span class="k">real</span>(wp) :: t          <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-76" href="#ln-76"></a>        <span class="k">real</span>(wp) :: y(*)       <span class="d">!! the dependent variables (length NEQ)</span>
+<a class="ln" id="ln-77" href="#ln-77"></a>        <span class="k">integer</span>  :: ml         <span class="d">!! the lower half-bandwidth (banded matrices)</span>
+<a class="ln" id="ln-78" href="#ln-78"></a>        <span class="k">integer</span>  :: mu         <span class="d">!! the upper half-bandwidth (banded matrices)</span>
+<a class="ln" id="ln-79" href="#ln-79"></a>        <span class="k">real</span>(wp) :: p(nrowp,*) <span class="d">!! the matrix to which A(t,y) is added: p(i,j) + a(i,j) (full), or</span>
+<a class="ln" id="ln-80" href="#ln-80"></a>                               <span class="d">!! p(i-j+mu+1,j) + a(i,j) (banded)</span>
+<a class="ln" id="ln-81" href="#ln-81"></a>        <span class="k">integer</span> :: nrowp        <span class="d">!! the leading dimension of P</span>
+<a class="ln" id="ln-82" href="#ln-82"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodi_adda
+<a class="ln" id="ln-83" href="#ln-83"></a>
+<a class="ln" id="ln-84" href="#ln-84"></a>    <span class="d">!&gt; The Jacobian JAC, full or banded dr/dy (DLSODI)</span>
+<a class="ln" id="ln-85" href="#ln-85"></a>    <span class="k">subroutine</span> lsodi_jac(neq, t, y, s, ml, mu, p, nrowp)
+<a class="ln" id="ln-86" href="#ln-86"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-87" href="#ln-87"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-88" href="#ln-88"></a>        <span class="k">integer</span>  :: neq(*)     <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-89" href="#ln-89"></a>        <span class="k">real</span>(wp) :: t          <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-90" href="#ln-90"></a>        <span class="k">real</span>(wp) :: y(*)       <span class="d">!! the dependent variables (length NEQ)</span>
+<a class="ln" id="ln-91" href="#ln-91"></a>        <span class="k">real</span>(wp) :: s(*)       <span class="d">!! an approximation to dy/dt (length NEQ)</span>
+<a class="ln" id="ln-92" href="#ln-92"></a>        <span class="k">integer</span>  :: ml         <span class="d">!! the lower half-bandwidth (banded matrices)</span>
+<a class="ln" id="ln-93" href="#ln-93"></a>        <span class="k">integer</span>  :: mu         <span class="d">!! the upper half-bandwidth (banded matrices)</span>
+<a class="ln" id="ln-94" href="#ln-94"></a>        <span class="k">real</span>(wp) :: p(nrowp,*) <span class="d">!! dr/dy, full, or banded as in ADDA (zero on entry)</span>
+<a class="ln" id="ln-95" href="#ln-95"></a>        <span class="k">integer</span>  :: nrowp      <span class="d">!! the leading dimension of P</span>
+<a class="ln" id="ln-96" href="#ln-96"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodi_jac
+<a class="ln" id="ln-97" href="#ln-97"></a>
+<a class="ln" id="ln-98" href="#ln-98"></a>    <span class="d">!&gt; The routine ADDA, which adds A to the block tridiagonal matrix P (DLSOIBT)</span>
+<a class="ln" id="ln-99" href="#ln-99"></a>    <span class="k">subroutine</span> lsoibt_adda(neq, t, y, mb, nb, pa, pb, pc)
+<a class="ln" id="ln-100" href="#ln-100"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-101" href="#ln-101"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-102" href="#ln-102"></a>        <span class="k">integer</span>  :: neq(*)       <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-103" href="#ln-103"></a>        <span class="k">real</span>(wp) :: t            <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-104" href="#ln-104"></a>        <span class="k">real</span>(wp) :: y(*)         <span class="d">!! the dependent variables (length NEQ)</span>
+<a class="ln" id="ln-105" href="#ln-105"></a>        <span class="k">integer</span>  :: mb           <span class="d">!! the order of the blocks</span>
+<a class="ln" id="ln-106" href="#ln-106"></a>        <span class="k">integer</span>  :: nb           <span class="d">!! the number of blocks in the main diagonal</span>
+<a class="ln" id="ln-107" href="#ln-107"></a>        <span class="k">real</span>(wp) :: pa(mb,mb,nb) <span class="d">!! the diagonal blocks, to which those of A are added</span>
+<a class="ln" id="ln-108" href="#ln-108"></a>        <span class="k">real</span>(wp) :: pb(mb,mb,nb) <span class="d">!! the superdiagonal blocks, to which those of A are added</span>
+<a class="ln" id="ln-109" href="#ln-109"></a>        <span class="k">real</span>(wp) :: pc(mb,mb,nb) <span class="d">!! the subdiagonal blocks, to which those of A are added</span>
+<a class="ln" id="ln-110" href="#ln-110"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsoibt_adda
+<a class="ln" id="ln-111" href="#ln-111"></a>
+<a class="ln" id="ln-112" href="#ln-112"></a>    <span class="d">!&gt; The Jacobian JAC, block tridiagonal dr/dy (DLSOIBT)</span>
+<a class="ln" id="ln-113" href="#ln-113"></a>    <span class="k">subroutine</span> lsoibt_jac(neq, t, y, s, mb, nb, pa, pb, pc)
+<a class="ln" id="ln-114" href="#ln-114"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-115" href="#ln-115"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-116" href="#ln-116"></a>        <span class="k">integer</span>  :: neq(*)       <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-117" href="#ln-117"></a>        <span class="k">real</span>(wp) :: t            <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-118" href="#ln-118"></a>        <span class="k">real</span>(wp) :: y(*)         <span class="d">!! the dependent variables (length NEQ)</span>
+<a class="ln" id="ln-119" href="#ln-119"></a>        <span class="k">real</span>(wp) :: s(*)         <span class="d">!! an approximation to dy/dt (length NEQ)</span>
+<a class="ln" id="ln-120" href="#ln-120"></a>        <span class="k">integer</span>  :: mb           <span class="d">!! the order of the blocks</span>
+<a class="ln" id="ln-121" href="#ln-121"></a>        <span class="k">integer</span>  :: nb           <span class="d">!! the number of blocks in the main diagonal</span>
+<a class="ln" id="ln-122" href="#ln-122"></a>        <span class="k">real</span>(wp) :: pa(mb,mb,nb) <span class="d">!! the diagonal blocks of dr/dy (zero on entry)</span>
+<a class="ln" id="ln-123" href="#ln-123"></a>        <span class="k">real</span>(wp) :: pb(mb,mb,nb) <span class="d">!! the superdiagonal blocks of dr/dy (zero on entry)</span>
+<a class="ln" id="ln-124" href="#ln-124"></a>        <span class="k">real</span>(wp) :: pc(mb,mb,nb) <span class="d">!! the subdiagonal blocks of dr/dy (zero on entry)</span>
+<a class="ln" id="ln-125" href="#ln-125"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsoibt_jac
+<a class="ln" id="ln-126" href="#ln-126"></a>
+<a class="ln" id="ln-127" href="#ln-127"></a>    <span class="d">!&gt; The routine ADDA, which adds column j of A (DLSODIS)</span>
+<a class="ln" id="ln-128" href="#ln-128"></a>    <span class="k">subroutine</span> lsodis_adda(neq, t, y, j, ia, ja, p)
+<a class="ln" id="ln-129" href="#ln-129"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-130" href="#ln-130"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-131" href="#ln-131"></a>        <span class="k">integer</span>  :: neq(*) <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-132" href="#ln-132"></a>        <span class="k">real</span>(wp) :: t      <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-133" href="#ln-133"></a>        <span class="k">real</span>(wp) :: y(*)   <span class="d">!! the dependent variables (length NEQ)</span>
+<a class="ln" id="ln-134" href="#ln-134"></a>        <span class="k">integer</span>  :: j      <span class="d">!! the column of A to add</span>
+<a class="ln" id="ln-135" href="#ln-135"></a>        <span class="k">integer</span>  :: ia(*)  <span class="d">!! the structure descriptor (column starts in JA)</span>
+<a class="ln" id="ln-136" href="#ln-136"></a>        <span class="k">integer</span>  :: ja(*)  <span class="d">!! the structure descriptor (row indices)</span>
+<a class="ln" id="ln-137" href="#ln-137"></a>        <span class="k">real</span>(wp) :: p(*)   <span class="d">!! column J of the matrix, to which column J of A is added:</span>
+<a class="ln" id="ln-138" href="#ln-138"></a>                           <span class="d">!! p(i) + a(i,j)</span>
+<a class="ln" id="ln-139" href="#ln-139"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodis_adda
+<a class="ln" id="ln-140" href="#ln-140"></a>
+<a class="ln" id="ln-141" href="#ln-141"></a>    <span class="d">!&gt; The Jacobian JAC, column j of dr/dy (DLSODIS)</span>
+<a class="ln" id="ln-142" href="#ln-142"></a>    <span class="k">subroutine</span> lsodis_jac(neq, t, y, s, j, ia, ja, pdj)
+<a class="ln" id="ln-143" href="#ln-143"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-144" href="#ln-144"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-145" href="#ln-145"></a>        <span class="k">integer</span>  :: neq(*) <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-146" href="#ln-146"></a>        <span class="k">real</span>(wp) :: t      <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-147" href="#ln-147"></a>        <span class="k">real</span>(wp) :: y(*)   <span class="d">!! the dependent variables (length NEQ)</span>
+<a class="ln" id="ln-148" href="#ln-148"></a>        <span class="k">real</span>(wp) :: s(*)   <span class="d">!! an approximation to dy/dt (length NEQ)</span>
+<a class="ln" id="ln-149" href="#ln-149"></a>        <span class="k">integer</span>  :: j      <span class="d">!! the column of dr/dy wanted</span>
+<a class="ln" id="ln-150" href="#ln-150"></a>        <span class="k">integer</span>  :: ia(*)  <span class="d">!! the structure descriptor (column starts in JA)</span>
+<a class="ln" id="ln-151" href="#ln-151"></a>        <span class="k">integer</span>  :: ja(*)  <span class="d">!! the structure descriptor (row indices)</span>
+<a class="ln" id="ln-152" href="#ln-152"></a>        <span class="k">real</span>(wp) :: pdj(*) <span class="d">!! column J of dr/dy: pdj(i) = dr(i)/dy(j) (zero on entry)</span>
+<a class="ln" id="ln-153" href="#ln-153"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodis_jac
+<a class="ln" id="ln-154" href="#ln-154"></a>
+<a class="ln" id="ln-155" href="#ln-155"></a>    <span class="d">!&gt; The root functions G (DLSODAR, DLSODKR)</span>
+<a class="ln" id="ln-156" href="#ln-156"></a>    <span class="k">subroutine</span> ode_g(neq, t, y, ng, gout)
+<a class="ln" id="ln-157" href="#ln-157"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-158" href="#ln-158"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-159" href="#ln-159"></a>        <span class="k">integer</span>  :: neq(*)  <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-160" href="#ln-160"></a>        <span class="k">real</span>(wp) :: t       <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-161" href="#ln-161"></a>        <span class="k">real</span>(wp) :: y(*)    <span class="d">!! the dependent variables (length NEQ)</span>
+<a class="ln" id="ln-162" href="#ln-162"></a>        <span class="k">integer</span>  :: ng      <span class="d">!! the number of constraint functions</span>
+<a class="ln" id="ln-163" href="#ln-163"></a>        <span class="k">real</span>(wp) :: gout(*) <span class="d">!! the values of the functions g(i)(t,y) (length NG)</span>
+<a class="ln" id="ln-164" href="#ln-164"></a>    <span class="k">end</span> <span class="k">subroutine</span> ode_g
+<a class="ln" id="ln-165" href="#ln-165"></a>
+<a class="ln" id="ln-166" href="#ln-166"></a>    <span class="d">!&gt; The preconditioner setup JAC (DLSODPK)</span>
+<a class="ln" id="ln-167" href="#ln-167"></a>    <span class="k">subroutine</span> lsodpk_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
+<a class="ln" id="ln-168" href="#ln-168"></a>        <span class="k">import</span> :: wp, ode_f
+<a class="ln" id="ln-169" href="#ln-169"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-170" href="#ln-170"></a>        <span class="k">procedure</span>(ode_f) :: f       <span class="d">!! the right-hand side routine (for difference quotients)</span>
+<a class="ln" id="ln-171" href="#ln-171"></a>        <span class="k">integer</span>          :: neq(*)  <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-172" href="#ln-172"></a>        <span class="k">real</span>(wp)         :: t       <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-173" href="#ln-173"></a>        <span class="k">real</span>(wp)         :: y(*)    <span class="d">!! the current value of y (length NEQ)</span>
+<a class="ln" id="ln-174" href="#ln-174"></a>        <span class="k">real</span>(wp)         :: ysv(*)  <span class="d">!! also the current value of y (length NEQ)</span>
+<a class="ln" id="ln-175" href="#ln-175"></a>        <span class="k">real</span>(wp)         :: rewt(*) <span class="d">!! the reciprocal error weights (length NEQ)</span>
+<a class="ln" id="ln-176" href="#ln-176"></a>        <span class="k">real</span>(wp)         :: fty(*)  <span class="d">!! the current value of f(t,y) (length NEQ)</span>
+<a class="ln" id="ln-177" href="#ln-177"></a>        <span class="k">real</span>(wp)         :: v(*)    <span class="d">!! work space (length NEQ)</span>
+<a class="ln" id="ln-178" href="#ln-178"></a>        <span class="k">real</span>(wp)         :: hl0     <span class="d">!! the scalar in I - hl0*df/dy</span>
+<a class="ln" id="ln-179" href="#ln-179"></a>        <span class="k">real</span>(wp)         :: wpre(*) <span class="d">!! the preconditioner data (WP, of length LWP)</span>
+<a class="ln" id="ln-180" href="#ln-180"></a>        <span class="k">integer</span>          :: iwp(*)  <span class="d">!! the integer preconditioner data (of length LIWP)</span>
+<a class="ln" id="ln-181" href="#ln-181"></a>        <span class="k">integer</span>          :: ier     <span class="d">!! 0 if successful; nonzero if not (a smaller step is tried)</span>
+<a class="ln" id="ln-182" href="#ln-182"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodpk_jac
+<a class="ln" id="ln-183" href="#ln-183"></a>
+<a class="ln" id="ln-184" href="#ln-184"></a>    <span class="d">!&gt; The preconditioner setup JAC, with the JOK flag (DLSODKR)</span>
+<a class="ln" id="ln-185" href="#ln-185"></a>    <span class="k">subroutine</span> lsodkr_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
+<a class="ln" id="ln-186" href="#ln-186"></a>        <span class="k">import</span> :: wp, ode_f
+<a class="ln" id="ln-187" href="#ln-187"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-188" href="#ln-188"></a>        <span class="k">procedure</span>(ode_f) :: f       <span class="d">!! the right-hand side routine (for difference quotients)</span>
+<a class="ln" id="ln-189" href="#ln-189"></a>        <span class="k">integer</span>          :: neq(*)  <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-190" href="#ln-190"></a>        <span class="k">real</span>(wp)         :: t       <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-191" href="#ln-191"></a>        <span class="k">real</span>(wp)         :: y(*)    <span class="d">!! the current value of y (length NEQ)</span>
+<a class="ln" id="ln-192" href="#ln-192"></a>        <span class="k">real</span>(wp)         :: ysv(*)  <span class="d">!! also the current value of y (length NEQ)</span>
+<a class="ln" id="ln-193" href="#ln-193"></a>        <span class="k">real</span>(wp)         :: rewt(*) <span class="d">!! the reciprocal error weights (length NEQ)</span>
+<a class="ln" id="ln-194" href="#ln-194"></a>        <span class="k">real</span>(wp)         :: fty(*)  <span class="d">!! the current value of f(t,y) (length NEQ)</span>
+<a class="ln" id="ln-195" href="#ln-195"></a>        <span class="k">real</span>(wp)         :: v(*)    <span class="d">!! work space (length NEQ)</span>
+<a class="ln" id="ln-196" href="#ln-196"></a>        <span class="k">real</span>(wp)         :: hl0     <span class="d">!! the scalar in I - hl0*df/dy</span>
+<a class="ln" id="ln-197" href="#ln-197"></a>        <span class="k">integer</span>          :: jok     <span class="d">!! -1 if JAC must compute the Jacobian elements used in the</span>
+<a class="ln" id="ln-198" href="#ln-198"></a>                                    <span class="d">!! preconditioners; 1 if it may use saved values, with the current</span>
+<a class="ln" id="ln-199" href="#ln-199"></a>                                    <span class="d">!! HL0, instead</span>
+<a class="ln" id="ln-200" href="#ln-200"></a>        <span class="k">real</span>(wp) :: wpre(*) <span class="d">!! the preconditioner data (WP, of length LWP)</span>
+<a class="ln" id="ln-201" href="#ln-201"></a>        <span class="k">integer</span>  :: iwp(*)  <span class="d">!! the integer preconditioner data (of length LIWP)</span>
+<a class="ln" id="ln-202" href="#ln-202"></a>        <span class="k">integer</span>  :: ier     <span class="d">!! 0 if successful; nonzero if not (a smaller step is tried)</span>
+<a class="ln" id="ln-203" href="#ln-203"></a>    <span class="k">end</span> <span class="k">subroutine</span> lsodkr_jac
+<a class="ln" id="ln-204" href="#ln-204"></a>
+<a class="ln" id="ln-205" href="#ln-205"></a>    <span class="d">!&gt; The preconditioner solve PSOL (DLSODPK, DLSODKR)</span>
+<a class="ln" id="ln-206" href="#ln-206"></a>    <span class="k">subroutine</span> krylov_psol(neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
+<a class="ln" id="ln-207" href="#ln-207"></a>        <span class="k">import</span> :: wp
+<a class="ln" id="ln-208" href="#ln-208"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-209" href="#ln-209"></a>        <span class="k">integer</span>  :: neq(*)  <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+<a class="ln" id="ln-210" href="#ln-210"></a>        <span class="k">real</span>(wp) :: t       <span class="d">!! the independent variable</span>
+<a class="ln" id="ln-211" href="#ln-211"></a>        <span class="k">real</span>(wp) :: y(*)    <span class="d">!! the current value of y (length NEQ)</span>
+<a class="ln" id="ln-212" href="#ln-212"></a>        <span class="k">real</span>(wp) :: fty(*)  <span class="d">!! the current value of f(t,y) (length NEQ)</span>
+<a class="ln" id="ln-213" href="#ln-213"></a>        <span class="k">real</span>(wp) :: wk(*)   <span class="d">!! work space (length NEQ)</span>
+<a class="ln" id="ln-214" href="#ln-214"></a>        <span class="k">real</span>(wp) :: hl0     <span class="d">!! the current value of the scalar in the linear system</span>
+<a class="ln" id="ln-215" href="#ln-215"></a>        <span class="k">real</span>(wp) :: wpre(*) <span class="d">!! the preconditioner data from JAC (WP)</span>
+<a class="ln" id="ln-216" href="#ln-216"></a>        <span class="k">integer</span>  :: iwp(*)  <span class="d">!! the integer preconditioner data from JAC</span>
+<a class="ln" id="ln-217" href="#ln-217"></a>        <span class="k">real</span>(wp) :: b(*)    <span class="d">!! on input, the right-hand side; on output, the solution</span>
+<a class="ln" id="ln-218" href="#ln-218"></a>        <span class="k">integer</span>  :: lr      <span class="d">!! which matrix: P1 (1), P2 (2), P (3: PCG, PCGS), or</span>
+<a class="ln" id="ln-219" href="#ln-219"></a>                            <span class="d">!! identity - hl0*df/dy (0, MF = 29)</span>
+<a class="ln" id="ln-220" href="#ln-220"></a>        <span class="k">integer</span> :: ier          <span class="d">!! 0 if successful; &gt; 0 for a recoverable error (the step is</span>
+<a class="ln" id="ln-221" href="#ln-221"></a>                                <span class="d">!! retried); &lt; 0 for an unrecoverable one (the solver stops)</span>
+<a class="ln" id="ln-222" href="#ln-222"></a>    <span class="k">end</span> <span class="k">subroutine</span> krylov_psol
+<a class="ln" id="ln-223" href="#ln-223"></a>
+<a class="ln" id="ln-224" href="#ln-224"></a><span class="k">end</span> <span class="k">interface</span>
+<a class="ln" id="ln-225" href="#ln-225"></a>
+<a class="ln" id="ln-226" href="#ln-226"></a><span class="k">end</span> <span class="k">module</span> odepack_callbacks
+<a class="ln" id="ln-227" href="#ln-227"></a></code></pre>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

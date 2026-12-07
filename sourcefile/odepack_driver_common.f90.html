@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack_driver_common.f90 &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a class="here" href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4><a href="../lists/files.html">Source Files</a></h4><ul data-list="files"></ul>
+<h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<h1><span class="kind">file</span>odepack_driver_common.f90</h1>
+<h2 id="contents">Contents</h2>
+<div class="item" id="module-odepack_driver_common"><h3><a href="../module/odepack_driver_common.html">odepack_driver_common</a><span class="attr attr-private">private</span></h3>
+<p>Code that the drivers (DLSODE, DLSODA/DLSODAR, DLSODES/DLSODIS,
+DLSODI/DLSOIBT, DLSODPK/DLSODKR) share: the stop tests before and after
+a step, the RTOL/ATOL check, the first-call setup, the initial step
+size, the error weights, and parts of the returns.</p>
+</div>
+<h2 id="files-this-one-depends-on">Files this one depends on</h2>
+<div class="graph"><svg width="1204pt" height="306pt"
+ viewBox="0 0 1204 306" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 301.8)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_driver_common.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="1013.5" y="-189.4" width="182" height="21.6"/><text x="1104.6" y="-173.9">odepack_driver_common.f90</text></a><a href="../sourcefile/odepack_kinds.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="0" y="-131.4" width="127.1" height="21.6"/><text x="63.6" y="-115.9">odepack_kinds.F90</text></a><path d="M759.6,-296.6C649.5,-300.6 621.6,-292.5 512.6,-277.6 467.3,-271.4 457.4,-260.1 411.8,-257.6"/><a href="../sourcefile/odepack_state.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="350.5" y="-73.4" width="120.6" height="21.6"/><text x="410.8" y="-57.9">odepack_state.f90</text></a><path d="M1081.4,-166.8C1018.1,-133.9 830.2,-41.5 661.4,-10.6 596.3,1.4 576.8,5 512.6,-10.6 483.9,-17.5 454.3,-34.2 434.6,-46.7"/><polygon fill="#8a93a5" points="433.4,-44.6 428.9,-50.5 436.1,-48.7"/><a href="../sourcefile/odepack_norms.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="522.7" y="-268.4" width="128.6" height="21.6"/><text x="587" y="-252.9">odepack_norms.f90</text></a><path d="M1085.8,-190.2C1036.3,-221.4 892,-303.9 761.6,-296.6"/><path d="M759.6,-296.6C735.7,-297.4 676.8,-282.7 634.7,-271"/><polygon fill="#8a93a5" points="635.4,-268.7 628,-269.2 634.1,-273.4"/><a href="../sourcefile/odepack_core.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="859.8" y="-189.4" width="117.8" height="21.6"/><text x="918.7" y="-173.9">odepack_core.f90</text></a><path d="M1012.7,-178.6C1003.8,-178.6 994.9,-178.6 986.3,-178.6"/><polygon fill="#8a93a5" points="986.4,-176.1 979.4,-178.6 986.4,-181"/><path d="M375.7,-51.4C333.3,-38.1 263.2,-18.3 237.1,-23.6"/><a href="../sourcefile/odepack_callbacks.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="163.1" y="-131.4" width="145.9" height="21.6"/><text x="236.1" y="-115.9">odepack_callbacks.f90</text></a><path d="M376.5,-73.7C348.5,-83.1 308.4,-96.6 278.4,-106.7"/><polygon fill="#8a93a5" points="277.9,-104.3 272,-108.8 279.4,-108.9"/><path d="M522.2,-259.2C489.2,-259.6 448.3,-259.5 411.8,-257.6"/><path d="M891.9,-167.3C861.4,-154.3 808.6,-133.2 761.6,-120.6"/><path d="M759.6,-120.6C706.8,-106.4 710.1,-71.2 661.4,-46.6 631,-31.2 621.3,-31.3 588,-24.6"/><path d="M586,-24.6C434,6.3 389,7.3 237.1,-23.6"/><path d="M235.1,-23.6C174.7,-37.7 113.9,-80.9 83.8,-104.6"/><polygon fill="#8a93a5" points="82.7,-102.3 78.8,-108.6 85.7,-106.2"/><path d="M586,-24.6C561.5,-19.6 498.5,-36 455.4,-48.8"/><polygon fill="#8a93a5" points="454.8,-46.5 448.8,-50.8 456.2,-51.2"/><path d="M759.6,-237.6C726.9,-243.5 690.5,-248 659.6,-251.2"/><polygon fill="#8a93a5" points="659.6,-248.8 652.9,-251.9 660.1,-253.6"/><a href="../sourcefile/odepack_interfaces.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="512.6" y="-112.4" width="148.8" height="21.6"/><text x="587" y="-96.9">odepack_interfaces.f90</text></a><path d="M759.6,-120.6C730.9,-112.7 698.7,-108.1 669.9,-105.4"/><polygon fill="#8a93a5" points="670.3,-103 663.1,-104.8 669.8,-107.9"/><a href="../sourcefile/odepack_linalg.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="523.4" y="-228.4" width="127.1" height="21.6"/><text x="587" y="-212.9">odepack_linalg.F90</text></a><path d="M895.7,-189.8C866.1,-204.3 811.5,-228.6 761.6,-237.6"/><path d="M759.6,-237.6C718,-245.1 670.3,-238.3 635.8,-230.6"/><polygon fill="#8a93a5" points="636.6,-228.3 629.2,-229.1 635.5,-233.1"/><a href="../sourcefile/odepack_sparse.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="345.1" y="-229.4" width="131.5" height="21.6"/><text x="410.8" y="-213.9">odepack_sparse.f90</text></a><path d="M759.6,-120.6C705.8,-105.9 563.3,-141.5 512.6,-164.6 493.9,-173.1 494.3,-183.3 476.6,-193.6 469.6,-197.6 461.9,-201.2 454.2,-204.4"/><polygon fill="#8a93a5" points="453.7,-201.9 448.1,-206.8 455.5,-206.5"/><a href="../sourcefile/odepack_krylov.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="697.4" y="-189.4" width="126.4" height="21.6"/><text x="760.6" y="-173.9">odepack_krylov.f90</text></a><path d="M859.5,-178.6C850.7,-178.6 841.5,-178.6 832.5,-178.6"/><polygon fill="#8a93a5" points="832.7,-176.1 825.7,-178.6 832.7,-181"/><path d="M162.8,-120.6C153.9,-120.6 144.8,-120.6 136,-120.6"/><polygon fill="#8a93a5" points="136.1,-118.1 129.1,-120.6 136.1,-123"/><path d="M409.8,-179.6C390.5,-183.1 256.1,-223.6 237.1,-218.6"/><path d="M235.1,-218.6C175.3,-202.7 114.6,-160.2 84.4,-136.7"/><polygon fill="#8a93a5" points="86.2,-135 79.2,-132.6 83.2,-138.9"/><path d="M535.6,-90.3C515.2,-85.7 491.5,-80.4 470.3,-75.7"/><polygon fill="#8a93a5" points="470.9,-73.3 463.5,-74.1 469.8,-78.1"/><path d="M549.3,-112.8C537.4,-116.8 524.3,-121.5 512.6,-126.6 466.1,-146.6 461.6,-170.5 411.8,-179.6"/><path d="M409.8,-179.6C354.2,-189.7 292.2,-157 259.7,-136.3"/><polygon fill="#8a93a5" points="261.3,-134.4 254.1,-132.6 258.7,-138.5"/><path d="M542.6,-228.8C495.3,-240.9 424.8,-258.3 411.8,-257.6"/><path d="M344.8,-226.3C312,-228.3 271.9,-227.8 237.1,-218.6"/><path d="M697,-170.8C644.9,-167.2 570.2,-168.8 512.6,-197.6 490.9,-208.4 497,-225.5 476.6,-238.6 451.3,-254.7 441.8,-259.2 411.8,-257.6"/><path d="M409.8,-257.6C331.2,-253.1 313.2,-238.7 237.1,-218.6"/><path d="M740,-167.3C727,-159.2 710.1,-147.5 697.4,-134.6 677.4,-114.2 686,-95.8 661.4,-81.6 606.4,-49.7 532.8,-48 479.8,-52.5"/><polygon fill="#8a93a5" points="479.8,-50 473,-53.1 480.2,-54.9"/><path d="M744,-189.8C725.2,-202.9 692.3,-224.4 661.4,-237.6 656,-239.8 650.4,-241.9 644.6,-243.8"/><polygon fill="#8a93a5" points="644.2,-241.4 638.2,-245.8 645.6,-246.1"/><path d="M734.6,-167.4C704.5,-153.8 653.8,-131.1 620.6,-116.2"/><polygon fill="#8a93a5" points="621.7,-114 614.3,-113.4 619.7,-118.5"/><path d="M709.9,-189.8C689.8,-194.4 666.5,-199.7 645.7,-204.5"/><polygon fill="#8a93a5" points="645.3,-202 639,-206 646.3,-206.8"/></g>
+</svg>
+</div>
+<h2 id="files-that-depend-on-this-one">Files that depend on this one</h2>
+<div class="graph"><svg width="868pt" height="289pt"
+ viewBox="0 0 868 289" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 285.2)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_driver_common.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-176.6" width="182" height="21.6"/><text x="91" y="-161.1">odepack_driver_common.f90</text></a><a href="../sourcefile/odepack_dlsoda.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="221.3" y="-256.6" width="130.8" height="21.6"/><text x="286.7" y="-241.1">odepack_dlsoda.f90</text></a><path d="M243.8,-234.5C235.2,-231.9 226.3,-229 218,-225.8 184,-212.8 146.5,-194.3 121.3,-181.3"/><polygon fill="#8a93a5" points="122.6,-179.2 115.2,-178.2 120.3,-183.6"/><a href="../sourcefile/odepack_dlsode.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="221.3" y="-216.6" width="130.8" height="21.6"/><text x="286.7" y="-201.1">odepack_dlsode.f90</text></a><path d="M231.2,-194.6C208.2,-189.8 181.2,-184.2 157.1,-179.3"/><polygon fill="#8a93a5" points="157.9,-176.9 150.6,-177.9 157,-181.7"/><a href="../sourcefile/odepack_dlsodes.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="218" y="-176.6" width="137.3" height="21.6"/><text x="286.7" y="-161.1">odepack_dlsodes.f90</text></a><path d="M217.7,-165.8C209.2,-165.8 200.3,-165.8 191.5,-165.8"/><polygon fill="#8a93a5" points="191.5,-163.4 184.5,-165.8 191.5,-168.3"/><a href="../sourcefile/odepack_dlsodi.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="223.5" y="-136.6" width="126.4" height="21.6"/><text x="286.7" y="-121.1">odepack_dlsodi.f90</text></a><path d="M231.2,-137C208.2,-141.8 181.2,-147.4 157.1,-152.3"/><polygon fill="#8a93a5" points="157,-149.9 150.6,-153.7 157.9,-154.7"/><a href="../sourcefile/odepack_dlsodpk.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="218" y="-60.6" width="137.3" height="21.6"/><text x="286.7" y="-45.1">odepack_dlsodpk.f90</text></a><path d="M267.1,-60.9C232.6,-81.6 158.6,-125.9 118.7,-149.8"/><polygon fill="#8a93a5" points="117.7,-147.5 113,-153.2 120.2,-151.7"/><a href="../sourcefile/odepack_dlsodar.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="391.3" y="-255.6" width="135.1" height="21.6"/><text x="458.9" y="-240.1">odepack_dlsodar.f90</text></a><path d="M391.1,-245.2C381.1,-245.3 370.8,-245.3 360.7,-245.4"/><polygon fill="#8a93a5" points="360.8,-242.9 353.8,-245.4 360.8,-247.8"/><a href="../sourcefile/odepack_drivers.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="562.4" y="-157.6" width="131.5" height="21.6"/><text x="628.2" y="-142.1">odepack_drivers.f90</text></a><path d="M621.8,-158C609.3,-182.9 575.3,-242.2 526.4,-264.8 460.7,-295.1 374.1,-275.4 325.3,-259.7"/><polygon fill="#8a93a5" points="326.1,-257.4 318.7,-257.5 324.5,-262.1"/><path d="M457.9,-205.8C426.2,-209.3 391,-209.8 360.9,-209.3"/><polygon fill="#8a93a5" points="361.1,-206.9 354,-209.2 361,-211.8"/><path d="M605.5,-158.1C574.3,-173.5 514.5,-199.8 459.9,-205.8"/><path d="M457.9,-205.8C445.8,-207.1 382.8,-191.3 336.9,-179.1"/><polygon fill="#8a93a5" points="337.7,-176.8 330.3,-177.4 336.5,-181.6"/><path d="M562.1,-142.8C503.8,-139.2 418.5,-133.9 358.5,-130.2"/><polygon fill="#8a93a5" points="358.9,-127.7 351.7,-129.8 358.6,-132.6"/><path d="M617,-135.5C600.2,-117.7 564.6,-83.6 526.4,-68.8 474.7,-48.8 412.2,-44.5 364.1,-44.9"/><polygon fill="#8a93a5" points="364,-42.5 357.1,-45 364.1,-47.4"/><path d="M614.2,-157.9C595.8,-173.4 560.3,-201.6 526.4,-219.8 519.1,-223.7 511,-227.3 503,-230.5"/><polygon fill="#8a93a5" points="502.3,-228.2 496.6,-233 504,-232.8"/><a href="../sourcefile/odepack_dlsodis.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="392.4" y="-177.6" width="132.9" height="21.6"/><text x="458.9" y="-162.1">odepack_dlsodis.f90</text></a><path d="M562,-154.6C552.8,-155.7 543.2,-156.8 533.9,-158"/><polygon fill="#8a93a5" points="533.8,-155.5 527.2,-158.8 534.4,-160.4"/><a href="../sourcefile/odepack_dlsoibt.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="393.8" y="-99.6" width="130" height="21.6"/><text x="458.9" y="-84.1">odepack_dlsoibt.f90</text></a><path d="M594.9,-135.6C567.9,-126.3 529.3,-112.9 500.2,-102.8"/><polygon fill="#8a93a5" points="501.2,-100.5 493.7,-100.5 499.6,-105.2"/><a href="../sourcefile/odepack_dlsodkr.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="391.7" y="-21.6" width="134.4" height="21.6"/><text x="458.9" y="-6.1">odepack_dlsodkr.f90</text></a><path d="M619.9,-135.8C604.9,-113.8 568.4,-64.3 526.4,-35.8 520.3,-31.7 513.5,-28.1 506.6,-25.1"/><polygon fill="#8a93a5" points="507.9,-23 500.5,-22.6 506,-27.5"/><path d="M392.1,-166.4C382.8,-166.4 373.2,-166.3 363.8,-166.2"/><polygon fill="#8a93a5" points="364.1,-163.8 357.1,-166.2 364.1,-168.7"/><path d="M406.3,-100C387.9,-104 366.8,-108.6 347.7,-112.8"/><polygon fill="#8a93a5" points="347.4,-110.3 341.1,-114.2 348.5,-115.1"/><path d="M408.6,-22.1C388.7,-26.6 365.6,-32 344.9,-36.7"/><polygon fill="#8a93a5" points="344.5,-34.3 338.3,-38.2 345.6,-39"/><a href="../sourcefile/odepack.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="752.3" y="-177.6" width="85.2" height="21.6"/><text x="794.9" y="-162.1">odepack.f90</text></a><path d="M751.9,-161.7C736.8,-159.9 719.4,-157.8 702.4,-155.7"/><polygon fill="#8a93a5" points="702.9,-153.3 695.6,-154.9 702.3,-158.1"/><a href="../sourcefile/odepack_legacy.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="729.9" y="-137.6" width="130" height="21.6"/><text x="794.9" y="-122.1">odepack_legacy.f90</text></a><path d="M729.7,-134.6C720.8,-135.7 711.6,-136.8 702.5,-137.9"/><polygon fill="#8a93a5" points="702.4,-135.4 695.7,-138.7 703,-140.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<pre class="source"><code><a class="ln" id="ln-1" href="#ln-1"></a><span class="d">!&gt; Code that the drivers (DLSODE, DLSODA/DLSODAR, DLSODES/DLSODIS,</span>
+<a class="ln" id="ln-2" href="#ln-2"></a><span class="d">!! DLSODI/DLSOIBT, DLSODPK/DLSODKR) share: the stop tests before and after</span>
+<a class="ln" id="ln-3" href="#ln-3"></a><span class="d">!! a step, the RTOL/ATOL check, the first-call setup, the initial step</span>
+<a class="ln" id="ln-4" href="#ln-4"></a><span class="d">!! size, the error weights, and parts of the returns.</span>
+<a class="ln" id="ln-5" href="#ln-5"></a><span class="d">!!</span>
+<a class="ln" id="ln-6" href="#ln-6"></a><span class="d">!! These routines print no messages: a driver's messages differ a little</span>
+<a class="ln" id="ln-7" href="#ln-7"></a><span class="d">!! from those of the others, so the routines return what happened (for an</span>
+<a class="ln" id="ln-8" href="#ln-8"></a><span class="d">!! error, its number in the messages, such as `STOP_TCRIT_BEHIND_TCUR`</span>
+<a class="ln" id="ln-9" href="#ln-9"></a><span class="d">!! = 24) and the driver prints its own message.</span>
+<a class="ln" id="ln-10" href="#ln-10"></a><span class="k">module</span> odepack_driver_common
+<a class="ln" id="ln-11" href="#ln-11"></a><span class="k">use</span> odepack_kinds, <span class="k">only</span>: wp
+<a class="ln" id="ln-12" href="#ln-12"></a><span class="k">use</span> odepack_state, <span class="k">only</span>: odepack_class
+<a class="ln" id="ln-13" href="#ln-13"></a><span class="k">use</span> odepack_norms, <span class="k">only</span>: dewset, dmnorm, dvnorm
+<a class="ln" id="ln-14" href="#ln-14"></a><span class="k">use</span> odepack_core, <span class="k">only</span>: dintdy
+<a class="ln" id="ln-15" href="#ln-15"></a><span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-16" href="#ln-16"></a><span class="k">private</span>
+<a class="ln" id="ln-17" href="#ln-17"></a>
+<a class="ln" id="ln-18" href="#ln-18"></a><span class="k">public</span> :: stop_before_step
+<a class="ln" id="ln-19" href="#ln-19"></a><span class="k">public</span> :: stop_after_step
+<a class="ln" id="ln-20" href="#ln-20"></a><span class="k">public</span> :: initial_step_size
+<a class="ln" id="ln-21" href="#ln-21"></a><span class="k">public</span> :: invert_ewt
+<a class="ln" id="ln-22" href="#ln-22"></a><span class="k">public</span> :: update_ewt
+<a class="ln" id="ln-23" href="#ln-23"></a><span class="k">public</span> :: largest_error_component
+<a class="ln" id="ln-24" href="#ln-24"></a><span class="k">public</span> :: load_y_from_yh
+<a class="ln" id="ln-25" href="#ln-25"></a><span class="k">public</span> :: zero_yh_beyond_order
+<a class="ln" id="ln-26" href="#ln-26"></a><span class="k">public</span> :: common_outputs
+<a class="ln" id="ln-27" href="#ln-27"></a><span class="k">public</span> :: check_tolerances
+<a class="ln" id="ln-28" href="#ln-28"></a><span class="k">public</span> :: start_counters
+<a class="ln" id="ln-29" href="#ln-29"></a><span class="k">public</span> :: start_with_h0
+<a class="ln" id="ln-30" href="#ln-30"></a>
+<a class="ln" id="ln-31" href="#ln-31"></a><span class="c">! what the stop tests tell the driver to do</span>
+<a class="ln" id="ln-32" href="#ln-32"></a><span class="k">integer</span>, <span class="k">parameter</span>, <span class="k">public</span> :: STOP_CONTINUE = <span class="n">0</span>           <span class="d">!! go on: take a step</span>
+<a class="ln" id="ln-33" href="#ln-33"></a><span class="k">integer</span>, <span class="k">parameter</span>, <span class="k">public</span> :: STOP_AT_TN = <span class="n">1</span>              <span class="d">!! return y(TN) (T = TCRIT if TCRIT was hit)</span>
+<a class="ln" id="ln-34" href="#ln-34"></a><span class="k">integer</span>, <span class="k">parameter</span>, <span class="k">public</span> :: STOP_AT_TOUT = <span class="n">2</span>            <span class="d">!! return y(TOUT), interpolated: Y and T are set</span>
+<a class="ln" id="ln-35" href="#ln-35"></a><span class="k">integer</span>, <span class="k">parameter</span>, <span class="k">public</span> :: STOP_TOUT_BEHIND_TCUR = <span class="n">23</span>  <span class="d">!! error: ITASK = 3 and TOUT is behind TCUR - HU</span>
+<a class="ln" id="ln-36" href="#ln-36"></a><span class="k">integer</span>, <span class="k">parameter</span>, <span class="k">public</span> :: STOP_TCRIT_BEHIND_TCUR = <span class="n">24</span> <span class="d">!! error: ITASK = 4 or 5 and TCRIT is behind TCUR</span>
+<a class="ln" id="ln-37" href="#ln-37"></a><span class="k">integer</span>, <span class="k">parameter</span>, <span class="k">public</span> :: STOP_TCRIT_BEHIND_TOUT = <span class="n">25</span> <span class="d">!! error: ITASK = 4 or 5 and TCRIT is behind TOUT</span>
+<a class="ln" id="ln-38" href="#ln-38"></a><span class="k">integer</span>, <span class="k">parameter</span>, <span class="k">public</span> :: STOP_DINTDY_FAILED = <span class="n">27</span>     <span class="d">!! error: DINTDY failed</span>
+<a class="ln" id="ln-39" href="#ln-39"></a>
+<a class="ln" id="ln-40" href="#ln-40"></a><span class="k">contains</span>
+<a class="ln" id="ln-41" href="#ln-41"></a>
+<a class="ln" id="ln-42" href="#ln-42"></a><span class="d">!*****************************************************************************</span>
+<a class="ln" id="ln-43" href="#ln-43"></a><span class="d">!&gt; Block D of the drivers: for a continuation call (ISTATE = 2 or 3), check</span>
+<a class="ln" id="ln-44" href="#ln-44"></a><span class="d">!! the stop conditions before taking a step.  With ITASK = 4 or 5, if TCRIT</span>
+<a class="ln" id="ln-45" href="#ln-45"></a><span class="d">!! is not hit, H is cut so that the next step does not pass TCRIT (then</span>
+<a class="ln" id="ln-46" href="#ln-46"></a><span class="d">!! `h_cut` is .true., and the driver sets JSTART as it does).</span>
+<a class="ln" id="ln-47" href="#ln-47"></a><span class="k">integer</span> <span class="k">function</span> stop_before_step(me, Itask, Tout, Rwork, Y, T, tcrit, ihit, tp, h_cut, at_tn_if_itask5) &amp;
+<a class="ln" id="ln-48" href="#ln-48"></a>    <span class="k">result</span>(action)
+<a class="ln" id="ln-49" href="#ln-49"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me              <span class="d">!! the solver state</span>
+<a class="ln" id="ln-50" href="#ln-50"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: Itask           <span class="d">!! the task (1 to 5)</span>
+<a class="ln" id="ln-51" href="#ln-51"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)                :: Tout            <span class="d">!! the next output point</span>
+<a class="ln" id="ln-52" href="#ln-52"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)                :: Rwork(*)        <span class="d">!! the real work array (TCRIT in RWORK(1), YH at LYH)</span>
+<a class="ln" id="ln-53" href="#ln-53"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: Y(*)            <span class="d">!! on output, y(TOUT) if it was interpolated</span>
+<a class="ln" id="ln-54" href="#ln-54"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: T               <span class="d">!! on output, TOUT if y(TOUT) was interpolated</span>
+<a class="ln" id="ln-55" href="#ln-55"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: tcrit           <span class="d">!! the critical point, from RWORK(1) with ITASK = 4 or 5</span>
+<a class="ln" id="ln-56" href="#ln-56"></a>    <span class="k">logical</span>, <span class="k">intent</span>(inout)              :: ihit            <span class="d">!! whether TCRIT was hit (ITASK = 4 or 5)</span>
+<a class="ln" id="ln-57" href="#ln-57"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(out)               :: tp              <span class="d">!! TCUR - HU (scaled), for the message of `STOP_TOUT_BEHIND_TCUR`</span>
+<a class="ln" id="ln-58" href="#ln-58"></a>    <span class="k">logical</span>, <span class="k">intent</span>(out)                :: h_cut           <span class="d">!! H was cut so as not to pass TCRIT</span>
+<a class="ln" id="ln-59" href="#ln-59"></a>    <span class="k">logical</span>, <span class="k">intent</span>(in)                 :: at_tn_if_itask5 <span class="d">!! with ITASK = 5, return y(TN) unless TCRIT is behind TCUR</span>
+<a class="ln" id="ln-60" href="#ln-60"></a>                                                           <span class="d">!! (DLSODAR and DLSODKR: y(TN) was not returned because of a root)</span>
+<a class="ln" id="ln-61" href="#ln-61"></a>    <span class="k">integer</span>  :: iflag
+<a class="ln" id="ln-62" href="#ln-62"></a>    <span class="k">real</span>(wp) :: hmx, tnext
+<a class="ln" id="ln-63" href="#ln-63"></a>
+<a class="ln" id="ln-64" href="#ln-64"></a>    action = STOP_CONTINUE
+<a class="ln" id="ln-65" href="#ln-65"></a>    h_cut = <span class="k">.false.</span>
+<a class="ln" id="ln-66" href="#ln-66"></a>    tp = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-67" href="#ln-67"></a>    <span class="k">select</span> <span class="k">case</span> (Itask)
+<a class="ln" id="ln-68" href="#ln-68"></a>    <span class="k">case</span> (<span class="n">2</span>)
+<a class="ln" id="ln-69" href="#ln-69"></a>        <span class="k">return</span>
+<a class="ln" id="ln-70" href="#ln-70"></a>    <span class="k">case</span> (<span class="n">3</span>)
+<a class="ln" id="ln-71" href="#ln-71"></a>        tp = me%dls1%tn - me%dls1%hu*(<span class="n">1.0_wp</span>+<span class="n">100.0_wp</span>*me%dls1%uround)
+<a class="ln" id="ln-72" href="#ln-72"></a>        <span class="k">if</span> ( (tp-Tout)*me%dls1%h&gt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-73" href="#ln-73"></a>            action = STOP_TOUT_BEHIND_TCUR
+<a class="ln" id="ln-74" href="#ln-74"></a>        <span class="k">elseif</span> ( (me%dls1%tn-Tout)*me%dls1%h&gt;=<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-75" href="#ln-75"></a>            action = STOP_AT_TN
+<a class="ln" id="ln-76" href="#ln-76"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-77" href="#ln-77"></a>        <span class="k">return</span>
+<a class="ln" id="ln-78" href="#ln-78"></a>    <span class="k">case</span> (<span class="n">4</span>)
+<a class="ln" id="ln-79" href="#ln-79"></a>        tcrit = Rwork(<span class="n">1</span>)
+<a class="ln" id="ln-80" href="#ln-80"></a>        <span class="k">if</span> ( (me%dls1%tn-tcrit)*me%dls1%h&gt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-81" href="#ln-81"></a>            action = STOP_TCRIT_BEHIND_TCUR
+<a class="ln" id="ln-82" href="#ln-82"></a>            <span class="k">return</span>
+<a class="ln" id="ln-83" href="#ln-83"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-84" href="#ln-84"></a>        <span class="k">if</span> ( (tcrit-Tout)*me%dls1%h&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-85" href="#ln-85"></a>            action = STOP_TCRIT_BEHIND_TOUT
+<a class="ln" id="ln-86" href="#ln-86"></a>            <span class="k">return</span>
+<a class="ln" id="ln-87" href="#ln-87"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-88" href="#ln-88"></a>        <span class="k">if</span> ( (me%dls1%tn-Tout)*me%dls1%h&gt;=<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-89" href="#ln-89"></a>            action = interpolate()
+<a class="ln" id="ln-90" href="#ln-90"></a>            <span class="k">return</span>
+<a class="ln" id="ln-91" href="#ln-91"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-92" href="#ln-92"></a>    <span class="k">case</span> (<span class="n">5</span>)
+<a class="ln" id="ln-93" href="#ln-93"></a>        tcrit = Rwork(<span class="n">1</span>)
+<a class="ln" id="ln-94" href="#ln-94"></a>        <span class="k">if</span> ( (me%dls1%tn-tcrit)*me%dls1%h&gt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-95" href="#ln-95"></a>            action = STOP_TCRIT_BEHIND_TCUR
+<a class="ln" id="ln-96" href="#ln-96"></a>            <span class="k">return</span>
+<a class="ln" id="ln-97" href="#ln-97"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-98" href="#ln-98"></a>    <span class="k">case</span> default
+<a class="ln" id="ln-99" href="#ln-99"></a>        <span class="k">if</span> ( (me%dls1%tn-Tout)*me%dls1%h&gt;=<span class="n">0.0_wp</span> ) action = interpolate()
+<a class="ln" id="ln-100" href="#ln-100"></a>        <span class="k">return</span>
+<a class="ln" id="ln-101" href="#ln-101"></a>    <span class="k">end</span> <span class="k">select</span>
+<a class="ln" id="ln-102" href="#ln-102"></a>    <span class="c">! ITASK = 4 or 5</span>
+<a class="ln" id="ln-103" href="#ln-103"></a>    hmx = <span class="k">abs</span>(me%dls1%tn) + <span class="k">abs</span>(me%dls1%h)
+<a class="ln" id="ln-104" href="#ln-104"></a>    ihit = <span class="k">abs</span>(me%dls1%tn-tcrit)&lt;=<span class="n">100.0_wp</span>*me%dls1%uround*hmx
+<a class="ln" id="ln-105" href="#ln-105"></a>    <span class="k">if</span> ( Itask==<span class="n">5</span> <span class="k">.and.</span> at_tn_if_itask5 ) <span class="k">then</span>
+<a class="ln" id="ln-106" href="#ln-106"></a>        action = STOP_AT_TN
+<a class="ln" id="ln-107" href="#ln-107"></a>        <span class="k">return</span>
+<a class="ln" id="ln-108" href="#ln-108"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-109" href="#ln-109"></a>    <span class="k">if</span> ( ihit ) <span class="k">then</span>
+<a class="ln" id="ln-110" href="#ln-110"></a>        action = STOP_AT_TN
+<a class="ln" id="ln-111" href="#ln-111"></a>        <span class="k">return</span>
+<a class="ln" id="ln-112" href="#ln-112"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-113" href="#ln-113"></a>    tnext = me%dls1%tn + me%dls1%h*(<span class="n">1.0_wp</span>+<span class="n">4.0_wp</span>*me%dls1%uround)
+<a class="ln" id="ln-114" href="#ln-114"></a>    <span class="k">if</span> ( (tnext-tcrit)*me%dls1%h&gt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-115" href="#ln-115"></a>        me%dls1%h = (tcrit-me%dls1%tn)*(<span class="n">1.0_wp</span>-<span class="n">4.0_wp</span>*me%dls1%uround)
+<a class="ln" id="ln-116" href="#ln-116"></a>        h_cut = <span class="k">.true.</span>
+<a class="ln" id="ln-117" href="#ln-117"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-118" href="#ln-118"></a>
+<a class="ln" id="ln-119" href="#ln-119"></a><span class="k">contains</span>
+<a class="ln" id="ln-120" href="#ln-120"></a>
+<a class="ln" id="ln-121" href="#ln-121"></a>    <span class="k">integer</span> <span class="k">function</span> interpolate() <span class="k">result</span>(act)
+<a class="ln" id="ln-122" href="#ln-122"></a>        <span class="d">!! y(TOUT) by interpolation, and T = TOUT</span>
+<a class="ln" id="ln-123" href="#ln-123"></a>        <span class="k">call</span> dintdy(me,Tout,<span class="n">0</span>,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
+<a class="ln" id="ln-124" href="#ln-124"></a>        <span class="k">if</span> ( iflag/=<span class="n">0</span> ) <span class="k">then</span>
+<a class="ln" id="ln-125" href="#ln-125"></a>            act = STOP_DINTDY_FAILED
+<a class="ln" id="ln-126" href="#ln-126"></a>        <span class="k">else</span>
+<a class="ln" id="ln-127" href="#ln-127"></a>            T = Tout
+<a class="ln" id="ln-128" href="#ln-128"></a>            act = STOP_AT_TOUT
+<a class="ln" id="ln-129" href="#ln-129"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-130" href="#ln-130"></a>    <span class="k">end</span> <span class="k">function</span> interpolate
+<a class="ln" id="ln-131" href="#ln-131"></a>
+<a class="ln" id="ln-132" href="#ln-132"></a><span class="k">end</span> <span class="k">function</span> stop_before_step
+<a class="ln" id="ln-133" href="#ln-133"></a>
+<a class="ln" id="ln-134" href="#ln-134"></a><span class="d">!*****************************************************************************</span>
+<a class="ln" id="ln-135" href="#ln-135"></a><span class="d">!&gt; Block F of the drivers: after a successful step, test for the stop</span>
+<a class="ln" id="ln-136" href="#ln-136"></a><span class="d">!! conditions.  `STOP_CONTINUE` means another step is to be taken; with</span>
+<a class="ln" id="ln-137" href="#ln-137"></a><span class="d">!! ITASK = 4, H may have been cut so as not to pass TCRIT (and then</span>
+<a class="ln" id="ln-138" href="#ln-138"></a><span class="d">!! JSTART = -2, unless it is negative).</span>
+<a class="ln" id="ln-139" href="#ln-139"></a><span class="k">integer</span> <span class="k">function</span> stop_after_step(me, Itask, Tout, Rwork, Y, T, tcrit, ihit) <span class="k">result</span>(action)
+<a class="ln" id="ln-140" href="#ln-140"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me       <span class="d">!! the solver state</span>
+<a class="ln" id="ln-141" href="#ln-141"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: Itask    <span class="d">!! the task (1 to 5)</span>
+<a class="ln" id="ln-142" href="#ln-142"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)                :: Tout     <span class="d">!! the next output point</span>
+<a class="ln" id="ln-143" href="#ln-143"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)                :: Rwork(*) <span class="d">!! the real work array (YH at LYH)</span>
+<a class="ln" id="ln-144" href="#ln-144"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: Y(*)     <span class="d">!! on output, y(TOUT) if it was interpolated</span>
+<a class="ln" id="ln-145" href="#ln-145"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: T        <span class="d">!! on output, TOUT if y(TOUT) was interpolated</span>
+<a class="ln" id="ln-146" href="#ln-146"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)                :: tcrit    <span class="d">!! the critical point (ITASK = 4 or 5)</span>
+<a class="ln" id="ln-147" href="#ln-147"></a>    <span class="k">logical</span>, <span class="k">intent</span>(inout)              :: ihit     <span class="d">!! whether TCRIT was hit (ITASK = 4 or 5)</span>
+<a class="ln" id="ln-148" href="#ln-148"></a>    <span class="k">integer</span>                             :: iflag
+<a class="ln" id="ln-149" href="#ln-149"></a>    <span class="k">real</span>(wp)                            :: hmx, tnext
+<a class="ln" id="ln-150" href="#ln-150"></a>
+<a class="ln" id="ln-151" href="#ln-151"></a>    <span class="k">select</span> <span class="k">case</span> (Itask)
+<a class="ln" id="ln-152" href="#ln-152"></a>    <span class="k">case</span> (<span class="n">2</span>)
+<a class="ln" id="ln-153" href="#ln-153"></a>        action = STOP_AT_TN
+<a class="ln" id="ln-154" href="#ln-154"></a>    <span class="k">case</span> (<span class="n">3</span>)
+<a class="ln" id="ln-155" href="#ln-155"></a>        <span class="c">! jump to exit if TOUT was reached</span>
+<a class="ln" id="ln-156" href="#ln-156"></a>        <span class="k">if</span> ( (me%dls1%tn-Tout)*me%dls1%h&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-157" href="#ln-157"></a>            action = STOP_CONTINUE
+<a class="ln" id="ln-158" href="#ln-158"></a>        <span class="k">else</span>
+<a class="ln" id="ln-159" href="#ln-159"></a>            action = STOP_AT_TN
+<a class="ln" id="ln-160" href="#ln-160"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-161" href="#ln-161"></a>    <span class="k">case</span> (<span class="n">4</span>)
+<a class="ln" id="ln-162" href="#ln-162"></a>        <span class="c">! see if TOUT or TCRIT was reached; adjust H if necessary</span>
+<a class="ln" id="ln-163" href="#ln-163"></a>        <span class="k">if</span> ( (me%dls1%tn-Tout)*me%dls1%h&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-164" href="#ln-164"></a>            hmx = <span class="k">abs</span>(me%dls1%tn) + <span class="k">abs</span>(me%dls1%h)
+<a class="ln" id="ln-165" href="#ln-165"></a>            ihit = <span class="k">abs</span>(me%dls1%tn-tcrit)&lt;=<span class="n">100.0_wp</span>*me%dls1%uround*hmx
+<a class="ln" id="ln-166" href="#ln-166"></a>            <span class="k">if</span> ( ihit ) <span class="k">then</span>
+<a class="ln" id="ln-167" href="#ln-167"></a>                action = STOP_AT_TN
+<a class="ln" id="ln-168" href="#ln-168"></a>            <span class="k">else</span>
+<a class="ln" id="ln-169" href="#ln-169"></a>                tnext = me%dls1%tn + me%dls1%h*(<span class="n">1.0_wp</span>+<span class="n">4.0_wp</span>*me%dls1%uround)
+<a class="ln" id="ln-170" href="#ln-170"></a>                <span class="k">if</span> ( (tnext-tcrit)*me%dls1%h&gt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-171" href="#ln-171"></a>                    me%dls1%h = (tcrit-me%dls1%tn)*(<span class="n">1.0_wp</span>-<span class="n">4.0_wp</span>*me%dls1%uround)
+<a class="ln" id="ln-172" href="#ln-172"></a>                    <span class="k">if</span> ( me%dls1%jstart&gt;=<span class="n">0</span> ) me%dls1%jstart = -<span class="n">2</span>
+<a class="ln" id="ln-173" href="#ln-173"></a>                <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-174" href="#ln-174"></a>                action = STOP_CONTINUE
+<a class="ln" id="ln-175" href="#ln-175"></a>            <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-176" href="#ln-176"></a>        <span class="k">else</span>
+<a class="ln" id="ln-177" href="#ln-177"></a>            <span class="k">call</span> dintdy(me,Tout,<span class="n">0</span>,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
+<a class="ln" id="ln-178" href="#ln-178"></a>            T = Tout
+<a class="ln" id="ln-179" href="#ln-179"></a>            action = STOP_AT_TOUT
+<a class="ln" id="ln-180" href="#ln-180"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-181" href="#ln-181"></a>    <span class="k">case</span> (<span class="n">5</span>)
+<a class="ln" id="ln-182" href="#ln-182"></a>        <span class="c">! see if TCRIT was reached</span>
+<a class="ln" id="ln-183" href="#ln-183"></a>        hmx = <span class="k">abs</span>(me%dls1%tn) + <span class="k">abs</span>(me%dls1%h)
+<a class="ln" id="ln-184" href="#ln-184"></a>        ihit = <span class="k">abs</span>(me%dls1%tn-tcrit)&lt;=<span class="n">100.0_wp</span>*me%dls1%uround*hmx
+<a class="ln" id="ln-185" href="#ln-185"></a>        action = STOP_AT_TN
+<a class="ln" id="ln-186" href="#ln-186"></a>    <span class="k">case</span> default
+<a class="ln" id="ln-187" href="#ln-187"></a>        <span class="c">! ITASK = 1: if TOUT has been reached, interpolate</span>
+<a class="ln" id="ln-188" href="#ln-188"></a>        <span class="k">if</span> ( (me%dls1%tn-Tout)*me%dls1%h&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-189" href="#ln-189"></a>            action = STOP_CONTINUE
+<a class="ln" id="ln-190" href="#ln-190"></a>        <span class="k">else</span>
+<a class="ln" id="ln-191" href="#ln-191"></a>            <span class="k">call</span> dintdy(me,Tout,<span class="n">0</span>,Rwork(me%dls1%lyh),me%dls1%nyh,Y,iflag)
+<a class="ln" id="ln-192" href="#ln-192"></a>            T = Tout
+<a class="ln" id="ln-193" href="#ln-193"></a>            action = STOP_AT_TOUT
+<a class="ln" id="ln-194" href="#ln-194"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-195" href="#ln-195"></a>    <span class="k">end</span> <span class="k">select</span>
+<a class="ln" id="ln-196" href="#ln-196"></a><span class="k">end</span> <span class="k">function</span> stop_after_step
+<a class="ln" id="ln-197" href="#ln-197"></a>
+<a class="ln" id="ln-198" href="#ln-198"></a><span class="d">!*****************************************************************************</span>
+<a class="ln" id="ln-199" href="#ln-199"></a><span class="d">!&gt; The step size H0 to be attempted on the first step, unless the user has</span>
+<a class="ln" id="ln-200" href="#ln-200"></a><span class="d">!! supplied a value for this.  First check that TOUT - T differs</span>
+<a class="ln" id="ln-201" href="#ln-201"></a><span class="d">!! significantly from zero (if not, return .false.).  A scalar tolerance</span>
+<a class="ln" id="ln-202" href="#ln-202"></a><span class="d">!! quantity TOL is computed, as MAX(RTOL(I)) if this is positive, or</span>
+<a class="ln" id="ln-203" href="#ln-203"></a><span class="d">!! MAX(ATOL(I)/ABS(Y(I))) otherwise, adjusted so as to be between</span>
+<a class="ln" id="ln-204" href="#ln-204"></a><span class="d">!! 100*UROUND and 1.0E-3.  Then the computed value H0 is given by</span>
+<a class="ln" id="ln-205" href="#ln-205"></a><span class="d">!!</span>
+<a class="ln" id="ln-206" href="#ln-206"></a><span class="d">!!$$ H0^{-2} = \frac{1}{\mathrm{TOL}\, w_0^2} + \mathrm{TOL}\, \| f \|^2 $$</span>
+<a class="ln" id="ln-207" href="#ln-207"></a><span class="d">!!</span>
+<a class="ln" id="ln-208" href="#ln-208"></a><span class="d">!! where \( w_0 = \max(|T|, |TOUT|) \), f is the initial value of f, and the</span>
+<a class="ln" id="ln-209" href="#ln-209"></a><span class="d">!! norm is the weighted RMS norm (the max-norm in DLSODA), with the weights</span>
+<a class="ln" id="ln-210" href="#ln-210"></a><span class="d">!! EWT.  The sign of H0 is inferred from the initial values of TOUT and T.</span>
+<a class="ln" id="ln-211" href="#ln-211"></a><span class="k">logical</span> <span class="k">function</span> initial_step_size(me, Itol, Rtol, Atol, Y, T, Tout, f0, ewt, max_norm, h0) <span class="k">result</span>(ok)
+<a class="ln" id="ln-212" href="#ln-212"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(in) :: me       <span class="d">!! the solver state</span>
+<a class="ln" id="ln-213" href="#ln-213"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)              :: Itol     <span class="d">!! whether RTOL and ATOL are scalars or arrays (1 to 4)</span>
+<a class="ln" id="ln-214" href="#ln-214"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: Rtol(*)  <span class="d">!! the relative tolerance (scalar or array)</span>
+<a class="ln" id="ln-215" href="#ln-215"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: Atol(*)  <span class="d">!! the absolute tolerance (scalar or array)</span>
+<a class="ln" id="ln-216" href="#ln-216"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: Y(*)     <span class="d">!! the initial values of y</span>
+<a class="ln" id="ln-217" href="#ln-217"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: T        <span class="d">!! the initial value of t</span>
+<a class="ln" id="ln-218" href="#ln-218"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: Tout     <span class="d">!! the first output point</span>
+<a class="ln" id="ln-219" href="#ln-219"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: f0(*)    <span class="d">!! the initial value of f (or of dy/dt)</span>
+<a class="ln" id="ln-220" href="#ln-220"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: ewt(*)   <span class="d">!! the inverted error weights</span>
+<a class="ln" id="ln-221" href="#ln-221"></a>    <span class="k">logical</span>, <span class="k">intent</span>(in)              :: max_norm <span class="d">!! use the max-norm (DLSODA), not the RMS norm</span>
+<a class="ln" id="ln-222" href="#ln-222"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(out)            :: h0       <span class="d">!! the initial step size (not yet bounded by HMAX)</span>
+<a class="ln" id="ln-223" href="#ln-223"></a>    <span class="k">integer</span>                          :: i
+<a class="ln" id="ln-224" href="#ln-224"></a>    <span class="k">real</span>(wp)                         :: atoli, ayi, <span class="k">sum</span>, tdist, tol, w0
+<a class="ln" id="ln-225" href="#ln-225"></a>
+<a class="ln" id="ln-226" href="#ln-226"></a>    h0 = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-227" href="#ln-227"></a>    tdist = <span class="k">abs</span>(Tout-T)
+<a class="ln" id="ln-228" href="#ln-228"></a>    w0 = <span class="k">max</span>(<span class="k">abs</span>(T),<span class="k">abs</span>(Tout))
+<a class="ln" id="ln-229" href="#ln-229"></a>    ok = tdist&gt;=<span class="n">2.0_wp</span>*me%dls1%uround*w0
+<a class="ln" id="ln-230" href="#ln-230"></a>    <span class="k">if</span> ( <span class="k">.not.</span>ok ) <span class="k">return</span>
+<a class="ln" id="ln-231" href="#ln-231"></a>    tol = Rtol(<span class="n">1</span>)
+<a class="ln" id="ln-232" href="#ln-232"></a>    <span class="k">if</span> ( Itol&gt;<span class="n">2</span> ) <span class="k">then</span>
+<a class="ln" id="ln-233" href="#ln-233"></a>        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+<a class="ln" id="ln-234" href="#ln-234"></a>            tol = <span class="k">max</span>(tol,Rtol(i))
+<a class="ln" id="ln-235" href="#ln-235"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-236" href="#ln-236"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-237" href="#ln-237"></a>    <span class="k">if</span> ( tol&lt;=<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-238" href="#ln-238"></a>        atoli = Atol(<span class="n">1</span>)
+<a class="ln" id="ln-239" href="#ln-239"></a>        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+<a class="ln" id="ln-240" href="#ln-240"></a>            <span class="k">if</span> ( Itol==<span class="n">2</span> <span class="k">.or.</span> Itol==<span class="n">4</span> ) atoli = Atol(i)
+<a class="ln" id="ln-241" href="#ln-241"></a>            ayi = <span class="k">abs</span>(Y(i))
+<a class="ln" id="ln-242" href="#ln-242"></a>            <span class="k">if</span> ( ayi/=<span class="n">0.0_wp</span> ) tol = <span class="k">max</span>(tol,atoli/ayi)
+<a class="ln" id="ln-243" href="#ln-243"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-244" href="#ln-244"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-245" href="#ln-245"></a>    tol = <span class="k">max</span>(tol,<span class="n">100.0_wp</span>*me%dls1%uround)
+<a class="ln" id="ln-246" href="#ln-246"></a>    tol = <span class="k">min</span>(tol,<span class="n">0.001_wp</span>)
+<a class="ln" id="ln-247" href="#ln-247"></a>    <span class="k">if</span> ( max_norm ) <span class="k">then</span>
+<a class="ln" id="ln-248" href="#ln-248"></a>        <span class="k">sum</span> = dmnorm(me%dls1%n,f0,ewt)
+<a class="ln" id="ln-249" href="#ln-249"></a>    <span class="k">else</span>
+<a class="ln" id="ln-250" href="#ln-250"></a>        <span class="k">sum</span> = dvnorm(me%dls1%n,f0,ewt)
+<a class="ln" id="ln-251" href="#ln-251"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-252" href="#ln-252"></a>    <span class="k">sum</span> = <span class="n">1.0_wp</span>/(tol*w0*w0) + tol*<span class="k">sum</span>**<span class="n">2</span>
+<a class="ln" id="ln-253" href="#ln-253"></a>    h0 = <span class="n">1.0_wp</span>/<span class="k">sqrt</span>(<span class="k">sum</span>)
+<a class="ln" id="ln-254" href="#ln-254"></a>    h0 = <span class="k">min</span>(h0,tdist)
+<a class="ln" id="ln-255" href="#ln-255"></a>    h0 = <span class="k">sign</span>(h0,Tout-T)
+<a class="ln" id="ln-256" href="#ln-256"></a><span class="k">end</span> <span class="k">function</span> initial_step_size
+<a class="ln" id="ln-257" href="#ln-257"></a>
+<a class="ln" id="ln-258" href="#ln-258"></a><span class="d">!*****************************************************************************</span>
+<a class="ln" id="ln-259" href="#ln-259"></a><span class="d">!&gt; Invert the error weights EWT in place.  Returns 0, or the index of the</span>
+<a class="ln" id="ln-260" href="#ln-260"></a><span class="d">!! first weight that is .le. 0 (the weights before it are inverted, the</span>
+<a class="ln" id="ln-261" href="#ln-261"></a><span class="d">!! others not).</span>
+<a class="ln" id="ln-262" href="#ln-262"></a><span class="k">integer</span> <span class="k">function</span> invert_ewt(n, ewt) <span class="k">result</span>(ibad)
+<a class="ln" id="ln-263" href="#ln-263"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)     :: n      <span class="d">!! the number of equations</span>
+<a class="ln" id="ln-264" href="#ln-264"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: ewt(n) <span class="d">!! the error weights; on output, their reciprocals</span>
+<a class="ln" id="ln-265" href="#ln-265"></a>    <span class="k">integer</span>                 :: i
+<a class="ln" id="ln-266" href="#ln-266"></a>    ibad = <span class="n">0</span>
+<a class="ln" id="ln-267" href="#ln-267"></a>    <span class="k">do</span> i = <span class="n">1</span>, n
+<a class="ln" id="ln-268" href="#ln-268"></a>        <span class="k">if</span> ( ewt(i)&lt;=<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-269" href="#ln-269"></a>            ibad = i
+<a class="ln" id="ln-270" href="#ln-270"></a>            <span class="k">return</span>
+<a class="ln" id="ln-271" href="#ln-271"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-272" href="#ln-272"></a>        ewt(i) = <span class="n">1.0_wp</span>/ewt(i)
+<a class="ln" id="ln-273" href="#ln-273"></a>    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-274" href="#ln-274"></a><span class="k">end</span> <span class="k">function</span> invert_ewt
+<a class="ln" id="ln-275" href="#ln-275"></a>
+<a class="ln" id="ln-276" href="#ln-276"></a><span class="d">!*****************************************************************************</span>
+<a class="ln" id="ln-277" href="#ln-277"></a><span class="d">!&gt; Set the error weights EWT from y(TN) (in YH) and invert them (before a</span>
+<a class="ln" id="ln-278" href="#ln-278"></a><span class="d">!! step, not at the start of the problem).  Returns 0, or the index of the</span>
+<a class="ln" id="ln-279" href="#ln-279"></a><span class="d">!! first weight that is .le. 0.</span>
+<a class="ln" id="ln-280" href="#ln-280"></a><span class="k">integer</span> <span class="k">function</span> update_ewt(me, Itol, Rtol, Atol, Rwork) <span class="k">result</span>(ibad)
+<a class="ln" id="ln-281" href="#ln-281"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(in) :: me       <span class="d">!! the solver state</span>
+<a class="ln" id="ln-282" href="#ln-282"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)              :: Itol     <span class="d">!! whether RTOL and ATOL are scalars or arrays (1 to 4)</span>
+<a class="ln" id="ln-283" href="#ln-283"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: Rtol(*)  <span class="d">!! the relative tolerance (scalar or array)</span>
+<a class="ln" id="ln-284" href="#ln-284"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: Atol(*)  <span class="d">!! the absolute tolerance (scalar or array)</span>
+<a class="ln" id="ln-285" href="#ln-285"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)          :: Rwork(*) <span class="d">!! the real work array (YH at LYH, EWT at LEWT)</span>
+<a class="ln" id="ln-286" href="#ln-286"></a>    <span class="k">call</span> dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+<a class="ln" id="ln-287" href="#ln-287"></a>    ibad = invert_ewt(me%dls1%n,Rwork(me%dls1%lewt))
+<a class="ln" id="ln-288" href="#ln-288"></a><span class="k">end</span> <span class="k">function</span> update_ewt
+<a class="ln" id="ln-289" href="#ln-289"></a>
+<a class="ln" id="ln-290" href="#ln-290"></a><span class="d">!*****************************************************************************</span>
+<a class="ln" id="ln-291" href="#ln-291"></a><span class="d">!&gt; The index of the component with the largest weighted local error,</span>
+<a class="ln" id="ln-292" href="#ln-292"></a><span class="d">!! |ACOR(i)*EWT(i)| (the first one, if there are several).</span>
+<a class="ln" id="ln-293" href="#ln-293"></a><span class="k">integer</span> <span class="k">function</span> largest_error_component(me, Rwork) <span class="k">result</span>(imxer)
+<a class="ln" id="ln-294" href="#ln-294"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(in) :: me       <span class="d">!! the solver state</span>
+<a class="ln" id="ln-295" href="#ln-295"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: Rwork(*) <span class="d">!! the real work array (ACOR at LACOR, EWT at LEWT)</span>
+<a class="ln" id="ln-296" href="#ln-296"></a>    <span class="k">integer</span>                          :: i
+<a class="ln" id="ln-297" href="#ln-297"></a>    <span class="k">real</span>(wp)                         :: big, <span class="k">size</span>
+<a class="ln" id="ln-298" href="#ln-298"></a>    big = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-299" href="#ln-299"></a>    imxer = <span class="n">1</span>
+<a class="ln" id="ln-300" href="#ln-300"></a>    <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+<a class="ln" id="ln-301" href="#ln-301"></a>        <span class="k">size</span> = <span class="k">abs</span>(Rwork(i+me%dls1%lacor-<span class="n">1</span>)*Rwork(i+me%dls1%lewt-<span class="n">1</span>))
+<a class="ln" id="ln-302" href="#ln-302"></a>        <span class="k">if</span> ( big&lt;<span class="k">size</span> ) <span class="k">then</span>
+<a class="ln" id="ln-303" href="#ln-303"></a>            big = <span class="k">size</span>
+<a class="ln" id="ln-304" href="#ln-304"></a>            imxer = i
+<a class="ln" id="ln-305" href="#ln-305"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-306" href="#ln-306"></a>    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-307" href="#ln-307"></a><span class="k">end</span> <span class="k">function</span> largest_error_component
+<a class="ln" id="ln-308" href="#ln-308"></a>
+<a class="ln" id="ln-309" href="#ln-309"></a><span class="d">!*****************************************************************************</span>
+<a class="ln" id="ln-310" href="#ln-310"></a><span class="d">!&gt; Load y(TN) from the first column of YH into Y.</span>
+<a class="ln" id="ln-311" href="#ln-311"></a><span class="k">subroutine</span> load_y_from_yh(me, Rwork, Y)
+<a class="ln" id="ln-312" href="#ln-312"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(in) :: me       <span class="d">!! the solver state</span>
+<a class="ln" id="ln-313" href="#ln-313"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)             :: Rwork(*) <span class="d">!! the real work array (YH at LYH)</span>
+<a class="ln" id="ln-314" href="#ln-314"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)          :: Y(*)     <span class="d">!! on output, y(TN)</span>
+<a class="ln" id="ln-315" href="#ln-315"></a>    <span class="k">integer</span>                          :: i
+<a class="ln" id="ln-316" href="#ln-316"></a>    <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+<a class="ln" id="ln-317" href="#ln-317"></a>        Y(i) = Rwork(i+me%dls1%lyh-<span class="n">1</span>)
+<a class="ln" id="ln-318" href="#ln-318"></a>    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-319" href="#ln-319"></a><span class="k">end</span> <span class="k">subroutine</span> load_y_from_yh
+<a class="ln" id="ln-320" href="#ln-320"></a>
+<a class="ln" id="ln-321" href="#ln-321"></a><span class="d">!*****************************************************************************</span>
+<a class="ln" id="ln-322" href="#ln-322"></a><span class="d">!&gt; With ISTATE = 3: if NEQ was reduced, zero the part of YH beyond the</span>
+<a class="ln" id="ln-323" href="#ln-323"></a><span class="d">!! current order (columns L+1 to MAXORD+1), to avoid undefined references.</span>
+<a class="ln" id="ln-324" href="#ln-324"></a><span class="k">subroutine</span> zero_yh_beyond_order(me, Rwork)
+<a class="ln" id="ln-325" href="#ln-325"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(in) :: me       <span class="d">!! the solver state</span>
+<a class="ln" id="ln-326" href="#ln-326"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)          :: Rwork(*) <span class="d">!! the real work array (YH at LYH)</span>
+<a class="ln" id="ln-327" href="#ln-327"></a>    <span class="k">integer</span>                          :: i, i1, i2
+<a class="ln" id="ln-328" href="#ln-328"></a>    <span class="k">if</span> ( me%dls1%n/=me%dls1%nyh ) <span class="k">then</span>
+<a class="ln" id="ln-329" href="#ln-329"></a>        i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
+<a class="ln" id="ln-330" href="#ln-330"></a>        i2 = me%dls1%lyh + (me%dls1%maxord+<span class="n">1</span>)*me%dls1%nyh - <span class="n">1</span>
+<a class="ln" id="ln-331" href="#ln-331"></a>        <span class="k">if</span> ( i1&lt;=i2 ) <span class="k">then</span>
+<a class="ln" id="ln-332" href="#ln-332"></a>            <span class="k">do</span> i = i1, i2
+<a class="ln" id="ln-333" href="#ln-333"></a>                Rwork(i) = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-334" href="#ln-334"></a>            <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-335" href="#ln-335"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-336" href="#ln-336"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-337" href="#ln-337"></a><span class="k">end</span> <span class="k">subroutine</span> zero_yh_beyond_order
+<a class="ln" id="ln-338" href="#ln-338"></a>
+<a class="ln" id="ln-339" href="#ln-339"></a><span class="d">!*****************************************************************************</span>
+<a class="ln" id="ln-340" href="#ln-340"></a><span class="d">!&gt; The optional outputs that all the drivers return: HU, HCUR, TCUR in</span>
+<a class="ln" id="ln-341" href="#ln-341"></a><span class="d">!! RWORK(11:13), and NST, NFE, NJE, NQU, NQCUR in IWORK(11:15).</span>
+<a class="ln" id="ln-342" href="#ln-342"></a><span class="k">subroutine</span> common_outputs(me, Rwork, Iwork)
+<a class="ln" id="ln-343" href="#ln-343"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(in) :: me       <span class="d">!! the solver state</span>
+<a class="ln" id="ln-344" href="#ln-344"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)          :: Rwork(*) <span class="d">!! the real work array</span>
+<a class="ln" id="ln-345" href="#ln-345"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout)           :: Iwork(*) <span class="d">!! the integer work array</span>
+<a class="ln" id="ln-346" href="#ln-346"></a>    Rwork(<span class="n">11</span>) = me%dls1%hu
+<a class="ln" id="ln-347" href="#ln-347"></a>    Rwork(<span class="n">12</span>) = me%dls1%h
+<a class="ln" id="ln-348" href="#ln-348"></a>    Rwork(<span class="n">13</span>) = me%dls1%tn
+<a class="ln" id="ln-349" href="#ln-349"></a>    Iwork(<span class="n">11</span>) = me%dls1%nst
+<a class="ln" id="ln-350" href="#ln-350"></a>    Iwork(<span class="n">12</span>) = me%dls1%nfe
+<a class="ln" id="ln-351" href="#ln-351"></a>    Iwork(<span class="n">13</span>) = me%dls1%nje
+<a class="ln" id="ln-352" href="#ln-352"></a>    Iwork(<span class="n">14</span>) = me%dls1%nqu
+<a class="ln" id="ln-353" href="#ln-353"></a>    Iwork(<span class="n">15</span>) = me%dls1%nq
+<a class="ln" id="ln-354" href="#ln-354"></a><span class="k">end</span> <span class="k">subroutine</span> common_outputs
+<a class="ln" id="ln-355" href="#ln-355"></a>
+<a class="ln" id="ln-356" href="#ln-356"></a><span class="d">!*****************************************************************************</span>
+<a class="ln" id="ln-357" href="#ln-357"></a><span class="d">!&gt; Check RTOL and ATOL for legality: no component may be negative.</span>
+<a class="ln" id="ln-358" href="#ln-358"></a><span class="d">!! Returns 0 if they are legal, 19 if RTOL(IBAD) &lt; 0, or 20 if</span>
+<a class="ln" id="ln-359" href="#ln-359"></a><span class="d">!! ATOL(IBAD) &lt; 0 (the error numbers of the drivers' messages).</span>
+<a class="ln" id="ln-360" href="#ln-360"></a><span class="k">integer</span> <span class="k">function</span> check_tolerances(n, Itol, Rtol, Atol, ibad, tolbad) <span class="k">result</span>(ierr)
+<a class="ln" id="ln-361" href="#ln-361"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)   :: n       <span class="d">!! the number of equations</span>
+<a class="ln" id="ln-362" href="#ln-362"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)   :: Itol    <span class="d">!! whether RTOL and ATOL are scalars or arrays (1 to 4)</span>
+<a class="ln" id="ln-363" href="#ln-363"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)  :: Rtol(*) <span class="d">!! the relative tolerance (scalar or array)</span>
+<a class="ln" id="ln-364" href="#ln-364"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)  :: Atol(*) <span class="d">!! the absolute tolerance (scalar or array)</span>
+<a class="ln" id="ln-365" href="#ln-365"></a>    <span class="k">integer</span>, <span class="k">intent</span>(out)  :: ibad    <span class="d">!! the index of the negative component (N+1 if none)</span>
+<a class="ln" id="ln-366" href="#ln-366"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(out) :: tolbad  <span class="d">!! the negative value (if any)</span>
+<a class="ln" id="ln-367" href="#ln-367"></a>    <span class="k">real</span>(wp)              :: atoli, rtoli
+<a class="ln" id="ln-368" href="#ln-368"></a>    ierr = <span class="n">0</span>
+<a class="ln" id="ln-369" href="#ln-369"></a>    tolbad = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-370" href="#ln-370"></a>    rtoli = Rtol(<span class="n">1</span>)
+<a class="ln" id="ln-371" href="#ln-371"></a>    atoli = Atol(<span class="n">1</span>)
+<a class="ln" id="ln-372" href="#ln-372"></a>    <span class="k">do</span> ibad = <span class="n">1</span>, n
+<a class="ln" id="ln-373" href="#ln-373"></a>        <span class="k">if</span> ( Itol&gt;=<span class="n">3</span> ) rtoli = Rtol(ibad)
+<a class="ln" id="ln-374" href="#ln-374"></a>        <span class="k">if</span> ( Itol==<span class="n">2</span> <span class="k">.or.</span> Itol==<span class="n">4</span> ) atoli = Atol(ibad)
+<a class="ln" id="ln-375" href="#ln-375"></a>        <span class="k">if</span> ( rtoli&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-376" href="#ln-376"></a>            ierr = <span class="n">19</span>
+<a class="ln" id="ln-377" href="#ln-377"></a>            tolbad = rtoli
+<a class="ln" id="ln-378" href="#ln-378"></a>            <span class="k">return</span>
+<a class="ln" id="ln-379" href="#ln-379"></a>        <span class="k">elseif</span> ( atoli&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+<a class="ln" id="ln-380" href="#ln-380"></a>            ierr = <span class="n">20</span>
+<a class="ln" id="ln-381" href="#ln-381"></a>            tolbad = atoli
+<a class="ln" id="ln-382" href="#ln-382"></a>            <span class="k">return</span>
+<a class="ln" id="ln-383" href="#ln-383"></a>        <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-384" href="#ln-384"></a>    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-385" href="#ln-385"></a><span class="k">end</span> <span class="k">function</span> check_tolerances
+<a class="ln" id="ln-386" href="#ln-386"></a>
+<a class="ln" id="ln-387" href="#ln-387"></a><span class="d">!*****************************************************************************</span>
+<a class="ln" id="ln-388" href="#ln-388"></a><span class="d">!&gt; On the first call: start the step counters and the corrector</span>
+<a class="ln" id="ln-389" href="#ln-389"></a><span class="d">!! parameters that all the drivers set the same way (JSTART = 0).</span>
+<a class="ln" id="ln-390" href="#ln-390"></a><span class="k">subroutine</span> start_counters(me)
+<a class="ln" id="ln-391" href="#ln-391"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me  <span class="d">!! the solver state</span>
+<a class="ln" id="ln-392" href="#ln-392"></a>    me%dls1%jstart = <span class="n">0</span>
+<a class="ln" id="ln-393" href="#ln-393"></a>    me%dls1%nhnil = <span class="n">0</span>
+<a class="ln" id="ln-394" href="#ln-394"></a>    me%dls1%nst = <span class="n">0</span>
+<a class="ln" id="ln-395" href="#ln-395"></a>    me%dls1%nje = <span class="n">0</span>
+<a class="ln" id="ln-396" href="#ln-396"></a>    me%dls1%nslast = <span class="n">0</span>
+<a class="ln" id="ln-397" href="#ln-397"></a>    me%dls1%hu = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-398" href="#ln-398"></a>    me%dls1%nqu = <span class="n">0</span>
+<a class="ln" id="ln-399" href="#ln-399"></a>    me%dls1%ccmax = <span class="n">0.3_wp</span>
+<a class="ln" id="ln-400" href="#ln-400"></a>    me%dls1%maxcor = <span class="n">3</span>
+<a class="ln" id="ln-401" href="#ln-401"></a>    me%dls1%msbp = <span class="n">20</span>
+<a class="ln" id="ln-402" href="#ln-402"></a>    me%dls1%mxncf = <span class="n">10</span>
+<a class="ln" id="ln-403" href="#ln-403"></a><span class="k">end</span> <span class="k">subroutine</span> start_counters
+<a class="ln" id="ln-404" href="#ln-404"></a>
+<a class="ln" id="ln-405" href="#ln-405"></a><span class="d">!*****************************************************************************</span>
+<a class="ln" id="ln-406" href="#ln-406"></a><span class="d">!&gt; On the first call: bound H0 by HMAX, load H with H0, and scale</span>
+<a class="ln" id="ln-407" href="#ln-407"></a><span class="d">!! YH(*,2) by H0.</span>
+<a class="ln" id="ln-408" href="#ln-408"></a><span class="k">subroutine</span> start_with_h0(me, h0, yh2)
+<a class="ln" id="ln-409" href="#ln-409"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-410" href="#ln-410"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: h0     <span class="d">!! the initial step size; on output, bounded by HMAX</span>
+<a class="ln" id="ln-411" href="#ln-411"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: yh2(*) <span class="d">!! the second column of YH (the first derivative)</span>
+<a class="ln" id="ln-412" href="#ln-412"></a>    <span class="k">integer</span>                             :: i
+<a class="ln" id="ln-413" href="#ln-413"></a>    <span class="k">real</span>(wp)                            :: rh
+<a class="ln" id="ln-414" href="#ln-414"></a>    rh = <span class="k">abs</span>(h0)*me%dls1%hmxi
+<a class="ln" id="ln-415" href="#ln-415"></a>    <span class="k">if</span> ( rh&gt;<span class="n">1.0_wp</span> ) h0 = h0/rh
+<a class="ln" id="ln-416" href="#ln-416"></a>    me%dls1%h = h0
+<a class="ln" id="ln-417" href="#ln-417"></a>    <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+<a class="ln" id="ln-418" href="#ln-418"></a>        yh2(i) = h0*yh2(i)
+<a class="ln" id="ln-419" href="#ln-419"></a>    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-420" href="#ln-420"></a><span class="k">end</span> <span class="k">subroutine</span> start_with_h0
+<a class="ln" id="ln-421" href="#ln-421"></a>
+<a class="ln" id="ln-422" href="#ln-422"></a><span class="k">end</span> <span class="k">module</span> odepack_driver_common
+<a class="ln" id="ln-423" href="#ln-423"></a></code></pre>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

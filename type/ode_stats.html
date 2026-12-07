@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ode_stats &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a class="here" href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>Components</h4><ul><li><a href="#variable-column_groups"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>column_groups</a></li><li><a href="#variable-f_evaluations"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>f_evaluations</a></li><li><a href="#variable-functional_steps"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>functional_steps</a></li><li><a href="#variable-g_evaluations"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>g_evaluations</a></li><li><a href="#variable-integer_work"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>integer_work</a></li><li><a href="#variable-jacobian_data_evaluations"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>jacobian_data_evaluations</a></li><li><a href="#variable-jacobian_evaluations"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>jacobian_evaluations</a></li><li><a href="#variable-last_order"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>last_order</a></li><li><a href="#variable-last_step"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>last_step</a></li><li><a href="#variable-linear_failures"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>linear_failures</a></li><li><a href="#variable-linear_iterations"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>linear_iterations</a></li><li><a href="#variable-lu_decompositions"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>lu_decompositions</a></li><li><a href="#variable-method_used"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>method_used</a></li><li><a href="#variable-next_method"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>next_method</a></li><li><a href="#variable-next_order"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>next_order</a></li><li><a href="#variable-next_step"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>next_step</a></li><li><a href="#variable-nonlinear_failures"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>nonlinear_failures</a></li><li><a href="#variable-nonlinear_iterations"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>nonlinear_iterations</a></li><li><a href="#variable-nonzeros"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>nonzeros</a></li><li><a href="#variable-nonzeros_l"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>nonzeros_l</a></li><li><a href="#variable-nonzeros_u"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>nonzeros_u</a></li><li><a href="#variable-psol_calls"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>psol_calls</a></li><li><a href="#variable-real_work"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>real_work</a></li><li><a href="#variable-steps"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>steps</a></li><li><a href="#variable-t_switch"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>t_switch</a></li><li><a href="#variable-tcur"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>tcur</a></li><li><a href="#variable-tolsf"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>tolsf</a></li><li><a href="#variable-worst_component"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>worst_component</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4><ul data-list="types"></ul>
+</aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack.f90.html">odepack.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack.html">odepack</a></div>
+<h1><span class="kind">type</span>ode_stats</h1>
+<div class="doc">
+<p>Statistics and the other optional outputs of an integration.</p>
+</div>
+<h2 id="components">Components</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Attributes</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-column_groups"><td class="name">column_groups</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p><code>DLSODES</code>: column groups of the difference quotients</p></td></tr>
+<tr id="variable-f_evaluations"><td class="name">f_evaluations</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>number of evaluations of f</p></td></tr>
+<tr id="variable-functional_steps"><td class="name">functional_steps</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p><code>DLSODKR</code>: steps with functional iteration</p></td></tr>
+<tr id="variable-g_evaluations"><td class="name">g_evaluations</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>number of evaluations of g (root finding)</p></td></tr>
+<tr id="variable-integer_work"><td class="name">integer_work</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>the length of the integer work space used</p></td></tr>
+<tr id="variable-jacobian_data_evaluations"><td class="name">jacobian_data_evaluations</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p><code>DLSODKR</code>: evaluations of the preconditioner data
+(jacobian_evaluations: of the preconditioners)</p></td></tr>
+<tr id="variable-jacobian_evaluations"><td class="name">jacobian_evaluations</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>number of Jacobian evaluations (and LU decompositions)</p></td></tr>
+<tr id="variable-last_order"><td class="name">last_order</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>the order of the last successful step</p></td></tr>
+<tr id="variable-last_step"><td class="name">last_step</td><td class="type">real(kind=wp)</td><td class="attributes"></td><td class="default">0.0_wp</td><td><p>the size of the last successful step</p></td></tr>
+<tr id="variable-linear_failures"><td class="name">linear_failures</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>Krylov solvers: linear convergence failures</p></td></tr>
+<tr id="variable-linear_iterations"><td class="name">linear_iterations</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>Krylov solvers: linear (Krylov) iterations</p></td></tr>
+<tr id="variable-lu_decompositions"><td class="name">lu_decompositions</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p><code>DLSODES</code>: LU decompositions</p></td></tr>
+<tr id="variable-method_used"><td class="name">method_used</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>the method of the last step (DLSODA(R): ODE_ADAMS or ODE_BDF)</p></td></tr>
+<tr id="variable-next_method"><td class="name">next_method</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>the method for the next step (DLSODA(R))</p></td></tr>
+<tr id="variable-next_order"><td class="name">next_order</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>the order to be tried on the next step</p></td></tr>
+<tr id="variable-next_step"><td class="name">next_step</td><td class="type">real(kind=wp)</td><td class="attributes"></td><td class="default">0.0_wp</td><td><p>the step size to be tried on the next step</p></td></tr>
+<tr id="variable-nonlinear_failures"><td class="name">nonlinear_failures</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>Krylov solvers: nonlinear convergence failures</p></td></tr>
+<tr id="variable-nonlinear_iterations"><td class="name">nonlinear_iterations</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>Krylov solvers: nonlinear (Newton) iterations</p></td></tr>
+<tr id="variable-nonzeros"><td class="name">nonzeros</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p><code>DLSODES</code>: nonzeros in the Jacobian (with the diagonal)</p></td></tr>
+<tr id="variable-nonzeros_l"><td class="name">nonzeros_l</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p><code>DLSODES</code>: nonzeros in the L factor</p></td></tr>
+<tr id="variable-nonzeros_u"><td class="name">nonzeros_u</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p><code>DLSODES</code>: nonzeros in the U factor</p></td></tr>
+<tr id="variable-psol_calls"><td class="name">psol_calls</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>Krylov solvers: calls of psol</p></td></tr>
+<tr id="variable-real_work"><td class="name">real_work</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>the length of the real work space used</p></td></tr>
+<tr id="variable-steps"><td class="name">steps</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>number of steps taken</p></td></tr>
+<tr id="variable-t_switch"><td class="name">t_switch</td><td class="type">real(kind=wp)</td><td class="attributes"></td><td class="default">0.0_wp</td><td><p>where the last method switch was made (DLSODA(R))</p></td></tr>
+<tr id="variable-tcur"><td class="name">tcur</td><td class="type">real(kind=wp)</td><td class="attributes"></td><td class="default">0.0_wp</td><td><p>how far the integration has actually gone</p></td></tr>
+<tr id="variable-tolsf"><td class="name">tolsf</td><td class="type">real(kind=wp)</td><td class="attributes"></td><td class="default">0.0_wp</td><td><p>tolerance scale factor, if too much accuracy was requested</p></td></tr>
+<tr id="variable-worst_component"><td class="name">worst_component</td><td class="type">integer</td><td class="attributes"></td><td class="default">0</td><td><p>after an error test or convergence failure: the component
+with the largest weighted local error</p></td></tr>
+</tbody>
+</table>
+<h2 id="uses-of-type">Where it is used</h2>
+<h3>Returned by (1)</h3>
+<ul class="chips kinds"><li class="ico-f"><span class="ico ico-f" title="function" aria-hidden="true">F</span><a href="../proc/stats.html">stats</a></li></ul>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">type</span>, <span class="k">public</span> :: ode_stats
+    <span class="k">integer</span>  :: steps = <span class="n">0</span>                <span class="d">!! number of steps taken</span>
+    <span class="k">integer</span>  :: f_evaluations = <span class="n">0</span>        <span class="d">!! number of evaluations of f</span>
+    <span class="k">integer</span>  :: jacobian_evaluations = <span class="n">0</span> <span class="d">!! number of Jacobian evaluations (and LU decompositions)</span>
+    <span class="k">integer</span>  :: last_order = <span class="n">0</span>           <span class="d">!! the order of the last successful step</span>
+    <span class="k">integer</span>  :: next_order = <span class="n">0</span>           <span class="d">!! the order to be tried on the next step</span>
+    <span class="k">real</span>(wp) :: last_step = <span class="n">0.0_wp</span>       <span class="d">!! the size of the last successful step</span>
+    <span class="k">real</span>(wp) :: next_step = <span class="n">0.0_wp</span>       <span class="d">!! the step size to be tried on the next step</span>
+    <span class="k">real</span>(wp) :: tcur = <span class="n">0.0_wp</span>            <span class="d">!! how far the integration has actually gone</span>
+    <span class="k">real</span>(wp) :: tolsf = <span class="n">0.0_wp</span>           <span class="d">!! tolerance scale factor, if too much accuracy was requested</span>
+    <span class="k">integer</span>  :: worst_component = <span class="n">0</span>      <span class="d">!! after an error test or convergence failure: the component</span>
+                                         <span class="d">!! with the largest weighted local error</span>
+    <span class="k">integer</span>  :: real_work = <span class="n">0</span>                 <span class="d">!! the length of the real work space used</span>
+    <span class="k">integer</span>  :: integer_work = <span class="n">0</span>              <span class="d">!! the length of the integer work space used</span>
+    <span class="k">integer</span>  :: g_evaluations = <span class="n">0</span>             <span class="d">!! number of evaluations of g (root finding)</span>
+    <span class="k">integer</span>  :: method_used = <span class="n">0</span>               <span class="d">!! the method of the last step (DLSODA(R): ODE_ADAMS or ODE_BDF)</span>
+    <span class="k">integer</span>  :: next_method = <span class="n">0</span>               <span class="d">!! the method for the next step (DLSODA(R))</span>
+    <span class="k">real</span>(wp) :: t_switch = <span class="n">0.0_wp</span>             <span class="d">!! where the last method switch was made (DLSODA(R))</span>
+    <span class="k">integer</span>  :: nonzeros = <span class="n">0</span>                  <span class="d">!! `DLSODES`: nonzeros in the Jacobian (with the diagonal)</span>
+    <span class="k">integer</span>  :: column_groups = <span class="n">0</span>             <span class="d">!! `DLSODES`: column groups of the difference quotients</span>
+    <span class="k">integer</span>  :: lu_decompositions = <span class="n">0</span>         <span class="d">!! `DLSODES`: LU decompositions</span>
+    <span class="k">integer</span>  :: nonzeros_l = <span class="n">0</span>                <span class="d">!! `DLSODES`: nonzeros in the L factor</span>
+    <span class="k">integer</span>  :: nonzeros_u = <span class="n">0</span>                <span class="d">!! `DLSODES`: nonzeros in the U factor</span>
+    <span class="k">integer</span>  :: nonlinear_iterations = <span class="n">0</span>      <span class="d">!! Krylov solvers: nonlinear (Newton) iterations</span>
+    <span class="k">integer</span>  :: linear_iterations = <span class="n">0</span>         <span class="d">!! Krylov solvers: linear (Krylov) iterations</span>
+    <span class="k">integer</span>  :: psol_calls = <span class="n">0</span>                <span class="d">!! Krylov solvers: calls of psol</span>
+    <span class="k">integer</span>  :: nonlinear_failures = <span class="n">0</span>        <span class="d">!! Krylov solvers: nonlinear convergence failures</span>
+    <span class="k">integer</span>  :: linear_failures = <span class="n">0</span>           <span class="d">!! Krylov solvers: linear convergence failures</span>
+    <span class="k">integer</span>  :: functional_steps = <span class="n">0</span>          <span class="d">!! `DLSODKR`: steps with functional iteration</span>
+    <span class="k">integer</span>  :: jacobian_data_evaluations = <span class="n">0</span> <span class="d">!! `DLSODKR`: evaluations of the preconditioner data</span>
+                                              <span class="d">!! (jacobian_evaluations: of the preconditioners)</span>
+<span class="k">end</span> <span class="k">type</span> ode_stats</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

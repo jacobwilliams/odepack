@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="css/fdoc.css">
+<link rel="stylesheet" href="css/user.css">
+<script src="js/fdoc.js"></script>
+<script defer src="js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="index.html">odepack</a>
+<nav><a href="lists/files.html">Source Files</a><a href="lists/modules.html">Modules</a><a href="lists/procedures.html">Procedures</a><a href="lists/absint.html">Abstract Interfaces</a><a href="lists/types.html">Derived Types</a><a href="lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4><a href="lists/files.html">Source Files</a></h4><ul><li><a href="sourcefile/odepack.f90.html"><span class="ico ico-_" title="source file" aria-hidden="true">&equiv;</span>odepack.f90</a></li><li><a href="sourcefile/odepack_callbacks.f90.html"><span class="ico ico-_" title="source file" aria-hidden="true">&equiv;</span>odepack_callbacks.f90</a></li><li><a href="sourcefile/odepack_core.f90.html"><span class="ico ico-_" title="source file" aria-hidden="true">&equiv;</span>odepack_core.f90</a></li><li><a href="sourcefile/odepack_dlsoda.f90.html"><span class="ico ico-_" title="source file" aria-hidden="true">&equiv;</span>odepack_dlsoda.f90</a></li><li><a href="sourcefile/odepack_dlsodar.f90.html"><span class="ico ico-_" title="source file" aria-hidden="true">&equiv;</span>odepack_dlsodar.f90</a></li><li><a href="sourcefile/odepack_dlsode.f90.html"><span class="ico ico-_" title="source file" aria-hidden="true">&equiv;</span>odepack_dlsode.f90</a></li><li><a href="sourcefile/odepack_dlsodes.f90.html"><span class="ico ico-_" title="source file" aria-hidden="true">&equiv;</span>odepack_dlsodes.f90</a></li><li><a href="sourcefile/odepack_dlsodi.f90.html"><span class="ico ico-_" title="source file" aria-hidden="true">&equiv;</span>odepack_dlsodi.f90</a></li><li><a href="sourcefile/odepack_dlsodis.f90.html"><span class="ico ico-_" title="source file" aria-hidden="true">&equiv;</span>odepack_dlsodis.f90</a></li><li><a href="sourcefile/odepack_dlsodkr.f90.html"><span class="ico ico-_" title="source file" aria-hidden="true">&equiv;</span>odepack_dlsodkr.f90</a></li><li><a class="more" href="lists/files.html">All 22&hellip;</a></li></ul>
+<h4><a href="lists/modules.html">Modules</a></h4><ul><li><a href="module/odepack.html"><span class="ico ico-m" title="module" aria-hidden="true">M</span>odepack</a></li><li><a href="module/odepack_callbacks.html"><span class="ico ico-m" title="module" aria-hidden="true">M</span>odepack_callbacks</a></li><li><a href="module/odepack_core.html"><span class="ico ico-m" title="module" aria-hidden="true">M</span>odepack_core</a></li><li><a href="module/odepack_dlsoda.html"><span class="ico ico-m" title="module" aria-hidden="true">M</span>odepack_dlsoda</a></li><li><a href="module/odepack_dlsodar.html"><span class="ico ico-m" title="module" aria-hidden="true">M</span>odepack_dlsodar</a></li><li><a href="module/odepack_dlsode.html"><span class="ico ico-m" title="module" aria-hidden="true">M</span>odepack_dlsode</a></li><li><a href="module/odepack_dlsodes.html"><span class="ico ico-m" title="module" aria-hidden="true">M</span>odepack_dlsodes</a></li><li><a href="module/odepack_dlsodi.html"><span class="ico ico-m" title="module" aria-hidden="true">M</span>odepack_dlsodi</a></li><li><a href="module/odepack_dlsodis.html"><span class="ico ico-m" title="module" aria-hidden="true">M</span>odepack_dlsodis</a></li><li><a href="module/odepack_dlsodkr.html"><span class="ico ico-m" title="module" aria-hidden="true">M</span>odepack_dlsodkr</a></li><li><a class="more" href="lists/modules.html">All 22&hellip;</a></li></ul>
+<h4><a href="lists/procedures.html">Procedures</a></h4><ul><li><a href="proc/adjlr.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>adjlr</a></li><li><a href="proc/cdrv.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>cdrv</a></li><li><a href="proc/check_tolerances.html"><span class="ico ico-f" title="function" aria-hidden="true">F</span>check_tolerances</a></li><li><a href="proc/cntnzu.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>cntnzu</a></li><li><a href="proc/common_outputs.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>common_outputs</a></li><li><a href="proc/daigbt.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>daigbt</a></li><li><a href="proc/dainvg.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>dainvg</a></li><li><a href="proc/dainvgs.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>dainvgs</a></li><li><a href="proc/daxpy.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>daxpy</a></li><li><a href="proc/dbnorm.html"><span class="ico ico-f" title="function" aria-hidden="true">F</span>dbnorm</a></li><li><a class="more" href="lists/procedures.html">All 183&hellip;</a></li></ul>
+<h4><a href="lists/absint.html">Abstract Interfaces</a></h4><ul><li><a href="interface/krylov_psol.html"><span class="ico ico-a" title="abstract interface" aria-hidden="true">A</span>krylov_psol</a></li><li><a href="interface/lsodes_jac.html"><span class="ico ico-a" title="abstract interface" aria-hidden="true">A</span>lsodes_jac</a></li><li><a href="interface/lsodi_adda.html"><span class="ico ico-a" title="abstract interface" aria-hidden="true">A</span>lsodi_adda</a></li><li><a href="interface/lsodi_jac.html"><span class="ico ico-a" title="abstract interface" aria-hidden="true">A</span>lsodi_jac</a></li><li><a href="interface/lsodis_adda.html"><span class="ico ico-a" title="abstract interface" aria-hidden="true">A</span>lsodis_adda</a></li><li><a href="interface/lsodis_jac.html"><span class="ico ico-a" title="abstract interface" aria-hidden="true">A</span>lsodis_jac</a></li><li><a href="interface/lsodkr_jac.html"><span class="ico ico-a" title="abstract interface" aria-hidden="true">A</span>lsodkr_jac</a></li><li><a href="interface/lsodpk_jac.html"><span class="ico ico-a" title="abstract interface" aria-hidden="true">A</span>lsodpk_jac</a></li><li><a href="interface/lsoibt_adda.html"><span class="ico ico-a" title="abstract interface" aria-hidden="true">A</span>lsoibt_adda</a></li><li><a href="interface/lsoibt_jac.html"><span class="ico ico-a" title="abstract interface" aria-hidden="true">A</span>lsoibt_jac</a></li><li><a class="more" href="lists/absint.html">All 30&hellip;</a></li></ul>
+<h4><a href="lists/types.html">Derived Types</a></h4><ul><li><a href="type/explicit_solver.html"><span class="ico ico-t" title="derived type" aria-hidden="true">T</span>explicit_solver</a></li><li><a href="type/implicit_solver.html"><span class="ico ico-t" title="derived type" aria-hidden="true">T</span>implicit_solver</a></li><li><a href="type/lsoda_solver.html"><span class="ico ico-t" title="derived type" aria-hidden="true">T</span>lsoda_solver</a></li><li><a href="type/lsodar_solver.html"><span class="ico ico-t" title="derived type" aria-hidden="true">T</span>lsodar_solver</a></li><li><a href="type/lsode_solver.html"><span class="ico ico-t" title="derived type" aria-hidden="true">T</span>lsode_solver</a></li><li><a href="type/lsodes_solver.html"><span class="ico ico-t" title="derived type" aria-hidden="true">T</span>lsodes_solver</a></li><li><a href="type/lsodi_solver.html"><span class="ico ico-t" title="derived type" aria-hidden="true">T</span>lsodi_solver</a></li><li><a href="type/lsodis_solver.html"><span class="ico ico-t" title="derived type" aria-hidden="true">T</span>lsodis_solver</a></li><li><a href="type/lsodkr_solver.html"><span class="ico ico-t" title="derived type" aria-hidden="true">T</span>lsodkr_solver</a></li><li><a href="type/lsodpk_solver.html"><span class="ico ico-t" title="derived type" aria-hidden="true">T</span>lsodpk_solver</a></li><li><a class="more" href="lists/types.html">All 15&hellip;</a></li></ul>
+</aside>
+<main><div class="inner">
+<div class="hero">
+<h1>odepack</h1>
+<div class="lead">ODEPACK - A Systematized Collection of ODE Solvers</div>
+<div class="project-links"><a class="icon-link icon-github" title="Source on GitHub" aria-label="Source on GitHub" href="https://github.com/jacobwilliams/odepack"></a><a class="icon-link icon-download" title="Download" aria-label="Download" href=""></a></div>
+<div class="meta"><span>Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams</span><span class="author-links"><a class="icon-link icon-github" title="Author on GitHub" aria-label="Author on GitHub" href="https://github.com/jacobwilliams/odepack"></a></span></div>
+<div class="grid"><a class="card" href="lists/files.html"><b>22</b><span>Source Files</span></a><a class="card" href="lists/modules.html"><b>22</b><span>Modules</span></a><a class="card" href="lists/procedures.html"><b>183</b><span>Procedures</span></a><a class="card" href="lists/absint.html"><b>30</b><span>Abstract Interfaces</span></a><a class="card" href="lists/types.html"><b>15</b><span>Derived Types</span></a></div>
+</div>
+<div class="doc">
+<p><img alt="ODEPACK" src="https://raw.githubusercontent.com/jacobwilliams/odepack/master/docs/images/odepack.png"></p>
+<p><a href="https://github.com/topics/fortran"><img alt="Language" src="https://img.shields.io/badge/-Fortran-734f96?logo=fortran&amp;logoColor=white"></a>
+<img alt="Build Status" src="https://github.com/jacobwilliams/odepack/actions/workflows/CI.yml/badge.svg?branch=master">
+<a href="https://jacobwilliams.github.io/odepack/index.html"><img alt="Docs" src="https://img.shields.io/badge/docs-online-blue.svg"></a>
+<a href="https://codecov.io/gh/jacobwilliams/odepack"><img alt="codecov" src="https://codecov.io/gh/jacobwilliams/odepack/branch/master/graph/badge.svg"></a></p>
+<h1 id="odepack-for-modern-fortran">ODEPACK for modern Fortran</h1>
+<p><a href="https://computing.llnl.gov/projects/odepack">ODEPACK</a> is Alan Hindmarsh&rsquo;s
+collection of nine solvers for the initial value problem for ordinary
+differential equations: LSODE and its variants, for stiff and nonstiff
+systems, explicit (dy/dt = f(t,y)) or linearly implicit
+(A(t,y) dy/dt = g(t,y)), with full, banded, sparse, block tridiagonal or
+Krylov (matrix-free) linear algebra, and root finding.</p>
+<p>This is ODEPACK in modern Fortran, with an object-oriented interface:</p>
+<ul>
+<li><strong>One solver type per family</strong> (<code>lsode_solver</code>, <code>lsoda_solver</code>, &hellip;) in the
+  module <code>odepack</code>. The user routines take the solver object and
+  assumed-shape arrays; the solver sizes and owns its work space.</li>
+<li><strong>Thread-safe</strong>: no COMMON blocks, <code>SAVE</code> variables or other global state.
+  Any number of solvers can be used at the same time, nested, copied, or in
+  parallel threads.</li>
+<li><strong>Never prints or stops</strong> unless asked: errors are status codes, and the
+  ODEPACK messages are recorded in the solver.</li>
+<li><strong>The same results as the original</strong>, bit for bit: the computation is that
+  of the Fortran 77 code (with its bundled BLAS/LINPACK routines), and a
+  compatibility harness checks it against the original sources from netlib.
+  A few bugs of the original were fixed along the way (see
+  <a href="docs/MODERNIZATION.md">docs/MODERNIZATION.md</a>).</li>
+<li>Free-form modern Fortran: modules, <code>implicit none</code> and intents everywhere,
+  no <code>GO TO</code>, no <code>EQUIVALENCE</code>, no shared real/integer storage, no legacy
+  compiler flags.</li>
+</ul>
+<h2 id="example">Example</h2>
+<p>The Robertson chemical kinetics problem (stiff), from the DLSODE
+documentation (<a href="example/robertson.f90">example/robertson.f90</a>):</p>
+<div class="codehilite"><pre><code class="language-fortran"><span class="k">program</span> robertson
+<span class="k">use</span> odepack
+<span class="k">implicit</span> <span class="k">none</span>
+
+<span class="k">type</span>(lsode_solver) :: s
+<span class="k">type</span>(ode_stats) :: st
+<span class="k">real</span>(wp) :: y(<span class="n">3</span>), tout
+<span class="k">integer</span> :: k, status
+
+<span class="k">call</span> s%initialize(<span class="n">3</span>, f, jac=jac, method=ODE_BDF)
+<span class="k">call</span> s%set_tolerances(<span class="n">1.0e-4_wp</span>, [<span class="n">1.0e-6_wp</span>, <span class="n">1.0e-10_wp</span>, <span class="n">1.0e-6_wp</span>])
+<span class="k">call</span> s%start(<span class="n">0.0_wp</span>, [<span class="n">1.0_wp</span>, <span class="n">0.0_wp</span>, <span class="n">0.0_wp</span>])
+
+tout = <span class="n">0.4_wp</span>
+<span class="k">do</span> k = <span class="n">1</span>, <span class="n">12</span>
+    <span class="k">call</span> s%integrate(tout, y, status)
+    <span class="k">if</span> (status /= ODE_SUCCESS) error <span class="k">stop</span> s%message()
+    <span class="k">write</span> (*, <span class="s">'(A,ES11.4,A,3ES14.6)'</span>) <span class="s">' At t ='</span>, tout, <span class="s">'   y ='</span>, y
+    tout = tout*<span class="n">10.0_wp</span>
+<span class="k">end</span> <span class="k">do</span>
+
+st = s%stats()
+<span class="k">write</span> (*, <span class="s">'(/A,I4,A,I4,A,I4)'</span>) <span class="s">' No. steps ='</span>, st%steps, <span class="s">',  No. f-s ='</span>, st%f_evaluations, &amp;
+    <span class="s">',  No. J-s ='</span>, st%jacobian_evaluations
+
+<span class="k">contains</span>
+
+<span class="k">subroutine</span> f(me, t, y, ydot)
+    <span class="k">class</span>(ode_solver), <span class="k">intent</span>(inout) :: me
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: t, y(:)
+    <span class="k">real</span>(wp), <span class="k">intent</span>(out) :: ydot(:)
+    ydot(<span class="n">1</span>) = -<span class="n">0.04_wp</span>*y(<span class="n">1</span>) + <span class="n">1.0e4_wp</span>*y(<span class="n">2</span>)*y(<span class="n">3</span>)
+    ydot(<span class="n">3</span>) = <span class="n">3.0e7_wp</span>*y(<span class="n">2</span>)*y(<span class="n">2</span>)
+    ydot(<span class="n">2</span>) = -ydot(<span class="n">1</span>) - ydot(<span class="n">3</span>)
+<span class="k">end</span> <span class="k">subroutine</span> f
+
+<span class="k">subroutine</span> jac(me, t, y, ml, mu, pd)
+    <span class="k">class</span>(ode_solver), <span class="k">intent</span>(inout) :: me
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: t, y(:)
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: ml, mu
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: pd(:,:)
+    pd(<span class="n">1</span>, <span class="n">1</span>) = -<span class="n">0.04_wp</span>
+    pd(<span class="n">1</span>, <span class="n">2</span>) = <span class="n">1.0e4_wp</span>*y(<span class="n">3</span>)
+    pd(<span class="n">1</span>, <span class="n">3</span>) = <span class="n">1.0e4_wp</span>*y(<span class="n">2</span>)
+    pd(<span class="n">2</span>, <span class="n">1</span>) = <span class="n">0.04_wp</span>
+    pd(<span class="n">2</span>, <span class="n">3</span>) = -pd(<span class="n">1</span>, <span class="n">3</span>)
+    pd(<span class="n">3</span>, <span class="n">2</span>) = <span class="n">6.0e7_wp</span>*y(<span class="n">2</span>)
+    pd(<span class="n">2</span>, <span class="n">2</span>) = -pd(<span class="n">1</span>, <span class="n">2</span>) - pd(<span class="n">3</span>, <span class="n">2</span>)
+<span class="k">end</span> <span class="k">subroutine</span> jac
+
+<span class="k">end</span> <span class="k">program</span> robertson
+</code></pre></div>
+<h2 id="the-solvers">The solvers</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Original</th>
+<th>Problem and method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lsode_solver</code></td>
+<td>DLSODE</td>
+<td>dy/dt = f(t,y); Adams (nonstiff) or BDF (stiff); full, banded or diagonal Jacobian, user-supplied or internal, or functional iteration</td>
+</tr>
+<tr>
+<td><code>lsoda_solver</code></td>
+<td>DLSODA</td>
+<td>as DLSODE, switching automatically between Adams and BDF</td>
+</tr>
+<tr>
+<td><code>lsodar_solver</code></td>
+<td>DLSODAR</td>
+<td>DLSODA, also finding the roots of functions g(t,y)</td>
+</tr>
+<tr>
+<td><code>lsodes_solver</code></td>
+<td>DLSODES</td>
+<td>DLSODE with a sparse Jacobian; its structure given, or found from calls of <code>jac</code> or <code>f</code></td>
+</tr>
+<tr>
+<td><code>lsodpk_solver</code></td>
+<td>DLSODPK</td>
+<td>DLSODE with preconditioned Krylov methods (SPIOM, SPIGMR, PCG, PCGS) for the linear systems</td>
+</tr>
+<tr>
+<td><code>lsodkr_solver</code></td>
+<td>DLSODKR</td>
+<td>DLSODPK with root finding, also switching between functional and Newton iteration</td>
+</tr>
+<tr>
+<td><code>lsodi_solver</code></td>
+<td>DLSODI</td>
+<td>A(t,y) dy/dt = g(t,y) (given as the residual r = g - A s), full or banded matrices</td>
+</tr>
+<tr>
+<td><code>lsoibt_solver</code></td>
+<td>DLSOIBT</td>
+<td>as DLSODI, with block tridiagonal matrices</td>
+</tr>
+<tr>
+<td><code>lsodis_solver</code></td>
+<td>DLSODIS</td>
+<td>as DLSODI, with sparse matrices</td>
+</tr>
+</tbody>
+</table>
+<h2 id="using-a-solver">Using a solver</h2>
+<p>All the solvers share the methods of the base type <code>ode_solver</code>:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initialize(n, ...)</code></td>
+<td>the problem: its size and user routines, and the method (each type has its own arguments; see below). Resets all the settings.</td>
+</tr>
+<tr>
+<td><code>set_tolerances(rtol, atol)</code></td>
+<td>relative and absolute tolerances, scalars or vectors</td>
+</tr>
+<tr>
+<td><code>set_step(h0, hmin, hmax)</code></td>
+<td>the initial step size, and bounds on it</td>
+</tr>
+<tr>
+<td><code>set_limits(max_order, max_steps, max_warnings)</code></td>
+<td>the maximum order, steps per call, and t + h = t warnings</td>
+</tr>
+<tr>
+<td><code>set_tcrit(tcrit)</code>, <code>clear_tcrit()</code></td>
+<td>a point that the integration must not go past</td>
+</tr>
+<tr>
+<td><code>start(t0, y0)</code></td>
+<td>start an integration</td>
+</tr>
+<tr>
+<td><code>integrate(tout, y, status)</code></td>
+<td>integrate to <code>tout</code>, returning y(tout)</td>
+</tr>
+<tr>
+<td><code>step(tout, y, status)</code></td>
+<td>take one step (towards <code>tout</code>)</td>
+</tr>
+<tr>
+<td><code>interpolate(t, k, dky)</code></td>
+<td>the k-th derivative of y at t, in the last step</td>
+</tr>
+<tr>
+<td><code>t()</code>, <code>y()</code>, <code>stats()</code></td>
+<td>the current t and y, and the statistics (<code>ode_stats</code>: steps, evaluations, orders, step sizes, work space, and each family&rsquo;s own counters)</td>
+</tr>
+<tr>
+<td><code>status()</code>, <code>message()</code></td>
+<td>the status of the last call, and a description of it</td>
+</tr>
+<tr>
+<td><code>messages()</code>, <code>set_message_printing(on, unit)</code></td>
+<td>the ODEPACK messages of the last call (also warnings), and whether they are printed</td>
+</tr>
+</tbody>
+</table>
+<p>Settings changed after <code>start</code> apply from the next call, as ISTATE = 3 did.
+After an error the integration can go on from where it stopped.</p>
+<p><strong>Status codes.</strong> <code>ODE_SUCCESS</code> (0); <code>ODE_ROOT</code> (1, <code>lsodar_solver</code> and
+<code>lsodkr_solver</code>: stopped at a root, see <code>roots()</code>); <code>ODE_RES_STOP</code> (2, the
+implicit solvers: <code>res</code> set <code>ires = 2</code>). Errors are negative, with the
+values of ISTATE: <code>ODE_TOO_MUCH_WORK</code>, <code>ODE_TOO_MUCH_ACCURACY</code>,
+<code>ODE_ILLEGAL_INPUT</code>, <code>ODE_ERROR_TEST_FAILURES</code>,
+<code>ODE_CONVERGENCE_FAILURES</code>, <code>ODE_ZERO_ERROR_WEIGHT</code>, <code>ODE_RES_ERROR</code>,
+<code>ODE_INITIAL_YDOT_FAILED</code>, <code>ODE_SPARSE_SOLVER_ERROR</code>. Calling a solver the
+wrong way (for example, <code>integrate</code> before <code>start</code>) is <code>ODE_ILLEGAL_INPUT</code>
+too.</p>
+<p><strong>User routines.</strong> Their interfaces are given in the module (<code>ode_rhs</code>,
+<code>ode_jacobian</code>, <code>ode_roots</code>, <code>ode_sparse_jacobian</code>, <code>ode_residual</code>,
+<code>ode_add_a</code>, <code>ode_residual_jacobian</code>, <code>ode_block_add_a</code>,
+<code>ode_block_jacobian</code>, <code>ode_sparse_add_a</code>, <code>ode_sparse_residual_jacobian</code>,
+<code>ode_preconditioner_setup</code>, <code>ode_preconditioner_solve</code>). Each takes the
+solver as its first argument, <code>class(ode_solver)</code>, so a problem can keep
+its data in an extension of the solver type:</p>
+<div class="codehilite"><pre><code class="language-fortran"><span class="k">type</span>, <span class="k">extends</span>(lsode_solver) :: decay_solver
+    <span class="k">real</span>(wp) :: k = <span class="n">1.0_wp</span>      <span class="c">! the rate</span>
+<span class="k">end</span> <span class="k">type</span> decay_solver
+...
+<span class="k">subroutine</span> decay(me, t, y, ydot)
+    <span class="k">class</span>(ode_solver), <span class="k">intent</span>(inout) :: me
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: t, y(:)
+    <span class="k">real</span>(wp), <span class="k">intent</span>(out) :: ydot(:)
+    <span class="k">select</span> <span class="k">type</span> (me)
+    <span class="k">class</span> <span class="k">is</span> (decay_solver)
+        ydot = -me%k*y
+    <span class="k">end</span> <span class="k">select</span>
+<span class="k">end</span> <span class="k">subroutine</span> decay
+</code></pre></div>
+<p><strong>The families&rsquo; own settings:</strong></p>
+<ul>
+<li><code>lsode_solver%initialize(n, f, jac, method, jacobian, ml, mu)</code>: <code>method</code>
+  is <code>ODE_ADAMS</code> or <code>ODE_BDF</code>; <code>jacobian</code> is <code>ODE_USER_JACOBIAN</code>,
+  <code>ODE_INTERNAL_JACOBIAN</code>, <code>ODE_DIAGONAL_JACOBIAN</code> or
+  <code>ODE_FUNCTIONAL_ITERATION</code>; the Jacobian is banded if <code>ml</code> and <code>mu</code> are
+  given (<code>pd(i-j+mu+1, j)</code> = df_i/dy_j).</li>
+<li><code>lsoda_solver%initialize(n, f, jac, jacobian, ml, mu)</code> (a user-supplied or
+  internal Jacobian, full or banded), <code>set_max_orders(nonstiff, stiff)</code>;
+  <code>stats()</code> also gives the method used and where it last switched. <code>lsodar_solver</code> adds
+  <code>set_roots(ng, g)</code> and <code>roots()</code>.</li>
+<li><code>lsodes_solver%initialize(n, f, jac, method, jacobian, sparsity, ia, ja,
+  nnz)</code>: the structure of the Jacobian given in compressed columns
+  (<code>ia</code>, <code>ja</code>) or found from calls of <code>jac</code> or <code>f</code> (<code>ODE_SPARSITY_*</code>);
+  <code>set_jacobian_threshold(seth)</code>; <code>sparsity(ian, jan)</code> gives the structure
+  used. The work space is enlarged as needed.</li>
+<li><code>lsodpk_solver%initialize(n, f, psetup, psol, method, krylov,
+  preconditioning, lwp, liwp)</code>, with <code>set_krylov_options(maxl, kmp, delt)</code>;
+  <code>lsodkr_solver</code> adds <code>set_roots</code> and <code>roots()</code>.</li>
+<li><code>lsodi_solver%initialize(n, res, adda, jac, method, jacobian, ml, mu)</code>,
+  <code>lsoibt_solver%initialize(mb, nb, res, adda, jac, method, jacobian)</code> and
+  <code>lsodis_solver%initialize(n, res, adda, jac, method, jacobian, sparsity,
+  ia, ja, ic, jc, nnz)</code>. The initial dy/dt is computed (A must be
+  nonsingular at the start), or given with <code>set_initial_derivative(ydot0)</code>
+  after <code>start</code>.</li>
+</ul>
+<p>The comments in <a href="src/odepack.f90">src/odepack.f90</a> document every argument.</p>
+<h2 id="building">Building</h2>
+<p>The library is an <a href="https://fpm.fortran-lang.org">fpm</a> package. With
+<a href="https://pixi.sh">pixi</a>, which provides gfortran, fpm and the formatter:</p>
+<div class="codehilite"><pre><code class="language-bash">pixi run fpm build --profile release
+pixi run test               # the tests (fpm test --profile release)
+pixi run test-threads       # the OpenMP test
+pixi run compat             # the comparison with the original Fortran 77 code
+pixi run format-check       # the formatting (fformat)
+pixi run doc                # the API documentation (fdoc), in docs/fpm-ford
+pixi run bench              # the benchmarks (also in build/bench/results.csv)
+pixi run bench-scipy        # the lsoda benchmarks, compared with SciPy's LSODA
+pixi run bench-libsoda      # the lsoda benchmarks, compared with libsoda-cxx (C++)
+pixi run test-lapack        # the tests, with the dense LU done by LAPACK
+pixi run fpm run --example robertson
+</code></pre></div>
+<p>The real kind is double precision (<code>real64</code>) by default; <code>-DREAL32</code> or
+<code>-DREAL128</code> selects single or quadruple precision (<code>fpm build --flag
+-DREAL128</code>; see <code>src/odepack_kinds.F90</code>). <code>pixi run test-real128</code> runs the
+tests in quadruple precision, and <code>pixi run build-real32</code> builds in single
+precision (the tests&rsquo; tolerances are set for double precision).</p>
+<p>The linear algebra is the bundled BLAS/LINPACK subset by default, so there
+are no dependencies. With <code>-DUSE_LAPACK</code>, the dense LU factorizations of
+order N &gt;= 256 (the Newton matrices of problems with a full Jacobian) are
+done by an external LAPACK instead (<code>dgetrf</code>/<code>dgetrs</code>, or <code>sgetrf</code>/<code>sgetrs</code>
+with <code>-DREAL32</code>). Smaller matrices, and banded ones, stay with LINPACK,
+which is as fast or faster for them. Set the threshold with
+<code>-DLAPACK_MIN_N=…</code> and link LAPACK and BLAS:</p>
+<div class="codehilite"><pre><code class="language-bash">fpm build --profile release --flag -DUSE_LAPACK --link-flag "-llapack -lblas"
+# macOS: Apple's Accelerate, faster than OpenBLAS above n ~ 128
+fpm build --profile release --flag "-DUSE_LAPACK -DLAPACK_MIN_N=128" --link-flag "-framework Accelerate"
+</code></pre></div>
+<p>On the dense benchmark problem (<code>bench/</code>, Apple M1), an integration is 2.8x
+(n = 500) and 5.6x (n = 1000) faster with OpenBLAS, and 4x and 7.6x faster
+with Accelerate; the results and the work done are unchanged.
+<code>pixi run test-lapack</code> runs the tests with every dense LU done by LAPACK,
+and <code>pixi run bench-lapack</code> runs the benchmarks with <code>-DUSE_LAPACK</code>.</p>
+<p>Or with fpm alone: <code>fpm build</code>, <code>fpm test</code>, <code>fpm run --example '*'</code>. To use
+it in another fpm project:</p>
+<div class="codehilite"><pre><code class="language-toml"><span class="p">[dependencies]</span>
+<span class="k">odepack</span> = { <span class="k">git</span> = <span class="s">"https://github.com/jacobwilliams/odepack.git"</span> }
+</code></pre></div>
+<h2 id="examples-and-tests">Examples and tests</h2>
+<ul>
+<li><a href="example">example/</a>: the nine demonstration programs of ODEPACK (one per
+  solver), using the solver types, and <code>robertson.f90</code>.</li>
+<li><a href="test">test/</a>: the examples of the original documentation, and tests that
+  check each solver type against the original calling sequence (bit for
+  bit), the Krylov solvers against exact solutions, several solvers at once
+  and in threads, and the bugs fixed. See <a href="test/README.md">test/README.md</a>.</li>
+<li><a href="compat">compat/</a>: the compatibility harness. It builds the original
+  ODEPACK sources from netlib (unmodified, plus a patch with the bug fixes)
+  and this library, runs the nine demos and 672 scenarios for the driver
+  logic and error paths with both, and compares the output byte for byte.
+  See <a href="compat/README.md">compat/README.md</a>.</li>
+<li><a href="bench">bench/</a>: the benchmarks. Stiff and nonstiff problems of several
+  kinds and sizes (Robertson, HIRES, Van der Pol, a stiff system with a full
+  Jacobian, the 1-D Brusselator with a banded Jacobian, and a 2-D
+  reaction-diffusion problem with the
+  sparse, banded and Krylov solvers), each timed over repeated integrations,
+  with the work done and a checksum of the result. <code>pixi run bench</code> writes
+  the results to <code>build/bench/results.csv</code>; <code>python bench/compare.py
+  BASE.csv NEW.csv</code> compares two such files (the speedup of each case, and
+  any change in the work done or the result). <code>pixi run bench-quick</code> runs
+  the smallest size of each problem only.</li>
+</ul>
+<p>The <code>lsoda_*</code> cases run the same problems with <code>lsoda_solver</code>, and
+  <a href="bench/scipy_lsoda.py">bench/scipy_lsoda.py</a> runs them with SciPy&rsquo;s
+  LSODA (<code>scipy.integrate.odeint</code>, or <code>solve_ivp</code> with <code>--interface
+  solve_ivp</code>), with vectorized NumPy right-hand sides and Jacobians;
+  <code>pixi run bench-scipy</code> runs both and compares them. The two take the
+  same steps (the same counts of steps and evaluations, and the same
+  result); on an Apple M1 (SciPy 1.18.1, <code>odeint</code>) the median times are:</p>
+<table>
+<thead>
+<tr>
+<th>case</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">SciPy (s)</th>
+<th style="text-align: right;">this library (s)</th>
+<th style="text-align: right;">speedup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>robertson</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3.2e-4</td>
+<td style="text-align: right;">4.0e-5</td>
+<td style="text-align: right;">8.1</td>
+</tr>
+<tr>
+<td>hires</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1.6e-3</td>
+<td style="text-align: right;">6.8e-5</td>
+<td style="text-align: right;">23.8</td>
+</tr>
+<tr>
+<td>vdp1000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.1e-3</td>
+<td style="text-align: right;">1.1e-4</td>
+<td style="text-align: right;">9.8</td>
+</tr>
+<tr>
+<td>dense</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">1.8e-3</td>
+<td style="text-align: right;">5.6e-4</td>
+<td style="text-align: right;">3.3</td>
+</tr>
+<tr>
+<td>dense</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">3.6e-3</td>
+<td style="text-align: right;">2.1e-3</td>
+<td style="text-align: right;">1.7</td>
+</tr>
+<tr>
+<td>dense</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">2.5e-2</td>
+<td style="text-align: right;">2.5e-2</td>
+<td style="text-align: right;">1.0</td>
+</tr>
+<tr>
+<td>bruss1d_band</td>
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">9.4e-3</td>
+<td style="text-align: right;">4.1e-3</td>
+<td style="text-align: right;">2.3</td>
+</tr>
+<tr>
+<td>diff2d_band</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">4.3e-3</td>
+<td style="text-align: right;">8.7e-4</td>
+<td style="text-align: right;">5.0</td>
+</tr>
+<tr>
+<td>diff2d_band</td>
+<td style="text-align: right;">2500</td>
+<td style="text-align: right;">3.9e-2</td>
+<td style="text-align: right;">2.2e-2</td>
+<td style="text-align: right;">1.8</td>
+</tr>
+</tbody>
+</table>
+<p>The difference is mostly the cost of calling the Python f and Jacobian
+  (on the small problems, nearly all of SciPy&rsquo;s time); as n grows, the
+  linear algebra takes over and the two converge. With <code>-DUSE_LAPACK
+  -DLAPACK_MIN_N=128</code> and Accelerate, dense(250) takes 1.45e-2 s (1.7x
+  faster than SciPy, whose LAPACK here is OpenBLAS); n = 50 and 100 are
+  faster with the bundled LINPACK.</p>
+<p><img alt="LSODA: this library vs SciPy" src="media/lsoda_vs_scipy.png"></p>
+<p>(<code>pixi run bench-plot</code> makes this plot from the results of <code>pixi run
+  bench-scipy</code>, in <code>build/bench/lsoda_vs_scipy.png</code>.)</p>
+<p><a href="bench/libsoda/libsoda_bench.cpp">bench/libsoda/libsoda_bench.cpp</a> runs
+  them with <a href="https://github.com/dilawar/libsoda-cxx">libsoda-cxx</a>, a C++
+  translation of LSODA; <code>pixi run bench-libsoda</code> fetches it (at a fixed
+  commit, into <code>build/libsoda-cxx</code>), builds it with <code>$CXX</code> (default <code>c++</code>)
+  <code>-O3</code>, and compares the two. libsoda-cxx has only the internal full
+  Jacobian, so the cases are those that use it: hires, vdp1000, and
+  <code>lsoda_robertson_fd</code> and <code>lsoda_dense_fd</code> (robertson and dense without
+  the user Jacobian). The two take the same steps; on an Apple M1 (Apple
+  clang 21, gfortran 16) the median times are:</p>
+<table>
+<thead>
+<tr>
+<th>case</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">libsoda-cxx (s)</th>
+<th style="text-align: right;">this library (s)</th>
+<th style="text-align: right;">speedup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>robertson_fd</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3.7e-5</td>
+<td style="text-align: right;">3.8e-5</td>
+<td style="text-align: right;">0.98</td>
+</tr>
+<tr>
+<td>hires</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">7.3e-5</td>
+<td style="text-align: right;">6.5e-5</td>
+<td style="text-align: right;">1.13</td>
+</tr>
+<tr>
+<td>vdp1000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.2e-4</td>
+<td style="text-align: right;">1.1e-4</td>
+<td style="text-align: right;">1.04</td>
+</tr>
+<tr>
+<td>dense_fd</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">1.1e-3</td>
+<td style="text-align: right;">9.7e-4</td>
+<td style="text-align: right;">1.14</td>
+</tr>
+<tr>
+<td>dense_fd</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">6.0e-3</td>
+<td style="text-align: right;">4.4e-3</td>
+<td style="text-align: right;">1.34</td>
+</tr>
+<tr>
+<td>dense_fd</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">8.9e-2</td>
+<td style="text-align: right;">6.7e-2</td>
+<td style="text-align: right;">1.33</td>
+</tr>
+</tbody>
+</table>
+<p>On the small problems the two are the same, within the noise of the
+  measurement; on the larger ones, the linear algebra here (column-major
+  LINPACK) is faster than that of libsoda-cxx (a <code>vector</code> of <code>vector</code>s).</p>
+<h2 id="the-original-calling-sequences">The original calling sequences</h2>
+<p>The nine drivers with their original calling sequences (<code>DLSODE(F, NEQ, Y,
+T, TOUT, ...)</code>, with <code>RWORK</code>, <code>IWORK</code> and <code>ISTATE</code>) are kept in the module
+<code>odepack_legacy</code>, for the compatibility harness and for existing code. They give
+the same results as the original. Unlike the original, they keep their
+state in a solver object instead of COMMON blocks, and they never stop the
+program. The plain routines (<code>dlsode</code>, &hellip;) share one built-in solver, as
+the original shared its COMMON blocks; the same routines as type-bound
+procedures of your own <code>odepack_solver</code> objects (<code>call s%dlsode(...)</code>) are
+independent, and thread-safe. Their documentation is that of ODEPACK, in the
+sources (<a href="src/odepack_dlsode.f90">src/odepack_dlsode.f90</a>, &hellip;).</p>
+<h2 id="documentation">Documentation</h2>
+<ul>
+<li>The API documentation is generated with
+  <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>, from the FORD project file
+  <code>ford.md</code>: <code>pixi run doc</code> (which builds fdoc from source the first time,
+  into <code>build/fdoc</code>). CI publishes it to the <code>gh-pages</code> branch:
+  <a href="https://jacobwilliams.github.io/odepack/">https://jacobwilliams.github.io/odepack/</a>.</li>
+<li><a href="docs/MODERNIZATION.md">docs/MODERNIZATION.md</a>: how the code was modernized, phase by
+  phase, the design of the new interface, and the bugs found and fixed.</li>
+</ul>
+<h2 id="history-and-credits">History and credits</h2>
+<p>ODEPACK was written by Alan C. Hindmarsh at Lawrence Livermore National
+Laboratory, several of the solvers jointly with others: LSODES with A. H.
+Sherman, LSODA and LSODAR with L. R. Petzold, LSODPK and LSODKR with P. N.
+Brown, LSODI with J. F. Painter, LSOIBT with C. S. Kenney, and LSODIS with
+S. Balsdon. The double precision version from
+<a href="https://netlib.org/odepack/">netlib</a> is the starting point here. A first
+conversion to free-form Fortran was done with the plusFORT/spag tools, which
+the plusFORT team kindly made available for the evaluation. The
+modernization since then (modules, the solver state in a derived type, the
+new interface, the compatibility harness) is described in
+<a href="docs/MODERNIZATION.md">docs/MODERNIZATION.md</a>.</p>
+<p>Reference: A. C. Hindmarsh, &ldquo;ODEPACK, A Systematized Collection of ODE
+Solvers,&rdquo; in Scientific Computing, R. S. Stepleman et al. (eds.),
+North-Holland, Amsterdam, 1983 (vol. 1 of IMACS Transactions on Scientific
+Computation), pp. 55-64.</p>
+<h2 id="license">License</h2>
+<p>ODEPACK has been declared to be in the public domain; see
+<a href="LICENSE">LICENSE</a>.</p>
+<h2 id="other-adams-type-solvers">Other Adams-type solvers</h2>
+<ul>
+<li><a href="https://github.com/jacobwilliams/fvode">FVODE</a></li>
+<li><a href="https://github.com/jacobwilliams/ddeabm">DDEABM</a></li>
+</ul>
+<h2 id="appendix-the-original-description-of-odepack">Appendix: the original description of ODEPACK</h2>
+<p>The description below is that of the original Fortran 77 package (with a
+few notes from the first conversion). Its usage documentation applies to
+the original calling sequences (<code>odepack_legacy</code>); its installation notes (part
+III: the matrix routines, the message package, the non-standard code) no
+longer apply to this version.</p>
+<h3 id="brief-description-of-odepack-a-systematized-collection-of-ode-solvers-double-precision-version">Brief Description of ODEPACK - A Systematized Collection of ODE Solvers (Double Precision Version)</h3>
+<div class="codehilite"><pre><code class="language-text">Alan C. Hindmarsh
+Center for Applied Scientific Computing, L-561
+Lawrence Livermore National Laboratory
+Livermore, CA 94551, U.S.A.
+
+20 June 2001
+</code></pre></div>
+<p>Work performed under the auspices of the U.S. Department of Energy
+by the Lawrence Livermore National Laboratory under contract
+No. W-7405-Eng-48, and supported (formerly) by the DOE Office of
+Energy Research, Applied Mathematical Sciences Research Program.</p>
+<hr>
+<p>ODEPACK is a collection of Fortran solvers for the initial value
+problem for ordinary differential equation systems.  It consists of nine
+solvers, namely a basic solver called LSODE and eight variants of it &ndash;
+LSODES, LSODA, LSODAR, LSODPK, LSODKR, LSODI, LSOIBT, and LSODIS.
+The collection is suitable for both stiff and nonstiff systems.  It
+includes solvers for systems given in explicit form, dy/dt = f(t,y),
+and also solvers for systems given in linearly implicit form,
+A(t,y) dy/dt = g(t,y).  Two of the solvers use general sparse matrix
+solvers for the linear systems that arise.  Two others use iterative
+(preconditioned Krylov) methods instead of direct methods for these
+linear systems.  The most recent addition is LSODIS, which solves
+implicit problems with general sparse treatment of all matrices involved.</p>
+<p>The ODEPACK solvers are written in standard Fortran 77, with a few
+exceptions, and with minimal machine dependencies.  There are separate
+double and single precision versions of ODEPACK.  The actual solver
+names are those given above with a prefix of D- or S- for the double
+or single precision version, respectively, i.e. DLSODE/SLSODE, etc.
+Each solver consists of a main driver subroutine having the same name
+as the solver and some number of subordinate routines.  For each
+solver, there is also a demonstration program, which solves one or two
+simple problems in a somewhat self-checking manner.</p>
+<p>Recently, the ODEPACK solvers were upgraded to improve their
+portability in numerous ways.  Among the improvements are (a) renaming
+of routines and Common blocks to distinguish double and single
+precision versions, (b) use of generic intrinsic function names, (c)
+elimination of the Block Data subprogram, (d) use of a portable
+routine to set the unit roundoff, and (e) passing of quoted strings to
+the error message handler.  In addition, the prologue and internal
+comments were reformatted, and use mixed upper/lower case.  Numerous
+minor corrections and improvements were also made.</p>
+<p>The above upgrade operations were applied to LSODE earlier than they
+were to the rest of ODEPACK, and the two upgrades were done somewhat
+independently.  As a result, some differences will be apparent in the
+source files of LSODE and the other solvers &ndash; primarily in the
+formatting of the comment line prologue of the main driver routine.
+In Subroutines DLSODE/SLSODE and their subordinate routines, the
+prologue was written in &ldquo;SLATEC format&rdquo;, while for the other solvers a
+more relaxed style was used.  The differences are entirely cosmetic,
+however, and do not affect performance.</p>
+<p>Documentation on the usage of each solver is provided in the
+initial block of comment lines in the source file, which (in most
+cases) includes a simple example.  A demonstration program (in
+separate double/single precision versions) is also available.</p>
+<p>What follows is a summary of the capabilities of ODEPACK, comments
+about usage documentation, and notes about installing the collection.
+For additional documentation on ODEPACK, see also the papers [1], [2]
+(for LSODE), and [3] (for LSODPK and LSODKR), and in the references
+cited there.  (However, the document [2] does not reflect the upgrade
+operations described above.)</p>
+<h3 id="references">References:</h3>
+<ol>
+<li>
+<p>A. C. Hindmarsh, &ldquo;<a href="https://computation.llnl.gov/casc/nsde/pubs/u88007.pdf">ODEPACK, A Systematized Collection of ODE Solvers</a>,&rdquo;
+     in Scientific Computing, R. S. Stepleman et al. (eds.), North-Holland,
+     Amsterdam, 1983 (vol. 1 of IMACS Transactions on Scientific Computation),
+     pp. 55-64.</p>
+</li>
+<li>
+<p>K. Radhakrishnan and A. C. Hindmarsh, &ldquo;<a href="https://computation.llnl.gov/casc/nsde/pubs/u113855.pdf">Description and Use of LSODE,
+     the Livermore Solver for Ordinary Differential Equations</a>,&rdquo; LLNL
+     report UCRL-ID-113855, December 1993.</p>
+</li>
+<li>
+<p>P. N. Brown and A. C. Hindmarsh, &ldquo;<a href="https://computation.llnl.gov/casc/nsde/pubs/u95088.pdf">Reduced Storage Matrix Methods
+     in Stiff ODE Systems</a>,&rdquo; J. Appl. Math. &amp; Comp., 31 (1989), pp.40-91.</p>
+</li>
+</ol>
+<hr>
+<h3 id="i-summary-of-the-odepack-solvers">I. Summary of the ODEPACK Solvers</h3>
+<h4 id="a-solvers-for-explicitly-given-systems">A. Solvers for explicitly given systems.</h4>
+<p>For each of the following solvers, it is assumed that the ODEs are
+given explicitly, so that the system can be written in the form
+dy/dt = f(t,y), where y is the vector of dependent variables, and t is
+the independent variable.</p>
+<ol>
+<li>
+<p>LSODE (Livermore Solver for Ordinary Differential Equations) is the
+   basic solver of the collection.  It solves stiff and nonstiff systems
+   of the form dy/dt = f.  In the stiff case, it treats the Jacobian
+   matrix df/dy as either a dense (full) or a banded matrix, and as either
+   user-supplied or internally approximated by difference quotients.
+   It uses Adams methods (predictor-corrector) in the nonstiff case,
+   and Backward Differentiation Formula (BDF) methods (the Gear methods)
+   in the stiff case.  The linear systems that arise are solved by direct
+   methods (LU factor/solve).  LSODE supersedes the older GEAR and GEARB
+   packages, and reflects a complete redesign of the user interface
+   and internal organization, with some algorithmic improvements.</p>
+</li>
+<li>
+<p>LSODES, written jointly with A. H. Sherman, solves systems dy/dt = f
+   and in the stiff case treats the Jacobian matrix in general sparse
+   form.  It determines the sparsity structure on its own, or optionally
+   accepts this information from the user.  It then uses parts of the
+   Yale Sparse Matrix Package (YSMP) to solve the linear systems that
+   arise, by a sparse (direct) LU factorization/backsolve method.
+   LSODES supersedes, and improves upon, the older GEARS package.</p>
+</li>
+<li>
+<p>LSODA, written jointly with L. R. Petzold, solves systems dy/dt = f
+   with a dense or banded Jacobian when the problem is stiff, but it
+   automatically selects between nonstiff (Adams) and stiff (BDF)
+   methods.  It uses the nonstiff method initially, and dynamically
+   monitors data in order to decide which method to use.</p>
+</li>
+<li>
+<p>LSODAR, also written jointly with L. R. Petzold, is a variant of
+   LSODA with a rootfinding capability added.  Thus it solves problems
+   dy/dt = f with dense or banded Jacobian and automatic method
+   selection, and at the same time, it finds the roots of any of a
+   set of given functions of the form g(t,y).  This is often useful
+   for finding stop conditions, or for finding points at which a switch
+   is to be made in the function f.</p>
+</li>
+<li>
+<p>LSODPK, written jointly with Peter N. Brown, is a variant of LSODE
+   in which the direct solvers for the linear systems have been replaced
+   by a selection of four preconditioned Krylov (iterative) solvers.
+   The user must supply a pair of routine to evaluate, preprocess, and
+   solve the (left and/or right) preconditioner matrices.  LSODPK also
+   includes an option for a user-supplied linear system solver to be used
+   without Krylov iteration.</p>
+</li>
+<li>
+<p>LSODKR is a variant of LSODPK with the addition of the same
+   rootfinding capability as in LSODAR, and also of automatic switching
+   between functional and Newton iteration.  The nonlinear iteration
+   method-switching differs from the method-switching in LSODA and LSODAR,
+   but provides similar savings by using the cheaper method in the non-stiff
+   regions of the problem.  LSODKR also improves on the Krylov methods in
+   LSODPK by offering the option to save and reuse the approximate Jacobian
+   data underlying the preconditioner.</p>
+</li>
+</ol>
+<h4 id="b-solvers-for-linearly-implicit-systems">B. Solvers for linearly implicit systems.</h4>
+<p>The following solvers treat systems in the linearly implicit form
+A(t,y) dy/dt = g(t,y), A = a square matrix, i.e. with the derivative
+dy/dt implicit, but linearly so.  These solvers allow A to be
+singular, in which case the system is a differential-algebraic
+equation (DAE) system.  In that case, the user must be very careful
+to supply a well-posed problem with consistent initial conditions.</p>
+<ol>
+<li>
+<p>LSODI, written jointly with J. F. Painter, solves linearly implicit
+   systems in which the matrices involved (A, dg/dy, and d(A dy/dt)/dy)
+   are all assumed to be either dense or banded.  LSODI supersedes the
+   older GEARIB solver and improves upon it in numerous ways.</p>
+</li>
+<li>
+<p>LSOIBT, written jointly with C. S. Kenney, solves linearly implicit
+   systems in which the matrices involved are all assumed to be
+   block-tridiagonal.  Linear systems are solved by the LU method.</p>
+</li>
+<li>
+<p>LSODIS, written jointly with S. Balsdon, solves linearly implicit
+   systems in which the matrices involved are all assumed to be sparse.
+   Like LSODES, LSODIS either determines the sparsity structure or
+   accepts it from the user, and uses parts of the Yale Sparse Matrix
+   Package to solve the linear systems that arise, by a direct method.</p>
+</li>
+</ol>
+<hr>
+<h3 id="ii-usage-documentation">II. Usage Documentation</h3>
+<p>Each of the solvers in the ODEPACK collection is headed by a
+user-callable driver subroutine, with the same name as the solver
+(DLSODE, etc.).  The call sequence of the driver routine includes the
+names of one or more user-supplied subroutines that define the ODE
+system, and various other problem and solution parameters.  Complete
+user documentation is given in the initial block of comment lines
+(the prologue) in the driver routine.  In each case, this prologue is
+organized as follows:</p>
+<ul>
+<li>Summary of Usage (short, for standard modes of use)</li>
+<li>Example Problem, with code and output (except for LSODPK and LSODKR)</li>
+<li>Full Description of User Interface, further divided as follows:
+<ol>
+<li>Call sequence description (including optional inputs/outputs)</li>
+<li>Optionally callable routines</li>
+<li>Descriptions of internal Common blocks</li>
+<li>Optionally user-replaceable routines</li>
+</ol>
+</li>
+<li>Revision History, showing date written and dates of revisions</li>
+<li>Other Routines, a list of all subordinate routines for the solver</li>
+</ul>
+<p>First-time users should read only the Summary of Usage and look at the
+the Example Problem (or demonstration program), then later refer to the
+Full Description if and when more details or nonstandard options are needed.</p>
+<hr>
+<h3 id="iii-installation-notes">III. Installation Notes</h3>
+<h5 id="use-of-supplied-matrix-procedures">Use of supplied matrix procedures</h5>
+<p>THe src/M_matrix/ directory  includes modified versions of routines from the
+LINPACK and BLAS collections that are needed by the solvers (and by two
+of the demonstration programs), for the solution of dense and banded
+linear systems and associated basic linear algebra operations.
+These routine are:</p>
+<div class="codehilite"><pre><code>   _From LINPACK_ :  DGEFA, DGESL, DGBFA, DGBSL
+   _From the BLAS_: DAXPY, DCOPY, DDOT, DSCAL, DNRM2, IDAMAX
+</code></pre></div>
+<p>If your computer system already has these routines, and especially if it
+has machine-optimized versions, the copies provided in the M_module
+module should probably not be called by your program if high performance
+is required.</p>
+<h5 id="the-message-package">The message package</h5>
+<p>The second auxiliary source file directory M_da1/ includes a set of five
+routines &ndash; XERRWD, XSETUN, XSETF, IXSAV, IUMACH &ndash; which handle error
+messages from the solvers.</p>
+<p>These routines are slated for elimination and replacement with a
+more intuitive interface.</p>
+<p>This set is in fact a reduced version (sufficient for the needs of
+ODEPACK) of a much larger error handling package from the SLATEC Library.
+If your computer system already has the full SLATEC error handler, the
+version provided here can be ignored.  If the reduced version is used,
+its machine-dependent features should be checked first; see comments in
+Subroutine XERRWD.</p>
+<h5 id="non-standard-code">Non-standard code</h5>
+<ol>
+<li>ODEPACK contains a few instances where the Fortran Standard is violated:</li>
+</ol>
+<p>(a) In various places in the LSODES and LSODIS solvers, a call to a
+   subroutine has a subscripted real array as an argument where the
+   subroutine called expects an integer array.  Calls of this form
+   occur in Subroutine DLSODES (to DSTODE), in DIPREP (to DPREP),
+   in Subroutine DLSODIS (to DSTODI), and in DIPREPI (to DPREPI).
+   Another such call occurs in the DLSODES demonstration program,
+   from the main program to Subroutine SSOUT.</p>
+<p>This is done in order
+   to use work space in an efficient manner, as the same space is
+   sometimes used for real work space and sometimes for integer work
+   space.  If your compiler does not accept this feature, one possible
+   way to get the desired result is to compile the called routines
+   and calling routines in separate jobs, and then combine the binary
+   modules in an appropriate manner.</p>
+<p>If this procedure is still not
+   acceptable under your system, it will be necessary to radically
+   alter the structure of the array RWORK within the LSODES or LSODIS
+   solver package.  (See also Note 5 below.)</p>
+<p>(b) Each ODEPACK solver treats the arguments NEQ, Y, RTOL, and ATOL
+   as arrays, even though the length may be only 1.  Moreover,
+   except for Y, the usage instructions say that these arguments
+   may be either arrays or scalars.  If your system does not allow
+   such a mismatch, then the documentation of these arguments
+   should be changed accordingly.</p>
+<ol>
+<li>For maximum storage economy, the LSODES and LSODIS solvers make use
+of the real to integer wordlength ratio.  This is assumed to be an
+integer L such that if a real array R and an integer array M occupy
+the same space in memory, R(1) having the same bit address as M(1),
+then R(I) has the same address as M((I-1)*L+1).  This ratio L is
+usually 2 for double precision, and this is the value used in the
+double precision version supplied.  If this value is incorrect, it
+needs to be changed in two places:</li>
+</ol>
+<p>(a) The integer LENRAT is DATA-loaded in Subroutines DLSODES and
+      DLSODIS to this ratio, shortly below the prologue.</p>
+<p>(b) The integer LRATIO is DATA-loaded in Subroutine CDRV to this
+      ratio, shortly below the prologue of that routine.</p>
+<p>(See comments in both places.)  If the ratio is not an integer, use
+the greatest integer not exceeding the ratio.</p>
+<ol>
+<li>
+<p>For installation of ODEPACK on a Cray computer, the source files
+supplied include compiler directives for the CFT compiler.  These have
+the form CDIR$ IVDEP and occur prior to certain loops that involve
+subscript shifts (and would otherwise not be vectorized).  These
+directives are (or should be) treated as comments by any other compiler.</p>
+</li>
+<li>
+<p>On first obtaining ODEPACK, the demonstration programs should be
+compiled and executed prior to any other use of the solvers.  In most
+cases, these exercise all of the major method options in each solver,
+and are self-checking.  (In the case of LSODPK and LSODKR, the
+demonstration programs are not self-checking, and for LSODKR only one
+major method option is used.)  In any case, the output can be compared
+with the sample output supplied, which was generated from the double
+precision version of ODEPACK on a 32-bit computer.  When comparing your
+output with that supplied, differences of 10-20% in the final values of
+the various statistical counters can be attributed to differences in
+the roundoff properties of different computer systems.</p>
+</li>
+<li>
+<p>If some subset of the whole ODEPACK collection is desired, without
+unneeded routines, the appropriate routines must be extracted
+accordingly.  The following lists give the routines needed for the
+double precision version of each solver.</p>
+<p>The DLSODE solver consists of the routines
+  DLSODE, DINTDY, DSTODE, DCFODE, DPREPJ, DSOLSY, DEWSET, DVNORM, DSRCOM,
+  DGEFA, DGESL, DGBFA, DGBSL, DAXPY, DSCAL, DDOT, IDAMAX,
+  XERRWD, XSETUN, XSETF, IXSAV, IUMACH</p>
+<p>The DLSODES solver consists of the routines
+  DLSODES, DIPREP, DPREP, JGROUP, ADJLR, CNTNZU, DINTDY, DSTODE, DCFODE,
+  DPRJS, DSOLSS, DEWSET, DVNORM, DSRCMS,
+  ODRV, MD, MDI, MDM, MDP, MDU, SRO,
+  CDRV, NROC, NSFC, NNFC, NNSC, NNTC,
+  XERRWD, XSETUN, XSETF, IXSAV, IUMACH</p>
+<p>The DLSODA solver consists of the routines
+  DLSODA, DINTDY, DSTODA, DCFODE, DPRJA, DSOLSY, DEWSET,
+  DMNORM, DFNORM, DBNORM, DSRCMA,
+  DGEFA, DGESL, DGBFA, DGBSL, DAXPY, DSCAL, DDOT, IDAMAX,
+  XERRWD, XSETUN, XSETF, IXSAV, IUMACH</p>
+<p>The DLSODAR solver consists of the routines
+  DLSODAR, DRCHEK, DROOTS, DINTDY, DSTODA, DCFODE, DPRJA, DSOLSY, DEWSET,
+  DMNORM, DFNORM, DBNORM, DSRCAR,
+  DGEFA, DGESL, DGBFA, DGBSL, DAXPY, DSCAL, DDOT, DCOPY, IDAMAX,
+  XERRWD, XSETUN, XSETF, IXSAV, IUMACH</p>
+<p>The DLSODPK solver consists of the routines
+  DLSODPK, DINTDY, DEWSET, DVNORM, DSTODPK, DCFODE, DPKSET, DSOLPK,
+  DSPIOM, DATV, DORTHOG, DHEFA, DHESL, DSPIGMR, DHEQR, DHELS,
+  DPCG, DPCGS, DATP, DUSOL, DSRCPK,
+  DAXPY, DSCAL, DCOPY, DDOT, DNRM2, IDAMAX,
+  XERRWD, XSETUN, XSETF, IXSAV, IUMACH</p>
+<p>The DLSODKR solver consists of the routines
+  DLSODKR, DRCHEK, DROOTS, DLHIN, DINTDY, DEWSET, DVNORM, DSTOKA,
+  DCFODE, DSETPK, DSOLPK, DSPIOM, DATV, DORTHOG, DHEFA, DHESL, DSPIGMR,
+  DHEQR, DHELS, DPCG, DPCGS, DATP, DUSOL, DSRCKR,
+  DAXPY, DSCAL, DCOPY, DDOT, DNRM2, IDAMAX,
+  XERRWD, XSETUN, XSETF, IXSAV, IUMACH</p>
+<p>The DLSODI solver consists of the routines
+  DLSODI, DAINVG, DINTDY, DSTODI, DCFODE, DPREPJI, DSOLSY, DEWSET,
+  DVNORM, DSRCOM,
+  DGEFA, DGESL, DGBFA, DGBSL, DAXPY, DSCAL, DDOT, IDAMAX,
+  XERRWD, XSETUN, XSETF, IXSAV, IUMACH</p>
+<p>The DLSOIBT solver consists of the routines
+  DLSOIBT, DAIGBT, DINTDY, DSTODI, DCFODE, DPJIBT, DSLSBT, DEWSET,
+  DVNORM, DSRCOM, DDECBT, DSOLBT,
+  DGEFA, DGESL, DAXPY, DSCAL, DDOT, IDAMAX,
+  XERRWD, XSETUN, XSETF, IXSAV, IUMACH</p>
+<p>The DLSODIS solver consists of the routines
+  DLSODIS, DAINVGS, DIPREPI, DPREPI, JGROUP, ADJLR, CNTNZU, DINTDY,
+  DSTODI, DCFODE, DPRJIS, DSOLSS, DEWSET, DVNORM, DSRCMS,
+  ODRV, MD, MDI, MDM, MDP, MDU, SRO,
+  CDRV, NROC, NSFC, NNFC, NNSC, NNTC,
+  XERRWD, XSETUN, XSETF, IXSAV, IUMACH</p>
+</li>
+</ol>
+</div>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

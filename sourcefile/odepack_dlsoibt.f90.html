@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack_dlsoibt.f90 &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a class="here" href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4><a href="../lists/files.html">Source Files</a></h4><ul data-list="files"></ul>
+<h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<h1><span class="kind">file</span>odepack_dlsoibt.f90</h1>
+<h2 id="contents">Contents</h2>
+<div class="item" id="module-odepack_dlsoibt"><h3><a href="../module/odepack_dlsoibt.html">odepack_dlsoibt</a><span class="attr attr-private">private</span></h3>
+<p>DLSODI with block tridiagonal matrices
+(the driver, with its original calling sequence; the solver state is its
+first argument).</p>
+</div>
+<h2 id="files-this-one-depends-on">Files this one depends on</h2>
+<div class="graph"><svg width="1526pt" height="436pt"
+ viewBox="0 0 1526 436" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 431.9)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_dlsoibt.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="1388.3" y="-201.5" width="130" height="21.6"/><text x="1453.3" y="-186">odepack_dlsoibt.f90</text></a><a href="../sourcefile/odepack_kinds.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="0" y="-200.5" width="127.1" height="21.6"/><text x="63.6" y="-185">odepack_kinds.F90</text></a><path d="M911.9,-419.7C842.1,-409.6 823.4,-411.9 753.3,-419.7"/><a href="../sourcefile/odepack_interfaces.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="501.7" y="-277.5" width="148.8" height="21.6"/><text x="576.1" y="-262">odepack_interfaces.f90</text></a><path d="M1444,-202.3C1408.3,-251 1261.3,-436.1 1099.8,-419.7"/><path d="M1097.8,-419.7C1004.2,-426 774.4,-357.5 686.5,-324.7 656.1,-313.3 623.5,-295.2 601.8,-282.2"/><polygon fill="#8a93a5" points="603.2,-280.2 595.9,-278.6 600.7,-284.4"/><a href="../sourcefile/odepack_linalg.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="512.6" y="-84.5" width="127.1" height="21.6"/><text x="576.1" y="-69">odepack_linalg.F90</text></a><path d="M751.3,-35.7C727.9,-36.9 671.4,-49.9 629,-60.4"/><polygon fill="#8a93a5" points="628.7,-58 622.5,-62.1 629.9,-62.7"/><a href="../sourcefile/odepack_sparse.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="686.5" y="-315.5" width="131.5" height="21.6"/><text x="752.3" y="-300">odepack_sparse.f90</text></a><path d="M1097.8,-419.7C1016.5,-411.5 994.7,-432.2 913.9,-419.7"/><path d="M911.9,-419.7C879.5,-414.7 805.8,-351.9 771.5,-321.3"/><polygon fill="#8a93a5" points="773.5,-319.8 766.7,-317 770.3,-323.5"/><a href="../sourcefile/odepack_state.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="345.1" y="-200.5" width="120.6" height="21.6"/><text x="405.4" y="-185">odepack_state.f90</text></a><path d="M911.9,-419.7C722.5,-390.4 661.5,-392.6 501.7,-286.7 468.1,-264.4 436.9,-228.7 419.9,-207.4"/><polygon fill="#8a93a5" points="421.9,-206 415.6,-202 418,-209"/><a href="../sourcefile/odepack_norms.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="511.8" y="-44.5" width="128.6" height="21.6"/><text x="576.1" y="-29">odepack_norms.f90</text></a><path d="M1401.4,-178.9C1369.4,-171.4 1327.2,-161.3 1290,-151.7"/><path d="M1288,-151.7C1230.4,-136.9 1244.6,-84 1189.8,-60.7 1011,15.4 947.4,-25.8 753.3,-35.7"/><path d="M751.3,-35.7C717.7,-38.9 680.3,-38.9 648.8,-37.9"/><polygon fill="#8a93a5" points="649.1,-35.5 642.1,-37.7 649,-40.4"/><a href="../sourcefile/odepack_core.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="854" y="-237.5" width="117.8" height="21.6"/><text x="912.9" y="-222">odepack_core.f90</text></a><path d="M1288,-151.7C1161.1,-117.3 1006.1,-181.4 942.8,-211.9"/><polygon fill="#8a93a5" points="941.8,-209.6 936.6,-214.9 944,-214"/><a href="../sourcefile/odepack_dlsodi.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1225.8" y="-201.5" width="126.4" height="21.6"/><text x="1289" y="-186">odepack_dlsodi.f90</text></a><path d="M1387.7,-190.7C1378.9,-190.7 1369.9,-190.7 1361,-190.7"/><polygon fill="#8a93a5" points="1361.1,-188.3 1354.1,-190.7 1361.1,-193.2"/><path d="M404.4,-381.7C330.1,-384.6 303.2,-415.7 237.1,-381.7"/><path d="M235.1,-381.7C156.3,-341.2 97.1,-247.8 74.5,-208.1"/><polygon fill="#8a93a5" points="76.8,-207.2 71.2,-202.3 72.5,-209.6"/><path d="M538.1,-255.5C526.3,-251.5 513.3,-246.8 501.7,-241.7 477.2,-230.9 450.5,-216.1 431.6,-205"/><polygon fill="#8a93a5" points="433.1,-203.1 425.9,-201.6 430.6,-207.3"/><a href="../sourcefile/odepack_callbacks.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="163.1" y="-200.5" width="145.9" height="21.6"/><text x="236.1" y="-185">odepack_callbacks.f90</text></a><path d="M562.5,-278C529.9,-306.7 442.9,-380.3 406.4,-381.7"/><path d="M404.4,-381.7C313.1,-385.2 260.2,-258 243.2,-208.8"/><polygon fill="#8a93a5" points="245.5,-208.1 241,-202.2 240.9,-209.7"/><path d="M537.7,-84.9C503.8,-94.5 452.2,-107.5 406.4,-112.7"/><path d="M724.9,-316C656,-344.9 471.6,-419.8 406.4,-419.7"/><path d="M404.4,-419.7C328.2,-416.5 304.9,-416.6 237.1,-381.7"/><path d="M392.2,-178.7C365.7,-156 300.1,-106.5 237.1,-112.7"/><path d="M344.9,-189.7C336.2,-189.7 327,-189.7 317.9,-189.7"/><polygon fill="#8a93a5" points="318.1,-187.3 311.1,-189.7 318.1,-192.2"/><path d="M526.3,-44.9C517.9,-47.4 509.5,-50.3 501.7,-53.7 456,-73.6 455.9,-107 406.4,-112.7"/><path d="M751.3,-149.7C705,-128.6 509.8,-100.9 406.4,-112.7"/><path d="M880.5,-237.9C848.9,-248.4 798.4,-262.8 753.3,-265.7"/><path d="M751.3,-265.7C721.3,-267.6 688.5,-268.2 659.4,-268.2"/><polygon fill="#8a93a5" points="659.4,-265.7 652.4,-268.2 659.4,-270.6"/><path d="M751.3,-149.7C723.4,-137 713.5,-140.4 686.5,-125.7 669,-116.1 668.2,-108 650.5,-98.7 642.7,-94.6 634,-90.9 625.5,-87.7"/><polygon fill="#8a93a5" points="626.6,-85.5 619.1,-85.5 624.9,-90.1"/><path d="M882,-237.9C872.8,-241.8 862.8,-246.5 854,-251.7 836.6,-262 835.7,-269.7 818,-279.7 811,-283.7 803.3,-287.3 795.6,-290.4"/><polygon fill="#8a93a5" points="795.1,-288 789.5,-292.9 796.9,-292.6"/><path d="M853.9,-226.1C823.8,-226 786.6,-226.3 753.3,-227.7"/><path d="M896.7,-215.5C878.7,-202.7 847.4,-181.8 818,-168.7 790.6,-156.5 780.6,-162.2 753.3,-149.7"/><path d="M751.3,-149.7C723.4,-137 709.4,-146.2 686.5,-125.7 659.9,-101.8 678.2,-76.4 650.5,-53.7 648.4,-51.9 646.1,-50.3 643.7,-48.9"/><polygon fill="#8a93a5" points="644.9,-46.8 637.6,-45.6 642.6,-51.1"/><a href="../sourcefile/odepack_krylov.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="689.1" y="-199.5" width="126.4" height="21.6"/><text x="752.3" y="-184">odepack_krylov.f90</text></a><path d="M864.7,-215.4C847.1,-211.2 826.9,-206.3 808.5,-201.9"/><polygon fill="#8a93a5" points="809.1,-199.6 801.7,-200.3 808,-204.3"/><path d="M1097.8,-265.7C935.6,-308.2 920.7,-409.8 753.3,-419.7"/><path d="M751.3,-419.7C598.6,-433.8 559.5,-426.2 406.4,-419.7"/><path d="M911.9,-265.7C841.4,-265.8 823.6,-261.3 753.3,-265.7"/><path d="M751.3,-73.7C717.5,-71.8 679.9,-71.6 648.4,-71.9"/><polygon fill="#8a93a5" points="648.5,-69.4 641.6,-72 648.6,-74.3"/><path d="M911.9,-265.7C868.8,-265.8 820.9,-279.5 789.1,-290.7"/><polygon fill="#8a93a5" points="788.6,-288.3 782.8,-292.9 790.3,-292.9"/><path d="M1097.8,-265.7C1018.7,-286.4 995.6,-265.6 913.9,-265.7"/><path d="M911.9,-265.7C839.4,-265.8 825.8,-226.8 753.3,-227.7"/><path d="M1247.7,-179.5C1239.8,-176 1232.1,-171.5 1225.8,-165.7 1199.3,-141.1 1220.1,-112.5 1189.8,-92.7 1108.5,-39.7 850.2,-79.2 753.3,-73.7"/><path d="M751.3,-73.7C727.3,-72.7 668.8,-58.4 626.2,-47.1"/><polygon fill="#8a93a5" points="627.1,-44.8 619.7,-45.4 625.8,-49.5"/><path d="M1265.2,-202C1230.4,-218.6 1161.6,-249.5 1099.8,-265.7"/><path d="M1097.8,-265.7C1071.7,-272.6 1002.4,-254.2 956.8,-240.4"/><polygon fill="#8a93a5" points="957.7,-238.2 950.2,-238.4 956.2,-242.8"/><a href="../sourcefile/odepack_driver_common.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1007.8" y="-123.5" width="182" height="21.6"/><text x="1098.8" y="-108">odepack_driver_common.f90</text></a><path d="M1259.8,-179.5C1249.2,-175.2 1236.9,-170.3 1225.8,-165.7 1194.6,-152.9 1159.1,-137.9 1133.8,-127.2"/><polygon fill="#8a93a5" points="1135.1,-125.1 1127.7,-124.6 1133.2,-129.6"/><path d="M162.8,-189.7C153.9,-189.7 144.8,-189.7 136,-189.7"/><polygon fill="#8a93a5" points="136.1,-187.3 129.1,-189.7 136.1,-192.2"/><path d="M711.6,-177.4C676.5,-168.1 623.9,-155.6 577.1,-150.7"/><path d="M575.1,-150.7C498.7,-142.7 482.8,-104 406.4,-112.7"/><path d="M726.3,-199.9C695.8,-213.6 643.9,-236.8 610.1,-251.9"/><polygon fill="#8a93a5" points="609.1,-249.7 603.7,-254.8 611.1,-254.2"/><path d="M716.1,-177.4C706.2,-173.7 695.7,-169.1 686.5,-163.7 676.9,-158.1 625.4,-114.8 596.7,-90.4"/><polygon fill="#8a93a5" points="598.3,-88.5 591.4,-85.9 595.1,-92.3"/><path d="M575.1,-150.7C527.1,-145.7 472.9,-162.3 439.2,-175.4"/><polygon fill="#8a93a5" points="438.5,-173 432.9,-177.9 440.3,-177.6"/><path d="M706.6,-177.5C699.2,-174.1 692.1,-169.6 686.5,-163.7 651.1,-126.4 687.8,-89.2 650.5,-53.7 649,-52.2 647.3,-50.8 645.5,-49.5"/><polygon fill="#8a93a5" points="646.8,-47.4 639.5,-45.8 644.2,-51.6"/><path d="M1060.3,-101.5C984,-79.3 804.9,-30.6 650.5,-13.7 584.8,-6.5 562.6,12.2 501.7,-13.7 445.5,-37.6 467.1,-105.9 406.4,-112.7"/><path d="M404.4,-112.7C330.4,-120.4 311.1,-105.4 237.1,-112.7"/><path d="M235.1,-112.7C177.9,-118.3 118.4,-152.9 87,-173.8"/><polygon fill="#8a93a5" points="85.7,-171.7 81.3,-177.7 88.5,-175.8"/><path d="M911.9,-149.7C863.2,-157.4 863,-188.5 818,-208.7 790.7,-221 783.2,-226.4 753.3,-227.7"/><path d="M751.3,-227.7C652.5,-231.9 538.7,-215.1 469.7,-202.5"/><polygon fill="#8a93a5" points="470.3,-200.1 463,-201.3 469.4,-205"/><path d="M1047.3,-124C1010.4,-131.9 959.2,-142.4 913.9,-149.7"/><path d="M911.9,-149.7C886.3,-153.9 709.2,-100.4 686.5,-87.7 667.4,-76.9 669.7,-64.5 650.5,-53.7 646.7,-51.5 642.5,-49.6 638.3,-47.8"/><polygon fill="#8a93a5" points="639.3,-45.6 631.9,-45.4 637.6,-50.2"/><path d="M1040.9,-124C1029.5,-127.5 1017.9,-132 1007.8,-137.7 974.9,-156.3 944.7,-188.9 927.9,-209"/><polygon fill="#8a93a5" points="926,-207.5 923.4,-214.4 929.8,-210.6"/></g>
+</svg>
+</div>
+<h2 id="files-that-depend-on-this-one">Files that depend on this one</h2>
+<div class="graph"><svg width="472pt" height="70pt"
+ viewBox="0 0 472 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_dlsoibt.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="130" height="21.6"/><text x="65" y="-26.1">odepack_dlsoibt.f90</text></a><a href="../sourcefile/odepack_drivers.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="166" y="-41.6" width="131.5" height="21.6"/><text x="231.8" y="-26.1">odepack_drivers.f90</text></a><path d="M165.7,-30.8C157,-30.8 148.1,-30.8 139.3,-30.8"/><polygon fill="#8a93a5" points="139.4,-28.4 132.4,-30.8 139.4,-33.3"/><a href="../sourcefile/odepack.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="355.9" y="-61.6" width="85.2" height="21.6"/><text x="398.5" y="-46.1">odepack.f90</text></a><path d="M355.5,-45.7C340.5,-43.9 323,-41.8 306,-39.7"/><polygon fill="#8a93a5" points="306.5,-37.3 299.3,-38.9 305.9,-42.1"/><a href="../sourcefile/odepack_legacy.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="333.5" y="-21.6" width="130" height="21.6"/><text x="398.5" y="-6.1">odepack_legacy.f90</text></a><path d="M333.4,-18.6C324.4,-19.7 315.2,-20.8 306.1,-21.9"/><polygon fill="#8a93a5" points="306,-19.4 299.4,-22.7 306.6,-24.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<pre class="source"><code><a class="ln" id="ln-1" href="#ln-1"></a><span class="d">!&gt; DLSODI with block tridiagonal matrices</span>
+<a class="ln" id="ln-2" href="#ln-2"></a><span class="d">!! (the driver, with its original calling sequence; the solver state is its</span>
+<a class="ln" id="ln-3" href="#ln-3"></a><span class="d">!! first argument).</span>
+<a class="ln" id="ln-4" href="#ln-4"></a><span class="k">module</span> odepack_dlsoibt
+<a class="ln" id="ln-5" href="#ln-5"></a><span class="k">use</span> odepack_kinds, <span class="k">only</span>: wp
+<a class="ln" id="ln-6" href="#ln-6"></a><span class="k">use</span> odepack_interfaces
+<a class="ln" id="ln-7" href="#ln-7"></a><span class="k">use</span> odepack_linalg
+<a class="ln" id="ln-8" href="#ln-8"></a><span class="k">use</span> odepack_sparse
+<a class="ln" id="ln-9" href="#ln-9"></a><span class="k">use</span> odepack_state
+<a class="ln" id="ln-10" href="#ln-10"></a><span class="k">use</span> odepack_norms
+<a class="ln" id="ln-11" href="#ln-11"></a><span class="k">use</span> odepack_core
+<a class="ln" id="ln-12" href="#ln-12"></a><span class="k">use</span> odepack_dlsodi, <span class="k">only</span>: dlsodi_common, VARIANT_DLSOIBT
+<a class="ln" id="ln-13" href="#ln-13"></a><span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-14" href="#ln-14"></a><span class="k">private</span>
+<a class="ln" id="ln-15" href="#ln-15"></a><span class="k">public</span> :: dlsoibt
+<a class="ln" id="ln-16" href="#ln-16"></a>
+<a class="ln" id="ln-17" href="#ln-17"></a><span class="k">contains</span>
+<a class="ln" id="ln-18" href="#ln-18"></a>
+<a class="ln" id="ln-19" href="#ln-19"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-20" href="#ln-20"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-21" href="#ln-21"></a><span class="d">!!### Synopsis</span>
+<a class="ln" id="ln-22" href="#ln-22"></a><span class="d">!!</span>
+<a class="ln" id="ln-23" href="#ln-23"></a><span class="d">!! DLSOIBT: Livermore Solver for Ordinary differential equations given</span>
+<a class="ln" id="ln-24" href="#ln-24"></a><span class="d">!!          in Implicit form, with Block-Tridiagonal Jacobian treatment.</span>
+<a class="ln" id="ln-25" href="#ln-25"></a><span class="d">!!</span>
+<a class="ln" id="ln-26" href="#ln-26"></a><span class="d">!! DLSOIBT solves the initial value problem for linearly implicit</span>
+<a class="ln" id="ln-27" href="#ln-27"></a><span class="d">!! systems of first order ODEs,</span>
+<a class="ln" id="ln-28" href="#ln-28"></a><span class="d">!!$$ A(t,y)\,\frac{dy}{dt} = g(t,y), $$</span>
+<a class="ln" id="ln-29" href="#ln-29"></a><span class="d">!! where A(t,y) is a square matrix,</span>
+<a class="ln" id="ln-30" href="#ln-30"></a><span class="d">!! or, in component form,</span>
+<a class="ln" id="ln-31" href="#ln-31"></a><span class="d">!!$$ \sum_{j=1}^{\mathrm{NEQ}} a_{i,j}\,\frac{dy_j}{dt} = g_i(t, y_1, y_2, \ldots, y_{\mathrm{NEQ}}), \quad i = 1, \ldots, \mathrm{NEQ}. $$</span>
+<a class="ln" id="ln-32" href="#ln-32"></a><span class="d">!! If A is singular, this is a differential-algebraic system.</span>
+<a class="ln" id="ln-33" href="#ln-33"></a><span class="d">!!</span>
+<a class="ln" id="ln-34" href="#ln-34"></a><span class="d">!! DLSOIBT is a variant version of the DLSODI package, for the case where</span>
+<a class="ln" id="ln-35" href="#ln-35"></a><span class="d">!! the matrices A, dg/dy, and d(A*s)/dy are all block-tridiagonal.</span>
+<a class="ln" id="ln-36" href="#ln-36"></a><span class="d">!!</span>
+<a class="ln" id="ln-37" href="#ln-37"></a><span class="d">!! This version is in double precision.</span>
+<a class="ln" id="ln-38" href="#ln-38"></a><span class="d">!!</span>
+<a class="ln" id="ln-39" href="#ln-39"></a><span class="d">!!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-40" href="#ln-40"></a><span class="d">!!### Summary of Usage.</span>
+<a class="ln" id="ln-41" href="#ln-41"></a><span class="d">!!</span>
+<a class="ln" id="ln-42" href="#ln-42"></a><span class="d">!! Communication between the user and the DLSOIBT package, for normal</span>
+<a class="ln" id="ln-43" href="#ln-43"></a><span class="d">!! situations, is summarized here.  This summary describes only a subset</span>
+<a class="ln" id="ln-44" href="#ln-44"></a><span class="d">!! of the full set of options available.  See the full description for</span>
+<a class="ln" id="ln-45" href="#ln-45"></a><span class="d">!! details, including optional communication, nonstandard options,</span>
+<a class="ln" id="ln-46" href="#ln-46"></a><span class="d">!! and instructions for special situations.  See also the example</span>
+<a class="ln" id="ln-47" href="#ln-47"></a><span class="d">!! problem (with program and output) following this summary.</span>
+<a class="ln" id="ln-48" href="#ln-48"></a><span class="d">!!</span>
+<a class="ln" id="ln-49" href="#ln-49"></a><span class="d">!! **A.** First, provide a subroutine of the form:</span>
+<a class="ln" id="ln-50" href="#ln-50"></a><span class="d">!!```fortran</span>
+<a class="ln" id="ln-51" href="#ln-51"></a><span class="d">!!               SUBROUTINE RES (NEQ, T, Y, S, R, IRES)</span>
+<a class="ln" id="ln-52" href="#ln-52"></a><span class="d">!!               DOUBLE PRECISION T, Y(*), S(*), R(*)</span>
+<a class="ln" id="ln-53" href="#ln-53"></a><span class="d">!!```</span>
+<a class="ln" id="ln-54" href="#ln-54"></a><span class="d">!! which computes the residual function</span>
+<a class="ln" id="ln-55" href="#ln-55"></a><span class="d">!!$$ r = g(t,y) - A(t,y)\,s $$</span>
+<a class="ln" id="ln-56" href="#ln-56"></a><span class="d">!! as a function of t and the vectors y and s.  (s is an internally</span>
+<a class="ln" id="ln-57" href="#ln-57"></a><span class="d">!! generated approximation to dy/dt.)  The arrays Y and S are inputs</span>
+<a class="ln" id="ln-58" href="#ln-58"></a><span class="d">!! to the RES routine and should not be altered.  The residual</span>
+<a class="ln" id="ln-59" href="#ln-59"></a><span class="d">!! vector is to be stored in the array R.  The argument IRES should be</span>
+<a class="ln" id="ln-60" href="#ln-60"></a><span class="d">!! ignored for casual use of DLSOIBT.  (For uses of IRES, see the</span>
+<a class="ln" id="ln-61" href="#ln-61"></a><span class="d">!! paragraph on RES in the full description below.)</span>
+<a class="ln" id="ln-62" href="#ln-62"></a><span class="d">!!</span>
+<a class="ln" id="ln-63" href="#ln-63"></a><span class="d">!! **B.** Next, identify the block structure of the matrices A = A(t,y) and</span>
+<a class="ln" id="ln-64" href="#ln-64"></a><span class="d">!! dr/dy.  DLSOIBT must deal internally with a linear combination, P, of</span>
+<a class="ln" id="ln-65" href="#ln-65"></a><span class="d">!! these two matrices.  The matrix P (hence both A and dr/dy) must have</span>
+<a class="ln" id="ln-66" href="#ln-66"></a><span class="d">!! a block-tridiagonal form with fixed structure parameters</span>
+<a class="ln" id="ln-67" href="#ln-67"></a><span class="d">!!</span>
+<a class="ln" id="ln-68" href="#ln-68"></a><span class="d">!!        MB = block size, MB .ge. 1, and</span>
+<a class="ln" id="ln-69" href="#ln-69"></a><span class="d">!!        NB = number of blocks in each direction, NB .ge. 4,</span>
+<a class="ln" id="ln-70" href="#ln-70"></a><span class="d">!!</span>
+<a class="ln" id="ln-71" href="#ln-71"></a><span class="d">!! with \( \mathrm{MB} \cdot \mathrm{NB} = \mathrm{NEQ} \).  In each of the NB block-rows of the matrix P</span>
+<a class="ln" id="ln-72" href="#ln-72"></a><span class="d">!! (each consisting of MB consecutive rows), the nonzero elements are</span>
+<a class="ln" id="ln-73" href="#ln-73"></a><span class="d">!! to lie in three consecutive MB by MB blocks.  In block-rows</span>
+<a class="ln" id="ln-74" href="#ln-74"></a><span class="d">!! 2 through NB - 1, these are centered about the main diagonal.</span>
+<a class="ln" id="ln-75" href="#ln-75"></a><span class="d">!!</span>
+<a class="ln" id="ln-76" href="#ln-76"></a><span class="d">!! in block-rows 1 and NB, they are the diagonal blocks and the two</span>
+<a class="ln" id="ln-77" href="#ln-77"></a><span class="d">!! blocks adjacent to the diagonal block.  (Thus block positions (1,3)</span>
+<a class="ln" id="ln-78" href="#ln-78"></a><span class="d">!! and (NB,NB-2) can be nonzero.)</span>
+<a class="ln" id="ln-79" href="#ln-79"></a><span class="d">!!</span>
+<a class="ln" id="ln-80" href="#ln-80"></a><span class="d">!! Alternatively, P (hence A and dr/dy) may be only approximately</span>
+<a class="ln" id="ln-81" href="#ln-81"></a><span class="d">!! equal to matrices with this form, and DLSOIBT should still succeed.</span>
+<a class="ln" id="ln-82" href="#ln-82"></a><span class="d">!! The block-tridiagonal matrix P is described by three arrays,</span>
+<a class="ln" id="ln-83" href="#ln-83"></a><span class="d">!! each of size MB by MB by NB:</span>
+<a class="ln" id="ln-84" href="#ln-84"></a><span class="d">!!</span>
+<a class="ln" id="ln-85" href="#ln-85"></a><span class="d">!!         PA = array of diagonal blocks,</span>
+<a class="ln" id="ln-86" href="#ln-86"></a><span class="d">!!         PB = array of superdiagonal (and one subdiagonal) blocks, and</span>
+<a class="ln" id="ln-87" href="#ln-87"></a><span class="d">!!         PC = array of subdiagonal (and one superdiagonal) blocks.</span>
+<a class="ln" id="ln-88" href="#ln-88"></a><span class="d">!!</span>
+<a class="ln" id="ln-89" href="#ln-89"></a><span class="d">!! Specifically, the three MB by MB blocks in the k-th block-row of P</span>
+<a class="ln" id="ln-90" href="#ln-90"></a><span class="d">!! are stored in (reading across):</span>
+<a class="ln" id="ln-91" href="#ln-91"></a><span class="d">!!</span>
+<a class="ln" id="ln-92" href="#ln-92"></a><span class="d">!!         PC(*,*,k) = block to the left of the diagonal block,</span>
+<a class="ln" id="ln-93" href="#ln-93"></a><span class="d">!!         PA(*,*,k) = diagonal block, and</span>
+<a class="ln" id="ln-94" href="#ln-94"></a><span class="d">!!         PB(*,*,k) = block to the right of the diagonal block,</span>
+<a class="ln" id="ln-95" href="#ln-95"></a><span class="d">!!</span>
+<a class="ln" id="ln-96" href="#ln-96"></a><span class="d">!! except for k = 1, where the three blocks (reading across) are</span>
+<a class="ln" id="ln-97" href="#ln-97"></a><span class="d">!!</span>
+<a class="ln" id="ln-98" href="#ln-98"></a><span class="d">!!         PA(*,*,1) (= diagonal block), PB(*,*,1), and PC(*,*,1),</span>
+<a class="ln" id="ln-99" href="#ln-99"></a><span class="d">!!</span>
+<a class="ln" id="ln-100" href="#ln-100"></a><span class="d">!! and k = NB, where they are</span>
+<a class="ln" id="ln-101" href="#ln-101"></a><span class="d">!!</span>
+<a class="ln" id="ln-102" href="#ln-102"></a><span class="d">!!         PB(*,*,NB), PC(*,*,NB), and PA(*,*,NB) (= diagonal block).</span>
+<a class="ln" id="ln-103" href="#ln-103"></a><span class="d">!!</span>
+<a class="ln" id="ln-104" href="#ln-104"></a><span class="d">!! (Each asterisk \* stands for an index that ranges from 1 to MB.)</span>
+<a class="ln" id="ln-105" href="#ln-105"></a><span class="d">!!</span>
+<a class="ln" id="ln-106" href="#ln-106"></a><span class="d">!! **C.** You must also provide a subroutine of the form:</span>
+<a class="ln" id="ln-107" href="#ln-107"></a><span class="d">!!```fortran</span>
+<a class="ln" id="ln-108" href="#ln-108"></a><span class="d">!!     SUBROUTINE ADDA (NEQ, T, Y, MB, NB, PA, PB, PC)</span>
+<a class="ln" id="ln-109" href="#ln-109"></a><span class="d">!!     DOUBLE PRECISION T, Y(*), PA(MB,MB,NB), PB(MB,MB,NB), PC(MB,MB,NB)</span>
+<a class="ln" id="ln-110" href="#ln-110"></a><span class="d">!!```</span>
+<a class="ln" id="ln-111" href="#ln-111"></a><span class="d">!! which adds the nonzero blocks of the matrix A = A(t,y) to the</span>
+<a class="ln" id="ln-112" href="#ln-112"></a><span class="d">!! contents of the arrays PA, PB, and PC, following the structure</span>
+<a class="ln" id="ln-113" href="#ln-113"></a><span class="d">!! description in Paragraph B above.</span>
+<a class="ln" id="ln-114" href="#ln-114"></a><span class="d">!! T and the Y array are input and should not be altered.</span>
+<a class="ln" id="ln-115" href="#ln-115"></a><span class="d">!! Thus the affect of ADDA should be the following:</span>
+<a class="ln" id="ln-116" href="#ln-116"></a><span class="d">!!```fortran</span>
+<a class="ln" id="ln-117" href="#ln-117"></a><span class="d">!!     DO K = 1,NB</span>
+<a class="ln" id="ln-118" href="#ln-118"></a><span class="d">!!       DO J = 1,MB</span>
+<a class="ln" id="ln-119" href="#ln-119"></a><span class="d">!!         DO I = 1,MB</span>
+<a class="ln" id="ln-120" href="#ln-120"></a><span class="d">!!           PA(I,J,K) = PA(I,J,K) +</span>
+<a class="ln" id="ln-121" href="#ln-121"></a><span class="d">!!             ( (I,J) element of K-th diagonal block of A)</span>
+<a class="ln" id="ln-122" href="#ln-122"></a><span class="d">!!           PB(I,J,K) = PB(I,J,K) +</span>
+<a class="ln" id="ln-123" href="#ln-123"></a><span class="d">!!             ( (I,J) element of block in block position (K,K+1) of A,</span>
+<a class="ln" id="ln-124" href="#ln-124"></a><span class="d">!!             or in block position (NB,NB-2) if K = NB)</span>
+<a class="ln" id="ln-125" href="#ln-125"></a><span class="d">!!           PC(I,J,K) = PC(I,J,K) +</span>
+<a class="ln" id="ln-126" href="#ln-126"></a><span class="d">!!             ( (I,J) element of block in block position (K,K-1) of A,</span>
+<a class="ln" id="ln-127" href="#ln-127"></a><span class="d">!!             or in block position (1,3) if K = 1)</span>
+<a class="ln" id="ln-128" href="#ln-128"></a><span class="d">!!         end do</span>
+<a class="ln" id="ln-129" href="#ln-129"></a><span class="d">!!       end do</span>
+<a class="ln" id="ln-130" href="#ln-130"></a><span class="d">!!     end do</span>
+<a class="ln" id="ln-131" href="#ln-131"></a><span class="d">!!```</span>
+<a class="ln" id="ln-132" href="#ln-132"></a><span class="d">!!</span>
+<a class="ln" id="ln-133" href="#ln-133"></a><span class="d">!! **D.** For the sake of efficiency, you are encouraged to supply the</span>
+<a class="ln" id="ln-134" href="#ln-134"></a><span class="d">!! Jacobian matrix dr/dy in closed form, where r = g(t,y) - A(t,y)\*s</span>
+<a class="ln" id="ln-135" href="#ln-135"></a><span class="d">!! (s = a fixed vector) as above.  If dr/dy is being supplied,</span>
+<a class="ln" id="ln-136" href="#ln-136"></a><span class="d">!! use MF = 21, and provide a subroutine of the form:</span>
+<a class="ln" id="ln-137" href="#ln-137"></a><span class="d">!!```fortran</span>
+<a class="ln" id="ln-138" href="#ln-138"></a><span class="d">!!     SUBROUTINE JAC (NEQ, T, Y, S, MB, NB, PA, PB, PC)</span>
+<a class="ln" id="ln-139" href="#ln-139"></a><span class="d">!!     DOUBLE PRECISION T, Y(*), S(*), PA(MB,MB,NB), PB(MB,MB,NB), &amp;</span>
+<a class="ln" id="ln-140" href="#ln-140"></a><span class="d">!!    &amp;                 PC(MB,MB,NB)</span>
+<a class="ln" id="ln-141" href="#ln-141"></a><span class="d">!!```</span>
+<a class="ln" id="ln-142" href="#ln-142"></a><span class="d">!! which computes dr/dy as a function of t, y, and s.  Here T, Y, and</span>
+<a class="ln" id="ln-143" href="#ln-143"></a><span class="d">!! S are inputs, and the routine is to load dr/dy into PA, PB, PC,</span>
+<a class="ln" id="ln-144" href="#ln-144"></a><span class="d">!! according to the structure description in Paragraph B above.</span>
+<a class="ln" id="ln-145" href="#ln-145"></a><span class="d">!!</span>
+<a class="ln" id="ln-146" href="#ln-146"></a><span class="d">!! That is, load the diagonal blocks into PA, the superdiagonal blocks</span>
+<a class="ln" id="ln-147" href="#ln-147"></a><span class="d">!! (and block (NB,NB-2) ) into PB, and the subdiagonal blocks (and</span>
+<a class="ln" id="ln-148" href="#ln-148"></a><span class="d">!! block (1,3) ) into PC.  The blocks in block-row k of dr/dy are to</span>
+<a class="ln" id="ln-149" href="#ln-149"></a><span class="d">!! be loaded into PA(\*,\*,k), PB(\*,\*,k), and PC(\*,\*,k).</span>
+<a class="ln" id="ln-150" href="#ln-150"></a><span class="d">!!</span>
+<a class="ln" id="ln-151" href="#ln-151"></a><span class="d">!! Only nonzero elements need be loaded, and the indexing</span>
+<a class="ln" id="ln-152" href="#ln-152"></a><span class="d">!! of PA, PB, and PC is the same as in the ADDA routine.</span>
+<a class="ln" id="ln-153" href="#ln-153"></a><span class="d">!!</span>
+<a class="ln" id="ln-154" href="#ln-154"></a><span class="d">!! Note that if A is independent of Y (or this dependence</span>
+<a class="ln" id="ln-155" href="#ln-155"></a><span class="d">!! is weak enough to be ignored) then JAC is to compute dg/dy.</span>
+<a class="ln" id="ln-156" href="#ln-156"></a><span class="d">!!</span>
+<a class="ln" id="ln-157" href="#ln-157"></a><span class="d">!! If it is not feasible to provide a JAC routine, use</span>
+<a class="ln" id="ln-158" href="#ln-158"></a><span class="d">!! MF = 22, and DLSOIBT will compute an approximate Jacobian</span>
+<a class="ln" id="ln-159" href="#ln-159"></a><span class="d">!! internally by difference quotients.</span>
+<a class="ln" id="ln-160" href="#ln-160"></a><span class="d">!!</span>
+<a class="ln" id="ln-161" href="#ln-161"></a><span class="d">!! **E.** Next decide whether or not to provide the initial value of the</span>
+<a class="ln" id="ln-162" href="#ln-162"></a><span class="d">!! derivative vector dy/dt.  If the initial value of A(t,y) is</span>
+<a class="ln" id="ln-163" href="#ln-163"></a><span class="d">!! nonsingular (and not too ill-conditioned), you may let DLSOIBT compute</span>
+<a class="ln" id="ln-164" href="#ln-164"></a><span class="d">!! this vector (ISTATE = 0).  (DLSOIBT will solve the system A\*s = g for</span>
+<a class="ln" id="ln-165" href="#ln-165"></a><span class="d">!! s, with initial values of A and g.)  If A(t,y) is initially</span>
+<a class="ln" id="ln-166" href="#ln-166"></a><span class="d">!! singular, then the system is a differential-algebraic system, and</span>
+<a class="ln" id="ln-167" href="#ln-167"></a><span class="d">!! you must make use of the particular form of the system to compute the</span>
+<a class="ln" id="ln-168" href="#ln-168"></a><span class="d">!! initial values of y and dy/dt.  In that case, use ISTATE = 1 and</span>
+<a class="ln" id="ln-169" href="#ln-169"></a><span class="d">!! load the initial value of dy/dt into the array YDOTI.</span>
+<a class="ln" id="ln-170" href="#ln-170"></a><span class="d">!!</span>
+<a class="ln" id="ln-171" href="#ln-171"></a><span class="d">!! The input array YDOTI and the initial Y array must be consistent with</span>
+<a class="ln" id="ln-172" href="#ln-172"></a><span class="d">!! the equations A\*dy/dt = g.  This implies that the initial residual</span>
+<a class="ln" id="ln-173" href="#ln-173"></a><span class="d">!! r = g(t,y) - A(t,y)\*YDOTI  must be approximately zero.</span>
+<a class="ln" id="ln-174" href="#ln-174"></a><span class="d">!!</span>
+<a class="ln" id="ln-175" href="#ln-175"></a><span class="d">!! **F.** Write a main program which calls Subroutine DLSOIBT once for</span>
+<a class="ln" id="ln-176" href="#ln-176"></a><span class="d">!! each point at which answers are desired.  This should also provide</span>
+<a class="ln" id="ln-177" href="#ln-177"></a><span class="d">!! for possible use of logical unit 6 for output of error messages by</span>
+<a class="ln" id="ln-178" href="#ln-178"></a><span class="d">!! DLSOIBT.  on the first call to DLSOIBT, supply arguments as follows:</span>
+<a class="ln" id="ln-179" href="#ln-179"></a><span class="d">!!</span>
+<a class="ln" id="ln-180" href="#ln-180"></a><span class="d">!! RES</span>
+<a class="ln" id="ln-181" href="#ln-181"></a><span class="d">!!</span>
+<a class="ln" id="ln-182" href="#ln-182"></a><span class="d">!! : name of user subroutine for residual function r.</span>
+<a class="ln" id="ln-183" href="#ln-183"></a><span class="d">!!</span>
+<a class="ln" id="ln-184" href="#ln-184"></a><span class="d">!! ADDA</span>
+<a class="ln" id="ln-185" href="#ln-185"></a><span class="d">!!</span>
+<a class="ln" id="ln-186" href="#ln-186"></a><span class="d">!! : name of user subroutine for computing and adding A(t,y).</span>
+<a class="ln" id="ln-187" href="#ln-187"></a><span class="d">!!</span>
+<a class="ln" id="ln-188" href="#ln-188"></a><span class="d">!! JAC</span>
+<a class="ln" id="ln-189" href="#ln-189"></a><span class="d">!!</span>
+<a class="ln" id="ln-190" href="#ln-190"></a><span class="d">!! : name of user subroutine for Jacobian matrix dr/dy</span>
+<a class="ln" id="ln-191" href="#ln-191"></a><span class="d">!! (MF = 21).  If not used, pass a dummy name.</span>
+<a class="ln" id="ln-192" href="#ln-192"></a><span class="d">!!</span>
+<a class="ln" id="ln-193" href="#ln-193"></a><span class="d">!! Note: the names for the RES and ADDA routines and (if used) the</span>
+<a class="ln" id="ln-194" href="#ln-194"></a><span class="d">!! JAC routine must be declared External in the calling program.</span>
+<a class="ln" id="ln-195" href="#ln-195"></a><span class="d">!!</span>
+<a class="ln" id="ln-196" href="#ln-196"></a><span class="d">!! NEQ</span>
+<a class="ln" id="ln-197" href="#ln-197"></a><span class="d">!!</span>
+<a class="ln" id="ln-198" href="#ln-198"></a><span class="d">!! : number of scalar equations in the system.</span>
+<a class="ln" id="ln-199" href="#ln-199"></a><span class="d">!!</span>
+<a class="ln" id="ln-200" href="#ln-200"></a><span class="d">!! Y</span>
+<a class="ln" id="ln-201" href="#ln-201"></a><span class="d">!!</span>
+<a class="ln" id="ln-202" href="#ln-202"></a><span class="d">!! : array of initial values, of length NEQ.</span>
+<a class="ln" id="ln-203" href="#ln-203"></a><span class="d">!!</span>
+<a class="ln" id="ln-204" href="#ln-204"></a><span class="d">!! YDOTI</span>
+<a class="ln" id="ln-205" href="#ln-205"></a><span class="d">!!</span>
+<a class="ln" id="ln-206" href="#ln-206"></a><span class="d">!! : array of length NEQ (containing initial dy/dt if ISTATE = 1).</span>
+<a class="ln" id="ln-207" href="#ln-207"></a><span class="d">!!</span>
+<a class="ln" id="ln-208" href="#ln-208"></a><span class="d">!! T</span>
+<a class="ln" id="ln-209" href="#ln-209"></a><span class="d">!!</span>
+<a class="ln" id="ln-210" href="#ln-210"></a><span class="d">!! : the initial value of the independent variable.</span>
+<a class="ln" id="ln-211" href="#ln-211"></a><span class="d">!!</span>
+<a class="ln" id="ln-212" href="#ln-212"></a><span class="d">!! TOUT</span>
+<a class="ln" id="ln-213" href="#ln-213"></a><span class="d">!!</span>
+<a class="ln" id="ln-214" href="#ln-214"></a><span class="d">!! : first point where output is desired (.ne. T).</span>
+<a class="ln" id="ln-215" href="#ln-215"></a><span class="d">!!</span>
+<a class="ln" id="ln-216" href="#ln-216"></a><span class="d">!! ITOL</span>
+<a class="ln" id="ln-217" href="#ln-217"></a><span class="d">!!</span>
+<a class="ln" id="ln-218" href="#ln-218"></a><span class="d">!! : 1 or 2 according as ATOL (below) is a scalar or array.</span>
+<a class="ln" id="ln-219" href="#ln-219"></a><span class="d">!!</span>
+<a class="ln" id="ln-220" href="#ln-220"></a><span class="d">!! RTOL</span>
+<a class="ln" id="ln-221" href="#ln-221"></a><span class="d">!!</span>
+<a class="ln" id="ln-222" href="#ln-222"></a><span class="d">!! : relative tolerance parameter (scalar).</span>
+<a class="ln" id="ln-223" href="#ln-223"></a><span class="d">!!</span>
+<a class="ln" id="ln-224" href="#ln-224"></a><span class="d">!! ATOL</span>
+<a class="ln" id="ln-225" href="#ln-225"></a><span class="d">!!</span>
+<a class="ln" id="ln-226" href="#ln-226"></a><span class="d">!! : absolute tolerance parameter (scalar or array).</span>
+<a class="ln" id="ln-227" href="#ln-227"></a><span class="d">!! the estimated local error in y(i) will be controlled so as</span>
+<a class="ln" id="ln-228" href="#ln-228"></a><span class="d">!! to be roughly less (in magnitude) than</span>
+<a class="ln" id="ln-229" href="#ln-229"></a><span class="d">!!$$ \mathrm{EWT}(i) = \begin{cases}</span>
+<a class="ln" id="ln-230" href="#ln-230"></a><span class="d">!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL} &amp; \text{if ITOL = 1, or} \\</span>
+<a class="ln" id="ln-231" href="#ln-231"></a><span class="d">!!   \mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL}(i) &amp; \text{if ITOL = 2.}</span>
+<a class="ln" id="ln-232" href="#ln-232"></a><span class="d">!!   \end{cases} $$</span>
+<a class="ln" id="ln-233" href="#ln-233"></a><span class="d">!! Thus the local error test passes if, in each component,</span>
+<a class="ln" id="ln-234" href="#ln-234"></a><span class="d">!! either the absolute error is less than ATOL (or ATOL(i)),</span>
+<a class="ln" id="ln-235" href="#ln-235"></a><span class="d">!! or the relative error is less than RTOL.</span>
+<a class="ln" id="ln-236" href="#ln-236"></a><span class="d">!! Use RTOL = 0.0 for pure absolute error control, and</span>
+<a class="ln" id="ln-237" href="#ln-237"></a><span class="d">!! use ATOL = 0.0 (or ATOL(i) = 0.0) for pure relative error</span>
+<a class="ln" id="ln-238" href="#ln-238"></a><span class="d">!! control.  Caution: Actual (global) errors may exceed these</span>
+<a class="ln" id="ln-239" href="#ln-239"></a><span class="d">!! local tolerances, so choose them conservatively.</span>
+<a class="ln" id="ln-240" href="#ln-240"></a><span class="d">!!</span>
+<a class="ln" id="ln-241" href="#ln-241"></a><span class="d">!! ITASK</span>
+<a class="ln" id="ln-242" href="#ln-242"></a><span class="d">!!</span>
+<a class="ln" id="ln-243" href="#ln-243"></a><span class="d">!! : 1 for normal computation of output values of y at t = TOUT.</span>
+<a class="ln" id="ln-244" href="#ln-244"></a><span class="d">!!</span>
+<a class="ln" id="ln-245" href="#ln-245"></a><span class="d">!! ISTATE</span>
+<a class="ln" id="ln-246" href="#ln-246"></a><span class="d">!!</span>
+<a class="ln" id="ln-247" href="#ln-247"></a><span class="d">!! : integer flag (input and output).  Set ISTATE = 1 if the</span>
+<a class="ln" id="ln-248" href="#ln-248"></a><span class="d">!! initial dy/dt is supplied, and 0 otherwise.</span>
+<a class="ln" id="ln-249" href="#ln-249"></a><span class="d">!!</span>
+<a class="ln" id="ln-250" href="#ln-250"></a><span class="d">!! IOPT</span>
+<a class="ln" id="ln-251" href="#ln-251"></a><span class="d">!!</span>
+<a class="ln" id="ln-252" href="#ln-252"></a><span class="d">!! : 0 to indicate no optional inputs used.</span>
+<a class="ln" id="ln-253" href="#ln-253"></a><span class="d">!!</span>
+<a class="ln" id="ln-254" href="#ln-254"></a><span class="d">!! RWORK</span>
+<a class="ln" id="ln-255" href="#ln-255"></a><span class="d">!!</span>
+<a class="ln" id="ln-256" href="#ln-256"></a><span class="d">!! : real work array of length at least:</span>
+<a class="ln" id="ln-257" href="#ln-257"></a><span class="d">!!</span>
+<a class="ln" id="ln-258" href="#ln-258"></a><span class="d">!!             22 + 9*NEQ + 3*MB*MB*NB        for MF = 21 or 22.</span>
+<a class="ln" id="ln-259" href="#ln-259"></a><span class="d">!!</span>
+<a class="ln" id="ln-260" href="#ln-260"></a><span class="d">!! LRW</span>
+<a class="ln" id="ln-261" href="#ln-261"></a><span class="d">!!</span>
+<a class="ln" id="ln-262" href="#ln-262"></a><span class="d">!! : declared length of RWORK (in user's dimension).</span>
+<a class="ln" id="ln-263" href="#ln-263"></a><span class="d">!!</span>
+<a class="ln" id="ln-264" href="#ln-264"></a><span class="d">!! IWORK</span>
+<a class="ln" id="ln-265" href="#ln-265"></a><span class="d">!!</span>
+<a class="ln" id="ln-266" href="#ln-266"></a><span class="d">!! : integer work array of length at least 20 + NEQ.</span>
+<a class="ln" id="ln-267" href="#ln-267"></a><span class="d">!! Input in IWORK(1) the block size MB and in IWORK(2) the</span>
+<a class="ln" id="ln-268" href="#ln-268"></a><span class="d">!! number NB of blocks in each direction along the matrix A.</span>
+<a class="ln" id="ln-269" href="#ln-269"></a><span class="d">!! These must satisfy  \( \mathrm{MB} \ge 1 \), \( \mathrm{NB} \ge 4 \), and \( \mathrm{MB} \cdot \mathrm{NB} = \mathrm{NEQ} \).</span>
+<a class="ln" id="ln-270" href="#ln-270"></a><span class="d">!!</span>
+<a class="ln" id="ln-271" href="#ln-271"></a><span class="d">!! LIW</span>
+<a class="ln" id="ln-272" href="#ln-272"></a><span class="d">!!</span>
+<a class="ln" id="ln-273" href="#ln-273"></a><span class="d">!! : declared length of IWORK (in user's dimension).</span>
+<a class="ln" id="ln-274" href="#ln-274"></a><span class="d">!!</span>
+<a class="ln" id="ln-275" href="#ln-275"></a><span class="d">!! MF</span>
+<a class="ln" id="ln-276" href="#ln-276"></a><span class="d">!!</span>
+<a class="ln" id="ln-277" href="#ln-277"></a><span class="d">!! : method flag.  Standard values are:</span>
+<a class="ln" id="ln-278" href="#ln-278"></a><span class="d">!!</span>
+<a class="ln" id="ln-279" href="#ln-279"></a><span class="d">!!          21 for a user-supplied Jacobian.</span>
+<a class="ln" id="ln-280" href="#ln-280"></a><span class="d">!!          22 for an internally generated Jacobian.</span>
+<a class="ln" id="ln-281" href="#ln-281"></a><span class="d">!!</span>
+<a class="ln" id="ln-282" href="#ln-282"></a><span class="d">!!  For other choices of MF, see the paragraph on MF in</span>
+<a class="ln" id="ln-283" href="#ln-283"></a><span class="d">!!  the full description below.</span>
+<a class="ln" id="ln-284" href="#ln-284"></a><span class="d">!!</span>
+<a class="ln" id="ln-285" href="#ln-285"></a><span class="d">!! Note that the main program must declare arrays Y, YDOTI, RWORK, IWORK,</span>
+<a class="ln" id="ln-286" href="#ln-286"></a><span class="d">!! and possibly ATOL.</span>
+<a class="ln" id="ln-287" href="#ln-287"></a><span class="d">!!</span>
+<a class="ln" id="ln-288" href="#ln-288"></a><span class="d">!! **G.** The output from the first call (or any call) is:</span>
+<a class="ln" id="ln-289" href="#ln-289"></a><span class="d">!!</span>
+<a class="ln" id="ln-290" href="#ln-290"></a><span class="d">!! Y</span>
+<a class="ln" id="ln-291" href="#ln-291"></a><span class="d">!!</span>
+<a class="ln" id="ln-292" href="#ln-292"></a><span class="d">!! : array of computed values of y(t) vector.</span>
+<a class="ln" id="ln-293" href="#ln-293"></a><span class="d">!!</span>
+<a class="ln" id="ln-294" href="#ln-294"></a><span class="d">!! T</span>
+<a class="ln" id="ln-295" href="#ln-295"></a><span class="d">!!</span>
+<a class="ln" id="ln-296" href="#ln-296"></a><span class="d">!! : corresponding value of independent variable (normally TOUT).</span>
+<a class="ln" id="ln-297" href="#ln-297"></a><span class="d">!!</span>
+<a class="ln" id="ln-298" href="#ln-298"></a><span class="d">!! ISTATE</span>
+<a class="ln" id="ln-299" href="#ln-299"></a><span class="d">!!</span>
+<a class="ln" id="ln-300" href="#ln-300"></a><span class="d">!! : ISTATE values:</span>
+<a class="ln" id="ln-301" href="#ln-301"></a><span class="d">!!</span>
+<a class="ln" id="ln-302" href="#ln-302"></a><span class="d">!!  value | description</span>
+<a class="ln" id="ln-303" href="#ln-303"></a><span class="d">!!  ----- | -----------------------------------------------------------</span>
+<a class="ln" id="ln-304" href="#ln-304"></a><span class="d">!! 2 | if DLSOIBT was successful, negative otherwise.</span>
+<a class="ln" id="ln-305" href="#ln-305"></a><span class="d">!! -1 | means excess work done on this call (check all inputs).</span>
+<a class="ln" id="ln-306" href="#ln-306"></a><span class="d">!! -2 | means excess accuracy requested (tolerances too small).</span>
+<a class="ln" id="ln-307" href="#ln-307"></a><span class="d">!! -3 | means illegal input detected (see printed message).</span>
+<a class="ln" id="ln-308" href="#ln-308"></a><span class="d">!! -4 | means repeated error test failures (check all inputs).</span>
+<a class="ln" id="ln-309" href="#ln-309"></a><span class="d">!! -5 | means repeated convergence failures (perhaps bad Jacobian supplied or wrong choice of tolerances).</span>
+<a class="ln" id="ln-310" href="#ln-310"></a><span class="d">!! -6 | means error weight became zero during problem. (Solution component i vanished, and ATOL or ATOL(i) = 0.)</span>
+<a class="ln" id="ln-311" href="#ln-311"></a><span class="d">!! -7 | cannot occur in casual use.</span>
+<a class="ln" id="ln-312" href="#ln-312"></a><span class="d">!! -8 | means DLSOIBT was unable to compute the initial dy/dt. In casual use, this means A(t,y) is initially singular. Supply YDOTI and use ISTATE = 1 on the first call.</span>
+<a class="ln" id="ln-313" href="#ln-313"></a><span class="d">!!</span>
+<a class="ln" id="ln-314" href="#ln-314"></a><span class="d">!! If DLSOIBT returns ISTATE = -1, -4, or -5, then the output of</span>
+<a class="ln" id="ln-315" href="#ln-315"></a><span class="d">!! DLSOIBT also includes YDOTI = array containing residual vector</span>
+<a class="ln" id="ln-316" href="#ln-316"></a><span class="d">!! r = g - A \* dy/dt  evaluated at the current t, y, and dy/dt.</span>
+<a class="ln" id="ln-317" href="#ln-317"></a><span class="d">!!</span>
+<a class="ln" id="ln-318" href="#ln-318"></a><span class="d">!! **H.** To continue the integration after a successful return, simply</span>
+<a class="ln" id="ln-319" href="#ln-319"></a><span class="d">!! reset TOUT and call DLSOIBT again.  No other parameters need be reset.</span>
+<a class="ln" id="ln-320" href="#ln-320"></a><span class="d">!!</span>
+<a class="ln" id="ln-321" href="#ln-321"></a><span class="d">!!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-322" href="#ln-322"></a><span class="d">!!### Example Problem.</span>
+<a class="ln" id="ln-323" href="#ln-323"></a><span class="d">!!</span>
+<a class="ln" id="ln-324" href="#ln-324"></a><span class="d">!! The following is an example problem, with the coding needed</span>
+<a class="ln" id="ln-325" href="#ln-325"></a><span class="d">!! for its solution by DLSOIBT.  The problem comes from the partial</span>
+<a class="ln" id="ln-326" href="#ln-326"></a><span class="d">!! differential equation (the Burgers equation)</span>
+<a class="ln" id="ln-327" href="#ln-327"></a><span class="d">!!$$ \frac{\partial u}{\partial t} = -u\,\frac{\partial u}{\partial x} + \eta\,\frac{\partial^2 u}{\partial x^2}, \quad \eta = 0.05, $$</span>
+<a class="ln" id="ln-328" href="#ln-328"></a><span class="d">!! on \( -1 \le x \le 1 \).  The boundary conditions are</span>
+<a class="ln" id="ln-329" href="#ln-329"></a><span class="d">!!$$ \frac{\partial u}{\partial x} = 0 \quad \text{at } x = -1 \text{ and at } x = 1. $$</span>
+<a class="ln" id="ln-330" href="#ln-330"></a><span class="d">!! The initial profile is a square wave,</span>
+<a class="ln" id="ln-331" href="#ln-331"></a><span class="d">!!$$ u = \begin{cases}</span>
+<a class="ln" id="ln-332" href="#ln-332"></a><span class="d">!!   1 &amp; \text{in } |x| &lt; 0.5, \\</span>
+<a class="ln" id="ln-333" href="#ln-333"></a><span class="d">!!   0.5 &amp; \text{at } |x| = 0.5, \\</span>
+<a class="ln" id="ln-334" href="#ln-334"></a><span class="d">!!   0 &amp; \text{elsewhere.}</span>
+<a class="ln" id="ln-335" href="#ln-335"></a><span class="d">!!   \end{cases} $$</span>
+<a class="ln" id="ln-336" href="#ln-336"></a><span class="d">!! The PDE is discretized in x by a simplified Galerkin method,</span>
+<a class="ln" id="ln-337" href="#ln-337"></a><span class="d">!! using piecewise linear basis functions, on a grid of 40 intervals.</span>
+<a class="ln" id="ln-338" href="#ln-338"></a><span class="d">!! The equations at x = -1 and 1 use a 3-point difference approximation</span>
+<a class="ln" id="ln-339" href="#ln-339"></a><span class="d">!! for the right-hand side.  The result is a system \( A\,dy/dt = g(y) \),</span>
+<a class="ln" id="ln-340" href="#ln-340"></a><span class="d">!! of size NEQ = 41, where \( y_i \) is the approximation to u at \( x = x_i \),</span>
+<a class="ln" id="ln-341" href="#ln-341"></a><span class="d">!! with \( x_i = -1 + (i-1)\,\mathrm{delx} \), \( \mathrm{delx} = 2/(\mathrm{NEQ}-1) = 0.05 \).  The individual</span>
+<a class="ln" id="ln-342" href="#ln-342"></a><span class="d">!! equations in the system are</span>
+<a class="ln" id="ln-343" href="#ln-343"></a><span class="d">!!$$ \begin{aligned}</span>
+<a class="ln" id="ln-344" href="#ln-344"></a><span class="d">!!   \frac{dy_1}{dt} &amp;= (y_3 - 2 y_2 + y_1)\,\frac{\eta}{\mathrm{delx}^2}, \\</span>
+<a class="ln" id="ln-345" href="#ln-345"></a><span class="d">!!   \frac{dy_{\mathrm{NEQ}}}{dt} &amp;= (y_{\mathrm{NEQ}-2} - 2 y_{\mathrm{NEQ}-1} + y_{\mathrm{NEQ}})\,\frac{\eta}{\mathrm{delx}^2},</span>
+<a class="ln" id="ln-346" href="#ln-346"></a><span class="d">!!   \end{aligned} $$</span>
+<a class="ln" id="ln-347" href="#ln-347"></a><span class="d">!! and for \( i = 2, 3, \ldots, \mathrm{NEQ}-1 \),</span>
+<a class="ln" id="ln-348" href="#ln-348"></a><span class="d">!!$$ \tfrac16 \frac{dy_{i-1}}{dt} + \tfrac46 \frac{dy_i}{dt} + \tfrac16 \frac{dy_{i+1}}{dt}</span>
+<a class="ln" id="ln-349" href="#ln-349"></a><span class="d">!!   = \frac{y_{i-1}^2 - y_{i+1}^2}{4\,\mathrm{delx}} + (y_{i+1} - 2 y_i + y_{i-1})\,\frac{\eta}{\mathrm{delx}^2}. $$</span>
+<a class="ln" id="ln-350" href="#ln-350"></a><span class="d">!! The following coding solves the problem with MF = 21, with output</span>
+<a class="ln" id="ln-351" href="#ln-351"></a><span class="d">!! of solution statistics at t = .1, .2, .3, and .4, and of the</span>
+<a class="ln" id="ln-352" href="#ln-352"></a><span class="d">!! solution vector at t = .4.  Here the block size is just MB = 1.</span>
+<a class="ln" id="ln-353" href="#ln-353"></a><span class="d">!!</span>
+<a class="ln" id="ln-354" href="#ln-354"></a><span class="d">!!```fortran</span>
+<a class="ln" id="ln-355" href="#ln-355"></a><span class="d">!!program dlsoibt_ex</span>
+<a class="ln" id="ln-356" href="#ln-356"></a><span class="d">!!use odepack_legacy</span>
+<a class="ln" id="ln-357" href="#ln-357"></a><span class="d">!!implicit none</span>
+<a class="ln" id="ln-358" href="#ln-358"></a><span class="d">!!external addabt</span>
+<a class="ln" id="ln-359" href="#ln-359"></a><span class="d">!!external jacbt</span>
+<a class="ln" id="ln-360" href="#ln-360"></a><span class="d">!!external resid</span>
+<a class="ln" id="ln-361" href="#ln-361"></a><span class="d">!!</span>
+<a class="ln" id="ln-362" href="#ln-362"></a><span class="d">!!integer,parameter :: dp=kind(0.0d0)</span>
+<a class="ln" id="ln-363" href="#ln-363"></a><span class="d">!!real(kind=dp) :: atol,rtol,t,tout</span>
+<a class="ln" id="ln-364" href="#ln-364"></a><span class="d">!!integer :: i,io,iopt,istate,itask,itol,liw,lrw,mf,neq</span>
+<a class="ln" id="ln-365" href="#ln-365"></a><span class="d">!!integer,dimension(61) :: iwork</span>
+<a class="ln" id="ln-366" href="#ln-366"></a><span class="d">!!real(kind=dp),dimension(514) :: rwork</span>
+<a class="ln" id="ln-367" href="#ln-367"></a><span class="d">!!real(kind=dp),dimension(41) :: y,ydoti</span>
+<a class="ln" id="ln-368" href="#ln-368"></a><span class="d">!!</span>
+<a class="ln" id="ln-369" href="#ln-369"></a><span class="d">!!   neq = 41</span>
+<a class="ln" id="ln-370" href="#ln-370"></a><span class="d">!!   do i = 1,neq</span>
+<a class="ln" id="ln-371" href="#ln-371"></a><span class="d">!!      y(i) = 0.0</span>
+<a class="ln" id="ln-372" href="#ln-372"></a><span class="d">!!   end do</span>
+<a class="ln" id="ln-373" href="#ln-373"></a><span class="d">!!   y(11) = 0.5</span>
+<a class="ln" id="ln-374" href="#ln-374"></a><span class="d">!!   do i = 12,30</span>
+<a class="ln" id="ln-375" href="#ln-375"></a><span class="d">!!      y(i) = 1.0</span>
+<a class="ln" id="ln-376" href="#ln-376"></a><span class="d">!!   end do</span>
+<a class="ln" id="ln-377" href="#ln-377"></a><span class="d">!!   y(31) = 0.5</span>
+<a class="ln" id="ln-378" href="#ln-378"></a><span class="d">!!   t = 0.0</span>
+<a class="ln" id="ln-379" href="#ln-379"></a><span class="d">!!   tout = 0.1</span>
+<a class="ln" id="ln-380" href="#ln-380"></a><span class="d">!!   itol = 1</span>
+<a class="ln" id="ln-381" href="#ln-381"></a><span class="d">!!   rtol = 1.0D-4</span>
+<a class="ln" id="ln-382" href="#ln-382"></a><span class="d">!!   atol = 1.0D-5</span>
+<a class="ln" id="ln-383" href="#ln-383"></a><span class="d">!!   itask = 1</span>
+<a class="ln" id="ln-384" href="#ln-384"></a><span class="d">!!   istate = 0</span>
+<a class="ln" id="ln-385" href="#ln-385"></a><span class="d">!!   iopt = 0</span>
+<a class="ln" id="ln-386" href="#ln-386"></a><span class="d">!!   lrw = 514</span>
+<a class="ln" id="ln-387" href="#ln-387"></a><span class="d">!!   liw = 61</span>
+<a class="ln" id="ln-388" href="#ln-388"></a><span class="d">!!   iwork(1) = 1</span>
+<a class="ln" id="ln-389" href="#ln-389"></a><span class="d">!!   iwork(2) = neq</span>
+<a class="ln" id="ln-390" href="#ln-390"></a><span class="d">!!   mf = 21</span>
+<a class="ln" id="ln-391" href="#ln-391"></a><span class="d">!!   do io = 1,4</span>
+<a class="ln" id="ln-392" href="#ln-392"></a><span class="d">!!      call dlsoibt(resid,addabt,jacbt,[neq],y,ydoti,t,tout,itol,[rtol],    &amp;</span>
+<a class="ln" id="ln-393" href="#ln-393"></a><span class="d">!!                 &amp; [atol],itask,istate,iopt,rwork,lrw,iwork,liw,mf)</span>
+<a class="ln" id="ln-394" href="#ln-394"></a><span class="d">!!      write (6,99010) t,iwork(11),iwork(12),iwork(13)</span>
+<a class="ln" id="ln-395" href="#ln-395"></a><span class="d">!!   99010 format (' At t =',f5.2,'   No. steps =',i4,'  No. r-s =',i4,      &amp;</span>
+<a class="ln" id="ln-396" href="#ln-396"></a><span class="d">!!                &amp;'  No. J-s =',i3)</span>
+<a class="ln" id="ln-397" href="#ln-397"></a><span class="d">!!      if ( istate/=2 ) then</span>
+<a class="ln" id="ln-398" href="#ln-398"></a><span class="d">!!         write (6,99020) istate</span>
+<a class="ln" id="ln-399" href="#ln-399"></a><span class="d">!!   99020 format (///' Error halt.. ISTATE =',i3)</span>
+<a class="ln" id="ln-400" href="#ln-400"></a><span class="d">!!         stop 1</span>
+<a class="ln" id="ln-401" href="#ln-401"></a><span class="d">!!      else</span>
+<a class="ln" id="ln-402" href="#ln-402"></a><span class="d">!!         tout = tout + 0.1</span>
+<a class="ln" id="ln-403" href="#ln-403"></a><span class="d">!!      end if</span>
+<a class="ln" id="ln-404" href="#ln-404"></a><span class="d">!!   end do</span>
+<a class="ln" id="ln-405" href="#ln-405"></a><span class="d">!!   write (6,99030) (y(i),i=1,neq)</span>
+<a class="ln" id="ln-406" href="#ln-406"></a><span class="d">!!   99030 format (/' Final solution values..'/9(5D12.4/))</span>
+<a class="ln" id="ln-407" href="#ln-407"></a><span class="d">!!</span>
+<a class="ln" id="ln-408" href="#ln-408"></a><span class="d">!!end program dlsoibt_ex</span>
+<a class="ln" id="ln-409" href="#ln-409"></a><span class="d">!!</span>
+<a class="ln" id="ln-410" href="#ln-410"></a><span class="d">!!subroutine resid(N,T,Y,S,R,Ires)</span>
+<a class="ln" id="ln-411" href="#ln-411"></a><span class="d">!!implicit none</span>
+<a class="ln" id="ln-412" href="#ln-412"></a><span class="d">!!integer,parameter                       ::  dp=kind(0.0d0)</span>
+<a class="ln" id="ln-413" href="#ln-413"></a><span class="d">!!</span>
+<a class="ln" id="ln-414" href="#ln-414"></a><span class="d">!!integer,intent(in)                      ::  N</span>
+<a class="ln" id="ln-415" href="#ln-415"></a><span class="d">!!real(kind=dp)                           ::  T</span>
+<a class="ln" id="ln-416" href="#ln-416"></a><span class="d">!!real(kind=dp),intent(in),dimension(N)   ::  Y</span>
+<a class="ln" id="ln-417" href="#ln-417"></a><span class="d">!!real(kind=dp),intent(in),dimension(N)   ::  S</span>
+<a class="ln" id="ln-418" href="#ln-418"></a><span class="d">!!real(kind=dp),intent(out),dimension(N)  ::  R</span>
+<a class="ln" id="ln-419" href="#ln-419"></a><span class="d">!!integer                                 ::  Ires</span>
+<a class="ln" id="ln-420" href="#ln-420"></a><span class="d">!!</span>
+<a class="ln" id="ln-421" href="#ln-421"></a><span class="d">!!real(kind=dp),save                      ::  delx,eta</span>
+<a class="ln" id="ln-422" href="#ln-422"></a><span class="d">!!real(kind=dp)                           ::  eodsq</span>
+<a class="ln" id="ln-423" href="#ln-423"></a><span class="d">!!integer                                 ::  i,nm1</span>
+<a class="ln" id="ln-424" href="#ln-424"></a><span class="d">!!</span>
+<a class="ln" id="ln-425" href="#ln-425"></a><span class="d">!!data eta/0.05/,delx/0.05/</span>
+<a class="ln" id="ln-426" href="#ln-426"></a><span class="d">!!   eodsq = eta/delx**2</span>
+<a class="ln" id="ln-427" href="#ln-427"></a><span class="d">!!   R(1) = eodsq*(Y(3)-2.0*Y(2)+Y(1)) - S(1)</span>
+<a class="ln" id="ln-428" href="#ln-428"></a><span class="d">!!   nm1 = N - 1</span>
+<a class="ln" id="ln-429" href="#ln-429"></a><span class="d">!!   do i = 2,nm1</span>
+<a class="ln" id="ln-430" href="#ln-430"></a><span class="d">!!      R(i) = (Y(i-1)**2-Y(i+1)**2)/(4.0*delx)                              &amp;</span>
+<a class="ln" id="ln-431" href="#ln-431"></a><span class="d">!!           &amp; + eodsq*(Y(i+1)-2.0*Y(i)+Y(i-1)) - (S(i-1)+4.0*S(i)+S(i+1))   &amp;</span>
+<a class="ln" id="ln-432" href="#ln-432"></a><span class="d">!!           &amp; /6.0</span>
+<a class="ln" id="ln-433" href="#ln-433"></a><span class="d">!!   end do</span>
+<a class="ln" id="ln-434" href="#ln-434"></a><span class="d">!!   R(N) = eodsq*(Y(N-2)-2.0*Y(nm1)+Y(N)) - S(N)</span>
+<a class="ln" id="ln-435" href="#ln-435"></a><span class="d">!!end subroutine resid</span>
+<a class="ln" id="ln-436" href="#ln-436"></a><span class="d">!!</span>
+<a class="ln" id="ln-437" href="#ln-437"></a><span class="d">!!subroutine addabt(N,T,Y,Mb,Nb,Pa,Pb,Pc)</span>
+<a class="ln" id="ln-438" href="#ln-438"></a><span class="d">!!implicit                                         none</span>
+<a class="ln" id="ln-439" href="#ln-439"></a><span class="d">!!integer,parameter                                ::    dp=kind(0.0d0)</span>
+<a class="ln" id="ln-440" href="#ln-440"></a><span class="d">!!</span>
+<a class="ln" id="ln-441" href="#ln-441"></a><span class="d">!!integer,intent(in)                               ::    N</span>
+<a class="ln" id="ln-442" href="#ln-442"></a><span class="d">!!real(kind=dp)                                    ::    T</span>
+<a class="ln" id="ln-443" href="#ln-443"></a><span class="d">!!real(kind=dp),dimension(N)                       ::    Y</span>
+<a class="ln" id="ln-444" href="#ln-444"></a><span class="d">!!integer,intent(in)                               ::    Mb</span>
+<a class="ln" id="ln-445" href="#ln-445"></a><span class="d">!!integer,intent(in)                               ::    Nb</span>
+<a class="ln" id="ln-446" href="#ln-446"></a><span class="d">!!real(kind=dp),intent(inout),dimension(Mb,Mb,Nb)  ::    Pa</span>
+<a class="ln" id="ln-447" href="#ln-447"></a><span class="d">!!real(kind=dp),intent(inout),dimension(Mb,Mb,Nb)  ::    Pb</span>
+<a class="ln" id="ln-448" href="#ln-448"></a><span class="d">!!real(kind=dp),intent(inout),dimension(Mb,Mb,Nb)  ::    Pc</span>
+<a class="ln" id="ln-449" href="#ln-449"></a><span class="d">!!</span>
+<a class="ln" id="ln-450" href="#ln-450"></a><span class="d">!!integer                                          ::    k,nm1</span>
+<a class="ln" id="ln-451" href="#ln-451"></a><span class="d">!!</span>
+<a class="ln" id="ln-452" href="#ln-452"></a><span class="d">!!   Pa(1,1,1) = Pa(1,1,1) + 1.0</span>
+<a class="ln" id="ln-453" href="#ln-453"></a><span class="d">!!   nm1 = N - 1</span>
+<a class="ln" id="ln-454" href="#ln-454"></a><span class="d">!!   do k = 2,nm1</span>
+<a class="ln" id="ln-455" href="#ln-455"></a><span class="d">!!      Pa(1,1,k) = Pa(1,1,k) + (4.0/6.0)</span>
+<a class="ln" id="ln-456" href="#ln-456"></a><span class="d">!!      Pb(1,1,k) = Pb(1,1,k) + (1.0/6.0)</span>
+<a class="ln" id="ln-457" href="#ln-457"></a><span class="d">!!      Pc(1,1,k) = Pc(1,1,k) + (1.0/6.0)</span>
+<a class="ln" id="ln-458" href="#ln-458"></a><span class="d">!!   end do</span>
+<a class="ln" id="ln-459" href="#ln-459"></a><span class="d">!!   Pa(1,1,N) = Pa(1,1,N) + 1.0</span>
+<a class="ln" id="ln-460" href="#ln-460"></a><span class="d">!!end subroutine addabt</span>
+<a class="ln" id="ln-461" href="#ln-461"></a><span class="d">!!</span>
+<a class="ln" id="ln-462" href="#ln-462"></a><span class="d">!!subroutine jacbt(N,T,Y,S,Mb,Nb,Pa,Pb,Pc)</span>
+<a class="ln" id="ln-463" href="#ln-463"></a><span class="d">!!implicit none</span>
+<a class="ln" id="ln-464" href="#ln-464"></a><span class="d">!!integer,parameter                              ::    dp=kind(0.0d0)</span>
+<a class="ln" id="ln-465" href="#ln-465"></a><span class="d">!!integer,intent(in)                             ::    N</span>
+<a class="ln" id="ln-466" href="#ln-466"></a><span class="d">!!real(kind=dp)                                  ::    T</span>
+<a class="ln" id="ln-467" href="#ln-467"></a><span class="d">!!real(kind=dp),intent(in),dimension(N)          ::    Y</span>
+<a class="ln" id="ln-468" href="#ln-468"></a><span class="d">!!real(kind=dp),dimension(N)                     ::    S</span>
+<a class="ln" id="ln-469" href="#ln-469"></a><span class="d">!!integer,intent(in)                             ::    Mb</span>
+<a class="ln" id="ln-470" href="#ln-470"></a><span class="d">!!integer,intent(in)                             ::    Nb</span>
+<a class="ln" id="ln-471" href="#ln-471"></a><span class="d">!!real(kind=dp),intent(out),dimension(Mb,Mb,Nb)  ::    Pa</span>
+<a class="ln" id="ln-472" href="#ln-472"></a><span class="d">!!real(kind=dp),intent(out),dimension(Mb,Mb,Nb)  ::    Pb</span>
+<a class="ln" id="ln-473" href="#ln-473"></a><span class="d">!!real(kind=dp),intent(out),dimension(Mb,Mb,Nb)  ::    Pc</span>
+<a class="ln" id="ln-474" href="#ln-474"></a><span class="d">!!real(kind=dp),save                             ::    delx,eta</span>
+<a class="ln" id="ln-475" href="#ln-475"></a><span class="d">!!real(kind=dp)                                  ::    eodsq</span>
+<a class="ln" id="ln-476" href="#ln-476"></a><span class="d">!!integer                                        ::    k</span>
+<a class="ln" id="ln-477" href="#ln-477"></a><span class="d">!!</span>
+<a class="ln" id="ln-478" href="#ln-478"></a><span class="d">!!data eta/0.05/,delx/0.05/</span>
+<a class="ln" id="ln-479" href="#ln-479"></a><span class="d">!!   eodsq = eta/delx**2</span>
+<a class="ln" id="ln-480" href="#ln-480"></a><span class="d">!!   Pa(1,1,1) = eodsq</span>
+<a class="ln" id="ln-481" href="#ln-481"></a><span class="d">!!   Pb(1,1,1) = -2.0*eodsq</span>
+<a class="ln" id="ln-482" href="#ln-482"></a><span class="d">!!   Pc(1,1,1) = eodsq</span>
+<a class="ln" id="ln-483" href="#ln-483"></a><span class="d">!!   do k = 2,N</span>
+<a class="ln" id="ln-484" href="#ln-484"></a><span class="d">!!      Pa(1,1,k) = -2.0*eodsq</span>
+<a class="ln" id="ln-485" href="#ln-485"></a><span class="d">!!      Pb(1,1,k) = -Y(k+1)*(0.5/delx) + eodsq</span>
+<a class="ln" id="ln-486" href="#ln-486"></a><span class="d">!!      Pc(1,1,k) = Y(k-1)*(0.5/delx) + eodsq</span>
+<a class="ln" id="ln-487" href="#ln-487"></a><span class="d">!!   end do</span>
+<a class="ln" id="ln-488" href="#ln-488"></a><span class="d">!!   Pb(1,1,N) = eodsq</span>
+<a class="ln" id="ln-489" href="#ln-489"></a><span class="d">!!   Pc(1,1,N) = -2.0*eodsq</span>
+<a class="ln" id="ln-490" href="#ln-490"></a><span class="d">!!   Pa(1,1,N) = eodsq</span>
+<a class="ln" id="ln-491" href="#ln-491"></a><span class="d">!!end subroutine jacbt</span>
+<a class="ln" id="ln-492" href="#ln-492"></a><span class="d">!!```</span>
+<a class="ln" id="ln-493" href="#ln-493"></a><span class="d">!!</span>
+<a class="ln" id="ln-494" href="#ln-494"></a><span class="d">!! The output of this program (on a CDC-7600 in single precision)</span>
+<a class="ln" id="ln-495" href="#ln-495"></a><span class="d">!! is as follows:</span>
+<a class="ln" id="ln-496" href="#ln-496"></a><span class="d">!!```text</span>
+<a class="ln" id="ln-497" href="#ln-497"></a><span class="d">!! At t = 0.10   No. steps =  35  No. r-s =  45  No. J-s =  9</span>
+<a class="ln" id="ln-498" href="#ln-498"></a><span class="d">!! At t = 0.20   No. steps =  43  No. r-s =  54  No. J-s = 10</span>
+<a class="ln" id="ln-499" href="#ln-499"></a><span class="d">!! At t = 0.30   No. steps =  48  No. r-s =  60  No. J-s = 11</span>
+<a class="ln" id="ln-500" href="#ln-500"></a><span class="d">!! At t = 0.40   No. steps =  51  No. r-s =  64  No. J-s = 12</span>
+<a class="ln" id="ln-501" href="#ln-501"></a><span class="d">!!</span>
+<a class="ln" id="ln-502" href="#ln-502"></a><span class="d">!! Final solution values..</span>
+<a class="ln" id="ln-503" href="#ln-503"></a><span class="d">!!  1.2747e-02  1.1997e-02  1.5560e-02  2.3767e-02  3.7224e-02</span>
+<a class="ln" id="ln-504" href="#ln-504"></a><span class="d">!!  5.6646e-02  8.2645e-02  1.1557e-01  1.5541e-01  2.0177e-01</span>
+<a class="ln" id="ln-505" href="#ln-505"></a><span class="d">!!  2.5397e-01  3.1104e-01  3.7189e-01  4.3530e-01  5.0000e-01</span>
+<a class="ln" id="ln-506" href="#ln-506"></a><span class="d">!!  5.6472e-01  6.2816e-01  6.8903e-01  7.4612e-01  7.9829e-01</span>
+<a class="ln" id="ln-507" href="#ln-507"></a><span class="d">!!  8.4460e-01  8.8438e-01  9.1727e-01  9.4330e-01  9.6281e-01</span>
+<a class="ln" id="ln-508" href="#ln-508"></a><span class="d">!!  9.7632e-01  9.8426e-01  9.8648e-01  9.8162e-01  9.6617e-01</span>
+<a class="ln" id="ln-509" href="#ln-509"></a><span class="d">!!  9.3374e-01  8.7535e-01  7.8236e-01  6.5321e-01  5.0003e-01</span>
+<a class="ln" id="ln-510" href="#ln-510"></a><span class="d">!!  3.4709e-01  2.1876e-01  1.2771e-01  7.3671e-02  5.0642e-02</span>
+<a class="ln" id="ln-511" href="#ln-511"></a><span class="d">!!  5.4496e-02</span>
+<a class="ln" id="ln-512" href="#ln-512"></a><span class="d">!!```</span>
+<a class="ln" id="ln-513" href="#ln-513"></a><span class="d">!!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-514" href="#ln-514"></a><span class="d">!!#### Full Description of User Interface to DLSOIBT.</span>
+<a class="ln" id="ln-515" href="#ln-515"></a><span class="d">!!</span>
+<a class="ln" id="ln-516" href="#ln-516"></a><span class="d">!! The user interface to DLSOIBT consists of the following parts.</span>
+<a class="ln" id="ln-517" href="#ln-517"></a><span class="d">!!</span>
+<a class="ln" id="ln-518" href="#ln-518"></a><span class="d">!! 1.   The call sequence to Subroutine DLSOIBT, which is a driver</span>
+<a class="ln" id="ln-519" href="#ln-519"></a><span class="d">!!      routine for the solver.  This includes descriptions of both</span>
+<a class="ln" id="ln-520" href="#ln-520"></a><span class="d">!!      the call sequence arguments and of user-supplied routines.</span>
+<a class="ln" id="ln-521" href="#ln-521"></a><span class="d">!!      Following these descriptions is a description of</span>
+<a class="ln" id="ln-522" href="#ln-522"></a><span class="d">!!      optional inputs available through the call sequence, and then</span>
+<a class="ln" id="ln-523" href="#ln-523"></a><span class="d">!!      a description of optional outputs (in the work arrays).</span>
+<a class="ln" id="ln-524" href="#ln-524"></a><span class="d">!!</span>
+<a class="ln" id="ln-525" href="#ln-525"></a><span class="d">!! 2.   Descriptions of other routines in the DLSOIBT package that may be</span>
+<a class="ln" id="ln-526" href="#ln-526"></a><span class="d">!!      (optionally) called by the user.  These provide the ability to</span>
+<a class="ln" id="ln-527" href="#ln-527"></a><span class="d">!!      alter error message handling, save and restore the internal</span>
+<a class="ln" id="ln-528" href="#ln-528"></a><span class="d">!!      Common, and obtain specified derivatives of the solution y(t).</span>
+<a class="ln" id="ln-529" href="#ln-529"></a><span class="d">!!</span>
+<a class="ln" id="ln-530" href="#ln-530"></a><span class="d">!! 3.   Descriptions of Common blocks to be declared in overlay</span>
+<a class="ln" id="ln-531" href="#ln-531"></a><span class="d">!!      or similar environments, or to be saved when doing an interrupt</span>
+<a class="ln" id="ln-532" href="#ln-532"></a><span class="d">!!      of the problem and continued solution later.</span>
+<a class="ln" id="ln-533" href="#ln-533"></a><span class="d">!!</span>
+<a class="ln" id="ln-534" href="#ln-534"></a><span class="d">!! 4.   Description of two routines in the DLSOIBT package, either of</span>
+<a class="ln" id="ln-535" href="#ln-535"></a><span class="d">!!      which the user may replace with his/her own version, if desired.</span>
+<a class="ln" id="ln-536" href="#ln-536"></a><span class="d">!!      These relate to the measurement of errors.</span>
+<a class="ln" id="ln-537" href="#ln-537"></a><span class="d">!!</span>
+<a class="ln" id="ln-538" href="#ln-538"></a><span class="d">!!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-539" href="#ln-539"></a><span class="d">!!#### Part 1.  Call Sequence.</span>
+<a class="ln" id="ln-540" href="#ln-540"></a><span class="d">!!</span>
+<a class="ln" id="ln-541" href="#ln-541"></a><span class="d">!! The call sequence parameters used for input only are</span>
+<a class="ln" id="ln-542" href="#ln-542"></a><span class="d">!!     RES, ADDA, JAC, NEQ, TOUT, ITOL, RTOL, ATOL, ITASK,</span>
+<a class="ln" id="ln-543" href="#ln-543"></a><span class="d">!!     IOPT, LRW, LIW, MF,</span>
+<a class="ln" id="ln-544" href="#ln-544"></a><span class="d">!!</span>
+<a class="ln" id="ln-545" href="#ln-545"></a><span class="d">!! and those used for both input and output are</span>
+<a class="ln" id="ln-546" href="#ln-546"></a><span class="d">!!     Y, T, ISTATE, YDOTI.</span>
+<a class="ln" id="ln-547" href="#ln-547"></a><span class="d">!!</span>
+<a class="ln" id="ln-548" href="#ln-548"></a><span class="d">!! The work arrays RWORK and IWORK are also used for additional and</span>
+<a class="ln" id="ln-549" href="#ln-549"></a><span class="d">!! optional inputs and optional outputs.  (The term output here refers</span>
+<a class="ln" id="ln-550" href="#ln-550"></a><span class="d">!! to the return from Subroutine DLSOIBT to the user's calling program.)</span>
+<a class="ln" id="ln-551" href="#ln-551"></a><span class="d">!!</span>
+<a class="ln" id="ln-552" href="#ln-552"></a><span class="d">!! The legality of input parameters will be thoroughly checked on the</span>
+<a class="ln" id="ln-553" href="#ln-553"></a><span class="d">!! initial call for the problem, but not checked thereafter unless a</span>
+<a class="ln" id="ln-554" href="#ln-554"></a><span class="d">!! change in input parameters is flagged by ISTATE = 3 on input.</span>
+<a class="ln" id="ln-555" href="#ln-555"></a><span class="d">!!</span>
+<a class="ln" id="ln-556" href="#ln-556"></a><span class="d">!! The descriptions of the call arguments are as follows.</span>
+<a class="ln" id="ln-557" href="#ln-557"></a><span class="d">!!</span>
+<a class="ln" id="ln-558" href="#ln-558"></a><span class="d">!! RES</span>
+<a class="ln" id="ln-559" href="#ln-559"></a><span class="d">!!</span>
+<a class="ln" id="ln-560" href="#ln-560"></a><span class="d">!! : the name of the user-supplied subroutine which supplies</span>
+<a class="ln" id="ln-561" href="#ln-561"></a><span class="d">!! the residual vector for the ODE system, defined by</span>
+<a class="ln" id="ln-562" href="#ln-562"></a><span class="d">!!$$ r = g(t,y) - A(t,y)\,s $$</span>
+<a class="ln" id="ln-563" href="#ln-563"></a><span class="d">!! as a function of the scalar t and the vectors</span>
+<a class="ln" id="ln-564" href="#ln-564"></a><span class="d">!! s and y (s approximates dy/dt).  This subroutine</span>
+<a class="ln" id="ln-565" href="#ln-565"></a><span class="d">!! is to have the form</span>
+<a class="ln" id="ln-566" href="#ln-566"></a><span class="d">!!```fortran</span>
+<a class="ln" id="ln-567" href="#ln-567"></a><span class="d">!!              SUBROUTINE RES (NEQ, T, Y, S, R, IRES)</span>
+<a class="ln" id="ln-568" href="#ln-568"></a><span class="d">!!              DOUBLE PRECISION T, Y(*), S(*), R(*)</span>
+<a class="ln" id="ln-569" href="#ln-569"></a><span class="d">!!```</span>
+<a class="ln" id="ln-570" href="#ln-570"></a><span class="d">!! where NEQ, T, Y, S, and IRES are input, and R and</span>
+<a class="ln" id="ln-571" href="#ln-571"></a><span class="d">!! IRES are output. Y, S, and R are arrays of length NEQ.</span>
+<a class="ln" id="ln-572" href="#ln-572"></a><span class="d">!!</span>
+<a class="ln" id="ln-573" href="#ln-573"></a><span class="d">!! On input, IRES indicates how DLSOIBT will use the</span>
+<a class="ln" id="ln-574" href="#ln-574"></a><span class="d">!! returned array R, as follows:</span>
+<a class="ln" id="ln-575" href="#ln-575"></a><span class="d">!!</span>
+<a class="ln" id="ln-576" href="#ln-576"></a><span class="d">!!             IRES = 1  means that DLSOIBT needs the full residual,</span>
+<a class="ln" id="ln-577" href="#ln-577"></a><span class="d">!!                       r = g - A\*s, exactly.</span>
+<a class="ln" id="ln-578" href="#ln-578"></a><span class="d">!!             IRES = -1 means that DLSOIBT is using R only to compute</span>
+<a class="ln" id="ln-579" href="#ln-579"></a><span class="d">!!                       the Jacobian dr/dy by difference quotients.</span>
+<a class="ln" id="ln-580" href="#ln-580"></a><span class="d">!!</span>
+<a class="ln" id="ln-581" href="#ln-581"></a><span class="d">!! The RES routine can ignore IRES, or it can omit some terms</span>
+<a class="ln" id="ln-582" href="#ln-582"></a><span class="d">!! if IRES = -1.  If A does not depend on y, then RES can</span>
+<a class="ln" id="ln-583" href="#ln-583"></a><span class="d">!! just return R = g when IRES = -1.  If g - A\*s contains other</span>
+<a class="ln" id="ln-584" href="#ln-584"></a><span class="d">!! additive terms that are independent of y, these can also be</span>
+<a class="ln" id="ln-585" href="#ln-585"></a><span class="d">!! dropped, if done consistently, when IRES = -1.</span>
+<a class="ln" id="ln-586" href="#ln-586"></a><span class="d">!!</span>
+<a class="ln" id="ln-587" href="#ln-587"></a><span class="d">!! The subroutine should set the flag IRES if it</span>
+<a class="ln" id="ln-588" href="#ln-588"></a><span class="d">!! encounters a halt condition or illegal input.</span>
+<a class="ln" id="ln-589" href="#ln-589"></a><span class="d">!! Otherwise, it should not reset IRES.  On output,</span>
+<a class="ln" id="ln-590" href="#ln-590"></a><span class="d">!!</span>
+<a class="ln" id="ln-591" href="#ln-591"></a><span class="d">!! IRES = 1 or -1 represents a normal return, and</span>
+<a class="ln" id="ln-592" href="#ln-592"></a><span class="d">!! DLSOIBT continues integrating the ODE.  Leave IRES</span>
+<a class="ln" id="ln-593" href="#ln-593"></a><span class="d">!! unchanged from its input value.</span>
+<a class="ln" id="ln-594" href="#ln-594"></a><span class="d">!!</span>
+<a class="ln" id="ln-595" href="#ln-595"></a><span class="d">!! IRES = 2 tells DLSOIBT to immediately return control</span>
+<a class="ln" id="ln-596" href="#ln-596"></a><span class="d">!! to the calling program, with ISTATE = 3.  This lets</span>
+<a class="ln" id="ln-597" href="#ln-597"></a><span class="d">!! the calling program change parameters of the problem</span>
+<a class="ln" id="ln-598" href="#ln-598"></a><span class="d">!! if necessary.</span>
+<a class="ln" id="ln-599" href="#ln-599"></a><span class="d">!!</span>
+<a class="ln" id="ln-600" href="#ln-600"></a><span class="d">!! IRES = 3 represents an error condition (for example, an</span>
+<a class="ln" id="ln-601" href="#ln-601"></a><span class="d">!! illegal value of y).  DLSOIBT tries to integrate the system</span>
+<a class="ln" id="ln-602" href="#ln-602"></a><span class="d">!! without getting IRES = 3 from RES.  If it cannot, DLSOIBT</span>
+<a class="ln" id="ln-603" href="#ln-603"></a><span class="d">!! returns with ISTATE = -7 or -1.</span>
+<a class="ln" id="ln-604" href="#ln-604"></a><span class="d">!!</span>
+<a class="ln" id="ln-605" href="#ln-605"></a><span class="d">!! On an DLSOIBT return with ISTATE = 3, -1, or -7, the</span>
+<a class="ln" id="ln-606" href="#ln-606"></a><span class="d">!! values of T and Y returned correspond to the last point</span>
+<a class="ln" id="ln-607" href="#ln-607"></a><span class="d">!! reached successfully without getting the flag IRES = 2 or 3.</span>
+<a class="ln" id="ln-608" href="#ln-608"></a><span class="d">!!</span>
+<a class="ln" id="ln-609" href="#ln-609"></a><span class="d">!! The flag values IRES = 2 and 3 should not be used to</span>
+<a class="ln" id="ln-610" href="#ln-610"></a><span class="d">!! handle switches or root-stop conditions.  This is better</span>
+<a class="ln" id="ln-611" href="#ln-611"></a><span class="d">!! done by calling DLSOIBT in a one-step mode and checking the</span>
+<a class="ln" id="ln-612" href="#ln-612"></a><span class="d">!! stopping function for a sign change at each step.</span>
+<a class="ln" id="ln-613" href="#ln-613"></a><span class="d">!!</span>
+<a class="ln" id="ln-614" href="#ln-614"></a><span class="d">!! If quantities computed in the RES routine are needed</span>
+<a class="ln" id="ln-615" href="#ln-615"></a><span class="d">!! externally to DLSOIBT, an extra call to RES should be made</span>
+<a class="ln" id="ln-616" href="#ln-616"></a><span class="d">!! for this purpose, for consistent and accurate results.</span>
+<a class="ln" id="ln-617" href="#ln-617"></a><span class="d">!! To get the current dy/dt for the S argument, use DINTDY.</span>
+<a class="ln" id="ln-618" href="#ln-618"></a><span class="d">!!</span>
+<a class="ln" id="ln-619" href="#ln-619"></a><span class="d">!! RES must be declared External in the calling</span>
+<a class="ln" id="ln-620" href="#ln-620"></a><span class="d">!! program. See note below for more about RES.</span>
+<a class="ln" id="ln-621" href="#ln-621"></a><span class="d">!!</span>
+<a class="ln" id="ln-622" href="#ln-622"></a><span class="d">!! ADDA</span>
+<a class="ln" id="ln-623" href="#ln-623"></a><span class="d">!!</span>
+<a class="ln" id="ln-624" href="#ln-624"></a><span class="d">!! : the name of the user-supplied subroutine which adds the</span>
+<a class="ln" id="ln-625" href="#ln-625"></a><span class="d">!! matrix A = A(t,y) to another matrix, P, stored in</span>
+<a class="ln" id="ln-626" href="#ln-626"></a><span class="d">!! block-tridiagonal form.  This routine is to have the form</span>
+<a class="ln" id="ln-627" href="#ln-627"></a><span class="d">!!```fortran</span>
+<a class="ln" id="ln-628" href="#ln-628"></a><span class="d">!!         SUBROUTINE ADDA (NEQ, T, Y, MB, NB, PA, PB, PC)</span>
+<a class="ln" id="ln-629" href="#ln-629"></a><span class="d">!!         DOUBLE PRECISION T, Y(*), PA(MB,MB,NB), PB(MB,MB,NB), &amp;</span>
+<a class="ln" id="ln-630" href="#ln-630"></a><span class="d">!!        &amp;                 PC(MB,MB,NB)</span>
+<a class="ln" id="ln-631" href="#ln-631"></a><span class="d">!!```</span>
+<a class="ln" id="ln-632" href="#ln-632"></a><span class="d">!! where NEQ, T, Y, MB, NB, and the arrays PA, PB, and PC</span>
+<a class="ln" id="ln-633" href="#ln-633"></a><span class="d">!! are input, and the arrays PA, PB, and PC are output.</span>
+<a class="ln" id="ln-634" href="#ln-634"></a><span class="d">!! Y is an array of length NEQ, and the arrays PA, PB, PC</span>
+<a class="ln" id="ln-635" href="#ln-635"></a><span class="d">!! are all MB by MB by NB.</span>
+<a class="ln" id="ln-636" href="#ln-636"></a><span class="d">!!</span>
+<a class="ln" id="ln-637" href="#ln-637"></a><span class="d">!! Here a block-tridiagonal structure is assumed for A(t,y),</span>
+<a class="ln" id="ln-638" href="#ln-638"></a><span class="d">!! and also for the matrix P to which A is added here,</span>
+<a class="ln" id="ln-639" href="#ln-639"></a><span class="d">!! as described in Paragraph B of the Summary of Usage above.</span>
+<a class="ln" id="ln-640" href="#ln-640"></a><span class="d">!! Thus the affect of ADDA should be the following:</span>
+<a class="ln" id="ln-641" href="#ln-641"></a><span class="d">!!```fortran</span>
+<a class="ln" id="ln-642" href="#ln-642"></a><span class="d">!!         DO K = 1,NB</span>
+<a class="ln" id="ln-643" href="#ln-643"></a><span class="d">!!           DO J = 1,MB</span>
+<a class="ln" id="ln-644" href="#ln-644"></a><span class="d">!!             DO I = 1,MB</span>
+<a class="ln" id="ln-645" href="#ln-645"></a><span class="d">!!               PA(I,J,K) = PA(I,J,K) +</span>
+<a class="ln" id="ln-646" href="#ln-646"></a><span class="d">!!                 ( (I,J) element of K-th diagonal block of A)</span>
+<a class="ln" id="ln-647" href="#ln-647"></a><span class="d">!!               PB(I,J,K) = PB(I,J,K) +</span>
+<a class="ln" id="ln-648" href="#ln-648"></a><span class="d">!!                 ( (I,J) element of block (K,K+1) of A,</span>
+<a class="ln" id="ln-649" href="#ln-649"></a><span class="d">!!                 or block (NB,NB-2) if K = NB)</span>
+<a class="ln" id="ln-650" href="#ln-650"></a><span class="d">!!               PC(I,J,K) = PC(I,J,K) +</span>
+<a class="ln" id="ln-651" href="#ln-651"></a><span class="d">!!                 ( (I,J) element of block (K,K-1) of A,</span>
+<a class="ln" id="ln-652" href="#ln-652"></a><span class="d">!!                 or block (1,3) if K = 1)</span>
+<a class="ln" id="ln-653" href="#ln-653"></a><span class="d">!!             end do</span>
+<a class="ln" id="ln-654" href="#ln-654"></a><span class="d">!!           end do</span>
+<a class="ln" id="ln-655" href="#ln-655"></a><span class="d">!!         end do</span>
+<a class="ln" id="ln-656" href="#ln-656"></a><span class="d">!!```</span>
+<a class="ln" id="ln-657" href="#ln-657"></a><span class="d">!! ADDA must be declared External in the calling program.</span>
+<a class="ln" id="ln-658" href="#ln-658"></a><span class="d">!! See note below for more information about ADDA.</span>
+<a class="ln" id="ln-659" href="#ln-659"></a><span class="d">!!</span>
+<a class="ln" id="ln-660" href="#ln-660"></a><span class="d">!! JAC</span>
+<a class="ln" id="ln-661" href="#ln-661"></a><span class="d">!!</span>
+<a class="ln" id="ln-662" href="#ln-662"></a><span class="d">!! : the name of the user-supplied subroutine which supplies</span>
+<a class="ln" id="ln-663" href="#ln-663"></a><span class="d">!! the Jacobian matrix, dr/dy, where r = g - A\*s.  JAC is</span>
+<a class="ln" id="ln-664" href="#ln-664"></a><span class="d">!! required if MITER = 1.  Otherwise a dummy name can be</span>
+<a class="ln" id="ln-665" href="#ln-665"></a><span class="d">!! passed.  This subroutine is to have the form</span>
+<a class="ln" id="ln-666" href="#ln-666"></a><span class="d">!!```fortran</span>
+<a class="ln" id="ln-667" href="#ln-667"></a><span class="d">!!         SUBROUTINE JAC (NEQ, T, Y, S, MB, NB, PA, PB, PC)</span>
+<a class="ln" id="ln-668" href="#ln-668"></a><span class="d">!!         DOUBLE PRECISION T, Y(*), S(*), PA(MB,MB,NB),</span>
+<a class="ln" id="ln-669" href="#ln-669"></a><span class="d">!!        &amp;                 PB(MB,MB,NB), PC(MB,MB,NB)</span>
+<a class="ln" id="ln-670" href="#ln-670"></a><span class="d">!!```</span>
+<a class="ln" id="ln-671" href="#ln-671"></a><span class="d">!! where NEQ, T, Y, S, MB, NB, and the arrays PA, PB, and PC</span>
+<a class="ln" id="ln-672" href="#ln-672"></a><span class="d">!! are input, and the arrays PA, PB, and PC are output.</span>
+<a class="ln" id="ln-673" href="#ln-673"></a><span class="d">!! Y and S are arrays of length NEQ, and the arrays PA, PB, PC</span>
+<a class="ln" id="ln-674" href="#ln-674"></a><span class="d">!! are all MB by MB by NB.</span>
+<a class="ln" id="ln-675" href="#ln-675"></a><span class="d">!!</span>
+<a class="ln" id="ln-676" href="#ln-676"></a><span class="d">!! PA, PB, and PC are to be loaded with partial derivatives</span>
+<a class="ln" id="ln-677" href="#ln-677"></a><span class="d">!! (elements of the Jacobian matrix) on output, in terms of the</span>
+<a class="ln" id="ln-678" href="#ln-678"></a><span class="d">!! block-tridiagonal structure assumed, as described</span>
+<a class="ln" id="ln-679" href="#ln-679"></a><span class="d">!! in Paragraph B of the Summary of Usage above.</span>
+<a class="ln" id="ln-680" href="#ln-680"></a><span class="d">!!</span>
+<a class="ln" id="ln-681" href="#ln-681"></a><span class="d">!! That is, load the diagonal blocks into PA, the</span>
+<a class="ln" id="ln-682" href="#ln-682"></a><span class="d">!! superdiagonal blocks (and block (NB,NB-2) ) into PB, and</span>
+<a class="ln" id="ln-683" href="#ln-683"></a><span class="d">!! the subdiagonal blocks (and block (1,3) ) into PC.</span>
+<a class="ln" id="ln-684" href="#ln-684"></a><span class="d">!!</span>
+<a class="ln" id="ln-685" href="#ln-685"></a><span class="d">!! The blocks in block-row k of dr/dy are to be loaded into</span>
+<a class="ln" id="ln-686" href="#ln-686"></a><span class="d">!! PA(\*,\*,k), PB(\*,\*,k), and PC(\*,\*,k).</span>
+<a class="ln" id="ln-687" href="#ln-687"></a><span class="d">!!</span>
+<a class="ln" id="ln-688" href="#ln-688"></a><span class="d">!! Thus the affect of JAC should be the following:</span>
+<a class="ln" id="ln-689" href="#ln-689"></a><span class="d">!!</span>
+<a class="ln" id="ln-690" href="#ln-690"></a><span class="d">!!```fortran</span>
+<a class="ln" id="ln-691" href="#ln-691"></a><span class="d">!!          DO K = 1,NB</span>
+<a class="ln" id="ln-692" href="#ln-692"></a><span class="d">!!            DO J = 1,MB</span>
+<a class="ln" id="ln-693" href="#ln-693"></a><span class="d">!!              DO I = 1,MB</span>
+<a class="ln" id="ln-694" href="#ln-694"></a><span class="d">!!                PA(I,J,K) = ( (I,J) element of</span>
+<a class="ln" id="ln-695" href="#ln-695"></a><span class="d">!!                  K-th diagonal block of dr/dy)</span>
+<a class="ln" id="ln-696" href="#ln-696"></a><span class="d">!!                PB(I,J,K) = ( (I,J) element of block (K,K+1)</span>
+<a class="ln" id="ln-697" href="#ln-697"></a><span class="d">!!                  of dr/dy, or block (NB,NB-2) if K = NB)</span>
+<a class="ln" id="ln-698" href="#ln-698"></a><span class="d">!!                PC(I,J,K) = ( (I,J) element of block (K,K-1)</span>
+<a class="ln" id="ln-699" href="#ln-699"></a><span class="d">!!                  of dr/dy, or block (1,3) if K = 1)</span>
+<a class="ln" id="ln-700" href="#ln-700"></a><span class="d">!!              end do</span>
+<a class="ln" id="ln-701" href="#ln-701"></a><span class="d">!!            end do</span>
+<a class="ln" id="ln-702" href="#ln-702"></a><span class="d">!!          end do</span>
+<a class="ln" id="ln-703" href="#ln-703"></a><span class="d">!!```</span>
+<a class="ln" id="ln-704" href="#ln-704"></a><span class="d">!! PA, PB, and PC are preset to zero by the solver,</span>
+<a class="ln" id="ln-705" href="#ln-705"></a><span class="d">!! so that only the nonzero elements need be loaded by JAC.</span>
+<a class="ln" id="ln-706" href="#ln-706"></a><span class="d">!! Each call to JAC is preceded by a call to RES with the same</span>
+<a class="ln" id="ln-707" href="#ln-707"></a><span class="d">!! arguments NEQ, T, Y, and S.  Thus to gain some efficiency,</span>
+<a class="ln" id="ln-708" href="#ln-708"></a><span class="d">!! intermediate quantities shared by both calculations may be</span>
+<a class="ln" id="ln-709" href="#ln-709"></a><span class="d">!! saved in a user Common block by RES and not recomputed by JAC</span>
+<a class="ln" id="ln-710" href="#ln-710"></a><span class="d">!! if desired.  Also, JAC may alter the Y array, if desired.</span>
+<a class="ln" id="ln-711" href="#ln-711"></a><span class="d">!!</span>
+<a class="ln" id="ln-712" href="#ln-712"></a><span class="d">!! JAC need not provide dr/dy exactly.  A crude</span>
+<a class="ln" id="ln-713" href="#ln-713"></a><span class="d">!! approximation will do, so that DLSOIBT may be used when</span>
+<a class="ln" id="ln-714" href="#ln-714"></a><span class="d">!! A and dr/dy are not really block-tridiagonal, but are close</span>
+<a class="ln" id="ln-715" href="#ln-715"></a><span class="d">!! to matrices that are.</span>
+<a class="ln" id="ln-716" href="#ln-716"></a><span class="d">!!</span>
+<a class="ln" id="ln-717" href="#ln-717"></a><span class="d">!! JAC must be declared External in the calling program.</span>
+<a class="ln" id="ln-718" href="#ln-718"></a><span class="d">!! See note below for more about JAC.</span>
+<a class="ln" id="ln-719" href="#ln-719"></a><span class="d">!!</span>
+<a class="ln" id="ln-720" href="#ln-720"></a><span class="d">!! Note on RES, ADDA, and JAC:</span>
+<a class="ln" id="ln-721" href="#ln-721"></a><span class="d">!!</span>
+<a class="ln" id="ln-722" href="#ln-722"></a><span class="d">!! These subroutines may access user-defined quantities in</span>
+<a class="ln" id="ln-723" href="#ln-723"></a><span class="d">!! NEQ(2),... and/or in Y(NEQ(1)+1),... if NEQ is an array</span>
+<a class="ln" id="ln-724" href="#ln-724"></a><span class="d">!! (dimensioned in the subroutines) and/or Y has length</span>
+<a class="ln" id="ln-725" href="#ln-725"></a><span class="d">!! exceeding NEQ(1).  However, these routines should not alter</span>
+<a class="ln" id="ln-726" href="#ln-726"></a><span class="d">!! NEQ(1), Y(1),...,Y(NEQ) or any other input variables.</span>
+<a class="ln" id="ln-727" href="#ln-727"></a><span class="d">!! See the descriptions of NEQ and Y below.</span>
+<a class="ln" id="ln-728" href="#ln-728"></a><span class="d">!!</span>
+<a class="ln" id="ln-729" href="#ln-729"></a><span class="d">!! NEQ</span>
+<a class="ln" id="ln-730" href="#ln-730"></a><span class="d">!!</span>
+<a class="ln" id="ln-731" href="#ln-731"></a><span class="d">!! : the size of the system (number of first order ordinary</span>
+<a class="ln" id="ln-732" href="#ln-732"></a><span class="d">!! differential equations or scalar algebraic equations).</span>
+<a class="ln" id="ln-733" href="#ln-733"></a><span class="d">!! Used only for input.</span>
+<a class="ln" id="ln-734" href="#ln-734"></a><span class="d">!!</span>
+<a class="ln" id="ln-735" href="#ln-735"></a><span class="d">!! NEQ may be decreased, but not increased, during the problem.</span>
+<a class="ln" id="ln-736" href="#ln-736"></a><span class="d">!! If NEQ is decreased (with ISTATE = 3 on input), the</span>
+<a class="ln" id="ln-737" href="#ln-737"></a><span class="d">!! remaining components of Y should be left undisturbed, if</span>
+<a class="ln" id="ln-738" href="#ln-738"></a><span class="d">!! these are to be accessed in RES, ADDA, or JAC.</span>
+<a class="ln" id="ln-739" href="#ln-739"></a><span class="d">!!</span>
+<a class="ln" id="ln-740" href="#ln-740"></a><span class="d">!! Normally, NEQ is a scalar, and it is generally referred to</span>
+<a class="ln" id="ln-741" href="#ln-741"></a><span class="d">!! as a scalar in this user interface description.  However,</span>
+<a class="ln" id="ln-742" href="#ln-742"></a><span class="d">!! NEQ may be an array, with NEQ(1) set to the system size.</span>
+<a class="ln" id="ln-743" href="#ln-743"></a><span class="d">!!</span>
+<a class="ln" id="ln-744" href="#ln-744"></a><span class="d">!! (The DLSOIBT package accesses only NEQ(1).)  In either case,</span>
+<a class="ln" id="ln-745" href="#ln-745"></a><span class="d">!! this parameter is passed as the NEQ argument in all calls</span>
+<a class="ln" id="ln-746" href="#ln-746"></a><span class="d">!! to RES, ADDA, and JAC.  Hence, if it is an array,</span>
+<a class="ln" id="ln-747" href="#ln-747"></a><span class="d">!!</span>
+<a class="ln" id="ln-748" href="#ln-748"></a><span class="d">!! locations NEQ(2),... may be used to store other integer data</span>
+<a class="ln" id="ln-749" href="#ln-749"></a><span class="d">!! and pass it to RES, ADDA, or JAC.  Each such subroutine</span>
+<a class="ln" id="ln-750" href="#ln-750"></a><span class="d">!! must include NEQ in a Dimension statement in that case.</span>
+<a class="ln" id="ln-751" href="#ln-751"></a><span class="d">!!</span>
+<a class="ln" id="ln-752" href="#ln-752"></a><span class="d">!! Y</span>
+<a class="ln" id="ln-753" href="#ln-753"></a><span class="d">!!</span>
+<a class="ln" id="ln-754" href="#ln-754"></a><span class="d">!! : a real array for the vector of dependent variables, of</span>
+<a class="ln" id="ln-755" href="#ln-755"></a><span class="d">!! length NEQ or more.  Used for both input and output on the</span>
+<a class="ln" id="ln-756" href="#ln-756"></a><span class="d">!! first call (ISTATE = 0 or 1), and only for output on other</span>
+<a class="ln" id="ln-757" href="#ln-757"></a><span class="d">!! calls.  On the first call, Y must contain the vector of</span>
+<a class="ln" id="ln-758" href="#ln-758"></a><span class="d">!! initial values.  On output, Y contains the computed solution</span>
+<a class="ln" id="ln-759" href="#ln-759"></a><span class="d">!! vector, evaluated at t.  If desired, the Y array may be used</span>
+<a class="ln" id="ln-760" href="#ln-760"></a><span class="d">!! for other purposes between calls to the solver.</span>
+<a class="ln" id="ln-761" href="#ln-761"></a><span class="d">!!</span>
+<a class="ln" id="ln-762" href="#ln-762"></a><span class="d">!! This array is passed as the Y argument in all calls to RES,</span>
+<a class="ln" id="ln-763" href="#ln-763"></a><span class="d">!! ADDA, and JAC.  Hence its length may exceed NEQ,</span>
+<a class="ln" id="ln-764" href="#ln-764"></a><span class="d">!! and locations Y(NEQ+1),... may be used to store other real</span>
+<a class="ln" id="ln-765" href="#ln-765"></a><span class="d">!! data and pass it to RES, ADDA, or JAC.  (The DLSOIBT</span>
+<a class="ln" id="ln-766" href="#ln-766"></a><span class="d">!! package accesses only Y(1),...,Y(NEQ). )</span>
+<a class="ln" id="ln-767" href="#ln-767"></a><span class="d">!!</span>
+<a class="ln" id="ln-768" href="#ln-768"></a><span class="d">!! YDOTI</span>
+<a class="ln" id="ln-769" href="#ln-769"></a><span class="d">!!</span>
+<a class="ln" id="ln-770" href="#ln-770"></a><span class="d">!! : a real array for the initial value of the vector</span>
+<a class="ln" id="ln-771" href="#ln-771"></a><span class="d">!! dy/dt and for work space, of dimension at least NEQ.</span>
+<a class="ln" id="ln-772" href="#ln-772"></a><span class="d">!!</span>
+<a class="ln" id="ln-773" href="#ln-773"></a><span class="d">!! On input:</span>
+<a class="ln" id="ln-774" href="#ln-774"></a><span class="d">!!</span>
+<a class="ln" id="ln-775" href="#ln-775"></a><span class="d">!! If ISTATE = 0 then DLSOIBT will compute the initial value</span>
+<a class="ln" id="ln-776" href="#ln-776"></a><span class="d">!! of dy/dt, if A is nonsingular.  Thus YDOTI will</span>
+<a class="ln" id="ln-777" href="#ln-777"></a><span class="d">!! serve only as work space and may have any value.</span>
+<a class="ln" id="ln-778" href="#ln-778"></a><span class="d">!!</span>
+<a class="ln" id="ln-779" href="#ln-779"></a><span class="d">!! If ISTATE = 1 then YDOTI must contain the initial value</span>
+<a class="ln" id="ln-780" href="#ln-780"></a><span class="d">!! of dy/dt.</span>
+<a class="ln" id="ln-781" href="#ln-781"></a><span class="d">!!</span>
+<a class="ln" id="ln-782" href="#ln-782"></a><span class="d">!! If ISTATE = 2 or 3 (continuation calls) then YDOTI</span>
+<a class="ln" id="ln-783" href="#ln-783"></a><span class="d">!! may have any value.</span>
+<a class="ln" id="ln-784" href="#ln-784"></a><span class="d">!!</span>
+<a class="ln" id="ln-785" href="#ln-785"></a><span class="d">!! Note: If the initial value of A is singular, then</span>
+<a class="ln" id="ln-786" href="#ln-786"></a><span class="d">!! DLSOIBT cannot compute the initial value of dy/dt, so</span>
+<a class="ln" id="ln-787" href="#ln-787"></a><span class="d">!! it must be provided in YDOTI, with ISTATE = 1.</span>
+<a class="ln" id="ln-788" href="#ln-788"></a><span class="d">!!</span>
+<a class="ln" id="ln-789" href="#ln-789"></a><span class="d">!! On output, when DLSOIBT terminates abnormally with ISTATE =</span>
+<a class="ln" id="ln-790" href="#ln-790"></a><span class="d">!! -1, -4, or -5, YDOTI will contain the residual</span>
+<a class="ln" id="ln-791" href="#ln-791"></a><span class="d">!! r = g(t,y) - A(t,y)\*(dy/dt).  If r is large, t is near</span>
+<a class="ln" id="ln-792" href="#ln-792"></a><span class="d">!! its initial value, and YDOTI is supplied with ISTATE = 1,</span>
+<a class="ln" id="ln-793" href="#ln-793"></a><span class="d">!! there may have been an incorrect input value of</span>
+<a class="ln" id="ln-794" href="#ln-794"></a><span class="d">!! YDOTI = dy/dt, or the problem (as given to DLSOIBT)</span>
+<a class="ln" id="ln-795" href="#ln-795"></a><span class="d">!! may not have a solution.</span>
+<a class="ln" id="ln-796" href="#ln-796"></a><span class="d">!!</span>
+<a class="ln" id="ln-797" href="#ln-797"></a><span class="d">!! If desired, the YDOTI array may be used for other</span>
+<a class="ln" id="ln-798" href="#ln-798"></a><span class="d">!! purposes between calls to the solver.</span>
+<a class="ln" id="ln-799" href="#ln-799"></a><span class="d">!!</span>
+<a class="ln" id="ln-800" href="#ln-800"></a><span class="d">!! T</span>
+<a class="ln" id="ln-801" href="#ln-801"></a><span class="d">!!</span>
+<a class="ln" id="ln-802" href="#ln-802"></a><span class="d">!! : the independent variable.  On input, T is used only on the</span>
+<a class="ln" id="ln-803" href="#ln-803"></a><span class="d">!! first call, as the initial point of the integration.</span>
+<a class="ln" id="ln-804" href="#ln-804"></a><span class="d">!!</span>
+<a class="ln" id="ln-805" href="#ln-805"></a><span class="d">!! On output, after each call, T is the value at which a</span>
+<a class="ln" id="ln-806" href="#ln-806"></a><span class="d">!! computed solution y is evaluated (usually the same as TOUT).</span>
+<a class="ln" id="ln-807" href="#ln-807"></a><span class="d">!! On an error return, T is the farthest point reached.</span>
+<a class="ln" id="ln-808" href="#ln-808"></a><span class="d">!!</span>
+<a class="ln" id="ln-809" href="#ln-809"></a><span class="d">!! TOUT</span>
+<a class="ln" id="ln-810" href="#ln-810"></a><span class="d">!!</span>
+<a class="ln" id="ln-811" href="#ln-811"></a><span class="d">!! : the next value of t at which a computed solution is desired.</span>
+<a class="ln" id="ln-812" href="#ln-812"></a><span class="d">!! Used only for input.</span>
+<a class="ln" id="ln-813" href="#ln-813"></a><span class="d">!!</span>
+<a class="ln" id="ln-814" href="#ln-814"></a><span class="d">!! When starting the problem (ISTATE = 0 or 1), TOUT may be</span>
+<a class="ln" id="ln-815" href="#ln-815"></a><span class="d">!! equal to T for one call, then should .ne. T for the next</span>
+<a class="ln" id="ln-816" href="#ln-816"></a><span class="d">!! call.  For the initial T, an input value of TOUT .ne. T is</span>
+<a class="ln" id="ln-817" href="#ln-817"></a><span class="d">!! used in order to determine the direction of the integration</span>
+<a class="ln" id="ln-818" href="#ln-818"></a><span class="d">!! (i.e. the algebraic sign of the step sizes) and the rough</span>
+<a class="ln" id="ln-819" href="#ln-819"></a><span class="d">!! scale of the problem.  Integration in either direction</span>
+<a class="ln" id="ln-820" href="#ln-820"></a><span class="d">!! (forward or backward in t) is permitted.</span>
+<a class="ln" id="ln-821" href="#ln-821"></a><span class="d">!!</span>
+<a class="ln" id="ln-822" href="#ln-822"></a><span class="d">!! If ITASK = 2 or 5 (one-step modes), TOUT is ignored after</span>
+<a class="ln" id="ln-823" href="#ln-823"></a><span class="d">!! the first call (i.e. the first call with TOUT .ne. T).</span>
+<a class="ln" id="ln-824" href="#ln-824"></a><span class="d">!! Otherwise, TOUT is required on every call.</span>
+<a class="ln" id="ln-825" href="#ln-825"></a><span class="d">!!</span>
+<a class="ln" id="ln-826" href="#ln-826"></a><span class="d">!! If ITASK = 1, 3, or 4, the values of TOUT need not be</span>
+<a class="ln" id="ln-827" href="#ln-827"></a><span class="d">!! monotone, but a value of TOUT which backs up is limited</span>
+<a class="ln" id="ln-828" href="#ln-828"></a><span class="d">!! to the current internal T interval, whose endpoints are</span>
+<a class="ln" id="ln-829" href="#ln-829"></a><span class="d">!! TCUR - HU and TCUR (see optional outputs, below, for</span>
+<a class="ln" id="ln-830" href="#ln-830"></a><span class="d">!! TCUR and HU).</span>
+<a class="ln" id="ln-831" href="#ln-831"></a><span class="d">!!</span>
+<a class="ln" id="ln-832" href="#ln-832"></a><span class="d">!! ITOL</span>
+<a class="ln" id="ln-833" href="#ln-833"></a><span class="d">!!</span>
+<a class="ln" id="ln-834" href="#ln-834"></a><span class="d">!! : an indicator for the type of error control.  See</span>
+<a class="ln" id="ln-835" href="#ln-835"></a><span class="d">!! description below under ATOL.  Used only for input.</span>
+<a class="ln" id="ln-836" href="#ln-836"></a><span class="d">!!</span>
+<a class="ln" id="ln-837" href="#ln-837"></a><span class="d">!! RTOL</span>
+<a class="ln" id="ln-838" href="#ln-838"></a><span class="d">!!</span>
+<a class="ln" id="ln-839" href="#ln-839"></a><span class="d">!! : a relative error tolerance parameter, either a scalar or</span>
+<a class="ln" id="ln-840" href="#ln-840"></a><span class="d">!! an array of length NEQ.  See description below under ATOL.</span>
+<a class="ln" id="ln-841" href="#ln-841"></a><span class="d">!! Input only.</span>
+<a class="ln" id="ln-842" href="#ln-842"></a><span class="d">!!</span>
+<a class="ln" id="ln-843" href="#ln-843"></a><span class="d">!! ATOL</span>
+<a class="ln" id="ln-844" href="#ln-844"></a><span class="d">!!</span>
+<a class="ln" id="ln-845" href="#ln-845"></a><span class="d">!! : an absolute error tolerance parameter, either a scalar or</span>
+<a class="ln" id="ln-846" href="#ln-846"></a><span class="d">!! an array of length NEQ.  Input only.</span>
+<a class="ln" id="ln-847" href="#ln-847"></a><span class="d">!!</span>
+<a class="ln" id="ln-848" href="#ln-848"></a><span class="d">!! The input parameters ITOL, RTOL, and ATOL determine</span>
+<a class="ln" id="ln-849" href="#ln-849"></a><span class="d">!! the error control performed by the solver.  The solver will</span>
+<a class="ln" id="ln-850" href="#ln-850"></a><span class="d">!! control the vector E = (E(i)) of estimated local errors</span>
+<a class="ln" id="ln-851" href="#ln-851"></a><span class="d">!! in y, according to an inequality of the form</span>
+<a class="ln" id="ln-852" href="#ln-852"></a><span class="d">!!$$ \text{RMS-norm}\left(\frac{E(i)}{\mathrm{EWT}(i)}\right) \le 1, \quad \text{where} \quad \mathrm{EWT}(i) = \mathrm{RTOL}(i)\,|Y(i)| + \mathrm{ATOL}(i), $$</span>
+<a class="ln" id="ln-853" href="#ln-853"></a><span class="d">!! and the RMS-norm (root-mean-square norm) here is</span>
+<a class="ln" id="ln-854" href="#ln-854"></a><span class="d">!!$$ \text{RMS-norm}(v) = \sqrt{\frac{1}{\mathrm{NEQ}} \sum_{i=1}^{\mathrm{NEQ}} v_i^2} $$</span>
+<a class="ln" id="ln-855" href="#ln-855"></a><span class="d">!! Here EWT = (EWT(i))</span>
+<a class="ln" id="ln-856" href="#ln-856"></a><span class="d">!! is a vector of weights which must always be positive, and</span>
+<a class="ln" id="ln-857" href="#ln-857"></a><span class="d">!! the values of RTOL and ATOL should all be non-negative.</span>
+<a class="ln" id="ln-858" href="#ln-858"></a><span class="d">!! The following table gives the types (scalar/array) of</span>
+<a class="ln" id="ln-859" href="#ln-859"></a><span class="d">!! RTOL and ATOL, and the corresponding form of EWT(i).</span>
+<a class="ln" id="ln-860" href="#ln-860"></a><span class="d">!!</span>
+<a class="ln" id="ln-861" href="#ln-861"></a><span class="d">!!  ITOL |  RTOL   |   ATOL   |      EWT(i)</span>
+<a class="ln" id="ln-862" href="#ln-862"></a><span class="d">!!  ---- | ------- | -------- | -----------------------------</span>
+<a class="ln" id="ln-863" href="#ln-863"></a><span class="d">!!   1   | scalar  |  scalar  |  RTOL\*ABS(Y(i)) + ATOL</span>
+<a class="ln" id="ln-864" href="#ln-864"></a><span class="d">!!   2   | scalar  |  array   |  RTOL\*ABS(Y(i)) + ATOL(i)</span>
+<a class="ln" id="ln-865" href="#ln-865"></a><span class="d">!!   3   | array   |  scalar  |  RTOL(i)\*ABS(Y(i)) + ATOL</span>
+<a class="ln" id="ln-866" href="#ln-866"></a><span class="d">!!   4   | array   |  scalar  |  RTOL(i)\*ABS(Y(i)) + ATOL(i)</span>
+<a class="ln" id="ln-867" href="#ln-867"></a><span class="d">!!</span>
+<a class="ln" id="ln-868" href="#ln-868"></a><span class="d">!! When either of these parameters is a scalar, it need not</span>
+<a class="ln" id="ln-869" href="#ln-869"></a><span class="d">!! be dimensioned in the user's calling program.</span>
+<a class="ln" id="ln-870" href="#ln-870"></a><span class="d">!!</span>
+<a class="ln" id="ln-871" href="#ln-871"></a><span class="d">!! If none of the above choices (with ITOL, RTOL, and ATOL</span>
+<a class="ln" id="ln-872" href="#ln-872"></a><span class="d">!! fixed throughout the problem) is suitable, more general</span>
+<a class="ln" id="ln-873" href="#ln-873"></a><span class="d">!! error controls can be obtained by substituting</span>
+<a class="ln" id="ln-874" href="#ln-874"></a><span class="d">!! user-supplied routines for the setting of EWT and/or for</span>
+<a class="ln" id="ln-875" href="#ln-875"></a><span class="d">!! the norm calculation.  See Part 4 below.</span>
+<a class="ln" id="ln-876" href="#ln-876"></a><span class="d">!!</span>
+<a class="ln" id="ln-877" href="#ln-877"></a><span class="d">!! If global errors are to be estimated by making a repeated</span>
+<a class="ln" id="ln-878" href="#ln-878"></a><span class="d">!! run on the same problem with smaller tolerances, then all</span>
+<a class="ln" id="ln-879" href="#ln-879"></a><span class="d">!! components of RTOL and ATOL (i.e. of EWT) should be scaled</span>
+<a class="ln" id="ln-880" href="#ln-880"></a><span class="d">!! down uniformly.</span>
+<a class="ln" id="ln-881" href="#ln-881"></a><span class="d">!!</span>
+<a class="ln" id="ln-882" href="#ln-882"></a><span class="d">!! ITASK</span>
+<a class="ln" id="ln-883" href="#ln-883"></a><span class="d">!!</span>
+<a class="ln" id="ln-884" href="#ln-884"></a><span class="d">!! : an index specifying the task to be performed.</span>
+<a class="ln" id="ln-885" href="#ln-885"></a><span class="d">!! Input only.  ITASK has the following values and meanings.</span>
+<a class="ln" id="ln-886" href="#ln-886"></a><span class="d">!!</span>
+<a class="ln" id="ln-887" href="#ln-887"></a><span class="d">!!  value | description</span>
+<a class="ln" id="ln-888" href="#ln-888"></a><span class="d">!!  ----- | ---------------------------------------------------------</span>
+<a class="ln" id="ln-889" href="#ln-889"></a><span class="d">!! 1 | means normal computation of output values of y(t) at t = TOUT (by overshooting and interpolating).</span>
+<a class="ln" id="ln-890" href="#ln-890"></a><span class="d">!! 2 | means take one step only and return.</span>
+<a class="ln" id="ln-891" href="#ln-891"></a><span class="d">!! 3 | means stop at the first internal mesh point at or beyond t = TOUT and return.</span>
+<a class="ln" id="ln-892" href="#ln-892"></a><span class="d">!! 4 | means normal computation of output values of y(t) at t = TOUT but without overshooting t = TCRIT. TCRIT must be input as RWORK(1).  TCRIT may be equal to or beyond TOUT, but not behind it in the direction of integration.  This option is useful if the problem has a singularity at or beyond t = TCRIT.</span>
+<a class="ln" id="ln-893" href="#ln-893"></a><span class="d">!! 5 | means take one step, without passing TCRIT, and return. TCRIT must be input as RWORK(1).</span>
+<a class="ln" id="ln-894" href="#ln-894"></a><span class="d">!!</span>
+<a class="ln" id="ln-895" href="#ln-895"></a><span class="d">!! **Note**:  If ITASK = 4 or 5 and the solver reaches TCRIT</span>
+<a class="ln" id="ln-896" href="#ln-896"></a><span class="d">!! (within roundoff), it will return T = TCRIT (exactly) to</span>
+<a class="ln" id="ln-897" href="#ln-897"></a><span class="d">!! indicate this (unless ITASK = 4 and TOUT comes before TCRIT,</span>
+<a class="ln" id="ln-898" href="#ln-898"></a><span class="d">!! in which case answers at t = TOUT are returned first).</span>
+<a class="ln" id="ln-899" href="#ln-899"></a><span class="d">!!</span>
+<a class="ln" id="ln-900" href="#ln-900"></a><span class="d">!! ISTATE</span>
+<a class="ln" id="ln-901" href="#ln-901"></a><span class="d">!!</span>
+<a class="ln" id="ln-902" href="#ln-902"></a><span class="d">!! : an index used for input and output to specify the</span>
+<a class="ln" id="ln-903" href="#ln-903"></a><span class="d">!! state of the calculation.</span>
+<a class="ln" id="ln-904" href="#ln-904"></a><span class="d">!!</span>
+<a class="ln" id="ln-905" href="#ln-905"></a><span class="d">!! On input, the values of ISTATE are as follows.</span>
+<a class="ln" id="ln-906" href="#ln-906"></a><span class="d">!!</span>
+<a class="ln" id="ln-907" href="#ln-907"></a><span class="d">!!  value | description</span>
+<a class="ln" id="ln-908" href="#ln-908"></a><span class="d">!!  ----- | ---------------------------------------------------------</span>
+<a class="ln" id="ln-909" href="#ln-909"></a><span class="d">!! 0 | means this is the first call for the problem, and DLSOIBT is to compute the initial value of dy/dt (while doing other initializations).  See note below.</span>
+<a class="ln" id="ln-910" href="#ln-910"></a><span class="d">!! 1 | means this is the first call for the problem, and the initial value of dy/dt has been supplied in YDOTI (DLSOIBT will do other initializations). See note below.</span>
+<a class="ln" id="ln-911" href="#ln-911"></a><span class="d">!! 2 | means this is not the first call, and the calculation is to continue normally, with no change in any input parameters except possibly TOUT and ITASK. (If ITOL, RTOL, and/or ATOL are changed between calls with ISTATE = 2, the new values will be used but not tested for legality.)</span>
+<a class="ln" id="ln-912" href="#ln-912"></a><span class="d">!! 3 | means this is not the first call, and the calculation is to continue normally, but with a change in input parameters other than TOUT and ITASK.  Changes are allowed in NEQ, ITOL, RTOL, ATOL, IOPT, LRW, LIW, MF, MB, NB, and any of the optional inputs except H0. (See IWORK description for MB and NB.)</span>
+<a class="ln" id="ln-913" href="#ln-913"></a><span class="d">!!</span>
+<a class="ln" id="ln-914" href="#ln-914"></a><span class="d">!! Note:  A preliminary call with TOUT = T is not counted</span>
+<a class="ln" id="ln-915" href="#ln-915"></a><span class="d">!! as a first call here, as no initialization or checking of</span>
+<a class="ln" id="ln-916" href="#ln-916"></a><span class="d">!! input is done.  (Such a call is sometimes useful for the</span>
+<a class="ln" id="ln-917" href="#ln-917"></a><span class="d">!! purpose of outputting the initial conditions.)</span>
+<a class="ln" id="ln-918" href="#ln-918"></a><span class="d">!! Thus the first call for which TOUT .ne. T requires</span>
+<a class="ln" id="ln-919" href="#ln-919"></a><span class="d">!! ISTATE = 0 or 1 on input.</span>
+<a class="ln" id="ln-920" href="#ln-920"></a><span class="d">!!</span>
+<a class="ln" id="ln-921" href="#ln-921"></a><span class="d">!! On output, ISTATE has the following values and meanings.</span>
+<a class="ln" id="ln-922" href="#ln-922"></a><span class="d">!!</span>
+<a class="ln" id="ln-923" href="#ln-923"></a><span class="d">!!  value | description</span>
+<a class="ln" id="ln-924" href="#ln-924"></a><span class="d">!!  ----- | ---------------------------------------------------------</span>
+<a class="ln" id="ln-925" href="#ln-925"></a><span class="d">!! 0 | or 1  means nothing was done; TOUT = t and ISTATE = 0 or 1 on input.</span>
+<a class="ln" id="ln-926" href="#ln-926"></a><span class="d">!! 2 | means that the integration was performed successfully.</span>
+<a class="ln" id="ln-927" href="#ln-927"></a><span class="d">!! 3 | means that the user-supplied Subroutine RES signalled DLSOIBT to halt the integration and return (IRES = 2). Integration as far as T was achieved with no occurrence of IRES = 2, but this flag was set on attempting the next step.</span>
+<a class="ln" id="ln-928" href="#ln-928"></a><span class="d">!! -1 | means an excessive amount of work (more than MXSTEP steps) was done on this call, before completing the requested task, but the integration was otherwise successful as far as T.  (MXSTEP is an optional input and is normally 500.)  To continue, the user may simply reset ISTATE to a value .gt. 1 and call again (the excess work step counter will be reset to 0). In addition, the user may increase MXSTEP to avoid this error return (see below on optional inputs).</span>
+<a class="ln" id="ln-929" href="#ln-929"></a><span class="d">!! -2 | means too much accuracy was requested for the precision of the machine being used.  This was detected before completing the requested task, but the integration was successful as far as T.  To continue, the tolerance parameters must be reset, and ISTATE must be set to 3.  The optional output TOLSF may be used for this purpose.  (Note: If this condition is detected before taking any steps, then an illegal input return (ISTATE = -3) occurs instead.)</span>
+<a class="ln" id="ln-930" href="#ln-930"></a><span class="d">!! -3 | means illegal input was detected, before taking any integration steps.  See written message for details. Note:  If the solver detects an infinite loop of calls to the solver with illegal input, it will cause the run to stop.</span>
+<a class="ln" id="ln-931" href="#ln-931"></a><span class="d">!! -4 | means there were repeated error test failures on one attempted step, before completing the requested task, but the integration was successful as far as T. The problem may have a singularity, or the input may be inappropriate.</span>
+<a class="ln" id="ln-932" href="#ln-932"></a><span class="d">!! -5 | means there were repeated convergence test failures on one attempted step, before completing the requested task, but the integration was successful as far as T. This may be caused by an inaccurate Jacobian matrix.</span>
+<a class="ln" id="ln-933" href="#ln-933"></a><span class="d">!! -6 | means EWT(i) became zero for some i during the integration.  Pure relative error control (ATOL(i) = 0.0) was requested on a variable which has now vanished. The integration was successful as far as T.</span>
+<a class="ln" id="ln-934" href="#ln-934"></a><span class="d">!! -7 | means that the user-supplied Subroutine RES set its error flag (IRES = 3) despite repeated tries by DLSOIBT to avoid that condition.</span>
+<a class="ln" id="ln-935" href="#ln-935"></a><span class="d">!! -8 | means that ISTATE was 0 on input but DLSOIBT was unable to compute the initial value of dy/dt.  See the printed message for details.</span>
+<a class="ln" id="ln-936" href="#ln-936"></a><span class="d">!!</span>
+<a class="ln" id="ln-937" href="#ln-937"></a><span class="d">!! Note:  Since the normal output value of ISTATE is 2,</span>
+<a class="ln" id="ln-938" href="#ln-938"></a><span class="d">!! it does not need to be reset for normal continuation.</span>
+<a class="ln" id="ln-939" href="#ln-939"></a><span class="d">!! Similarly, ISTATE (= 3) need not be reset if RES told</span>
+<a class="ln" id="ln-940" href="#ln-940"></a><span class="d">!! DLSOIBT to return because the calling program must change</span>
+<a class="ln" id="ln-941" href="#ln-941"></a><span class="d">!! the parameters of the problem.</span>
+<a class="ln" id="ln-942" href="#ln-942"></a><span class="d">!!</span>
+<a class="ln" id="ln-943" href="#ln-943"></a><span class="d">!! Also, since a negative input value of ISTATE will be</span>
+<a class="ln" id="ln-944" href="#ln-944"></a><span class="d">!! regarded as illegal, a negative output value requires the</span>
+<a class="ln" id="ln-945" href="#ln-945"></a><span class="d">!! user to change it, and possibly other inputs, before</span>
+<a class="ln" id="ln-946" href="#ln-946"></a><span class="d">!! calling the solver again.</span>
+<a class="ln" id="ln-947" href="#ln-947"></a><span class="d">!!</span>
+<a class="ln" id="ln-948" href="#ln-948"></a><span class="d">!! IOPT</span>
+<a class="ln" id="ln-949" href="#ln-949"></a><span class="d">!!</span>
+<a class="ln" id="ln-950" href="#ln-950"></a><span class="d">!! : an integer flag to specify whether or not any optional</span>
+<a class="ln" id="ln-951" href="#ln-951"></a><span class="d">!! inputs are being used on this call.  Input only.</span>
+<a class="ln" id="ln-952" href="#ln-952"></a><span class="d">!! The optional inputs are listed separately below.</span>
+<a class="ln" id="ln-953" href="#ln-953"></a><span class="d">!!</span>
+<a class="ln" id="ln-954" href="#ln-954"></a><span class="d">!!       IOPT = 0 means no optional inputs are being used.</span>
+<a class="ln" id="ln-955" href="#ln-955"></a><span class="d">!!                Default values will be used in all cases.</span>
+<a class="ln" id="ln-956" href="#ln-956"></a><span class="d">!!       IOPT = 1 means one or more optional inputs are being used.</span>
+<a class="ln" id="ln-957" href="#ln-957"></a><span class="d">!!</span>
+<a class="ln" id="ln-958" href="#ln-958"></a><span class="d">!! RWORK</span>
+<a class="ln" id="ln-959" href="#ln-959"></a><span class="d">!!</span>
+<a class="ln" id="ln-960" href="#ln-960"></a><span class="d">!! : a real working array (double precision).</span>
+<a class="ln" id="ln-961" href="#ln-961"></a><span class="d">!! The length of RWORK must be at least</span>
+<a class="ln" id="ln-962" href="#ln-962"></a><span class="d">!!$$ 20 + \mathrm{NYH}\,(\mathrm{MAXORD} + 1) + 3\,\mathrm{NEQ} + \mathrm{LENWM}, $$</span>
+<a class="ln" id="ln-963" href="#ln-963"></a><span class="d">!! where</span>
+<a class="ln" id="ln-964" href="#ln-964"></a><span class="d">!!$$ \begin{aligned}</span>
+<a class="ln" id="ln-965" href="#ln-965"></a><span class="d">!!   \mathrm{NYH} &amp;= \text{the initial value of NEQ,} \\</span>
+<a class="ln" id="ln-966" href="#ln-966"></a><span class="d">!!   \mathrm{MAXORD} &amp;= 12 \text{ (if METH = 1) or 5 (if METH = 2), unless a smaller value is given as an optional input,} \\</span>
+<a class="ln" id="ln-967" href="#ln-967"></a><span class="d">!!   \mathrm{LENWM} &amp;= 3\,\mathrm{MB}^2\,\mathrm{NB} + 2.</span>
+<a class="ln" id="ln-968" href="#ln-968"></a><span class="d">!!   \end{aligned} $$</span>
+<a class="ln" id="ln-969" href="#ln-969"></a><span class="d">!! (See MF description for the definition of METH.)</span>
+<a class="ln" id="ln-970" href="#ln-970"></a><span class="d">!! Thus if MAXORD has its default value and NEQ is constant,</span>
+<a class="ln" id="ln-971" href="#ln-971"></a><span class="d">!! this length is</span>
+<a class="ln" id="ln-972" href="#ln-972"></a><span class="d">!!$$ \begin{cases}</span>
+<a class="ln" id="ln-973" href="#ln-973"></a><span class="d">!!   22 + 16\,\mathrm{NEQ} + 3\,\mathrm{MB}^2\,\mathrm{NB} &amp; \text{for MF = 11 or 12,} \\</span>
+<a class="ln" id="ln-974" href="#ln-974"></a><span class="d">!!   22 + 9\,\mathrm{NEQ} + 3\,\mathrm{MB}^2\,\mathrm{NB} &amp; \text{for MF = 21 or 22.}</span>
+<a class="ln" id="ln-975" href="#ln-975"></a><span class="d">!!   \end{cases} $$</span>
+<a class="ln" id="ln-976" href="#ln-976"></a><span class="d">!! The first 20 words of RWORK are reserved for conditional</span>
+<a class="ln" id="ln-977" href="#ln-977"></a><span class="d">!! and optional inputs and optional outputs.</span>
+<a class="ln" id="ln-978" href="#ln-978"></a><span class="d">!!</span>
+<a class="ln" id="ln-979" href="#ln-979"></a><span class="d">!! The following word in RWORK is a conditional input:</span>
+<a class="ln" id="ln-980" href="#ln-980"></a><span class="d">!!```text</span>
+<a class="ln" id="ln-981" href="#ln-981"></a><span class="d">!!            RWORK(1) = TCRIT = critical value of t which the solver</span>
+<a class="ln" id="ln-982" href="#ln-982"></a><span class="d">!!                       is not to overshoot.  Required if ITASK is</span>
+<a class="ln" id="ln-983" href="#ln-983"></a><span class="d">!!                       4 or 5, and ignored otherwise.  (See ITASK.)</span>
+<a class="ln" id="ln-984" href="#ln-984"></a><span class="d">!!```</span>
+<a class="ln" id="ln-985" href="#ln-985"></a><span class="d">!! LRW</span>
+<a class="ln" id="ln-986" href="#ln-986"></a><span class="d">!!</span>
+<a class="ln" id="ln-987" href="#ln-987"></a><span class="d">!! : the length of the array RWORK, as declared by the user.</span>
+<a class="ln" id="ln-988" href="#ln-988"></a><span class="d">!! (This will be checked by the solver.)</span>
+<a class="ln" id="ln-989" href="#ln-989"></a><span class="d">!!</span>
+<a class="ln" id="ln-990" href="#ln-990"></a><span class="d">!! IWORK</span>
+<a class="ln" id="ln-991" href="#ln-991"></a><span class="d">!!</span>
+<a class="ln" id="ln-992" href="#ln-992"></a><span class="d">!! : an integer work array.  The length of IWORK must be at least</span>
+<a class="ln" id="ln-993" href="#ln-993"></a><span class="d">!! 20 + NEQ .  The first few words of IWORK are used for</span>
+<a class="ln" id="ln-994" href="#ln-994"></a><span class="d">!! additional and optional inputs and optional outputs.</span>
+<a class="ln" id="ln-995" href="#ln-995"></a><span class="d">!!</span>
+<a class="ln" id="ln-996" href="#ln-996"></a><span class="d">!! The following 2 words in IWORK are additional required</span>
+<a class="ln" id="ln-997" href="#ln-997"></a><span class="d">!! inputs to DLSOIBT:</span>
+<a class="ln" id="ln-998" href="#ln-998"></a><span class="d">!!            IWORK(1) = MB = block size</span>
+<a class="ln" id="ln-999" href="#ln-999"></a><span class="d">!!            IWORK(2) = NB = number of blocks in the main diagonal</span>
+<a class="ln" id="ln-1000" href="#ln-1000"></a><span class="d">!! These must satisfy  \( \mathrm{MB} \ge 1 \), \( \mathrm{NB} \ge 4 \), and \( \mathrm{MB} \cdot \mathrm{NB} = \mathrm{NEQ} \).</span>
+<a class="ln" id="ln-1001" href="#ln-1001"></a><span class="d">!!</span>
+<a class="ln" id="ln-1002" href="#ln-1002"></a><span class="d">!! LIW</span>
+<a class="ln" id="ln-1003" href="#ln-1003"></a><span class="d">!!</span>
+<a class="ln" id="ln-1004" href="#ln-1004"></a><span class="d">!! : the length of the array IWORK, as declared by the user.</span>
+<a class="ln" id="ln-1005" href="#ln-1005"></a><span class="d">!! (This will be checked by the solver.)</span>
+<a class="ln" id="ln-1006" href="#ln-1006"></a><span class="d">!!</span>
+<a class="ln" id="ln-1007" href="#ln-1007"></a><span class="d">!! Note:  The work arrays must not be altered between calls to DLSOIBT</span>
+<a class="ln" id="ln-1008" href="#ln-1008"></a><span class="d">!! for the same problem, except possibly for the additional and</span>
+<a class="ln" id="ln-1009" href="#ln-1009"></a><span class="d">!! optional inputs, and except for the last 3\*NEQ words of RWORK.</span>
+<a class="ln" id="ln-1010" href="#ln-1010"></a><span class="d">!! The latter space is used for internal scratch space, and so is</span>
+<a class="ln" id="ln-1011" href="#ln-1011"></a><span class="d">!! available for use by the user outside DLSOIBT between calls, if</span>
+<a class="ln" id="ln-1012" href="#ln-1012"></a><span class="d">!! desired (but not for use by RES, ADDA, or JAC).</span>
+<a class="ln" id="ln-1013" href="#ln-1013"></a><span class="d">!!</span>
+<a class="ln" id="ln-1014" href="#ln-1014"></a><span class="d">!! MF</span>
+<a class="ln" id="ln-1015" href="#ln-1015"></a><span class="d">!!</span>
+<a class="ln" id="ln-1016" href="#ln-1016"></a><span class="d">!! : the method flag.  used only for input.  The legal values of</span>
+<a class="ln" id="ln-1017" href="#ln-1017"></a><span class="d">!! MF are 11, 12, 21, and 22.</span>
+<a class="ln" id="ln-1018" href="#ln-1018"></a><span class="d">!!</span>
+<a class="ln" id="ln-1019" href="#ln-1019"></a><span class="d">!! MF has decimal digits METH and MITER: MF = 10\*METH + MITER.</span>
+<a class="ln" id="ln-1020" href="#ln-1020"></a><span class="d">!! METH indicates the basic linear multistep method:</span>
+<a class="ln" id="ln-1021" href="#ln-1021"></a><span class="d">!!</span>
+<a class="ln" id="ln-1022" href="#ln-1022"></a><span class="d">!!  METH | description</span>
+<a class="ln" id="ln-1023" href="#ln-1023"></a><span class="d">!!  ---- | -------------------------------------</span>
+<a class="ln" id="ln-1024" href="#ln-1024"></a><span class="d">!! 1 | means the implicit Adams method.</span>
+<a class="ln" id="ln-1025" href="#ln-1025"></a><span class="d">!! 2 | means the method based on Backward Differentiation Formulas (BDFS).</span>
+<a class="ln" id="ln-1026" href="#ln-1026"></a><span class="d">!!</span>
+<a class="ln" id="ln-1027" href="#ln-1027"></a><span class="d">!! The BDF method is strongly preferred for stiff</span>
+<a class="ln" id="ln-1028" href="#ln-1028"></a><span class="d">!! problems, while the Adams method is preferred when the</span>
+<a class="ln" id="ln-1029" href="#ln-1029"></a><span class="d">!! problem is not stiff.  If the matrix A(t,y) is</span>
+<a class="ln" id="ln-1030" href="#ln-1030"></a><span class="d">!! nonsingular, stiffness here can be taken to mean that of</span>
+<a class="ln" id="ln-1031" href="#ln-1031"></a><span class="d">!! the explicit ODE system dy/dt = A-inverse \* g.  If A is</span>
+<a class="ln" id="ln-1032" href="#ln-1032"></a><span class="d">!! singular, the concept of stiffness is not well defined.</span>
+<a class="ln" id="ln-1033" href="#ln-1033"></a><span class="d">!!</span>
+<a class="ln" id="ln-1034" href="#ln-1034"></a><span class="d">!! If you do not know whether the problem is stiff, we</span>
+<a class="ln" id="ln-1035" href="#ln-1035"></a><span class="d">!! recommend using METH = 2.  If it is stiff, the advantage</span>
+<a class="ln" id="ln-1036" href="#ln-1036"></a><span class="d">!! of METH = 2 over METH = 1 will be great, while if it is</span>
+<a class="ln" id="ln-1037" href="#ln-1037"></a><span class="d">!! not stiff, the advantage of METH = 1 will be slight.</span>
+<a class="ln" id="ln-1038" href="#ln-1038"></a><span class="d">!! If maximum efficiency is important, some experimentation</span>
+<a class="ln" id="ln-1039" href="#ln-1039"></a><span class="d">!! with METH may be necessary.</span>
+<a class="ln" id="ln-1040" href="#ln-1040"></a><span class="d">!!</span>
+<a class="ln" id="ln-1041" href="#ln-1041"></a><span class="d">!! MITER indicates the corrector iteration method:</span>
+<a class="ln" id="ln-1042" href="#ln-1042"></a><span class="d">!!</span>
+<a class="ln" id="ln-1043" href="#ln-1043"></a><span class="d">!!  MITER | description</span>
+<a class="ln" id="ln-1044" href="#ln-1044"></a><span class="d">!!  ----- | -------------------------------------</span>
+<a class="ln" id="ln-1045" href="#ln-1045"></a><span class="d">!! 1 | means chord iteration with a user-supplied block-tridiagonal Jacobian.</span>
+<a class="ln" id="ln-1046" href="#ln-1046"></a><span class="d">!! 2 | means chord iteration with an internally generated (difference quotient) block-tridiagonal Jacobian approximation, using 3\*MB+1 extra calls to RES per dr/dy evaluation.</span>
+<a class="ln" id="ln-1047" href="#ln-1047"></a><span class="d">!!</span>
+<a class="ln" id="ln-1048" href="#ln-1048"></a><span class="d">!! If MITER = 1, the user must supply a Subroutine JAC</span>
+<a class="ln" id="ln-1049" href="#ln-1049"></a><span class="d">!! (the name is arbitrary) as described above under JAC.</span>
+<a class="ln" id="ln-1050" href="#ln-1050"></a><span class="d">!!</span>
+<a class="ln" id="ln-1051" href="#ln-1051"></a><span class="d">!! For MITER = 2, a dummy argument can be used.</span>
+<a class="ln" id="ln-1052" href="#ln-1052"></a><span class="d">!!</span>
+<a class="ln" id="ln-1053" href="#ln-1053"></a><span class="d">!!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1054" href="#ln-1054"></a><span class="d">!!#### Optional Inputs.</span>
+<a class="ln" id="ln-1055" href="#ln-1055"></a><span class="d">!!</span>
+<a class="ln" id="ln-1056" href="#ln-1056"></a><span class="d">!! The following is a list of the optional inputs provided for in the</span>
+<a class="ln" id="ln-1057" href="#ln-1057"></a><span class="d">!! call sequence.  (See also Part 2.)  For each such input variable,</span>
+<a class="ln" id="ln-1058" href="#ln-1058"></a><span class="d">!! this table lists its name as used in this documentation, its</span>
+<a class="ln" id="ln-1059" href="#ln-1059"></a><span class="d">!! location in the call sequence, its meaning, and the default value.</span>
+<a class="ln" id="ln-1060" href="#ln-1060"></a><span class="d">!! The use of any of these inputs requires IOPT = 1, and in that</span>
+<a class="ln" id="ln-1061" href="#ln-1061"></a><span class="d">!! case all of these inputs are examined.  A value of zero for any</span>
+<a class="ln" id="ln-1062" href="#ln-1062"></a><span class="d">!! of these optional inputs will cause the default value to be used.</span>
+<a class="ln" id="ln-1063" href="#ln-1063"></a><span class="d">!! Thus to use a subset of the optional inputs, simply preload</span>
+<a class="ln" id="ln-1064" href="#ln-1064"></a><span class="d">!! locations 5 to 10 in RWORK and IWORK to 0.0 and 0 respectively, and</span>
+<a class="ln" id="ln-1065" href="#ln-1065"></a><span class="d">!! then set those of interest to nonzero values.</span>
+<a class="ln" id="ln-1066" href="#ln-1066"></a><span class="d">!!</span>
+<a class="ln" id="ln-1067" href="#ln-1067"></a><span class="d">!!  Name   | Location |     Meaning and Default Value</span>
+<a class="ln" id="ln-1068" href="#ln-1068"></a><span class="d">!!  ------ | -------- | -------------------------------------------------</span>
+<a class="ln" id="ln-1069" href="#ln-1069"></a><span class="d">!! H0 | RWORK(5) | the step size to be attempted on the first step. The default value is determined by the solver.</span>
+<a class="ln" id="ln-1070" href="#ln-1070"></a><span class="d">!! HMAX | RWORK(6) | the maximum absolute step size allowed. The default value is infinite.</span>
+<a class="ln" id="ln-1071" href="#ln-1071"></a><span class="d">!! HMIN | RWORK(7) | the minimum absolute step size allowed. The default value is 0.  (This lower bound is not enforced on the final step before reaching TCRIT when ITASK = 4 or 5.)</span>
+<a class="ln" id="ln-1072" href="#ln-1072"></a><span class="d">!! MAXORD | IWORK(5) | the maximum order to be allowed.  The default value is 12 if METH = 1, and 5 if METH = 2. If MAXORD exceeds the default value, it will be reduced to the default value. If MAXORD is changed during the problem, it may cause the current order to be reduced.</span>
+<a class="ln" id="ln-1073" href="#ln-1073"></a><span class="d">!! MXSTEP | IWORK(6) | maximum number of (internally defined) steps allowed during one call to the solver. The default value is 500.</span>
+<a class="ln" id="ln-1074" href="#ln-1074"></a><span class="d">!! MXHNIL | IWORK(7) | maximum number of messages printed (per problem) warning that T + H = T on a step (H = step size). This must be positive to result in a non-default value.  The default value is 10.</span>
+<a class="ln" id="ln-1075" href="#ln-1075"></a><span class="d">!!</span>
+<a class="ln" id="ln-1076" href="#ln-1076"></a><span class="d">!!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1077" href="#ln-1077"></a><span class="d">!! Optional Outputs.</span>
+<a class="ln" id="ln-1078" href="#ln-1078"></a><span class="d">!!</span>
+<a class="ln" id="ln-1079" href="#ln-1079"></a><span class="d">!! As optional additional output from DLSOIBT, the variables listed</span>
+<a class="ln" id="ln-1080" href="#ln-1080"></a><span class="d">!! below are quantities related to the performance of DLSOIBT</span>
+<a class="ln" id="ln-1081" href="#ln-1081"></a><span class="d">!! which are available to the user.  These are communicated by way of</span>
+<a class="ln" id="ln-1082" href="#ln-1082"></a><span class="d">!! the work arrays, but also have internal mnemonic names as shown.</span>
+<a class="ln" id="ln-1083" href="#ln-1083"></a><span class="d">!! Except where stated otherwise, all of these outputs are defined</span>
+<a class="ln" id="ln-1084" href="#ln-1084"></a><span class="d">!! on any successful return from DLSOIBT, and on any return with</span>
+<a class="ln" id="ln-1085" href="#ln-1085"></a><span class="d">!! ISTATE = -1, -2, -4, -5, -6, or -7.  On a return with -3 (illegal</span>
+<a class="ln" id="ln-1086" href="#ln-1086"></a><span class="d">!! input) or -8, they will be unchanged from their existing values</span>
+<a class="ln" id="ln-1087" href="#ln-1087"></a><span class="d">!! (if any), except possibly for TOLSF, LENRW, and LENIW.</span>
+<a class="ln" id="ln-1088" href="#ln-1088"></a><span class="d">!! On any error return, outputs relevant to the error will be defined,</span>
+<a class="ln" id="ln-1089" href="#ln-1089"></a><span class="d">!! as noted below.</span>
+<a class="ln" id="ln-1090" href="#ln-1090"></a><span class="d">!!</span>
+<a class="ln" id="ln-1091" href="#ln-1091"></a><span class="d">!!  Name  | Location |     Meaning</span>
+<a class="ln" id="ln-1092" href="#ln-1092"></a><span class="d">!!  ----- | -------- | ---------------------------------------------------</span>
+<a class="ln" id="ln-1093" href="#ln-1093"></a><span class="d">!! HU | RWORK(11) | the step size in t last used (successfully).</span>
+<a class="ln" id="ln-1094" href="#ln-1094"></a><span class="d">!! HCUR | RWORK(12) | the step size to be attempted on the next step.</span>
+<a class="ln" id="ln-1095" href="#ln-1095"></a><span class="d">!! TCUR | RWORK(13) | the current value of the independent variable which the solver has actually reached, i.e. the current internal mesh point in t.  On output, TCUR will always be at least as far as the argument T, but may be farther (if interpolation was done).</span>
+<a class="ln" id="ln-1096" href="#ln-1096"></a><span class="d">!! TOLSF | RWORK(14) | a tolerance scale factor, greater than 1.0, computed when a request for too much accuracy was detected (ISTATE = -3 if detected at the start of the problem, ISTATE = -2 otherwise).  If ITOL is left unaltered but RTOL and ATOL are uniformly scaled up by a factor of TOLSF for the next call, then the solver is deemed likely to succeed. (The user may also ignore TOLSF and alter the tolerance parameters in any other way appropriate.)</span>
+<a class="ln" id="ln-1097" href="#ln-1097"></a><span class="d">!! NST | IWORK(11) | the number of steps taken for the problem so far.</span>
+<a class="ln" id="ln-1098" href="#ln-1098"></a><span class="d">!! NRE | IWORK(12) | the number of residual evaluations (RES calls) for the problem so far.</span>
+<a class="ln" id="ln-1099" href="#ln-1099"></a><span class="d">!! NJE | IWORK(13) | the number of Jacobian evaluations (each involving an evaluation of a and dr/dy) for the problem so far.  This equals the number of calls to ADDA and (if MITER = 1) to JAC, and the number of matrix LU decompositions.</span>
+<a class="ln" id="ln-1100" href="#ln-1100"></a><span class="d">!! NQU | IWORK(14) | the method order last used (successfully).</span>
+<a class="ln" id="ln-1101" href="#ln-1101"></a><span class="d">!! NQCUR | IWORK(15) | the order to be attempted on the next step.</span>
+<a class="ln" id="ln-1102" href="#ln-1102"></a><span class="d">!! IMXER | IWORK(16) | the index of the component of largest magnitude in the weighted local error vector ( E(i)/EWT(i) ), on an error return with ISTATE = -4 or -5.</span>
+<a class="ln" id="ln-1103" href="#ln-1103"></a><span class="d">!! LENRW | IWORK(17) | the length of RWORK actually required. This is defined on normal returns and on an illegal input return for insufficient storage.</span>
+<a class="ln" id="ln-1104" href="#ln-1104"></a><span class="d">!! LENIW | IWORK(18) | the length of IWORK actually required. This is defined on normal returns and on an illegal input return for insufficient storage.</span>
+<a class="ln" id="ln-1105" href="#ln-1105"></a><span class="d">!!</span>
+<a class="ln" id="ln-1106" href="#ln-1106"></a><span class="d">!! The following two arrays are segments of the RWORK array which</span>
+<a class="ln" id="ln-1107" href="#ln-1107"></a><span class="d">!! may also be of interest to the user as optional outputs.</span>
+<a class="ln" id="ln-1108" href="#ln-1108"></a><span class="d">!! For each array, the table below gives its internal name,</span>
+<a class="ln" id="ln-1109" href="#ln-1109"></a><span class="d">!! its base address in RWORK, and its description.</span>
+<a class="ln" id="ln-1110" href="#ln-1110"></a><span class="d">!!</span>
+<a class="ln" id="ln-1111" href="#ln-1111"></a><span class="d">!! Name  | Base Address |    Description</span>
+<a class="ln" id="ln-1112" href="#ln-1112"></a><span class="d">!! ----- | ------------ | ------------------------------------------------</span>
+<a class="ln" id="ln-1113" href="#ln-1113"></a><span class="d">!! YH | 21 | the Nordsieck history array, of size NYH by (NQCUR + 1), where NYH is the initial value of NEQ.  For j = 0,1,...,NQCUR, column j+1 of YH contains HCUR\*\*j/factorial(j) times the j-th derivative of the interpolating polynomial currently representing the solution, evaluated at t = TCUR.</span>
+<a class="ln" id="ln-1114" href="#ln-1114"></a><span class="d">!! ACOR | LENRW-NEQ+1 | array of size NEQ used for the accumulated corrections on each step, scaled on output to represent the estimated local error in y on the last step.  This is the vector E in the description of the error control.  It is defined only on a return from DLSOIBT with ISTATE = 2.</span>
+<a class="ln" id="ln-1115" href="#ln-1115"></a><span class="d">!!</span>
+<a class="ln" id="ln-1116" href="#ln-1116"></a><span class="d">!!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1117" href="#ln-1117"></a><span class="d">!!#### Part 2.  Other Routines Callable.</span>
+<a class="ln" id="ln-1118" href="#ln-1118"></a><span class="d">!!</span>
+<a class="ln" id="ln-1119" href="#ln-1119"></a><span class="d">!! The following are optional calls which the user may make to</span>
+<a class="ln" id="ln-1120" href="#ln-1120"></a><span class="d">!! gain additional capabilities in conjunction with DLSOIBT.</span>
+<a class="ln" id="ln-1121" href="#ln-1121"></a><span class="d">!! (The routines XSETUN and XSETF are designed to conform to the</span>
+<a class="ln" id="ln-1122" href="#ln-1122"></a><span class="d">!! SLATEC error handling package.)</span>
+<a class="ln" id="ln-1123" href="#ln-1123"></a><span class="d">!!</span>
+<a class="ln" id="ln-1124" href="#ln-1124"></a><span class="d">!!  Form of Call                |    Function</span>
+<a class="ln" id="ln-1125" href="#ln-1125"></a><span class="d">!!  --------------------------- | ------------------------------------------</span>
+<a class="ln" id="ln-1126" href="#ln-1126"></a><span class="d">!! CALL XSETUN(LUN) | Set the logical unit number, LUN, for output of messages from DLSOIBT, if the default is not desired. The default value of LUN is 6.</span>
+<a class="ln" id="ln-1127" href="#ln-1127"></a><span class="d">!! CALL XSETF(MFLAG) | Set a flag to control the printing of messages by DLSOIBT. MFLAG = 0 means do not print. (Danger: This risks losing valuable information.) MFLAG = 1 means print (the default). Either of the above calls may be made at any time and will take effect immediately.</span>
+<a class="ln" id="ln-1128" href="#ln-1128"></a><span class="d">!! CALL DSRCOM(RSAV,ISAV,JOB) | saves and restores the contents of the internal Common blocks used by DLSOIBT (see Part 3 below). RSAV must be a real array of length 218 or more, and ISAV must be an integer array of length 37 or more. JOB=1 means save Common into RSAV/ISAV. JOB=2 means restore Common from RSAV/ISAV. DSRCOM is useful if one is interrupting a run and restarting later, or alternating between two or more problems solved with DLSOIBT.</span>
+<a class="ln" id="ln-1129" href="#ln-1129"></a><span class="d">!! CALL DINTDY(,,,,,) | Provide derivatives of y, of various</span>
+<a class="ln" id="ln-1130" href="#ln-1130"></a><span class="d">!! (see below) | orders, at a specified point t, if desired.  It may be called only after a successful return from DLSOIBT.</span>
+<a class="ln" id="ln-1131" href="#ln-1131"></a><span class="d">!!</span>
+<a class="ln" id="ln-1132" href="#ln-1132"></a><span class="d">!! The detailed instructions for using DINTDY are as follows.</span>
+<a class="ln" id="ln-1133" href="#ln-1133"></a><span class="d">!! The form of the call is:</span>
+<a class="ln" id="ln-1134" href="#ln-1134"></a><span class="d">!!```fortran</span>
+<a class="ln" id="ln-1135" href="#ln-1135"></a><span class="d">!!   CALL DINTDY (T, K, RWORK(21), NYH, DKY, IFLAG)</span>
+<a class="ln" id="ln-1136" href="#ln-1136"></a><span class="d">!!```</span>
+<a class="ln" id="ln-1137" href="#ln-1137"></a><span class="d">!! The input parameters are:</span>
+<a class="ln" id="ln-1138" href="#ln-1138"></a><span class="d">!!</span>
+<a class="ln" id="ln-1139" href="#ln-1139"></a><span class="d">!! T</span>
+<a class="ln" id="ln-1140" href="#ln-1140"></a><span class="d">!!</span>
+<a class="ln" id="ln-1141" href="#ln-1141"></a><span class="d">!! : value of independent variable where answers are desired</span>
+<a class="ln" id="ln-1142" href="#ln-1142"></a><span class="d">!! (normally the same as the t last returned by DLSOIBT).</span>
+<a class="ln" id="ln-1143" href="#ln-1143"></a><span class="d">!! For valid results, T must lie between TCUR - HU and TCUR.</span>
+<a class="ln" id="ln-1144" href="#ln-1144"></a><span class="d">!! (See optional outputs for TCUR and HU.)</span>
+<a class="ln" id="ln-1145" href="#ln-1145"></a><span class="d">!!</span>
+<a class="ln" id="ln-1146" href="#ln-1146"></a><span class="d">!! K</span>
+<a class="ln" id="ln-1147" href="#ln-1147"></a><span class="d">!!</span>
+<a class="ln" id="ln-1148" href="#ln-1148"></a><span class="d">!! : integer order of the derivative desired.  K must satisfy</span>
+<a class="ln" id="ln-1149" href="#ln-1149"></a><span class="d">!! 0 .le. K .le. NQCUR, where NQCUR is the current order</span>
+<a class="ln" id="ln-1150" href="#ln-1150"></a><span class="d">!! (see optional outputs).  The capability corresponding</span>
+<a class="ln" id="ln-1151" href="#ln-1151"></a><span class="d">!! to K = 0, i.e. computing y(t), is already provided</span>
+<a class="ln" id="ln-1152" href="#ln-1152"></a><span class="d">!! by DLSOIBT directly.  Since NQCUR .ge. 1, the first</span>
+<a class="ln" id="ln-1153" href="#ln-1153"></a><span class="d">!! derivative dy/dt is always available with DINTDY.</span>
+<a class="ln" id="ln-1154" href="#ln-1154"></a><span class="d">!!</span>
+<a class="ln" id="ln-1155" href="#ln-1155"></a><span class="d">!! RWORK(21)</span>
+<a class="ln" id="ln-1156" href="#ln-1156"></a><span class="d">!!</span>
+<a class="ln" id="ln-1157" href="#ln-1157"></a><span class="d">!! : the base address of the history array YH.</span>
+<a class="ln" id="ln-1158" href="#ln-1158"></a><span class="d">!!</span>
+<a class="ln" id="ln-1159" href="#ln-1159"></a><span class="d">!! NYH</span>
+<a class="ln" id="ln-1160" href="#ln-1160"></a><span class="d">!!</span>
+<a class="ln" id="ln-1161" href="#ln-1161"></a><span class="d">!! : column length of YH, equal to the initial value of NEQ.</span>
+<a class="ln" id="ln-1162" href="#ln-1162"></a><span class="d">!!</span>
+<a class="ln" id="ln-1163" href="#ln-1163"></a><span class="d">!! The output parameters are:</span>
+<a class="ln" id="ln-1164" href="#ln-1164"></a><span class="d">!!</span>
+<a class="ln" id="ln-1165" href="#ln-1165"></a><span class="d">!! DKY</span>
+<a class="ln" id="ln-1166" href="#ln-1166"></a><span class="d">!!</span>
+<a class="ln" id="ln-1167" href="#ln-1167"></a><span class="d">!! : a real array of length NEQ containing the computed value</span>
+<a class="ln" id="ln-1168" href="#ln-1168"></a><span class="d">!! of the K-th derivative of y(t).</span>
+<a class="ln" id="ln-1169" href="#ln-1169"></a><span class="d">!! IFLAG</span>
+<a class="ln" id="ln-1170" href="#ln-1170"></a><span class="d">!!</span>
+<a class="ln" id="ln-1171" href="#ln-1171"></a><span class="d">!! : integer flag, returned as 0 if K and T were legal,</span>
+<a class="ln" id="ln-1172" href="#ln-1172"></a><span class="d">!! -1 if K was illegal, and -2 if T was illegal.</span>
+<a class="ln" id="ln-1173" href="#ln-1173"></a><span class="d">!! On an error return, a message is also written.</span>
+<a class="ln" id="ln-1174" href="#ln-1174"></a><span class="d">!!</span>
+<a class="ln" id="ln-1175" href="#ln-1175"></a><span class="d">!!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1176" href="#ln-1176"></a><span class="d">!!#### Part 3.  Save and Restore Program State</span>
+<a class="ln" id="ln-1177" href="#ln-1177"></a><span class="d">!!</span>
+<a class="ln" id="ln-1178" href="#ln-1178"></a><span class="d">!! If the solution of a given problem by DLSOIBT is to be interrupted</span>
+<a class="ln" id="ln-1179" href="#ln-1179"></a><span class="d">!! and then later continued, such as when restarting an interrupted run</span>
+<a class="ln" id="ln-1180" href="#ln-1180"></a><span class="d">!! or alternating between two or more problems, the user should save,</span>
+<a class="ln" id="ln-1181" href="#ln-1181"></a><span class="d">!! following the return from the last DLSOIBT call prior to the</span>
+<a class="ln" id="ln-1182" href="#ln-1182"></a><span class="d">!! interruption, the contents of the call sequence variables and the</span>
+<a class="ln" id="ln-1183" href="#ln-1183"></a><span class="d">!! internal state variables, and later restore these values before the</span>
+<a class="ln" id="ln-1184" href="#ln-1184"></a><span class="d">!! next DLSOIBT call for that problem.  To save and restore the values</span>
+<a class="ln" id="ln-1185" href="#ln-1185"></a><span class="d">!! , use Subroutine DSRCOM (see Part 2 above).</span>
+<a class="ln" id="ln-1186" href="#ln-1186"></a><span class="d">!!</span>
+<a class="ln" id="ln-1187" href="#ln-1187"></a><span class="d">!!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1188" href="#ln-1188"></a><span class="d">!!#### Part 4.  Optionally Replaceable Solver Routines.</span>
+<a class="ln" id="ln-1189" href="#ln-1189"></a><span class="d">!!</span>
+<a class="ln" id="ln-1190" href="#ln-1190"></a><span class="d">!! Below are descriptions of two routines in the DLSOIBT package which</span>
+<a class="ln" id="ln-1191" href="#ln-1191"></a><span class="d">!! relate to the measurement of errors.  Either routine can be</span>
+<a class="ln" id="ln-1192" href="#ln-1192"></a><span class="d">!! replaced by a user-supplied version, if desired.  However, since such</span>
+<a class="ln" id="ln-1193" href="#ln-1193"></a><span class="d">!! a replacement may have a major impact on performance, it should be</span>
+<a class="ln" id="ln-1194" href="#ln-1194"></a><span class="d">!! done only when absolutely necessary, and only with great caution.</span>
+<a class="ln" id="ln-1195" href="#ln-1195"></a><span class="d">!! (Note: The means by which the package version of a routine is</span>
+<a class="ln" id="ln-1196" href="#ln-1196"></a><span class="d">!! superseded by the user's version may be system-dependent.)</span>
+<a class="ln" id="ln-1197" href="#ln-1197"></a><span class="d">!!</span>
+<a class="ln" id="ln-1198" href="#ln-1198"></a><span class="d">!!#### (a) DEWSET()</span>
+<a class="ln" id="ln-1199" href="#ln-1199"></a><span class="d">!!</span>
+<a class="ln" id="ln-1200" href="#ln-1200"></a><span class="d">!! The following subroutine is called just before each internal</span>
+<a class="ln" id="ln-1201" href="#ln-1201"></a><span class="d">!! integration step, and sets the array of error weights, EWT, as</span>
+<a class="ln" id="ln-1202" href="#ln-1202"></a><span class="d">!! described under ITOL/RTOL/ATOL above:</span>
+<a class="ln" id="ln-1203" href="#ln-1203"></a><span class="d">!!</span>
+<a class="ln" id="ln-1204" href="#ln-1204"></a><span class="d">!!         SUBROUTINE DEWSET (NEQ, ITOL, RTOL, ATOL, YCUR, EWT)</span>
+<a class="ln" id="ln-1205" href="#ln-1205"></a><span class="d">!!</span>
+<a class="ln" id="ln-1206" href="#ln-1206"></a><span class="d">!! where NEQ, ITOL, RTOL, and ATOL are as in the DLSOIBT call sequence,</span>
+<a class="ln" id="ln-1207" href="#ln-1207"></a><span class="d">!! YCUR contains the current dependent variable vector, and</span>
+<a class="ln" id="ln-1208" href="#ln-1208"></a><span class="d">!! EWT is the array of weights set by DEWSET.</span>
+<a class="ln" id="ln-1209" href="#ln-1209"></a><span class="d">!!</span>
+<a class="ln" id="ln-1210" href="#ln-1210"></a><span class="d">!! If the user supplies this subroutine, it must return in EWT(i)</span>
+<a class="ln" id="ln-1211" href="#ln-1211"></a><span class="d">!! (i = 1,...,NEQ) a positive quantity suitable for comparing errors</span>
+<a class="ln" id="ln-1212" href="#ln-1212"></a><span class="d">!! in y(i) to.  The EWT array returned by DEWSET is passed to the DVNORM</span>
+<a class="ln" id="ln-1213" href="#ln-1213"></a><span class="d">!! routine (see below), and also used by DLSOIBT in the computation</span>
+<a class="ln" id="ln-1214" href="#ln-1214"></a><span class="d">!! of the optional output IMXER, the diagonal Jacobian approximation,</span>
+<a class="ln" id="ln-1215" href="#ln-1215"></a><span class="d">!! and the increments for difference quotient Jacobians.</span>
+<a class="ln" id="ln-1216" href="#ln-1216"></a><span class="d">!!</span>
+<a class="ln" id="ln-1217" href="#ln-1217"></a><span class="d">!! In the user-supplied version of DEWSET, it may be desirable to use</span>
+<a class="ln" id="ln-1218" href="#ln-1218"></a><span class="d">!! the current values of derivatives of y.  Derivatives up to order NQ</span>
+<a class="ln" id="ln-1219" href="#ln-1219"></a><span class="d">!! are available from the history array YH, described above under</span>
+<a class="ln" id="ln-1220" href="#ln-1220"></a><span class="d">!! optional outputs.  In DEWSET, YH is identical to the YCUR array,</span>
+<a class="ln" id="ln-1221" href="#ln-1221"></a><span class="d">!! extended to NQ + 1 columns with a column length of NYH and scale</span>
+<a class="ln" id="ln-1222" href="#ln-1222"></a><span class="d">!! factors of H\*\*j/factorial(j).  On the first call for the problem,</span>
+<a class="ln" id="ln-1223" href="#ln-1223"></a><span class="d">!! given by NST = 0, NQ is 1 and H is temporarily set to 1.0.</span>
+<a class="ln" id="ln-1224" href="#ln-1224"></a><span class="d">!! NYH is the initial value of NEQ.  The quantities NQ, H, and NST</span>
+<a class="ln" id="ln-1225" href="#ln-1225"></a><span class="d">!! can be obtained by including in DEWSET the statements:</span>
+<a class="ln" id="ln-1226" href="#ln-1226"></a><span class="d">!!```fortran</span>
+<a class="ln" id="ln-1227" href="#ln-1227"></a><span class="d">!!      DOUBLE PRECISION RLS</span>
+<a class="ln" id="ln-1228" href="#ln-1228"></a><span class="d">!!      COMMON /DLS001/ RLS(218),ILS(37)</span>
+<a class="ln" id="ln-1229" href="#ln-1229"></a><span class="d">!!      NQ = ILS(33)</span>
+<a class="ln" id="ln-1230" href="#ln-1230"></a><span class="d">!!      NST = ILS(34)</span>
+<a class="ln" id="ln-1231" href="#ln-1231"></a><span class="d">!!      H = RLS(212)</span>
+<a class="ln" id="ln-1232" href="#ln-1232"></a><span class="d">!!```</span>
+<a class="ln" id="ln-1233" href="#ln-1233"></a><span class="d">!! Thus, for example, the current value of dy/dt can be obtained as</span>
+<a class="ln" id="ln-1234" href="#ln-1234"></a><span class="d">!! YCUR(NYH+i)/H  (i=1,...,NEQ)  (and the division by H is</span>
+<a class="ln" id="ln-1235" href="#ln-1235"></a><span class="d">!! unnecessary when NST = 0).</span>
+<a class="ln" id="ln-1236" href="#ln-1236"></a><span class="d">!!</span>
+<a class="ln" id="ln-1237" href="#ln-1237"></a><span class="d">!!#### (b) DVNORM()</span>
+<a class="ln" id="ln-1238" href="#ln-1238"></a><span class="d">!!</span>
+<a class="ln" id="ln-1239" href="#ln-1239"></a><span class="d">!! The following is a real function routine which computes the weighted</span>
+<a class="ln" id="ln-1240" href="#ln-1240"></a><span class="d">!! root-mean-square norm of a vector v:</span>
+<a class="ln" id="ln-1241" href="#ln-1241"></a><span class="d">!!```text</span>
+<a class="ln" id="ln-1242" href="#ln-1242"></a><span class="d">!!     D = DVNORM (N, V, W)</span>
+<a class="ln" id="ln-1243" href="#ln-1243"></a><span class="d">!!```</span>
+<a class="ln" id="ln-1244" href="#ln-1244"></a><span class="d">!! where:</span>
+<a class="ln" id="ln-1245" href="#ln-1245"></a><span class="d">!!$$ \begin{aligned}</span>
+<a class="ln" id="ln-1246" href="#ln-1246"></a><span class="d">!!   N &amp;= \text{the length of the vector,} \\</span>
+<a class="ln" id="ln-1247" href="#ln-1247"></a><span class="d">!!   V &amp;= \text{real array of length N containing the vector,} \\</span>
+<a class="ln" id="ln-1248" href="#ln-1248"></a><span class="d">!!   W &amp;= \text{real array of length N containing weights,} \\</span>
+<a class="ln" id="ln-1249" href="#ln-1249"></a><span class="d">!!   D &amp;= \sqrt{\frac{1}{N} \sum_{i=1}^{N} \bigl(V(i)\,W(i)\bigr)^2}.</span>
+<a class="ln" id="ln-1250" href="#ln-1250"></a><span class="d">!!   \end{aligned} $$</span>
+<a class="ln" id="ln-1251" href="#ln-1251"></a><span class="d">!! DVNORM is called with N = NEQ and with W(i) = 1.0/EWT(i), where</span>
+<a class="ln" id="ln-1252" href="#ln-1252"></a><span class="d">!! EWT is as set by Subroutine DEWSET.</span>
+<a class="ln" id="ln-1253" href="#ln-1253"></a><span class="d">!!</span>
+<a class="ln" id="ln-1254" href="#ln-1254"></a><span class="d">!! If the user supplies this function, it should return a non-negative</span>
+<a class="ln" id="ln-1255" href="#ln-1255"></a><span class="d">!! value of DVNORM suitable for use in the error control in DLSOIBT.</span>
+<a class="ln" id="ln-1256" href="#ln-1256"></a><span class="d">!! None of the arguments should be altered by DVNORM.</span>
+<a class="ln" id="ln-1257" href="#ln-1257"></a><span class="d">!! For example, a user-supplied DVNORM routine might:</span>
+<a class="ln" id="ln-1258" href="#ln-1258"></a><span class="d">!!  - substitute a max-norm of (V(i)\*W(i)) for the RMS-norm, or</span>
+<a class="ln" id="ln-1259" href="#ln-1259"></a><span class="d">!!  - ignore some components of V in the norm, with the effect of</span>
+<a class="ln" id="ln-1260" href="#ln-1260"></a><span class="d">!!    suppressing the error control on those components of y.</span>
+<a class="ln" id="ln-1261" href="#ln-1261"></a><span class="d">!!</span>
+<a class="ln" id="ln-1262" href="#ln-1262"></a><span class="d">!!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1263" href="#ln-1263"></a><span class="d">!!### Pedigree:</span>
+<a class="ln" id="ln-1264" href="#ln-1264"></a><span class="d">!!</span>
+<a class="ln" id="ln-1265" href="#ln-1265"></a><span class="d">!! Reference:</span>
+<a class="ln" id="ln-1266" href="#ln-1266"></a><span class="d">!!     Alan C. Hindmarsh,  ODEPACK, A Systematized Collection of ODE</span>
+<a class="ln" id="ln-1267" href="#ln-1267"></a><span class="d">!!     Solvers, in Scientific Computing,  R. S. Stepleman et al. (Eds.),</span>
+<a class="ln" id="ln-1268" href="#ln-1268"></a><span class="d">!!     North-Holland, Amsterdam, 1983, pp. 55-64.</span>
+<a class="ln" id="ln-1269" href="#ln-1269"></a>
+<a class="ln" id="ln-1270" href="#ln-1270"></a><span class="d">!! This is based on the the 18 November 2003 version of ODEPACK</span>
+<a class="ln" id="ln-1271" href="#ln-1271"></a><span class="d">!!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1272" href="#ln-1272"></a><span class="d">!!</span>
+<a class="ln" id="ln-1273" href="#ln-1273"></a><span class="d">!! Authors:       Alan C. Hindmarsh and Jeffrey F. Painter</span>
+<a class="ln" id="ln-1274" href="#ln-1274"></a><span class="d">!!                Center for Applied Scientific Computing, L-561</span>
+<a class="ln" id="ln-1275" href="#ln-1275"></a><span class="d">!!                Lawrence Livermore National Laboratory</span>
+<a class="ln" id="ln-1276" href="#ln-1276"></a><span class="d">!!                Livermore, CA 94551</span>
+<a class="ln" id="ln-1277" href="#ln-1277"></a><span class="d">!! and</span>
+<a class="ln" id="ln-1278" href="#ln-1278"></a><span class="d">!!                Charles S. Kenney</span>
+<a class="ln" id="ln-1279" href="#ln-1279"></a><span class="d">!! formerly at:   Naval Weapons Center</span>
+<a class="ln" id="ln-1280" href="#ln-1280"></a><span class="d">!!                China Lake, CA 93555</span>
+<a class="ln" id="ln-1281" href="#ln-1281"></a><span class="d">!!</span>
+<a class="ln" id="ln-1282" href="#ln-1282"></a><span class="c">! -----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1283" href="#ln-1283"></a><span class="c">! ### REVISION HISTORY  (YYYYMMDD)</span>
+<a class="ln" id="ln-1284" href="#ln-1284"></a><span class="c">!  19840625  DATE WRITTEN</span>
+<a class="ln" id="ln-1285" href="#ln-1285"></a><span class="c">!  19870330  Major update: corrected comments throughout;</span>
+<a class="ln" id="ln-1286" href="#ln-1286"></a><span class="c">!            removed TRET from Common; rewrote EWSET with 4 loops;</span>
+<a class="ln" id="ln-1287" href="#ln-1287"></a><span class="c">!            fixed t test in INTDY; added Cray directives in STODI;</span>
+<a class="ln" id="ln-1288" href="#ln-1288"></a><span class="c">!            in STODI, fixed DELP init. and logic around PJAC call;</span>
+<a class="ln" id="ln-1289" href="#ln-1289"></a><span class="c">!            combined routines to save/restore Common;</span>
+<a class="ln" id="ln-1290" href="#ln-1290"></a><span class="c">!            passed LEVEL = 0 in error message calls (except run abort).</span>
+<a class="ln" id="ln-1291" href="#ln-1291"></a><span class="c">!  20010425  Major update: convert source lines to upper case;</span>
+<a class="ln" id="ln-1292" href="#ln-1292"></a><span class="c">!            added *DECK lines; changed from 1 to * in dummy dimensions;</span>
+<a class="ln" id="ln-1293" href="#ln-1293"></a><span class="c">!            changed names R1MACH/D1MACH to RUMACH/DUMACH;</span>
+<a class="ln" id="ln-1294" href="#ln-1294"></a><span class="c">!            renamed routines for uniqueness across single/double prec.;</span>
+<a class="ln" id="ln-1295" href="#ln-1295"></a><span class="c">!            converted intrinsic names to generic form;</span>
+<a class="ln" id="ln-1296" href="#ln-1296"></a><span class="c">!            removed ILLIN and NTREP (data loaded) from Common;</span>
+<a class="ln" id="ln-1297" href="#ln-1297"></a><span class="c">!            removed all 'own' variables from Common;</span>
+<a class="ln" id="ln-1298" href="#ln-1298"></a><span class="c">!            changed error messages to quoted strings;</span>
+<a class="ln" id="ln-1299" href="#ln-1299"></a><span class="c">!            replaced XERRWV/XERRWD with 1993 revised version;</span>
+<a class="ln" id="ln-1300" href="#ln-1300"></a><span class="c">!            converted prologues, comments, error messages to mixed case;</span>
+<a class="ln" id="ln-1301" href="#ln-1301"></a><span class="c">!            converted arithmetic IF statements to logical IF statements;</span>
+<a class="ln" id="ln-1302" href="#ln-1302"></a><span class="c">!            numerous corrections to prologues and internal comments.</span>
+<a class="ln" id="ln-1303" href="#ln-1303"></a><span class="c">!  20010507  Converted single precision source to double precision.</span>
+<a class="ln" id="ln-1304" href="#ln-1304"></a><span class="c">!  20020502  Corrected declarations in descriptions of user routines.</span>
+<a class="ln" id="ln-1305" href="#ln-1305"></a><span class="c">!  20031105  Restored 'own' variables to Common block, to enable</span>
+<a class="ln" id="ln-1306" href="#ln-1306"></a><span class="c">!            interrupt/restart feature.</span>
+<a class="ln" id="ln-1307" href="#ln-1307"></a><span class="c">!  20031112  Added SAVE statements for data-loaded constants.</span>
+<a class="ln" id="ln-1308" href="#ln-1308"></a><span class="c">!  20031117  Changed internal names NRE, LSAVR to NFE, LSAVF resp.</span>
+<a class="ln" id="ln-1309" href="#ln-1309"></a><span class="c">!</span>
+<a class="ln" id="ln-1310" href="#ln-1310"></a><span class="c">! -----------------------------------------------------------------------</span>
+<a class="ln" id="ln-1311" href="#ln-1311"></a><span class="c">!  Other routines in the DLSOIBT package.</span>
+<a class="ln" id="ln-1312" href="#ln-1312"></a><span class="c">!</span>
+<a class="ln" id="ln-1313" href="#ln-1313"></a><span class="c">!  In addition to Subroutine DLSOIBT, the DLSOIBT package includes the</span>
+<a class="ln" id="ln-1314" href="#ln-1314"></a><span class="c">!  following subroutines and function routines:</span>
+<a class="ln" id="ln-1315" href="#ln-1315"></a><span class="c">!   DAIGBT   computes the initial value of the vector</span>
+<a class="ln" id="ln-1316" href="#ln-1316"></a><span class="c">!              dy/dt = A-inverse * g</span>
+<a class="ln" id="ln-1317" href="#ln-1317"></a><span class="c">!   DINTDY   computes an interpolated value of the y vector at t = TOUT.</span>
+<a class="ln" id="ln-1318" href="#ln-1318"></a><span class="c">!   DSTODI   is the core integrator, which does one step of the</span>
+<a class="ln" id="ln-1319" href="#ln-1319"></a><span class="c">!            integration and the associated error control.</span>
+<a class="ln" id="ln-1320" href="#ln-1320"></a><span class="c">!   DCFODE   sets all method coefficients and test constants.</span>
+<a class="ln" id="ln-1321" href="#ln-1321"></a><span class="c">!   DEWSET   sets the error weight vector EWT before each step.</span>
+<a class="ln" id="ln-1322" href="#ln-1322"></a><span class="c">!   DVNORM   computes the weighted RMS-norm of a vector.</span>
+<a class="ln" id="ln-1323" href="#ln-1323"></a><span class="c">!   DSRCOM   is a user-callable routine to save and restore</span>
+<a class="ln" id="ln-1324" href="#ln-1324"></a><span class="c">!            the contents of the internal Common blocks.</span>
+<a class="ln" id="ln-1325" href="#ln-1325"></a><span class="c">!   DPJIBT   computes and preprocesses the Jacobian matrix</span>
+<a class="ln" id="ln-1326" href="#ln-1326"></a><span class="c">!            and the Newton iteration matrix P.</span>
+<a class="ln" id="ln-1327" href="#ln-1327"></a><span class="c">!   DSLSBT   manages solution of linear system in chord iteration.</span>
+<a class="ln" id="ln-1328" href="#ln-1328"></a><span class="c">!   DDECBT and DSOLBT   are routines for solving block-tridiagonal</span>
+<a class="ln" id="ln-1329" href="#ln-1329"></a><span class="c">!            systems of linear algebraic equations.</span>
+<a class="ln" id="ln-1330" href="#ln-1330"></a><span class="c">!   DGEFA and DGESL   are routines from LINPACK for solving full</span>
+<a class="ln" id="ln-1331" href="#ln-1331"></a><span class="c">!            systems of linear algebraic equations.</span>
+<a class="ln" id="ln-1332" href="#ln-1332"></a><span class="c">!   DDOT     is one of the basic linear algebra modules (BLAS).</span>
+<a class="ln" id="ln-1333" href="#ln-1333"></a><span class="c">!   XERRWD, XSETUN, XSETF, and IXSAV handle the printing of all</span>
+<a class="ln" id="ln-1334" href="#ln-1334"></a><span class="c">!            error messages and warnings.  XERRWD is machine-dependent.</span>
+<a class="ln" id="ln-1335" href="#ln-1335"></a><span class="c">!  Note:  DVNORM, DDOT, and IXSAV are function routines.</span>
+<a class="ln" id="ln-1336" href="#ln-1336"></a><span class="c">!  All the others are subroutines.</span>
+<a class="ln" id="ln-1337" href="#ln-1337"></a><span class="c">!</span>
+<a class="ln" id="ln-1338" href="#ln-1338"></a><span class="k">recursive</span> <span class="k">subroutine</span> dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
+<a class="ln" id="ln-1339" href="#ln-1339"></a>    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me <span class="d">!! the solver state</span>
+<a class="ln" id="ln-1340" href="#ln-1340"></a>    <span class="k">real</span>(wp), <span class="k">dimension</span>(*)              :: Y  <span class="d">!! a real array for the vector of dependent variables, of</span>
+<a class="ln" id="ln-1341" href="#ln-1341"></a>                                              <span class="d">!! length NEQ or more.  Used for both input and output on the</span>
+<a class="ln" id="ln-1342" href="#ln-1342"></a>                                              <span class="d">!! first call (ISTATE = 0 or 1), and only for output on other</span>
+<a class="ln" id="ln-1343" href="#ln-1343"></a>                                              <span class="d">!! calls.</span>
+<a class="ln" id="ln-1344" href="#ln-1344"></a>    <span class="k">real</span>(wp), <span class="k">dimension</span>(*) :: Ydoti             <span class="d">!! a real array for the initial value of the vector dy/dt and</span>
+<a class="ln" id="ln-1345" href="#ln-1345"></a>                                                <span class="d">!! for work space, of dimension at least NEQ.</span>
+<a class="ln" id="ln-1346" href="#ln-1346"></a>    <span class="k">real</span>(wp), <span class="k">dimension</span>(*), <span class="k">intent</span>(in) :: Atol   <span class="d">!! an absolute error tolerance parameter, either a scalar or</span>
+<a class="ln" id="ln-1347" href="#ln-1347"></a>                                                 <span class="d">!! an array of length NEQ.  Input only.</span>
+<a class="ln" id="ln-1348" href="#ln-1348"></a>    <span class="k">real</span>(wp), <span class="k">dimension</span>(*), <span class="k">intent</span>(in) :: Rtol   <span class="d">!! a relative error tolerance parameter, either a scalar or</span>
+<a class="ln" id="ln-1349" href="#ln-1349"></a>                                                 <span class="d">!! an array of length NEQ.  See the description under ATOL.</span>
+<a class="ln" id="ln-1350" href="#ln-1350"></a>                                                 <span class="d">!! Input only.</span>
+<a class="ln" id="ln-1351" href="#ln-1351"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Iopt                 <span class="d">!! an integer flag to specify whether or not any optional</span>
+<a class="ln" id="ln-1352" href="#ln-1352"></a>                                                <span class="d">!! inputs are being used on this call.  Input only.</span>
+<a class="ln" id="ln-1353" href="#ln-1353"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: Istate            <span class="d">!! an index used for input and output to specify the state of</span>
+<a class="ln" id="ln-1354" href="#ln-1354"></a>                                                <span class="d">!! the calculation.</span>
+<a class="ln" id="ln-1355" href="#ln-1355"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Itask <span class="d">!! an index specifying the task to be performed.  Input only.</span>
+<a class="ln" id="ln-1356" href="#ln-1356"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Itol  <span class="d">!! an indicator for the type of error control.  See the</span>
+<a class="ln" id="ln-1357" href="#ln-1357"></a>                                 <span class="d">!! description under ATOL.  Used only for input.</span>
+<a class="ln" id="ln-1358" href="#ln-1358"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Liw                  <span class="d">!! the length of the array IWORK, as declared by the user.</span>
+<a class="ln" id="ln-1359" href="#ln-1359"></a>                                                <span class="d">!! (This will be checked by the solver.)</span>
+<a class="ln" id="ln-1360" href="#ln-1360"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Lrw                  <span class="d">!! the length of the array RWORK, as declared by the user.</span>
+<a class="ln" id="ln-1361" href="#ln-1361"></a>                                                <span class="d">!! (This will be checked by the solver.)</span>
+<a class="ln" id="ln-1362" href="#ln-1362"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Mf                   <span class="d">!! the method flag.  Used only for input.  The legal values of</span>
+<a class="ln" id="ln-1363" href="#ln-1363"></a>                                                <span class="d">!! MF are 11, 12, 21, and 22.</span>
+<a class="ln" id="ln-1364" href="#ln-1364"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout), <span class="k">dimension</span>(Liw) :: Iwork <span class="d">!! an integer work array.</span>
+<a class="ln" id="ln-1365" href="#ln-1365"></a>    <span class="k">integer</span>, <span class="k">dimension</span>(*)                  :: Neq   <span class="d">!! the size of the system (number of first order ordinary</span>
+<a class="ln" id="ln-1366" href="#ln-1366"></a>                                                    <span class="d">!! differential equations or scalar algebraic equations).</span>
+<a class="ln" id="ln-1367" href="#ln-1367"></a>                                                    <span class="d">!! Used only for input.  NEQ may be decreased, but not</span>
+<a class="ln" id="ln-1368" href="#ln-1368"></a>                                                    <span class="d">!! increased, during the problem.</span>
+<a class="ln" id="ln-1369" href="#ln-1369"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout), <span class="k">dimension</span>(Lrw) :: Rwork <span class="d">!! a real working array (double precision).</span>
+<a class="ln" id="ln-1370" href="#ln-1370"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout)                 :: T     <span class="d">!! the independent variable.  On input, T is used only on the</span>
+<a class="ln" id="ln-1371" href="#ln-1371"></a>                                                     <span class="d">!! first call, as the initial point of the integration.  On</span>
+<a class="ln" id="ln-1372" href="#ln-1372"></a>                                                     <span class="d">!! output, after each call, T is the value at which a computed</span>
+<a class="ln" id="ln-1373" href="#ln-1373"></a>                                                     <span class="d">!! solution y is evaluated (usually the same as TOUT).</span>
+<a class="ln" id="ln-1374" href="#ln-1374"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Tout                <span class="d">!! the next value of t at which a computed solution is</span>
+<a class="ln" id="ln-1375" href="#ln-1375"></a>                                                <span class="d">!! desired.  Used only for input.</span>
+<a class="ln" id="ln-1376" href="#ln-1376"></a>    <span class="k">call</span> dlsodi_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf,VARIANT_DLSOIBT)
+<a class="ln" id="ln-1377" href="#ln-1377"></a><span class="k">end</span> <span class="k">subroutine</span> dlsoibt
+<a class="ln" id="ln-1378" href="#ln-1378"></a>
+<a class="ln" id="ln-1379" href="#ln-1379"></a><span class="k">end</span> <span class="k">module</span> odepack_dlsoibt
+<a class="ln" id="ln-1380" href="#ln-1380"></a></code></pre>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

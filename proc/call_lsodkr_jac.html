@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>call_lsodkr_jac &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_state.f90.html">odepack_state.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_state.html">odepack_state</a></div>
+<h1><span class="kind">subroutine</span>call_lsodkr_jac<span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodkr_jac(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)</div>
+<div class="doc">
+<p>Call the user routine with interface lsodkr_jac (by default: the stored routine, user_<interface>).</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the number of equations, in neq(1) (an array: it may carry
+user data)</p></td></tr>
+<tr id="variable-t"><td class="name">t</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td><p>the value of the independent variable</p></td></tr>
+<tr id="variable-y"><td class="name">y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the current values of the dependent variables</p></td></tr>
+<tr id="variable-ysv"><td class="name">ysv</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>also the current value of y</p></td></tr>
+<tr id="variable-rewt"><td class="name">rewt</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the reciprocal error weights</p></td></tr>
+<tr id="variable-fty"><td class="name">fty</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the current value of f(t,y)</p></td></tr>
+<tr id="variable-v"><td class="name">v</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>work space of length NEQ</p></td></tr>
+<tr id="variable-hl0"><td class="name">hl0</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td><p>the current value of the scalar in identity - HL0 * (df/dy)</p></td></tr>
+<tr id="variable-jok"><td class="name">jok</td><td class="type">integer</td><td></td><td class="attributes"></td><td><p>1, the saved Jacobian data may be used; -1, they
+must be evaluated again</p></td></tr>
+<tr id="variable-wpre"><td class="name">wpre</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the real work space of the preconditioner (WP)</p></td></tr>
+<tr id="variable-iwp"><td class="name">iwp</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the integer work space of the preconditioner</p></td></tr>
+<tr id="variable-ier"><td class="name">ier</td><td class="type">integer</td><td></td><td class="attributes"></td><td><p>on return, 0 if successful, nonzero if not (a smaller step is
+then tried)</p></td></tr>
+</tbody>
+</table>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dstode.html">dstode</a></li><li><a href="../proc/dstodpk.html">dstodpk</a></li><li><a href="../proc/dstoka.html">dstoka</a></li></ul>
+<div class="graph"><svg width="782pt" height="190pt"
+ viewBox="0 0 782 190" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 185.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/call_lsodkr_jac.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="0" y="-101.6" width="200.1" height="21.6"/><text x="150.2" y="-86.1" fill="white">call_lsodkr_jac</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M7.2,-101.6H100.4V-80H7.2A7.2,7.2 0 0 1 0,-87.2V-94.4A7.2,7.2 0 0 1 7.2,-101.6Z"/><text x="50.2" y="-86.1" fill="white">odepack_class</text></a><rect fill="none" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-101.6" width="200.1" height="21.6"/><a href="../proc/dstode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="239" y="-141.6" width="54" height="21.6"/><text x="266" y="-126.1">dstode</text></a><path d="M238.7,-124.4C216.8,-119 184.8,-111.2 157.2,-104.5"/><polygon fill="#8a93a5" points="158,-102.2 150.6,-102.9 156.8,-106.9"/><a href="../proc/dstodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="236.1" y="-101.6" width="59.9" height="21.6"/><text x="266" y="-86.1">dstodpk</text></a><path d="M235.7,-90.8C227.9,-90.8 218.9,-90.8 209.4,-90.8"/><polygon fill="#8a93a5" points="209.5,-88.4 202.5,-90.8 209.5,-93.3"/><a href="../proc/dstoka.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="239" y="-61.6" width="54" height="21.6"/><text x="266" y="-46.1">dstoka</text></a><path d="M238.7,-57.2C216.8,-62.6 184.8,-70.4 157.2,-77.1"/><polygon fill="#8a93a5" points="156.8,-74.7 150.6,-78.7 158,-79.4"/><a href="../proc/dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="363.1" y="-181.6" width="54" height="21.6"/><text x="390.1" y="-166.1">dlsode</text></a><path d="M362.6,-162.1C344.7,-156.2 320.9,-148.4 301.5,-142.1"/><polygon fill="#8a93a5" points="302.3,-139.8 294.9,-139.9 300.8,-144.4"/><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="332" y="-141.6" width="116.3" height="21.6"/><text x="390.1" y="-126.1">dlsodes_common</text></a><path d="M331.7,-130.8C321.4,-130.8 311.1,-130.8 301.7,-130.8"/><polygon fill="#8a93a5" points="302,-128.4 295,-130.8 302,-133.3"/><a href="../proc/dlsodpk_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="332" y="-61.6" width="116.3" height="21.6"/><text x="390.1" y="-46.1">dlsodpk_common</text></a><path d="M354.8,-62C338.9,-67.3 320,-73.4 303.8,-78.7"/><polygon fill="#8a93a5" points="303.5,-76.3 297.6,-80.8 305,-80.9"/><path d="M331.7,-50.8C321.4,-50.8 311.1,-50.8 301.7,-50.8"/><polygon fill="#8a93a5" points="302,-48.4 295,-50.8 302,-53.3"/><a href="../proc/solver_dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="484.3" y="-181.6" width="200.1" height="21.6"/><text x="637" y="-166.1" fill="white">solver_dlsode</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M491.5,-181.6H589.7V-160H491.5A7.2,7.2 0 0 1 484.3,-167.2V-174.4A7.2,7.2 0 0 1 491.5,-181.6Z"/><text x="537" y="-166.1" fill="white">odepack_solver</text></a><path d="M483.8,-170.8C462.9,-170.8 442.3,-170.8 425.7,-170.8"/><polygon fill="#8a93a5" points="426,-168.4 419,-170.8 426,-173.3"/><a href="../proc/dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="554.7" y="-141.6" width="59.2" height="21.6"/><text x="584.3" y="-126.1">dlsodes</text></a><path d="M554.5,-130.8C528.9,-130.8 490.3,-130.8 457.1,-130.8"/><polygon fill="#8a93a5" points="457.3,-128.4 450.3,-130.8 457.3,-133.3"/><a href="../proc/dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="556.9" y="-101.6" width="54.9" height="21.6"/><text x="584.3" y="-86.1">dlsodis</text></a><path d="M556.4,-96.1C536.5,-100.1 508.7,-105.7 484.3,-110.8 473.5,-113.1 462,-115.5 450.8,-117.9"/><polygon fill="#8a93a5" points="450.7,-115.4 444.3,-119.3 451.7,-120.2"/><a href="../proc/dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="556.2" y="-61.6" width="56.3" height="21.6"/><text x="584.3" y="-46.1">dlsodkr</text></a><path d="M555.8,-50.8C530.1,-50.8 490.9,-50.8 457.2,-50.8"/><polygon fill="#8a93a5" points="457.2,-48.4 450.2,-50.8 457.2,-53.3"/><a href="../proc/dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="554.7" y="-21.6" width="59.2" height="21.6"/><text x="584.3" y="-6.1">dlsodpk</text></a><path d="M554.3,-16.6C534.5,-20.5 507.8,-25.9 484.3,-30.8 473.5,-33.1 462,-35.5 450.8,-37.9"/><polygon fill="#8a93a5" points="450.7,-35.4 444.3,-39.3 451.7,-40.2"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="720.4" y="-181.6" width="54" height="21.6"/><text x="747.4" y="-166.1" fill="white">...</text><path stroke-dasharray="5,2" d="M720.1,-170.8C712.2,-170.8 702.9,-170.8 693.1,-170.8"/><polygon fill="#8a93a5" points="693.1,-168.4 686.1,-170.8 693.1,-173.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="720.4" y="-141.6" width="54" height="21.6"/><text x="747.4" y="-126.1" fill="white">...</text><path stroke-dasharray="5,2" d="M720.1,-130.8C693.7,-130.8 652.6,-130.8 622.7,-130.8"/><polygon fill="#8a93a5" points="622.8,-128.4 615.8,-130.8 622.8,-133.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="720.4" y="-101.6" width="54" height="21.6"/><text x="747.4" y="-86.1" fill="white">...</text><path stroke-dasharray="5,2" d="M720.1,-90.8C693,-90.8 650.6,-90.8 620.6,-90.8"/><polygon fill="#8a93a5" points="620.6,-88.4 613.6,-90.8 620.6,-93.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="720.4" y="-61.6" width="54" height="21.6"/><text x="747.4" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M720.1,-50.8C693.3,-50.8 651.3,-50.8 621.4,-50.8"/><polygon fill="#8a93a5" points="621.4,-48.4 614.4,-50.8 621.4,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="720.4" y="-21.6" width="54" height="21.6"/><text x="747.4" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M720.1,-10.8C693.7,-10.8 652.6,-10.8 622.7,-10.8"/><polygon fill="#8a93a5" points="622.8,-8.4 615.8,-10.8 622.8,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> call_lsodkr_jac(me, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+                                                  <span class="d">!! user data)</span>
+    <span class="k">integer</span> :: jok                             <span class="d">!! 1, the saved Jacobian data may be used; -1, they</span>
+                                               <span class="d">!! must be evaluated again</span>
+    <span class="k">integer</span> :: iwp(*) <span class="d">!! the integer work space of the preconditioner</span>
+    <span class="k">integer</span> :: ier    <span class="d">!! on return, 0 if successful, nonzero if not (a smaller step is</span>
+                      <span class="d">!! then tried)</span>
+    <span class="k">real</span>(wp)                       :: t       <span class="d">!! the value of the independent variable</span>
+    <span class="k">real</span>(wp)                       :: y(*)    <span class="d">!! the current values of the dependent variables</span>
+    <span class="k">real</span>(wp)                       :: ysv(*)  <span class="d">!! also the current value of y</span>
+    <span class="k">real</span>(wp)                       :: rewt(*) <span class="d">!! the reciprocal error weights</span>
+    <span class="k">real</span>(wp)                       :: fty(*)  <span class="d">!! the current value of f(t,y)</span>
+    <span class="k">real</span>(wp)                       :: v(*)    <span class="d">!! work space of length NEQ</span>
+    <span class="k">real</span>(wp)                       :: hl0     <span class="d">!! the current value of the scalar in identity - HL0 * (df/dy)</span>
+    <span class="k">real</span>(wp)                       :: wpre(*) <span class="d">!! the real work space of the preconditioner (WP)</span>
+    <span class="k">procedure</span>(lsodkr_jac), <span class="k">pointer</span> :: routine
+    routine =&gt; me%user_lsodkr_jac   <span class="c">! (gfortran: not called through the component)</span>
+    <span class="k">call</span> routine(me%user_ode_f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
+<span class="k">end</span> <span class="k">subroutine</span> call_lsodkr_jac</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

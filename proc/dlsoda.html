@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dlsoda &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_dlsoda.f90.html">odepack_dlsoda.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_dlsoda.html">odepack_dlsoda</a></div>
+<h1><span class="kind">subroutine</span>dlsoda<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dlsoda(<span class="intent attr-inout" title="intent(inout)">me</span>, Neq, Y, <span class="intent attr-inout" title="intent(inout)">T</span>, <span class="intent attr-in" title="intent(in)">Tout</span>, <span class="intent attr-in" title="intent(in)">Itol</span>, <span class="intent attr-in" title="intent(in)">Rtol</span>, <span class="intent attr-in" title="intent(in)">Atol</span>, <span class="intent attr-in" title="intent(in)">Itask</span>, <span class="intent attr-inout" title="intent(inout)">Istate</span>, <span class="intent attr-in" title="intent(in)">Iopt</span>, <span class="intent attr-inout" title="intent(inout)">Rwork</span>, <span class="intent attr-in" title="intent(in)">Lrw</span>, <span class="intent attr-inout" title="intent(inout)">Iwork</span>, <span class="intent attr-in" title="intent(in)">Liw</span>, <span class="intent attr-in" title="intent(in)">Jt</span>)</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">Neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the number of first-order ODEs, in NEQ(1); NEQ(2),&hellip; may hold
+other integer data for F and JAC</p></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>on input (ISTATE = 1), the initial values of y(t) at t = T, of length
+NEQ(1); on output, the values at the new T</p></td></tr>
+<tr id="variable-t"><td class="name">T</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>on input, the value of the independent variable; on output, the
+current value of t (normally TOUT)</p></td></tr>
+<tr id="variable-tout"><td class="name">Tout</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the next value of t at which output is desired</p></td></tr>
+<tr id="variable-itol"><td class="name">Itol</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL
+an array (2), RTOL an array (3), or both arrays (4)</p></td></tr>
+<tr id="variable-rtol"><td class="name">Rtol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the relative tolerance (an array of length NEQ if ITOL = 3 or 4)</p></td></tr>
+<tr id="variable-atol"><td class="name">Atol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)</p></td></tr>
+<tr id="variable-itask"><td class="name">Itask</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the task: 1 for normal computation of output values of y at
+t = TOUT; 2 to 5 for the other options (see Part 1 of the description above)</p></td></tr>
+<tr id="variable-istate"><td class="name">Istate</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>on input, 1 for the first call of a problem, 2 for a subsequent call,
+3 for a subsequent call with changed inputs; on output, 2 on success,
+1 if nothing was done (TOUT = T), or negative on an error (see Part 1 of the description above)</p></td></tr>
+<tr id="variable-iopt"><td class="name">Iopt</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)</p></td></tr>
+<tr id="variable-rwork"><td class="name">Rwork</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Lrw)</span></td><td><p>the real work array, with the optional inputs and outputs; its
+minimum length is given in Part 1 of the description above</p></td></tr>
+<tr id="variable-lrw"><td class="name">Lrw</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the declared length of RWORK</p></td></tr>
+<tr id="variable-iwork"><td class="name">Iwork</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Liw)</span></td><td><p>the integer work array, with the optional inputs (such as ML and MU)
+and outputs; its minimum length is given in Part 1 of the
+description above</p></td></tr>
+<tr id="variable-liw"><td class="name">Liw</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the declared length of IWORK</p></td></tr>
+<tr id="variable-jt"><td class="name">Jt</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the Jacobian type: a user-supplied (1) or internally generated (2)
+full Jacobian, or a user-supplied (4) or internally generated (5)
+banded one</p></td></tr>
+</tbody>
+</table>
+<div class="doc">
+<h3 id="synopsis">Synopsis</h3>
+<p><em>DLSODA</em> solves the initial value problem for stiff or nonstiff
+ systems of first order ODEs of the form
+
+<script type="math/tex; mode=display"> \frac{dy}{dt} = f(t,y), </script>
+
+ or, in component form,
+
+<script type="math/tex; mode=display"> \frac{dy_i}{dt} = f_i = f_i(t, y_1, y_2, \ldots, y_{\mathrm{NEQ}}), \quad i = 1, \ldots, \mathrm{NEQ}. </script>
+
+ with automatic method switching for stiff and nonstiff problems.</p>
+<p>This a variant version of the <em>DLSODE</em> package.
+ It switches automatically between stiff and nonstiff methods.
+ This means that the user does not have to determine whether the
+ problem is stiff or not, and the solver will automatically choose the
+ appropriate method.  It always starts with the nonstiff method.</p>
+<hr>
+<h3 id="summary-of-usage">Summary of Usage</h3>
+<p>Communication between the user and the <em>DLSODA</em> package, for normal
+ situations, is summarized here.  This summary describes only a subset
+ of the full set of options available.  See the full description for
+ details, including alternative treatment of the Jacobian matrix,
+ optional inputs and outputs, nonstandard options, and
+ instructions for special situations.  See also the example
+ problem (with program and output) following this summary.</p>
+<h4 id="section-a">Section A.</h4>
+<p>First provide a subroutine of the form:</p>
+<div class="codehilite"><pre><code class="language-fortran">               <span class="k">SUBROUTINE</span> F (NEQ, T, Y, YDOT)
+               DOUBLE <span class="k">PRECISION</span> T, Y(*), YDOT(*)
+</code></pre></div>
+<p>which supplies the vector function <em>f</em> by loading YDOT(i) with f(i).</p>
+<h4 id="section-b">Section B.</h4>
+<p>Write a main program which calls Subroutine <em>DLSODA</em> once for
+ each point at which answers are desired.  This should also provide
+ for possible use of logical unit 6 for output of error messages
+ by <em>DLSODA</em>.  On the first call to <em>DLSODA</em>, supply arguments as follows:</p>
+<dl>
+<dt>F</dt>
+<dd>name of subroutine for right-hand side vector f.
+This name must be declared External in calling program.</dd>
+</dl>
+<dl>
+<dt>NEQ</dt>
+<dd>number of first order ODEs.</dd>
+</dl>
+<dl>
+<dt>Y</dt>
+<dd>array of initial values, of length NEQ.</dd>
+</dl>
+<dl>
+<dt>T</dt>
+<dd>the initial value of the independent variable.</dd>
+</dl>
+<dl>
+<dt>TOUT</dt>
+<dd>first point where output is desired (.ne. T).</dd>
+</dl>
+<dl>
+<dt>ITOL</dt>
+<dd>1 or 2 according as ATOL (below) is a single or multi-value array.</dd>
+</dl>
+<dl>
+<dt>RTOL</dt>
+<dd>relative tolerance parameter (scalar).</dd>
+</dl>
+<dl>
+<dt>ATOL</dt>
+<dd>absolute tolerance parameter (array).
+the estimated local error in y(i) will be controlled so as
+to be less than
+
+<script type="math/tex; mode=display"> \mathrm{EWT}(i) = \begin{cases}
+\mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL} & \text{if ITOL = 1, or} \\
+\mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL}(i) & \text{if ITOL = 2.}
+\end{cases} </script>
+
+Thus the local error test passes if, in each component,
+either the absolute error is less than ATOL (or ATOL(i)),
+or the relative error is less than RTOL.</dd>
+</dl>
+<p>Use RTOL = 0.0 for pure absolute error control, and
+   use ATOL = 0.0 (or ATOL(i) = 0.0) for pure relative error
+   control.  Caution: actual (global) errors may exceed these
+   local tolerances, so choose them conservatively.</p>
+<dl>
+<dt>ITASK</dt>
+<dd>1 for normal computation of output values of y at t = TOUT.</dd>
+</dl>
+<dl>
+<dt>ISTATE</dt>
+<dd>integer flag (input and output).  Set ISTATE = 1.</dd>
+</dl>
+<dl>
+<dt>IOPT</dt>
+<dd>0 to indicate no optional inputs used.</dd>
+</dl>
+<dl>
+<dt>RWORK</dt>
+<dd>real work array of length at least:
+
+<script type="math/tex; mode=display"> 22 + \mathrm{NEQ} \cdot \max(16, \mathrm{NEQ} + 9). </script>
+
+See also <em>Section E</em> below.</dd>
+</dl>
+<dl>
+<dt>LRW</dt>
+<dd>declared length of RWORK (in user&rsquo;s dimension).</dd>
+</dl>
+<dl>
+<dt>IWORK</dt>
+<dd>integer work array of length at least  20 + NEQ.</dd>
+</dl>
+<dl>
+<dt>LIW</dt>
+<dd>declared length of IWORK (in user&rsquo;s dimension).</dd>
+</dl>
+<dl>
+<dt>JAC</dt>
+<dd>name of subroutine for Jacobian matrix.
+Use a dummy name.  See also <em>Section E</em> below.</dd>
+</dl>
+<dl>
+<dt>JT</dt>
+<dd>Jacobian type indicator.  Set JT = 2.
+See also <em>Section E</em> below.
+Note that the main program must declare arrays Y, RWORK, IWORK,
+and possibly ATOL.</dd>
+</dl>
+<hr>
+<h4 id="section-c">Section C.</h4>
+<p>The output from the first call (or any call) is:</p>
+<dl>
+<dt>Y</dt>
+<dd>array of computed values of y(t) vector.</dd>
+</dl>
+<dl>
+<dt>T</dt>
+<dd>corresponding value of independent variable (normally TOUT).</dd>
+<dt>ISTATE</dt>
+<dd>Status values are returned in ISTATE:</dd>
+</dl>
+<table>
+<thead>
+<tr>
+<th>values</th>
+<th>descriptions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>if <em>DLSODA</em> was successful, negative otherwise.</td>
+</tr>
+<tr>
+<td>-1</td>
+<td>means excess work done on this call (perhaps wrong JT).</td>
+</tr>
+<tr>
+<td>-2</td>
+<td>means excess accuracy requested (tolerances too small).</td>
+</tr>
+<tr>
+<td>-3</td>
+<td>means illegal input detected (see printed message).</td>
+</tr>
+<tr>
+<td>-4</td>
+<td>means repeated error test failures (check all inputs).</td>
+</tr>
+<tr>
+<td>-5</td>
+<td>means repeated convergence failures (perhaps bad Jacobian supplied or wrong choice of JT or tolerances).</td>
+</tr>
+<tr>
+<td>-6</td>
+<td>means error weight became zero during problem. (Solution component i vanished, and ATOL or ATOL(i) = 0.)</td>
+</tr>
+<tr>
+<td>-7</td>
+<td>means work space insufficient to finish (see messages).</td>
+</tr>
+</tbody>
+</table>
+<h4 id="section-d">Section D.</h4>
+<p>To continue the integration after a successful return, simply
+ reset TOUT and call <em>DLSODA</em> again.  No other parameters need be reset.</p>
+<h4 id="section-e">Section E.</h4>
+<p><em>Note</em>: If and when <em>DLSODA</em> regards the problem as stiff, and
+ switches methods accordingly, it must make use of the NEQ by NEQ
+ Jacobian matrix, J = df/dy.  For the sake of simplicity, the
+ inputs to <em>DLSODA</em> recommended in <em>Section B</em> above cause <em>DLSODA</em> to
+ treat J as a full matrix, and to approximate it internally by
+ difference quotients.  Alternatively, J can be treated as a band
+ matrix (with great potential reduction in the size of the RWORK
+ array).  Also, in either the full or banded case, the user can supply
+ J in closed form, with a routine whose name is passed as the JAC
+ argument.  These alternatives are described in the paragraphs on
+ RWORK, JAC, and JT in the full description of the call sequence below.</p>
+<hr>
+<p>Example Problem.</p>
+<p>The following is a simple example problem, with the coding
+ needed for its solution by <em>DLSODA</em>.  The problem is from chemical
+ kinetics, and consists of the following three rate equations:
+
+<script type="math/tex; mode=display"> \begin{aligned}
+   \frac{dy_1}{dt} &= -0.04\,y_1 + 10^4\,y_2 y_3 \\
+   \frac{dy_2}{dt} &= 0.04\,y_1 - 10^4\,y_2 y_3 - 3 \times 10^7\,y_2^2 \\
+   \frac{dy_3}{dt} &= 3 \times 10^7\,y_2^2
+   \end{aligned} </script>
+
+ on the interval from t = 0.0 to t = 4.e10, with initial conditions
+
+<script type="math/tex; mode=display"> y_1 = 1, \quad y_2 = y_3 = 0. </script>
+
+ The problem is stiff.</p>
+<p>The following coding solves this problem with <em>DLSODA</em>,
+ printing results at t = .4, 4., &hellip;, 4.e10.  It uses
+ ITOL = 2, and ATOL much smaller for y2 than y1 or y3 because
+ y2 has much smaller values.
+ At the end of the run, statistical quantities of interest are
+ printed (see optional outputs in the full description below).</p>
+<div class="codehilite"><pre><code class="language-fortran"> <span class="k">program</span> dlsoda_ex
+ <span class="k">use</span> odepack_legacy
+ <span class="k">implicit</span> <span class="k">none</span>
+ <span class="k">external</span> fex
+ <span class="k">external</span> jdum
+ <span class="k">integer</span>,<span class="k">parameter</span>            ::  dp=<span class="k">kind</span>(<span class="n">0.0d0</span>)
+ <span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">dimension</span>(<span class="n">3</span>)   ::  atol,y
+ <span class="k">integer</span>                      ::  iopt,iout,istate,itask
+ <span class="k">integer</span>                      ::  itol,jt,liw,lrw,neq
+ <span class="k">integer</span>,<span class="k">dimension</span>(<span class="n">23</span>)        ::  iwork
+ <span class="k">real</span>(<span class="k">kind</span>=dp)                ::  rtol,t,tout
+ <span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">dimension</span>(<span class="n">70</span>)  ::  rwork
+
+    neq = <span class="n">3</span>
+    y(<span class="n">1</span>) = <span class="n">1.</span>
+    y(<span class="n">2</span>) = <span class="n">0.</span>
+    y(<span class="n">3</span>) = <span class="n">0.</span>
+    t = <span class="n">0.</span>
+    tout = <span class="n">.4</span>
+    itol = <span class="n">2</span>
+    rtol = <span class="n">1.D-4</span>
+    atol(<span class="n">1</span>) = <span class="n">1.D-6</span>
+    atol(<span class="n">2</span>) = <span class="n">1.D-10</span>
+    atol(<span class="n">3</span>) = <span class="n">1.D-6</span>
+    itask = <span class="n">1</span>
+    istate = <span class="n">1</span>
+    iopt = <span class="n">0</span>
+    lrw = <span class="n">70</span>
+    liw = <span class="n">23</span>
+    jt = <span class="n">2</span>
+    <span class="k">do</span> iout = <span class="n">1</span>,<span class="n">12</span>
+       <span class="k">call</span> dlsoda(fex,[neq],y,t,tout,itol,[rtol],atol,itask,istate,iopt,&amp;
+                 &amp; rwork,lrw,iwork,liw,jdum,jt)
+       <span class="k">write</span> (<span class="n">6</span>,<span class="n">99010</span>) t,y(<span class="n">1</span>),y(<span class="n">2</span>),y(<span class="n">3</span>)
+       <span class="n">99010</span> <span class="k">format</span> (<span class="s">' At t ='</span>,d12<span class="n">.4</span>,<span class="s">'   Y ='</span>,<span class="n">3D14</span><span class="n">.6</span>)
+       <span class="k">if</span> ( istate&lt;<span class="n">0</span> ) <span class="k">then</span>
+          <span class="k">write</span> (<span class="n">6</span>,<span class="n">99020</span>) istate
+          <span class="n">99020</span> <span class="k">format</span> (///<span class="s">' Error halt.. ISTATE ='</span>,i3)
+          <span class="k">stop</span> <span class="n">1</span>
+       <span class="k">else</span>
+          tout = tout*<span class="n">10.</span>
+       <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span> <span class="k">do</span>
+    <span class="k">write</span> (<span class="n">6</span>,<span class="n">99030</span>) iwork(<span class="n">11</span>),iwork(<span class="n">12</span>),iwork(<span class="n">13</span>),iwork(<span class="n">19</span>),        &amp;
+                  &amp; rwork(<span class="n">15</span>)
+    <span class="n">99030</span> <span class="k">format</span> (/<span class="s">' No. steps ='</span>,i4,<span class="s">'  No. f-s ='</span>,i4,<span class="s">'  No. J-s ='</span>,      &amp;
+                 &amp;i4/<span class="s">' Method last used ='</span>,i2,<span class="s">'   Last switch was at t ='</span>,&amp;
+                &amp; d12<span class="n">.4</span>)
+
+ <span class="k">end</span> <span class="k">program</span> dlsoda_ex
+
+ <span class="k">subroutine</span> jdum()
+ <span class="k">implicit</span> <span class="k">none</span>
+ <span class="k">end</span> <span class="k">subroutine</span> jdum
+
+ <span class="k">subroutine</span> fex(Neq,T,Y,Ydot)
+ <span class="k">implicit</span> <span class="k">none</span>
+ <span class="k">integer</span>,<span class="k">parameter</span> :: dp=<span class="k">kind</span>(<span class="n">0.0d0</span>)
+
+ <span class="k">integer</span>                                   ::  Neq
+ <span class="k">real</span>(<span class="k">kind</span>=dp)                             ::  T
+ <span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">intent</span>(in),<span class="k">dimension</span>(<span class="n">3</span>)     ::  Y
+ <span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">intent</span>(inout),<span class="k">dimension</span>(<span class="n">3</span>)  ::  Ydot
+
+    Ydot(<span class="n">1</span>) = -<span class="n">.04</span>*Y(<span class="n">1</span>) + <span class="n">1.D4</span>*Y(<span class="n">2</span>)*Y(<span class="n">3</span>)
+    Ydot(<span class="n">3</span>) = <span class="n">3.D7</span>*Y(<span class="n">2</span>)*Y(<span class="n">2</span>)
+    Ydot(<span class="n">2</span>) = -Ydot(<span class="n">1</span>) - Ydot(<span class="n">3</span>)
+ <span class="k">end</span> <span class="k">subroutine</span> fex
+</code></pre></div>
+<p>The output of this program (on a CDC-7600 in single precision)
+ is as follows:</p>
+<div class="codehilite"><pre><code class="language-text">   At t =  4.0000e-01   y =  9.851712e-01  3.386380e-05  1.479493e-02
+   At t =  4.0000e+00   Y =  9.055333e-01  2.240655e-05  9.444430e-02
+   At t =  4.0000e+01   Y =  7.158403e-01  9.186334e-06  2.841505e-01
+   At t =  4.0000e+02   Y =  4.505250e-01  3.222964e-06  5.494717e-01
+   At t =  4.0000e+03   Y =  1.831975e-01  8.941774e-07  8.168016e-01
+   At t =  4.0000e+04   Y =  3.898730e-02  1.621940e-07  9.610125e-01
+   At t =  4.0000e+05   Y =  4.936363e-03  1.984221e-08  9.950636e-01
+   At t =  4.0000e+06   Y =  5.161831e-04  2.065786e-09  9.994838e-01
+   At t =  4.0000e+07   Y =  5.179817e-05  2.072032e-10  9.999482e-01
+   At t =  4.0000e+08   Y =  5.283401e-06  2.113371e-11  9.999947e-01
+   At t =  4.0000e+09   Y =  4.659031e-07  1.863613e-12  9.999995e-01
+   At t =  4.0000e+10   Y =  1.404280e-08  5.617126e-14  1.000000e+00
+
+   No. steps = 361  No. f-s = 693  No. J-s =  64
+   Method last used = 2   Last switch was at t =  6.0092e-03
+</code></pre></div>
+<hr>
+<h4 id="full-description-of-user-interface-to-dlsoda">Full description of user interface to <em>DLSODA</em>.</h4>
+<p>The user interface to <em>DLSODA</em> consists of the following parts.</p>
+<ol>
+<li>
+<p>The call sequence to Subroutine <em>DLSODA</em>, which is a driver
+      routine for the solver.  This includes descriptions of both
+      the call sequence arguments and of user-supplied routines.
+      following these descriptions is a description of
+      optional inputs available through the call sequence, and then
+      a description of optional outputs (in the work arrays).</p>
+</li>
+<li>
+<p>Descriptions of other routines in the <em>DLSODA</em> package that may be
+      (optionally) called by the user.  These provide the ability to
+      alter error message handling, save and restore the internal
+      Common, and obtain specified derivatives of the solution y(t).</p>
+</li>
+<li>
+<p>Descriptions of Common blocks to be declared in overlay
+      or similar environments, or to be saved when doing an interrupt
+      of the problem and continued solution later.</p>
+</li>
+<li>
+<p>Description of a subroutine in the <em>DLSODA</em> package,
+      which the user may replace with his/her own version, if desired.
+      this relates to the measurement of errors.</p>
+</li>
+</ol>
+<hr>
+<h5 id="part-1-call-sequence">Part 1.  Call Sequence.</h5>
+<p>The call sequence parameters used for input only are</p>
+<div class="codehilite"><pre><code> F, NEQ, TOUT, ITOL, RTOL, ATOL, ITASK, IOPT, LRW, LIW, JAC, JT,
+</code></pre></div>
+<p>and those used for both input and output are</p>
+<div class="codehilite"><pre><code> Y, T, ISTATE.
+</code></pre></div>
+<p>The work arrays RWORK and IWORK are also used for conditional and
+ optional inputs and optional outputs.  (The term output here refers
+ to the return from Subroutine <em>DLSODA</em> to the user&rsquo;s calling program.)</p>
+<p>The legality of input parameters will be thoroughly checked on the
+ initial call for the problem, but not checked thereafter unless a
+ change in input parameters is flagged by ISTATE = 3 on input.</p>
+<p>The descriptions of the call arguments are as follows:</p>
+<dl>
+<dt>F</dt>
+<dd>the name of the user-supplied subroutine defining the
+ODE system.  The system must be put in the first-order
+form dy/dt = f(t,y), where f is a vector-valued function
+of the scalar t and the vector y.  Subroutine F is to
+compute the function f.  It is to have the form</dd>
+</dl>
+<div class="codehilite"><pre><code class="language-fortran">      <span class="k">SUBROUTINE</span> F (NEQ, T, Y, YDOT)
+      DOUBLE <span class="k">PRECISION</span> T, Y(*), YDOT(*)
+</code></pre></div>
+<p>where NEQ, T, and Y are input, and the array YDOT = f(t,y)
+ is output.  Y and YDOT are arrays of length NEQ.
+ Subroutine F should not alter Y(1),&hellip;,Y(NEQ).
+ F must be declared External in the calling program.</p>
+<p>Subroutine F may access user-defined quantities in
+ NEQ(2),&hellip; and/or in Y(NEQ(1)+1),&hellip; if NEQ is an array
+ (dimensioned in F) and/or Y has length exceeding NEQ(1).
+ See the descriptions of NEQ and Y below.</p>
+<p>If quantities computed in the F routine are needed
+ externally to <em>DLSODA</em>, an extra call to F should be made
+ for this purpose, for consistent and accurate results.
+ If only the derivative dy/dt is needed, use DINTDY instead.</p>
+<dl>
+<dt>NEQ</dt>
+<dd>the size of the ODE system (number of first order
+ordinary differential equations).  Used only for input.
+NEQ may be decreased, but not increased, during the problem.
+If NEQ is decreased (with ISTATE = 3 on input), the
+remaining components of Y should be left undisturbed, if
+these are to be accessed in F and/or JAC.</dd>
+</dl>
+<p>Normally, NEQ is a single value, and it is generally referred to
+ as a scalar in this user interface description.  However,
+ NEQ must be an array, with NEQ(1) set to the system size.
+ (The <em>DLSODA</em> package accesses only NEQ(1).)  In either case,
+ this parameter is passed as the NEQ argument in all calls
+ to F and JAC.  Hence, if it is an multi-value array, locations
+ NEQ(2),&hellip; may be used to store other integer data and pass
+ it to F and/or JAC.  Subroutines F and/or JAC must include
+ NEQ in a Dimension statement in that case.</p>
+<dl>
+<dt>Y</dt>
+<dd>a real array for the vector of dependent variables, of
+length NEQ or more.  Used for both input and output on the
+first call (ISTATE = 1), and only for output on other calls.
+On the first call, Y must contain the vector of initial
+values.  On output, Y contains the computed solution vector,
+evaluated at T.  If desired, the Y array may be used
+for other purposes between calls to the solver.</dd>
+</dl>
+<p>This array is passed as the Y argument in all calls to
+ F and JAC.  Hence its length may exceed NEQ, and locations
+ Y(NEQ+1),&hellip; may be used to store other real data and
+ pass it to F and/or JAC.  (The <em>DLSODA</em> package accesses only
+ Y(1),&hellip;,Y(NEQ).)</p>
+<dl>
+<dt>T</dt>
+<dd>the independent variable.  On input, T is used only on the
+first call, as the initial point of the integration.
+on output, after each call, T is the value at which a
+computed solution Y is evaluated (usually the same as TOUT).
+on an error return, T is the farthest point reached.</dd>
+</dl>
+<dl>
+<dt>TOUT</dt>
+<dd>the next value of t at which a computed solution is desired.
+Used only for input.</dd>
+</dl>
+<p>When starting the problem (ISTATE = 1), TOUT may be equal
+ to T for one call, then should .ne. T for the next call.
+ For the initial t, an input value of TOUT .ne. T is used
+ in order to determine the direction of the integration
+ (i.e. the algebraic sign of the step sizes) and the rough
+ scale of the problem.  Integration in either direction
+ (forward or backward in t) is permitted.</p>
+<p>If ITASK = 2 or 5 (one-step modes), TOUT is ignored after
+ the first call (i.e. the first call with TOUT .ne. T).
+ Otherwise, TOUT is required on every call.</p>
+<p>If ITASK = 1, 3, or 4, the values of TOUT need not be
+ monotone, but a value of TOUT which backs up is limited
+ to the current internal T interval, whose endpoints are
+ TCUR - HU and TCUR (see optional outputs, below, for
+ TCUR and HU).</p>
+<dl>
+<dt>ITOL</dt>
+<dd>an indicator for the type of error control.  See
+description below under ATOL.  Used only for input.</dd>
+</dl>
+<dl>
+<dt>RTOL</dt>
+<dd>a relative error tolerance parameter,
+an array of length NEQ.  See description below under ATOL.
+Input only.</dd>
+</dl>
+<dl>
+<dt>ATOL</dt>
+<dd>an absolute error tolerance parameter,
+an array of length NEQ.  Input only.</dd>
+</dl>
+<p>The input parameters ITOL, RTOL, and ATOL determine
+ the error control performed by the solver.  The solver will
+ control the vector E = (E(i)) of estimated local errors
+ in y, according to an inequality of the form</p>
+<div class="codehilite"><pre><code>  max-norm of ( E(i)/EWT(i) )   .le.   1,
+</code></pre></div>
+<p>where EWT = (EWT(i)) is a vector of positive error weights.
+ The values of RTOL and ATOL should all be non-negative.
+ The following table gives the types (single/mult-value array) of
+ RTOL and ATOL, and the corresponding form of EWT(i).</p>
+<table>
+<thead>
+<tr>
+<th>ITOL</th>
+<th>RTOL</th>
+<th>ATOL</th>
+<th>EWT(i)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>single</td>
+<td>single</td>
+<td>RTOL*ABS(Y(i)) + ATOL</td>
+</tr>
+<tr>
+<td>2</td>
+<td>single</td>
+<td>array</td>
+<td>RTOL*ABS(Y(i)) + ATOL(i)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>array</td>
+<td>single</td>
+<td>RTOL(i)*ABS(Y(i)) + ATOL</td>
+</tr>
+<tr>
+<td>4</td>
+<td>array</td>
+<td>array</td>
+<td>RTOL(i)*ABS(Y(i)) + ATOL(i)</td>
+</tr>
+</tbody>
+</table>
+<p>Even when these parameters are a single value, it needs to be an array
+ in the user&rsquo;s calling program, or passed as a temporary array (ie. use
+ &ldquo;[NEQ]&rdquo; on the call if NEQ is a scalar).</p>
+<p>If none of the above choices (with ITOL, RTOL, and ATOL
+ fixed throughout the problem) is suitable, more general
+ error controls can be obtained by substituting a
+ user-supplied routine for the setting of EWT.
+ See Part 4 below.</p>
+<p>If global errors are to be estimated by making a repeated
+ run on the same problem with smaller tolerances, then all
+ components of RTOL and ATOL (i.e. of EWT) should be scaled
+ down uniformly.</p>
+<dl>
+<dt>ITASK</dt>
+<dd>an index specifying the task to be performed.
+Input only.  ITASK has the following values and meanings.</dd>
+</dl>
+<table>
+<thead>
+<tr>
+<th>value</th>
+<th>descriptions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>means normal computation of output values of y(t) at t = TOUT (by overshooting and interpolating).</td>
+</tr>
+<tr>
+<td>2</td>
+<td>means take one step only and return.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>means stop at the first internal mesh point at or beyond t = TOUT and return.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>means normal computation of output values of y(t) at t = TOUT but without overshooting t = TCRIT. TCRIT must be input as RWORK(1).  TCRIT may be equal to or beyond TOUT, but not behind it in the direction of integration.  This option is useful if the problem has a singularity at or beyond t = TCRIT.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>means take one step, without passing TCRIT, and return. TCRIT must be input as RWORK(1).</td>
+</tr>
+</tbody>
+</table>
+<p>Note:  If ITASK = 4 or 5 and the solver reaches TCRIT
+ (within roundoff), it will return T = TCRIT (exactly) to
+ indicate this (unless ITASK = 4 and TOUT comes before TCRIT,
+ in which case answers at t = TOUT are returned first).</p>
+<dl>
+<dt>ISTATE</dt>
+<dd>an index used for input and output to specify the
+the state of the calculation.</dd>
+</dl>
+<p>On input, the values of ISTATE are as follows:</p>
+<table>
+<thead>
+<tr>
+<th>value</th>
+<th>descriptions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>means this is the first call for the problem (initializations will be done).  See note below.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>means this is not the first call, and the calculation is to continue normally, with no change in any input parameters except possibly TOUT and ITASK. (If ITOL, RTOL, and/or ATOL are changed between calls with ISTATE = 2, the new values will be used but not tested for legality.)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>means this is not the first call, and the calculation is to continue normally, but with a change in input parameters other than TOUT and ITASK.  Changes are allowed in NEQ, ITOL, RTOL, ATOL, IOPT, LRW, LIW, JT, ML, MU, and any optional inputs except H0, MXORDN, and MXORDS. (See IWORK description for ML and MU.)</td>
+</tr>
+</tbody>
+</table>
+<p>Note:  A preliminary call with TOUT = T is not counted
+ as a first call here, as no initialization or checking of
+ input is done.  (Such a call is sometimes useful for the
+ purpose of outputting the initial conditions.)
+ Thus the first call for which TOUT .ne. T requires
+ ISTATE = 1 on input.</p>
+<p>On output, ISTATE has the following values and meanings.</p>
+<table>
+<thead>
+<tr>
+<th>value.</th>
+<th>descriptions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>means nothing was done; TOUT = T and ISTATE = 1 on input.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>means the integration was performed successfully.</td>
+</tr>
+<tr>
+<td>-1</td>
+<td>means an excessive amount of work (more than MXSTEP steps) was done on this call, before completing the requested task, but the integration was otherwise successful as far as T.  (MXSTEP is an optional input and is normally 500.)  To continue, the user may simply reset ISTATE to a value .gt. 1 and call again (the excess work step counter will be reset to 0). In addition, the user may increase MXSTEP to avoid this error return (see below on optional inputs).</td>
+</tr>
+<tr>
+<td>-2</td>
+<td>means too much accuracy was requested for the precision of the machine being used.  This was detected before completing the requested task, but the integration was successful as far as T.  To continue, the tolerance parameters must be reset, and ISTATE must be set to 3.  The optional output TOLSF may be used for this purpose.  (Note: If this condition is detected before taking any steps, then an illegal input return (ISTATE = -3) occurs instead.)</td>
+</tr>
+<tr>
+<td>-3</td>
+<td>means illegal input was detected, before taking any integration steps.  See written message for details. Note:  If the solver detects an infinite loop of calls to the solver with illegal input, it will cause the run to stop.</td>
+</tr>
+<tr>
+<td>-4</td>
+<td>means there were repeated error test failures on one attempted step, before completing the requested task, but the integration was successful as far as T. The problem may have a singularity, or the input may be inappropriate.</td>
+</tr>
+<tr>
+<td>-5</td>
+<td>means there were repeated convergence test failures on one attempted step, before completing the requested task, but the integration was successful as far as T. This may be caused by an inaccurate Jacobian matrix, if one is being used.</td>
+</tr>
+<tr>
+<td>-6</td>
+<td>means EWT(i) became zero for some i during the integration.  Pure relative error control (ATOL(i)=0.0) was requested on a variable which has now vanished. The integration was successful as far as T.</td>
+</tr>
+<tr>
+<td>-7</td>
+<td>means the length of RWORK and/or IWORK was too small to proceed, but the integration was successful as far as T. This happens when <em>DLSODA</em> chooses to switch methods but LRW and/or LIW is too small for the new method.</td>
+</tr>
+</tbody>
+</table>
+<p>Note:  Since the normal output value of ISTATE is 2,
+ it does not need to be reset for normal continuation.
+ Also, since a negative input value of ISTATE will be
+ regarded as illegal, a negative output value requires the
+ user to change it, and possibly other inputs, before
+ calling the solver again.</p>
+<dl>
+<dt>IOPT</dt>
+<dd>an integer flag to specify whether or not any optional
+inputs are being used on this call.  Input only.
+The optional inputs are listed separately below.
+IOPT = 0 means no optional inputs are being used.
+default values will be used in all cases.
+IOPT = 1 means one or more optional inputs are being used.</dd>
+</dl>
+<dl>
+<dt>RWORK</dt>
+<dd>a real array (double precision) for work space, and (in the
+first 20 words) for conditional and optional inputs and
+optional outputs.</dd>
+</dl>
+<p>As <em>DLSODA</em> switches automatically between stiff and nonstiff
+ methods, the required length of RWORK can change during the
+ problem.  Thus the RWORK array passed to <em>DLSODA</em> can either
+ have a static (fixed) length large enough for both methods,
+ or have a dynamic (changing) length altered by the calling
+ program in response to output from <em>DLSODA</em>.</p>
+<h4 id="fixed-length-case">Fixed Length Case</h4>
+<p>If the RWORK length is to be fixed, it should be at least
+
+<script type="math/tex; mode=display"> \max(\mathrm{LRN}, \mathrm{LRS}), </script>
+
+ where LRN and LRS are the RWORK lengths required when the
+ current method is nonstiff or stiff, respectively.</p>
+<p>The separate RWORK length requirements LRN and LRS are
+ as follows. If NEQ is constant and the maximum method orders have
+ their default values, then
+
+<script type="math/tex; mode=display"> \begin{aligned}
+   \mathrm{LRN} &= 20 + 16\,\mathrm{NEQ}, \\
+   \mathrm{LRS} &= \begin{cases}
+      22 + 9\,\mathrm{NEQ} + \mathrm{NEQ}^2 & \text{if JT = 1 or 2,} \\
+      22 + 10\,\mathrm{NEQ} + (2\,\mathrm{ML} + \mathrm{MU})\,\mathrm{NEQ} & \text{if JT = 4 or 5.}
+      \end{cases}
+   \end{aligned} </script>
+
+ Under any other conditions, LRN and LRS are given by
+
+<script type="math/tex; mode=display"> \begin{aligned}
+   \mathrm{LRN} &= 20 + \mathrm{NYH}\,(\mathrm{MXORDN} + 1) + 3\,\mathrm{NEQ}, \\
+   \mathrm{LRS} &= 20 + \mathrm{NYH}\,(\mathrm{MXORDS} + 1) + 3\,\mathrm{NEQ} + \mathrm{LMAT},
+   \end{aligned} </script>
+
+ where
+
+<script type="math/tex; mode=display"> \begin{aligned}
+   \mathrm{NYH} &= \text{the initial value of NEQ,} \\
+   \mathrm{MXORDN} &= 12 \text{, unless a smaller value is given as an optional input,} \\
+   \mathrm{MXORDS} &= 5 \text{, unless a smaller value is given as an optional input,} \\
+   \mathrm{LMAT} &= \text{the length of the matrix work space:} \\
+   \mathrm{LMAT} &= \begin{cases} \mathrm{NEQ}^2 + 2 & \text{if JT = 1 or 2,} \\
+   (2\,\mathrm{ML} + \mathrm{MU} + 1)\,\mathrm{NEQ} + 2 & \text{if JT = 4 or 5.} \end{cases}
+   \end{aligned} </script>
+</p>
+<h4 id="dynamic-length-case">Dynamic Length Case</h4>
+<p>If the length of RWORK is to be dynamic, then it should
+ be at least LRN or LRS, as defined above, depending on the
+ current method.</p>
+<p>Initially, it must be at least LRN (since
+ <em>DLSODA</em> starts with the nonstiff method).</p>
+<p>On any return from <em>DLSODA</em>, the optional output MCUR indicates the
+ current method.  If MCUR differs from the value it had on the previous
+ return, or if there has only been one call to <em>DLSODA</em> and MCUR is now 2,
+ then <em>DLSODA</em> has switched methods during the last call, and the length
+ of RWORK should be reset (to LRN if MCUR = 1, or to LRS if MCUR = 2).
+ (An increase in the RWORK length is required if <em>DLSODA</em> returned
+ ISTATE = -7, but not otherwise.)</p>
+<p>After resetting the length, call <em>DLSODA</em> with ISTATE = 3
+ to signal that change.</p>
+<dl>
+<dt>LRW</dt>
+<dd>the length of the array RWORK, as declared by the user.
+(This will be checked by the solver.)</dd>
+</dl>
+<dl>
+<dt>IWORK</dt>
+<dd>an integer array for work space.
+As <em>DLSODA</em> switches automatically between stiff and nonstiff
+methods, the required length of IWORK can change during
+problem, between
+LIS = 20 + NEQ   and   LIN = 20,
+respectively.  Thus the IWORK array passed to <em>DLSODA</em> can
+either have a fixed length of at least 20 + NEQ, or have a
+dynamic length of at least LIN or LIS, depending on the
+current method.  The comments on dynamic length under
+RWORK above apply here.  Initially, this length need
+only be at least LIN = 20 .</dd>
+</dl>
+<p>The first few words of IWORK are used for conditional and
+ optional inputs and optional outputs.</p>
+<p>The following 2 words in IWORK are conditional inputs:</p>
+<div class="codehilite"><pre><code class="language-text">   IWORK(1) = ML
+   IWORK(2) = MU
+</code></pre></div>
+<p>These are the lower and upper half-bandwidths, respectively, of the
+ banded Jacobian, excluding the main diagonal.  The band is defined by
+ the matrix locations (i,j) with i-ML .le. j .le. i+MU.  ML and MU must
+ satisfy  0 .le.  ML,MU  .le. NEQ-1.  These are required if JT is 4 or 5,
+ and ignored otherwise.  ML and MU may in fact be the band parameters
+ for a matrix to which df/dy is only approximately equal.</p>
+<dl>
+<dt>LIW</dt>
+<dd>the length of the array IWORK, as declared by the user.
+(This will be checked by the solver.)</dd>
+</dl>
+<p>Note: The base addresses of the work arrays must not be
+ altered between calls to <em>DLSODA</em> for the same problem.
+ The contents of the work arrays must not be altered
+ between calls, except possibly for the conditional and
+ optional inputs, and except for the last 3*NEQ words of RWORK.
+ The latter space is used for internal scratch space, and so is
+ available for use by the user outside <em>DLSODA</em> between calls, if
+ desired (but not for use by F or JAC).</p>
+<dl>
+<dt>JAC</dt>
+<dd>the name of the user-supplied routine to compute the
+Jacobian matrix, df/dy, if JT = 1 or 4.  The JAC routine
+is optional, but if the problem is expected to be stiff much
+of the time, you are encouraged to supply JAC, for the sake
+of efficiency.  (Alternatively, set JT = 2 or 5 to have
+<em>DLSODA</em> compute df/dy internally by difference quotients.)
+If and when <em>DLSODA</em> uses df/dy, it treats this NEQ by NEQ
+matrix either as full (JT = 1 or 2), or as banded (JT =
+4 or 5) with half-bandwidths ML and MU (discussed under
+IWORK above).  In either case, if JT = 1 or 4, the JAC
+routine must compute df/dy as a function of the scalar t
+and the vector y.  It is to have the form</dd>
+</dl>
+<div class="codehilite"><pre><code class="language-fortran">     <span class="k">SUBROUTINE</span> JAC (NEQ, T, Y, ML, MU, PD, NROWPD)
+     DOUBLE <span class="k">PRECISION</span> T, Y(*), PD(NROWPD,*)
+</code></pre></div>
+<p>where NEQ, T, Y, ML, MU, and NROWPD are input and the array
+ PD is to be loaded with partial derivatives (elements of
+ the Jacobian matrix) on output.  PD must be given a first
+ dimension of NROWPD.  T and Y have the same meaning as in
+ Subroutine F.</p>
+<p>In the full matrix case (JT = 1), ML and MU are
+ ignored, and the Jacobian is to be loaded into PD in
+ columnwise manner, with df(i)/dy(j) loaded into PD(i,j).</p>
+<p>In the band matrix case (JT = 4), the elements
+ within the band are to be loaded into PD in columnwise
+ manner, with diagonal lines of df/dy loaded into the rows
+ of PD.  Thus df(i)/dy(j) is to be loaded into PD(i-j+MU+1,j).
+ ML and MU are the half-bandwidth parameters (see IWORK).
+ The locations in PD in the two triangular areas which
+ correspond to nonexistent matrix elements can be ignored
+ or loaded arbitrarily, as they are overwritten by <em>DLSODA</em>.</p>
+<p>JAC need not provide df/dy exactly.  A crude
+ approximation (possibly with a smaller bandwidth) will do.</p>
+<p>In either case, PD is preset to zero by the solver,
+ so that only the nonzero elements need be loaded by JAC.
+ Each call to JAC is preceded by a call to F with the same
+ arguments NEQ, T, and Y.  Thus to gain some efficiency,
+ intermediate quantities shared by both calculations may be
+ saved in a user Common block by F and not recomputed by JAC,
+ if desired.  Also, JAC may alter the Y array, if desired.
+ JAC must be declared External in the calling program.</p>
+<p>Subroutine JAC may access user-defined quantities in
+ NEQ(2),&hellip; and/or in Y(NEQ(1)+1),&hellip; if NEQ is an array
+ (dimensioned in JAC) and/or Y has length exceeding NEQ(1).
+ See the descriptions of NEQ and Y above.</p>
+<dl>
+<dt>JT</dt>
+<dd>Jacobian type indicator.  Used only for input.
+JT specifies how the Jacobian matrix df/dy will be
+treated, if and when <em>DLSODA</em> requires this matrix.
+JT has the following values and meanings:</dd>
+</dl>
+<table>
+<thead>
+<tr>
+<th>value</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>means a user-supplied full (NEQ by NEQ) Jacobian.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>means an internally generated (difference quotient) full Jacobian (using NEQ extra calls to F per df/dy value).</td>
+</tr>
+<tr>
+<td>4</td>
+<td>means a user-supplied banded Jacobian.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>means an internally generated banded Jacobian (using ML+MU+1 extra calls to F per df/dy evaluation).</td>
+</tr>
+</tbody>
+</table>
+<p>If JT = 1 or 4, the user must supply a Subroutine JAC
+ (the name is arbitrary) as described above under JAC.
+ If JT = 2 or 5, a dummy argument can be used.</p>
+<hr>
+<h5 id="optional-inputs">Optional Inputs.</h5>
+<p>The following is a list of the optional inputs provided for in the
+ call sequence.  (See also Part 2.)  For each such input variable,
+ this table lists its name as used in this documentation, its
+ location in the call sequence, its meaning, and the default value.
+ The use of any of these inputs requires IOPT = 1, and in that
+ case all of these inputs are examined.  A value of zero for any
+ of these optional inputs will cause the default value to be used.
+ Thus to use a subset of the optional inputs, simply preload
+ locations 5 to 10 in RWORK and IWORK to 0.0 and 0 respectively, and
+ then set those of interest to nonzero values.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Location</th>
+<th>Meaning and Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H0</td>
+<td>RWORK(5)</td>
+<td>the step size to be attempted on the first step. The default value is determined by the solver.</td>
+</tr>
+<tr>
+<td>HMAX</td>
+<td>RWORK(6)</td>
+<td>the maximum absolute step size allowed. The default value is infinite.</td>
+</tr>
+<tr>
+<td>HMIN</td>
+<td>RWORK(7)</td>
+<td>the minimum absolute step size allowed. The default value is 0.  (This lower bound is not enforced on the final step before reaching TCRIT when ITASK = 4 or 5.)</td>
+</tr>
+<tr>
+<td>IXPR</td>
+<td>IWORK(5)</td>
+<td>flag to generate extra printing at method switches. IXPR = 0 means no extra printing (the default). IXPR = 1 means print data on each switch. T, H, and NST will be printed on the same logical unit as used for error messages.</td>
+</tr>
+<tr>
+<td>MXSTEP</td>
+<td>IWORK(6)</td>
+<td>maximum number of (internally defined) steps allowed during one call to the solver. The default value is 500.</td>
+</tr>
+<tr>
+<td>MXHNIL</td>
+<td>IWORK(7)</td>
+<td>maximum number of messages printed (per problem) warning that T + H = T on a step (H = step size). This must be positive to result in a non-default value.  The default value is 10.</td>
+</tr>
+<tr>
+<td>MXORDN</td>
+<td>IWORK(8)</td>
+<td>the maximum order to be allowed for the nonstiff (Adams) method.  the default value is 12. if MXORDN exceeds the default value, it will be reduced to the default value. MXORDN is held constant during the problem.</td>
+</tr>
+<tr>
+<td>MXORDS</td>
+<td>IWORK(9)</td>
+<td>the maximum order to be allowed for the stiff (BDF) method.  The default value is 5. If MXORDS exceeds the default value, it will be reduced to the default value. MXORDS is held constant during the problem.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h5 id="optional-outputs">Optional Outputs.</h5>
+<p>As optional additional output from <em>DLSODA</em>, the variables listed
+ below are quantities related to the performance of <em>DLSODA</em>
+ which are available to the user.  These are communicated by way of
+ the work arrays, but also have internal mnemonic names as shown.
+ except where stated otherwise, all of these outputs are defined
+ on any successful return from <em>DLSODA</em>, and on any return with
+ ISTATE = -1, -2, -4, -5, or -6.  On an illegal input return
+ (ISTATE = -3), they will be unchanged from their existing values
+ (if any), except possibly for TOLSF, LENRW, and LENIW.
+ On any error return, outputs relevant to the error will be defined,
+ as noted below.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Location</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HU</td>
+<td>RWORK(11)</td>
+<td>the step size in t last used (successfully).</td>
+</tr>
+<tr>
+<td>HCUR</td>
+<td>RWORK(12)</td>
+<td>the step size to be attempted on the next step.</td>
+</tr>
+<tr>
+<td>TCUR</td>
+<td>RWORK(13)</td>
+<td>the current value of the independent variable which the solver has actually reached, i.e. the current internal mesh point in t.  On output, TCUR will always be at least as far as the argument T, but may be farther (if interpolation was done).</td>
+</tr>
+<tr>
+<td>TOLSF</td>
+<td>RWORK(14)</td>
+<td>a tolerance scale factor, greater than 1.0, computed when a request for too much accuracy was detected (ISTATE = -3 if detected at the start of the problem, ISTATE = -2 otherwise).  If ITOL is left unaltered but RTOL and ATOL are uniformly scaled up by a factor of TOLSF for the next call, then the solver is deemed likely to succeed. (The user may also ignore TOLSF and alter the tolerance parameters in any other way appropriate.)</td>
+</tr>
+<tr>
+<td>TSW</td>
+<td>RWORK(15)</td>
+<td>the value of t at the time of the last method switch, if any.</td>
+</tr>
+<tr>
+<td>NST</td>
+<td>IWORK(11)</td>
+<td>the number of steps taken for the problem so far.</td>
+</tr>
+<tr>
+<td>NFE</td>
+<td>IWORK(12)</td>
+<td>the number of f evaluations for the problem so far.</td>
+</tr>
+<tr>
+<td>NJE</td>
+<td>IWORK(13)</td>
+<td>the number of Jacobian evaluations (and of matrix LU decompositions) for the problem so far.</td>
+</tr>
+<tr>
+<td>NQU</td>
+<td>IWORK(14)</td>
+<td>the method order last used (successfully).</td>
+</tr>
+<tr>
+<td>NQCUR</td>
+<td>IWORK(15)</td>
+<td>the order to be attempted on the next step.</td>
+</tr>
+<tr>
+<td>IMXER</td>
+<td>IWORK(16)</td>
+<td>the index of the component of largest magnitude in the weighted local error vector ( E(i)/EWT(i) ), on an error return with ISTATE = -4 or -5.</td>
+</tr>
+<tr>
+<td>LENRW</td>
+<td>IWORK(17)</td>
+<td>the length of RWORK actually required, assuming that the length of RWORK is to be fixed for the rest of the problem, and that switching may occur. This is defined on normal returns and on an illegal input return for insufficient storage.</td>
+</tr>
+<tr>
+<td>LENIW</td>
+<td>IWORK(18)</td>
+<td>the length of IWORK actually required, assuming that the length of IWORK is to be fixed for the rest of the problem, and that switching may occur. This is defined on normal returns and on an illegal input return for insufficient storage.</td>
+</tr>
+<tr>
+<td>MUSED</td>
+<td>IWORK(19)</td>
+<td>the method indicator for the last successful step: 1 means Adams (nonstiff), 2 means BDF (stiff).</td>
+</tr>
+<tr>
+<td>MCUR</td>
+<td>IWORK(20)</td>
+<td>the current method indicator: 1 means Adams (nonstiff), 2 means BDF (stiff). This is the method to be attempted on the next step.  Thus it differs from MUSED only if a method switch has just been made.</td>
+</tr>
+</tbody>
+</table>
+<p>The following two arrays are segments of the RWORK array which
+ may also be of interest to the user as optional outputs.
+ For each array, the table below gives its internal name,
+ its base address in RWORK, and its description.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Base Address</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>YH</td>
+<td>21</td>
+<td>the Nordsieck history array, of size NYH by (NQCUR + 1), where NYH is the initial value of NEQ.  For j = 0,1,&hellip;,NQCUR, column j+1 of YH contains HCUR**j/factorial(j) times the j-th derivative of the interpolating polynomial currently representing the solution, evaluated at T = TCUR.</td>
+</tr>
+<tr>
+<td>ACOR</td>
+<td>LACOR (from Common as noted)</td>
+<td>array of size NEQ used for the accumulated corrections on each step, scaled on output to represent the estimated local error in y on the last step.  This is the vector E in the description of the error control.  It is defined only on a successful return from <em>DLSODA</em>.  The base address LACOR is obtained by including in the user&rsquo;s program the following 2 lines: COMMON /DLS001/ RLS(218), ILS(37) LACOR = ILS(22)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="part-2-other-routines-callable">Part 2.  Other Routines Callable.</h4>
+<p>The following are optional calls which the user may make to
+ gain additional capabilities in conjunction with <em>DLSODA</em>.
+ (The routines XSETUN and XSETF are designed to conform to the
+ SLATEC error handling package.)</p>
+<table>
+<thead>
+<tr>
+<th>Form of Call</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CALL XSETUN(LUN)</td>
+<td>set the logical unit number, LUN, for output of messages from <em>DLSODA</em>, if the default is not desired. The default value of LUN is 6.</td>
+</tr>
+<tr>
+<td>CALL XSETF(MFLAG)</td>
+<td>set a flag to control the printing of messages by <em>DLSODA</em>. MFLAG = 0 means do not print. (Danger: This risks losing valuable information.) MFLAG = 1 means print (the default). Either of the above calls may be made at any time and will take effect immediately.</td>
+</tr>
+<tr>
+<td>CALL DSRCMA(RSAV,ISAV,JOB)</td>
+<td>saves and restores the contents of the internal Common blocks used by <em>DLSODA</em> (see Part 3 below). RSAV must be a real array of length 240 or more, and ISAV must be an integer array of length 46 or more. JOB=1 means save Common into RSAV/ISAV. JOB=2 means restore Common from RSAV/ISAV. DSRCMA is useful if one is interrupting a run and restarting later, or alternating between two or more problems solved with <em>DLSODA</em>.</td>
+</tr>
+<tr>
+<td>CALL DINTDY(,,,,,)</td>
+<td>provide derivatives of y, of various</td>
+</tr>
+<tr>
+<td>(see below)</td>
+<td>orders, at a specified point t, if desired.  It may be called only after a successful return from <em>DLSODA</em>.</td>
+</tr>
+</tbody>
+</table>
+<p>The detailed instructions for using DINTDY are as follows:</p>
+<p>The form of the call is:</p>
+<div class="codehilite"><pre><code class="language-fortran">   <span class="k">CALL</span> DINTDY (T, K, RWORK(<span class="n">21</span>), NYH, DKY, IFLAG)
+</code></pre></div>
+<p>The input parameters are:</p>
+<dl>
+<dt>T</dt>
+<dd>value of independent variable where answers are desired
+(normally the same as the T last returned by <em>DLSODA</em>).
+For valid results, T must lie between TCUR - HU and TCUR.
+(See optional outputs for TCUR and HU.)</dd>
+</dl>
+<dl>
+<dt>K</dt>
+<dd>integer order of the derivative desired.  K must satisfy
+0 .le. K .le. NQCUR, where NQCUR is the current order
+(see optional outputs).  The capability corresponding
+to K = 0, i.e. computing y(T), is already provided
+by <em>DLSODA</em> directly.  Since NQCUR .ge. 1, the first
+derivative dy/dt is always available with DINTDY.</dd>
+</dl>
+<dl>
+<dt>RWORK(21)</dt>
+<dd>the base address of the history array YH.</dd>
+<dt>NYH</dt>
+<dd>column length of YH, equal to the initial value of NEQ.</dd>
+</dl>
+<p>The output parameters are:</p>
+<dl>
+<dt>DKY</dt>
+<dd>a real array of length NEQ containing the computed value
+of the K-th derivative of y(t).</dd>
+<dt>IFLAG</dt>
+<dd>integer flag, returned as 0 if K and T were legal,
+-1 if K was illegal, and -2 if T was illegal.
+On an error return, a message is also written.</dd>
+</dl>
+<hr>
+<h4 id="part-3-interrupting-and-continuing">Part 3.  Interrupting and Continuing</h4>
+<p>If the solution of a given problem by <em>DLSODA</em> is to be interrupted
+ and then later continued, such as when restarting an interrupted run
+ or alternating between two or more problems, the user should save,
+ following the return from the last <em>DLSODA</em> call prior to the
+ interruption, the contents of the call sequence variables and state
+ and later restore these values before the
+ next <em>DLSODA</em> call for that problem.  To save and restore the current
+ state, use Subroutine DSRCMA (see Part 2 above).</p>
+<hr>
+<h4 id="part-4-optionally-replaceable-solver-routines">Part 4.  Optionally Replaceable Solver Routines.</h4>
+<p>Below is a description of a routine in the <em>DLSODA</em> package which
+ relates to the measurement of errors, and can be
+ replaced by a user-supplied version, if desired.  However, since such
+ a replacement may have a major impact on performance, it should be
+ done only when absolutely necessary, and only with great caution.
+ (Note: The means by which the package version of a routine is
+ superseded by the user&rsquo;s version may be system-dependent.)</p>
+<h5 id="dewset">DEWSET</h5>
+<p>The following subroutine is called just before each internal
+ integration step, and sets the array of error weights, EWT, as
+ described under ITOL/RTOL/ATOL above:</p>
+<div class="codehilite"><pre><code class="language-fortran">     <span class="k">Subroutine</span> DEWSET (NEQ, ITOL, RTOL, ATOL, YCUR, EWT)
+</code></pre></div>
+<p>where NEQ, ITOL, RTOL, and ATOL are as in the <em>DLSODA</em> call sequence,
+ YCUR contains the current dependent variable vector, and
+ EWT is the array of weights set by DEWSET.</p>
+<p>If the user supplies this subroutine, it must return in EWT(i)
+ (i = 1,&hellip;,NEQ) a positive quantity suitable for comparing errors
+ in y(i) to.  The EWT array returned by DEWSET is passed to the
+ DMNORM routine, and also used by <em>DLSODA</em> in the computation
+ of the optional output IMXER, and the increments for difference
+ quotient Jacobians.</p>
+<p>In the user-supplied version of DEWSET, it may be desirable to use
+ the current values of derivatives of y.  Derivatives up to order NQ
+ are available from the history array YH, described above under
+ optional outputs.  In DEWSET, YH is identical to the YCUR array,
+ extended to NQ + 1 columns with a column length of NYH and scale
+ factors of H**j/factorial(j).  On the first call for the problem,
+ given by NST = 0, NQ is 1 and H is temporarily set to 1.0.
+ NYH is the initial value of NEQ.  The quantities NQ, H, and NST
+ can be obtained by including in DEWSET the statements:</p>
+<div class="codehilite"><pre><code class="language-fortran">     DOUBLE <span class="k">PRECISION</span> RLS
+     <span class="k">COMMON</span> /DLS001/ RLS(<span class="n">218</span>),ILS(<span class="n">37</span>)
+     NQ = ILS(<span class="n">33</span>)
+     NST = ILS(<span class="n">34</span>)
+     H = RLS(<span class="n">212</span>)
+</code></pre></div>
+<p>Thus, for example, the current value of dy/dt can be obtained as
+ YCUR(NYH+i)/H  (i=1,&hellip;,NEQ)  (and the division by H is
+ unnecessary when NST = 0).</p>
+<hr>
+<h3 id="pedigree">Pedigree:</h3>
+<p><em>DLSODA</em> is derived from the Livermore Solver for Ordinary
+ Differential Equations package ODEPACK, and is
+ based on the 12 November 2003 version in double precision.</p>
+<h3 id="authors">Authors:</h3>
+<div class="codehilite"><pre><code class="language-text">    Alan C. Hindmarsh
+    Center for Applied Scientific Computing, L-561
+    Lawrence Livermore National Laboratory
+    Livermore, CA 94551
+</code></pre></div>
+<p>and</p>
+<div class="codehilite"><pre><code class="language-text">    Linda R. Petzold
+    Univ. of California at Santa Barbara
+    Dept. of Computer Science
+    Santa Barbara, CA 93106
+</code></pre></div>
+<h3 id="references">References:</h3>
+<ol>
+<li>Alan C. Hindmarsh,  ODEPACK, A Systematized Collection of ODE
+     Solvers, in Scientific Computing, R. S. Stepleman et al. (Eds.),
+     North-Holland, Amsterdam, 1983, pp. 55-64.</li>
+<li>Linda R. Petzold, Automatic Selection of Methods for Solving
+     Stiff and Nonstiff Systems of Ordinary Differential Equations,
+     Siam J. Sci. Stat. Comput. 4 (1983), pp. 136-148.</li>
+</ol>
+<hr>
+<h4 id="other-routines-in-the-dlsoda-package">Other routines in the <em>DLSODA</em> package.</h4>
+<p>In addition to Subroutine <em>DLSODA</em>, the <em>DLSODA</em> package includes the
+ following subroutines and function routines:</p>
+<dl>
+<dt>DINTDY</dt>
+<dd>computes an interpolated value of the y vector at t = TOUT.</dd>
+</dl>
+<dl>
+<dt>DSTODA</dt>
+<dd>is the core integrator, which does one step of the
+integration and the associated error control.</dd>
+</dl>
+<dl>
+<dt>DCFODE</dt>
+<dd>sets all method coefficients and test constants.</dd>
+</dl>
+<dl>
+<dt>DPRJA</dt>
+<dd>computes and preprocesses the Jacobian matrix J = df/dy
+and the Newton iteration matrix P = I - h*l0*J.</dd>
+</dl>
+<dl>
+<dt>DSOLSY</dt>
+<dd>manages solution of linear system in chord iteration.</dd>
+</dl>
+<dl>
+<dt>DEWSET</dt>
+<dd>sets the error weight vector EWT before each step.</dd>
+</dl>
+<dl>
+<dt>DMNORM</dt>
+<dd>computes the weighted max-norm of a vector.</dd>
+</dl>
+<dl>
+<dt>DFNORM</dt>
+<dd>computes the norm of a full matrix consistent with the
+weighted max-norm on vectors.</dd>
+</dl>
+<dl>
+<dt>DBNORM</dt>
+<dd>computes the norm of a band matrix consistent with the
+weighted max-norm on vectors.</dd>
+</dl>
+<dl>
+<dt>DSRCMA</dt>
+<dd>is a user-callable routine to save and restore
+the contents of the internal Common blocks.</dd>
+</dl>
+<dl>
+<dt>DGEFA and DGESL</dt>
+<dd>are routines from LINPACK for solving full
+systems of linear algebraic equations.</dd>
+</dl>
+<dl>
+<dt>DGBFA and DGBSL</dt>
+<dd>are routines from LINPACK for solving banded
+linear systems.</dd>
+</dl>
+<dl>
+<dt>XERRWD, XSETUN, XSETF, and IXSAV</dt>
+<dd>handle the printing of all
+error messages and warnings.  XERRWD is machine-dependent.</dd>
+</dl>
+<p><em>Note</em>:  <em>DMNORM</em>, <em>DFNORM</em>, <em>DBNORM</em>, and <em>IXSAV</em> are
+ function routines.  All the others are subroutines.</p>
+<hr>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../proc/dlsoda_common.html">dlsoda_common</a></li></ul>
+<div class="graph"><svg width="617pt" height="626pt"
+ viewBox="0 0 617 626" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 621.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-319.6" width="54" height="21.6"/><text x="27" y="-304.1">dlsoda</text></a><a href="../proc/dlsoda_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-319.6" width="109.8" height="21.6"/><text x="144.9" y="-304.1">dlsoda_common</text></a><path d="M54.9,-308.8C62.9,-308.8 72.2,-308.8 81.5,-308.8"/><polygon fill="#8a93a5" points="81.3,-311.3 88.3,-308.8 81.3,-306.4"/><a href="../proc/xerrwd~2.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="238.7" y="-617.6" width="153.8" height="21.6"/><text x="365.8" y="-602.1" fill="white">xerrwd</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M245.9,-617.6H339.1V-596H245.9A7.2,7.2 0 0 1 238.7,-603.2V-610.4A7.2,7.2 0 0 1 245.9,-617.6Z"/><text x="288.9" y="-602.1" fill="white">odepack_class</text></a><path d="M145.9,-320.1C146.6,-362.1 154.9,-511 235.8,-586.8 237.5,-588.4 239.4,-589.9 241.3,-591.3"/><polygon fill="#8a93a5" points="239.7,-593.2 246.9,-594.8 242.3,-589"/><a href="../proc/load_y_from_yh.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="262.2" y="-577.6" width="106.9" height="21.6"/><text x="315.6" y="-562.1">load_y_from_yh</text></a><path d="M146.6,-320C149.6,-358.1 164.8,-483.4 235.8,-546.8 241.1,-551.5 247.3,-555.2 254,-558"/><polygon fill="#8a93a5" points="253.1,-560.3 260.5,-560.4 254.8,-555.7"/><a href="../proc/common_outputs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="258.5" y="-537.6" width="114.1" height="21.6"/><text x="315.6" y="-522.1">common_outputs</text></a><path d="M147.5,-319.8C153,-353.4 174.4,-455.5 235.8,-506.8 240.2,-510.5 245.1,-513.4 250.3,-515.9"/><polygon fill="#8a93a5" points="249.4,-518.2 256.8,-518.6 251.2,-513.6"/><a href="../proc/check_tolerances.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="257.8" y="-497.6" width="115.6" height="21.6"/><text x="315.6" y="-482.1">check_tolerances</text></a><path d="M148.9,-320C157.4,-349.1 184.1,-427.4 235.8,-466.8 240,-470 244.6,-472.7 249.5,-475"/><polygon fill="#8a93a5" points="248.6,-477.2 256,-477.6 250.4,-472.7"/><a href="../proc/start_counters.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="267.2" y="-457.6" width="96.8" height="21.6"/><text x="315.6" y="-442.1">start_counters</text></a><path d="M151.1,-319.9C162.7,-343.5 193.2,-398.7 235.8,-426.8 242.8,-431.5 250.9,-435 259.1,-437.8"/><polygon fill="#8a93a5" points="258.2,-440 265.6,-439.7 259.6,-435.4"/><a href="../proc/call_ode_f.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="433.2" y="-377.6" width="174.1" height="21.6"/><text x="570.5" y="-362.1" fill="white">call_ode_f</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M440.4,-377.6H533.6V-356H440.4A7.2,7.2 0 0 1 433.2,-363.2V-370.4A7.2,7.2 0 0 1 440.4,-377.6Z"/><text x="483.4" y="-362.1" fill="white">odepack_class</text></a><path d="M165.5,-320C183.3,-329.5 210.4,-342.6 235.8,-348.8 297.4,-363.9 368.7,-368.4 424.3,-369.1"/><polygon fill="#8a93a5" points="424.3,-371.6 431.3,-369.2 424.3,-366.7"/><a href="../proc/update_ewt.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="274.8" y="-417.6" width="81.6" height="21.6"/><text x="315.6" y="-402.1">update_ewt</text></a><path d="M156.8,-320C172.8,-335.8 204.1,-364.7 235.8,-381.8 245.4,-387 256.2,-391.3 266.6,-394.7"/><polygon fill="#8a93a5" points="265.7,-397 273.1,-396.8 267.2,-392.3"/><a href="../proc/initial_step_size.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="262.5" y="-259.6" width="106.2" height="21.6"/><text x="315.6" y="-244.1">initial_step_size</text></a><path d="M168.4,-297.5C186.3,-288.8 212.2,-277 235.8,-268.8 242.6,-266.4 249.9,-264.2 257.2,-262.2"/><polygon fill="#8a93a5" points="257.5,-264.6 263.6,-260.4 256.2,-259.9"/><a href="../proc/start_with_h0.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="269.7" y="-299.6" width="91.7" height="21.6"/><text x="315.6" y="-284.1">start_with_h0</text></a><path d="M200.2,-302.4C219.7,-300.1 241.6,-297.5 261,-295.2"/><polygon fill="#8a93a5" points="261.3,-297.6 267.9,-294.3 260.7,-292.7"/><a href="../proc/drchek.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="288.6" y="-141.6" width="54" height="21.6"/><text x="315.6" y="-126.1">drchek</text></a><path d="M149.3,-297.7C158.5,-269.6 186.4,-195.2 235.8,-155.8 248.5,-145.7 265.3,-139.6 280.2,-136"/><polygon fill="#8a93a5" points="280.4,-138.5 286.7,-134.6 279.4,-133.7"/><a href="../proc/zero_yh_beyond_order.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="241.6" y="-219.6" width="148.1" height="21.6"/><text x="315.6" y="-204.1">zero_yh_beyond_order</text></a><path d="M155.2,-297.7C170.2,-280.3 201.8,-246.8 235.8,-228.8 240,-226.6 244.5,-224.6 249.1,-222.8"/><polygon fill="#8a93a5" points="249.8,-225.1 255.6,-220.5 248.1,-220.5"/><a href="../proc/stop_before_step.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="258.2" y="-101.6" width="114.9" height="21.6"/><text x="315.6" y="-86.1">stop_before_step</text></a><path d="M147.5,-297.8C153,-264.2 174.4,-162.1 235.8,-110.8 240.1,-107.2 244.9,-104.3 250.1,-101.8"/><polygon fill="#8a93a5" points="250.9,-104.1 256.4,-99.2 249,-99.6"/><a href="../proc/dmnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="489.2" y="-257.6" width="62.1" height="21.6"/><text x="520.3" y="-242.1">dmnorm</text></a><path d="M150.1,-297.8C160.3,-272.8 189,-212.2 235.8,-188.8 323.8,-144.8 443.1,-202.1 494.3,-231.4"/><polygon fill="#8a93a5" points="492.7,-233.4 500,-234.8 495.2,-229.1"/><a href="../proc/dstoda.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="288.6" y="-339.6" width="54" height="21.6"/><text x="315.6" y="-324.1">dstoda</text></a><path d="M200.2,-315.2C226.3,-318.3 256.9,-322 279.9,-324.7"/><polygon fill="#8a93a5" points="279.5,-327.1 286.8,-325.5 280.1,-322.2"/><a href="../proc/largest_error_component.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="235.8" y="-61.6" width="159.6" height="21.6"/><text x="315.6" y="-46.1">largest_error_component</text></a><path d="M146.6,-297.6C149.6,-259.5 164.8,-134.2 235.8,-70.8 237.6,-69.2 239.6,-67.7 241.6,-66.3"/><polygon fill="#8a93a5" points="242.7,-68.5 247.5,-62.8 240.2,-64.2"/><a href="../proc/stop_after_step.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="263.6" y="-21.6" width="104" height="21.6"/><text x="315.6" y="-6.1">stop_after_step</text></a><path d="M145.9,-297.5C146.6,-255.5 154.9,-106.6 235.8,-30.8 241.4,-25.6 248.2,-21.6 255.4,-18.7"/><polygon fill="#8a93a5" points="256.1,-21.1 261.9,-16.4 254.4,-16.4"/><a href="../proc/dewset.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="492.5" y="-457.6" width="55.6" height="21.6"/><text x="520.3" y="-442.1">dewset</text></a><path d="M356.6,-414.7C393.8,-422 448.6,-432.9 484.1,-439.9"/><polygon fill="#8a93a5" points="483.4,-442.2 490.8,-441.2 484.4,-437.4"/><a href="../proc/invert_ewt.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="483.5" y="-417.6" width="73.6" height="21.6"/><text x="520.3" y="-402.1">invert_ewt</text></a><path d="M356.6,-406.8C390.7,-406.8 439.6,-406.8 474.9,-406.8"/><polygon fill="#8a93a5" points="474.5,-409.3 481.5,-406.8 474.5,-404.4"/><path d="M369.1,-248.3C403.9,-247.9 449,-247.5 480.6,-247.2"/><polygon fill="#8a93a5" points="480.3,-249.6 487.2,-247.1 480.2,-244.7"/><a href="../proc/dvnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="491.4" y="-297.6" width="57.7" height="21.6"/><text x="520.3" y="-282.1">dvnorm</text></a><path d="M369.1,-258.6C404.8,-265.3 451.2,-274 482.9,-280"/><polygon fill="#8a93a5" points="482.3,-282.4 489.6,-281.2 483.2,-277.5"/><a href="../proc/dintdy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="493.3" y="-101.6" width="54" height="21.6"/><text x="520.3" y="-86.1">dintdy</text></a><path d="M343.1,-125.6C379.5,-118.4 444.9,-105.5 484.9,-97.6"/><polygon fill="#8a93a5" points="485.2,-100 491.6,-96.3 484.3,-95.2"/><a href="../proc/call_ode_g.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="431.4" y="-141.6" width="177.7" height="21.6"/><text x="570.5" y="-126.1" fill="white">call_ode_g</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M438.6,-141.6H531.8V-120H438.6A7.2,7.2 0 0 1 431.4,-127.2V-134.4A7.2,7.2 0 0 1 438.6,-141.6Z"/><text x="481.6" y="-126.1" fill="white">odepack_class</text></a><path d="M343.1,-130.8C363.7,-130.8 393.6,-130.8 423,-130.8"/><polygon fill="#8a93a5" points="422.7,-133.3 429.7,-130.8 422.7,-128.4"/><path d="M373.3,-90.8C409.1,-90.8 454.1,-90.8 484.6,-90.8"/><polygon fill="#8a93a5" points="484.3,-93.3 491.3,-90.8 484.3,-88.4"/><path d="M343.1,-333.8C370.3,-338.9 413.9,-347 450.8,-354"/><polygon fill="#8a93a5" points="450.3,-356.4 457.6,-355.2 451.2,-351.5"/><path d="M343,-326.2C359.1,-323.6 379.6,-318.6 395.4,-308.8 416.3,-295.8 410.4,-279.5 431.4,-266.8 446.3,-257.9 464.7,-252.9 480.8,-250.2"/><polygon fill="#8a93a5" points="481,-252.6 487.5,-249.2 480.3,-247.8"/><path d="M343.1,-323.3C378.9,-315.9 442.7,-302.7 482.9,-294.3"/><polygon fill="#8a93a5" points="483.3,-296.8 489.7,-292.9 482.3,-292"/><a href="../proc/dcfode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="493.3" y="-337.6" width="54" height="21.6"/><text x="520.3" y="-322.1">dcfode</text></a><path d="M343.1,-328.5C379.4,-328.2 444.6,-327.5 484.7,-327.1"/><polygon fill="#8a93a5" points="484.6,-329.6 491.6,-327.1 484.6,-324.7"/><path d="M367.1,-22C376.6,-24.6 386.4,-27.5 395.4,-30.8 429.8,-43.3 467.4,-62.4 492,-75.6"/><polygon fill="#8a93a5" points="490.6,-77.6 497.9,-78.8 492.9,-73.3"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/solver_dlsoda.html">solver_dlsoda</a></li></ul>
+<div class="graph"><svg width="388pt" height="30pt"
+ viewBox="0 0 388 30" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 25.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-21.6" width="54" height="21.6"/><text x="27" y="-6.1">dlsoda</text></a><a href="../proc/solver_dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-21.6" width="200.1" height="21.6"/><text x="242.8" y="-6.1" fill="white">solver_dlsoda</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-21.6H195.5V0H97.2A7.2,7.2 0 0 1 90,-7.2V-14.4A7.2,7.2 0 0 1 97.2,-21.6Z"/><text x="142.7" y="-6.1" fill="white">odepack_solver</text></a><path d="M89.8,-10.8C80.4,-10.8 71.3,-10.8 63.2,-10.8"/><polygon fill="#8a93a5" points="63.3,-8.4 56.3,-10.8 63.3,-13.3"/><a href="../proc/dlsoda~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="326.1" y="-21.6" width="54" height="21.6"/><text x="353.1" y="-6.1">dlsoda</text></a><path d="M325.8,-10.8C317.9,-10.8 308.6,-10.8 298.8,-10.8"/><polygon fill="#8a93a5" points="298.9,-8.4 291.9,-10.8 298.9,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Jt)
+    <span class="c">!</span>
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+    <span class="k">integer</span>                             :: Neq(*) <span class="d">!! the number of first-order ODEs, in NEQ(1); NEQ(2),... may hold</span>
+                                                  <span class="d">!! other integer data for F and JAC</span>
+    <span class="k">real</span>(wp)               :: Y(*)   <span class="d">!! on input (ISTATE = 1), the initial values of y(t) at t = T, of length</span>
+                                     <span class="d">!! NEQ(1); on output, the values at the new T</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: T   <span class="d">!! on input, the value of the independent variable; on output, the</span>
+                                  <span class="d">!! current value of t (normally TOUT)</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: Tout <span class="d">!! the next value of t at which output is desired</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Itol <span class="d">!! the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL</span>
+                                <span class="d">!! an array (2), RTOL an array (3), or both arrays (4)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Rtol(*) <span class="d">!! the relative tolerance (an array of length NEQ if ITOL = 3 or 4)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Atol(*) <span class="d">!! the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)  :: Itask   <span class="d">!! the task: 1 for normal computation of output values of y at</span>
+                                    <span class="d">!! t = TOUT; 2 to 5 for the other options (see Part 1 of the description above)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: Istate   <span class="d">!! on input, 1 for the first call of a problem, 2 for a subsequent call,</span>
+                                       <span class="d">!! 3 for a subsequent call with changed inputs; on output, 2 on success,</span>
+                                       <span class="d">!! 1 if nothing was done (TOUT = T), or negative on an error (see Part 1 of the description above)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)    :: Iopt       <span class="d">!! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)    :: Lrw        <span class="d">!! the declared length of RWORK</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Rwork(Lrw) <span class="d">!! the real work array, with the optional inputs and outputs; its</span>
+                                         <span class="d">!! minimum length is given in Part 1 of the description above</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)   :: Liw        <span class="d">!! the declared length of IWORK</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Iwork(Liw) <span class="d">!! the integer work array, with the optional inputs (such as ML and MU)</span>
+                                        <span class="d">!! and outputs; its minimum length is given in Part 1 of the</span>
+                                        <span class="d">!! description above</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Jt   <span class="d">!! the Jacobian type: a user-supplied (1) or internally generated (2)</span>
+                                <span class="d">!! full Jacobian, or a user-supplied (4) or internally generated (5)</span>
+                                <span class="d">!! banded one</span>
+
+    <span class="k">integer</span> :: jroot(<span class="n">1</span>)   <span class="d">!! (no root finding: a placeholder for JROOT of DLSODAR)</span>
+
+    <span class="k">call</span> dlsoda_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Jt,<span class="n">0</span>,jroot,VARIANT_DLSODA)
+
+<span class="k">end</span> <span class="k">subroutine</span> dlsoda</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

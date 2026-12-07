@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lsodes_initialize &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack.f90.html">odepack.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack.html">odepack</a></div>
+<h1><span class="kind">subroutine</span>lsodes_initialize<span class="attr attr-private">private</span></h1>
+<div class="sig"><span class="k">subroutine</span> lsodes_initialize(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-in" title="intent(in)">n</span>, f, jac, <span class="intent attr-in" title="intent(in)">method</span>, <span class="intent attr-in" title="intent(in)">jacobian</span>, <span class="intent attr-in" title="intent(in)">sparsity</span>, <span class="intent attr-in" title="intent(in)">ia</span>, <span class="intent attr-in" title="intent(in)">ja</span>, <span class="intent attr-in" title="intent(in)">nnz</span>, <span class="intent attr-out" title="intent(out)">status</span>)</div>
+<div class="doc">
+<p>Set up the problem (DLSODES).</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/lsodes_solver.html">lsodes_solver</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver</p></td></tr>
+<tr id="variable-n"><td class="name">n</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the number of equations</p></td></tr>
+<tr id="variable-f"><td class="name">f</td><td class="type">procedure(<a href="../interface/ode_rhs.html">ode_rhs</a>)</td><td></td><td class="attributes"></td><td><p>the derivatives</p></td></tr>
+<tr id="variable-jac"><td class="name">jac</td><td class="type">procedure(<a href="../interface/ode_sparse_jacobian.html">ode_sparse_jacobian</a>)</td><td></td><td class="attributes"><span class="attr attr-optional">optional</span></td><td><p>the columns of the Jacobian</p></td></tr>
+<tr id="variable-method"><td class="name">method</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-optional">optional</span></td><td><p>ODE_BDF (default) or ODE_ADAMS</p></td></tr>
+<tr id="variable-jacobian"><td class="name">jacobian</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-optional">optional</span></td><td><p>ODE_USER_JACOBIAN (default with jac),
+ODE_INTERNAL_JACOBIAN (default
+without), ODE_DIAGONAL_JACOBIAN, or
+ODE_FUNCTIONAL_ITERATION</p></td></tr>
+<tr id="variable-sparsity"><td class="name">sparsity</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-optional">optional</span></td><td><p>ODE_SPARSITY_GIVEN (default with ia
+and ja), &hellip;_FROM_JAC (default with
+jac), or &hellip;_FROM_F</p></td></tr>
+<tr id="variable-ia"><td class="name">ia</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-optional">optional</span><span class="attr attr-dimension">dimension(:)</span></td><td><p>(n+1) the start of each column in ja</p></td></tr>
+<tr id="variable-ja"><td class="name">ja</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-optional">optional</span><span class="attr attr-dimension">dimension(:)</span></td><td><p>the row indices of the nonzeros</p></td></tr>
+<tr id="variable-nnz"><td class="name">nnz</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-optional">optional</span></td><td><p>an estimate of the number of nonzeros
+(for the initial work space; it is
+enlarged if needed)</p></td></tr>
+<tr id="variable-status"><td class="name">status</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"><span class="attr attr-optional">optional</span></td><td><p>ODE_SUCCESS, or the error code (as status())</p></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<p>The sparsity structure of df/dy is given by ia and ja (compressed
+columns: the rows of the nonzeros of column j are ja(ia(j):ia(j+1)-1)),
+or found from calls of jac or of f.</p>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li>setup_check</li><li>set_error</li><li>valid_structure</li><li>setup</li></ul>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">subroutine</span> lsodes_initialize(me, n, f, jac, method, jacobian, sparsity, ia, ja, nnz, status)
+    <span class="k">class</span>(lsodes_solver), <span class="k">intent</span>(inout)      :: me       <span class="d">!! the solver</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)                      :: n        <span class="d">!! the number of equations</span>
+    <span class="k">procedure</span>(ode_rhs)                       :: f        <span class="d">!! the derivatives</span>
+    <span class="k">procedure</span>(ode_sparse_jacobian), <span class="k">optional</span> :: jac      <span class="d">!! the columns of the Jacobian</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in), <span class="k">optional</span>            :: method   <span class="d">!! ODE_BDF (default) or ODE_ADAMS</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in), <span class="k">optional</span>            :: jacobian <span class="d">!! ODE_USER_JACOBIAN (default with jac),</span>
+                                                         <span class="d">!! ODE_INTERNAL_JACOBIAN (default</span>
+                                                         <span class="d">!! without), ODE_DIAGONAL_JACOBIAN, or</span>
+                                                         <span class="d">!! ODE_FUNCTIONAL_ITERATION</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in), <span class="k">optional</span> :: sparsity         <span class="d">!! ODE_SPARSITY_GIVEN (default with ia</span>
+                                                      <span class="d">!! and ja), ..._FROM_JAC (default with</span>
+                                                      <span class="d">!! jac), or ..._FROM_F</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in), <span class="k">optional</span> :: ia(:) <span class="d">!! (n+1) the start of each column in ja</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in), <span class="k">optional</span> :: ja(:) <span class="d">!! the row indices of the nonzeros</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in), <span class="k">optional</span> :: nnz   <span class="d">!! an estimate of the number of nonzeros</span>
+                                           <span class="d">!! (for the initial work space; it is</span>
+                                           <span class="d">!! enlarged if needed)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(out), <span class="k">optional</span> :: status          <span class="d">!! ODE_SUCCESS, or the error code (as status())</span>
+    <span class="k">integer</span>                        :: meth, miter, moss
+    <span class="k">call</span> me%setup_check()
+    meth = ODE_BDF
+    <span class="k">if</span> (<span class="k">present</span>(method)) meth = method
+    miter = <span class="k">merge</span>(ODE_USER_JACOBIAN, ODE_INTERNAL_JACOBIAN, <span class="k">present</span>(jac))
+    <span class="k">if</span> (<span class="k">present</span>(jacobian)) miter = jacobian
+    <span class="k">if</span> (<span class="k">present</span>(ia) <span class="k">.and.</span> <span class="k">present</span>(ja)) <span class="k">then</span>
+        moss = ODE_SPARSITY_GIVEN
+    <span class="k">else</span>
+        moss = <span class="k">merge</span>(ODE_SPARSITY_FROM_JAC, ODE_SPARSITY_FROM_F, <span class="k">present</span>(jac))
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> (<span class="k">present</span>(sparsity)) moss = sparsity
+    <span class="k">if</span> (miter == <span class="n">0</span> <span class="k">.or.</span> miter == <span class="n">3</span>) moss = <span class="n">0</span>   <span class="c">! (no structure needed)</span>
+    <span class="k">if</span> (n &lt; <span class="n">1</span>) <span class="k">then</span>
+        <span class="k">call</span> me%set_error(<span class="s">'initialize: n must be at least 1'</span>)
+    <span class="k">else</span> <span class="k">if</span> (meth /= ODE_ADAMS <span class="k">.and.</span> meth /= ODE_BDF) <span class="k">then</span>
+        <span class="k">call</span> me%set_error(<span class="s">'initialize: method must be ODE_ADAMS or ODE_BDF'</span>)
+    <span class="k">else</span> <span class="k">if</span> (miter &lt; <span class="n">0</span> <span class="k">.or.</span> miter &gt; <span class="n">3</span>) <span class="k">then</span>
+        <span class="k">call</span> me%set_error(<span class="s">'initialize: illegal jacobian'</span>)
+    <span class="k">else</span> <span class="k">if</span> (moss &lt; <span class="n">0</span> <span class="k">.or.</span> moss &gt; <span class="n">2</span>) <span class="k">then</span>
+        <span class="k">call</span> me%set_error(<span class="s">'initialize: illegal sparsity'</span>)
+    <span class="k">else</span> <span class="k">if</span> ((miter == ODE_USER_JACOBIAN <span class="k">.or.</span> moss == ODE_SPARSITY_FROM_JAC) <span class="k">.and.</span> <span class="k">.not.</span> <span class="k">present</span>(jac)) <span class="k">then</span>
+        <span class="k">call</span> me%set_error(<span class="s">'initialize: jac is needed'</span>)
+    <span class="k">else</span> <span class="k">if</span> ((miter == <span class="n">1</span> <span class="k">.or.</span> miter == <span class="n">2</span>) <span class="k">.and.</span> moss == ODE_SPARSITY_GIVEN) <span class="k">then</span>
+        <span class="k">if</span> (<span class="k">.not.</span> (<span class="k">present</span>(ia) <span class="k">.and.</span> <span class="k">present</span>(ja))) <span class="k">then</span>
+            <span class="k">call</span> me%set_error(<span class="s">'initialize: ia and ja are needed'</span>)
+        <span class="k">else</span> <span class="k">if</span> (<span class="k">.not.</span> valid_structure(n, ia, ja)) <span class="k">then</span>
+            <span class="k">call</span> me%set_error(<span class="s">'initialize: ia and ja are not a valid sparsity structure'</span>)
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> (<span class="k">present</span>(status)) status = me%istat
+    <span class="k">if</span> (me%istat /= ODE_SUCCESS) <span class="k">return</span>
+    me%mf = <span class="n">100</span>*moss + <span class="n">10</span>*meth + miter
+    me%sjac =&gt; <span class="k">null</span>()
+    <span class="k">if</span> (<span class="k">present</span>(jac)) me%sjac =&gt; jac
+    <span class="k">if</span> (<span class="k">allocated</span>(me%ia)) <span class="k">deallocate</span> (me%ia)
+    <span class="k">if</span> (<span class="k">allocated</span>(me%ja)) <span class="k">deallocate</span> (me%ja)
+    me%nnz = <span class="n">0</span>
+    <span class="k">if</span> (moss == ODE_SPARSITY_GIVEN <span class="k">.and.</span> (miter == <span class="n">1</span> <span class="k">.or.</span> miter == <span class="n">2</span>)) <span class="k">then</span>
+        me%ia = ia
+        me%ja = ja(<span class="n">1</span>:ia(n + <span class="n">1</span>) - <span class="n">1</span>)
+        me%nnz = <span class="k">size</span>(me%ja)
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="k">if</span> (<span class="k">present</span>(nnz)) me%nnz = nnz
+    me%seth = <span class="n">0.0_wp</span>
+    <span class="k">call</span> me%setup(n, f)
+<span class="k">end</span> <span class="k">subroutine</span> lsodes_initialize</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>diprep &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_core.f90.html">odepack_core.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_core.html">odepack_core</a></div>
+<h1><span class="kind">subroutine</span>diprep<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> diprep(<span class="intent attr-inout" title="intent(inout)">me</span>, Neq, Y, <span class="intent attr-inout" title="intent(inout)">Rwork</span>, <span class="intent attr-in" title="intent(in)">Lrw</span>, <span class="intent attr-in" title="intent(in)">Ia</span>, <span class="intent attr-in" title="intent(in)">Ja</span>, <span class="intent attr-inout" title="intent(inout)">Ipflag</span>)</div>
+<div class="doc">
+<p>This routine serves as an interface between the driver and
+Subroutine DPREP.  It is called only if MITER is 1 or 2.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">Neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>(NEQ(1) is the number of equations)</p></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the current y vector (for the structure, if MOSS = 1 or 2)</p></td></tr>
+<tr id="variable-rwork"><td class="name">Rwork</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Lrw)</span></td><td><p>the real work array of the driver</p></td></tr>
+<tr id="variable-lrw"><td class="name">Lrw</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the length of RWORK</p></td></tr>
+<tr id="variable-ia"><td class="name">Ia</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the sparsity structure of the Jacobian, if given (MOSS = 0): the
+starting locations in JA of the descriptions of columns 1,&hellip;,NEQ</p></td></tr>
+<tr id="variable-ja"><td class="name">Ja</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the sparsity structure of the Jacobian, if given (MOSS = 0): the row
+indices where nonzero elements occur, reading in columnwise order</p></td></tr>
+<tr id="variable-ipflag"><td class="name">Ipflag</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>an output error indication flag.  IPFLAG = 0 if there was
+no trouble, and IPFLAG is the value of the DPREP error flag IPPER
+if there was trouble in Subroutine DPREP.</p></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<p>Tasks performed here are:</p>
+<ul>
+<li>call DPREP,</li>
+<li>reset the required WM segment length LENWK,</li>
+<li>move YH back to its final location (following WM in RWORK),</li>
+<li>reset pointers for YH, SAVF, EWT, and ACOR, and</li>
+<li>move EWT to its new position if ISTATE = 1.</li>
+</ul>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../proc/take_iwk.html">take_iwk</a></li><li><a href="../proc/dprep.html">dprep</a></li><li><a href="../proc/give_iwk.html">give_iwk</a></li><li><a href="../proc/trim_iwk.html">trim_iwk</a></li></ul>
+<div class="graph"><svg width="492pt" height="270pt"
+ viewBox="0 0 492 270" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 265.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/diprep.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-121.6" width="54" height="21.6"/><text x="27" y="-106.1">diprep</text></a><a href="../proc/take_iwk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-181.6" width="65" height="21.6"/><text x="122.5" y="-166.1">take_iwk</text></a><path d="M46.2,-122.6C58.5,-130.5 75.2,-141.3 90,-150.8 92.2,-152.2 94.6,-153.7 96.9,-155.2"/><polygon fill="#8a93a5" points="95.3,-157.1 102.5,-158.8 98,-153"/><a href="../proc/dprep.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="95.5" y="-141.6" width="54" height="21.6"/><text x="122.5" y="-126.1">dprep</text></a><path d="M54.8,-116.5C64.8,-118.7 76.2,-121.1 86.8,-123.4"/><polygon fill="#8a93a5" points="86.2,-125.8 93.5,-124.8 87.2,-121"/><a href="../proc/give_iwk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90.4" y="-101.6" width="64.3" height="21.6"/><text x="122.5" y="-86.1">give_iwk</text></a><path d="M54.8,-105.1C63.2,-103.3 72.7,-101.2 81.8,-99.3"/><polygon fill="#8a93a5" points="82.3,-101.7 88.6,-97.8 81.2,-96.9"/><a href="../proc/trim_iwk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="91.5" y="-61.6" width="62.1" height="21.6"/><text x="122.5" y="-46.1">trim_iwk</text></a><path d="M46.2,-99C58.5,-91.1 75.2,-80.3 90,-70.8 92.2,-69.4 94.6,-67.9 96.9,-66.4"/><polygon fill="#8a93a5" points="98,-68.6 102.5,-62.8 95.3,-64.5"/><a href="../proc/call_ode_f.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="205.4" y="-261.6" width="174.1" height="21.6"/><text x="342.7" y="-246.1" fill="white">call_ode_f</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M212.6,-261.6H305.8V-240H212.6A7.2,7.2 0 0 1 205.4,-247.2V-254.4A7.2,7.2 0 0 1 212.6,-261.6Z"/><text x="255.6" y="-246.1" fill="white">odepack_class</text></a><path d="M144.8,-141.9C148.5,-144.5 152.1,-147.5 155,-150.8 180.5,-180.3 160.5,-206.5 191,-230.8 193.1,-232.5 195.4,-234.1 197.8,-235.6"/><polygon fill="#8a93a5" points="196.4,-237.6 203.7,-238.8 198.8,-233.3"/><a href="../proc/call_lsodes_jac.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="191" y="-221.6" width="203" height="21.6"/><text x="342.7" y="-206.1" fill="white">call_lsodes_jac</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M198.2,-221.6H291.4V-200H198.2A7.2,7.2 0 0 1 191,-207.2V-214.4A7.2,7.2 0 0 1 198.2,-221.6Z"/><text x="241.2" y="-206.1" fill="white">odepack_class</text></a><path d="M143.1,-142.1C147.1,-144.7 151.3,-147.7 155,-150.8 173.2,-166.2 170.2,-179 191,-190.8 194.7,-192.9 198.6,-194.8 202.6,-196.5"/><polygon fill="#8a93a5" points="201.7,-198.8 209.1,-199 203.4,-194.2"/><a href="../proc/jgroup.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="265.5" y="-181.6" width="54" height="21.6"/><text x="292.5" y="-166.1">jgroup</text></a><path d="M149.9,-139.2C162.3,-143 177.3,-147.4 191,-150.8 212.8,-156.2 237.5,-161.1 257,-164.8"/><polygon fill="#8a93a5" points="256.5,-167.1 263.8,-166 257.4,-162.3"/><a href="../proc/cntnzu.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="265.5" y="-141.6" width="54" height="21.6"/><text x="292.5" y="-126.1">cntnzu</text></a><path d="M149.7,-130.8C178.6,-130.8 225.2,-130.8 257,-130.8"/><polygon fill="#8a93a5" points="256.6,-133.3 263.6,-130.8 256.6,-128.4"/><a href="../proc/odrv.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="265.5" y="-101.6" width="54" height="21.6"/><text x="292.5" y="-86.1">odrv</text></a><path d="M149.9,-122.4C162.3,-118.6 177.3,-114.2 191,-110.8 212.8,-105.4 237.5,-100.5 257,-96.8"/><polygon fill="#8a93a5" points="257.4,-99.3 263.8,-95.6 256.5,-94.5"/><a href="../proc/cdrv.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="265.5" y="-61.6" width="54" height="21.6"/><text x="292.5" y="-46.1">cdrv</text></a><path d="M143.1,-119.5C147.1,-116.9 151.3,-113.9 155,-110.8 173.2,-95.4 170.2,-82.6 191,-70.8 211,-59.4 236.5,-54.4 256.8,-52.3"/><polygon fill="#8a93a5" points="256.9,-54.7 263.6,-51.7 256.4,-49.9"/><a href="../proc/adjlr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="265.5" y="-21.6" width="54" height="21.6"/><text x="292.5" y="-6.1">adjlr</text></a><path d="M144.8,-119.7C148.5,-117.1 152.1,-114.1 155,-110.8 180.5,-81.3 160.5,-55.1 191,-30.8 209.4,-16.1 235.8,-11.3 256.8,-10"/><polygon fill="#8a93a5" points="256.8,-12.5 263.7,-9.8 256.6,-7.6"/><a href="../proc/nsfc.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="429.9" y="-61.6" width="54" height="21.6"/><text x="456.9" y="-46.1">nsfc</text></a><path d="M319.9,-50.8C347.5,-50.8 391,-50.8 421.3,-50.8"/><polygon fill="#8a93a5" points="421,-53.3 428,-50.8 421,-48.4"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dlsodes_common.html">dlsodes_common</a></li></ul>
+<div class="graph"><svg width="642pt" height="70pt"
+ viewBox="0 0 642 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/diprep.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">diprep</text></a><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-41.6" width="116.3" height="21.6"/><text x="148.1" y="-26.1">dlsodes_common</text></a><path d="M89.7,-30.8C80.7,-30.8 71.6,-30.8 63.3,-30.8"/><polygon fill="#8a93a5" points="63.4,-28.4 56.4,-30.8 63.4,-33.3"/><a href="../proc/dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="242.3" y="-61.6" width="59.2" height="21.6"/><text x="271.9" y="-46.1">dlsodes</text></a><path d="M242,-46.1C233.8,-44.7 224.4,-43.2 214.9,-41.6"/><polygon fill="#8a93a5" points="215.3,-39.2 208,-40.5 214.5,-44"/><a href="../proc/dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="244.5" y="-21.6" width="54.9" height="21.6"/><text x="271.9" y="-6.1">dlsodis</text></a><path d="M244.2,-15.2C235.4,-16.6 225.3,-18.3 215,-20"/><polygon fill="#8a93a5" points="214.8,-17.5 208.2,-21.1 215.5,-22.4"/><a href="../proc/solver_dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="337.5" y="-61.6" width="206.6" height="21.6"/><text x="493.5" y="-46.1" fill="white">solver_dlsodes</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M344.7,-61.6H443V-40H344.7A7.2,7.2 0 0 1 337.5,-47.2V-54.4A7.2,7.2 0 0 1 344.7,-61.6Z"/><text x="390.2" y="-46.1" fill="white">odepack_solver</text></a><path d="M337.4,-50.8C327.8,-50.8 318.5,-50.8 310.2,-50.8"/><polygon fill="#8a93a5" points="310.3,-48.4 303.3,-50.8 310.3,-53.3"/><a href="../proc/solver_dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="339.7" y="-21.6" width="202.2" height="21.6"/><text x="493.5" y="-6.1" fill="white">solver_dlsodis</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M346.9,-21.6H445.1V0H346.9A7.2,7.2 0 0 1 339.7,-7.2V-14.4A7.2,7.2 0 0 1 346.9,-21.6Z"/><text x="392.4" y="-6.1" fill="white">odepack_solver</text></a><path d="M339.3,-10.8C328.1,-10.8 317.3,-10.8 307.9,-10.8"/><polygon fill="#8a93a5" points="308,-8.4 301,-10.8 308,-13.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="580.1" y="-61.6" width="54" height="21.6"/><text x="607.1" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M579.7,-50.8C571.8,-50.8 562.6,-50.8 552.9,-50.8"/><polygon fill="#8a93a5" points="553,-48.4 546,-50.8 553,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="580.1" y="-21.6" width="54" height="21.6"/><text x="607.1" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M579.7,-10.8C571.1,-10.8 561.1,-10.8 550.4,-10.8"/><polygon fill="#8a93a5" points="550.6,-8.4 543.6,-10.8 550.6,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> diprep(me,Neq,Y,Rwork,Lrw,Ia,Ja,Ipflag)
+
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me         <span class="d">!! the solver state</span>
+    <span class="k">integer</span>                             :: Neq(*)     <span class="d">!! (NEQ(1) is the number of equations)</span>
+    <span class="k">real</span>(wp)                            :: Y(*)       <span class="d">!! the current y vector (for the structure, if MOSS = 1 or 2)</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)                  :: Lrw        <span class="d">!! the length of RWORK</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout)              :: Rwork(Lrw) <span class="d">!! the real work array of the driver</span>
+    <span class="k">integer</span>, <span class="k">allocatable</span>                :: iwm(:)     <span class="d">!! the integer work space of the sparse solvers</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)                 :: Ia(*)      <span class="d">!! the sparsity structure of the Jacobian, if given (MOSS = 0): the</span>
+                                                      <span class="d">!! starting locations in JA of the descriptions of columns 1,...,NEQ</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Ja(*)           <span class="d">!! the sparsity structure of the Jacobian, if given (MOSS = 0): the row</span>
+                                           <span class="d">!! indices where nonzero elements occur, reading in columnwise order</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout)       :: Ipflag  <span class="d">!! an output error indication flag.  IPFLAG = 0 if there was</span>
+                                           <span class="d">!! no trouble, and IPFLAG is the value of the DPREP error flag IPPER</span>
+                                           <span class="d">!! if there was trouble in Subroutine DPREP.</span>
+
+    <span class="k">integer</span> :: i, imax, lewtn, lyhd, lyhn
+
+    Ipflag = <span class="n">0</span>
+    <span class="c">!  Call DPREP to do matrix preprocessing operations.</span>
+    <span class="k">call</span> take_iwk(me, me%dlss%lrat*(Lrw-me%dls1%lwm+<span class="n">1</span>), iwm)
+    <span class="k">call</span> dprep(me,Neq,Y, &amp;
+             &amp; Rwork(me%dls1%lyh),Rwork(me%dls1%lsavf),Rwork(me%dls1%lewt), Rwork(me%dls1%lacor), &amp;
+             &amp; Ia,Ja, &amp;
+             &amp; Rwork(me%dls1%lwm), &amp;
+             &amp; iwm, &amp;
+             &amp; Ipflag)
+    <span class="k">call</span> give_iwk(me, iwm)
+
+    me%dlss%lenwk = <span class="k">max</span>(me%dlss%lreq,me%dlss%lwmin)
+    <span class="k">if</span> ( Ipflag&lt;<span class="n">0</span> ) <span class="k">return</span>
+    <span class="k">call</span> trim_iwk(me, me%dlss%lrat*me%dlss%lenwk)
+    <span class="c">!  If DPREP was successful, move YH to end of required space for WM.</span>
+    lyhn = me%dls1%lwm + me%dlss%lenwk
+    <span class="k">if</span> ( lyhn&gt;me%dls1%lyh ) <span class="k">return</span>
+    lyhd = me%dls1%lyh - lyhn
+    <span class="k">if</span> ( lyhd/=<span class="n">0</span> ) <span class="k">then</span>
+        imax = lyhn - <span class="n">1</span> + me%dlss%lenyhm
+        <span class="k">do</span> i = lyhn , imax
+            Rwork(i) = Rwork(i+lyhd)
+        <span class="k">end</span> <span class="k">do</span>
+        me%dls1%lyh = lyhn
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="c">!  Reset pointers for SAVF, EWT, and ACOR.</span>
+    me%dls1%lsavf = me%dls1%lyh + me%dlss%lenyh
+    lewtn = me%dls1%lsavf + me%dls1%n
+    me%dls1%lacor = lewtn + me%dls1%n
+    <span class="k">if</span> ( me%dlss%istatc/=<span class="n">3</span> ) <span class="k">then</span>
+        <span class="c">!  If ISTATE = 1, move EWT (left) to its new position.</span>
+        <span class="k">if</span> ( lewtn&gt;me%dls1%lewt ) <span class="k">return</span>
+        <span class="k">do</span> i = <span class="n">1</span> , me%dls1%n
+            Rwork(i+lewtn-<span class="n">1</span>) = Rwork(i+me%dls1%lewt-<span class="n">1</span>)
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">end</span> <span class="k">if</span>
+    me%dls1%lewt = lewtn
+<span class="k">end</span> <span class="k">subroutine</span> diprep</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dstoka &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_core.f90.html">odepack_core.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_core.html">odepack_core</a></div>
+<h1><span class="kind">subroutine</span>dstoka<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dstoka(<span class="intent attr-inout" title="intent(inout)">me</span>, Neq, Y, <span class="intent attr-inout" title="intent(inout)">Yh</span>, <span class="intent attr-in" title="intent(in)">Nyh</span>, Ewt, <span class="intent attr-inout" title="intent(inout)">Savf</span>, <span class="intent attr-inout" title="intent(inout)">Savx</span>, <span class="intent attr-inout" title="intent(inout)">Acor</span>, Wm, Iwm)</div>
+<div class="doc">
+<p>DSTOKA performs one step of the integration of an initial value
+problem for a system of Ordinary Differential Equations.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">Neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>integer array containing problem size in NEQ(1), and
+passed as the NEQ argument in all calls to F and JAC.</p></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>an array of length .ge. N used as the Y argument in
+all calls to F and JAC.</p></td></tr>
+<tr id="variable-yh"><td class="name">Yh</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Nyh,*)</span></td><td><p>an NYH by LMAX array containing the dependent variables
+and their approximate scaled derivatives, where
+LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate
+j-th derivative of y(i), scaled by <script type="math/tex"> H^j/j! </script>
+(j = 0,1,&hellip;,NQ).  On entry for the first step, the first
+two columns of YH must be set from the initial values.</p></td></tr>
+<tr id="variable-nyh"><td class="name">Nyh</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>a constant integer .ge. N, the first dimension of YH.</p></td></tr>
+<tr id="variable-ewt"><td class="name">Ewt</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>an array of length N containing multiplicative weights
+for local error measurements.  Local errors in y(i) are
+compared to 1.0/EWT(i) in various error tests.</p></td></tr>
+<tr id="variable-savf"><td class="name">Savf</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>an array of working storage, of length N.
+Also used for input of YH(*,MAXORD+2) when JSTART = -1
+and MAXORD .lt. the current order NQ.</p></td></tr>
+<tr id="variable-savx"><td class="name">Savx</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>an array of working storage, of length N.</p></td></tr>
+<tr id="variable-acor"><td class="name">Acor</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>a work array of length N, used for the accumulated
+corrections.  On a successful return, ACOR(i) contains
+the estimated one-step local error in y(i).</p></td></tr>
+<tr id="variable-wm"><td class="name">Wm</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>real work array associated with matrix
+operations in chord iteration (MITER .ne. 0).</p></td></tr>
+<tr id="variable-iwm"><td class="name">Iwm</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>integer work array associated with matrix
+operations in chord iteration (MITER .ne. 0).</p></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<p>This routine was derived from Subroutine DSTODPK in the DLSODPK
+package by the addition of automatic functional/Newton iteration
+switching and logic for re-use of Jacobian data.</p>
+<p>Note: DSTOKA is independent of the value of the iteration method
+indicator MITER, when this is .ne. 0, and hence is independent
+of the type of chord method used, or the Jacobian structure.</p>
+<p>Communication with DSTOKA is done with the following variables:</p>
+<dl>
+<dt>CCMAX</dt>
+<dd>maximum relative change in H*EL0 before DSETPK is called.</dd>
+</dl>
+<dl>
+<dt>H</dt>
+<dd>the step size to be attempted on the next step.
+H is altered by the error control algorithm during the
+problem.  H can be either positive or negative, but its
+sign must remain constant throughout the problem.</dd>
+</dl>
+<dl>
+<dt>HMIN</dt>
+<dd>the minimum absolute value of the step size H to be used.</dd>
+</dl>
+<dl>
+<dt>HMXI</dt>
+<dd>inverse of the maximum absolute value of H to be used.</dd>
+</dl>
+<p>HMXI = 0.0 is allowed and corresponds to an infinite HMAX.</p>
+<p>HMIN and HMXI may be changed at any time, but will not
+take effect until the next change of H is considered.</p>
+<dl>
+<dt>TN</dt>
+<dd>the independent variable. TN is updated on each step taken.</dd>
+</dl>
+<dl>
+<dt>JSTART</dt>
+<dd>an integer used for input only, with the following
+values and meanings:</dd>
+</dl>
+<div class="codehilite"><pre><code>          0  perform the first step.
+      .gt.0  take a new step continuing from the last.
+         -1  take the next step with a new value of H, MAXORD,
+             N, METH, MITER, and/or matrix parameters.
+         -2  take the next step with a new value of H,
+             but with other inputs unchanged.
+</code></pre></div>
+<p>On return, JSTART is set to 1 to facilitate continuation.</p>
+<dl>
+<dt>KFLAG</dt>
+<dd>a completion code with the following meanings:</dd>
+</dl>
+<div class="codehilite"><pre><code>           0  the step was succesful.
+          -1  the requested error could not be achieved.
+          -2  corrector convergence could not be achieved.
+          -3  fatal error in DSETPK or DSOLPK.
+</code></pre></div>
+<p>A return with KFLAG = -1 or -2 means either
+<script type="math/tex"> |H| = \mathrm{HMIN} </script> or 10 consecutive failures occurred.
+On a return with KFLAG negative, the values of TN and
+the YH array are as of the beginning of the last
+step, and H is the last step size attempted.</p>
+<dl>
+<dt>MAXORD</dt>
+<dd>the maximum order of integration method to be allowed.</dd>
+</dl>
+<dl>
+<dt>MAXCOR</dt>
+<dd>the maximum number of corrector iterations allowed.</dd>
+</dl>
+<dl>
+<dt>MSBP</dt>
+<dd>maximum number of steps between DSETPK calls (MITER .gt. 0).</dd>
+</dl>
+<dl>
+<dt>MXNCF</dt>
+<dd>maximum number of convergence failures allowed.</dd>
+</dl>
+<dl>
+<dt>METH/MITER</dt>
+<dd>the method flags.  See description in driver.</dd>
+</dl>
+<dl>
+<dt>N</dt>
+<dd>the number of first-order differential equations.</dd>
+</dl>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li>step_body</li></ul>
+<div class="graph"><svg width="544pt" height="464pt"
+ viewBox="0 0 544 464" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 459.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dstoka.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-238.6" width="54" height="21.6"/><text x="27" y="-223.1">dstoka</text></a><a href="../proc/dcfode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="164.5" y="-455.6" width="54" height="21.6"/><text x="191.5" y="-440.1">dcfode</text></a><path d="M28.1,-239.3C29,-272.6 36.2,-369.6 90,-419.8 107.6,-436.3 134.4,-442.3 155.9,-444.4"/><polygon fill="#8a93a5" points="155.4,-446.8 162.6,-444.9 155.8,-441.9"/><a href="../proc/dvnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="403.4" y="-377.6" width="57.7" height="21.6"/><text x="432.2" y="-362.1">dvnorm</text></a><path d="M28.4,-239.2C30.1,-269.6 39.4,-352.2 90,-386.8 185.3,-452 332.9,-406.5 398.2,-380.9"/><polygon fill="#8a93a5" points="398.8,-383.4 404.4,-378.5 396.9,-378.8"/><a href="../proc/call_ode_f.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="345.2" y="-297.6" width="174.1" height="21.6"/><text x="482.4" y="-282.1" fill="white">call_ode_f</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M352.4,-297.6H445.6V-276H352.4A7.2,7.2 0 0 1 345.2,-283.2V-290.4A7.2,7.2 0 0 1 352.4,-297.6Z"/><text x="395.4" y="-282.1" fill="white">odepack_class</text></a><path d="M54.8,-231.7C113.2,-240.3 254.1,-260.9 346,-274.3"/><polygon fill="#8a93a5" points="345.4,-276.7 352.7,-275.3 346.1,-271.9"/><a href="../proc/call_lsodkr_jac.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="91.5" y="-101.6" width="200.1" height="21.6"/><text x="241.7" y="-86.1" fill="white">call_lsodkr_jac</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M98.7,-101.6H191.8V-80H98.7A7.2,7.2 0 0 1 91.5,-87.2V-94.4A7.2,7.2 0 0 1 98.7,-101.6Z"/><text x="141.6" y="-86.1" fill="white">odepack_class</text></a><path d="M31,-216.2C37.6,-193.4 55.6,-142.2 90,-115.8 95.4,-111.6 101.5,-108.1 107.8,-105.2"/><polygon fill="#8a93a5" points="108.5,-107.6 114,-102.7 106.6,-103.1"/><a href="../proc/call_lsodpk_jac.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-61.6" width="203" height="21.6"/><text x="241.7" y="-46.1" fill="white">call_lsodpk_jac</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-61.6H190.4V-40H97.2A7.2,7.2 0 0 1 90,-47.2V-54.4A7.2,7.2 0 0 1 97.2,-61.6Z"/><text x="140.2" y="-46.1" fill="white">odepack_class</text></a><path d="M28.9,-216.2C31.9,-186.8 43.9,-109.3 90,-70.8 92,-69.1 94.2,-67.5 96.4,-66.1"/><polygon fill="#8a93a5" points="97.2,-68.4 102.1,-62.8 94.8,-64.2"/><a href="../proc/dscal.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="405.2" y="-137.6" width="54" height="21.6"/><text x="432.2" y="-122.1">dscal</text></a><path d="M33.2,-216.1C42,-198 61.6,-163.8 90,-148.8 142.4,-121.2 320.5,-123.3 396.4,-125.5"/><polygon fill="#8a93a5" points="396.2,-128 403.2,-125.7 396.3,-123.1"/><a href="../proc/dspigmr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="161.2" y="-219.6" width="60.6" height="21.6"/><text x="191.5" y="-204.1">dspigmr</text></a><path d="M54.8,-224.7C81.5,-221.5 122.7,-216.7 152.7,-213.2"/><polygon fill="#8a93a5" points="152.7,-215.7 159.4,-212.4 152.1,-210.8"/><a href="../proc/dpcg.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="164.5" y="-297.6" width="54" height="21.6"/><text x="191.5" y="-282.1">dpcg</text></a><path d="M46.4,-239.5C58.4,-246.8 74.7,-255.8 90,-261.8 111.4,-270.2 136.5,-276.4 156.2,-280.6"/><polygon fill="#8a93a5" points="155.5,-282.9 162.8,-281.9 156.5,-278.1"/><a href="../proc/dpcgs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="164.5" y="-337.6" width="54" height="21.6"/><text x="191.5" y="-322.1">dpcgs</text></a><path d="M33.6,-239.3C42.8,-256.9 62.8,-290.1 90,-306.8 109.8,-318.9 135.5,-323.9 155.9,-325.8"/><polygon fill="#8a93a5" points="155.6,-328.3 162.8,-326.4 156,-323.4"/><a href="../proc/dusol.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="164.5" y="-377.6" width="54" height="21.6"/><text x="191.5" y="-362.1">dusol</text></a><path d="M30.5,-239.5C36.4,-263.6 53.3,-319.3 90,-346.8 108.8,-360.9 134.8,-365.8 155.7,-367.2"/><polygon fill="#8a93a5" points="155.4,-369.6 162.5,-367.5 155.7,-364.7"/><a href="../proc/dspiom.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="163.3" y="-179.6" width="56.3" height="21.6"/><text x="191.5" y="-164.1">dspiom</text></a><path d="M43,-216.2C55,-207.4 72.8,-195.7 90,-188.8 110.6,-180.6 134.9,-175.6 154.5,-172.7"/><polygon fill="#8a93a5" points="154.8,-175.2 161.3,-171.8 154.1,-170.3"/><a href="../proc/dmnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="160.4" y="-21.6" width="62.1" height="21.6"/><text x="191.5" y="-6.1">dmnorm</text></a><path d="M27.9,-216.4C28.1,-182.4 33.7,-81.3 90,-30.8 106.6,-15.9 131.2,-10.8 151.8,-9.5"/><polygon fill="#8a93a5" points="151.7,-11.9 158.6,-9.2 151.5,-7"/><path d="M222,-212.2C242.8,-215.5 270.8,-221.9 293,-233.8 312.1,-244.1 309.6,-257 329,-266.8 333.5,-269.1 338.2,-271.1 343.1,-272.9"/><polygon fill="#8a93a5" points="342,-275.1 349.4,-275 343.5,-270.4"/><path d="M222,-208C243,-206.2 271.3,-201.5 293,-188.8 314.2,-176.4 307.7,-159.2 329,-146.8 349.4,-134.9 375.7,-129.9 396.5,-127.9"/><polygon fill="#8a93a5" points="396.5,-130.4 403.3,-127.4 396.1,-125.5"/><a href="../proc/dnrm2.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="401.9" y="-177.6" width="60.6" height="21.6"/><text x="432.2" y="-162.1">DNRM2</text></a><path d="M222.2,-203.6C265.5,-196 345.8,-181.8 393.3,-173.5"/><polygon fill="#8a93a5" points="393.5,-175.9 400,-172.3 392.7,-171.1"/><a href="../proc/call_krylov_psol.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="329" y="-337.6" width="206.6" height="21.6"/><text x="482.4" y="-322.1" fill="white">call_krylov_psol</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M336.2,-337.6H429.4V-316H336.2A7.2,7.2 0 0 1 329,-323.2V-330.4A7.2,7.2 0 0 1 336.2,-337.6Z"/><text x="379.2" y="-322.1" fill="white">odepack_class</text></a><path d="M216.6,-220C237.8,-230.5 269,-247.4 293,-266.8 311.5,-281.9 308.2,-295 329,-306.8 332.7,-308.9 336.6,-310.8 340.7,-312.5"/><polygon fill="#8a93a5" points="339.8,-314.8 347.2,-315 341.5,-310.2"/><a href="../proc/ddot.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="405.2" y="-217.6" width="54" height="21.6"/><text x="432.2" y="-202.1">ddot</text></a><path d="M222.2,-208.6C266.5,-208.2 349.4,-207.5 396.4,-207.1"/><polygon fill="#8a93a5" points="396.3,-209.5 403.3,-207 396.3,-204.6"/><a href="../proc/daxpy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="405.2" y="-257.6" width="54" height="21.6"/><text x="432.2" y="-242.1">daxpy</text></a><path d="M222.2,-213.5C266.5,-220.6 349.4,-233.8 396.4,-241.3"/><polygon fill="#8a93a5" points="396,-243.7 403.3,-242.4 396.8,-238.8"/><path d="M218.8,-287.5C240.1,-289.1 270.1,-293.8 293,-306.8 313.7,-318.6 308.2,-335 329,-346.8 348.9,-358.1 374.2,-363.1 394.7,-365.3"/><polygon fill="#8a93a5" points="394.4,-367.7 401.6,-365.9 394.8,-362.9"/><path d="M218.9,-286.8C247.3,-286.8 294.1,-286.8 336.5,-286.8"/><polygon fill="#8a93a5" points="336.4,-289.3 343.4,-286.8 336.4,-284.4"/><path d="M218.9,-291.2C251.7,-296.7 308.9,-306.3 355.7,-314.1"/><polygon fill="#8a93a5" points="355.2,-316.5 362.5,-315.3 356,-311.7"/><path d="M213.7,-275.7C240,-262.4 286.7,-240 329,-226.8 351,-219.9 376.5,-214.9 396.6,-211.6"/><polygon fill="#8a93a5" points="396.8,-214.1 403.3,-210.6 396,-209.2"/><path d="M218.9,-282.4C262.4,-275.1 348.7,-260.6 396.8,-252.6"/><polygon fill="#8a93a5" points="397,-255 403.5,-251.4 396.2,-250.2"/><path d="M218.9,-331.2C261.8,-338.4 346.4,-352.6 394.9,-360.7"/><polygon fill="#8a93a5" points="394.4,-363.1 401.7,-361.8 395.2,-358.3"/><path d="M218.9,-322.4C251.7,-316.9 308.9,-307.3 355.7,-299.5"/><polygon fill="#8a93a5" points="356,-301.9 362.5,-298.3 355.2,-297.1"/><path d="M218.9,-326.8C243.8,-326.8 282.8,-326.8 320.6,-326.8"/><polygon fill="#8a93a5" points="320.1,-329.3 327.1,-326.8 320.1,-324.4"/><path d="M218.8,-326.1C240.1,-324.5 270.1,-319.8 293,-306.8 313.7,-295 308.2,-278.6 329,-266.8 349.6,-255.1 375.9,-250.2 396.6,-248.1"/><polygon fill="#8a93a5" points="396.6,-250.6 403.4,-247.5 396.2,-245.7"/><path d="M218.9,-366.8C261.8,-366.8 346.4,-366.8 394.9,-366.8"/><polygon fill="#8a93a5" points="394.7,-369.3 401.7,-366.8 394.7,-364.4"/><path d="M218.9,-362.4C251.7,-356.9 308.9,-347.3 355.7,-339.5"/><polygon fill="#8a93a5" points="356,-341.9 362.5,-338.3 355.2,-337.1"/><path d="M220,-167.8C241.9,-168.4 272.3,-172.5 293,-188.8 322.9,-212.4 298.9,-243.2 329,-266.8 331.6,-268.9 334.4,-270.8 337.3,-272.5"/><polygon fill="#8a93a5" points="336.1,-274.6 343.5,-275.6 338.4,-270.2"/><path d="M219.9,-164C263.5,-156.3 348.9,-141.3 396.7,-132.9"/><polygon fill="#8a93a5" points="396.9,-135.3 403.4,-131.7 396.1,-130.5"/><path d="M219.9,-168.6C262.5,-168.2 344.9,-167.5 393.2,-167.1"/><polygon fill="#8a93a5" points="393.1,-169.6 400,-167.1 393,-164.7"/><path d="M219.7,-167C242.1,-167.1 273.2,-170.9 293,-188.8 333.6,-225.6 288.2,-270.1 329,-306.8 330.7,-308.4 332.6,-309.9 334.5,-311.2"/><polygon fill="#8a93a5" points="332.8,-313.1 340,-314.7 335.4,-308.9"/><path d="M219.9,-173.2C263.5,-180.1 348.9,-193.7 396.7,-201.3"/><polygon fill="#8a93a5" points="396.1,-203.7 403.4,-202.4 396.9,-198.8"/><path d="M220,-169.8C241.1,-171.6 270.4,-176.3 293,-188.8 313.3,-200 308.6,-215.6 329,-226.8 349.7,-238.2 376,-243.2 396.7,-245.3"/><polygon fill="#8a93a5" points="396.3,-247.7 403.4,-245.9 396.7,-242.9"/><a href="../proc/idamax.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="404.1" y="-97.6" width="56.3" height="21.6"/><text x="432.2" y="-82.1">idamax</text></a><path d="M213.1,-157.6C239.4,-143.7 286.3,-120.4 329,-106.8 350.7,-99.9 375.8,-94.9 395.7,-91.7"/><polygon fill="#8a93a5" points="395.9,-94.1 402.4,-90.6 395.1,-89.3"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dlsodpk_common.html">dlsodpk_common</a></li></ul>
+<div class="graph"><svg width="642pt" height="70pt"
+ viewBox="0 0 642 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dstoka.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">dstoka</text></a><a href="../proc/dlsodpk_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-41.6" width="116.3" height="21.6"/><text x="148.1" y="-26.1">dlsodpk_common</text></a><path d="M89.7,-30.8C80.7,-30.8 71.6,-30.8 63.3,-30.8"/><polygon fill="#8a93a5" points="63.4,-28.4 56.4,-30.8 63.4,-33.3"/><a href="../proc/dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="243.7" y="-61.6" width="56.3" height="21.6"/><text x="271.9" y="-46.1">dlsodkr</text></a><path d="M243.3,-46.3C234.6,-44.8 224.7,-43.2 214.6,-41.6"/><polygon fill="#8a93a5" points="215.3,-39.2 208,-40.5 214.5,-44"/><a href="../proc/dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="242.3" y="-21.6" width="59.2" height="21.6"/><text x="271.9" y="-6.1">dlsodpk</text></a><path d="M242,-15.5C233.8,-16.9 224.4,-18.4 214.9,-20"/><polygon fill="#8a93a5" points="214.5,-17.6 208,-21.1 215.3,-22.4"/><a href="../proc/solver_dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="338.9" y="-61.6" width="203.7" height="21.6"/><text x="493.5" y="-46.1" fill="white">solver_dlsodkr</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M346.1,-61.6H444.4V-40H346.1A7.2,7.2 0 0 1 338.9,-47.2V-54.4A7.2,7.2 0 0 1 346.1,-61.6Z"/><text x="391.7" y="-46.1" fill="white">odepack_solver</text></a><path d="M338.8,-50.8C328.1,-50.8 317.8,-50.8 308.7,-50.8"/><polygon fill="#8a93a5" points="308.8,-48.4 301.8,-50.8 308.8,-53.3"/><a href="../proc/solver_dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="337.5" y="-21.6" width="206.6" height="21.6"/><text x="493.5" y="-6.1" fill="white">solver_dlsodpk</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M344.7,-21.6H443V0H344.7A7.2,7.2 0 0 1 337.5,-7.2V-14.4A7.2,7.2 0 0 1 344.7,-21.6Z"/><text x="390.2" y="-6.1" fill="white">odepack_solver</text></a><path d="M337.4,-10.8C327.8,-10.8 318.5,-10.8 310.2,-10.8"/><polygon fill="#8a93a5" points="310.3,-8.4 303.3,-10.8 310.3,-13.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="580.1" y="-61.6" width="54" height="21.6"/><text x="607.1" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M579.7,-50.8C571.4,-50.8 561.8,-50.8 551.5,-50.8"/><polygon fill="#8a93a5" points="551.6,-48.4 544.6,-50.8 551.6,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="580.1" y="-21.6" width="54" height="21.6"/><text x="607.1" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M579.7,-10.8C571.8,-10.8 562.6,-10.8 552.9,-10.8"/><polygon fill="#8a93a5" points="553,-8.4 546,-10.8 553,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dstoka(me,Neq,Y,Yh,Nyh,Ewt,Savf,Savx,Acor,Wm,Iwm)
+
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me  <span class="d">!! the solver state</span>
+    <span class="k">integer</span>, <span class="k">dimension</span>(*)               :: Neq <span class="d">!! integer array containing problem size in NEQ(1), and</span>
+                                               <span class="d">!! passed as the NEQ argument in all calls to F and JAC.</span>
+    <span class="k">real</span>(wp), <span class="k">dimension</span>(*) :: Y                      <span class="d">!! an array of length .ge. N used as the Y argument in</span>
+                                                     <span class="d">!! all calls to F and JAC.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)                       :: Nyh <span class="d">!! a constant integer .ge. N, the first dimension of YH.</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout), <span class="k">dimension</span>(Nyh,*) :: Yh  <span class="d">!! an NYH by LMAX array containing the dependent variables</span>
+                                                     <span class="d">!! and their approximate scaled derivatives, where</span>
+                                                     <span class="d">!! LMAX = MAXORD + 1.  YH(i,j+1) contains the approximate</span>
+                                                     <span class="d">!! j-th derivative of y(i), scaled by \( H^j/j! \)</span>
+                                                     <span class="d">!! (j = 0,1,...,NQ).  On entry for the first step, the first</span>
+                                                     <span class="d">!! two columns of YH must be set from the initial values.</span>
+    <span class="k">real</span>(wp), <span class="k">dimension</span>(*) :: Ewt                    <span class="d">!! an array of length N containing multiplicative weights</span>
+                                                     <span class="d">!! for local error measurements.  Local errors in y(i) are</span>
+                                                     <span class="d">!! compared to 1.0/EWT(i) in various error tests.</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout), <span class="k">dimension</span>(*) :: Savf    <span class="d">!! an array of working storage, of length N.</span>
+                                                     <span class="d">!! Also used for input of YH(*,MAXORD+2) when JSTART = -1</span>
+                                                     <span class="d">!! and MAXORD .lt. the current order NQ.</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout), <span class="k">dimension</span>(*) :: Savx <span class="d">!! an array of working storage, of length N.</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout), <span class="k">dimension</span>(*) :: Acor <span class="d">!! a work array of length N, used for the accumulated</span>
+                                                  <span class="d">!! corrections.  On a successful return, ACOR(i) contains</span>
+                                                  <span class="d">!! the estimated one-step local error in y(i).</span>
+    <span class="k">real</span>(wp), <span class="k">dimension</span>(*) :: Wm                     <span class="d">!! real work array associated with matrix</span>
+                                                     <span class="d">!! operations in chord iteration (MITER .ne. 0).</span>
+    <span class="k">integer</span>, <span class="k">dimension</span>(*) :: Iwm                     <span class="d">!! integer work array associated with matrix</span>
+                                                     <span class="d">!! operations in chord iteration (MITER .ne. 0).</span>
+
+    <span class="k">call</span> step_body(me,STEP_KRYLOV,<span class="k">.true.</span>,Neq,Y,Yh,Nyh,Ewt,Savf,Acor,Wm,Iwm,Savx=Savx)
+
+<span class="k">end</span> <span class="k">subroutine</span> dstoka</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

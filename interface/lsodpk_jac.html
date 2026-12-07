@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lsodpk_jac &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a class="here" href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><ul data-list="absint"></ul>
+<h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_callbacks.f90.html">odepack_callbacks.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_callbacks.html">odepack_callbacks</a></div>
+<h1><span class="kind">abstract interface</span>lsodpk_jac</h1>
+<div class="sig"><span class="k">subroutine</span> lsodpk_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)</div>
+<div class="doc">
+<p>The preconditioner setup JAC (DLSODPK)</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-f"><td class="name">f</td><td class="type">procedure(<a href="../interface/ode_f.html">ode_f</a>)</td><td></td><td class="attributes"></td><td><p>the right-hand side routine (for difference quotients)</p></td></tr>
+<tr id="variable-neq"><td class="name">neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the number of equations (NEQ(1)), or the array given to the driver</p></td></tr>
+<tr id="variable-t"><td class="name">t</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td><p>the independent variable</p></td></tr>
+<tr id="variable-y"><td class="name">y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the current value of y (length NEQ)</p></td></tr>
+<tr id="variable-ysv"><td class="name">ysv</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>also the current value of y (length NEQ)</p></td></tr>
+<tr id="variable-rewt"><td class="name">rewt</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the reciprocal error weights (length NEQ)</p></td></tr>
+<tr id="variable-fty"><td class="name">fty</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the current value of f(t,y) (length NEQ)</p></td></tr>
+<tr id="variable-v"><td class="name">v</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>work space (length NEQ)</p></td></tr>
+<tr id="variable-hl0"><td class="name">hl0</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td><p>the scalar in I - hl0*df/dy</p></td></tr>
+<tr id="variable-wpre"><td class="name">wpre</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the preconditioner data (WP, of length LWP)</p></td></tr>
+<tr id="variable-iwp"><td class="name">iwp</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the integer preconditioner data (of length LIWP)</p></td></tr>
+<tr id="variable-ier"><td class="name">ier</td><td class="type">integer</td><td></td><td class="attributes"></td><td><p>0 if successful; nonzero if not (a smaller step is tried)</p></td></tr>
+</tbody>
+</table>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code>    <span class="k">subroutine</span> lsodpk_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
+        <span class="k">import</span> :: wp, ode_f
+        <span class="k">implicit</span> <span class="k">none</span>
+        <span class="k">procedure</span>(ode_f) :: f       <span class="d">!! the right-hand side routine (for difference quotients)</span>
+        <span class="k">integer</span>          :: neq(*)  <span class="d">!! the number of equations (NEQ(1)), or the array given to the driver</span>
+        <span class="k">real</span>(wp)         :: t       <span class="d">!! the independent variable</span>
+        <span class="k">real</span>(wp)         :: y(*)    <span class="d">!! the current value of y (length NEQ)</span>
+        <span class="k">real</span>(wp)         :: ysv(*)  <span class="d">!! also the current value of y (length NEQ)</span>
+        <span class="k">real</span>(wp)         :: rewt(*) <span class="d">!! the reciprocal error weights (length NEQ)</span>
+        <span class="k">real</span>(wp)         :: fty(*)  <span class="d">!! the current value of f(t,y) (length NEQ)</span>
+        <span class="k">real</span>(wp)         :: v(*)    <span class="d">!! work space (length NEQ)</span>
+        <span class="k">real</span>(wp)         :: hl0     <span class="d">!! the scalar in I - hl0*df/dy</span>
+        <span class="k">real</span>(wp)         :: wpre(*) <span class="d">!! the preconditioner data (WP, of length LWP)</span>
+        <span class="k">integer</span>          :: iwp(*)  <span class="d">!! the integer preconditioner data (of length LIWP)</span>
+        <span class="k">integer</span>          :: ier     <span class="d">!! 0 if successful; nonzero if not (a smaller step is tried)</span>
+    <span class="k">end</span> <span class="k">subroutine</span> lsodpk_jac</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

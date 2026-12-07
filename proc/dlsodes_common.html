@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dlsodes_common &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_dlsodes.f90.html">odepack_dlsodes.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_dlsodes.html">odepack_dlsodes</a></div>
+<h1><span class="kind">subroutine</span>dlsodes_common<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dlsodes_common(<span class="intent attr-inout" title="intent(inout)">me</span>, Neq, Y, Ydoti, <span class="intent attr-inout" title="intent(inout)">T</span>, <span class="intent attr-in" title="intent(in)">Tout</span>, <span class="intent attr-in" title="intent(in)">Itol</span>, <span class="intent attr-in" title="intent(in)">Rtol</span>, <span class="intent attr-in" title="intent(in)">Atol</span>, <span class="intent attr-in" title="intent(in)">Itask</span>, <span class="intent attr-inout" title="intent(inout)">Istate</span>, <span class="intent attr-in" title="intent(in)">Iopt</span>, <span class="intent attr-inout" title="intent(inout)">Rwork</span>, <span class="intent attr-in" title="intent(in)">Lrw</span>, <span class="intent attr-inout" title="intent(inout)">Iwork</span>, <span class="intent attr-in" title="intent(in)">Liw</span>, <span class="intent attr-in" title="intent(in)">Mf</span>, <span class="intent attr-in" title="intent(in)">variant</span>)</div>
+<div class="doc">
+<p>The body of DLSODES and of DLSODIS (the implicit form, with sparse
+matrices): the two drivers differ only in the problem form (the
+preprocessing, the initial dy/dt, the step routine and its error
+returns) and in the wording of a few messages.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">Neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the number of equations, in NEQ(1); NEQ(2),&hellip; may hold other
+integer data for the user routines</p></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>on input (ISTATE = 0 or 1), the initial values of y(t) at t = T; on
+output, the values at the new T</p></td></tr>
+<tr id="variable-ydoti"><td class="name">Ydoti</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>DLSODIS only: the initial value of dy/dt (ISTATE = 1), and work
+space, of length NEQ (a placeholder for DLSODES)</p></td></tr>
+<tr id="variable-t"><td class="name">T</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>on input, the value of the independent variable; on output, the
+current value of t (normally TOUT)</p></td></tr>
+<tr id="variable-tout"><td class="name">Tout</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the next value of t at which output is desired</p></td></tr>
+<tr id="variable-itol"><td class="name">Itol</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL
+an array (2), RTOL an array (3), or both arrays (4)</p></td></tr>
+<tr id="variable-rtol"><td class="name">Rtol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the relative tolerance (an array of length NEQ if ITOL = 3 or 4)</p></td></tr>
+<tr id="variable-atol"><td class="name">Atol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)</p></td></tr>
+<tr id="variable-itask"><td class="name">Itask</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the task: 1 for normal computation of output values of y at
+t = TOUT; 2 to 5 for the other options (see the drivers)</p></td></tr>
+<tr id="variable-istate"><td class="name">Istate</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the state of the calculation, as described in the drivers</p></td></tr>
+<tr id="variable-iopt"><td class="name">Iopt</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)</p></td></tr>
+<tr id="variable-rwork"><td class="name">Rwork</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Lrw)</span></td><td><p>the real work array, with the optional inputs and outputs</p></td></tr>
+<tr id="variable-lrw"><td class="name">Lrw</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the declared length of RWORK</p></td></tr>
+<tr id="variable-iwork"><td class="name">Iwork</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Liw)</span></td><td><p>the integer work array, with the optional inputs (and the
+sparsity structure, if given) and outputs</p></td></tr>
+<tr id="variable-liw"><td class="name">Liw</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the declared length of IWORK</p></td></tr>
+<tr id="variable-mf"><td class="name">Mf</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the method flag, 100<em>MOSS + 10</em>METH + MITER (see the drivers)</p></td></tr>
+<tr id="variable-variant"><td class="name">variant</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the driver: <code>VARIANT_DLSODES</code> or <code>VARIANT_DLSODIS</code></p></td></tr>
+</tbody>
+</table>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../type/odepack_class.html#boundprocedure-xerrwd">xerrwd</a></li><li>illegal_input</li><li>mf_illegal</li><li><a href="../proc/check_tolerances.html">check_tolerances</a></li><li>rwork_insufficient</li><li>iwork_insufficient</li><li><a href="../type/odepack_class.html#boundprocedure-call_ode_f">call_ode_f</a></li><li><a href="../proc/update_ewt.html">update_ewt</a></li><li>ewt_not_positive</li><li>preprocess</li><li>preprocessing_error</li><li><a href="../proc/take_iwk.html">take_iwk</a></li><li><a href="../proc/dainvgs.html">dainvgs</a></li><li><a href="../proc/give_iwk.html">give_iwk</a></li><li>tcrit_behind_tout</li><li><a href="../proc/start_counters.html">start_counters</a></li><li><a href="../proc/initial_step_size.html">initial_step_size</a></li><li><a href="../proc/start_with_h0.html">start_with_h0</a></li><li><a href="../proc/zero_yh_beyond_order.html">zero_yh_beyond_order</a></li><li><a href="../proc/stop_before_step.html">stop_before_step</a></li><li>return_at_tn</li><li>return_ok</li><li>tcrit_behind_tcur</li><li>trouble_in_dintdy</li><li>error_return_with_ydoti</li><li>error_return</li><li><a href="../proc/dvnorm.html">dvnorm</a></li><li><a href="../proc/dstodi.html">dstodi</a></li><li><a href="../proc/dstode.html">dstode</a></li><li>compute_imxer</li><li><a href="../proc/stop_after_step.html">stop_after_step</a></li></ul>
+<div class="graph"><svg width="896pt" height="1242pt"
+ viewBox="0 0 896 1242" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 1238.2)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-788.6" width="116.3" height="21.6"/><text x="58.1" y="-773.1">dlsodes_common</text></a><a href="../proc/xerrwd~2.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="615.5" y="-1163.6" width="153.8" height="21.6"/><text x="742.6" y="-1148.1" fill="white">xerrwd</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M622.7,-1163.6H715.9V-1142H622.7A7.2,7.2 0 0 1 615.5,-1149.2V-1156.4A7.2,7.2 0 0 1 622.7,-1163.6Z"/><text x="665.7" y="-1148.1" fill="white">odepack_class</text></a><path d="M60,-789.5C64.7,-849.8 89.4,-1123.1 152.3,-1172.8 305.2,-1293.8 566,-1204.8 658,-1167.3"/><polygon fill="#8a93a5" points="658.9,-1169.5 664.5,-1164.6 657.1,-1165"/><a href="../proc/check_tolerances.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="174.3" y="-1163.6" width="115.6" height="21.6"/><text x="232.1" y="-1148.1">check_tolerances</text></a><path d="M60.6,-789.6C67.9,-845.3 101.3,-1082.2 152.3,-1132.8 156.5,-1137 161.4,-1140.3 166.8,-1143"/><polygon fill="#8a93a5" points="165.4,-1145.1 172.8,-1145.6 167.4,-1140.6"/><a href="../proc/call_ode_f.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="605.3" y="-261.6" width="174.1" height="21.6"/><text x="742.6" y="-246.1" fill="white">call_ode_f</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M612.5,-261.6H705.7V-240H612.5A7.2,7.2 0 0 1 605.3,-247.2V-254.4A7.2,7.2 0 0 1 612.5,-261.6Z"/><text x="655.5" y="-246.1" fill="white">odepack_class</text></a><path d="M60.8,-766.2C68.6,-714.1 102.9,-503.3 152.3,-462.8 221.1,-406.4 483,-484.2 550.9,-426.8 599,-386.1 544.7,-336.5 586.9,-289.8 597,-278.7 610.5,-270.7 624.6,-265"/><polygon fill="#8a93a5" points="625.3,-267.3 631,-262.6 623.5,-262.7"/><a href="../proc/update_ewt.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="191.3" y="-1043.6" width="81.6" height="21.6"/><text x="232.1" y="-1028.1">update_ewt</text></a><path d="M60.4,-789.5C65.1,-827.1 84.8,-945.3 152.3,-1007.8 160.9,-1015.7 171.9,-1021.1 183,-1024.8"/><polygon fill="#8a93a5" points="182.3,-1027.2 189.7,-1026.8 183.7,-1022.5"/><a href="../proc/diprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="205.1" y="-965.6" width="54" height="21.6"/><text x="232.1" y="-950.1">diprepi</text></a><path d="M62.6,-789.4C71.8,-818.6 100.2,-895.9 152.3,-934.8 165.1,-944.4 181.9,-949.4 196.8,-952"/><polygon fill="#8a93a5" points="196,-954.4 203.3,-953 196.7,-949.5"/><a href="../proc/diprep.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="205.1" y="-925.6" width="54" height="21.6"/><text x="232.1" y="-910.1">diprep</text></a><path d="M65.7,-789.5C79.1,-812.2 111.6,-862.4 152.3,-889.8 165.4,-898.6 181.9,-904.5 196.4,-908.3"/><polygon fill="#8a93a5" points="195.8,-910.7 203.1,-910 196.9,-905.9"/><a href="../proc/take_iwk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="416.9" y="-1004.6" width="65" height="21.6"/><text x="449.4" y="-989.1">take_iwk</text></a><path d="M60.6,-789.5C65.7,-824.7 86.1,-929.8 152.3,-974.8 192.9,-1002.4 337,-999.4 408.2,-996.1"/><polygon fill="#8a93a5" points="408.1,-998.6 414.9,-995.8 407.8,-993.7"/><a href="../proc/dainvgs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="419.8" y="-784.6" width="59.2" height="21.6"/><text x="449.4" y="-769.1">dainvgs</text></a><path d="M117.3,-778.5C128.9,-778.6 141,-778.7 152.3,-778.8 223.2,-779.2 241,-780.1 311.9,-778.8 345.6,-778.2 383.8,-776.7 411.3,-775.5"/><polygon fill="#8a93a5" points="411,-778 417.9,-775.2 410.8,-773.1"/><a href="../proc/give_iwk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="417.3" y="-844.6" width="64.3" height="21.6"/><text x="449.4" y="-829.1">give_iwk</text></a><path d="M68.2,-789.5C83.2,-808 115.5,-843.3 152.3,-856.8 218.9,-881.2 241.2,-862.7 311.9,-856.8 344.8,-854 381.7,-847.6 408.8,-842.3"/><polygon fill="#8a93a5" points="409,-844.7 415.4,-840.9 408.1,-839.9"/><a href="../proc/start_counters.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="183.7" y="-847.6" width="96.8" height="21.6"/><text x="232.1" y="-832.1">start_counters</text></a><path d="M90.1,-789.5C108.1,-796.2 131.4,-804.7 152.3,-811.8 163.3,-815.6 175.3,-819.5 186.5,-823"/><polygon fill="#8a93a5" points="185.7,-825.3 193.1,-825.1 187.1,-820.6"/><a href="../proc/initial_step_size.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="179" y="-533.6" width="106.2" height="21.6"/><text x="232.1" y="-518.1">initial_step_size</text></a><path d="M60.4,-766.1C65.1,-728.5 84.8,-610.3 152.3,-547.8 157.8,-542.7 164.3,-538.7 171.2,-535.4"/><polygon fill="#8a93a5" points="171.9,-537.8 177.4,-532.8 170,-533.3"/><a href="../proc/start_with_h0.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="186.2" y="-769.6" width="91.7" height="21.6"/><text x="232.1" y="-754.1">start_with_h0</text></a><path d="M116.9,-771.4C136.4,-769.3 158.2,-766.9 177.4,-764.7"/><polygon fill="#8a93a5" points="177.6,-767.2 184.2,-764 177,-762.3"/><a href="../proc/zero_yh_beyond_order.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="158.1" y="-729.6" width="148.1" height="21.6"/><text x="232.1" y="-714.1">zero_yh_beyond_order</text></a><path d="M84.5,-766C103,-757.7 128.8,-746.6 152.3,-738.8 159.3,-736.5 166.7,-734.3 174,-732.2"/><polygon fill="#8a93a5" points="174.4,-734.6 180.5,-730.5 173.1,-729.9"/><a href="../proc/stop_before_step.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="174.7" y="-1123.6" width="114.9" height="21.6"/><text x="232.1" y="-1108.1">stop_before_step</text></a><path d="M58.8,-789.6C58.1,-835.7 61.9,-1005.8 152.3,-1092.8 156.6,-1096.9 161.5,-1100.2 166.9,-1102.8"/><polygon fill="#8a93a5" points="165.6,-1105 173,-1105.5 167.5,-1100.4"/><a href="../proc/load_y_from_yh.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="178.7" y="-651.6" width="106.9" height="21.6"/><text x="232.1" y="-636.1">load_y_from_yh</text></a><path d="M65.7,-766.1C79.1,-743.4 111.6,-693.2 152.3,-665.8 158.6,-661.6 165.6,-658 172.9,-655"/><polygon fill="#8a93a5" points="173.7,-657.4 179.4,-652.6 171.9,-652.8"/><a href="../proc/common_outputs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="175" y="-611.6" width="114.1" height="21.6"/><text x="232.1" y="-596.1">common_outputs</text></a><path d="M62.6,-766.2C71.8,-737 100.2,-659.7 152.3,-620.8 156.8,-617.4 161.8,-614.7 167,-612.3"/><polygon fill="#8a93a5" points="167.8,-614.7 173.4,-609.8 166,-610.1"/><a href="../proc/call_ode_res.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="598.1" y="-690.6" width="188.5" height="21.6"/><text x="742.6" y="-675.1" fill="white">call_ode_res</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M605.3,-690.6H698.5V-669H605.3A7.2,7.2 0 0 1 598.1,-676.2V-683.4A7.2,7.2 0 0 1 605.3,-690.6Z"/><text x="648.3" y="-675.1" fill="white">odepack_class</text></a><path d="M68.2,-766.2C83.4,-747.9 115.7,-713 152.3,-698.8 308.3,-638.4 509,-653 616.1,-667.4"/><polygon fill="#8a93a5" points="615.5,-669.8 622.8,-668.3 616.2,-664.9"/><a href="../proc/dvnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="663.5" y="-320.6" width="57.7" height="21.6"/><text x="692.4" y="-305.1">dvnorm</text></a><path d="M60.6,-766.1C65.7,-730.9 86.1,-625.8 152.3,-580.8 261.4,-506.7 324.9,-607.9 448.4,-561.8"/><a href="../proc/dstodi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="205.1" y="-493.6" width="54" height="21.6"/><text x="232.1" y="-478.1">dstodi</text></a><path d="M59.4,-766.1C60.8,-723.7 71.8,-577.2 152.3,-502.8 164.2,-491.8 181.2,-486.6 196.5,-484.3"/><polygon fill="#8a93a5" points="196.5,-486.8 203.2,-483.5 195.9,-481.9"/><a href="../proc/dstode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="205.1" y="-260.6" width="54" height="21.6"/><text x="232.1" y="-245.1">dstode</text></a><path d="M60.6,-766.2C67,-717.9 94.6,-529 152.3,-384.8 170.2,-340.1 201.1,-292.5 218.5,-267.5"/><polygon fill="#8a93a5" points="220.3,-269.2 222.3,-262 216.3,-266.3"/><a href="../proc/largest_error_component.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="152.3" y="-415.6" width="159.6" height="21.6"/><text x="232.1" y="-400.1">largest_error_component</text></a><path d="M60.7,-766.3C68.4,-712 103.6,-480.8 152.3,-429.8 155.9,-426 160.2,-422.8 164.7,-420"/><polygon fill="#8a93a5" points="165.7,-422.2 170.8,-416.8 163.4,-417.9"/><a href="../proc/stop_after_step.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="180.1" y="-1083.6" width="104" height="21.6"/><text x="232.1" y="-1068.1">stop_after_step</text></a><path d="M59.4,-789.5C60.8,-831.9 71.8,-978.4 152.3,-1052.8 157.9,-1058 164.7,-1061.9 171.9,-1064.8"/><polygon fill="#8a93a5" points="171,-1067.1 178.4,-1067.1 172.6,-1062.5"/><a href="../proc/dewset.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="421.6" y="-1084.6" width="55.6" height="21.6"/><text x="449.4" y="-1069.1">dewset</text></a><path d="M273.4,-1040.5C313.5,-1048.1 374.6,-1059.8 413,-1067.1"/><polygon fill="#8a93a5" points="412.5,-1069.5 419.8,-1068.4 413.4,-1064.6"/><a href="../proc/invert_ewt.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="412.6" y="-1044.6" width="73.6" height="21.6"/><text x="449.4" y="-1029.1">invert_ewt</text></a><path d="M273.4,-1033C310.5,-1033.2 365.5,-1033.4 403.9,-1033.6"/><polygon fill="#8a93a5" points="403.8,-1036 410.8,-1033.6 403.8,-1031.1"/><path d="M259.5,-959.6C296.7,-966.3 364.7,-978.6 408.2,-986.5"/><polygon fill="#8a93a5" points="407.7,-988.9 415.1,-987.8 408.6,-984.1"/><path d="M259.5,-953.9C276.2,-952 297.4,-947.1 311.9,-934.8 342.1,-909.4 317.2,-878.4 347.9,-853.8 365,-840.2 388.7,-835 408.8,-833.3"/><polygon fill="#8a93a5" points="408.9,-835.8 415.7,-832.9 408.5,-830.9"/><a href="../proc/dprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="422.4" y="-964.6" width="54" height="21.6"/><text x="449.4" y="-949.1">dprepi</text></a><path d="M259.5,-954.7C298.3,-954.5 370.6,-954.2 413.7,-954"/><polygon fill="#8a93a5" points="413.6,-956.4 420.6,-953.9 413.6,-951.5"/><a href="../proc/trim_iwk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="418.4" y="-924.6" width="62.1" height="21.6"/><text x="449.4" y="-909.1">trim_iwk</text></a><path d="M259.5,-949.8C297.1,-942.6 366.3,-929.4 409.7,-921.2"/><polygon fill="#8a93a5" points="410.1,-923.6 416.5,-919.9 409.2,-918.8"/><path d="M259.4,-917.6C275.5,-920.2 295.9,-925.3 311.9,-934.8 332.2,-946.9 327.4,-962.3 347.9,-973.8 366.3,-984.1 389.2,-989.2 408.5,-991.6"/><polygon fill="#8a93a5" points="408.1,-994 415.3,-992.4 408.6,-989.2"/><path d="M259.3,-909.8C275.3,-906 295.7,-899.6 311.9,-889.8 331.3,-878 328,-864.5 347.9,-853.8 366.5,-843.9 389.4,-838.8 408.7,-836.3"/><polygon fill="#8a93a5" points="408.8,-838.8 415.4,-835.5 408.2,-833.9"/><path d="M259.5,-914.7C297.1,-914.5 366.3,-914.2 409.7,-914"/><polygon fill="#8a93a5" points="409.5,-916.4 416.5,-913.9 409.5,-911.5"/><a href="../proc/dprep.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="422.4" y="-884.6" width="54" height="21.6"/><text x="449.4" y="-869.1">dprep</text></a><path d="M259.5,-909.8C298.4,-902.4 370.9,-888.6 413.9,-880.4"/><polygon fill="#8a93a5" points="414.2,-882.8 420.6,-879.1 413.3,-878"/><path d="M479,-762.6C522.8,-745.6 606.5,-712.9 654.7,-694.1"/><polygon fill="#8a93a5" points="655.4,-696.5 661,-691.6 653.6,-691.9"/><a href="../proc/call_lsodis_adda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="586.9" y="-764.6" width="210.9" height="21.6"/><text x="742.6" y="-749.1" fill="white">call_lsodis_adda</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M594.1,-764.6H687.3V-743H594.1A7.2,7.2 0 0 1 586.9,-750.2V-757.4A7.2,7.2 0 0 1 594.1,-764.6Z"/><text x="637.1" y="-749.1" fill="white">odepack_class</text></a><path d="M479.5,-771.4C504.3,-769.3 541.7,-766.2 578.3,-763.2"/><polygon fill="#8a93a5" points="578.2,-765.6 585,-762.6 577.8,-760.8"/><a href="../proc/cdrv.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="665.4" y="-844.6" width="54" height="21.6"/><text x="692.4" y="-829.1">cdrv</text></a><path d="M479.5,-783.2C507,-791.9 549.5,-804.8 586.9,-813.8 610,-819.4 636.2,-824.4 656.7,-828"/><polygon fill="#8a93a5" points="656.2,-830.4 663.5,-829.2 657.1,-825.6"/><path d="M269.4,-534C321.9,-549.3 416.2,-573.8 448.4,-561.8"/><path d="M450.4,-561.8C493.4,-545.8 513.7,-564.7 550.9,-537.8 626.8,-482.9 670.3,-373.1 685.3,-328.9"/><polygon fill="#8a93a5" points="687.6,-329.8 687.5,-322.4 682.9,-328.3"/><a href="../proc/dmnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="418.4" y="-495.6" width="62.1" height="21.6"/><text x="449.4" y="-480.1">dmnorm</text></a><path d="M285.5,-513.6C324,-506.8 375.4,-497.7 410.1,-491.6"/><polygon fill="#8a93a5" points="410.2,-494 416.6,-490.4 409.3,-489.2"/><a href="../proc/dintdy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="422.4" y="-1124.6" width="54" height="21.6"/><text x="449.4" y="-1109.1">dintdy</text></a><path d="M290,-1113.1C329.2,-1113.2 380.1,-1113.5 413.5,-1113.6"/><polygon fill="#8a93a5" points="413.5,-1116.1 420.5,-1113.7 413.5,-1111.2"/><path d="M450.4,-523.8C551.2,-527.2 643.1,-622.6 677.3,-662.5"/><polygon fill="#8a93a5" points="675.3,-663.9 681.7,-667.7 679,-660.8"/><path d="M259.5,-488.9C308.5,-500 411.8,-522.6 448.4,-523.8"/><path d="M450.4,-523.8C495.8,-525.3 512.6,-529.2 550.9,-504.8 620.6,-460.5 666.5,-368.1 683.7,-328.5"/><polygon fill="#8a93a5" points="685.9,-329.7 686.4,-322.3 681.4,-327.8"/><path d="M259.5,-483C297.1,-483.4 366.3,-484 409.7,-484.4"/><polygon fill="#8a93a5" points="409.4,-486.9 416.5,-484.5 409.5,-482"/><a href="../proc/dcfode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="422.4" y="-417.6" width="54" height="21.6"/><text x="449.4" y="-402.1">dcfode</text></a><path d="M259.5,-473.5C298.4,-459.7 371.2,-434 414.2,-418.9"/><polygon fill="#8a93a5" points="414.9,-421.2 420.7,-416.6 413.3,-416.6"/><path d="M259.4,-249.9C323.4,-250 490.1,-250.4 596.7,-250.6"/><polygon fill="#8a93a5" points="596.3,-253 603.4,-250.6 596.4,-248.1"/><path d="M248.9,-261C270.2,-275.4 309.8,-299.5 347.9,-308.8 457.2,-335.4 591.8,-323.4 655.1,-315.2"/><polygon fill="#8a93a5" points="655.1,-317.6 661.7,-314.3 654.5,-312.8"/><path d="M239.3,-260.8C258.9,-295.2 319.6,-399.9 347.9,-426.8 367.1,-445 393,-459.8 413.7,-469.9"/><polygon fill="#8a93a5" points="412.7,-472.1 420,-472.9 414.8,-467.6"/><path d="M238.9,-260.9C253.3,-287.4 293.7,-354.7 347.9,-386.8 367.8,-398.5 393.2,-403.5 413.6,-405.6"/><polygon fill="#8a93a5" points="413.3,-408 420.4,-406.2 413.7,-403.1"/><a href="../proc/call_lsodkr_jac.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="349.4" y="-23.6" width="200.1" height="21.6"/><text x="499.6" y="-8.1" fill="white">call_lsodkr_jac</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M356.6,-23.6H449.8V-2H356.6A7.2,7.2 0 0 1 349.4,-9.2V-16.4A7.2,7.2 0 0 1 356.6,-23.6Z"/><text x="399.6" y="-8.1" fill="white">odepack_class</text></a><path d="M235.6,-239C244.5,-203.9 277.1,-92.7 347.9,-37.8 353.3,-33.6 359.4,-30.1 365.7,-27.2"/><polygon fill="#8a93a5" points="366.4,-29.6 371.9,-24.6 364.5,-25"/><a href="../proc/call_lsodpk_jac.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="347.9" y="-377.6" width="203" height="21.6"/><text x="499.6" y="-362.1" fill="white">call_lsodpk_jac</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M355.1,-377.6H448.3V-356H355.1A7.2,7.2 0 0 1 347.9,-363.2V-370.4A7.2,7.2 0 0 1 355.1,-377.6Z"/><text x="398.1" y="-362.1" fill="white">odepack_class</text></a><path d="M243.7,-261C262.7,-280.4 304.7,-320.4 347.9,-341.8 357.1,-346.3 367.1,-350.1 377.2,-353.2"/><polygon fill="#8a93a5" points="376.4,-355.5 383.8,-355.1 377.8,-350.8"/><a href="../proc/dscal.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="665.4" y="-61.6" width="54" height="21.6"/><text x="692.4" y="-46.1">dscal</text></a><path d="M236.3,-238.8C246.3,-206.2 280.7,-110.1 347.9,-70.8 399.5,-40.6 580.2,-45.4 656.7,-48.9"/><polygon fill="#8a93a5" points="656.4,-51.4 663.5,-49.3 656.7,-46.5"/><a href="../proc/dspigmr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="419.1" y="-141.6" width="60.6" height="21.6"/><text x="449.4" y="-126.1">dspigmr</text></a><path d="M242.3,-238.8C260.2,-218 302.3,-173.1 347.9,-150.8 367.4,-141.3 391.2,-136.3 410.7,-133.7"/><polygon fill="#8a93a5" points="410.8,-136.1 417.5,-132.9 410.3,-131.3"/><a href="../proc/dpcg.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="422.4" y="-181.6" width="54" height="21.6"/><text x="449.4" y="-166.1">dpcg</text></a><path d="M251.1,-238.5C273.1,-225.2 312,-203.3 347.9,-190.8 369.3,-183.4 394.2,-178.4 413.9,-175.2"/><polygon fill="#8a93a5" points="414.2,-177.7 420.8,-174.2 413.5,-172.8"/><a href="../proc/dpcgs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="422.4" y="-221.6" width="54" height="21.6"/><text x="449.4" y="-206.1">dpcgs</text></a><path d="M259.5,-245C298.4,-238 370.9,-224.8 413.9,-217"/><polygon fill="#8a93a5" points="414.2,-219.5 420.6,-215.8 413.3,-214.7"/><a href="../proc/dusol.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="422.4" y="-299.6" width="54" height="21.6"/><text x="449.4" y="-284.1">dusol</text></a><path d="M259.5,-254.6C298.4,-261.6 370.9,-274.8 413.9,-282.6"/><polygon fill="#8a93a5" points="413.3,-284.9 420.6,-283.8 414.2,-280.1"/><a href="../proc/dspiom.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="421.3" y="-101.6" width="56.3" height="21.6"/><text x="449.4" y="-86.1">dspiom</text></a><path d="M238.8,-238.6C253.1,-211.7 293.4,-143.4 347.9,-110.8 367.4,-99.1 392.5,-94.1 412.7,-92.1"/><polygon fill="#8a93a5" points="412.8,-94.5 419.5,-91.5 412.4,-89.6"/><path d="M284.4,-1082.6C324.5,-1090.2 379.1,-1100.6 414,-1107.3"/><polygon fill="#8a93a5" points="413.2,-1109.6 420.5,-1108.5 414.1,-1104.8"/><path d="M476.9,-956.1C499.7,-956.6 531.8,-953.2 550.9,-933.8 614.2,-869.4 533.3,-806.5 586.9,-733.8 600.7,-715.2 622.7,-702.4 643.1,-694"/><polygon fill="#8a93a5" points="643.7,-696.4 649.4,-691.6 641.9,-691.9"/><path d="M476.7,-955.9C499.3,-956.2 531.4,-952.8 550.9,-933.8 603.1,-882.9 534.5,-824.5 586.9,-773.8 588.5,-772.3 590.1,-770.9 591.8,-769.5"/><polygon fill="#8a93a5" points="593.1,-771.7 597.5,-765.7 590.3,-767.6"/><path d="M476.7,-954.9C498.7,-954.5 529.9,-950.5 550.9,-933.8 581.4,-909.5 556.3,-878 586.9,-853.8 606.5,-838.3 634.5,-833.6 656.5,-832.6"/><polygon fill="#8a93a5" points="656.6,-835.1 663.5,-832.4 656.4,-830.2"/><a href="../proc/call_lsodis_jac.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="593" y="-1044.6" width="198.6" height="21.6"/><text x="742.6" y="-1029.1" fill="white">call_lsodis_jac</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M600.2,-1044.6H693.4V-1023H600.2A7.2,7.2 0 0 1 593,-1030.2V-1037.4A7.2,7.2 0 0 1 600.2,-1044.6Z"/><text x="643.2" y="-1029.1" fill="white">odepack_class</text></a><path d="M476.8,-954.5C498,-956.1 528,-960.8 550.9,-973.8 571.7,-985.6 566.1,-1002 586.9,-1013.8 590.8,-1016 594.8,-1017.9 599,-1019.7"/><polygon fill="#8a93a5" points="597.9,-1021.8 605.3,-1022 599.6,-1017.3"/><a href="../proc/jgroup.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="665.4" y="-884.6" width="54" height="21.6"/><text x="692.4" y="-869.1">jgroup</text></a><path d="M476.8,-953.1C498,-951.5 528,-946.8 550.9,-933.8 571.7,-922 566.1,-905.6 586.9,-893.8 608.1,-881.8 635.2,-876.9 656.4,-874.9"/><polygon fill="#8a93a5" points="656.6,-877.4 663.4,-874.4 656.2,-872.5"/><a href="../proc/cntnzu.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="665.4" y="-1004.6" width="54" height="21.6"/><text x="692.4" y="-989.1">cntnzu</text></a><path d="M476.7,-958.2C520.4,-965.4 608.1,-980 656.8,-988.1"/><polygon fill="#8a93a5" points="656.3,-990.5 663.6,-989.2 657.1,-985.6"/><a href="../proc/odrv.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="665.4" y="-964.6" width="54" height="21.6"/><text x="692.4" y="-949.1">odrv</text></a><path d="M476.7,-953.8C520.4,-953.8 608.1,-953.8 656.8,-953.8"/><polygon fill="#8a93a5" points="656.6,-956.3 663.6,-953.8 656.6,-951.4"/><a href="../proc/adjlr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="665.4" y="-924.6" width="54" height="21.6"/><text x="692.4" y="-909.1">adjlr</text></a><path d="M476.7,-949.4C520.4,-942.2 608.1,-927.6 656.8,-919.5"/><polygon fill="#8a93a5" points="657.1,-922 663.6,-918.4 656.3,-917.1"/><path d="M476.5,-876.6C499.7,-877.5 532.7,-874.5 550.9,-853.8 633.6,-759.3 512,-390.6 586.9,-289.8 595.1,-278.8 606.8,-270.8 619.4,-265.2"/><polygon fill="#8a93a5" points="620,-267.6 625.5,-262.6 618.1,-263"/><path d="M476.7,-869.4C520.4,-862.2 608.1,-847.6 656.8,-839.5"/><polygon fill="#8a93a5" points="657.1,-842 663.6,-838.4 656.3,-837.1"/><path d="M476.7,-873.8C520.4,-873.8 608.1,-873.8 656.8,-873.8"/><polygon fill="#8a93a5" points="656.6,-876.3 663.6,-873.8 656.6,-871.4"/><path d="M476.7,-872.7C498.7,-873.1 529.9,-877.1 550.9,-893.8 581.4,-918.1 556.3,-949.6 586.9,-973.8 606.5,-989.3 634.5,-994 656.5,-995"/><polygon fill="#8a93a5" points="656.4,-997.4 663.5,-995.2 656.6,-992.5"/><path d="M476.8,-874.5C498,-876.1 528,-880.8 550.9,-893.8 571.7,-905.6 566.1,-922 586.9,-933.8 608.1,-945.8 635.2,-950.7 656.4,-952.7"/><polygon fill="#8a93a5" points="656.2,-955.1 663.4,-953.2 656.6,-950.2"/><path d="M476.7,-878.2C520.4,-885.4 608.1,-900 656.8,-908.1"/><polygon fill="#8a93a5" points="656.3,-910.5 663.6,-909.2 657.1,-905.6"/><a href="../proc/call_lsodes_jac.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="590.9" y="-804.6" width="203" height="21.6"/><text x="742.6" y="-789.1" fill="white">call_lsodes_jac</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M598.1,-804.6H691.3V-783H598.1A7.2,7.2 0 0 1 590.9,-790.2V-797.4A7.2,7.2 0 0 1 598.1,-804.6Z"/><text x="641.1" y="-789.1" fill="white">odepack_class</text></a><path d="M476.8,-873.1C498,-871.5 528,-866.8 550.9,-853.8 571.7,-842 566.1,-825.6 586.9,-813.8 590.8,-811.6 594.8,-809.7 599,-807.9"/><polygon fill="#8a93a5" points="599.6,-810.3 605.3,-805.6 597.9,-805.8"/><a href="../proc/nsfc.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="833.8" y="-844.6" width="54" height="21.6"/><text x="860.8" y="-829.1">nsfc</text></a><path d="M719.7,-833.8C748.2,-833.8 793.7,-833.8 825.1,-833.8"/><polygon fill="#8a93a5" points="825,-836.3 832,-833.8 825,-831.4"/><path d="M476.7,-1118C509.2,-1123.3 566.2,-1132.5 613.3,-1140.2"/><polygon fill="#8a93a5" points="612.8,-1142.6 620.1,-1141.3 613.6,-1137.7"/><path d="M480.2,-129.8C502,-130.6 531,-135 550.9,-150.8 581.4,-175.1 556.3,-206.6 586.9,-230.8 590.1,-233.3 593.6,-235.6 597.2,-237.6"/><polygon fill="#8a93a5" points="596.1,-239.8 603.5,-240.7 598.3,-235.4"/><path d="M479.8,-129.8C500.8,-128 529.1,-123.2 550.9,-110.8 571.7,-99 566.1,-82.6 586.9,-70.8 608.1,-58.8 635.2,-53.9 656.4,-51.9"/><polygon fill="#8a93a5" points="656.6,-54.4 663.4,-51.4 656.2,-49.5"/><a href="../proc/dnrm2.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="662" y="-101.6" width="60.6" height="21.6"/><text x="692.4" y="-86.1">DNRM2</text></a><path d="M480,-125.9C523.6,-118.7 605.2,-105.1 653.3,-97.1"/><polygon fill="#8a93a5" points="653.6,-99.6 660.1,-96 652.8,-94.7"/><a href="../proc/call_krylov_psol.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="589.1" y="-221.6" width="206.6" height="21.6"/><text x="742.6" y="-206.1" fill="white">call_krylov_psol</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M596.3,-221.6H689.5V-200H596.3A7.2,7.2 0 0 1 589.1,-207.2V-214.4A7.2,7.2 0 0 1 596.3,-221.6Z"/><text x="639.3" y="-206.1" fill="white">odepack_class</text></a><path d="M479.8,-131.8C500.8,-133.6 529.1,-138.4 550.9,-150.8 571.7,-162.6 566.1,-179 586.9,-190.8 590.8,-193 594.8,-194.9 599,-196.7"/><polygon fill="#8a93a5" points="597.9,-198.8 605.3,-199 599.6,-194.3"/><a href="../proc/ddot.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="665.4" y="-141.6" width="54" height="21.6"/><text x="692.4" y="-126.1">ddot</text></a><path d="M480,-130.8C524.6,-130.8 608.9,-130.8 656.5,-130.8"/><polygon fill="#8a93a5" points="656.4,-133.3 663.4,-130.8 656.4,-128.4"/><a href="../proc/daxpy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="665.4" y="-181.6" width="54" height="21.6"/><text x="692.4" y="-166.1">daxpy</text></a><path d="M480,-135.7C524.6,-143.1 609.3,-157.2 656.8,-165.1"/><polygon fill="#8a93a5" points="656.1,-167.4 663.4,-166.2 656.9,-162.6"/><path d="M476.8,-171.5C498,-173.1 528,-177.8 550.9,-190.8 571.7,-202.6 566.1,-219 586.9,-230.8 590.8,-233 594.8,-234.9 599,-236.7"/><polygon fill="#8a93a5" points="597.9,-238.8 605.3,-239 599.6,-234.3"/><path d="M476.7,-169.7C498.7,-170.1 529.9,-174.1 550.9,-190.8 581.4,-215.1 558.4,-244.1 586.9,-270.8 605.7,-288.4 633.2,-298.2 655.2,-303.6"/><polygon fill="#8a93a5" points="654.5,-306 661.9,-305.2 655.6,-301.2"/><path d="M476.7,-175.2C509.7,-180.6 567.8,-190.3 615.3,-198.2"/><polygon fill="#8a93a5" points="614.6,-200.5 621.9,-199.3 615.4,-195.7"/><path d="M476.7,-166.4C520.4,-159.2 608.1,-144.6 656.8,-136.5"/><polygon fill="#8a93a5" points="657.1,-139 663.6,-135.4 656.3,-134.1"/><path d="M476.7,-170.8C520.4,-170.8 608.1,-170.8 656.8,-170.8"/><polygon fill="#8a93a5" points="656.6,-173.3 663.6,-170.8 656.6,-168.4"/><path d="M476.7,-215.2C509.7,-220.6 567.8,-230.3 615.3,-238.2"/><polygon fill="#8a93a5" points="614.6,-240.5 621.9,-239.3 615.4,-235.7"/><path d="M474.9,-222.1C502.1,-234.5 547.3,-254.7 586.9,-270.8 609.5,-280 635.2,-289.6 655.5,-297"/><polygon fill="#8a93a5" points="654.4,-299.2 661.8,-299.3 656.1,-294.6"/><path d="M476.7,-210.8C501.9,-210.8 541.9,-210.8 580.6,-210.8"/><polygon fill="#8a93a5" points="580.3,-213.3 587.3,-210.8 580.3,-208.4"/><path d="M476.7,-206.4C520.4,-199.2 608.1,-184.6 656.8,-176.5"/><polygon fill="#8a93a5" points="657.1,-179 663.6,-175.4 656.3,-174.1"/><path d="M476.7,-291.1C519.8,-294.8 605.8,-302.3 654.9,-306.6"/><polygon fill="#8a93a5" points="654.6,-309.1 661.8,-307.2 655,-304.2"/><path d="M472.6,-277.6C499.1,-264.7 545.3,-243.5 586.9,-230.8 595.3,-228.2 604.3,-225.9 613.2,-223.9"/><polygon fill="#8a93a5" points="613.7,-226.3 620,-222.4 612.6,-221.5"/><path d="M477.7,-89C500,-89.1 531.2,-92.9 550.9,-110.8 592.1,-148.3 545.6,-193.5 586.9,-230.8 590.2,-233.7 593.7,-236.3 597.5,-238.5"/><polygon fill="#8a93a5" points="596.3,-240.7 603.6,-241.8 598.5,-236.3"/><path d="M478.1,-86.2C522.2,-78.9 608.7,-64.5 656.9,-56.5"/><polygon fill="#8a93a5" points="657.1,-59 663.6,-55.4 656.3,-54.1"/><path d="M478.1,-90.8C521.2,-90.8 604.6,-90.8 653.4,-90.8"/><polygon fill="#8a93a5" points="653.3,-93.3 660.3,-90.8 653.3,-88.4"/><path d="M478,-89.7C499.9,-90.3 530.3,-94.4 550.9,-110.8 581.4,-135.1 556.3,-166.6 586.9,-190.8 589.1,-192.5 591.3,-194.1 593.7,-195.6"/><polygon fill="#8a93a5" points="592.4,-197.6 599.7,-198.9 594.7,-193.3"/><path d="M478.1,-95.4C522.2,-102.7 608.7,-117.1 656.9,-125.1"/><polygon fill="#8a93a5" points="656.3,-127.5 663.6,-126.2 657.1,-122.6"/><path d="M478.1,-91.6C499.2,-93.3 528.5,-98 550.9,-110.8 571.7,-122.6 566.1,-139 586.9,-150.8 608.1,-162.8 635.2,-167.7 656.4,-169.7"/><polygon fill="#8a93a5" points="656.2,-172.1 663.4,-170.2 656.6,-167.2"/><a href="../proc/idamax.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="664.2" y="-21.6" width="56.3" height="21.6"/><text x="692.4" y="-6.1">idamax</text></a><path d="M471.6,-79.7C497.9,-66.3 544.6,-44 586.9,-30.8 609.3,-23.8 635.1,-18.9 655.5,-15.6"/><polygon fill="#8a93a5" points="655.8,-18 662.4,-14.6 655.1,-13.2"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dlsodes.html">dlsodes</a></li><li><a href="../proc/dlsodis.html">dlsodis</a></li></ul>
+<div class="graph"><svg width="557pt" height="70pt"
+ viewBox="0 0 557 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="116.3" height="21.6"/><text x="58.1" y="-26.1">dlsodes_common</text></a><a href="../proc/dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="152.3" y="-61.6" width="59.2" height="21.6"/><text x="181.9" y="-46.1">dlsodes</text></a><path d="M152,-46.1C143.9,-44.7 134.6,-43.2 125.3,-41.7"/><polygon fill="#8a93a5" points="125.8,-39.3 118.5,-40.5 125,-44.1"/><a href="../proc/dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="154.5" y="-21.6" width="54.9" height="21.6"/><text x="181.9" y="-6.1">dlsodis</text></a><path d="M154.2,-15.2C145.6,-16.6 135.6,-18.2 125.4,-19.9"/><polygon fill="#8a93a5" points="125.2,-17.5 118.7,-21 126,-22.3"/><a href="../proc/solver_dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="247.5" y="-61.6" width="206.6" height="21.6"/><text x="403.5" y="-46.1" fill="white">solver_dlsodes</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M254.7,-61.6H353V-40H254.7A7.2,7.2 0 0 1 247.5,-47.2V-54.4A7.2,7.2 0 0 1 254.7,-61.6Z"/><text x="300.2" y="-46.1" fill="white">odepack_solver</text></a><path d="M247.4,-50.8C237.8,-50.8 228.5,-50.8 220.2,-50.8"/><polygon fill="#8a93a5" points="220.3,-48.4 213.3,-50.8 220.3,-53.3"/><a href="../proc/solver_dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="249.7" y="-21.6" width="202.2" height="21.6"/><text x="403.5" y="-6.1" fill="white">solver_dlsodis</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M256.9,-21.6H355.1V0H256.9A7.2,7.2 0 0 1 249.7,-7.2V-14.4A7.2,7.2 0 0 1 256.9,-21.6Z"/><text x="302.4" y="-6.1" fill="white">odepack_solver</text></a><path d="M249.3,-10.8C238.1,-10.8 227.3,-10.8 217.9,-10.8"/><polygon fill="#8a93a5" points="218,-8.4 211,-10.8 218,-13.3"/><a href="../proc/dlsodes~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="490.1" y="-61.6" width="59.2" height="21.6"/><text x="519.7" y="-46.1">dlsodes</text></a><path d="M489.6,-50.8C481.6,-50.8 472.4,-50.8 462.6,-50.8"/><polygon fill="#8a93a5" points="462.8,-48.4 455.8,-50.8 462.8,-53.3"/><a href="../proc/dlsodis~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="492.2" y="-21.6" width="54.9" height="21.6"/><text x="519.7" y="-6.1">dlsodis</text></a><path d="M491.9,-10.8C482.8,-10.8 472.1,-10.8 460.7,-10.8"/><polygon fill="#8a93a5" points="460.7,-8.4 453.7,-10.8 460.7,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dlsodes_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf,variant)
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me  <span class="d">!! the solver state</span>
+    <span class="k">integer</span>, <span class="k">dimension</span>(*)               :: Neq <span class="d">!! the number of equations, in NEQ(1); NEQ(2),... may hold other</span>
+                                               <span class="d">!! integer data for the user routines</span>
+    <span class="k">real</span>(wp), <span class="k">dimension</span>(*) :: Y   <span class="d">!! on input (ISTATE = 0 or 1), the initial values of y(t) at t = T; on</span>
+                                  <span class="d">!! output, the values at the new T</span>
+    <span class="k">real</span>(wp), <span class="k">dimension</span>(*) :: Ydoti   <span class="d">!! DLSODIS only: the initial value of dy/dt (ISTATE = 1), and work</span>
+                                      <span class="d">!! space, of length NEQ (a placeholder for DLSODES)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: T   <span class="d">!! on input, the value of the independent variable; on output, the</span>
+                                   <span class="d">!! current value of t (normally TOUT)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Tout <span class="d">!! the next value of t at which output is desired</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)  :: Itol <span class="d">!! the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL</span>
+                                 <span class="d">!! an array (2), RTOL an array (3), or both arrays (4)</span>
+    <span class="k">real</span>(wp), <span class="k">dimension</span>(*), <span class="k">intent</span>(in) :: Rtol  <span class="d">!! the relative tolerance (an array of length NEQ if ITOL = 3 or 4)</span>
+    <span class="k">real</span>(wp), <span class="k">dimension</span>(*), <span class="k">intent</span>(in) :: Atol  <span class="d">!! the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)                :: Itask <span class="d">!! the task: 1 for normal computation of output values of y at</span>
+                                                <span class="d">!! t = TOUT; 2 to 5 for the other options (see the drivers)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(inout)                  :: Istate <span class="d">!! the state of the calculation, as described in the drivers</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)                     :: Iopt   <span class="d">!! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)                     :: Lrw    <span class="d">!! the declared length of RWORK</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout), <span class="k">dimension</span>(Lrw) :: Rwork  <span class="d">!! the real work array, with the optional inputs and outputs</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)                     :: Liw    <span class="d">!! the declared length of IWORK</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(inout), <span class="k">dimension</span>(Liw)  :: Iwork  <span class="d">!! the integer work array, with the optional inputs (and the</span>
+                                                      <span class="d">!! sparsity structure, if given) and outputs</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Mf      <span class="d">!! the method flag, 100*MOSS + 10*METH + MITER (see the drivers)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: variant <span class="d">!! the driver: `VARIANT_DLSODES` or `VARIANT_DLSODIS`</span>
+
+    <span class="k">logical</span>              :: first_step  <span class="d">!! the first step of the problem (ISTATE = 0 or 1)</span>
+    <span class="k">logical</span>              :: <span class="k">implicit</span>    <span class="d">!! DLSODIS: the implicit form A dy/dt = g(t,y)</span>
+    <span class="k">logical</span>              :: ia_ja_given <span class="d">!! IA and JA are given in IWORK</span>
+    <span class="k">character</span>(<span class="k">len</span>=<span class="n">9</span>)     :: pfx         <span class="d">!! the start of the messages: the driver's name</span>
+    <span class="k">real</span>(wp)             :: ewti, h0, hmax, tolbad, tcrit, tolsf, tp
+    <span class="k">integer</span>              :: i, ier, igo, imax, imul, imxer, ipflag, ipgo, irem, ires, istate_min, j, kgo, leniw, &amp;
+                          &amp; lenrw, lenyht, lf0, lia, lic, lja, ljc, lrtem, lwtem, lyd0, lyhd, lyhn, mf1, ncolm
+    <span class="k">logical</span>              :: h_cut <span class="d">!! H was cut so as not to pass TCRIT</span>
+    <span class="k">logical</span>              :: ihit
+    <span class="k">integer</span>, <span class="k">parameter</span>   :: mxhnl0 = <span class="n">10</span>, mxstp0 = <span class="n">500</span> <span class="d">!! default MXHNIL, MXSTEP</span>
+    <span class="k">integer</span>, <span class="k">parameter</span>   :: mord(<span class="n">2</span>) = [<span class="n">12</span>, <span class="n">5</span>]         <span class="d">!! default maximum orders (Adams, BDF)</span>
+    <span class="k">character</span>(<span class="n">60</span>)        :: msg
+    <span class="k">integer</span>, <span class="k">allocatable</span> :: iwm(:)   <span class="d">!! the integer work space of the sparse solvers</span>
+    <span class="c">!</span>
+    <span class="c">! -----------------------------------------------------------------------</span>
+    <span class="c">!  The following two internal Common blocks contain</span>
+    <span class="c">!  (a) variables which are local to any subroutine but whose values must</span>
+    <span class="c">!      be preserved between calls to the routine ("own" variables), and</span>
+    <span class="c">!  (b) variables which are communicated between subroutines.</span>
+    <span class="c">!  The block DLS001 is declared in subroutines DLSODES, DIPREP, DPREP,</span>
+    <span class="c">!  DINTDY, DSTODE, DPRJS, and DSOLSS.</span>
+    <span class="c">!  The block DLSS01 is declared in subroutines DLSODES, DIPREP, DPREP,</span>
+    <span class="c">!  DPRJS, and DSOLSS.</span>
+    <span class="c">!  Groups of variables are replaced by dummy arrays in the Common</span>
+    <span class="c">!  declarations in routines where those variables are not used.</span>
+    <span class="c">! -----------------------------------------------------------------------</span>
+
+    <span class="c">! -----------------------------------------------------------------------</span>
+    <span class="c">!  LENRAT, the ratio of the wordlength for a real number to that for an</span>
+    <span class="c">!  integer (1 for single precision, 2 for double, 4 for quadruple), is</span>
+    <span class="c">!  set in odepack_kinds from the real kind.</span>
+    <span class="c">! -----------------------------------------------------------------------</span>
+    <span class="k">implicit</span> = variant==VARIANT_DLSODIS
+    <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+        pfx = <span class="s">'DLSODIS- '</span>
+        istate_min = <span class="n">0</span>
+    <span class="k">else</span>
+        pfx = <span class="s">'DLSODES- '</span>
+        istate_min = <span class="n">1</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="c">! -----------------------------------------------------------------------</span>
+    <span class="c">!  Block A.</span>
+    <span class="c">!  This code block is executed on every call.</span>
+    <span class="c">!  It tests ISTATE and ITASK for legality and branches appropriately.</span>
+    <span class="c">!  If ISTATE .gt. 1 but the flag INIT shows that initialization has</span>
+    <span class="c">!  not yet been done, an error return occurs.</span>
+    <span class="c">!  If ISTATE = 1 (DLSODIS: 0 or 1) and TOUT = T, return immediately.</span>
+    <span class="c">! -----------------------------------------------------------------------</span>
+    ihit = <span class="k">.false.</span>
+    first_step = <span class="k">.false.</span>
+    <span class="k">if</span> ( Istate&lt;istate_min <span class="k">.or.</span> Istate&gt;<span class="n">3</span> ) <span class="k">then</span>
+        <span class="c">! -----------------------------------------------------------------------</span>
+        <span class="c">!  Block I.</span>
+        <span class="c">!  The following block handles all error returns due to illegal input</span>
+        <span class="c">!  (ISTATE = -3), as detected before calling the core integrator.</span>
+        <span class="c">!  First the error message routine is called.  If the illegal input</span>
+        <span class="c">!  is a negative ISTATE, the run is aborted (apparent infinite loop).</span>
+        <span class="c">! -----------------------------------------------------------------------</span>
+        msg = pfx//<span class="s">'ISTATE (=I1) illegal.'</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">1</span>,<span class="n">0</span>,<span class="n">1</span>,Istate,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        <span class="k">if</span> ( Istate&gt;=<span class="n">0</span> ) <span class="k">then</span>
+            <span class="k">call</span> illegal_input()
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="c">!</span>
+        msg = pfx//<span class="s">'Run aborted.. apparent infinite loop.    '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">303</span>,<span class="n">2</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        <span class="k">return</span>
+    <span class="k">else</span>
+        <span class="k">if</span> ( Itask&lt;<span class="n">1</span> <span class="k">.or.</span> Itask&gt;<span class="n">5</span> ) <span class="k">then</span>
+            msg = pfx//<span class="s">'ITASK (=I1) illegal. '</span>
+            <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">2</span>,<span class="n">0</span>,<span class="n">1</span>,Itask,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+            <span class="k">call</span> illegal_input()
+            <span class="k">return</span>
+        <span class="k">else</span>
+            <span class="k">if</span> ( Istate&lt;=<span class="n">1</span> ) <span class="k">then</span>
+                me%dls1%init = <span class="n">0</span>
+                <span class="k">if</span> ( Tout==T ) <span class="k">return</span>
+            <span class="k">elseif</span> ( me%dls1%init==<span class="n">0</span> ) <span class="k">then</span>
+                <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                    msg = <span class="s">'DLSODIS-ISTATE .gt. 1 but DLSODIS not initialized.'</span>
+                <span class="k">else</span>
+                    msg = <span class="s">'DLSODES- ISTATE.gt.1 but DLSODES not initialized. '</span>
+                <span class="k">end</span> <span class="k">if</span>
+                <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">3</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                <span class="k">call</span> illegal_input()
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="k">if</span> ( Istate/=<span class="n">2</span> ) <span class="k">then</span>   <span class="c">! (ISTATE = 2: skip to the stop conditions, Block D)</span>
+                <span class="c">! -----------------------------------------------------------------------</span>
+                <span class="c">!  Block B.</span>
+                <span class="c">!  The next code block is executed for the initial call (ISTATE = 1,</span>
+                <span class="c">!  or 0 or 1 in DLSODIS), or for a continuation call with parameter</span>
+                <span class="c">!  changes (ISTATE = 3).</span>
+                <span class="c">!  It contains checking of all inputs and various initializations.</span>
+                <span class="c">!  If ISTATE = 0 or 1, the final setting of work space pointers, the matrix</span>
+                <span class="c">!  preprocessing, and other initializations are done in Block C.</span>
+                <span class="c">!</span>
+                <span class="c">!  First check legality of the non-optional inputs NEQ, ITOL, IOPT,</span>
+                <span class="c">!  and MF.</span>
+                <span class="c">! -----------------------------------------------------------------------</span>
+                <span class="k">if</span> ( Neq(<span class="n">1</span>)&lt;=<span class="n">0</span> ) <span class="k">then</span>
+                    msg = pfx//<span class="s">'NEQ (=I1) .lt. 1     '</span>
+                    <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">4</span>,<span class="n">0</span>,<span class="n">1</span>,Neq(<span class="n">1</span>),<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                    <span class="k">call</span> illegal_input()
+                    <span class="k">return</span>
+                <span class="k">else</span>
+                    <span class="k">if</span> ( Istate&gt;<span class="n">1</span> ) <span class="k">then</span>
+                        <span class="k">if</span> ( Neq(<span class="n">1</span>)&gt;me%dls1%n ) <span class="k">then</span>
+                            msg = pfx//<span class="s">'ISTATE = 3 and NEQ increased (I1 to I2). '</span>
+                            <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">5</span>,<span class="n">0</span>,<span class="n">2</span>,me%dls1%n,Neq(<span class="n">1</span>),<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                            <span class="k">call</span> illegal_input()
+                            <span class="k">return</span>
+                        <span class="k">end</span> <span class="k">if</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                    me%dls1%n = Neq(<span class="n">1</span>)
+                    <span class="k">if</span> ( Itol&lt;<span class="n">1</span> <span class="k">.or.</span> Itol&gt;<span class="n">4</span> ) <span class="k">then</span>
+                        msg = pfx//<span class="s">'ITOL (=I1) illegal.  '</span>
+                        <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">6</span>,<span class="n">0</span>,<span class="n">1</span>,Itol,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                        <span class="k">call</span> illegal_input()
+                        <span class="k">return</span>
+                    <span class="k">elseif</span> ( Iopt&lt;<span class="n">0</span> <span class="k">.or.</span> Iopt&gt;<span class="n">1</span> ) <span class="k">then</span>
+                        msg = pfx//<span class="s">'IOPT (=I1) illegal.  '</span>
+                        <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">7</span>,<span class="n">0</span>,<span class="n">1</span>,Iopt,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                        <span class="k">call</span> illegal_input()
+                        <span class="k">return</span>
+                    <span class="k">else</span>
+                        me%dlss%moss = Mf/<span class="n">100</span>
+                        mf1 = Mf - <span class="n">100</span>*me%dlss%moss
+                        me%dls1%meth = mf1/<span class="n">10</span>
+                        me%dls1%miter = mf1 - <span class="n">10</span>*me%dls1%meth
+                        <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                            <span class="k">if</span> ( me%dlss%moss&lt;<span class="n">0</span> <span class="k">.or.</span> me%dlss%moss&gt;<span class="n">4</span> ) <span class="k">then</span>
+                                <span class="k">call</span> mf_illegal()
+                                <span class="k">return</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">if</span> ( me%dls1%miter==<span class="n">2</span> <span class="k">.and.</span> me%dlss%moss==<span class="n">1</span> ) me%dlss%moss = me%dlss%moss + <span class="n">1</span>
+                            <span class="k">if</span> ( me%dls1%miter==<span class="n">2</span> <span class="k">.and.</span> me%dlss%moss==<span class="n">3</span> ) me%dlss%moss = me%dlss%moss + <span class="n">1</span>
+                            <span class="k">if</span> ( me%dls1%miter==<span class="n">1</span> <span class="k">.and.</span> me%dlss%moss==<span class="n">2</span> ) me%dlss%moss = me%dlss%moss - <span class="n">1</span>
+                            <span class="k">if</span> ( me%dls1%miter==<span class="n">1</span> <span class="k">.and.</span> me%dlss%moss==<span class="n">4</span> ) me%dlss%moss = me%dlss%moss - <span class="n">1</span>
+                        <span class="k">else</span>
+                            <span class="k">if</span> ( me%dlss%moss&lt;<span class="n">0</span> <span class="k">.or.</span> me%dlss%moss&gt;<span class="n">2</span> ) <span class="k">then</span>
+                                <span class="k">call</span> mf_illegal()
+                                <span class="k">return</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                        <span class="k">end</span> <span class="k">if</span>
+                        <span class="k">if</span> ( me%dls1%meth&lt;<span class="n">1</span> <span class="k">.or.</span> me%dls1%meth&gt;<span class="n">2</span> ) <span class="k">then</span>
+                            <span class="k">call</span> mf_illegal()
+                            <span class="k">return</span>
+                        <span class="k">end</span> <span class="k">if</span>
+                        <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                            <span class="k">if</span> ( me%dls1%miter&lt;<span class="n">1</span> <span class="k">.or.</span> me%dls1%miter&gt;<span class="n">2</span> ) <span class="k">then</span>
+                                <span class="k">call</span> mf_illegal()
+                                <span class="k">return</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                        <span class="k">else</span>
+                            <span class="k">if</span> ( me%dls1%miter&lt;<span class="n">0</span> <span class="k">.or.</span> me%dls1%miter&gt;<span class="n">3</span> ) <span class="k">then</span>
+                                <span class="k">call</span> mf_illegal()
+                                <span class="k">return</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">if</span> ( me%dls1%miter==<span class="n">0</span> <span class="k">.or.</span> me%dls1%miter==<span class="n">3</span> ) me%dlss%moss = <span class="n">0</span>
+                        <span class="k">end</span> <span class="k">if</span>
+                        <span class="c">!  Next process and check the optional inputs. --------------------------</span>
+                        <span class="k">if</span> ( Iopt==<span class="n">1</span> ) <span class="k">then</span>
+                            me%dls1%maxord = Iwork(<span class="n">5</span>)
+                            <span class="k">if</span> ( me%dls1%maxord&lt;<span class="n">0</span> ) <span class="k">then</span>
+                                msg = pfx//<span class="s">'MAXORD (=I1) .lt. 0  '</span>
+                                <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">11</span>,<span class="n">0</span>,<span class="n">1</span>,me%dls1%maxord,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                                <span class="k">call</span> illegal_input()
+                                <span class="k">return</span>
+                            <span class="k">else</span>
+                                <span class="k">if</span> ( me%dls1%maxord==<span class="n">0</span> ) me%dls1%maxord = <span class="n">100</span>
+                                me%dls1%maxord = <span class="k">min</span>(me%dls1%maxord,mord(me%dls1%meth))
+                                me%dls1%mxstep = Iwork(<span class="n">6</span>)
+                                <span class="k">if</span> ( me%dls1%mxstep&lt;<span class="n">0</span> ) <span class="k">then</span>
+                                    msg = pfx//<span class="s">'MXSTEP (=I1) .lt. 0  '</span>
+                                    <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">12</span>,<span class="n">0</span>,<span class="n">1</span>,me%dls1%mxstep,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                                    <span class="k">call</span> illegal_input()
+                                    <span class="k">return</span>
+                                <span class="k">else</span>
+                                    <span class="k">if</span> ( me%dls1%mxstep==<span class="n">0</span> ) me%dls1%mxstep = mxstp0
+                                    me%dls1%mxhnil = Iwork(<span class="n">7</span>)
+                                    <span class="k">if</span> ( me%dls1%mxhnil&lt;<span class="n">0</span> ) <span class="k">then</span>
+                                        msg = pfx//<span class="s">'MXHNIL (=I1) .lt. 0  '</span>
+                                        <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">13</span>,<span class="n">0</span>,<span class="n">1</span>,me%dls1%mxhnil,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                                        <span class="k">call</span> illegal_input()
+                                        <span class="k">return</span>
+                                    <span class="k">else</span>
+                                        <span class="k">if</span> ( me%dls1%mxhnil==<span class="n">0</span> ) me%dls1%mxhnil = mxhnl0
+                                        <span class="k">if</span> ( Istate&lt;=<span class="n">1</span> ) <span class="k">then</span>
+                                            h0 = Rwork(<span class="n">5</span>)
+                                            <span class="k">if</span> ( (Tout-T)*h0&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                                                msg = pfx//<span class="s">'TOUT (=R1) behind T (=R2)      '</span>
+                                                <span class="k">call</span> me%xerrwd(msg,<span class="n">40</span>,<span class="n">14</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">2</span>,Tout,T)
+                                                msg = <span class="s">'      Integration direction is given by H0 (=R1)  '</span>
+                                                <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">14</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">1</span>,h0,<span class="n">0.0_wp</span>)
+                                                <span class="k">call</span> illegal_input()
+                                                <span class="k">return</span>
+                                            <span class="k">end</span> <span class="k">if</span>
+                                        <span class="k">end</span> <span class="k">if</span>
+                                        hmax = Rwork(<span class="n">6</span>)
+                                        <span class="k">if</span> ( hmax&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                                            msg = pfx//<span class="s">'HMAX (=R1) .lt. 0.0  '</span>
+                                            <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">15</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">1</span>,hmax,<span class="n">0.0_wp</span>)
+                                            <span class="k">call</span> illegal_input()
+                                            <span class="k">return</span>
+                                        <span class="k">else</span>
+                                            me%dls1%hmxi = <span class="n">0.0_wp</span>
+                                            <span class="k">if</span> ( hmax&gt;<span class="n">0.0_wp</span> ) me%dls1%hmxi = <span class="n">1.0_wp</span>/hmax
+                                            me%dls1%hmin = Rwork(<span class="n">7</span>)
+                                            <span class="k">if</span> ( me%dls1%hmin&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                                                msg = pfx//<span class="s">'HMIN (=R1) .lt. 0.0  '</span>
+                                                <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">16</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">1</span>,me%dls1%hmin,<span class="n">0.0_wp</span>)
+                                                <span class="k">call</span> illegal_input()
+                                                <span class="k">return</span>
+                                            <span class="k">elseif</span> ( <span class="k">.not.</span><span class="k">implicit</span> ) <span class="k">then</span>
+                                                me%dlss%seth = Rwork(<span class="n">8</span>)
+                                                <span class="k">if</span> ( me%dlss%seth&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                                                    msg = <span class="s">'DLSODES- SETH (=R1) .lt. 0.0  '</span>
+                                                    <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">9</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">1</span>,me%dlss%seth,<span class="n">0.0_wp</span>)
+                                                    <span class="k">call</span> illegal_input()
+                                                    <span class="k">return</span>
+                                                <span class="k">end</span> <span class="k">if</span>
+                                            <span class="k">end</span> <span class="k">if</span>
+                                        <span class="k">end</span> <span class="k">if</span>
+                                    <span class="k">end</span> <span class="k">if</span>
+                                <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                        <span class="k">else</span>
+                            me%dls1%maxord = mord(me%dls1%meth)
+                            me%dls1%mxstep = mxstp0
+                            me%dls1%mxhnil = mxhnl0
+                            <span class="k">if</span> ( Istate&lt;=<span class="n">1</span> ) h0 = <span class="n">0.0_wp</span>
+                            me%dls1%hmxi = <span class="n">0.0_wp</span>
+                            me%dls1%hmin = <span class="n">0.0_wp</span>
+                            <span class="k">if</span> ( <span class="k">.not.</span><span class="k">implicit</span> ) me%dlss%seth = <span class="n">0.0_wp</span>
+                        <span class="k">end</span> <span class="k">if</span>
+                        <span class="c">!  Check RTOL and ATOL for legality. ------------------------------------</span>
+                        <span class="k">select</span> <span class="k">case</span> ( check_tolerances(me%dls1%n,Itol,Rtol,Atol,i,tolbad) )
+                        <span class="k">case</span> ( <span class="n">19</span> )
+                            <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                                msg = <span class="s">'DLSODIS- RTOL(=I1) is R1 .lt. 0.0       '</span>
+                            <span class="k">else</span>
+                                msg = <span class="s">'DLSODES- RTOL(I1) is R1 .lt. 0.0        '</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">call</span> me%xerrwd(msg,<span class="n">40</span>,<span class="n">19</span>,<span class="n">0</span>,<span class="n">1</span>,i,<span class="n">0</span>,<span class="n">1</span>,tolbad,<span class="n">0.0_wp</span>)
+                            <span class="k">call</span> illegal_input()
+                            <span class="k">return</span>
+                        <span class="k">case</span> ( <span class="n">20</span> )
+                            <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                                msg = <span class="s">'DLSODIS- ATOL(=I1) is R1 .lt. 0.0       '</span>
+                            <span class="k">else</span>
+                                msg = <span class="s">'DLSODES- ATOL(I1) is R1 .lt. 0.0        '</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">call</span> me%xerrwd(msg,<span class="n">40</span>,<span class="n">20</span>,<span class="n">0</span>,<span class="n">1</span>,i,<span class="n">0</span>,<span class="n">1</span>,tolbad,<span class="n">0.0_wp</span>)
+                            <span class="k">call</span> illegal_input()
+                            <span class="k">return</span>
+                        <span class="k">end</span> <span class="k">select</span>
+                        <span class="c">! -----------------------------------------------------------------------</span>
+                        <span class="c">!  Compute required work array lengths, as far as possible, and test</span>
+                        <span class="c">!  these against LRW and LIW.  Then set tentative pointers for work</span>
+                        <span class="c">!  arrays.  Pointers to RWORK/IWORK segments are named by prefixing L to</span>
+                        <span class="c">!  the name of the segment.  E.g., the segment YH starts at RWORK(LYH).</span>
+                        <span class="c">!  Segments of RWORK (in order) are denoted  WM, YH, SAVF, EWT, ACOR</span>
+                        <span class="c">!  (SAVR for SAVF in DLSODIS).</span>
+                        <span class="c">!  If MITER = 1 or 2, the required length of the matrix work space WM</span>
+                        <span class="c">!  is not yet known, and so a crude minimum value is used for the</span>
+                        <span class="c">!  initial tests of LRW and LIW, and YH is temporarily stored as far</span>
+                        <span class="c">!  to the right in RWORK as possible, to leave the maximum amount</span>
+                        <span class="c">!  of space for WM for matrix preprocessing.  Thus if MITER = 1 or 2</span>
+                        <span class="c">!  and MOSS .ne. 2 (DLSODIS: MOSS .ne. 2 or 4), some of the segments of</span>
+                        <span class="c">!  RWORK are temporarily omitted, as they are not needed in the</span>
+                        <span class="c">!  preprocessing.  These omitted segments are: ACOR if ISTATE = 1,</span>
+                        <span class="c">!  EWT and ACOR if ISTATE = 3 and MOSS = 1, and SAVF, EWT, and ACOR if</span>
+                        <span class="c">!  ISTATE = 3 and MOSS = 0.</span>
+                        <span class="c">! -----------------------------------------------------------------------</span>
+                        me%dlss%lrat = lenrat
+                        <span class="k">if</span> ( Istate&lt;=<span class="n">1</span> ) me%dls1%nyh = me%dls1%n
+                        me%dlss%lwmin = <span class="n">0</span>
+                        <span class="k">if</span> ( me%dls1%miter==<span class="n">1</span> ) me%dlss%lwmin = <span class="n">4</span>*me%dls1%n + <span class="n">10</span>*me%dls1%n/me%dlss%lrat
+                        <span class="k">if</span> ( me%dls1%miter==<span class="n">2</span> ) me%dlss%lwmin = <span class="n">4</span>*me%dls1%n + <span class="n">11</span>*me%dls1%n/me%dlss%lrat
+                        <span class="k">if</span> ( me%dls1%miter==<span class="n">3</span> ) me%dlss%lwmin = me%dls1%n + <span class="n">2</span>
+                        me%dlss%lenyh = (me%dls1%maxord+<span class="n">1</span>)*me%dls1%nyh
+                        me%dlss%lrest = me%dlss%lenyh + <span class="n">3</span>*me%dls1%n
+                        lenrw = <span class="n">20</span> + me%dlss%lwmin + me%dlss%lrest
+                        Iwork(<span class="n">17</span>) = lenrw
+                        leniw = <span class="n">30</span>
+                        <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                            ia_ja_given = me%dlss%moss/=<span class="n">1</span> <span class="k">.and.</span> me%dlss%moss/=<span class="n">2</span>
+                        <span class="k">else</span>
+                            ia_ja_given = me%dlss%moss==<span class="n">0</span> <span class="k">.and.</span> me%dls1%miter/=<span class="n">0</span> <span class="k">.and.</span> me%dls1%miter/=<span class="n">3</span>
+                        <span class="k">end</span> <span class="k">if</span>
+                        <span class="k">if</span> ( ia_ja_given ) leniw = leniw + me%dls1%n + <span class="n">1</span>
+                        Iwork(<span class="n">18</span>) = leniw
+                        <span class="k">if</span> ( lenrw&gt;Lrw ) <span class="k">then</span>
+                            <span class="k">call</span> rwork_insufficient()
+                            <span class="k">return</span>
+                        <span class="k">end</span> <span class="k">if</span>
+                        <span class="k">if</span> ( leniw&gt;Liw ) <span class="k">then</span>
+                            <span class="k">call</span> iwork_insufficient()
+                            <span class="k">return</span>
+                        <span class="k">end</span> <span class="k">if</span>
+                        lia = <span class="n">31</span>
+                        <span class="k">if</span> ( ia_ja_given ) leniw = leniw + Iwork(lia+me%dls1%n) - <span class="n">1</span>
+                        Iwork(<span class="n">18</span>) = leniw
+                        <span class="k">if</span> ( leniw&gt;Liw ) <span class="k">then</span>
+                            <span class="k">call</span> iwork_insufficient()
+                            <span class="k">return</span>
+                        <span class="k">end</span> <span class="k">if</span>
+                        lja = lia + me%dls1%n + <span class="n">1</span>
+                        lia = <span class="k">min</span>(lia,Liw)
+                        lja = <span class="k">min</span>(lja,Liw)
+                        <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                            <span class="c">! IC and JC (the structure of A), if given (MOSS = 0)</span>
+                            lic = leniw + <span class="n">1</span>
+                            <span class="k">if</span> ( me%dlss%moss==<span class="n">0</span> ) leniw = leniw + me%dls1%n + <span class="n">1</span>
+                            Iwork(<span class="n">18</span>) = leniw
+                            <span class="k">if</span> ( leniw&gt;Liw ) <span class="k">then</span>
+                                <span class="k">call</span> iwork_insufficient()
+                                <span class="k">return</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">if</span> ( me%dlss%moss==<span class="n">0</span> ) leniw = leniw + Iwork(lic+me%dls1%n) - <span class="n">1</span>
+                            Iwork(<span class="n">18</span>) = leniw
+                            <span class="k">if</span> ( leniw&gt;Liw ) <span class="k">then</span>
+                                <span class="k">call</span> iwork_insufficient()
+                                <span class="k">return</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            ljc = lic + me%dls1%n + <span class="n">1</span>
+                            lic = <span class="k">min</span>(lic,Liw)
+                            ljc = <span class="k">min</span>(ljc,Liw)
+                        <span class="k">end</span> <span class="k">if</span>
+                        me%dls1%lwm = <span class="n">21</span>
+                        <span class="k">if</span> ( Istate&lt;=<span class="n">1</span> ) me%dls1%nq = Istate
+                        ncolm = <span class="k">min</span>(me%dls1%nq+<span class="n">1</span>,me%dls1%maxord+<span class="n">2</span>)
+                        me%dlss%lenyhm = ncolm*me%dls1%nyh
+                        lenyht = me%dlss%lenyh
+                        <span class="k">if</span> ( me%dls1%miter==<span class="n">1</span> <span class="k">.or.</span> me%dls1%miter==<span class="n">2</span> ) lenyht = me%dlss%lenyhm
+                        imul = <span class="n">2</span>
+                        <span class="k">if</span> ( Istate==<span class="n">3</span> ) imul = me%dlss%moss
+                        <span class="k">if</span> ( Istate==<span class="n">3</span> <span class="k">.and.</span> me%dlss%moss==<span class="n">3</span> ) imul = <span class="n">1</span>
+                        <span class="k">if</span> ( me%dlss%moss==<span class="n">2</span> <span class="k">.or.</span> me%dlss%moss==<span class="n">4</span> ) imul = <span class="n">3</span>
+                        lrtem = lenyht + imul*me%dls1%n
+                        lwtem = me%dlss%lwmin
+                        <span class="k">if</span> ( me%dls1%miter==<span class="n">1</span> <span class="k">.or.</span> me%dls1%miter==<span class="n">2</span> ) lwtem = Lrw - <span class="n">20</span> - lrtem
+                        me%dlss%lenwk = lwtem
+                        lyhn = me%dls1%lwm + lwtem
+                        me%dls1%lsavf = lyhn + lenyht
+                        me%dls1%lewt = me%dls1%lsavf + me%dls1%n
+                        me%dls1%lacor = me%dls1%lewt + me%dls1%n
+                        me%dlss%istatc = Istate
+                        <span class="k">if</span> ( Istate&lt;=<span class="n">1</span> ) <span class="k">then</span>
+                            <span class="c">! -----------------------------------------------------------------------</span>
+                            <span class="c">!  Block C.</span>
+                            <span class="c">!  The next block is for the initial call only (ISTATE = 0 or 1).</span>
+                            <span class="c">!  It contains all remaining initializations, the initial call to F</span>
+                            <span class="c">!  (DLSODIS: the call to DAINVGS if ISTATE = 0), the sparse matrix</span>
+                            <span class="c">!  preprocessing (MITER = 1 or 2), and the calculation of the initial</span>
+                            <span class="c">!  step size.</span>
+                            <span class="c">!  The error weights in EWT are inverted after being loaded.</span>
+                            <span class="c">! -----------------------------------------------------------------------</span>
+                            me%dls1%lyh = lyhn
+                            Iwork(<span class="n">22</span>) = me%dls1%lyh
+                            me%dls1%tn = T
+                            me%dls1%nst = <span class="n">0</span>
+                            <span class="k">if</span> ( <span class="k">implicit</span> ) me%dls1%nfe = <span class="n">0</span>
+                            me%dls1%h = <span class="n">1.0_wp</span>
+                            me%dlss%nnz = <span class="n">0</span>
+                            me%dlss%ngp = <span class="n">0</span>
+                            me%dlss%nzl = <span class="n">0</span>
+                            me%dlss%nzu = <span class="n">0</span>
+                            <span class="c">!  Load the initial value vector in YH. ---------------------------------</span>
+                            <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                                Rwork(i+me%dls1%lyh-<span class="n">1</span>) = Y(i)
+                            <span class="k">end</span> <span class="k">do</span>
+                            <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                                <span class="k">if</span> ( Istate==<span class="n">1</span> ) <span class="k">then</span>
+                                    <span class="c">!  Initial dy/dt was supplied.  Load it into YH (LYD0 points to YH(*,2).)</span>
+                                    lyd0 = me%dls1%lyh + me%dls1%nyh
+                                    <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                                        Rwork(i+lyd0-<span class="n">1</span>) = Ydoti(i)
+                                    <span class="k">end</span> <span class="k">do</span>
+                                <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">else</span>
+                                <span class="c">!  Initial call to F.  (LF0 points to YH(*,2).) -------------------------</span>
+                                lf0 = me%dls1%lyh + me%dls1%nyh
+                                <span class="k">call</span> me%call_ode_f(Neq,T,Y,Rwork(lf0))
+                                me%dls1%nfe = <span class="n">1</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="c">!  Load and invert the EWT array.  (H is temporarily set to 1.0.) -------</span>
+                            i = update_ewt(me,Itol,Rtol,Atol,Rwork)
+                            <span class="k">if</span> ( i/=<span class="n">0</span> ) <span class="k">then</span>
+                                <span class="k">call</span> ewt_not_positive()
+                                <span class="k">return</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">if</span> ( me%dls1%miter/=<span class="n">0</span> <span class="k">.and.</span> me%dls1%miter/=<span class="n">3</span> ) <span class="k">then</span>
+                                <span class="c">!  DIPREP and DPREP (DIPREPI and DPREPI) do sparse matrix preprocessing</span>
+                                <span class="c">!  if MITER = 1 or 2. ---------------------------------------------------</span>
+                                me%dls1%lacor = <span class="k">min</span>(me%dls1%lacor,Lrw)
+                                <span class="k">call</span> preprocess()
+                                <span class="k">select</span> <span class="k">case</span> (ipgo)
+                                <span class="k">case</span> (<span class="n">2</span>:<span class="n">9</span>)
+                                    <span class="k">call</span> preprocessing_error()
+                                    <span class="k">return</span>
+                                <span class="k">case</span> default
+                                    Iwork(<span class="n">22</span>) = me%dls1%lyh
+                                    <span class="k">if</span> ( lenrw&gt;Lrw ) <span class="k">then</span>
+                                        <span class="k">call</span> rwork_insufficient()
+                                        <span class="k">return</span>
+                                    <span class="k">end</span> <span class="k">if</span>
+                                endselect
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                                <span class="c">!  Compute initial dy/dt, if necessary, and load it into YH.-------------</span>
+                                lyd0 = me%dls1%lyh + me%dls1%n
+                                <span class="k">if</span> ( Istate==<span class="n">0</span> ) <span class="k">then</span>
+                                    <span class="k">call</span> take_iwk(me, me%dlss%lrat*me%dlss%lenwk, iwm)
+                                    <span class="k">call</span> dainvgs(me,Neq,T,Y,Rwork(me%dls1%lwm),iwm,Rwork(me%dls1%lacor),Rwork(lyd0),ier)
+                                    <span class="k">call</span> give_iwk(me, iwm)
+                                    me%dls1%nfe = me%dls1%nfe + <span class="n">1</span>
+                                    igo = ier + <span class="n">1</span>
+                                    <span class="k">select</span> <span class="k">case</span> (igo)
+                                    <span class="k">case</span> (<span class="n">2</span>)
+                                        <span class="c">!  DAINVGS failed because RES set IRES to 2 or 3. -----------------------</span>
+                                        msg = <span class="s">'DLSODIS- Attempt to initialize dy/dt failed       '</span>
+                                        <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">209</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                                        msg = <span class="s">'      because residual routine set its error flag '</span>
+                                        <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">209</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                                        msg = <span class="s">'      to IRES = (I1)'</span>
+                                        <span class="k">call</span> me%xerrwd(msg,<span class="n">20</span>,<span class="n">209</span>,<span class="n">0</span>,<span class="n">1</span>,ier,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                                        Istate = -<span class="n">8</span>
+                                        <span class="k">return</span>
+                                    <span class="k">case</span> (<span class="n">3</span>,<span class="n">4</span>)
+                                        <span class="c">!  DAINVGS failed because matrix A was singular. ------------------------</span>
+                                        msg = <span class="s">'DLSODIS- Attempt to initialize dy/dt failed because matrix A'</span>
+                                        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">208</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                                        msg = <span class="s">'     was singular.  CDRV returned zero pivot error flag.    '</span>
+                                        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">208</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                                        msg = <span class="s">'DAINVGS set its error flag to IER = (I1)'</span>
+                                        <span class="k">call</span> me%xerrwd(msg,<span class="n">40</span>,<span class="n">208</span>,<span class="n">0</span>,<span class="n">1</span>,ier,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                                        Istate = -<span class="n">8</span>
+                                        <span class="k">return</span>
+                                    <span class="k">case</span> default
+                                    endselect
+                                <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="c">!  Check TCRIT for legality (ITASK = 4 or 5). ---------------------------</span>
+                            <span class="k">if</span> ( Itask==<span class="n">4</span> <span class="k">.or.</span> Itask==<span class="n">5</span> ) <span class="k">then</span>
+                                tcrit = Rwork(<span class="n">1</span>)
+                                <span class="k">if</span> ( (tcrit-Tout)*(Tout-T)&lt;<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                                    <span class="k">call</span> tcrit_behind_tout()
+                                    <span class="k">return</span>
+                                <span class="k">end</span> <span class="k">if</span>
+                                <span class="k">if</span> ( h0/=<span class="n">0.0_wp</span> <span class="k">.and.</span> (T+h0-tcrit)*h0&gt;<span class="n">0.0_wp</span> ) h0 = tcrit - T
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="c">!  Initialize all remaining parameters. ---------------------------------</span>
+                            me%dls1%uround = <span class="k">epsilon</span>(<span class="n">0.0_wp</span>)
+                            <span class="k">call</span> start_counters(me)
+                            <span class="k">if</span> ( me%dls1%miter/=<span class="n">0</span> ) Rwork(me%dls1%lwm) = <span class="k">sqrt</span>(me%dls1%uround)
+                            <span class="k">if</span> ( <span class="k">.not.</span><span class="k">implicit</span> ) <span class="k">then</span>
+                                me%dlss%msbj = <span class="n">50</span>
+                                me%dlss%nslj = <span class="n">0</span>
+                                me%dlss%ccmxj = <span class="n">0.2_wp</span>
+                                me%dlss%psmall = <span class="n">1000.0_wp</span>*me%dls1%uround
+                                me%dlss%rbig = <span class="n">0.01_wp</span>/me%dlss%psmall
+                            <span class="k">end</span> <span class="k">if</span>
+                            me%dlss%nlu = <span class="n">0</span>
+                            <span class="c">!  The step size H0 to be attempted on the first step, unless the user has</span>
+                            <span class="c">!  supplied a value for this (initial_step_size). -----------------------</span>
+                            lf0 = me%dls1%lyh + me%dls1%nyh
+                            <span class="k">if</span> ( h0==<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                                <span class="k">if</span> ( <span class="k">.not.</span>initial_step_size(me,Itol,Rtol,Atol,Y,T,Tout,Rwork(lf0),Rwork(me%dls1%lewt),<span class="k">.false.</span>, &amp;
+                                                            h0) ) <span class="k">then</span>
+                                    msg = pfx//<span class="s">'TOUT(=R1) too close to T(=R2) to start integration.'</span>
+                                    <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">22</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">2</span>,Tout,T)
+                                    <span class="k">call</span> illegal_input()
+                                    <span class="k">return</span>
+                                <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="c">!  Adjust H0 if necessary to meet HMAX bound, load H with H0, and scale YH(*,2) by H0.</span>
+                            <span class="k">call</span> start_with_h0(me,h0,Rwork(lf0))
+                            first_step = <span class="k">.true.</span>   <span class="c">! (skip Block D, and the EWT update before the first step)</span>
+                        <span class="k">else</span>
+                            <span class="c">! -----------------------------------------------------------------------</span>
+                            <span class="c">!  ISTATE = 3.  Move YH to its new location.</span>
+                            <span class="c">!  Note that only the part of YH needed for the next step, namely</span>
+                            <span class="c">!  MIN(NQ+1,MAXORD+2) columns, is actually moved.</span>
+                            <span class="c">!  A temporary error weight array EWT is loaded if MOSS = 2 (or 4).</span>
+                            <span class="c">!  Sparse matrix processing is done in DIPREP/DPREP (DIPREPI/DPREPI)</span>
+                            <span class="c">!  if MITER = 1 or 2.</span>
+                            <span class="c">!  If MAXORD was reduced below NQ, then the pointers are finally set</span>
+                            <span class="c">!  so that SAVF is identical to YH(*,MAXORD+2).</span>
+                            <span class="c">! -----------------------------------------------------------------------</span>
+                            lyhd = me%dls1%lyh - lyhn
+                            imax = lyhn - <span class="n">1</span> + me%dlss%lenyhm
+                            <span class="c">!  Move YH.  Move right if LYHD &lt; 0; move left if LYHD &gt; 0. -------------</span>
+                            <span class="k">if</span> ( lyhd&lt;<span class="n">0</span> ) <span class="k">then</span>
+                                <span class="k">do</span> i = lyhn, imax
+                                    j = imax + lyhn - i
+                                    Rwork(j) = Rwork(j+lyhd)
+                                <span class="k">end</span> <span class="k">do</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">if</span> ( lyhd&gt;<span class="n">0</span> ) <span class="k">then</span>
+                                <span class="k">do</span> i = lyhn, imax
+                                    Rwork(i) = Rwork(i+lyhd)
+                                <span class="k">end</span> <span class="k">do</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            me%dls1%lyh = lyhn
+                            Iwork(<span class="n">22</span>) = me%dls1%lyh
+                            <span class="k">if</span> ( me%dls1%miter/=<span class="n">0</span> <span class="k">.and.</span> me%dls1%miter/=<span class="n">3</span> ) <span class="k">then</span>
+                                <span class="k">if</span> ( me%dlss%moss==<span class="n">2</span> <span class="k">.or.</span> me%dlss%moss==<span class="n">4</span> ) <span class="k">then</span>
+                                    <span class="c">!  Temporarily load EWT if MITER = 1 or 2 and MOSS = 2 (or 4). ----------</span>
+                                    i = update_ewt(me,Itol,Rtol,Atol,Rwork)
+                                    <span class="k">if</span> ( i/=<span class="n">0</span> ) <span class="k">then</span>
+                                        <span class="k">call</span> ewt_not_positive()
+                                        <span class="k">return</span>
+                                    <span class="k">end</span> <span class="k">if</span>
+                                <span class="k">end</span> <span class="k">if</span>
+                                <span class="c">!  DIPREP and DPREP (DIPREPI and DPREPI) do sparse matrix preprocessing</span>
+                                <span class="c">!  if MITER = 1 or 2. ---------------------------------------------------</span>
+                                me%dls1%lsavf = <span class="k">min</span>(me%dls1%lsavf,Lrw)
+                                me%dls1%lewt = <span class="k">min</span>(me%dls1%lewt,Lrw)
+                                me%dls1%lacor = <span class="k">min</span>(me%dls1%lacor,Lrw)
+                                <span class="k">call</span> preprocess()
+                                <span class="k">select</span> <span class="k">case</span> (ipgo)
+                                <span class="k">case</span> (<span class="n">2</span>:<span class="n">9</span>)
+                                    <span class="k">call</span> preprocessing_error()
+                                    <span class="k">return</span>
+                                <span class="k">case</span> default
+                                    Iwork(<span class="n">22</span>) = me%dls1%lyh
+                                    <span class="k">if</span> ( lenrw&gt;Lrw ) <span class="k">then</span>
+                                        <span class="k">call</span> rwork_insufficient()
+                                        <span class="k">return</span>
+                                    <span class="k">end</span> <span class="k">if</span>
+                                    <span class="k">if</span> ( <span class="k">.not.</span><span class="k">implicit</span> ) <span class="k">then</span>
+                                        <span class="c">! The preprocessing overwrote the saved matrix P: have DPRJS</span>
+                                        <span class="c">! evaluate the Jacobian on the next step, instead of reusing P.</span>
+                                        me%dlss%nslj = me%dls1%nst - me%dlss%msbj
+                                    <span class="k">end</span> <span class="k">if</span>
+                                endselect
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="c">!  Set flag to signal parameter changes to DSTODE (DSTODI). -------------</span>
+                            me%dls1%jstart = -<span class="n">1</span>
+                            <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                                <span class="k">if</span> ( me%dls1%nq&gt;me%dls1%maxord ) <span class="k">then</span>
+                                    <span class="c">!  MAXORD was reduced below NQ.  Copy YH(*,MAXORD+2) into YDOTI. --------</span>
+                                    <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                                        Ydoti(i) = Rwork(i+me%dls1%lsavf-<span class="n">1</span>)
+                                    <span class="k">end</span> <span class="k">do</span>
+                                <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="c">!  If NEQ was reduced, zero part of YH to avoid undefined references. --</span>
+                            <span class="k">call</span> zero_yh_beyond_order(me,Rwork)
+                        <span class="k">end</span> <span class="k">if</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">if</span>   <span class="c">! (ISTATE /= 2)</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="c">! -----------------------------------------------------------------------</span>
+        <span class="c">!  Block D.</span>
+        <span class="c">!  The next code block is for continuation calls only (ISTATE = 2 or 3)</span>
+        <span class="c">!  and is to check stop conditions before taking a step.</span>
+        <span class="c">! -----------------------------------------------------------------------</span>
+        <span class="k">if</span> ( <span class="k">.not.</span>first_step ) <span class="k">then</span>
+            me%dls1%nslast = me%dls1%nst
+            <span class="k">select</span> <span class="k">case</span> (stop_before_step(me,Itask,Tout,Rwork,Y,T,tcrit,ihit,tp,h_cut,<span class="k">.false.</span>))
+            <span class="k">case</span> (STOP_AT_TN)
+                <span class="k">call</span> return_at_tn()
+                <span class="k">return</span>
+            <span class="k">case</span> (STOP_AT_TOUT)
+                <span class="k">call</span> return_ok()
+                <span class="k">return</span>
+            <span class="k">case</span> (STOP_TOUT_BEHIND_TCUR)
+                msg = pfx//<span class="s">'ITASK = I1 and TOUT (=R1) behind TCUR - HU (= R2)  '</span>
+                <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">23</span>,<span class="n">0</span>,<span class="n">1</span>,Itask,<span class="n">0</span>,<span class="n">2</span>,Tout,tp)
+                <span class="k">call</span> illegal_input()
+                <span class="k">return</span>
+            <span class="k">case</span> (STOP_TCRIT_BEHIND_TCUR)
+                <span class="k">call</span> tcrit_behind_tcur()
+                <span class="k">return</span>
+            <span class="k">case</span> (STOP_TCRIT_BEHIND_TOUT)
+                <span class="k">call</span> tcrit_behind_tout()
+                <span class="k">return</span>
+            <span class="k">case</span> (STOP_DINTDY_FAILED)
+                <span class="k">call</span> trouble_in_dintdy()
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">select</span>
+            <span class="k">if</span> ( h_cut <span class="k">.and.</span> Istate==<span class="n">2</span> ) me%dls1%jstart = -<span class="n">2</span>
+        <span class="k">end</span> <span class="k">if</span>   <span class="c">! (.not.first_step)</span>
+    <span class="k">end</span> <span class="k">if</span>
+    <span class="c">! -----------------------------------------------------------------------</span>
+    <span class="c">!  Block E.</span>
+    <span class="c">!  The next block is normally executed for all calls and contains</span>
+    <span class="c">!  the call to the one-step core integrator DSTODE (DSTODI).</span>
+    <span class="c">!</span>
+    <span class="c">!  This is a looping point for the integration steps.</span>
+    <span class="c">!</span>
+    <span class="c">!  First check for too many steps being taken, update EWT (if not at</span>
+    <span class="c">!  start of problem), check for too much accuracy being requested, and</span>
+    <span class="c">!  check for H below the roundoff level in T.</span>
+    <span class="c">! -----------------------------------------------------------------------</span>
+    STEP: <span class="k">do</span>
+        <span class="k">if</span> ( <span class="k">.not.</span>first_step ) <span class="k">then</span>
+            <span class="k">if</span> ( (me%dls1%nst-me%dls1%nslast)&gt;=me%dls1%mxstep ) <span class="k">then</span>
+                <span class="c">! -----------------------------------------------------------------------</span>
+                <span class="c">!  Block H.</span>
+                <span class="c">!  The following block handles all unsuccessful returns other than</span>
+                <span class="c">!  those for illegal input.  First the error message routine is called.</span>
+                <span class="c">!  If there was an error test or convergence test failure, IMXER is set.</span>
+                <span class="c">!  Then Y is loaded from YH and T is set to TN.</span>
+                <span class="c">!  The optional outputs are loaded into the work arrays before returning.</span>
+                <span class="c">! -----------------------------------------------------------------------</span>
+                <span class="c">!  The maximum number of steps was taken before reaching TOUT. ----------</span>
+                msg = pfx//<span class="s">'At current T (=R1), MXSTEP (=I1) steps   '</span>
+                <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">201</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                msg = <span class="s">'      taken on this call before reaching TOUT     '</span>
+                <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">201</span>,<span class="n">0</span>,<span class="n">1</span>,me%dls1%mxstep,<span class="n">0</span>,<span class="n">1</span>,me%dls1%tn,<span class="n">0.0_wp</span>)
+                Istate = -<span class="n">1</span>
+                <span class="k">call</span> error_return_with_ydoti()
+                <span class="k">return</span>
+            <span class="k">else</span>
+                i = update_ewt(me,Itol,Rtol,Atol,Rwork)
+                <span class="k">if</span> ( i/=<span class="n">0</span> ) <span class="k">then</span>
+                    <span class="c">!  EWT(i) .le. 0.0 for some i (not at start of problem). ----------------</span>
+                    ewti = Rwork(me%dls1%lewt+i-<span class="n">1</span>)
+                    msg = pfx//<span class="s">'At T (=R1), EWT(I1) has become R2 .le. 0.'</span>
+                    <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">202</span>,<span class="n">0</span>,<span class="n">1</span>,i,<span class="n">0</span>,<span class="n">2</span>,me%dls1%tn,ewti)
+                    Istate = -<span class="n">6</span>
+                    <span class="k">call</span> error_return()
+                    <span class="k">return</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">end</span> <span class="k">if</span>
+        first_step = <span class="k">.false.</span>
+        tolsf = me%dls1%uround*dvnorm(me%dls1%n,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
+        <span class="k">if</span> ( tolsf&lt;=<span class="n">1.0_wp</span> ) <span class="k">then</span>
+            <span class="k">if</span> ( (me%dls1%tn+me%dls1%h)==me%dls1%tn ) <span class="k">then</span>
+                me%dls1%nhnil = me%dls1%nhnil + <span class="n">1</span>
+                <span class="k">if</span> ( me%dls1%nhnil&lt;=me%dls1%mxhnil ) <span class="k">then</span>
+                    msg = pfx//<span class="s">'Warning..Internal T (=R1) and H (=R2) are'</span>
+                    <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">101</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                    msg = <span class="s">'      such that in the machine, T + H = T on the next step  '</span>
+                    <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">101</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                    msg = <span class="s">'     (H = step size). Solver will continue anyway.'</span>
+                    <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">101</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">2</span>,me%dls1%tn,me%dls1%h)
+                    <span class="k">if</span> ( me%dls1%nhnil&gt;=me%dls1%mxhnil ) <span class="k">then</span>
+                        msg = pfx//<span class="s">'Above warning has been issued I1 times.  '</span>
+                        <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">102</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                        msg = <span class="s">'     It will not be issued again for this problem.'</span>
+                        <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">102</span>,<span class="n">0</span>,<span class="n">1</span>,me%dls1%mxhnil,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                    <span class="k">end</span> <span class="k">if</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="k">call</span> take_iwk(me, me%dlss%lrat*me%dlss%lenwk, iwm)
+            <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                <span class="c">! -----------------------------------------------------------------------</span>
+                <span class="c">!      CALL DSTODI(NEQ,Y,YH,NYH,YH1,EWT,SAVF,SAVR,ACOR,WM,WM,RES,</span>
+                <span class="c">!                  ADDA,JAC,DPRJIS,DSOLSS)</span>
+                <span class="c">!  Note: SAVF in DSTODI occupies the same space as YDOTI in DLSODIS.</span>
+                <span class="c">! -----------------------------------------------------------------------</span>
+                <span class="k">call</span> dstodi(me,Neq,Y,Rwork(me%dls1%lyh),me%dls1%nyh,Rwork(me%dls1%lewt), &amp;
+                          &amp; Ydoti,Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor),           &amp;
+                          &amp; Rwork(me%dls1%lwm),iwm,dprjis,dsolss)
+            <span class="k">else</span>
+                <span class="c">! -----------------------------------------------------------------------</span>
+                <span class="c">!     CALL DSTODE(NEQ,Y,YH,NYH,YH,EWT,SAVF,ACOR,WM,WM,f,JAC,DPRJS,DSOLSS)</span>
+                <span class="c">! -----------------------------------------------------------------------</span>
+                <span class="k">call</span> dstode(me,Neq,Y, &amp;
+                          &amp; Rwork(me%dls1%lyh), &amp;
+                          &amp; me%dls1%nyh, &amp;
+                          &amp; Rwork(me%dls1%lewt), Rwork(me%dls1%lsavf),Rwork(me%dls1%lacor), &amp;
+                          &amp; Rwork(me%dls1%lwm), iwm,dprjs,dsolss)
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="k">call</span> give_iwk(me, iwm)
+            kgo = <span class="n">1</span> - me%dls1%kflag
+            <span class="c">!</span>
+            <span class="c">!  KGO = 1:success; 2:error test failure; 3:convergence failure;</span>
+            <span class="c">!        4 (DLSODES): fatal error from CDRV via DPRJS or DSOLSS;</span>
+            <span class="c">!        4 (DLSODIS): RES ordered return; 5:RES returned error;</span>
+            <span class="c">!        6:fatal error from CDRV via DPRJIS or DSOLSS.</span>
+            <span class="k">select</span> <span class="k">case</span> (kgo)
+            <span class="k">case</span> (<span class="n">2</span>)
+                <span class="c">!  KFLAG = -1.  Error test failed repeatedly or with ABS(H) = HMIN. -----</span>
+                <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                    msg = <span class="s">'DLSODIS- At T (=R1) and step size H (=R2), the    '</span>
+                    <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">204</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                    msg = <span class="s">'     error test failed repeatedly or with ABS(H) = HMIN     '</span>
+                    <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">204</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">2</span>,me%dls1%tn,me%dls1%h)
+                <span class="k">else</span>
+                    msg = <span class="s">'DLSODES- At T(=R1) and step size H(=R2), the error'</span>
+                    <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">204</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                    msg = <span class="s">'      test failed repeatedly or with ABS(H) = HMIN'</span>
+                    <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">204</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">2</span>,me%dls1%tn,me%dls1%h)
+                <span class="k">end</span> <span class="k">if</span>
+                Istate = -<span class="n">4</span>
+                <span class="k">call</span> compute_imxer()
+                <span class="k">return</span>
+            <span class="k">case</span> (<span class="n">3</span>)
+                <span class="c">!  KFLAG = -2.  Convergence failed repeatedly or with ABS(H) = HMIN. ----</span>
+                msg = pfx//<span class="s">'At T (=R1) and step size H (=R2), the    '</span>
+                <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">205</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                msg = <span class="s">'      corrector convergence failed repeatedly     '</span>
+                <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">205</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                msg = <span class="s">'      or with ABS(H) = HMIN   '</span>
+                <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">205</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">2</span>,me%dls1%tn,me%dls1%h)
+                Istate = -<span class="n">5</span>
+                <span class="k">call</span> compute_imxer()
+                <span class="k">return</span>
+            <span class="k">case</span> (<span class="n">4</span>,<span class="n">6</span>)
+                <span class="k">if</span> ( kgo==<span class="n">4</span> <span class="k">.and.</span> <span class="k">implicit</span> ) <span class="k">then</span>
+                    <span class="c">! DLSODIS: RES ordered a return (KFLAG = -3); ISTATE = 3 is returned</span>
+                    <span class="c">! at the current T (Block G)</span>
+                <span class="k">else</span>
+                    <span class="c">!  KFLAG = -3 (DLSODIS: -5).  Fatal error flag returned by DPRJS or</span>
+                    <span class="c">!  DSOLSS (DPRJIS or DSOLSS) (CDRV). ------------------------------------</span>
+                    msg = pfx//<span class="s">'At T (=R1) and step size H (=R2), a fatal'</span>
+                    <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">207</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                    msg = <span class="s">'      error flag was returned by CDRV (by way of  '</span>
+                    <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">207</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                    <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                        msg = <span class="s">'      Subroutine DPRJIS or DSOLSS)      '</span>
+                    <span class="k">else</span>
+                        msg = <span class="s">'      Subroutine DPRJS or DSOLSS)       '</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                    <span class="k">call</span> me%xerrwd(msg,<span class="n">40</span>,<span class="n">207</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">2</span>,me%dls1%tn,me%dls1%h)
+                    <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+                        Istate = -<span class="n">9</span>
+                    <span class="k">else</span>
+                        Istate = -<span class="n">7</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                    <span class="k">call</span> error_return_with_ydoti()
+                    <span class="k">return</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">case</span> (<span class="n">5</span>)
+                <span class="c">!  IRES = 3 returned by RES, despite retries by DSTODI. -----------------</span>
+                msg = <span class="s">'DLSODIS- At T (=R1) residual routine returned     '</span>
+                <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">206</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                msg = <span class="s">'    error IRES = 3 repeatedly.'</span>
+                <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">206</span>,<span class="n">1</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,me%dls1%tn,<span class="n">0.0_wp</span>)
+                Istate = -<span class="n">7</span>
+                <span class="k">call</span> error_return()
+                <span class="k">return</span>
+            <span class="k">case</span> default
+                <span class="c">! -----------------------------------------------------------------------</span>
+                <span class="c">!  Block F.</span>
+                <span class="c">!  The following block handles the case of a successful return from the</span>
+                <span class="c">!  core integrator (KFLAG = 0).  Test for stop conditions.</span>
+                <span class="c">! -----------------------------------------------------------------------</span>
+                me%dls1%init = <span class="n">1</span>
+                <span class="k">select</span> <span class="k">case</span> (stop_after_step(me,Itask,Tout,Rwork,Y,T,tcrit,ihit))
+                <span class="k">case</span> (STOP_CONTINUE)
+                    <span class="k">cycle</span> STEP
+                <span class="k">case</span> (STOP_AT_TOUT)
+                    <span class="k">call</span> return_ok()
+                    <span class="k">return</span>
+                <span class="k">end</span> <span class="k">select</span>   <span class="c">! (STOP_AT_TN: Block G)</span>
+            endselect
+        <span class="k">else</span>
+            tolsf = tolsf*<span class="n">2.0_wp</span>
+            <span class="k">if</span> ( me%dls1%nst==<span class="n">0</span> ) <span class="k">then</span>
+                msg = pfx//<span class="s">'At start of problem, too much accuracy   '</span>
+                <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">26</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                msg = <span class="s">'      requested for precision of machine..  See TOLSF (=R1) '</span>
+                <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">26</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">1</span>,tolsf,<span class="n">0.0_wp</span>)
+                Rwork(<span class="n">14</span>) = tolsf
+                <span class="k">call</span> illegal_input()
+                <span class="k">return</span>
+            <span class="k">else</span>
+                <span class="c">!  Too much accuracy requested for machine precision. -------------------</span>
+                msg = pfx//<span class="s">'At T (=R1), too much accuracy requested  '</span>
+                <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">203</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+                msg = <span class="s">'      for precision of machine..  See TOLSF (=R2) '</span>
+                <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">203</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">2</span>,me%dls1%tn,tolsf)
+                Rwork(<span class="n">14</span>) = tolsf
+                Istate = -<span class="n">2</span>
+                <span class="k">call</span> error_return()
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="c">! -----------------------------------------------------------------------</span>
+        <span class="c">!  Block G.</span>
+        <span class="c">!  The following block handles all successful returns from DLSODES</span>
+        <span class="c">!  (DLSODIS).</span>
+        <span class="c">!  If ITASK .ne. 1, Y is loaded from YH and T is set accordingly.</span>
+        <span class="c">!  ISTATE is set to 2, and the optional outputs are loaded into the</span>
+        <span class="c">!  work arrays before returning.</span>
+        <span class="c">! -----------------------------------------------------------------------</span>
+        <span class="k">call</span> return_at_tn()
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">do</span> STEP
+
+<span class="k">contains</span>
+
+    <span class="k">subroutine</span> preprocess()
+        <span class="d">!! the sparse matrix preprocessing (DIPREP, or DIPREPI for DLSODIS), and</span>
+        <span class="d">!! the work space it needs; IPGO = 1 on success (otherwise see</span>
+        <span class="d">!! preprocessing_error)</span>
+        <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+            <span class="k">call</span> diprepi(me,Neq,Y,Ydoti,Rwork,Lrw,Iwork(lia),Iwork(lja),Iwork(lic),Iwork(ljc),ipflag)
+        <span class="k">else</span>
+            <span class="k">call</span> diprep(me,Neq,Y,Rwork,Lrw,Iwork(lia),Iwork(lja),ipflag)
+        <span class="k">end</span> <span class="k">if</span>
+        lenrw = me%dls1%lwm - <span class="n">1</span> + me%dlss%lenwk + me%dlss%lrest
+        Iwork(<span class="n">17</span>) = lenrw
+        <span class="k">if</span> ( ipflag/=-<span class="n">1</span> ) Iwork(<span class="n">23</span>) = me%dlss%ipian
+        <span class="k">if</span> ( ipflag/=-<span class="n">1</span> ) Iwork(<span class="n">24</span>) = me%dlss%ipjan
+        ipgo = -ipflag + <span class="n">1</span>
+    <span class="k">end</span> <span class="k">subroutine</span> preprocess
+
+    <span class="k">subroutine</span> preprocessing_error()
+        <span class="d">!! the error return for a failed sparse matrix preprocessing (IPGO = 2</span>
+        <span class="d">!! to 9)</span>
+        <span class="k">select</span> <span class="k">case</span> (ipgo)
+        <span class="k">case</span> (<span class="n">2</span>)
+            <span class="k">call</span> rwork_insufficient_for_dprep()
+        <span class="k">case</span> (<span class="n">3</span>)
+            <span class="k">call</span> rwork_insufficient_for_jgroup()
+        <span class="k">case</span> (<span class="n">4</span>)
+            <span class="k">call</span> rwork_insufficient_for_odrv()
+        <span class="k">case</span> (<span class="n">5</span>)
+            <span class="k">call</span> odrv_error()
+        <span class="k">case</span> (<span class="n">6</span>)
+            <span class="k">call</span> rwork_insufficient_for_cdrv()
+        <span class="k">case</span> (<span class="n">7</span>)
+            <span class="k">call</span> cdrv_error()
+        <span class="k">case</span> (<span class="n">8</span>,<span class="n">9</span>)
+            <span class="k">call</span> ires_error_in_dprepi()
+        endselect
+    <span class="k">end</span> <span class="k">subroutine</span> preprocessing_error
+
+    <span class="k">subroutine</span> return_at_tn()   <span class="c">! (label 300)</span>
+        <span class="d">!! A successful return at TN (or at TCRIT, if it was hit), with Y loaded from YH.</span>
+        <span class="k">call</span> load_y_from_yh(me,Rwork,Y)
+        T = me%dls1%tn
+        <span class="k">if</span> ( Itask==<span class="n">4</span> <span class="k">.or.</span> Itask==<span class="n">5</span> ) <span class="k">then</span>
+            <span class="k">if</span> ( ihit ) T = tcrit
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">call</span> return_ok()
+    <span class="k">end</span> <span class="k">subroutine</span> return_at_tn
+
+    <span class="k">subroutine</span> return_ok()   <span class="c">! (label 400)</span>
+        <span class="d">!! A successful return: ISTATE = 2 (3 if RES asked to stop, DLSODIS), and the optional outputs.</span>
+        Istate = <span class="n">2</span>
+        <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+            <span class="k">if</span> ( me%dls1%kflag==-<span class="n">3</span> ) Istate = <span class="n">3</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">call</span> common_outputs(me,Rwork,Iwork)
+        Iwork(<span class="n">19</span>) = me%dlss%nnz
+        Iwork(<span class="n">20</span>) = me%dlss%ngp
+        Iwork(<span class="n">21</span>) = me%dlss%nlu
+        Iwork(<span class="n">25</span>) = me%dlss%nzl
+        Iwork(<span class="n">26</span>) = me%dlss%nzu
+    <span class="k">end</span> <span class="k">subroutine</span> return_ok
+
+    <span class="k">subroutine</span> compute_imxer()   <span class="c">! (label 500)</span>
+        <span class="d">!! After repeated error test or convergence failures: IMXER (the component with the largest weighted local error), then the error return.</span>
+        imxer = largest_error_component(me,Rwork)
+        Iwork(<span class="n">16</span>) = imxer
+        <span class="c">!  Set Y vector, T, and optional outputs (DLSODIS: compute the residual</span>
+        <span class="c">!  if relevant). --------------------------------------------------------</span>
+        <span class="k">call</span> error_return_with_ydoti()
+    <span class="k">end</span> <span class="k">subroutine</span> compute_imxer
+
+    <span class="k">subroutine</span> error_return_with_ydoti()   <span class="c">! (label 600)</span>
+        <span class="d">!! the error return, also with YDOTI (the residual at the current</span>
+        <span class="d">!! values, in DLSODIS)</span>
+        <span class="k">integer</span> :: i
+        <span class="k">if</span> ( <span class="k">.not.</span><span class="k">implicit</span> ) <span class="k">then</span>
+            <span class="k">call</span> error_return()
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+        lyd0 = me%dls1%lyh + me%dls1%nyh
+        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+            Rwork(i+me%dls1%lsavf-<span class="n">1</span>) = Rwork(i+lyd0-<span class="n">1</span>)/me%dls1%h
+            Y(i) = Rwork(i+me%dls1%lyh-<span class="n">1</span>)
+        <span class="k">end</span> <span class="k">do</span>
+        ires = <span class="n">1</span>
+        <span class="k">call</span> me%call_ode_res(Neq,me%dls1%tn,Y,Rwork(me%dls1%lsavf),Ydoti,ires)
+        me%dls1%nfe = me%dls1%nfe + <span class="n">1</span>
+        <span class="k">if</span> ( ires&gt;<span class="n">1</span> ) <span class="k">then</span>
+            msg = <span class="s">'DLSODIS- Residual routine set its flag IRES       '</span>
+            <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">210</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+            msg = <span class="s">'      to (I1) when called for final output.       '</span>
+            <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">210</span>,<span class="n">0</span>,<span class="n">1</span>,ires,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">call</span> error_outputs()
+    <span class="k">end</span> <span class="k">subroutine</span> error_return_with_ydoti
+
+    <span class="k">subroutine</span> error_return()   <span class="c">! (label 700)</span>
+        <span class="d">!! An error return without a call of RES: Y loaded from YH, and the optional outputs.</span>
+        <span class="k">call</span> load_y_from_yh(me,Rwork,Y)
+        <span class="k">call</span> error_outputs()
+    <span class="k">end</span> <span class="k">subroutine</span> error_return
+
+    <span class="k">subroutine</span> error_outputs()   <span class="c">! (label 800)</span>
+        <span class="d">!! The end of an error return: T = TN, and the optional outputs.</span>
+        T = me%dls1%tn
+        <span class="k">call</span> common_outputs(me,Rwork,Iwork)
+        Iwork(<span class="n">19</span>) = me%dlss%nnz
+        Iwork(<span class="n">20</span>) = me%dlss%ngp
+        Iwork(<span class="n">21</span>) = me%dlss%nlu
+        Iwork(<span class="n">25</span>) = me%dlss%nzl
+        Iwork(<span class="n">26</span>) = me%dlss%nzu
+    <span class="k">end</span> <span class="k">subroutine</span> error_outputs
+
+    <span class="k">subroutine</span> mf_illegal()   <span class="c">! (label 900)</span>
+        <span class="d">!! An illegal MF: an error message, and ISTATE = -3.</span>
+        msg = pfx//<span class="s">'MF (=I1) illegal.    '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">8</span>,<span class="n">0</span>,<span class="n">1</span>,Mf,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> mf_illegal
+
+    <span class="k">subroutine</span> rwork_insufficient()   <span class="c">! (label 1000)</span>
+        <span class="d">!! RWORK shorter than the length needed (LENRW): an error message, and ISTATE = -3.</span>
+        msg = pfx//<span class="s">'RWORK length is insufficient to proceed. '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">17</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        msg = <span class="s">'        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">17</span>,<span class="n">0</span>,<span class="n">2</span>,lenrw,Lrw,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> rwork_insufficient
+
+    <span class="k">subroutine</span> iwork_insufficient()   <span class="c">! (label 1100)</span>
+        <span class="d">!! IWORK shorter than the length needed (LENIW): an error message, and ISTATE = -3.</span>
+        msg = pfx//<span class="s">'IWORK length is insufficient to proceed. '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">18</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        msg = <span class="s">'        Length needed is .ge. LENIW (=I1), exceeds LIW (=I2)'</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">18</span>,<span class="n">0</span>,<span class="n">2</span>,leniw,Liw,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> iwork_insufficient
+
+    <span class="k">subroutine</span> ewt_not_positive()   <span class="c">! (label 1200)</span>
+        <span class="d">!! An error weight EWT(I) .le. 0: an error message, and ISTATE = -3.</span>
+        ewti = Rwork(me%dls1%lewt+i-<span class="n">1</span>)
+        msg = pfx//<span class="s">'EWT(I1) is R1 .le. 0.0         '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">40</span>,<span class="n">21</span>,<span class="n">0</span>,<span class="n">1</span>,i,<span class="n">0</span>,<span class="n">1</span>,ewti,<span class="n">0.0_wp</span>)
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> ewt_not_positive
+
+    <span class="k">subroutine</span> tcrit_behind_tcur()   <span class="c">! (label 1300)</span>
+        <span class="d">!! With ITASK = 4 or 5, TCRIT behind TCUR: an error message, and ISTATE = -3.</span>
+        msg = pfx//<span class="s">'ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">24</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">2</span>,tcrit,me%dls1%tn)
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> tcrit_behind_tcur
+
+    <span class="k">subroutine</span> tcrit_behind_tout()   <span class="c">! (label 1400)</span>
+        <span class="d">!! With ITASK = 4 or 5, TCRIT behind TOUT: an error message, and ISTATE = -3.</span>
+        msg = pfx//<span class="s">'ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">25</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">2</span>,tcrit,Tout)
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> tcrit_behind_tout
+
+    <span class="k">subroutine</span> trouble_in_dintdy()   <span class="c">! (label 1500)</span>
+        <span class="d">!! DINTDY could not interpolate at TOUT: an error message, and ISTATE = -3.</span>
+        msg = pfx//<span class="s">'Trouble in DINTDY.  ITASK = I1, TOUT = R1'</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">50</span>,<span class="n">27</span>,<span class="n">0</span>,<span class="n">1</span>,Itask,<span class="n">0</span>,<span class="n">1</span>,Tout,<span class="n">0.0_wp</span>)
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> trouble_in_dintdy
+
+    <span class="k">subroutine</span> rwork_insufficient_for_dprep()   <span class="c">! (label 1600)</span>
+        <span class="d">!! Not enough RWORK for DPREP (DPREPI): an error message, and ISTATE = -3 (with the length needed so far).</span>
+        <span class="k">if</span> ( <span class="k">implicit</span> ) <span class="k">then</span>
+            msg = <span class="s">'DLSODIS- RWORK length insufficient (for Subroutine DPREPI). '</span>
+        <span class="k">else</span>
+            msg = <span class="s">'DLSODES- RWORK length insufficient (for Subroutine DPREP).  '</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">28</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        msg = <span class="s">'        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">28</span>,<span class="n">0</span>,<span class="n">2</span>,lenrw,Lrw,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> rwork_insufficient_for_dprep
+
+    <span class="k">subroutine</span> rwork_insufficient_for_jgroup()   <span class="c">! (label 1700)</span>
+        <span class="d">!! Not enough RWORK for JGROUP (the column grouping): an error message, and ISTATE = -3 (with the length needed so far).</span>
+        msg = pfx//<span class="s">'RWORK length insufficient (for Subroutine JGROUP). '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">29</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        msg = <span class="s">'        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">29</span>,<span class="n">0</span>,<span class="n">2</span>,lenrw,Lrw,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> rwork_insufficient_for_jgroup
+
+    <span class="k">subroutine</span> rwork_insufficient_for_odrv()   <span class="c">! (label 1800)</span>
+        <span class="d">!! Not enough RWORK for ODRV (the ordering): an error message, and ISTATE = -3 (with the length needed so far).</span>
+        msg = pfx//<span class="s">'RWORK length insufficient (for Subroutine ODRV).   '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">30</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        msg = <span class="s">'        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">30</span>,<span class="n">0</span>,<span class="n">2</span>,lenrw,Lrw,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> rwork_insufficient_for_odrv
+
+    <span class="k">subroutine</span> odrv_error()   <span class="c">! (label 1900)</span>
+        <span class="d">!! An error flag from ODRV (the ordering): an error message, and ISTATE = -3.</span>
+        msg = pfx//<span class="s">'Error from ODRV in Yale Sparse Matrix Package.     '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">31</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        imul = (me%dlss%iys-<span class="n">1</span>)/me%dls1%n
+        irem = me%dlss%iys - imul*me%dls1%n
+        msg = <span class="s">'      At T (=R1), ODRV returned error flag = I1*NEQ + I2.   '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">31</span>,<span class="n">0</span>,<span class="n">2</span>,imul,irem,<span class="n">1</span>,me%dls1%tn,<span class="n">0.0_wp</span>)
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> odrv_error
+
+    <span class="k">subroutine</span> rwork_insufficient_for_cdrv()   <span class="c">! (label 2000)</span>
+        <span class="d">!! Not enough RWORK for CDRV (the symbolic factorization): an error message, and ISTATE = -3 (with the length needed so far).</span>
+        msg = pfx//<span class="s">'RWORK length insufficient (for Subroutine CDRV).   '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">32</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        msg = <span class="s">'        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">32</span>,<span class="n">0</span>,<span class="n">2</span>,lenrw,Lrw,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> rwork_insufficient_for_cdrv
+
+    <span class="k">subroutine</span> cdrv_error()   <span class="c">! (label 2100)</span>
+        <span class="d">!! An error flag from CDRV in the preprocessing: an error message, and ISTATE = -3.</span>
+        msg = pfx//<span class="s">'Error from CDRV in Yale Sparse Matrix Package.     '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">33</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        imul = (me%dlss%iys-<span class="n">1</span>)/me%dls1%n
+        irem = me%dlss%iys - imul*me%dls1%n
+        msg = <span class="s">'      At T (=R1), CDRV returned error flag = I1*NEQ + I2.   '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">33</span>,<span class="n">0</span>,<span class="n">2</span>,imul,irem,<span class="n">1</span>,me%dls1%tn,<span class="n">0.0_wp</span>)
+        <span class="k">if</span> ( imul==<span class="n">2</span> ) <span class="k">then</span>
+            msg = <span class="s">'        Duplicate entry in sparsity structure descriptors.  '</span>
+            <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">33</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">if</span> ( imul==<span class="n">3</span> <span class="k">.or.</span> imul==<span class="n">6</span> ) <span class="k">then</span>
+            msg = <span class="s">'        Insufficient storage for NSFC (called by CDRV).     '</span>
+            <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">33</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="c">!</span>
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> cdrv_error
+
+    <span class="k">subroutine</span> ires_error_in_dprepi()   <span class="c">! (label 2200)</span>
+        <span class="d">!! An error flag from RES in the preprocessing (DPREPI, DLSODIS): an error message, and ISTATE = -3.</span>
+        msg = <span class="s">'DLSODIS- At T (=R1) residual routine (called by DPREPI)     '</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">60</span>,<span class="n">34</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0.0_wp</span>,<span class="n">0.0_wp</span>)
+        ier = -ipflag - <span class="n">5</span>
+        msg = <span class="s">'     returned error IRES (=I1)'</span>
+        <span class="k">call</span> me%xerrwd(msg,<span class="n">30</span>,<span class="n">34</span>,<span class="n">0</span>,<span class="n">1</span>,ier,<span class="n">0</span>,<span class="n">1</span>,me%dls1%tn,<span class="n">0.0_wp</span>)
+        <span class="c">!</span>
+        <span class="k">call</span> illegal_input()
+    <span class="k">end</span> <span class="k">subroutine</span> ires_error_in_dprepi
+
+    <span class="k">subroutine</span> illegal_input()   <span class="c">! (label 2300)</span>
+        <span class="d">!! The return for illegal input (ISTATE = -3).</span>
+        Istate = -<span class="n">3</span>
+    <span class="k">end</span> <span class="k">subroutine</span> illegal_input
+
+<span class="k">end</span> <span class="k">subroutine</span> dlsodes_common</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

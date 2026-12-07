@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack_driver_common &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a class="here" href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>Variables</h4><ul><li><a href="#variable-stop_at_tn"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>STOP_AT_TN</a></li><li><a href="#variable-stop_at_tout"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>STOP_AT_TOUT</a></li><li><a href="#variable-stop_continue"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>STOP_CONTINUE</a></li><li><a href="#variable-stop_dintdy_failed"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>STOP_DINTDY_FAILED</a></li><li><a href="#variable-stop_tcrit_behind_tcur"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>STOP_TCRIT_BEHIND_TCUR</a></li><li><a href="#variable-stop_tcrit_behind_tout"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>STOP_TCRIT_BEHIND_TOUT</a></li><li><a href="#variable-stop_tout_behind_tcur"><span class="ico ico-v" title="variable" aria-hidden="true">V</span>STOP_TOUT_BEHIND_TCUR</a></li></ul>
+<h4>Functions</h4><ul><li><a href="../proc/check_tolerances.html"><span class="ico ico-f" title="function" aria-hidden="true">F</span>check_tolerances</a></li><li><a href="../proc/initial_step_size.html"><span class="ico ico-f" title="function" aria-hidden="true">F</span>initial_step_size</a></li><li><a href="../proc/invert_ewt.html"><span class="ico ico-f" title="function" aria-hidden="true">F</span>invert_ewt</a></li><li><a href="../proc/largest_error_component.html"><span class="ico ico-f" title="function" aria-hidden="true">F</span>largest_error_component</a></li><li><a href="../proc/stop_after_step.html"><span class="ico ico-f" title="function" aria-hidden="true">F</span>stop_after_step</a></li><li><a href="../proc/stop_before_step.html"><span class="ico ico-f" title="function" aria-hidden="true">F</span>stop_before_step</a></li><li><a href="../proc/update_ewt.html"><span class="ico ico-f" title="function" aria-hidden="true">F</span>update_ewt</a></li></ul>
+<h4>Subroutines</h4><ul><li><a href="../proc/common_outputs.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>common_outputs</a></li><li><a href="../proc/load_y_from_yh.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>load_y_from_yh</a></li><li><a href="../proc/start_counters.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>start_counters</a></li><li><a href="../proc/start_with_h0.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>start_with_h0</a></li><li><a href="../proc/zero_yh_beyond_order.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>zero_yh_beyond_order</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><ul data-list="modules"></ul>
+<h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_driver_common.f90.html">odepack_driver_common.f90</a></div>
+<h1><span class="kind">module</span>odepack_driver_common</h1>
+<div class="doc">
+<p>Code that the drivers (DLSODE, DLSODA/DLSODAR, DLSODES/DLSODIS,
+DLSODI/DLSOIBT, DLSODPK/DLSODKR) share: the stop tests before and after
+a step, the RTOL/ATOL check, the first-call setup, the initial step
+size, the error weights, and parts of the returns.</p>
+<p>These routines print no messages: a driver&rsquo;s messages differ a little
+from those of the others, so the routines return what happened (for an
+error, its number in the messages, such as <code>STOP_TCRIT_BEHIND_TCUR</code>
+= 24) and the driver prints its own message.</p>
+</div>
+<h2 id="uses">Uses</h2>
+<ul class="chips"><li><a href="../module/odepack_kinds.html">odepack_kinds</a></li><li><a href="../module/odepack_state.html">odepack_state</a></li><li><a href="../module/odepack_norms.html">odepack_norms</a></li><li><a href="../module/odepack_core.html">odepack_core</a></li></ul>
+<div class="graph"><svg width="1187pt" height="245pt"
+ viewBox="0 0 1187 245" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 241.1)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../module/odepack_driver_common.html" fill="white" stroke="none"><rect fill="#3657c9" stroke="#f0a868" stroke-width="2" rx="7.2" x="1019.1" y="-108" width="160.4" height="21.6"/><text x="1099.3" y="-92.5">odepack_driver_common</text></a><a href="../module/odepack_kinds.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="140" y="-109" width="101.1" height="21.6"/><text x="190.6" y="-93.5">odepack_kinds</text></a><path d="M797.7,-234.2C731.1,-237.8 714.3,-238.3 647.8,-234.2"/><a href="../module/odepack_state.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="442.8" y="-60" width="99" height="21.6"/><text x="492.3" y="-44.5">odepack_state</text></a><path d="M1066.8,-85.4C994.1,-59.2 808.4,1.2 647.8,-0.2"/><path d="M645.8,-0.2C600.6,0.1 551.3,-19.7 521.4,-34.2"/><polygon fill="#8a93a5" points="520.4,-32 515.2,-37.3 522.5,-36.4"/><a href="../module/odepack_norms.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="593.3" y="-206" width="106.9" height="21.6"/><text x="646.8" y="-190.5">odepack_norms</text></a><path d="M1085.3,-108.8C1045.4,-143.3 920.1,-241.9 799.7,-234.2"/><path d="M797.7,-234.2C776.8,-235.3 725.8,-220.6 689.1,-209"/><polygon fill="#8a93a5" points="689.9,-206.6 682.5,-206.8 688.4,-211.3"/><a href="../module/odepack_core.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="887.1" y="-108" width="96.1" height="21.6"/><text x="935.1" y="-92.5">odepack_core</text></a><path d="M1018.1,-97.2C1009.2,-97.2 1000.2,-97.2 991.6,-97.2"/><polygon fill="#8a93a5" points="991.7,-94.7 984.7,-97.2 991.7,-99.6"/><a href="http://fortranwiki.org/fortran/show/iso_fortran_env" fill="white" stroke="none"><rect fill="#646d7e" rx="7.2" x="0" y="-89" width="104" height="21.6"/><text x="52" y="-73.5">iso_fortran_env</text></a><path d="M139.9,-90.9C131,-89.6 121.7,-88.2 112.6,-86.9"/><polygon fill="#8a93a5" points="113,-84.5 105.8,-85.9 112.3,-89.3"/><path d="M338.3,-59.2C300.7,-62.9 259.4,-74.6 230.1,-84.2"/><polygon fill="#8a93a5" points="229.5,-81.9 223.7,-86.4 231.1,-86.5"/><path d="M442.6,-51.6C413,-53.3 374.4,-55.8 340.3,-59.2"/><path d="M338.3,-59.2C260.5,-66.8 170.4,-72.2 112.6,-75.3"/><polygon fill="#8a93a5" points="112.7,-72.8 105.9,-75.6 113,-77.7"/><a href="../module/odepack_callbacks.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="277.1" y="-109" width="124.2" height="21.6"/><text x="339.3" y="-93.5">odepack_callbacks</text></a><path d="M456.6,-60.4C434.7,-67.5 406.3,-76.7 383,-84.3"/><polygon fill="#8a93a5" points="382.4,-81.9 376.4,-86.4 383.9,-86.6"/><path d="M593.1,-196.7C563.7,-197.2 526.4,-197.2 493.3,-195.2"/><path d="M797.7,-196.2C732.2,-217.1 716.4,-238.4 647.8,-234.2"/><path d="M645.8,-234.2C575.9,-229.9 563.1,-199.5 493.3,-195.2"/><path d="M915.3,-86.1C890.1,-71.9 843.3,-48.1 799.7,-39.2"/><path d="M797.7,-39.2C730.2,-25.4 716.6,0.4 647.8,-0.2"/><path d="M797.7,-196.2C769.5,-205.2 736.8,-206 709.1,-204.1"/><polygon fill="#8a93a5" points="709.3,-201.7 702.2,-203.6 709,-206.6"/><a href="../module/odepack_interfaces.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="583.2" y="-50" width="127.1" height="21.6"/><text x="646.8" y="-34.5">odepack_interfaces</text></a><path d="M797.7,-39.2C772.4,-34 744.1,-32.9 719.1,-33.4"/><polygon fill="#8a93a5" points="719.1,-30.9 712.2,-33.6 719.3,-35.8"/><a href="../module/odepack_linalg.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="596.2" y="-166" width="101.1" height="21.6"/><text x="646.8" y="-150.5">odepack_linalg</text></a><path d="M924,-108.4C903.3,-130.5 853.5,-179 799.7,-196.2"/><path d="M797.7,-196.2C792.5,-197.8 735.1,-181.4 692.9,-168.8"/><polygon fill="#8a93a5" points="693.8,-166.5 686.4,-166.9 692.4,-171.2"/><a href="../module/odepack_sparse.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="437.4" y="-167" width="109.8" height="21.6"/><text x="492.3" y="-151.5">odepack_sparse</text></a><path d="M797.7,-39.2C785.5,-36.7 594.2,-96.4 583.2,-102.2 565,-111.7 564.6,-120.3 547.2,-131.2 541.3,-134.9 534.7,-138.3 528.3,-141.5"/><polygon fill="#8a93a5" points="527.5,-139.1 522.2,-144.3 529.6,-143.6"/><a href="../module/odepack_krylov.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="746.3" y="-108" width="104.7" height="21.6"/><text x="798.7" y="-92.5">odepack_krylov</text></a><path d="M886.7,-97.2C877.9,-97.2 868.6,-97.2 859.5,-97.2"/><polygon fill="#8a93a5" points="859.7,-94.7 852.7,-97.2 859.7,-99.6"/><path d="M276.9,-98.2C268,-98.2 258.8,-98.2 249.9,-98.2"/><polygon fill="#8a93a5" points="250.1,-95.7 243.1,-98.2 250.1,-100.6"/><path d="M491.3,-117.2C457.8,-126.3 374.3,-162.6 340.3,-156.2"/><path d="M338.3,-156.2C295,-148 248.3,-127.3 219.5,-112.9"/><polygon fill="#8a93a5" points="220.9,-110.9 213.5,-109.9 218.7,-115.3"/><path d="M582.9,-43.3C572.1,-44 561,-44.7 550.4,-45.4"/><polygon fill="#8a93a5" points="550.4,-43 543.6,-45.9 550.7,-47.9"/><path d="M614.8,-50.5C604.6,-54.5 593.3,-59.2 583.2,-64.2 541.5,-84.6 538,-105 493.3,-117.2"/><path d="M491.3,-117.2C454.5,-127.2 411.3,-119.9 380.5,-111.6"/><polygon fill="#8a93a5" points="381.5,-109.3 374,-109.8 380.1,-114.1"/><path d="M607.8,-166.5C566.5,-178.5 504.7,-195.9 493.3,-195.2"/><path d="M437,-161C408.1,-162.4 372,-162.1 340.3,-156.2"/><path d="M745.9,-96.9C700.4,-98.8 633.6,-106.8 583.2,-135.2 562.1,-147.1 567.3,-162.6 547.2,-176.2 526.1,-190.4 518.6,-196.7 493.3,-195.2"/><path d="M491.3,-195.2C422.1,-190.9 408.4,-169 340.3,-156.2"/><path d="M784.4,-86.1C774,-77.3 759.1,-64.6 746.3,-53.2 730,-38.5 729.4,-30.2 710.3,-19.2 685.2,-4.6 676.8,0.1 647.8,-0.2"/><path d="M788.1,-108.4C773.1,-125.1 742.5,-156.8 710.3,-175.2 706.7,-177.2 702.8,-179.1 698.9,-180.8"/><polygon fill="#8a93a5" points="698.2,-178.5 692.6,-183.4 700,-183"/><path d="M768.8,-86C744.8,-76.7 710.5,-63.5 684.6,-53.4"/><polygon fill="#8a93a5" points="685.7,-51.2 678.2,-51 683.9,-55.8"/><path d="M768.8,-108.4C744.8,-117.6 710.5,-130.9 684.6,-140.9"/><polygon fill="#8a93a5" points="683.9,-138.6 678.2,-143.4 685.7,-143.1"/></g>
+</svg>
+</div>
+<h2 id="used-by">Used by</h2>
+<ul class="chips"><li><a href="../module/odepack_dlsoda.html">odepack_dlsoda</a></li><li><a href="../module/odepack_dlsode.html">odepack_dlsode</a></li><li><a href="../module/odepack_dlsodes.html">odepack_dlsodes</a></li><li><a href="../module/odepack_dlsodi.html">odepack_dlsodi</a></li><li><a href="../module/odepack_dlsodpk.html">odepack_dlsodpk</a></li></ul>
+<div class="graph"><svg width="760pt" height="288pt"
+ viewBox="0 0 760 288" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 283.5)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../module/odepack_driver_common.html" fill="white" stroke="none"><rect fill="#3657c9" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-176.6" width="160.4" height="21.6"/><text x="80.2" y="-161.1">odepack_driver_common</text></a><a href="../module/odepack_dlsoda.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="199.6" y="-256.6" width="109.1" height="21.6"/><text x="254.2" y="-241.1">odepack_dlsoda</text></a><path d="M218.6,-234.5C211.2,-231.8 203.5,-228.9 196.4,-225.8 165.7,-212.5 131.9,-194.5 108.9,-181.7"/><polygon fill="#8a93a5" points="110.2,-179.6 102.9,-178.3 107.8,-183.8"/><a href="../module/odepack_dlsode.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="199.6" y="-216.6" width="109.1" height="21.6"/><text x="254.2" y="-201.1">odepack_dlsode</text></a><path d="M204.8,-194.6C184.7,-189.9 161.2,-184.4 140.1,-179.5"/><polygon fill="#8a93a5" points="140.7,-177.1 133.4,-177.9 139.6,-181.9"/><a href="../module/odepack_dlsodes.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="196.4" y="-176.6" width="115.6" height="21.6"/><text x="254.2" y="-161.1">odepack_dlsodes</text></a><path d="M195.9,-165.8C187.4,-165.8 178.4,-165.8 169.4,-165.8"/><polygon fill="#8a93a5" points="169.7,-163.4 162.7,-165.8 169.7,-168.3"/><a href="../module/odepack_dlsodi.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="201.8" y="-136.6" width="104.7" height="21.6"/><text x="254.2" y="-121.1">odepack_dlsodi</text></a><path d="M204.8,-137C184.7,-141.7 161.2,-147.2 140.1,-152.1"/><polygon fill="#8a93a5" points="139.6,-149.7 133.4,-153.7 140.7,-154.5"/><a href="../module/odepack_dlsodpk.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="196.4" y="-60.6" width="115.6" height="21.6"/><text x="254.2" y="-45.1">odepack_dlsodpk</text></a><path d="M236.7,-60.9C206.2,-81.5 140.8,-125.6 105.3,-149.5"/><polygon fill="#8a93a5" points="104.3,-147.2 99.9,-153.2 107.1,-151.3"/><a href="../module/odepack_dlsodar.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="348" y="-255.6" width="113.4" height="21.6"/><text x="404.7" y="-240.1">odepack_dlsodar</text></a><path d="M347.5,-245.2C337.6,-245.2 327.3,-245.3 317.3,-245.4"/><polygon fill="#8a93a5" points="317.4,-242.9 310.4,-245.4 317.5,-247.8"/><a href="../module/odepack_drivers.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="497.4" y="-157.6" width="109.8" height="21.6"/><text x="552.3" y="-142.1">odepack_drivers</text></a><path d="M546.9,-158C536.4,-182.8 507.5,-241.9 461.4,-264.8 406.4,-292 333.2,-274.5 290.4,-259.8"/><polygon fill="#8a93a5" points="291.4,-257.6 284,-257.6 289.7,-262.2"/><path d="M403.7,-205.8C375.5,-209.3 344.1,-209.8 317.4,-209.2"/><polygon fill="#8a93a5" points="317.5,-206.8 310.5,-209 317.4,-211.7"/><path d="M532.8,-158C506,-173.3 454.1,-199.8 405.7,-205.8"/><path d="M403.7,-205.8C393.2,-207.1 339,-191.5 299.1,-179.4"/><polygon fill="#8a93a5" points="299.9,-177.1 292.5,-177.4 298.5,-181.8"/><path d="M497,-142.9C445.4,-139.3 368.2,-133.8 315,-130"/><polygon fill="#8a93a5" points="315.3,-127.6 308.2,-129.6 315,-132.5"/><path d="M542.5,-135.6C527.8,-117.9 496.5,-83.8 461.4,-68.8 417,-49.9 362.4,-45.6 320.6,-45.8"/><polygon fill="#8a93a5" points="320.6,-43.3 313.6,-45.8 320.7,-48.2"/><path d="M539.5,-158C523,-173.4 491.7,-201.1 461.4,-219.8 455.3,-223.5 448.7,-227 442.1,-230.1"/><polygon fill="#8a93a5" points="441.2,-227.8 435.8,-233 443.2,-232.3"/><a href="../module/odepack_dlsodis.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="349" y="-177.6" width="111.2" height="21.6"/><text x="404.7" y="-162.1">odepack_dlsodis</text></a><path d="M497,-154.2C487.8,-155.5 478.1,-156.8 468.6,-158.1"/><polygon fill="#8a93a5" points="468.5,-155.7 461.9,-159.1 469.2,-160.5"/><a href="../module/odepack_dlsoibt.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="350.5" y="-99.6" width="108.4" height="21.6"/><text x="404.7" y="-84.1">odepack_dlsoibt</text></a><path d="M523.2,-135.6C499.9,-126.3 466.7,-113.1 441.5,-103.1"/><polygon fill="#8a93a5" points="442.5,-100.8 435.1,-100.5 440.7,-105.4"/><a href="../module/odepack_dlsodkr.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="348.3" y="-21.6" width="112.7" height="21.6"/><text x="404.7" y="-6.1">odepack_dlsodkr</text></a><path d="M544.7,-135.6C531.5,-113.8 499.5,-65.1 461.4,-35.8 456.3,-31.9 450.6,-28.5 444.8,-25.5"/><polygon fill="#8a93a5" points="446.2,-23.5 438.8,-22.7 444.1,-27.9"/><path d="M348.8,-166.4C339.7,-166.4 330.1,-166.3 320.8,-166.2"/><polygon fill="#8a93a5" points="320.8,-163.8 313.8,-166.2 320.8,-168.7"/><path d="M358.7,-100C342.9,-103.9 324.9,-108.4 308.4,-112.5"/><polygon fill="#8a93a5" points="308.1,-110.1 301.9,-114.1 309.3,-114.8"/><path d="M360.7,-22.1C343.6,-26.6 323.8,-31.8 306,-36.4"/><polygon fill="#8a93a5" points="305.6,-34 299.5,-38.2 306.9,-38.8"/><a href="../module/odepack.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="665.6" y="-177.6" width="63.5" height="21.6"/><text x="697.3" y="-162.1">odepack</text></a><path d="M665.3,-162.5C650.8,-160.4 633,-158 615.9,-155.6"/><polygon fill="#8a93a5" points="616.4,-153.2 609.1,-154.6 615.7,-158"/><a href="../module/odepack_legacy.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="643.2" y="-137.6" width="108.4" height="21.6"/><text x="697.3" y="-122.1">odepack_legacy</text></a><path d="M643.1,-134.2C634.2,-135.5 624.9,-136.8 615.8,-138.1"/><polygon fill="#8a93a5" points="615.6,-135.6 609,-139 616.3,-140.5"/></g>
+</svg>
+</div>
+<h2 id="variables">Variables</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Attributes</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-stop_at_tn"><td class="name">STOP_AT_TN</td><td class="type">integer</td><td class="attributes"><span class="attr attr-parameter">parameter</span></td><td class="default">1</td><td><p>return y(TN) (T = TCRIT if TCRIT was hit)</p></td></tr>
+<tr id="variable-stop_at_tout"><td class="name">STOP_AT_TOUT</td><td class="type">integer</td><td class="attributes"><span class="attr attr-parameter">parameter</span></td><td class="default">2</td><td><p>return y(TOUT), interpolated: Y and T are set</p></td></tr>
+<tr id="variable-stop_continue"><td class="name">STOP_CONTINUE</td><td class="type">integer</td><td class="attributes"><span class="attr attr-parameter">parameter</span></td><td class="default">0</td><td><p>go on: take a step</p></td></tr>
+<tr id="variable-stop_dintdy_failed"><td class="name">STOP_DINTDY_FAILED</td><td class="type">integer</td><td class="attributes"><span class="attr attr-parameter">parameter</span></td><td class="default">27</td><td></td></tr>
+<tr id="variable-stop_tcrit_behind_tcur"><td class="name">STOP_TCRIT_BEHIND_TCUR</td><td class="type">integer</td><td class="attributes"><span class="attr attr-parameter">parameter</span></td><td class="default">24</td><td><p>error: ITASK = 4 or 5 and TCRIT is behind TCUR</p></td></tr>
+<tr id="variable-stop_tcrit_behind_tout"><td class="name">STOP_TCRIT_BEHIND_TOUT</td><td class="type">integer</td><td class="attributes"><span class="attr attr-parameter">parameter</span></td><td class="default">25</td><td><p>error: ITASK = 4 or 5 and TCRIT is behind TOUT</p></td></tr>
+<tr id="variable-stop_tout_behind_tcur"><td class="name">STOP_TOUT_BEHIND_TCUR</td><td class="type">integer</td><td class="attributes"><span class="attr attr-parameter">parameter</span></td><td class="default">23</td><td><p>error: ITASK = 3 and TOUT is behind TCUR - HU</p></td></tr>
+</tbody>
+</table>
+<h2 id="functions">Functions</h2>
+<div class="item" id="proc-check_tolerances"><h3><a href="../proc/check_tolerances.html">check_tolerances</a></h3>
+<div class="sig">integer <span class="k">function</span> check_tolerances(<span class="intent attr-in" title="intent(in)">n</span>, <span class="intent attr-in" title="intent(in)">Itol</span>, <span class="intent attr-in" title="intent(in)">Rtol</span>, <span class="intent attr-in" title="intent(in)">Atol</span>, <span class="intent attr-out" title="intent(out)">ibad</span>, <span class="intent attr-out" title="intent(out)">tolbad</span>) <span class="k">result</span>(ierr)</div>
+<p>Check RTOL and ATOL for legality: no component may be negative.
+Returns 0 if they are legal, 19 if RTOL(IBAD) &lt; 0, or 20 if
+ATOL(IBAD) &lt; 0 (the error numbers of the drivers&rsquo; messages).</p>
+</div>
+<div class="item" id="proc-initial_step_size"><h3><a href="../proc/initial_step_size.html">initial_step_size</a></h3>
+<div class="sig">logical <span class="k">function</span> initial_step_size(<span class="intent attr-in" title="intent(in)">me</span>, <span class="intent attr-in" title="intent(in)">Itol</span>, <span class="intent attr-in" title="intent(in)">Rtol</span>, <span class="intent attr-in" title="intent(in)">Atol</span>, <span class="intent attr-in" title="intent(in)">Y</span>, <span class="intent attr-in" title="intent(in)">T</span>, <span class="intent attr-in" title="intent(in)">Tout</span>, <span class="intent attr-in" title="intent(in)">f0</span>, <span class="intent attr-in" title="intent(in)">ewt</span>, <span class="intent attr-in" title="intent(in)">max_norm</span>, <span class="intent attr-out" title="intent(out)">h0</span>) <span class="k">result</span>(ok)</div>
+<p>The step size H0 to be attempted on the first step, unless the user has
+ supplied a value for this.  First check that TOUT - T differs
+ significantly from zero (if not, return .false.).  A scalar tolerance
+ quantity TOL is computed, as MAX(RTOL(I)) if this is positive, or
+ MAX(ATOL(I)/ABS(Y(I))) otherwise, adjusted so as to be between
+ 100*UROUND and 1.0E-3.  Then the computed value H0 is given by</p>
+</div>
+<div class="item" id="proc-invert_ewt"><h3><a href="../proc/invert_ewt.html">invert_ewt</a></h3>
+<div class="sig">integer <span class="k">function</span> invert_ewt(<span class="intent attr-in" title="intent(in)">n</span>, <span class="intent attr-inout" title="intent(inout)">ewt</span>) <span class="k">result</span>(ibad)</div>
+<p>Invert the error weights EWT in place.  Returns 0, or the index of the
+first weight that is .le. 0 (the weights before it are inverted, the
+others not).</p>
+</div>
+<div class="item" id="proc-largest_error_component"><h3><a href="../proc/largest_error_component.html">largest_error_component</a></h3>
+<div class="sig">integer <span class="k">function</span> largest_error_component(<span class="intent attr-in" title="intent(in)">me</span>, <span class="intent attr-in" title="intent(in)">Rwork</span>) <span class="k">result</span>(imxer)</div>
+<p>The index of the component with the largest weighted local error,
+|ACOR(i)*EWT(i)| (the first one, if there are several).</p>
+</div>
+<div class="item" id="proc-stop_after_step"><h3><a href="../proc/stop_after_step.html">stop_after_step</a></h3>
+<div class="sig">integer <span class="k">function</span> stop_after_step(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-in" title="intent(in)">Itask</span>, <span class="intent attr-in" title="intent(in)">Tout</span>, <span class="intent attr-in" title="intent(in)">Rwork</span>, <span class="intent attr-inout" title="intent(inout)">Y</span>, <span class="intent attr-inout" title="intent(inout)">T</span>, <span class="intent attr-in" title="intent(in)">tcrit</span>, <span class="intent attr-inout" title="intent(inout)">ihit</span>) <span class="k">result</span>(action)</div>
+<p>Block F of the drivers: after a successful step, test for the stop
+conditions.  <code>STOP_CONTINUE</code> means another step is to be taken; with
+ITASK = 4, H may have been cut so as not to pass TCRIT (and then
+JSTART = -2, unless it is negative).</p>
+</div>
+<div class="item" id="proc-stop_before_step"><h3><a href="../proc/stop_before_step.html">stop_before_step</a></h3>
+<div class="sig">integer <span class="k">function</span> stop_before_step(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-in" title="intent(in)">Itask</span>, <span class="intent attr-in" title="intent(in)">Tout</span>, <span class="intent attr-in" title="intent(in)">Rwork</span>, <span class="intent attr-inout" title="intent(inout)">Y</span>, <span class="intent attr-inout" title="intent(inout)">T</span>, <span class="intent attr-inout" title="intent(inout)">tcrit</span>, <span class="intent attr-inout" title="intent(inout)">ihit</span>, <span class="intent attr-out" title="intent(out)">tp</span>, <span class="intent attr-out" title="intent(out)">h_cut</span>, <span class="intent attr-in" title="intent(in)">at_tn_if_itask5</span>) <span class="k">result</span>(action)</div>
+<p>Block D of the drivers: for a continuation call (ISTATE = 2 or 3), check
+the stop conditions before taking a step.  With ITASK = 4 or 5, if TCRIT
+is not hit, H is cut so that the next step does not pass TCRIT (then
+<code>h_cut</code> is .true., and the driver sets JSTART as it does).</p>
+</div>
+<div class="item" id="proc-update_ewt"><h3><a href="../proc/update_ewt.html">update_ewt</a></h3>
+<div class="sig">integer <span class="k">function</span> update_ewt(<span class="intent attr-in" title="intent(in)">me</span>, <span class="intent attr-in" title="intent(in)">Itol</span>, <span class="intent attr-in" title="intent(in)">Rtol</span>, <span class="intent attr-in" title="intent(in)">Atol</span>, <span class="intent attr-inout" title="intent(inout)">Rwork</span>) <span class="k">result</span>(ibad)</div>
+<p>Set the error weights EWT from y(TN) (in YH) and invert them (before a
+step, not at the start of the problem).  Returns 0, or the index of the
+first weight that is .le. 0.</p>
+</div>
+<h2 id="subroutines">Subroutines</h2>
+<div class="item" id="proc-common_outputs"><h3><a href="../proc/common_outputs.html">common_outputs</a></h3>
+<div class="sig"><span class="k">subroutine</span> common_outputs(<span class="intent attr-in" title="intent(in)">me</span>, <span class="intent attr-inout" title="intent(inout)">Rwork</span>, <span class="intent attr-inout" title="intent(inout)">Iwork</span>)</div>
+<p>The optional outputs that all the drivers return: HU, HCUR, TCUR in
+RWORK(11:13), and NST, NFE, NJE, NQU, NQCUR in IWORK(11:15).</p>
+</div>
+<div class="item" id="proc-load_y_from_yh"><h3><a href="../proc/load_y_from_yh.html">load_y_from_yh</a></h3>
+<div class="sig"><span class="k">subroutine</span> load_y_from_yh(<span class="intent attr-in" title="intent(in)">me</span>, <span class="intent attr-in" title="intent(in)">Rwork</span>, <span class="intent attr-inout" title="intent(inout)">Y</span>)</div>
+<p>Load y(TN) from the first column of YH into Y.</p>
+</div>
+<div class="item" id="proc-start_counters"><h3><a href="../proc/start_counters.html">start_counters</a></h3>
+<div class="sig"><span class="k">subroutine</span> start_counters(<span class="intent attr-inout" title="intent(inout)">me</span>)</div>
+<p>On the first call: start the step counters and the corrector
+parameters that all the drivers set the same way (JSTART = 0).</p>
+</div>
+<div class="item" id="proc-start_with_h0"><h3><a href="../proc/start_with_h0.html">start_with_h0</a></h3>
+<div class="sig"><span class="k">subroutine</span> start_with_h0(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-inout" title="intent(inout)">h0</span>, <span class="intent attr-inout" title="intent(inout)">yh2</span>)</div>
+<p>On the first call: bound H0 by HMAX, load H with H0, and scale
+YH(*,2) by H0.</p>
+</div>
+<div class="item" id="proc-zero_yh_beyond_order"><h3><a href="../proc/zero_yh_beyond_order.html">zero_yh_beyond_order</a></h3>
+<div class="sig"><span class="k">subroutine</span> zero_yh_beyond_order(<span class="intent attr-in" title="intent(in)">me</span>, <span class="intent attr-inout" title="intent(inout)">Rwork</span>)</div>
+<p>With ISTATE = 3: if NEQ was reduced, zero the part of YH beyond the
+current order (columns L+1 to MAXORD+1), to avoid undefined references.</p>
+</div>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

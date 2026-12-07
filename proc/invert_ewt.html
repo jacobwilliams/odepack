@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>invert_ewt &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#result">Result</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_driver_common.f90.html">odepack_driver_common.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_driver_common.html">odepack_driver_common</a></div>
+<h1><span class="kind">function</span>invert_ewt</h1>
+<div class="sig">integer <span class="k">function</span> invert_ewt(<span class="intent attr-in" title="intent(in)">n</span>, <span class="intent attr-inout" title="intent(inout)">ewt</span>) <span class="k">result</span>(ibad)</div>
+<div class="doc">
+<p>Invert the error weights EWT in place.  Returns 0, or the index of the
+first weight that is .le. 0 (the weights before it are inverted, the
+others not).</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-n"><td class="name">n</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the number of equations</p></td></tr>
+<tr id="variable-ewt"><td class="name">ewt</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(n)</span></td><td><p>the error weights; on output, their reciprocals</p></td></tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-ibad"><td class="name">ibad</td><td class="type">integer</td><td class="attributes"></td><td></td></tr>
+</tbody>
+</table>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/update_ewt.html">update_ewt</a></li></ul>
+<div class="graph"><svg width="678pt" height="350pt"
+ viewBox="0 0 678 350" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 345.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/invert_ewt.html" fill="white" stroke="none"><rect fill="#0b7285" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-191.6" width="73.6" height="21.6"/><text x="36.8" y="-176.1">invert_ewt</text></a><a href="../proc/update_ewt.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="109.6" y="-191.6" width="81.6" height="21.6"/><text x="150.5" y="-176.1">update_ewt</text></a><path d="M109.2,-180.8C100.5,-180.8 91.4,-180.8 82.6,-180.8"/><polygon fill="#8a93a5" points="82.9,-178.4 75.9,-180.8 82.9,-183.3"/><a href="../proc/dlsoda_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="230.5" y="-301.6" width="109.8" height="21.6"/><text x="285.4" y="-286.1">dlsoda_common</text></a><path d="M267.2,-279.7C255.6,-271.9 240.2,-261.2 227.3,-250.8 206,-233.7 183.2,-212.2 168.3,-197.5"/><polygon fill="#8a93a5" points="170.1,-195.9 163.4,-192.8 166.7,-199.4"/><a href="../proc/dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="258.4" y="-241.6" width="54" height="21.6"/><text x="285.4" y="-226.1">dlsode</text></a><path d="M258.1,-220.9C238.5,-213.5 211.3,-203.3 189.2,-195"/><polygon fill="#8a93a5" points="190.2,-192.8 182.8,-192.6 188.5,-197.3"/><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="227.3" y="-191.6" width="116.3" height="21.6"/><text x="285.4" y="-176.1">dlsodes_common</text></a><path d="M226.9,-180.8C217.8,-180.8 208.6,-180.8 199.8,-180.8"/><polygon fill="#8a93a5" points="200,-178.4 193,-180.8 200,-183.3"/><a href="../proc/dlsodi_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="232.7" y="-141.6" width="105.4" height="21.6"/><text x="285.4" y="-126.1">dlsodi_common</text></a><path d="M254.6,-142C235.2,-149.3 209.7,-158.9 188.9,-166.7"/><polygon fill="#8a93a5" points="188.3,-164.3 182.6,-169.1 190,-168.9"/><a href="../proc/dlsodpk_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="227.3" y="-61.6" width="116.3" height="21.6"/><text x="285.4" y="-46.1">dlsodpk_common</text></a><path d="M273.1,-61.9C249.7,-84.7 196.1,-137.1 168.6,-164.1"/><polygon fill="#8a93a5" points="167.1,-162 163.8,-168.7 170.6,-165.5"/><a href="../proc/dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="452.6" y="-341.6" width="54" height="21.6"/><text x="479.6" y="-326.1">dlsoda</text></a><path d="M452.5,-325.6C432.5,-321.6 404.3,-316 379.6,-310.8 368.7,-308.5 357.2,-306.1 346.1,-303.7"/><polygon fill="#8a93a5" points="347,-301.4 339.6,-302.3 345.9,-306.2"/><a href="../proc/dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="451.1" y="-301.6" width="57" height="21.6"/><text x="479.6" y="-286.1">dlsodar</text></a><path d="M450.6,-290.8C424,-290.8 383.1,-290.8 348.7,-290.8"/><polygon fill="#8a93a5" points="349.1,-288.4 342.1,-290.8 349.1,-293.3"/><a href="../proc/solver_dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="379.6" y="-261.6" width="200.1" height="21.6"/><text x="532.3" y="-246.1" fill="white">solver_dlsode</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M386.8,-261.6H485V-240H386.8A7.2,7.2 0 0 1 379.6,-247.2V-254.4A7.2,7.2 0 0 1 386.8,-261.6Z"/><text x="432.3" y="-246.1" fill="white">odepack_solver</text></a><path d="M379.1,-240.4C358.2,-238.3 337.5,-236.1 321,-234.4"/><polygon fill="#8a93a5" points="321.5,-232 314.3,-233.7 321,-236.9"/><a href="../proc/dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="450" y="-221.6" width="59.2" height="21.6"/><text x="479.6" y="-206.1">dlsodes</text></a><path d="M449.8,-206.3C424.1,-202.3 385.6,-196.3 352.4,-191.1"/><polygon fill="#8a93a5" points="352.8,-188.7 345.5,-190 352.1,-193.5"/><a href="../proc/dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="452.2" y="-181.6" width="54.9" height="21.6"/><text x="479.6" y="-166.1">dlsodis</text></a><path d="M451.9,-172.2C426.1,-173.5 386,-175.6 351.8,-177.4"/><polygon fill="#8a93a5" points="352.1,-174.9 345.2,-177.7 352.3,-179.8"/><a href="../proc/dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="452.6" y="-141.6" width="54" height="21.6"/><text x="479.6" y="-126.1">dlsodi</text></a><path d="M452.3,-130.8C425.2,-130.8 382.2,-130.8 346.8,-130.8"/><polygon fill="#8a93a5" points="346.9,-128.4 339.9,-130.8 346.9,-133.3"/><a href="../proc/dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="452.6" y="-101.6" width="54" height="21.6"/><text x="479.6" y="-86.1">dlsoibt</text></a><path d="M452.5,-96C432.5,-100 404.3,-105.6 379.6,-110.8 368.7,-113.1 357.2,-115.5 346.1,-117.9"/><polygon fill="#8a93a5" points="345.9,-115.4 339.6,-119.3 347,-120.2"/><a href="../proc/dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="451.4" y="-61.6" width="56.3" height="21.6"/><text x="479.6" y="-46.1">dlsodkr</text></a><path d="M451.1,-50.8C425.4,-50.8 386.2,-50.8 352.4,-50.8"/><polygon fill="#8a93a5" points="352.5,-48.4 345.5,-50.8 352.5,-53.3"/><a href="../proc/dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="450" y="-21.6" width="59.2" height="21.6"/><text x="479.6" y="-6.1">dlsodpk</text></a><path d="M449.5,-16.6C429.8,-20.5 403.1,-25.9 379.6,-30.8 368.7,-33.1 357.2,-35.5 346.1,-37.9"/><polygon fill="#8a93a5" points="345.9,-35.4 339.6,-39.3 347,-40.2"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="615.6" y="-341.6" width="54" height="21.6"/><text x="642.6" y="-326.1" fill="white">...</text><path stroke-dasharray="5,2" d="M615.4,-330.8C588.2,-330.8 545.6,-330.8 515.6,-330.8"/><polygon fill="#8a93a5" points="515.6,-328.4 508.6,-330.8 515.6,-333.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="615.6" y="-301.6" width="54" height="21.6"/><text x="642.6" y="-286.1" fill="white">...</text><path stroke-dasharray="5,2" d="M615.4,-290.8C588.6,-290.8 546.9,-290.8 516.9,-290.8"/><polygon fill="#8a93a5" points="516.9,-288.4 509.9,-290.8 516.9,-293.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="615.6" y="-261.6" width="54" height="21.6"/><text x="642.6" y="-246.1" fill="white">...</text><path stroke-dasharray="5,2" d="M615.4,-250.8C607.5,-250.8 598.2,-250.8 588.3,-250.8"/><polygon fill="#8a93a5" points="588.4,-248.4 581.4,-250.8 588.4,-253.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="615.6" y="-221.6" width="54" height="21.6"/><text x="642.6" y="-206.1" fill="white">...</text><path stroke-dasharray="5,2" d="M615.4,-210.8C589,-210.8 547.9,-210.8 518,-210.8"/><polygon fill="#8a93a5" points="518,-208.4 511,-210.8 518,-213.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="615.6" y="-181.6" width="54" height="21.6"/><text x="642.6" y="-166.1" fill="white">...</text><path stroke-dasharray="5,2" d="M615.4,-170.8C588.3,-170.8 545.9,-170.8 515.8,-170.8"/><polygon fill="#8a93a5" points="515.9,-168.4 508.9,-170.8 515.9,-173.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="615.6" y="-141.6" width="54" height="21.6"/><text x="642.6" y="-126.1" fill="white">...</text><path stroke-dasharray="5,2" d="M615.4,-130.8C588.2,-130.8 545.6,-130.8 515.6,-130.8"/><polygon fill="#8a93a5" points="515.6,-128.4 508.6,-130.8 515.6,-133.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="615.6" y="-101.6" width="54" height="21.6"/><text x="642.6" y="-86.1" fill="white">...</text><path stroke-dasharray="5,2" d="M615.4,-90.8C588.2,-90.8 545.6,-90.8 515.6,-90.8"/><polygon fill="#8a93a5" points="515.6,-88.4 508.6,-90.8 515.6,-93.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="615.6" y="-61.6" width="54" height="21.6"/><text x="642.6" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M615.4,-50.8C588.5,-50.8 546.6,-50.8 516.7,-50.8"/><polygon fill="#8a93a5" points="516.7,-48.4 509.7,-50.8 516.7,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="615.6" y="-21.6" width="54" height="21.6"/><text x="642.6" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M615.4,-10.8C589,-10.8 547.9,-10.8 518,-10.8"/><polygon fill="#8a93a5" points="518,-8.4 511,-10.8 518,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">integer</span> <span class="k">function</span> invert_ewt(n, ewt) <span class="k">result</span>(ibad)
+    <span class="k">integer</span>, <span class="k">intent</span>(in)     :: n      <span class="d">!! the number of equations</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: ewt(n) <span class="d">!! the error weights; on output, their reciprocals</span>
+    <span class="k">integer</span>                 :: i
+    ibad = <span class="n">0</span>
+    <span class="k">do</span> i = <span class="n">1</span>, n
+        <span class="k">if</span> ( ewt(i)&lt;=<span class="n">0.0_wp</span> ) <span class="k">then</span>
+            ibad = i
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+        ewt(i) = <span class="n">1.0_wp</span>/ewt(i)
+    <span class="k">end</span> <span class="k">do</span>
+<span class="k">end</span> <span class="k">function</span> invert_ewt</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nsfc &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_sparse.f90.html">odepack_sparse.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_sparse.html">odepack_sparse</a></div>
+<h1><span class="kind">subroutine</span>nsfc<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> nsfc(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-inout" title="intent(inout)">R</span>, <span class="intent attr-in" title="intent(in)">Ic</span>, <span class="intent attr-in" title="intent(in)">Ia</span>, <span class="intent attr-in" title="intent(in)">Ja</span>, <span class="intent attr-in" title="intent(in)">Jlmax</span>, <span class="intent attr-inout" title="intent(inout)">Il</span>, <span class="intent attr-inout" title="intent(inout)">Jl</span>, <span class="intent attr-inout" title="intent(inout)">Ijl</span>, <span class="intent attr-in" title="intent(in)">Jumax</span>, <span class="intent attr-inout" title="intent(inout)">Iu</span>, <span class="intent attr-inout" title="intent(inout)">Ju</span>, <span class="intent attr-inout" title="intent(inout)">Iju</span>, <span class="intent attr-inout" title="intent(inout)">Q</span>, <span class="intent attr-inout" title="intent(inout)">Ira</span>, <span class="intent attr-inout" title="intent(inout)">Jra</span>, <span class="intent attr-inout" title="intent(inout)">Irac</span>, <span class="intent attr-inout" title="intent(inout)">Irl</span>, <span class="intent attr-inout" title="intent(inout)">Jrl</span>, <span class="intent attr-inout" title="intent(inout)">Iru</span>, <span class="intent attr-inout" title="intent(inout)">Jru</span>, <span class="intent attr-out" title="intent(out)">Flag</span>)</div>
+<div class="doc">
+<p>symbolic ldu-factorization of nonsymmetric sparse matrix
+  (compressed pointer storage)</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-n"><td class="name">N</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>number of variables/equations.</p></td></tr>
+<tr id="variable-r"><td class="name">R</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>ordering of the rows of m.
+size = n.</p></td></tr>
+<tr id="variable-ic"><td class="name">Ic</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>inverse of the ordering of the columns of m.  i.e.,
+ic(c(i)) = i  for i=1,&hellip;,n.
+size = n.</p></td></tr>
+<tr id="variable-ia"><td class="name">Ia</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>pointers to delimit the rows of a.
+size = n+1.</p></td></tr>
+<tr id="variable-ja"><td class="name">Ja</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>column numbers corresponding to the elements of a.
+size = size of a.</p></td></tr>
+<tr id="variable-jlmax"><td class="name">Jlmax</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>declared dimension of jl.  jlmax must be larger than
+the number of nonzeros in the strict lower triangle
+of m plus fillin minus compression.</p></td></tr>
+<tr id="variable-il"><td class="name">Il</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>pointers to delimit the columns of l.
+size = n+1.</p></td></tr>
+<tr id="variable-jl"><td class="name">Jl</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>row numbers corresponding to the elements of l.
+size = jlmax.</p></td></tr>
+<tr id="variable-ijl"><td class="name">Ijl</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>pointers to the first element in each column in jl,
+used to compress storage in jl.
+size = n.</p></td></tr>
+<tr id="variable-jumax"><td class="name">Jumax</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>declared dimension of ju.  jumax must be larger than
+the number of nonzeros in the strict upper triangle
+of m plus fillin minus compression.</p></td></tr>
+<tr id="variable-iu"><td class="name">Iu</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>pointers to delimit the rows of u.
+size = n+1.</p></td></tr>
+<tr id="variable-ju"><td class="name">Ju</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>column numbers corresponding to the elements of u.
+size = jumax.</p></td></tr>
+<tr id="variable-iju"><td class="name">Iju</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>pointers to the first element in each row in ju, used
+to compress storage in ju.
+size = n.</p></td></tr>
+<tr id="variable-q"><td class="name">Q</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>suppose  m<em>  is the result of reordering  m.  if
+processing of the ith row of  m</em>  (hence the ith
+row of  u) is being done,  q(j)  is initially
+nonzero if  m<em>(i,j) is nonzero (j.ge.i).  since
+values need not be stored, each entry points to the
+next nonzero and  q(n+1)  points to the first.  n+1
+indicates the end of the list.  for example, if n=9
+and the 5th row of  m</em>  is</p>
+<div class="codehilite"><pre><code class="language-text">   0 x x 0 x 0 0 x 0
+</code></pre></div>
+<p>then  q  will initially be</p>
+<div class="codehilite"><pre><code class="language-text">   a a a a 8 a a 10 5           (a - arbitrary).
+</code></pre></div>
+<p>as the algorithm proceeds, other elements of  q
+are inserted in the list because of fillin.
+q  is used in an analogous manner to compute the
+ith column of  l.
+size = n+1.</p></td></tr>
+<tr id="variable-ira"><td class="name">Ira</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>(with jra and irac) vectors used to find the columns of  m.  at the kth
+step of the factorization,  irac(k)  points to the
+head of a linked list in  jra  of row indices i
+such that i .ge. k and  m(i,k)  is nonzero.  zero
+indicates the end of the list.  ira(i)  (i.ge.k)
+points to the smallest j such that j .ge. k and
+m(i,j)  is nonzero.
+size of each = n.</p></td></tr>
+<tr id="variable-jra"><td class="name">Jra</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>used with ira and irac to find the columns of  m  (see ira).
+size = n.</p></td></tr>
+<tr id="variable-irac"><td class="name">Irac</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>used with ira and jra to find the columns of  m  (see ira).
+size = n.</p></td></tr>
+<tr id="variable-irl"><td class="name">Irl</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>vectors used to find the rows of  l.  at the kth step
+of the factorization,  jrl(k)  points to the head
+of a linked list in  jrl  of column indices j
+such j .lt. k and  l(k,j)  is nonzero.  zero
+indicates the end of the list.  irl(j)  (j.lt.k)
+points to the smallest i such that i .ge. k and
+l(i,j)  is nonzero.
+size of each = n.</p></td></tr>
+<tr id="variable-jrl"><td class="name">Jrl</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>used with irl to find the rows of  l  (see irl).
+size = n.</p></td></tr>
+<tr id="variable-iru"><td class="name">Iru</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>(with jru) vectors used in a manner analogous to  irl and jrl
+to find the columns of  u.
+size of each = n.</p></td></tr>
+<tr id="variable-jru"><td class="name">Jru</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>used with iru to find the columns of  u  (see iru).
+size = n.</p></td></tr>
+<tr id="variable-flag"><td class="name">Flag</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td><p>error flag.  values and their meanings are &ndash;</p>
+<div class="codehilite"><pre><code class="language-text">    0     no errors detected
+    n+k   null row in a  --  row = k
+   2n+k   duplicate entry in a  --  row = k
+   3n+k   insufficient storage for jl  --  row = k
+   5n+k   null pivot  --  row = k
+   6n+k   insufficient storage for ju  --  row = k
+</code></pre></div></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<h3 id="internal-variables">internal variables</h3>
+<div class="codehilite"><pre><code class="language-text">    jlptr - points to the last position used in  jl.
+    juptr - points to the last position used in  ju.
+    jmin,jmax - are the indices in  a or u  of the first and last
+                elements to be examined in a given row.
+                for example,  jmin=ia(k), jmax=ia(k+1)-1.
+</code></pre></div>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/cdrv.html">cdrv</a></li></ul>
+<div class="graph"><svg width="489pt" height="230pt"
+ viewBox="0 0 489 230" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 225.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/nsfc.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-121.6" width="54" height="21.6"/><text x="27" y="-106.1">nsfc</text></a><a href="../proc/cdrv.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-121.6" width="54" height="21.6"/><text x="117" y="-106.1">cdrv</text></a><path d="M89.6,-110.8C81.4,-110.8 72.2,-110.8 63.5,-110.8"/><polygon fill="#8a93a5" points="63.5,-108.4 56.5,-110.8 63.5,-113.3"/><a href="../proc/dainvgs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="180" y="-221.6" width="59.2" height="21.6"/><text x="209.6" y="-206.1">dainvgs</text></a><path d="M190.7,-199.5C187,-196.9 183.2,-193.9 180,-190.8 160,-171.7 141.1,-145.8 129.6,-128.7"/><polygon fill="#8a93a5" points="131.8,-127.7 125.9,-123.3 127.8,-130.4"/><a href="../proc/dprep.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="182.6" y="-181.6" width="54" height="21.6"/><text x="209.6" y="-166.1">dprep</text></a><path d="M191.6,-159.5C177.5,-150.2 157.4,-136.9 141.8,-126.6"/><polygon fill="#8a93a5" points="143.4,-124.7 136.2,-122.9 140.7,-128.8"/><a href="../proc/dprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="182.6" y="-141.6" width="54" height="21.6"/><text x="209.6" y="-126.1">dprepi</text></a><path d="M182.4,-125C173.1,-123 162.5,-120.6 152.6,-118.4"/><polygon fill="#8a93a5" points="153.3,-116.1 145.9,-117 152.2,-120.9"/><a href="../proc/dprjis.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="182.6" y="-101.6" width="54" height="21.6"/><text x="209.6" y="-86.1">dprjis</text></a><path d="M182.4,-96.6C173.1,-98.6 162.5,-101 152.6,-103.2"/><polygon fill="#8a93a5" points="152.2,-100.7 145.9,-104.6 153.3,-105.5"/><a href="../proc/dprjs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="182.6" y="-61.6" width="54" height="21.6"/><text x="209.6" y="-46.1">dprjs</text></a><path d="M191.6,-62.1C177.5,-71.4 157.4,-84.7 141.8,-95"/><polygon fill="#8a93a5" points="140.7,-92.8 136.2,-98.7 143.4,-96.9"/><a href="../proc/dsolss.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="182.6" y="-21.6" width="54" height="21.6"/><text x="209.6" y="-6.1">dsolss</text></a><path d="M190.7,-22.1C187,-24.7 183.2,-27.7 180,-30.8 160,-49.9 141.1,-75.8 129.6,-92.9"/><polygon fill="#8a93a5" points="127.8,-91.2 125.9,-98.3 131.8,-93.9"/><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="275.2" y="-221.6" width="116.3" height="21.6"/><text x="333.4" y="-206.1">dlsodes_common</text></a><path d="M275,-210.8C265.8,-210.8 256.4,-210.8 247.8,-210.8"/><polygon fill="#8a93a5" points="248,-208.4 241,-210.8 248,-213.3"/><a href="../proc/diprep.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="306.4" y="-181.6" width="54" height="21.6"/><text x="333.4" y="-166.1">diprep</text></a><path d="M305.9,-170.8C288.2,-170.8 264.7,-170.8 245.5,-170.8"/><polygon fill="#8a93a5" points="245.5,-168.4 238.5,-170.8 245.5,-173.3"/><a href="../proc/diprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="306.4" y="-141.6" width="54" height="21.6"/><text x="333.4" y="-126.1">diprepi</text></a><path d="M305.9,-130.8C288.2,-130.8 264.7,-130.8 245.5,-130.8"/><polygon fill="#8a93a5" points="245.5,-128.4 238.5,-130.8 245.5,-133.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="427.5" y="-221.6" width="54" height="21.6"/><text x="454.5" y="-206.1" fill="white">...</text><path stroke-dasharray="5,2" d="M427.1,-210.8C419,-210.8 409.7,-210.8 400.3,-210.8"/><polygon fill="#8a93a5" points="400.5,-208.4 393.5,-210.8 400.5,-213.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra,Irac,Irl,Jrl,Iru,Jru,Flag)
+    <span class="c">!</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)    :: N    <span class="d">!! number of variables/equations.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: R(*) <span class="d">!! ordering of the rows of m.</span>
+                                  <span class="d">!! size = n.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)    :: Ic(*)    <span class="d">!! inverse of the ordering of the columns of m.  i.e.,</span>
+                                      <span class="d">!! ic(c(i)) = i  for i=1,...,n.</span>
+                                      <span class="d">!! size = n.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)    :: Ia(*)    <span class="d">!! pointers to delimit the rows of a.</span>
+                                      <span class="d">!! size = n+1.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)    :: Ja(*)    <span class="d">!! column numbers corresponding to the elements of a.</span>
+                                      <span class="d">!! size = size of a.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)    :: Jlmax    <span class="d">!! declared dimension of jl.  jlmax must be larger than</span>
+                                      <span class="d">!! the number of nonzeros in the strict lower triangle</span>
+                                      <span class="d">!! of m plus fillin minus compression.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Il(*)    <span class="d">!! pointers to delimit the columns of l.</span>
+                                      <span class="d">!! size = n+1.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Jl(*)    <span class="d">!! row numbers corresponding to the elements of l.</span>
+                                      <span class="d">!! size = jlmax.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Ijl(*)   <span class="d">!! pointers to the first element in each column in jl,</span>
+                                      <span class="d">!! used to compress storage in jl.</span>
+                                      <span class="d">!! size = n.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)    :: Jumax    <span class="d">!! declared dimension of ju.  jumax must be larger than</span>
+                                      <span class="d">!! the number of nonzeros in the strict upper triangle</span>
+                                      <span class="d">!! of m plus fillin minus compression.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Iu(*)    <span class="d">!! pointers to delimit the rows of u.</span>
+                                      <span class="d">!! size = n+1.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Ju(*)    <span class="d">!! column numbers corresponding to the elements of u.</span>
+                                      <span class="d">!! size = jumax.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Iju(*)   <span class="d">!! pointers to the first element in each row in ju, used</span>
+                                      <span class="d">!! to compress storage in ju.</span>
+                                      <span class="d">!! size = n.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Q(*)     <span class="d">!! suppose  m*  is the result of reordering  m.  if</span>
+                                      <span class="d">!! processing of the ith row of  m*  (hence the ith</span>
+                                      <span class="d">!! row of  u) is being done,  q(j)  is initially</span>
+                                      <span class="d">!! nonzero if  m*(i,j) is nonzero (j.ge.i).  since</span>
+                                      <span class="d">!! values need not be stored, each entry points to the</span>
+                                      <span class="d">!! next nonzero and  q(n+1)  points to the first.  n+1</span>
+                                      <span class="d">!! indicates the end of the list.  for example, if n=9</span>
+                                      <span class="d">!! and the 5th row of  m*  is</span>
+                                      <span class="d">!! ```text</span>
+                                      <span class="d">!!    0 x x 0 x 0 0 x 0</span>
+                                      <span class="d">!! ```</span>
+                                      <span class="d">!! then  q  will initially be</span>
+                                      <span class="d">!! ```text</span>
+                                      <span class="d">!!    a a a a 8 a a 10 5           (a - arbitrary).</span>
+                                      <span class="d">!! ```</span>
+                                      <span class="d">!! as the algorithm proceeds, other elements of  q</span>
+                                      <span class="d">!! are inserted in the list because of fillin.</span>
+                                      <span class="d">!! q  is used in an analogous manner to compute the</span>
+                                      <span class="d">!! ith column of  l.</span>
+                                      <span class="d">!! size = n+1.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Ira(*)   <span class="d">!! (with jra and irac) vectors used to find the columns of  m.  at the kth</span>
+                                      <span class="d">!! step of the factorization,  irac(k)  points to the</span>
+                                      <span class="d">!! head of a linked list in  jra  of row indices i</span>
+                                      <span class="d">!! such that i .ge. k and  m(i,k)  is nonzero.  zero</span>
+                                      <span class="d">!! indicates the end of the list.  ira(i)  (i.ge.k)</span>
+                                      <span class="d">!! points to the smallest j such that j .ge. k and</span>
+                                      <span class="d">!! m(i,j)  is nonzero.</span>
+                                      <span class="d">!! size of each = n.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Jra(*)   <span class="d">!! used with ira and irac to find the columns of  m  (see ira).</span>
+                                      <span class="d">!! size = n.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Irac(*)  <span class="d">!! used with ira and jra to find the columns of  m  (see ira).</span>
+                                      <span class="d">!! size = n.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Irl(*)   <span class="d">!! vectors used to find the rows of  l.  at the kth step</span>
+                                      <span class="d">!! of the factorization,  jrl(k)  points to the head</span>
+                                      <span class="d">!! of a linked list in  jrl  of column indices j</span>
+                                      <span class="d">!! such j .lt. k and  l(k,j)  is nonzero.  zero</span>
+                                      <span class="d">!! indicates the end of the list.  irl(j)  (j.lt.k)</span>
+                                      <span class="d">!! points to the smallest i such that i .ge. k and</span>
+                                      <span class="d">!! l(i,j)  is nonzero.</span>
+                                      <span class="d">!! size of each = n.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Jrl(*)   <span class="d">!! used with irl to find the rows of  l  (see irl).</span>
+                                      <span class="d">!! size = n.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Iru(*)   <span class="d">!! (with jru) vectors used in a manner analogous to  irl and jrl</span>
+                                      <span class="d">!! to find the columns of  u.</span>
+                                      <span class="d">!! size of each = n.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Jru(*)   <span class="d">!! used with iru to find the columns of  u  (see iru).</span>
+                                      <span class="d">!! size = n.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(out)   :: Flag     <span class="d">!! error flag.  values and their meanings are --</span>
+                                      <span class="d">!! ```text</span>
+                                      <span class="d">!!     0     no errors detected</span>
+                                      <span class="d">!!     n+k   null row in a  --  row = k</span>
+                                      <span class="d">!!    2n+k   duplicate entry in a  --  row = k</span>
+                                      <span class="d">!!    3n+k   insufficient storage for jl  --  row = k</span>
+                                      <span class="d">!!    5n+k   null pivot  --  row = k</span>
+                                      <span class="d">!!    6n+k   insufficient storage for ju  --  row = k</span>
+                                      <span class="d">!! ```</span>
+    <span class="c">!</span>
+    <span class="k">integer</span> :: cend, i, i1, iak, irai, irll, irul, j, jaiak, jairai, jlmin, jlptr, jmax, jmin, jtmp, jumin, juptr, k, &amp;
+             &amp; lasti, lastid, <span class="k">long</span>, luk, m, np1, qm, rend, rk, vj
+       <span class="c">!</span>
+       <span class="c">!   ******  initialize pointers  ****************************************</span>
+    np1 = N + <span class="n">1</span>
+    jlmin = <span class="n">1</span>
+    jlptr = <span class="n">0</span>
+    Il(<span class="n">1</span>) = <span class="n">1</span>
+    jumin = <span class="n">1</span>
+    juptr = <span class="n">0</span>
+    Iu(<span class="n">1</span>) = <span class="n">1</span>
+    <span class="k">do</span> k = <span class="n">1</span>, N
+        Irac(k) = <span class="n">0</span>
+        Jra(k) = <span class="n">0</span>
+        Jrl(k) = <span class="n">0</span>
+        Jru(k) = <span class="n">0</span>
+    <span class="k">end</span> <span class="k">do</span>
+    <span class="c">!   ******  initialize column pointers for a  ***************************</span>
+    <span class="k">do</span> k = <span class="n">1</span>, N
+        rk = R(k)
+        iak = Ia(rk)
+        <span class="k">if</span> ( iak&gt;=Ia(rk+<span class="n">1</span>) ) <span class="k">then</span>
+            <span class="c">!</span>
+            <span class="c">!  ** error.. null row in a</span>
+            Flag = N + rk
+            <span class="k">return</span>
+        <span class="k">else</span>
+            jaiak = Ic(Ja(iak))
+            <span class="k">if</span> ( jaiak&gt;k ) <span class="k">then</span>
+                <span class="c">!  ** error.. null pivot</span>
+                Flag = <span class="n">5</span>*N + k
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            Jra(k) = Irac(jaiak)
+            Irac(jaiak) = k
+            Ira(k) = iak
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span> <span class="k">do</span>
+    <span class="c">!</span>
+    <span class="c">!   ******  for each column of l and row of u  **************************</span>
+    <span class="k">ALL</span>: <span class="k">do</span> k = <span class="n">1</span>, N
+        <span class="c">!</span>
+        <span class="c">!   ******  initialize q for computing kth column of l  *****************</span>
+        Q(np1) = np1
+        luk = -<span class="n">1</span>
+        <span class="c">!   ******  by filling in kth column of a  ******************************</span>
+        vj = Irac(k)
+        <span class="k">if</span> ( vj/=<span class="n">0</span> ) <span class="k">then</span>
+            qm = np1
+            <span class="k">do</span>
+                m = qm
+                qm = Q(m)
+                <span class="k">if</span> ( qm&gt;=vj ) <span class="k">then</span>
+                    <span class="k">if</span> ( qm==vj ) <span class="k">then</span>
+                        <span class="c">!  ** error.. duplicate entry in a</span>
+                        Flag = <span class="n">2</span>*N + rk
+                        <span class="k">return</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                    luk = luk + <span class="n">1</span>
+                    Q(m) = vj
+                    Q(vj) = qm
+                    vj = Jra(vj)
+                    <span class="k">if</span> ( vj==<span class="n">0</span> ) <span class="k">exit</span>
+                    qm = np1
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">do</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="c">!   ******  link through jru  *******************************************</span>
+        lastid = <span class="n">0</span>
+        lasti = <span class="n">0</span>
+        Ijl(k) = jlptr
+        i = k
+        LOOP: <span class="k">do</span>
+            i = Jru(i)
+            <span class="k">if</span> ( i==<span class="n">0</span> ) <span class="k">then</span>
+                <span class="c">!   ******  lasti is the longest column merged into the kth  ************</span>
+                <span class="c">!   ******  see if it equals the entire kth column  *********************</span>
+                qm = Q(np1)
+                <span class="k">if</span> ( qm/=k ) <span class="k">then</span>
+                    <span class="c">!  ** error.. null pivot</span>
+                    Flag = <span class="n">5</span>*N + k
+                    <span class="k">return</span>
+                <span class="k">end</span> <span class="k">if</span>
+                LUKZ: <span class="k">if</span> ( luk/=<span class="n">0</span> ) <span class="k">then</span>
+                    <span class="k">if</span> ( lastid/=luk ) <span class="k">then</span>
+                        <span class="c">!   ******  if not, see if kth column can overlap the previous one  *****</span>
+                        KTHCOL: <span class="k">if</span> ( jlmin&lt;=jlptr ) <span class="k">then</span>
+                            qm = Q(qm)
+                            <span class="k">do</span> j = jlmin, jlptr
+                                <span class="k">if</span> ( Jl(j)&lt;qm ) <span class="k">cycle</span>
+                                <span class="k">if</span> ( Jl(j)==qm ) <span class="k">then</span>
+                                    Ijl(k) = j
+                                    <span class="k">do</span> i = j, jlptr
+                                        <span class="k">if</span> ( Jl(i)/=qm ) <span class="k">exit</span> KTHCOL
+                                        qm = Q(qm)
+                                        <span class="k">if</span> ( qm&gt;N ) <span class="k">exit</span> LUKZ
+                                    <span class="k">end</span> <span class="k">do</span>
+                                    jlptr = j - <span class="n">1</span>
+                                <span class="k">end</span> <span class="k">if</span>
+                                <span class="k">exit</span>
+                            <span class="k">end</span> <span class="k">do</span>
+                        <span class="k">end</span> <span class="k">if</span> KTHCOL
+                        <span class="c">!   ******  move column indices from q to jl, update vectors  ***********</span>
+                        jlmin = jlptr + <span class="n">1</span>
+                        Ijl(k) = jlmin
+                        <span class="k">if</span> ( luk/=<span class="n">0</span> ) <span class="k">then</span>
+                            jlptr = jlptr + luk
+                            <span class="k">if</span> ( jlptr&gt;Jlmax ) <span class="k">then</span>
+                                <span class="c">!  ** error.. insufficient storage for jl</span>
+                                Flag = <span class="n">3</span>*N + k
+                                <span class="k">return</span>
+                            <span class="k">else</span>
+                                qm = Q(np1)
+                                <span class="k">do</span> j = jlmin, jlptr
+                                    qm = Q(qm)
+                                    Jl(j) = qm
+                                <span class="k">end</span> <span class="k">do</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                        <span class="k">end</span> <span class="k">if</span>
+                    <span class="k">else</span>
+                        <span class="c">!   ******  if so, jl can be compressed  ********************************</span>
+                        irll = Irl(lasti)
+                        Ijl(k) = irll + <span class="n">1</span>
+                        <span class="k">if</span> ( Jl(irll)/=k ) Ijl(k) = Ijl(k) - <span class="n">1</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                <span class="k">end</span> <span class="k">if</span> LUKZ
+                Irl(k) = Ijl(k)
+                Il(k+<span class="n">1</span>) = Il(k) + luk
+                <span class="c">!</span>
+                <span class="c">!   ******  initialize q for computing kth row of u  ********************</span>
+                Q(np1) = np1
+                luk = -<span class="n">1</span>
+                <span class="c">!   ******  by filling in kth row of reordered a  ***********************</span>
+                rk = R(k)
+                jmin = Ira(k)
+                jmax = Ia(rk+<span class="n">1</span>) - <span class="n">1</span>
+                <span class="k">if</span> ( jmin&lt;=jmax ) <span class="k">then</span>
+                    <span class="k">do</span> j = jmin, jmax
+                        vj = Ic(Ja(j))
+                        qm = np1
+                        <span class="k">do</span>
+                            m = qm
+                            qm = Q(m)
+                            <span class="k">if</span> ( qm&gt;=vj ) <span class="k">then</span>
+                                <span class="k">if</span> ( qm==vj ) <span class="k">then</span>
+                                    <span class="c">!  ** error.. duplicate entry in a</span>
+                                    Flag = <span class="n">2</span>*N + rk
+                                    <span class="k">return</span>
+                                <span class="k">end</span> <span class="k">if</span>
+                                luk = luk + <span class="n">1</span>
+                                Q(m) = vj
+                                Q(vj) = qm
+                                <span class="k">exit</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                        <span class="k">end</span> <span class="k">do</span>
+                    <span class="k">end</span> <span class="k">do</span>
+                <span class="k">end</span> <span class="k">if</span>
+                <span class="c">!   ******  link through jrl,  ******************************************</span>
+                lastid = <span class="n">0</span>
+                lasti = <span class="n">0</span>
+                Iju(k) = juptr
+                i = k
+                i1 = Jrl(k)
+                <span class="k">do</span>
+                    i = i1
+                    <span class="k">if</span> ( i==<span class="n">0</span> ) <span class="k">then</span>
+                        <span class="c">!   ******  update jrl(k) and irl(k)  ***********************************</span>
+                        <span class="k">if</span> ( Il(k+<span class="n">1</span>)&gt;Il(k) ) <span class="k">then</span>
+                            j = Jl(Irl(k))
+                            Jrl(k) = Jrl(j)
+                            Jrl(j) = k
+                        <span class="k">end</span> <span class="k">if</span>
+                        <span class="c">!   ******  lasti is the longest row merged into the kth  ***************</span>
+                        <span class="c">!   ******  see if it equals the entire kth row  ************************</span>
+                        qm = Q(np1)
+                        <span class="k">if</span> ( qm/=k ) <span class="k">then</span>
+                            <span class="c">!  ** error.. null pivot</span>
+                            Flag = <span class="n">5</span>*N + k
+                            <span class="k">return</span>
+                        <span class="k">end</span> <span class="k">if</span>
+                        LUKY: <span class="k">if</span> ( luk/=<span class="n">0</span> ) <span class="k">then</span>
+                            <span class="k">if</span> ( lastid/=luk ) <span class="k">then</span>
+                                <span class="c">!   ******  if not, see if kth row can overlap the previous one  ********</span>
+                                KTHROW: <span class="k">if</span> ( jumin&lt;=juptr ) <span class="k">then</span>
+                                    qm = Q(qm)
+                                    <span class="k">do</span> j = jumin, juptr
+                                        <span class="k">if</span> ( Ju(j)&lt;qm ) <span class="k">cycle</span>
+                                        <span class="k">if</span> ( Ju(j)==qm ) <span class="k">then</span>
+                                            Iju(k) = j
+                                            <span class="k">do</span> i = j, juptr
+                                                <span class="k">if</span> ( Ju(i)/=qm ) <span class="k">exit</span> KTHROW
+                                                qm = Q(qm)
+                                                <span class="k">if</span> ( qm&gt;N ) <span class="k">exit</span> LUKY
+                                            <span class="k">end</span> <span class="k">do</span>
+                                            juptr = j - <span class="n">1</span>
+                                        <span class="k">end</span> <span class="k">if</span>
+                                        <span class="k">exit</span>
+                                    <span class="k">end</span> <span class="k">do</span>
+                                <span class="k">end</span> <span class="k">if</span> KTHROW
+                                <span class="c">!   ******  move row indices from q to ju, update vectors  **************</span>
+                                jumin = juptr + <span class="n">1</span>
+                                Iju(k) = jumin
+                                <span class="k">if</span> ( luk/=<span class="n">0</span> ) <span class="k">then</span>
+                                    juptr = juptr + luk
+                                    <span class="k">if</span> ( juptr&gt;Jumax ) <span class="k">then</span>
+                                        <span class="c">!  ** error.. insufficient storage for ju</span>
+                                        Flag = <span class="n">6</span>*N + k
+                                        <span class="k">return</span>
+                                    <span class="k">else</span>
+                                        qm = Q(np1)
+                                        <span class="k">do</span> j = jumin, juptr
+                                            qm = Q(qm)
+                                            Ju(j) = qm
+                                        <span class="k">end</span> <span class="k">do</span>
+                                    <span class="k">end</span> <span class="k">if</span>
+                                <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">else</span>
+                                <span class="c">!   ******  if so, ju can be compressed  ********************************</span>
+                                irul = Iru(lasti)
+                                Iju(k) = irul + <span class="n">1</span>
+                                <span class="k">if</span> ( Ju(irul)/=k ) Iju(k) = Iju(k) - <span class="n">1</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                        <span class="k">end</span> <span class="k">if</span> LUKY
+                        Iru(k) = Iju(k)
+                        Iu(k+<span class="n">1</span>) = Iu(k) + luk
+                        <span class="c">!</span>
+                        <span class="c">!   ******  update iru, jru  ********************************************</span>
+                        i = k
+                        <span class="k">exit</span> LOOP
+                    <span class="k">else</span>
+                        i1 = Jrl(i)
+                        qm = np1
+                        jmin = Iru(i)
+                        jmax = Iju(i) + Iu(i+<span class="n">1</span>) - Iu(i) - <span class="n">1</span>
+                        <span class="k">long</span> = jmax - jmin
+                        <span class="k">if</span> ( <span class="k">long</span>&gt;=<span class="n">0</span> ) <span class="k">then</span>
+                            jtmp = Ju(jmin)
+                            <span class="k">if</span> ( jtmp/=k ) <span class="k">then</span>
+                                <span class="c">!   ******  update irl and jrl, *****************************************</span>
+                                <span class="k">long</span> = <span class="k">long</span> + <span class="n">1</span>
+                                cend = Ijl(i) + Il(i+<span class="n">1</span>) - Il(i)
+                                Irl(i) = Irl(i) + <span class="n">1</span>
+                                <span class="k">if</span> ( Irl(i)&lt;cend ) <span class="k">then</span>
+                                    j = Jl(Irl(i))
+                                    Jrl(i) = Jrl(j)
+                                    Jrl(j) = i
+                                <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="k">if</span> ( lastid&lt;<span class="k">long</span> ) <span class="k">then</span>
+                                lasti = i
+                                lastid = <span class="k">long</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                            <span class="c">!   ******  and merge the corresponding rows into the kth row  **********</span>
+                            <span class="k">do</span> j = jmin, jmax
+                                vj = Ju(j)
+                                <span class="k">do</span>
+                                    m = qm
+                                    qm = Q(m)
+                                    <span class="k">if</span> ( qm&gt;=vj ) <span class="k">then</span>
+                                        <span class="k">if</span> ( qm/=vj ) <span class="k">then</span>
+                                            luk = luk + <span class="n">1</span>
+                                            Q(m) = vj
+                                            Q(vj) = qm
+                                            qm = vj
+                                        <span class="k">end</span> <span class="k">if</span>
+                                        <span class="k">exit</span>
+                                    <span class="k">end</span> <span class="k">if</span>
+                                <span class="k">end</span> <span class="k">do</span>
+                            <span class="k">end</span> <span class="k">do</span>
+                        <span class="k">end</span> <span class="k">if</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                <span class="k">end</span> <span class="k">do</span>
+            <span class="k">else</span>
+                qm = np1
+                jmin = Irl(i)
+                jmax = Ijl(i) + Il(i+<span class="n">1</span>) - Il(i) - <span class="n">1</span>
+                <span class="k">long</span> = jmax - jmin
+                <span class="k">if</span> ( <span class="k">long</span>&gt;=<span class="n">0</span> ) <span class="k">then</span>
+                    jtmp = Jl(jmin)
+                    <span class="k">if</span> ( jtmp/=k ) <span class="k">long</span> = <span class="k">long</span> + <span class="n">1</span>
+                    <span class="k">if</span> ( jtmp==k ) R(i) = -R(i)
+                    <span class="k">if</span> ( lastid&lt;<span class="k">long</span> ) <span class="k">then</span>
+                        lasti = i
+                        lastid = <span class="k">long</span>
+                    <span class="k">end</span> <span class="k">if</span>
+                    <span class="c">!   ******  and merge the corresponding columns into the kth column  ****</span>
+                    <span class="k">do</span> j = jmin, jmax
+                        vj = Jl(j)
+                        <span class="k">do</span>
+                            m = qm
+                            qm = Q(m)
+                            <span class="k">if</span> ( qm&gt;=vj ) <span class="k">then</span>
+                                <span class="k">if</span> ( qm/=vj ) <span class="k">then</span>
+                                    luk = luk + <span class="n">1</span>
+                                    Q(m) = vj
+                                    Q(vj) = qm
+                                    qm = vj
+                                <span class="k">end</span> <span class="k">if</span>
+                                <span class="k">exit</span>
+                            <span class="k">end</span> <span class="k">if</span>
+                        <span class="k">end</span> <span class="k">do</span>
+                    <span class="k">end</span> <span class="k">do</span>
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">if</span>
+        <span class="k">end</span> <span class="k">do</span> LOOP
+        BACK: <span class="k">do</span>
+            i1 = Jru(i)
+            <span class="k">if</span> ( R(i)&lt;<span class="n">0</span> ) <span class="k">then</span>
+                R(i) = -R(i)
+            <span class="k">else</span>
+                rend = Iju(i) + Iu(i+<span class="n">1</span>) - Iu(i)
+                <span class="k">if</span> ( Iru(i)&lt;rend ) <span class="k">then</span>
+                    j = Ju(Iru(i))
+                    Jru(i) = Jru(j)
+                    Jru(j) = i
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">if</span>
+            i = i1
+            <span class="k">if</span> ( i==<span class="n">0</span> ) <span class="k">then</span>
+                <span class="c">!</span>
+                <span class="c">!   ******  update ira, jra, irac  **************************************</span>
+                i = Irac(k)
+                <span class="k">if</span> ( i==<span class="n">0</span> ) <span class="k">cycle</span> <span class="k">ALL</span>
+            <span class="k">else</span>
+                Iru(i) = Iru(i) + <span class="n">1</span>
+                <span class="k">cycle</span> BACK
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="k">exit</span> BACK
+        <span class="k">end</span> <span class="k">do</span> BACK
+        INFINITE: <span class="k">do</span>
+            i1 = Jra(i)
+            Ira(i) = Ira(i) + <span class="n">1</span>
+            <span class="k">if</span> ( Ira(i)&lt;Ia(R(i)+<span class="n">1</span>) ) <span class="k">then</span>
+                irai = Ira(i)
+                jairai = Ic(Ja(irai))
+                <span class="k">if</span> ( jairai&lt;=i ) <span class="k">then</span>
+                    Jra(i) = Irac(jairai)
+                    Irac(jairai) = i
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">if</span>
+            i = i1
+            <span class="k">if</span> ( i==<span class="n">0</span> ) <span class="k">exit</span> INFINITE
+        <span class="k">end</span> <span class="k">do</span> INFINITE
+    <span class="k">end</span> <span class="k">do</span> <span class="k">ALL</span>
+    <span class="c">!</span>
+    Ijl(N) = jlptr
+    Iju(N) = juptr
+    Flag = <span class="n">0</span>
+<span class="k">end</span> <span class="k">subroutine</span> nsfc</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

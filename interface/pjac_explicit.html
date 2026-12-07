@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pjac_explicit &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a class="here" href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><ul data-list="absint"></ul>
+<h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_interfaces.f90.html">odepack_interfaces.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_interfaces.html">odepack_interfaces</a></div>
+<h1><span class="kind">abstract interface</span>pjac_explicit</h1>
+<div class="sig"><span class="k">subroutine</span> pjac_explicit(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, <span class="intent attr-inout" title="intent(inout)">y</span>, <span class="intent attr-in" title="intent(in)">yh</span>, <span class="intent attr-in" title="intent(in)">nyh</span>, <span class="intent attr-in" title="intent(in)">ewt</span>, <span class="intent attr-inout" title="intent(inout)">ftem</span>, <span class="intent attr-in" title="intent(in)">savf</span>, <span class="intent attr-inout" title="intent(inout)">wm</span>, iwm)</div>
+<div class="doc">
+<p>PJAC of DSTODE and DSTODA: DPREPJ, DPRJS, DPRJA</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the problem size array, passed on to the user routines</p></td></tr>
+<tr id="variable-y"><td class="name">y</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>work space (the predicted y on entry;
+the perturbed y for the difference quotients)</p></td></tr>
+<tr id="variable-yh"><td class="name">yh</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(nyh,*)</span></td><td><p>the Nordsieck history array</p></td></tr>
+<tr id="variable-nyh"><td class="name">nyh</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the leading dimension of YH</p></td></tr>
+<tr id="variable-ewt"><td class="name">ewt</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the error weights</p></td></tr>
+<tr id="variable-ftem"><td class="name">ftem</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>work space, for f</p></td></tr>
+<tr id="variable-savf"><td class="name">savf</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>f at the predicted y</p></td></tr>
+<tr id="variable-wm"><td class="name">wm</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>real work space for the matrix and its factors</p></td></tr>
+<tr id="variable-iwm"><td class="name">iwm</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>integer work space for the linear system</p></td></tr>
+</tbody>
+</table>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code>    <span class="k">subroutine</span> pjac_explicit(me, neq, y, yh, nyh, ewt, ftem, savf, wm, iwm)
+        <span class="k">import</span> :: wp, odepack_class
+        <span class="k">implicit</span> <span class="k">none</span>
+        <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+        <span class="k">integer</span>                             :: neq(*) <span class="d">!! the problem size array, passed on to the user routines</span>
+        <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: y(*)   <span class="d">!! work space (the predicted y on entry;</span>
+                                                      <span class="d">!! the perturbed y for the difference quotients)</span>
+        <span class="k">integer</span>, <span class="k">intent</span>(in)     :: nyh       <span class="d">!! the leading dimension of YH</span>
+        <span class="k">real</span>(wp), <span class="k">intent</span>(in)    :: yh(nyh,*) <span class="d">!! the Nordsieck history array</span>
+        <span class="k">real</span>(wp), <span class="k">intent</span>(in)    :: ewt(*)    <span class="d">!! the error weights</span>
+        <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: ftem(*)   <span class="d">!! work space, for f</span>
+        <span class="k">real</span>(wp), <span class="k">intent</span>(in)    :: savf(*)   <span class="d">!! f at the predicted y</span>
+        <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: wm(*)     <span class="d">!! real work space for the matrix and its factors</span>
+        <span class="k">integer</span>                 :: iwm(*)    <span class="d">!! integer work space for the linear system</span>
+    <span class="k">end</span> <span class="k">subroutine</span> pjac_explicit</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

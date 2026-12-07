@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack_interfaces.f90 &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a class="here" href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4><a href="../lists/files.html">Source Files</a></h4><ul data-list="files"></ul>
+<h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<h1><span class="kind">file</span>odepack_interfaces.f90</h1>
+<h2 id="contents">Contents</h2>
+<div class="item" id="module-odepack_interfaces"><h3><a href="../module/odepack_interfaces.html">odepack_interfaces</a><span class="attr attr-private">private</span></h3>
+<p>Interfaces of the internal procedure arguments (PJAC, SLVS) of the step
+routines; also re-exports those of the user routines (odepack_callbacks).</p>
+</div>
+<h2 id="files-this-one-depends-on">Files this one depends on</h2>
+<div class="graph"><svg width="659pt" height="71pt"
+ viewBox="0 0 659 71" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 66.7)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_interfaces.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="501.7" y="-34.5" width="148.8" height="21.6"/><text x="576.1" y="-19">odepack_interfaces.f90</text></a><a href="../sourcefile/odepack_kinds.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="0" y="-53.5" width="127.1" height="21.6"/><text x="63.6" y="-38">odepack_kinds.F90</text></a><path d="M516.8,-35.4C500.3,-38.4 482.4,-41.5 465.7,-43.7 364.6,-57.1 339.1,-62.7 237.1,-62.7"/><a href="../sourcefile/odepack_state.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="345.1" y="-34.5" width="120.6" height="21.6"/><text x="405.4" y="-19">odepack_state.f90</text></a><path d="M501.1,-23.7C492.3,-23.7 483.2,-23.7 474.5,-23.7"/><polygon fill="#8a93a5" points="474.7,-21.2 467.7,-23.7 474.7,-26.1"/><a href="../sourcefile/odepack_callbacks.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="163.1" y="-34.5" width="145.9" height="21.6"/><text x="236.1" y="-19">odepack_callbacks.f90</text></a><path d="M521.7,-11.9C504,-8.5 484.1,-5.3 465.7,-3.7 412.3,1.2 398.5,1.2 345.1,-3.7 328.9,-5.1 311.5,-7.9 295.6,-10.8"/><polygon fill="#8a93a5" points="295.3,-8.4 288.9,-12.1 296.2,-13.2"/><path d="M374.7,-34.9C341.6,-46.5 286.3,-62.7 237.1,-62.7"/><path d="M235.1,-62.7C202.3,-62.7 166.1,-58.9 135.6,-54.7"/><polygon fill="#8a93a5" points="136.3,-52.4 129,-53.8 135.6,-57.2"/><path d="M344.9,-23.7C336.2,-23.7 327,-23.7 317.9,-23.7"/><polygon fill="#8a93a5" points="318.1,-21.2 311.1,-23.7 318.1,-26.1"/><path d="M162.8,-31.7C153.9,-32.7 144.8,-33.7 136,-34.7"/><polygon fill="#8a93a5" points="135.8,-32.3 129.1,-35.5 136.3,-37.1"/></g>
+</svg>
+</div>
+<h2 id="files-that-depend-on-this-one">Files that depend on this one</h2>
+<div class="graph"><svg width="1369pt" height="388pt"
+ viewBox="0 0 1369 388" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 384)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_interfaces.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-218.7" width="148.8" height="21.6"/><text x="74.4" y="-203.3">odepack_interfaces.f90</text></a><a href="../sourcefile/odepack_core.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="347.2" y="-218.7" width="117.8" height="21.6"/><text x="406.1" y="-203.3">odepack_core.f90</text></a><path d="M399.8,-218.8C382.4,-252.4 324.5,-351.7 249,-341.9"/><path d="M247,-341.9C174.6,-332.6 113.7,-261 88.2,-226.5"/><polygon fill="#8a93a5" points="90.3,-225.1 84.2,-220.9 86.3,-228"/><a href="../sourcefile/odepack_krylov.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="184.8" y="-218.7" width="126.4" height="21.6"/><text x="248" y="-203.3">odepack_krylov.f90</text></a><path d="M347,-207.9C338.2,-207.9 329,-207.9 319.9,-207.9"/><polygon fill="#8a93a5" points="320.2,-205.5 313.2,-207.9 320.2,-210.4"/><a href="../sourcefile/odepack_dlsoda.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="722.3" y="-84.7" width="130.8" height="21.6"/><text x="787.7" y="-69.3">odepack_dlsoda.f90</text></a><path d="M722.1,-63C646.7,-51.3 518.2,-34.5 407.1,-35.9"/><path d="M721.8,-62.6C683.2,-58.6 633.9,-58.4 593,-73.9"/><a href="../sourcefile/odepack_driver_common.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="501" y="-199.7" width="182" height="21.6"/><text x="592" y="-184.3">odepack_driver_common.f90</text></a><path d="M777,-85.1C759.9,-104.1 722.5,-142.7 683,-163.9 674.7,-168.4 665.6,-172.1 656.4,-175.2"/><polygon fill="#8a93a5" points="655.7,-172.8 649.8,-177.3 657.2,-177.5"/><a href="../sourcefile/odepack_dlsode.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="722.3" y="-239.7" width="130.8" height="21.6"/><text x="787.7" y="-224.3">odepack_dlsode.f90</text></a><path d="M748.7,-240.1C739.1,-243 728.7,-246.1 719,-248.9 649.7,-269.5 479.4,-341.9 407.1,-341.9"/><path d="M405.1,-341.9C335.8,-340.3 317.8,-350.8 249,-341.9"/><path d="M721.9,-231.9C684.2,-232.8 635.8,-232.5 593,-227.9"/><path d="M591,-227.9C552,-223.7 508.3,-219 473.3,-215.2"/><polygon fill="#8a93a5" points="473.8,-212.8 466.6,-214.4 473.3,-217.6"/><path d="M732.2,-217.7C708.4,-212.8 680.3,-207 655.6,-201.9"/><polygon fill="#8a93a5" points="656.2,-199.5 648.9,-200.5 655.2,-204.3"/><a href="../sourcefile/odepack_dlsodes.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="719" y="-44.7" width="137.3" height="21.6"/><text x="787.7" y="-29.3">odepack_dlsodes.f90</text></a><path d="M718.6,-33.5C660.7,-33.3 575.4,-33.1 501,-33.9 459.3,-34.4 448.8,-35.8 407.1,-35.9"/><path d="M405.1,-35.9C271.9,-27.5 138.8,-144.9 92.5,-190.4"/><polygon fill="#8a93a5" points="90.9,-188.5 87.6,-195.2 94.3,-192"/><path d="M718.9,-42.5C681,-48.6 633.4,-58.6 593,-73.9"/><path d="M591,-73.9C521,-100.5 453.9,-161.2 423.7,-190.9"/><polygon fill="#8a93a5" points="422.2,-189 418.9,-195.7 425.6,-192.5"/><path d="M731.3,-45.2C726.8,-47.5 722.6,-50.4 719,-53.9 682.1,-89.8 720.2,-128.4 683,-163.9 678.9,-167.8 674.3,-171.2 669.3,-174"/><polygon fill="#8a93a5" points="668.3,-171.7 663.1,-177 670.5,-176.1"/><a href="../sourcefile/odepack_dlsodi.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="724.5" y="-279.7" width="126.4" height="21.6"/><text x="787.7" y="-264.3">odepack_dlsodi.f90</text></a><path d="M760.3,-280.1C739.6,-288.4 710,-299.4 683,-305.9 562.8,-334.9 530.7,-344.8 407.1,-341.9"/><path d="M745.5,-257.7C706.6,-247.6 646.3,-233.7 593,-227.9"/><path d="M738.2,-257.7C731.5,-255.3 725,-252.4 719,-248.9 699.8,-237.7 702.4,-225 683,-213.9 675.3,-209.5 666.7,-205.8 658,-202.7"/><polygon fill="#8a93a5" points="658.8,-200.4 651.4,-200.6 657.3,-205.1"/><a href="../sourcefile/odepack_dlsodpk.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="719" y="-199.7" width="137.3" height="21.6"/><text x="787.7" y="-184.3">odepack_dlsodpk.f90</text></a><path d="M766.8,-177.8C746.2,-166.5 712.9,-148.9 683,-135.9 623.2,-109.9 472.3,-35.9 407.1,-35.9"/><path d="M758.4,-177.7C720.9,-164.2 652.6,-143.9 593,-149.9"/><path d="M718.7,-188.9C709.9,-188.9 700.8,-188.9 691.7,-188.9"/><polygon fill="#8a93a5" points="691.8,-186.5 684.8,-188.9 691.8,-191.4"/><a href="../sourcefile/odepack_dlsoibt.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="894.8" y="-279.7" width="130" height="21.6"/><text x="959.9" y="-264.3">odepack_dlsoibt.f90</text></a><path d="M786.7,-324.9C622.8,-365.6 576,-343 407.1,-341.9"/><path d="M929.1,-280.1C895.4,-292.5 838.7,-312.2 788.7,-324.9"/><path d="M786.7,-324.9C649.2,-359.8 487.6,-263.1 429.4,-223.7"/><polygon fill="#8a93a5" points="430.9,-221.8 423.7,-219.9 428.1,-225.9"/><path d="M894.5,-268.9C883.1,-268.9 871.1,-268.9 859.5,-268.9"/><polygon fill="#8a93a5" points="859.6,-266.5 852.6,-268.9 859.6,-271.4"/><path d="M184.6,-207.9C176,-207.9 167.1,-207.9 158.2,-207.9"/><polygon fill="#8a93a5" points="158.3,-205.5 151.3,-207.9 158.3,-210.4"/><a href="../sourcefile/odepack.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1253.3" y="-210.7" width="85.2" height="21.6"/><text x="1295.9" y="-195.3">odepack.f90</text></a><path d="M1284,-211.2C1244.4,-250.6 1103.8,-379.9 960.9,-379.9 960.9,-379.9 960.9,-379.9 786.7,-379.9 656.4,-379.9 613,-380.5 501,-313.9 463.8,-291.8 433.4,-250 418,-226.1"/><polygon fill="#8a93a5" points="420.1,-224.9 414.3,-220.2 416,-227.5"/><a href="../sourcefile/odepack_drivers.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1063.4" y="-161.7" width="131.5" height="21.6"/><text x="1129.1" y="-146.3">odepack_drivers.f90</text></a><path d="M1257.1,-188.7C1233,-181.5 1201.6,-172.2 1176.1,-164.6"/><polygon fill="#8a93a5" points="1176.9,-162.3 1169.5,-162.6 1175.5,-167"/><path d="M500.7,-198.3C491.6,-199.2 482.5,-200.1 473.7,-201.1"/><polygon fill="#8a93a5" points="473.6,-198.6 466.9,-201.8 474.1,-203.5"/><path d="M1063.3,-146.5C962.4,-140.6 761.9,-132.7 593,-149.9"/><path d="M591,-149.9C550.4,-154.6 540,-156.8 501,-168.9 479.5,-175.6 456,-185.3 438,-193.4"/><polygon fill="#8a93a5" points="437.3,-191 432,-196.1 439.3,-195.5"/><path d="M958.9,-72.9C927.8,-64.3 892.2,-63.2 861.7,-64.8"/><polygon fill="#8a93a5" points="861.6,-62.4 854.7,-65.2 861.9,-67.3"/><path d="M958.9,-228.9C927.5,-235.8 892,-236.9 861.6,-235.8"/><polygon fill="#8a93a5" points="861.8,-233.3 854.7,-235.5 861.6,-238.2"/><path d="M1112.1,-139.8C1092.7,-126.8 1058.9,-105.4 1027.4,-91.9 999.1,-79.8 990.5,-81.2 960.9,-72.9"/><path d="M958.9,-72.9C923.7,-63.2 884,-54 851.8,-47"/><polygon fill="#8a93a5" points="852.6,-44.6 845.3,-45.6 851.6,-49.4"/><path d="M958.9,-228.9C920,-237.4 876.4,-247.7 843.1,-255.7"/><polygon fill="#8a93a5" points="842.5,-253.3 836.3,-257.3 843.7,-258.1"/><path d="M1112.1,-162.1C1092.7,-175.1 1058.9,-196.5 1027.4,-209.9 999.1,-222 990.9,-222.3 960.9,-228.9"/><path d="M958.9,-228.9C946.9,-231.6 882.4,-215 836.4,-202.4"/><polygon fill="#8a93a5" points="837.2,-200.1 829.8,-200.6 835.9,-204.8"/><path d="M1118.6,-162C1101.8,-180.8 1065.2,-219.4 1027.4,-242.9 1020.3,-247.4 1012.3,-251.3 1004.4,-254.6"/><polygon fill="#8a93a5" points="1003.5,-252.3 998,-257.2 1005.4,-256.8"/><a href="../sourcefile/odepack_dlsodar.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="892.3" y="-122.7" width="135.1" height="21.6"/><text x="959.9" y="-107.3">odepack_dlsodar.f90</text></a><path d="M1079.8,-139.7C1060.3,-135.1 1037.6,-129.8 1017.4,-125.1"/><polygon fill="#8a93a5" points="1018,-122.7 1010.6,-123.5 1016.9,-127.5"/><a href="../sourcefile/odepack_dlsodis.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="893.4" y="-44.7" width="132.9" height="21.6"/><text x="959.9" y="-29.3">odepack_dlsodis.f90</text></a><path d="M1118.6,-139.8C1101.9,-120.9 1065.4,-82.2 1027.4,-58.9 1020.8,-54.9 1013.5,-51.4 1006.2,-48.3"/><polygon fill="#8a93a5" points="1007.1,-46 999.7,-45.7 1005.3,-50.6"/><a href="../sourcefile/odepack_dlsodkr.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="892.7" y="-200.7" width="134.4" height="21.6"/><text x="959.9" y="-185.3">odepack_dlsodkr.f90</text></a><path d="M1079.8,-162.2C1060.3,-166.8 1037.6,-172 1017.4,-176.8"/><polygon fill="#8a93a5" points="1016.9,-174.4 1010.6,-178.3 1018,-179.1"/><a href="../sourcefile/odepack_legacy.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1230.9" y="-112.7" width="130" height="21.6"/><text x="1295.9" y="-97.3">odepack_legacy.f90</text></a><path d="M1269.8,-90.7C1223.1,-70.4 1119.6,-28.7 1027.4,-13.9 892.1,7.8 855.3,0.3 719,-13.9 620.5,-24.2 582.4,-3.5 501,-59.9 453.9,-92.6 425.3,-157.2 413.5,-189.2"/><polygon fill="#8a93a5" points="411.3,-188 411.2,-195.5 415.9,-189.7"/><path d="M1257.1,-113.2C1233,-120.3 1201.6,-129.7 1176.1,-137.3"/><polygon fill="#8a93a5" points="1175.5,-134.9 1169.5,-139.2 1176.9,-139.6"/><path d="M908.3,-100.6C889.1,-96.3 867,-91.4 847.2,-87"/><polygon fill="#8a93a5" points="847.9,-84.7 840.6,-85.5 846.9,-89.4"/><path d="M893.1,-33.9C883.8,-33.9 874.2,-33.9 864.8,-33.9"/><polygon fill="#8a93a5" points="865.1,-31.5 858.1,-33.9 865.1,-36.4"/><path d="M892.6,-189.5C883.6,-189.5 874.3,-189.4 865.1,-189.4"/><polygon fill="#8a93a5" points="865.3,-186.9 858.3,-189.3 865.2,-191.8"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<pre class="source"><code><a class="ln" id="ln-1" href="#ln-1"></a><span class="d">!&gt; Interfaces of the internal procedure arguments (PJAC, SLVS) of the step</span>
+<a class="ln" id="ln-2" href="#ln-2"></a><span class="d">!! routines; also re-exports those of the user routines (odepack_callbacks).</span>
+<a class="ln" id="ln-3" href="#ln-3"></a><span class="d">!!</span>
+<a class="ln" id="ln-4" href="#ln-4"></a><span class="d">!! The drivers (the original calling sequences) declare their procedure</span>
+<a class="ln" id="ln-5" href="#ln-5"></a><span class="d">!! arguments with the interfaces of the user routines, and the step</span>
+<a class="ln" id="ln-6" href="#ln-6"></a><span class="d">!! routines theirs (PJAC, SLVS) with the interfaces here.</span>
+<a class="ln" id="ln-7" href="#ln-7"></a><span class="k">module</span> odepack_interfaces
+<a class="ln" id="ln-8" href="#ln-8"></a><span class="k">use</span> odepack_kinds, <span class="k">only</span>: wp
+<a class="ln" id="ln-9" href="#ln-9"></a><span class="k">use</span> odepack_state, <span class="k">only</span>: odepack_class
+<a class="ln" id="ln-10" href="#ln-10"></a><span class="k">use</span> odepack_callbacks
+<a class="ln" id="ln-11" href="#ln-11"></a><span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-12" href="#ln-12"></a><span class="k">private</span>
+<a class="ln" id="ln-13" href="#ln-13"></a>
+<a class="ln" id="ln-14" href="#ln-14"></a><span class="k">public</span> :: ode_f, ode_jac, lsodes_jac
+<a class="ln" id="ln-15" href="#ln-15"></a><span class="k">public</span> :: ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, lsoibt_jac, lsodis_adda, lsodis_jac
+<a class="ln" id="ln-16" href="#ln-16"></a><span class="k">public</span> :: ode_g
+<a class="ln" id="ln-17" href="#ln-17"></a><span class="k">public</span> :: lsodpk_jac, lsodkr_jac, krylov_psol
+<a class="ln" id="ln-18" href="#ln-18"></a><span class="k">public</span> :: pjac_explicit, pjac_implicit, slvs_any
+<a class="ln" id="ln-19" href="#ln-19"></a>
+<a class="ln" id="ln-20" href="#ln-20"></a><span class="k">abstract</span> <span class="k">interface</span>
+<a class="ln" id="ln-21" href="#ln-21"></a>
+<a class="ln" id="ln-22" href="#ln-22"></a>    <span class="d">!&gt; PJAC of DSTODE and DSTODA: DPREPJ, DPRJS, DPRJA</span>
+<a class="ln" id="ln-23" href="#ln-23"></a>    <span class="k">subroutine</span> pjac_explicit(me, neq, y, yh, nyh, ewt, ftem, savf, wm, iwm)
+<a class="ln" id="ln-24" href="#ln-24"></a>        <span class="k">import</span> :: wp, odepack_class
+<a class="ln" id="ln-25" href="#ln-25"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-26" href="#ln-26"></a>        <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-27" href="#ln-27"></a>        <span class="k">integer</span>                             :: neq(*) <span class="d">!! the problem size array, passed on to the user routines</span>
+<a class="ln" id="ln-28" href="#ln-28"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: y(*)   <span class="d">!! work space (the predicted y on entry;</span>
+<a class="ln" id="ln-29" href="#ln-29"></a>                                                      <span class="d">!! the perturbed y for the difference quotients)</span>
+<a class="ln" id="ln-30" href="#ln-30"></a>        <span class="k">integer</span>, <span class="k">intent</span>(in)     :: nyh       <span class="d">!! the leading dimension of YH</span>
+<a class="ln" id="ln-31" href="#ln-31"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(in)    :: yh(nyh,*) <span class="d">!! the Nordsieck history array</span>
+<a class="ln" id="ln-32" href="#ln-32"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(in)    :: ewt(*)    <span class="d">!! the error weights</span>
+<a class="ln" id="ln-33" href="#ln-33"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: ftem(*)   <span class="d">!! work space, for f</span>
+<a class="ln" id="ln-34" href="#ln-34"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(in)    :: savf(*)   <span class="d">!! f at the predicted y</span>
+<a class="ln" id="ln-35" href="#ln-35"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: wm(*)     <span class="d">!! real work space for the matrix and its factors</span>
+<a class="ln" id="ln-36" href="#ln-36"></a>        <span class="k">integer</span>                 :: iwm(*)    <span class="d">!! integer work space for the linear system</span>
+<a class="ln" id="ln-37" href="#ln-37"></a>    <span class="k">end</span> <span class="k">subroutine</span> pjac_explicit
+<a class="ln" id="ln-38" href="#ln-38"></a>
+<a class="ln" id="ln-39" href="#ln-39"></a>    <span class="d">!&gt; PJAC of DSTODI: DPREPJI, DPJIBT, DPRJIS</span>
+<a class="ln" id="ln-40" href="#ln-40"></a>    <span class="k">subroutine</span> pjac_implicit(me, neq, y, yh, nyh, ewt, rtem, savr, s, wm, iwm)
+<a class="ln" id="ln-41" href="#ln-41"></a>        <span class="k">import</span> :: wp, odepack_class
+<a class="ln" id="ln-42" href="#ln-42"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-43" href="#ln-43"></a>        <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-44" href="#ln-44"></a>        <span class="k">integer</span>                             :: neq(*) <span class="d">!! the problem size array, passed on to the user routines</span>
+<a class="ln" id="ln-45" href="#ln-45"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: y(*)   <span class="d">!! work space (the predicted y on entry;</span>
+<a class="ln" id="ln-46" href="#ln-46"></a>                                                      <span class="d">!! the perturbed y for the difference quotients)</span>
+<a class="ln" id="ln-47" href="#ln-47"></a>        <span class="k">integer</span>, <span class="k">intent</span>(in)     :: nyh       <span class="d">!! the leading dimension of YH</span>
+<a class="ln" id="ln-48" href="#ln-48"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(in)    :: yh(nyh,*) <span class="d">!! the Nordsieck history array</span>
+<a class="ln" id="ln-49" href="#ln-49"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(in)    :: ewt(*)    <span class="d">!! the error weights</span>
+<a class="ln" id="ln-50" href="#ln-50"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: rtem(*)   <span class="d">!! work space, for the residual</span>
+<a class="ln" id="ln-51" href="#ln-51"></a>        <span class="k">real</span>(wp)                :: savr(*)   <span class="d">!! the residual at the predicted y and s</span>
+<a class="ln" id="ln-52" href="#ln-52"></a>        <span class="k">real</span>(wp)                :: s(*)      <span class="d">!! the predicted dy/dt</span>
+<a class="ln" id="ln-53" href="#ln-53"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: wm(*)     <span class="d">!! real work space for the matrix and its factors</span>
+<a class="ln" id="ln-54" href="#ln-54"></a>        <span class="k">integer</span>                 :: iwm(*)    <span class="d">!! integer work space for the linear system</span>
+<a class="ln" id="ln-55" href="#ln-55"></a>    <span class="k">end</span> <span class="k">subroutine</span> pjac_implicit
+<a class="ln" id="ln-56" href="#ln-56"></a>
+<a class="ln" id="ln-57" href="#ln-57"></a>    <span class="d">!&gt; SLVS of the step routines: DSOLSY, DSOLSS, DSLSBT</span>
+<a class="ln" id="ln-58" href="#ln-58"></a>    <span class="k">subroutine</span> slvs_any(me, wm, iwm, x, tem)
+<a class="ln" id="ln-59" href="#ln-59"></a>        <span class="k">import</span> :: wp, odepack_class
+<a class="ln" id="ln-60" href="#ln-60"></a>        <span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-61" href="#ln-61"></a>        <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+<a class="ln" id="ln-62" href="#ln-62"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: wm(*)  <span class="d">!! real work space, with the factored matrix</span>
+<a class="ln" id="ln-63" href="#ln-63"></a>        <span class="k">integer</span>, <span class="k">intent</span>(inout)              :: iwm(*) <span class="d">!! integer work space for the linear system</span>
+<a class="ln" id="ln-64" href="#ln-64"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(inout)             :: x(*)   <span class="d">!! on input, the right-hand side; on output,</span>
+<a class="ln" id="ln-65" href="#ln-65"></a>                                                      <span class="d">!! the solution</span>
+<a class="ln" id="ln-66" href="#ln-66"></a>        <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tem(*)             <span class="d">!! work space (used by DSOLSS only)</span>
+<a class="ln" id="ln-67" href="#ln-67"></a>    <span class="k">end</span> <span class="k">subroutine</span> slvs_any
+<a class="ln" id="ln-68" href="#ln-68"></a>
+<a class="ln" id="ln-69" href="#ln-69"></a><span class="k">end</span> <span class="k">interface</span>
+<a class="ln" id="ln-70" href="#ln-70"></a>
+<a class="ln" id="ln-71" href="#ln-71"></a>
+<a class="ln" id="ln-72" href="#ln-72"></a><span class="k">end</span> <span class="k">module</span> odepack_interfaces
+<a class="ln" id="ln-73" href="#ln-73"></a></code></pre>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

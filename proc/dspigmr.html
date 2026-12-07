@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dspigmr &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_krylov.f90.html">odepack_krylov.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_krylov.html">odepack_krylov</a></div>
+<h1><span class="kind">subroutine</span>dspigmr<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dspigmr(<span class="intent attr-inout" title="intent(inout)">me</span>, Neq, Tn, Y, Savf, <span class="intent attr-inout" title="intent(inout)">B</span>, <span class="intent attr-in" title="intent(in)">Wght</span>, <span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-in" title="intent(in)">Maxl</span>, <span class="intent attr-in" title="intent(in)">Maxlp1</span>, <span class="intent attr-in" title="intent(in)">Kmp</span>, <span class="intent attr-inout" title="intent(inout)">Delta</span>, Hl0, <span class="intent attr-inout" title="intent(inout)">Jpre</span>, <span class="intent attr-in" title="intent(in)">Mnewt</span>, <span class="intent attr-out" title="intent(out)">Npsl</span>, <span class="intent attr-inout" title="intent(inout)">X</span>, <span class="intent attr-inout" title="intent(inout)">V</span>, <span class="intent attr-inout" title="intent(inout)">Hes</span>, <span class="intent attr-inout" title="intent(inout)">Q</span>, <span class="intent attr-out" title="intent(out)">Lgmr</span>, <span class="intent attr-inout" title="intent(inout)">wpre</span>, Iwp, <span class="intent attr-inout" title="intent(inout)">Wk</span>, <span class="intent attr-inout" title="intent(inout)">Dl</span>, <span class="intent attr-out" title="intent(out)">Iflag</span>)</div>
+<div class="doc">
+<p>This routine solves the linear system A * x = b using a scaled
+preconditioned version of the Generalized Minimal Residual method.
+An initial guess of x = 0 is assumed.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">Neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>problem size, passed to F and PSOL (NEQ(1) = N).</p></td></tr>
+<tr id="variable-tn"><td class="name">Tn</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td><p>current value of t.</p></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>array containing current dependent variable vector.</p></td></tr>
+<tr id="variable-savf"><td class="name">Savf</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>array containing current value of f(t,y).</p></td></tr>
+<tr id="variable-b"><td class="name">B</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the right hand side of the system A*x = b.</p>
+<p>B is also used as work space when computing the final approximation. (B
+is the same as V(*,MAXL+1) in the call to DSPIGMR.)</p></td></tr>
+<tr id="variable-wght"><td class="name">Wght</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the vector of length N containing the nonzero elements of the diagonal
+scaling matrix.</p></td></tr>
+<tr id="variable-n"><td class="name">N</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the order of the matrix A, and the lengths of the vectors WGHT, B and X.</p></td></tr>
+<tr id="variable-maxl"><td class="name">Maxl</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the maximum allowable order of the matrix HES.</p></td></tr>
+<tr id="variable-maxlp1"><td class="name">Maxlp1</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>MAXL + 1, used for dynamic dimensioning of HES.</p></td></tr>
+<tr id="variable-kmp"><td class="name">Kmp</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the number of previous vectors the new vector VNEW must be made
+orthogonal to.  KMP .le. MAXL.</p></td></tr>
+<tr id="variable-delta"><td class="name">Delta</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>tolerance on residuals b - A*x in weighted RMS-norm.</p></td></tr>
+<tr id="variable-hl0"><td class="name">Hl0</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td><p>current value of (step size h) * (coefficient l0).</p></td></tr>
+<tr id="variable-jpre"><td class="name">Jpre</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>preconditioner type flag.</p></td></tr>
+<tr id="variable-mnewt"><td class="name">Mnewt</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>Newton iteration counter (.ge. 0).</p></td></tr>
+<tr id="variable-npsl"><td class="name">Npsl</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td><p>on return, the number of calls to PSOL.</p></td></tr>
+<tr id="variable-x"><td class="name">X</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>on return, the final computed approximation to the solution of the
+system A*x = b.</p></td></tr>
+<tr id="variable-v"><td class="name">V</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(N,*)</span></td><td><p>on return, the N by (LGMR+1) array containing the LGMR orthogonal
+vectors V(<em>,1) to V(</em>,LGMR).</p></td></tr>
+<tr id="variable-hes"><td class="name">Hes</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Maxlp1,*)</span></td><td><p>on return, the upper triangular factor of the QR decomposition of the
+(LGMR+1) by lgmr upper Hessenberg matrix whose entries are the scaled
+inner-products of A<em>V(</em>,i) and V(*,k).</p></td></tr>
+<tr id="variable-q"><td class="name">Q</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>on return, real array of length 2*MAXL containing the components of the
+Givens rotations used in the QR decomposition of HES.  It is loaded in
+DHEQR and used in DHELS.</p></td></tr>
+<tr id="variable-lgmr"><td class="name">Lgmr</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td><p>on return, the number of iterations performed and the current order of
+the upper Hessenberg matrix HES.</p></td></tr>
+<tr id="variable-wpre"><td class="name">wpre</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>real work array used by preconditioner PSOL.</p></td></tr>
+<tr id="variable-iwp"><td class="name">Iwp</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>integer work array used by preconditioner PSOL.</p></td></tr>
+<tr id="variable-wk"><td class="name">Wk</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>real work array used by routine DATV and PSOL.</p></td></tr>
+<tr id="variable-dl"><td class="name">Dl</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>real work array used for calculation of the residual norm RHO when the
+method is incomplete (KMP .lt. MAXL). Not needed or referenced in
+complete case (KMP = MAXL).</p></td></tr>
+<tr id="variable-iflag"><td class="name">Iflag</td><td class="type">integer</td><td><span class="attr attr-out">out</span></td><td class="attributes"></td><td><p>on return, integer error flag:</p>
+<table>
+<thead>
+<tr>
+<th>value</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>means convergence in LGMR iterations, LGMR .le. MAXL.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>means the convergence test did not pass in MAXL iterations, but the residual norm is .lt. 1, or .lt. norm(b) if MNEWT = 0, and so x is computed.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>means the convergence test did not pass in MAXL iterations, residual .gt. 1, and X is undefined.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>means there was a recoverable error in PSOL caused by the preconditioner being out of date.</td>
+</tr>
+<tr>
+<td>-1</td>
+<td>means there was a nonrecoverable error in PSOL.</td>
+</tr>
+</tbody>
+</table></td></tr>
+</tbody>
+</table>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../proc/dnrm2.html">DNRM2</a></li><li><a href="../type/odepack_class.html#boundprocedure-call_krylov_psol">call_krylov_psol</a></li><li><a href="../proc/dscal.html">dscal</a></li><li>datv</li><li>dorthog</li><li>dheqr</li><li>approximate</li></ul>
+<div class="graph"><svg width="311pt" height="230pt"
+ viewBox="0 0 311 230" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 225.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dspigmr.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-121.6" width="60.6" height="21.6"/><text x="30.3" y="-106.1">dspigmr</text></a><a href="../proc/dnrm2.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="169.6" y="-221.6" width="60.6" height="21.6"/><text x="199.9" y="-206.1">DNRM2</text></a><path d="M37.4,-122.5C47.2,-140.3 68.5,-173.9 96.6,-190.8 115.9,-202.4 140.6,-207.4 160.9,-209.5"/><polygon fill="#8a93a5" points="160.5,-212 167.7,-210.2 161,-207.1"/><a href="../proc/call_krylov_psol.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="96.6" y="-181.6" width="206.6" height="21.6"/><text x="250.1" y="-166.1" fill="white">call_krylov_psol</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M103.8,-181.6H197V-160H103.8A7.2,7.2 0 0 1 96.6,-167.2V-174.4A7.2,7.2 0 0 1 103.8,-181.6Z"/><text x="146.8" y="-166.1" fill="white">odepack_class</text></a><path d="M46.9,-122.5C59.6,-131.6 78.4,-143.7 96.6,-150.8 103,-153.3 109.7,-155.5 116.5,-157.4"/><polygon fill="#8a93a5" points="115.7,-159.7 123.1,-159.1 117,-155"/><a href="../proc/dscal.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="172.9" y="-141.6" width="54" height="21.6"/><text x="199.9" y="-126.1">dscal</text></a><path d="M61.3,-114.4C90.2,-117.8 133.9,-123 164.3,-126.7"/><polygon fill="#8a93a5" points="163.8,-129.1 171,-127.5 164.4,-124.2"/><a href="../proc/call_ode_f.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="112.9" y="-101.6" width="174.1" height="21.6"/><text x="250.1" y="-86.1" fill="white">call_ode_f</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M120.1,-101.6H213.3V-80H120.1A7.2,7.2 0 0 1 112.9,-87.2V-94.4A7.2,7.2 0 0 1 120.1,-101.6Z"/><text x="163.1" y="-86.1" fill="white">odepack_class</text></a><path d="M61.3,-107.2C73.6,-105.8 88.7,-104 104.2,-102.1"/><polygon fill="#8a93a5" points="104.2,-104.6 110.9,-101.3 103.7,-99.7"/><a href="../proc/ddot.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="172.9" y="-61.6" width="54" height="21.6"/><text x="199.9" y="-46.1">ddot</text></a><path d="M46.9,-99.1C59.6,-90 78.4,-77.9 96.6,-70.8 118.3,-62.4 144,-57.3 164.3,-54.5"/><polygon fill="#8a93a5" points="164.4,-56.9 171.1,-53.5 163.8,-52"/><a href="../proc/daxpy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="172.9" y="-21.6" width="54" height="21.6"/><text x="199.9" y="-6.1">daxpy</text></a><path d="M37.4,-99.1C47.2,-81.3 68.5,-47.7 96.6,-30.8 117.1,-18.5 143.6,-13.6 164.5,-11.7"/><polygon fill="#8a93a5" points="164.5,-14.2 171.3,-11.2 164.1,-9.3"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dstode.html">dstode</a></li><li><a href="../proc/dstodpk.html">dstodpk</a></li><li><a href="../proc/dstoka.html">dstoka</a></li></ul>
+<div class="graph"><svg width="643pt" height="190pt"
+ viewBox="0 0 643 190" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 185.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dspigmr.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-101.6" width="60.6" height="21.6"/><text x="30.3" y="-86.1">dspigmr</text></a><a href="../proc/dstode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="99.6" y="-141.6" width="54" height="21.6"/><text x="126.6" y="-126.1">dstode</text></a><path d="M99.3,-119.7C89.3,-115.4 77.6,-110.4 66.8,-105.8"/><polygon fill="#8a93a5" points="67.9,-103.7 60.5,-103.2 66,-108.2"/><a href="../proc/dstodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="96.6" y="-101.6" width="59.9" height="21.6"/><text x="126.6" y="-86.1">dstodpk</text></a><path d="M96.3,-90.8C87.9,-90.8 78.7,-90.8 69.9,-90.8"/><polygon fill="#8a93a5" points="70.1,-88.4 63.1,-90.8 70.1,-93.3"/><a href="../proc/dstoka.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="99.6" y="-61.6" width="54" height="21.6"/><text x="126.6" y="-46.1">dstoka</text></a><path d="M99.3,-61.9C89.3,-66.2 77.6,-71.2 66.8,-75.8"/><polygon fill="#8a93a5" points="66,-73.4 60.5,-78.4 67.9,-77.9"/><a href="../proc/dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="223.7" y="-181.6" width="54" height="21.6"/><text x="250.7" y="-166.1">dlsode</text></a><path d="M223.2,-162.1C205.3,-156.2 181.4,-148.4 162.1,-142.1"/><polygon fill="#8a93a5" points="162.9,-139.8 155.5,-139.9 161.4,-144.4"/><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="192.6" y="-141.6" width="116.3" height="21.6"/><text x="250.7" y="-126.1">dlsodes_common</text></a><path d="M192.2,-130.8C182,-130.8 171.6,-130.8 162.3,-130.8"/><polygon fill="#8a93a5" points="162.5,-128.4 155.5,-130.8 162.5,-133.3"/><a href="../proc/dlsodpk_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="192.6" y="-61.6" width="116.3" height="21.6"/><text x="250.7" y="-46.1">dlsodpk_common</text></a><path d="M215.4,-62C199.5,-67.3 180.6,-73.4 164.4,-78.7"/><polygon fill="#8a93a5" points="164.1,-76.3 158.2,-80.8 165.6,-80.9"/><path d="M192.2,-50.8C182,-50.8 171.6,-50.8 162.3,-50.8"/><polygon fill="#8a93a5" points="162.5,-48.4 155.5,-50.8 162.5,-53.3"/><a href="../proc/solver_dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="344.9" y="-181.6" width="200.1" height="21.6"/><text x="497.6" y="-166.1" fill="white">solver_dlsode</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M352.1,-181.6H450.3V-160H352.1A7.2,7.2 0 0 1 344.9,-167.2V-174.4A7.2,7.2 0 0 1 352.1,-181.6Z"/><text x="397.6" y="-166.1" fill="white">odepack_solver</text></a><path d="M344.4,-170.8C323.5,-170.8 302.8,-170.8 286.3,-170.8"/><polygon fill="#8a93a5" points="286.6,-168.4 279.6,-170.8 286.6,-173.3"/><a href="../proc/dlsodes.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="415.3" y="-141.6" width="59.2" height="21.6"/><text x="444.9" y="-126.1">dlsodes</text></a><path d="M415.1,-130.8C389.4,-130.8 350.9,-130.8 317.7,-130.8"/><polygon fill="#8a93a5" points="317.9,-128.4 310.9,-130.8 317.9,-133.3"/><a href="../proc/dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="417.5" y="-101.6" width="54.9" height="21.6"/><text x="444.9" y="-86.1">dlsodis</text></a><path d="M417,-96.1C397,-100.1 369.2,-105.7 344.9,-110.8 334,-113.1 322.5,-115.5 311.4,-117.9"/><polygon fill="#8a93a5" points="311.2,-115.4 304.9,-119.3 312.3,-120.2"/><a href="../proc/dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="416.7" y="-61.6" width="56.3" height="21.6"/><text x="444.9" y="-46.1">dlsodkr</text></a><path d="M416.4,-50.8C390.7,-50.8 351.5,-50.8 317.7,-50.8"/><polygon fill="#8a93a5" points="317.8,-48.4 310.8,-50.8 317.8,-53.3"/><a href="../proc/dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="415.3" y="-21.6" width="59.2" height="21.6"/><text x="444.9" y="-6.1">dlsodpk</text></a><path d="M414.8,-16.6C395.1,-20.5 368.4,-25.9 344.9,-30.8 334,-33.1 322.5,-35.5 311.4,-37.9"/><polygon fill="#8a93a5" points="311.2,-35.4 304.9,-39.3 312.3,-40.2"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="580.9" y="-181.6" width="54" height="21.6"/><text x="607.9" y="-166.1" fill="white">...</text><path stroke-dasharray="5,2" d="M580.7,-170.8C572.8,-170.8 563.5,-170.8 553.6,-170.8"/><polygon fill="#8a93a5" points="553.7,-168.4 546.7,-170.8 553.7,-173.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="580.9" y="-141.6" width="54" height="21.6"/><text x="607.9" y="-126.1" fill="white">...</text><path stroke-dasharray="5,2" d="M580.7,-130.8C554.3,-130.8 513.2,-130.8 483.3,-130.8"/><polygon fill="#8a93a5" points="483.3,-128.4 476.3,-130.8 483.3,-133.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="580.9" y="-101.6" width="54" height="21.6"/><text x="607.9" y="-86.1" fill="white">...</text><path stroke-dasharray="5,2" d="M580.7,-90.8C553.6,-90.8 511.2,-90.8 481.1,-90.8"/><polygon fill="#8a93a5" points="481.2,-88.4 474.2,-90.8 481.2,-93.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="580.9" y="-61.6" width="54" height="21.6"/><text x="607.9" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M580.7,-50.8C553.8,-50.8 511.9,-50.8 482,-50.8"/><polygon fill="#8a93a5" points="482,-48.4 475,-50.8 482,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="580.9" y="-21.6" width="54" height="21.6"/><text x="607.9" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M580.7,-10.8C554.3,-10.8 513.2,-10.8 483.3,-10.8"/><polygon fill="#8a93a5" points="483.3,-8.4 476.3,-10.8 483.3,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0,Jpre,Mnewt,Npsl,X,V,Hes,Q,Lgmr,wpre,Iwp, &amp;
+                             Wk,Dl,Iflag)
+    <span class="c">!</span>
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me      <span class="d">!! the solver state</span>
+    <span class="k">integer</span>                             :: Neq(*)  <span class="d">!! problem size, passed to F and PSOL (NEQ(1) = N).</span>
+    <span class="k">real</span>(wp)                            :: Tn      <span class="d">!! current value of t.</span>
+    <span class="k">real</span>(wp)                            :: Y(*)    <span class="d">!! array containing current dependent variable vector.</span>
+    <span class="k">real</span>(wp)                            :: Savf(*) <span class="d">!! array containing current value of f(t,y).</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout)              :: B(*)    <span class="d">!! the right hand side of the system A*x = b.</span>
+                                                   <span class="d">!!</span>
+                                                   <span class="d">!! B is also used as work space when computing the final approximation. (B</span>
+                                                   <span class="d">!! is the same as V(*,MAXL+1) in the call to DSPIGMR.)</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Wght(*)  <span class="d">!! the vector of length N containing the nonzero elements of the diagonal</span>
+                                     <span class="d">!! scaling matrix.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: N      <span class="d">!! the order of the matrix A, and the lengths of the vectors WGHT, B and X.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)  :: Maxl   <span class="d">!! the maximum allowable order of the matrix HES.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Maxlp1 <span class="d">!! MAXL + 1, used for dynamic dimensioning of HES.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Kmp    <span class="d">!! the number of previous vectors the new vector VNEW must be made</span>
+                                  <span class="d">!! orthogonal to.  KMP .le. MAXL.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Delta <span class="d">!! tolerance on residuals b - A*x in weighted RMS-norm.</span>
+    <span class="k">real</span>(wp)               :: Hl0   <span class="d">!! current value of (step size h) * (coefficient l0).</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: Jpre  <span class="d">!! preconditioner type flag.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(in)     :: Mnewt <span class="d">!! Newton iteration counter (.ge. 0).</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(out)    :: Npsl  <span class="d">!! on return, the number of calls to PSOL.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: X(*)  <span class="d">!! on return, the final computed approximation to the solution of the</span>
+                                    <span class="d">!! system A*x = b.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: V(N,*)  <span class="d">!! on return, the N by (LGMR+1) array containing the LGMR orthogonal</span>
+                                      <span class="d">!! vectors V(*,1) to V(*,LGMR).</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: Hes(Maxlp1,*)  <span class="d">!! on return, the upper triangular factor of the QR decomposition of the</span>
+                                              <span class="d">!! (LGMR+1) by lgmr upper Hessenberg matrix whose entries are the scaled</span>
+                                              <span class="d">!! inner-products of A*V(*,i) and V(*,k).</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Q(*)  <span class="d">!! on return, real array of length 2*MAXL containing the components of the</span>
+                                    <span class="d">!! Givens rotations used in the QR decomposition of HES.  It is loaded in</span>
+                                    <span class="d">!! DHEQR and used in DHELS.</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(out) :: Lgmr  <span class="d">!! on return, the number of iterations performed and the current order of</span>
+                                 <span class="d">!! the upper Hessenberg matrix HES.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: wpre(*) <span class="d">!! real work array used by preconditioner PSOL.</span>
+    <span class="k">integer</span>                :: Iwp(*)  <span class="d">!! integer work array used by preconditioner PSOL.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Wk(*)   <span class="d">!! real work array used by routine DATV and PSOL.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Dl(*)   <span class="d">!! real work array used for calculation of the residual norm RHO when the</span>
+                                      <span class="d">!! method is incomplete (KMP .lt. MAXL). Not needed or referenced in</span>
+                                      <span class="d">!! complete case (KMP = MAXL).</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(out) :: Iflag  <span class="d">!! on return, integer error flag:</span>
+                                  <span class="d">!!</span>
+                                  <span class="d">!! value | description</span>
+                                  <span class="d">!! ----- | -----------------------------------------------------</span>
+                                  <span class="d">!! 0 | means convergence in LGMR iterations, LGMR .le. MAXL.</span>
+                                  <span class="d">!! 1 | means the convergence test did not pass in MAXL iterations, but the residual norm is .lt. 1, or .lt. norm(b) if MNEWT = 0, and so x is computed.</span>
+                                  <span class="d">!! 2 | means the convergence test did not pass in MAXL iterations, residual .gt. 1, and X is undefined.</span>
+                                  <span class="d">!! 3 | means there was a recoverable error in PSOL caused by the preconditioner being out of date.</span>
+                                  <span class="d">!! -1 | means there was a nonrecoverable error in PSOL.</span>
+    <span class="c">!</span>
+    <span class="k">real</span>(wp) :: bnrm , bnrm0 , c , dlnrm , prod , rho , s , snormw , tem
+    <span class="k">integer</span>  :: i , i2 , ier , info , ip1 , j , k , ll , llp1
+    <span class="c">!</span>
+    Iflag = <span class="n">0</span>
+    Lgmr = <span class="n">0</span>
+    Npsl = <span class="n">0</span>
+    <span class="c">!-----------------------------------------------------------------------</span>
+    <span class="c">!  The initial residual is the vector b.  Apply scaling to b, and test</span>
+    <span class="c">!  for an immediate return with X = 0 or X = b.</span>
+    <span class="c">!-----------------------------------------------------------------------</span>
+    <span class="k">do</span> i = <span class="n">1</span> , N
+        V(i,<span class="n">1</span>) = B(i)*Wght(i)
+    <span class="k">end</span> <span class="k">do</span>
+
+    bnrm0 = dnrm2(N,V,<span class="n">1</span>)
+    bnrm = bnrm0
+
+    <span class="k">if</span> ( bnrm0&gt;Delta ) <span class="k">then</span>
+        <span class="c">!  Apply inverse of left preconditioner to vector b. --------------------</span>
+        ier = <span class="n">0</span>
+        <span class="k">if</span> ( Jpre/=<span class="n">0</span> <span class="k">.and.</span> Jpre/=<span class="n">2</span> ) <span class="k">then</span>
+            <span class="k">call</span> me%call_krylov_psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,B,<span class="n">1</span>,ier)
+            Npsl = <span class="n">1</span>
+            <span class="k">if</span> ( ier/=<span class="n">0</span> ) <span class="k">then</span>
+                <span class="c">!-----------------------------------------------------------------------</span>
+                <span class="c">!  This block handles error returns forced by routine PSOL.</span>
+                <span class="c">!-----------------------------------------------------------------------</span>
+                <span class="k">if</span> ( ier&lt;<span class="n">0</span> ) Iflag = -<span class="n">1</span>
+                <span class="k">if</span> ( ier&gt;<span class="n">0</span> ) Iflag = <span class="n">3</span>
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="c">!  Calculate norm of scaled vector V(*,1) and normalize it. -------------</span>
+            <span class="k">do</span> i = <span class="n">1</span> , N
+                V(i,<span class="n">1</span>) = B(i)*Wght(i)
+            <span class="k">end</span> <span class="k">do</span>
+            bnrm = dnrm2(N,V,<span class="n">1</span>)
+            Delta = Delta*(bnrm/bnrm0)
+        <span class="k">end</span> <span class="k">if</span>
+        tem = <span class="n">1.0_wp</span>/bnrm
+        <span class="k">call</span> dscal(N,tem,V(<span class="n">1</span>,<span class="n">1</span>),<span class="n">1</span>)
+        <span class="c">!  Zero out the HES array. ----------------------------------------------</span>
+        <span class="k">do</span> j = <span class="n">1</span> , Maxl
+            <span class="k">do</span> i = <span class="n">1</span> , Maxlp1
+                Hes(i,j) = <span class="n">0.0_wp</span>
+            <span class="k">end</span> <span class="k">do</span>
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="c">!-----------------------------------------------------------------------</span>
+        <span class="c">!  Main loop to compute the vectors V(*,2) to V(*,MAXL).</span>
+        <span class="c">!  The running product PROD is needed for the convergence test.</span>
+        <span class="c">!-----------------------------------------------------------------------</span>
+        prod = <span class="n">1.0_wp</span>
+        <span class="k">do</span> ll = <span class="n">1</span> , Maxl
+            Lgmr = ll
+            <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="c">!  Call routine DATV to compute VNEW = Abar*v(ll), where Abar is</span>
+            <span class="c">!  the matrix A with scaling and inverse preconditioner factors applied.</span>
+            <span class="c">!  Call routine DORTHOG to orthogonalize the new vector VNEW = V(*,LL+1).</span>
+            <span class="c">!  Call routine DHEQR to update the factors of HES.</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="k">call</span> datv(me,Neq,Y,Savf,V(<span class="n">1</span>,ll),Wght,X,V(<span class="n">1</span>,ll+<span class="n">1</span>),Wk,wpre,Iwp,Hl0,Jpre,ier,Npsl)
+            <span class="k">if</span> ( ier/=<span class="n">0</span> ) <span class="k">then</span>
+                  <span class="c">!-----------------------------------------------------------------------</span>
+                  <span class="c">!  This block handles error returns forced by routine PSOL.</span>
+                  <span class="c">!-----------------------------------------------------------------------</span>
+                <span class="k">if</span> ( ier&lt;<span class="n">0</span> ) Iflag = -<span class="n">1</span>
+                <span class="k">if</span> ( ier&gt;<span class="n">0</span> ) Iflag = <span class="n">3</span>
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="k">call</span> dorthog(V(<span class="n">1</span>,ll+<span class="n">1</span>),V,Hes,N,ll,Maxlp1,Kmp,snormw)
+            Hes(ll+<span class="n">1</span>,ll) = snormw
+            <span class="k">call</span> dheqr(Hes,Maxlp1,ll,Q,info,ll)
+            <span class="k">if</span> ( info==ll ) <span class="k">then</span>
+                Iflag = <span class="n">2</span>
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="c">!  Update RHO, the estimate of the norm of the residual b - A*xl.</span>
+            <span class="c">!  If KMP .lt. MAXL, then the vectors V(*,1),...,V(*,LL+1) are not</span>
+            <span class="c">!  necessarily orthogonal for LL .gt. KMP.  The vector DL must then</span>
+            <span class="c">!  be computed, and its norm used in the calculation of RHO.</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            prod = prod*Q(<span class="n">2</span>*ll)
+            rho = <span class="k">abs</span>(prod*bnrm)
+            <span class="k">if</span> ( (ll&gt;Kmp) <span class="k">.and.</span> (Kmp&lt;Maxl) ) <span class="k">then</span>
+                <span class="k">if</span> ( ll==Kmp+<span class="n">1</span> ) <span class="k">then</span>
+                    <span class="c">!X!call dcopy(N,V(1,1),1,Dl,1)</span>
+                    Dl(<span class="n">1</span>:N) = V(<span class="n">1</span>:N,<span class="n">1</span>)<span class="c">!X!</span>
+                    <span class="k">do</span> i = <span class="n">1</span> , Kmp
+                        ip1 = i + <span class="n">1</span>
+                        i2 = i*<span class="n">2</span>
+                        s = Q(i2)
+                        c = Q(i2-<span class="n">1</span>)
+                        <span class="k">do</span> k = <span class="n">1</span> , N
+                            Dl(k) = s*Dl(k) + c*V(k,ip1)
+                        <span class="k">end</span> <span class="k">do</span>
+                    <span class="k">end</span> <span class="k">do</span>
+                <span class="k">end</span> <span class="k">if</span>
+                s = Q(<span class="n">2</span>*ll)
+                c = Q(<span class="n">2</span>*ll-<span class="n">1</span>)/snormw
+                llp1 = ll + <span class="n">1</span>
+                <span class="k">do</span> k = <span class="n">1</span> , N
+                    Dl(k) = s*Dl(k) + c*V(k,llp1)
+                <span class="k">end</span> <span class="k">do</span>
+                dlnrm = dnrm2(N,Dl,<span class="n">1</span>)
+                rho = rho*dlnrm
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="c">!  Test for convergence.  If passed, compute approximation xl.</span>
+            <span class="c">!  if failed and LL .lt. MAXL, then continue iterating.</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="k">if</span> ( rho&lt;=Delta ) <span class="k">then</span>
+                <span class="k">call</span> approximate()
+                <span class="k">return</span>
+            <span class="k">end</span> <span class="k">if</span>
+            <span class="k">if</span> ( ll==Maxl ) <span class="k">exit</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="c">!  Rescale so that the norm of V(1,LL+1) is one.</span>
+            <span class="c">!-----------------------------------------------------------------------</span>
+            tem = <span class="n">1.0_wp</span>/snormw
+            <span class="k">call</span> dscal(N,tem,V(<span class="n">1</span>,ll+<span class="n">1</span>),<span class="n">1</span>)
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="k">if</span> ( rho&lt;=<span class="n">1.0_wp</span> ) <span class="k">then</span>
+            Iflag = <span class="n">1</span>
+            <span class="k">call</span> approximate()
+            <span class="k">return</span>
+        <span class="k">elseif</span> ( rho&lt;=bnrm <span class="k">.and.</span> Mnewt==<span class="n">0</span> ) <span class="k">then</span>
+            Iflag = <span class="n">1</span>
+            <span class="k">call</span> approximate()
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">elseif</span> ( Mnewt&gt;<span class="n">0</span> ) <span class="k">then</span>
+        <span class="k">do</span> i = <span class="n">1</span> , N
+            X(i) = <span class="n">0.0_wp</span>
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="k">return</span>
+    <span class="k">else</span>
+        <span class="c">!X!call dcopy(N,B,1,X,1)</span>
+        X(<span class="n">1</span>:N) = B(<span class="n">1</span>:N)<span class="c">!X!</span>
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+    Iflag = <span class="n">2</span>
+
+<span class="k">contains</span>
+
+    <span class="k">recursive</span> <span class="k">subroutine</span> approximate
+        <span class="d">!! The approximate solution of the linear system, from the Krylov basis.</span>
+        <span class="c">!-----------------------------------------------------------------------</span>
+        <span class="c">!  Compute the approximation xl to the solution.</span>
+        <span class="c">!  Since the vector X was used as work space, and the initial guess</span>
+        <span class="c">!  of the Newton correction is zero, X must be reset to zero.</span>
+        <span class="c">!-----------------------------------------------------------------------</span>
+        <span class="k">integer</span> :: ll
+        ll = Lgmr
+        llp1 = ll + <span class="n">1</span>
+        <span class="k">do</span> k = <span class="n">1</span> , llp1
+            B(k) = <span class="n">0.0_wp</span>
+        <span class="k">end</span> <span class="k">do</span>
+        B(<span class="n">1</span>) = bnrm
+        <span class="k">call</span> dhels(Hes,Maxlp1,ll,Q,B)
+        <span class="k">do</span> k = <span class="n">1</span> , N
+            X(k) = <span class="n">0.0_wp</span>
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="k">do</span> i = <span class="n">1</span> , ll
+            <span class="k">call</span> daxpy(N,B(i),V(<span class="n">1</span>,i),<span class="n">1</span>,X,<span class="n">1</span>)
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="k">do</span> i = <span class="n">1</span> , N
+            X(i) = X(i)/Wght(i)
+        <span class="k">end</span> <span class="k">do</span>
+        <span class="k">if</span> ( Jpre&lt;=<span class="n">1</span> ) <span class="k">return</span>
+        <span class="k">call</span> me%call_krylov_psol(Neq,Tn,Y,Savf,Wk,Hl0,wpre,Iwp,X,<span class="n">2</span>,ier)
+        Npsl = Npsl + <span class="n">1</span>
+        <span class="k">if</span> ( ier/=<span class="n">0</span> ) <span class="k">then</span>
+                 <span class="c">!-----------------------------------------------------------------------</span>
+                 <span class="c">!  This block handles error returns forced by routine PSOL.</span>
+                 <span class="c">!-----------------------------------------------------------------------</span>
+            <span class="k">if</span> ( ier&lt;<span class="n">0</span> ) Iflag = -<span class="n">1</span>
+            <span class="k">if</span> ( ier&gt;<span class="n">0</span> ) Iflag = <span class="n">3</span>
+            <span class="k">return</span>
+        <span class="k">end</span> <span class="k">if</span>
+    <span class="k">end</span> <span class="k">subroutine</span> approximate
+
+<span class="k">end</span> <span class="k">subroutine</span> dspigmr</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

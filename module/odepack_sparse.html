@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack_sparse &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a class="here" href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>Subroutines</h4><ul><li><a href="../proc/adjlr.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>adjlr</a></li><li><a href="../proc/cdrv.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>cdrv</a></li><li><a href="../proc/cntnzu.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>cntnzu</a></li><li><a href="../proc/jgroup.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>jgroup</a></li><li><a href="../proc/nsfc.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>nsfc</a></li><li><a href="../proc/odrv.html"><span class="ico ico-s" title="subroutine" aria-hidden="true">S</span>odrv</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><ul data-list="modules"></ul>
+<h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_sparse.f90.html">odepack_sparse.f90</a></div>
+<h1><span class="kind">module</span>odepack_sparse</h1>
+<div class="doc">
+<p>The Yale sparse matrix package (ODRV, CDRV and their routines), and JGROUP.</p>
+<p>yale sparse matrix package - nonsymmetric codes
+ solving the system of equations mx = b</p>
+<h3 id="i-calling-sequences">i.   calling sequences</h3>
+<p>the coefficient matrix can be processed by an ordering routine
+  (e.g., to reduce fillin or ensure numerical stability) before using
+  the remaining subroutines.  if no reordering is done, then set
+  r(i) = c(i) = ic(i) = i  for i=1,&hellip;,n.  if an ordering subroutine
+  is used, then nroc should be used to reorder the coefficient matrix</p>
+<h3 id="the-calling-sequence-is">the calling sequence is &ndash;</h3>
+<table>
+<thead>
+<tr>
+<th>Routine</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(any)</td>
+<td>(optional) matrix ordering</td>
+</tr>
+<tr>
+<td><a href="../module/odepack_sparse.html">nroc</a></td>
+<td>(optional) matrix reordering</td>
+</tr>
+<tr>
+<td><a href="../proc/nsfc.html">nsfc</a></td>
+<td>symbolic factorization to determine where fillin will occur during numeric factorization</td>
+</tr>
+<tr>
+<td><a href="../module/odepack_sparse.html">nnfc</a></td>
+<td>numeric factorization into product ldu of unit lower triangular matrix l, diagonal matrix d, and unit upper triangular matrix u, and solution of linear system</td>
+</tr>
+<tr>
+<td><a href="../module/odepack_sparse.html">nnsc</a></td>
+<td>solution of linear system for additional right-hand side using ldu factorization from nnfc</td>
+</tr>
+</tbody>
+</table>
+<p>(if only one system of equations is to be solved, then the
+  subroutine trk should be used.)</p>
+<h3 id="ii-storage-of-sparse-matrices">ii.  storage of sparse matrices</h3>
+<p>the nonzero entries of the coefficient matrix m are stored</p>
+<p>row-by-row in the array a.  to identify the individual nonzero
+  entries in each row, we need to know in which column each entry
+  lies.  the column indices which correspond to the nonzero entries
+  of m are stored in the array ja.  i.e., if  a(k) = m(i,j),  then
+  ja(k) = j.  in addition, we need to know where each row starts and
+  how long it is.  the index positions in ja and a where the rows of
+  m begin are stored in the array ia.  i.e., if m(i,j) is the first
+  (leftmost) entry in the i-th row and  a(k) = m(i,j),  then
+  ia(i) = k.  moreover, the index in ja and a of the first location
+  following the last element in the last row is stored in ia(n+1).
+  thus, the number of entries in the i-th row is given by
+  ia(i+1) - ia(i),  the nonzero entries of the i-th row are stored
+  consecutively in</p>
+<div class="codehilite"><pre><code>      a(ia(i)),  a(ia(i)+1),  ..., a(ia(i+1)-1),
+</code></pre></div>
+<p>and the corresponding column indices are stored consecutively in</p>
+<div class="codehilite"><pre><code>      ja(ia(i)), ja(ia(i)+1), ..., ja(ia(i+1)-1).
+</code></pre></div>
+<p>for example, the 5 by 5 matrix
+
+<script type="math/tex; mode=display"> m = \begin{pmatrix}
+   1 & 0 & 2 & 0 & 0 \\
+   0 & 3 & 0 & 0 & 0 \\
+   0 & 4 & 5 & 6 & 0 \\
+   0 & 0 & 0 & 7 & 0 \\
+   0 & 0 & 0 & 8 & 9
+   \end{pmatrix} </script>
+
+  would be stored as</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">7</th>
+<th style="text-align: right;">8</th>
+<th style="text-align: right;">9</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ia</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>ja</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>a</td>
+<td style="text-align: right;">1.</td>
+<td style="text-align: right;">2.</td>
+<td style="text-align: right;">3.</td>
+<td style="text-align: right;">4.</td>
+<td style="text-align: right;">5.</td>
+<td style="text-align: right;">6.</td>
+<td style="text-align: right;">7.</td>
+<td style="text-align: right;">8.</td>
+<td style="text-align: right;">9.</td>
+</tr>
+</tbody>
+</table>
+<p>the strict upper (lower) triangular portion of the matrix
+  u (l) is stored in a similar fashion using the arrays  iu, ju, u
+  (il, jl, l)  except that an additional array iju (ijl) is used to
+  compress storage of ju (jl) by allowing some sequences of column
+  (row) indices to used for more than one row (column)  (n.b., l is
+  stored by columns).  iju(k) (ijl(k)) points to the starting
+  location in ju (jl) of entries for the kth row (column).
+  compression in ju (jl) occurs in two ways.  first, if a row
+  (column) i was merged into the current row (column) k, and the
+  number of elements merged in from (the tail portion of) row
+  (column) i is the same as the final length of row (column) k, then
+  the kth row (column) and the tail of row (column) i are identical
+  and iju(k) (ijl(k)) points to the start of the tail.  second, if
+  some tail portion of the (k-1)st row (column) is identical to the
+  head of the kth row (column), then iju(k) (ijl(k)) points to the
+  start of that tail portion.  for example, the nonzero structure of
+  the strict upper triangular part of the matrix
+
+<script type="math/tex; mode=display"> \begin{pmatrix}
+   d & 0 & x & x & x \\
+   0 & d & 0 & x & x \\
+   0 & 0 & d & x & 0 \\
+   0 & 0 & 0 & d & x \\
+   0 & 0 & 0 & 0 & d
+   \end{pmatrix} </script>
+
+    would be represented as</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>iu</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>ju</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>iju</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>the diagonal entries of l and u are assumed to be equal to one and
+  are not stored.  the array d contains the reciprocals of the
+  diagonal entries of the matrix d.</p>
+<h3 id="iii-additional-storage-savings">iii. additional storage savings</h3>
+<p>in nsfc, r and ic can be the same array in the calling
+  sequence if no reordering of the coefficient matrix has been done.</p>
+<p>in nnfc, r, c, and ic can all be the same array if no
+  reordering has been done.  if only the rows have been reordered,
+  then c and ic can be the same array.  if the row and column
+  orderings are the same, then r and c can be the same array.  z and
+  row can be the same array.</p>
+<p>in nnsc or nntc, r and c can be the same array if no
+  reordering has been done or if the row and column orderings are the
+  same.  z and b can be the same array.  however, then b will be
+  destroyed.</p>
+</div>
+<h2 id="uses">Uses</h2>
+<ul class="chips"><li><a href="../module/odepack_kinds.html">odepack_kinds</a></li></ul>
+<div class="graph"><svg width="395pt" height="30pt"
+ viewBox="0 0 395 30" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 25.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../module/odepack_sparse.html" fill="white" stroke="none"><rect fill="#3657c9" stroke="#f0a868" stroke-width="2" rx="7.2" x="277.1" y="-21.6" width="109.8" height="21.6"/><text x="332" y="-6.1">odepack_sparse</text></a><a href="../module/odepack_kinds.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="140" y="-21.6" width="101.1" height="21.6"/><text x="190.6" y="-6.1">odepack_kinds</text></a><path d="M276.3,-10.8C267.6,-10.8 258.6,-10.8 249.9,-10.8"/><polygon fill="#8a93a5" points="250.1,-8.4 243.1,-10.8 250.1,-13.3"/><a href="http://fortranwiki.org/fortran/show/iso_fortran_env" fill="white" stroke="none"><rect fill="#646d7e" rx="7.2" x="0" y="-21.6" width="104" height="21.6"/><text x="52" y="-6.1">iso_fortran_env</text></a><path d="M139.9,-10.8C131,-10.8 121.7,-10.8 112.6,-10.8"/><polygon fill="#8a93a5" points="112.8,-8.4 105.8,-10.8 112.8,-13.3"/></g>
+</svg>
+</div>
+<h2 id="used-by">Used by</h2>
+<ul class="chips"><li><a href="../module/odepack_core.html">odepack_core</a></li><li><a href="../module/odepack_dlsoda.html">odepack_dlsoda</a></li><li><a href="../module/odepack_dlsode.html">odepack_dlsode</a></li><li><a href="../module/odepack_dlsodes.html">odepack_dlsodes</a></li><li><a href="../module/odepack_dlsodi.html">odepack_dlsodi</a></li><li><a href="../module/odepack_dlsodpk.html">odepack_dlsodpk</a></li><li><a href="../module/odepack_dlsoibt.html">odepack_dlsoibt</a></li><li><a href="../module/odepack_legacy.html">odepack_legacy</a></li></ul>
+<div class="graph"><svg width="1037pt" height="336pt"
+ viewBox="0 0 1037 336" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 332)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../module/odepack_sparse.html" fill="white" stroke="none"><rect fill="#3657c9" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-159.3" width="109.8" height="21.6"/><text x="54.9" y="-143.9">odepack_sparse</text></a><a href="../module/odepack_core.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="145.8" y="-159.3" width="96.1" height="21.6"/><text x="193.8" y="-143.9">odepack_core</text></a><path d="M145.3,-148.5C136.8,-148.5 127.7,-148.5 118.8,-148.5"/><polygon fill="#8a93a5" points="118.9,-146.1 111.9,-148.5 118.9,-151"/><a href="../module/odepack_dlsoda.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="477.5" y="-238.3" width="109.1" height="21.6"/><text x="532" y="-222.9">odepack_dlsoda</text></a><path d="M482.9,-238.8C448.4,-246.8 400.9,-257.9 359.1,-267.5"/><path d="M477.3,-235.6C442.8,-238.8 397.5,-239.6 359.1,-228.5"/><path d="M357.1,-228.5C322.1,-218.4 310.8,-223 277.9,-207.5 254.1,-196.4 229.9,-178.3 213.8,-165.1"/><polygon fill="#8a93a5" points="215.5,-163.3 208.6,-160.7 212.4,-167.1"/><a href="../module/odepack_driver_common.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="277.9" y="-198.3" width="160.4" height="21.6"/><text x="358.1" y="-182.9">odepack_driver_common</text></a><path d="M482.7,-216.3C461.8,-211.4 437.2,-205.7 415.5,-200.7"/><polygon fill="#8a93a5" points="416.2,-198.3 408.8,-199.1 415.1,-203.1"/><a href="../module/odepack_dlsode.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="477.5" y="-198.3" width="109.1" height="21.6"/><text x="532" y="-182.9">odepack_dlsode</text></a><path d="M491.8,-198.8C485.7,-201.3 479.7,-204.2 474.2,-207.5 455.3,-219.3 457.4,-231.1 438.2,-242.5 406.6,-261.5 395,-259.2 359.1,-267.5"/><path d="M357.1,-267.5C339,-271.7 212.1,-312.2 194.8,-305.5"/><path d="M192.8,-305.5C127.5,-280.5 82.7,-203.7 64.7,-167.6"/><polygon fill="#8a93a5" points="67.1,-166.8 61.8,-161.6 62.6,-168.9"/><path d="M485,-176.3C470.1,-173.1 453.6,-169.8 438.2,-167.5 374.2,-158.2 300,-153.2 250.5,-150.8"/><polygon fill="#8a93a5" points="250.8,-148.3 243.7,-150.4 250.5,-153.2"/><path d="M477.1,-187.5C467.4,-187.5 457.2,-187.5 446.9,-187.5"/><polygon fill="#8a93a5" points="447.1,-185.1 440.1,-187.5 447.1,-190"/><a href="../module/odepack_dlsodes.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="474.2" y="-158.3" width="115.6" height="21.6"/><text x="532" y="-142.9">odepack_dlsodes</text></a><path d="M497.6,-136.3C463.3,-125.7 408.1,-111 359.1,-108.5"/><path d="M357.1,-108.5C285,-105 264.6,-90.3 194.8,-108.5"/><path d="M357.1,-108.5C311.5,-106.3 260.7,-121.9 228.3,-134.3"/><polygon fill="#8a93a5" points="227.5,-131.9 221.9,-136.8 229.3,-136.5"/><path d="M482.7,-158.8C461.8,-163.6 437.2,-169.4 415.5,-174.4"/><polygon fill="#8a93a5" points="415.1,-172 408.8,-176 416.2,-176.8"/><a href="../module/odepack_dlsodi.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="479.7" y="-80.3" width="104.7" height="21.6"/><text x="532" y="-64.9">odepack_dlsodi</text></a><path d="M507.3,-58.4C474.2,-44.2 412.4,-22.6 359.1,-31.5"/><path d="M479.2,-62.2C444.5,-59.1 398.2,-58.3 359.1,-69.5"/><path d="M514.8,-80.6C484.1,-101.7 417.2,-147.6 381.9,-171.8"/><polygon fill="#8a93a5" points="380.9,-169.5 376.6,-175.5 383.7,-173.6"/><a href="../module/odepack_dlsodpk.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="474.2" y="-278.3" width="115.6" height="21.6"/><text x="532" y="-262.9">odepack_dlsodpk</text></a><path d="M473.8,-261.2C440,-259 396.6,-258.9 359.1,-267.5"/><path d="M474.1,-256.4C440.4,-249.3 397,-239.5 359.1,-228.5"/><path d="M492.5,-256.4C486.2,-253.9 479.9,-250.9 474.2,-247.5 455.6,-236.4 456.9,-225.6 438.2,-214.5 429.6,-209.4 420,-205.1 410.4,-201.6"/><polygon fill="#8a93a5" points="411.2,-199.3 403.8,-199.2 409.6,-203.9"/><a href="../module/odepack_dlsoibt.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="628.3" y="-80.3" width="108.4" height="21.6"/><text x="682.5" y="-64.9">odepack_dlsoibt</text></a><path d="M651.9,-58.3C622.4,-47.8 575.3,-33.5 533,-30.5"/><path d="M531,-30.5C454.8,-25.2 434.4,-18.9 359.1,-31.5"/><path d="M357.1,-31.5C320.8,-37.6 311.3,-40.2 277.9,-55.5 238.1,-73.8 237.2,-97.5 194.8,-108.5"/><path d="M192.8,-108.5C162.3,-116.5 128.3,-126.4 101.8,-134.4"/><polygon fill="#8a93a5" points="101.2,-132 95.3,-136.4 102.7,-136.7"/><path d="M531,-30.5C491.9,-27.8 396.7,-58.7 359.1,-69.5"/><path d="M627.9,-69.5C616.6,-69.5 604.5,-69.5 592.9,-69.5"/><polygon fill="#8a93a5" points="593.1,-67.1 586.1,-69.5 593.1,-72"/><a href="../module/odepack_legacy.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="921" y="-255.3" width="108.4" height="21.6"/><text x="975.2" y="-239.9">odepack_legacy</text></a><path d="M357.1,-305.5C287.6,-286.2 262.2,-331.3 194.8,-305.5"/><path d="M949.5,-255.8C907.4,-274.4 818.7,-310.5 739.2,-323.5 651.2,-337.9 382.1,-312.1 359.1,-305.5"/><path d="M357.1,-305.5C283,-285 227.2,-203.8 205.2,-167"/><polygon fill="#8a93a5" points="207.4,-165.9 201.7,-161.1 203.2,-168.4"/><a href="../module/odepack_drivers.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="775.2" y="-197.3" width="109.8" height="21.6"/><text x="830.1" y="-181.9">odepack_drivers</text></a><path d="M946.6,-233.4C923.8,-224.1 891.1,-210.9 866.4,-200.8"/><polygon fill="#8a93a5" points="867.4,-198.6 860,-198.3 865.6,-203.2"/><a href="../module/odepack.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="943.4" y="-138.3" width="63.5" height="21.6"/><text x="975.2" y="-122.9">odepack</text></a><path d="M943.7,-116.3C899.2,-100.1 813.6,-70 739.2,-49.5 624.8,-18 586.2,22.9 474.2,-16.5 454.9,-23.4 456.4,-35.9 438.2,-45.5 405.7,-62.7 394.3,-59 359.1,-69.5"/><path d="M357.1,-69.5C321.6,-79.7 310.5,-77.4 277.9,-94.5 259.9,-104 258.8,-111.4 241.9,-122.5 236.3,-126.2 230.1,-129.9 224.2,-133.2"/><polygon fill="#8a93a5" points="223.1,-131.1 218.1,-136.6 225.4,-135.4"/><path d="M947,-138.8C924,-148.3 891,-161.9 866.1,-172.1"/><polygon fill="#8a93a5" points="865.2,-169.8 859.7,-174.8 867.1,-174.4"/><path d="M310.1,-176.3C291.3,-171.7 269.5,-166.5 249.9,-161.8"/><polygon fill="#8a93a5" points="250.5,-159.4 243.1,-160.2 249.4,-164.2"/><path d="M681.5,-108.5C593.4,-80.5 565.9,-101.7 474.2,-89.5 422.7,-82.7 409,-55.2 359.1,-69.5"/><path d="M814.6,-197.8C797.3,-210.7 767.4,-231.8 739.2,-245.5 715.7,-257 709.2,-259.7 683.5,-264.5"/><path d="M681.5,-264.5C661,-268.4 609.4,-253.5 572.9,-241.5"/><polygon fill="#8a93a5" points="573.7,-239.2 566.3,-239.3 572.2,-243.8"/><path d="M681.5,-186.5C653.3,-184.8 622,-184.7 595.5,-185.2"/><polygon fill="#8a93a5" points="595.5,-182.7 588.6,-185.3 595.6,-187.6"/><path d="M774.8,-188.2C747.4,-188.6 713.7,-188.4 683.5,-186.5"/><path d="M681.5,-186.5C661.4,-185.3 613.3,-171.9 577.3,-161.2"/><polygon fill="#8a93a5" points="578.2,-158.9 570.8,-159.2 576.8,-163.6"/><path d="M814.6,-175.3C797.3,-162.4 767.4,-141.3 739.2,-127.5 715.7,-116.1 708.5,-116.5 683.5,-108.5"/><path d="M681.5,-108.5C651.2,-98.9 616.9,-89.8 589,-82.8"/><polygon fill="#8a93a5" points="589.7,-80.5 582.3,-81.2 588.5,-85.2"/><path d="M681.5,-264.5C654.7,-269.6 624.6,-271 598.5,-270.9"/><polygon fill="#8a93a5" points="598.8,-268.4 591.8,-270.8 598.7,-273.3"/><path d="M820.5,-175.3C805.7,-156.5 773.5,-118.4 739.2,-94.5 733.9,-90.8 727.8,-87.4 721.8,-84.4"/><polygon fill="#8a93a5" points="722.9,-82.2 715.5,-81.5 720.8,-86.6"/><a href="../module/odepack_dlsodar.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="625.8" y="-236.3" width="113.4" height="21.6"/><text x="682.5" y="-220.9">odepack_dlsodar</text></a><path d="M787,-197.8C770.3,-202.3 750.9,-207.5 733.4,-212.2"/><polygon fill="#8a93a5" points="733.1,-209.7 727,-213.9 734.4,-214.5"/><a href="../module/odepack_dlsodis.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="626.9" y="-158.3" width="111.2" height="21.6"/><text x="682.5" y="-142.9">odepack_dlsodis</text></a><path d="M787,-175.3C770.3,-170.8 750.9,-165.6 733.4,-160.9"/><polygon fill="#8a93a5" points="734.4,-158.6 727,-159.2 733.1,-163.4"/><a href="../module/odepack_dlsodkr.html" fill="white" stroke="none"><rect fill="#3657c9" rx="7.2" x="626.2" y="-314.3" width="112.7" height="21.6"/><text x="682.5" y="-298.9">odepack_dlsodkr</text></a><path d="M820.5,-197.8C805.7,-216.6 773.5,-254.6 739.2,-278.5 733.9,-282.3 727.8,-285.7 721.8,-288.7"/><polygon fill="#8a93a5" points="720.8,-286.4 715.5,-291.6 722.9,-290.9"/><path d="M625.4,-226.3C615.5,-226.4 605.2,-226.6 595.1,-226.7"/><polygon fill="#8a93a5" points="595.3,-224.3 588.3,-226.8 595.3,-229.2"/><path d="M626.7,-147.5C617.5,-147.5 608,-147.5 598.7,-147.5"/><polygon fill="#8a93a5" points="598.7,-145.1 591.7,-147.5 598.7,-150"/><path d="M634.9,-292.3C619.9,-288.6 603,-284.5 587.5,-280.7"/><polygon fill="#8a93a5" points="588.3,-278.4 580.9,-279.2 587.1,-283.2"/></g>
+</svg>
+</div>
+<h2 id="subroutines">Subroutines</h2>
+<div class="item" id="proc-adjlr"><h3><a href="../proc/adjlr.html">adjlr</a><span class="attr attr-recursive" title="May call itself">recursive</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> adjlr(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-in" title="intent(in)">Isp</span>, <span class="intent attr-out" title="intent(out)">Ldif</span>)</div>
+<p>This routine computes an adjustment, LDIF, to the required
+integer storage space in IWK (sparse matrix work space).</p>
+</div>
+<div class="item" id="proc-cdrv"><h3><a href="../proc/cdrv.html">cdrv</a><span class="attr attr-recursive" title="May call itself">recursive</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> cdrv(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-inout" title="intent(inout)">R</span>, <span class="intent attr-in" title="intent(in)">C</span>, <span class="intent attr-in" title="intent(in)">Ic</span>, <span class="intent attr-in" title="intent(in)">Ia</span>, <span class="intent attr-inout" title="intent(inout)">Ja</span>, <span class="intent attr-inout" title="intent(inout)">A</span>, <span class="intent attr-in" title="intent(in)">B</span>, <span class="intent attr-inout" title="intent(inout)">Z</span>, <span class="intent attr-in" title="intent(in)">Nsp</span>, <span class="intent attr-inout" title="intent(inout)">Isp</span>, <span class="intent attr-inout" title="intent(inout)">Rsp</span>, <span class="intent attr-out" title="intent(out)">Esp</span>, <span class="intent attr-in" title="intent(in)">Path</span>, <span class="intent attr-inout" title="intent(inout)">Flag</span>)</div>
+<p>driver for solving sparse non-symmetric systems of linear equations</p>
+</div>
+<div class="item" id="proc-cntnzu"><h3><a href="../proc/cntnzu.html">cntnzu</a><span class="attr attr-recursive" title="May call itself">recursive</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> cntnzu(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-in" title="intent(in)">Ia</span>, <span class="intent attr-in" title="intent(in)">Ja</span>, <span class="intent attr-out" title="intent(out)">Nzsut</span>)</div>
+<p>This routine counts the number of nonzero elements in the strict
+upper triangle of the matrix M + M(transpose), where the sparsity
+structure of M is given by pointer arrays IA and JA.</p>
+</div>
+<div class="item" id="proc-jgroup"><h3><a href="../proc/jgroup.html">jgroup</a><span class="attr attr-recursive" title="May call itself">recursive</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> jgroup(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-in" title="intent(in)">Ia</span>, <span class="intent attr-in" title="intent(in)">Ja</span>, <span class="intent attr-in" title="intent(in)">Maxg</span>, <span class="intent attr-out" title="intent(out)">Ngrp</span>, <span class="intent attr-inout" title="intent(inout)">Igp</span>, <span class="intent attr-out" title="intent(out)">Jgp</span>, <span class="intent attr-inout" title="intent(inout)">Incl</span>, <span class="intent attr-inout" title="intent(inout)">Jdone</span>, <span class="intent attr-out" title="intent(out)">Ier</span>)</div>
+<p>This subroutine constructs groupings of the column indices of
+the Jacobian matrix, used in the numerical evaluation of the
+Jacobian by finite differences.</p>
+</div>
+<div class="item" id="proc-nsfc"><h3><a href="../proc/nsfc.html">nsfc</a><span class="attr attr-recursive" title="May call itself">recursive</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> nsfc(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-inout" title="intent(inout)">R</span>, <span class="intent attr-in" title="intent(in)">Ic</span>, <span class="intent attr-in" title="intent(in)">Ia</span>, <span class="intent attr-in" title="intent(in)">Ja</span>, <span class="intent attr-in" title="intent(in)">Jlmax</span>, <span class="intent attr-inout" title="intent(inout)">Il</span>, <span class="intent attr-inout" title="intent(inout)">Jl</span>, <span class="intent attr-inout" title="intent(inout)">Ijl</span>, <span class="intent attr-in" title="intent(in)">Jumax</span>, <span class="intent attr-inout" title="intent(inout)">Iu</span>, <span class="intent attr-inout" title="intent(inout)">Ju</span>, <span class="intent attr-inout" title="intent(inout)">Iju</span>, <span class="intent attr-inout" title="intent(inout)">Q</span>, <span class="intent attr-inout" title="intent(inout)">Ira</span>, <span class="intent attr-inout" title="intent(inout)">Jra</span>, <span class="intent attr-inout" title="intent(inout)">Irac</span>, <span class="intent attr-inout" title="intent(inout)">Irl</span>, <span class="intent attr-inout" title="intent(inout)">Jrl</span>, <span class="intent attr-inout" title="intent(inout)">Iru</span>, <span class="intent attr-inout" title="intent(inout)">Jru</span>, <span class="intent attr-out" title="intent(out)">Flag</span>)</div>
+<p>symbolic ldu-factorization of nonsymmetric sparse matrix
+  (compressed pointer storage)</p>
+</div>
+<div class="item" id="proc-odrv"><h3><a href="../proc/odrv.html">odrv</a><span class="attr attr-recursive" title="May call itself">recursive</span></h3>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> odrv(<span class="intent attr-in" title="intent(in)">N</span>, <span class="intent attr-inout" title="intent(inout)">Ia</span>, <span class="intent attr-inout" title="intent(inout)">Ja</span>, <span class="intent attr-inout" title="intent(inout)">A</span>, <span class="intent attr-inout" title="intent(inout)">P</span>, <span class="intent attr-inout" title="intent(inout)">Ip</span>, <span class="intent attr-in" title="intent(in)">Nsp</span>, <span class="intent attr-inout" title="intent(inout)">Isp</span>, <span class="intent attr-in" title="intent(in)">Path</span>, <span class="intent attr-inout" title="intent(inout)">Flag</span>)</div>
+<p>driver for sparse matrix reordering routines</p>
+</div>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

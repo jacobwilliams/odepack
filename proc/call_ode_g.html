@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>call_ode_g &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_state.f90.html">odepack_state.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_state.html">odepack_state</a></div>
+<h1><span class="kind">subroutine</span>call_ode_g<span class="attr attr-recursive" title="May call itself">recursive</span><span class="attr attr-private">private</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> call_ode_g(<span class="intent attr-inout" title="intent(inout)">me</span>, neq, t, y, ng, gout)</div>
+<div class="doc">
+<p>Call the user routine with interface ode_g (by default: the stored routine, user_<interface>).</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the number of equations, in neq(1) (an array: it may carry
+user data)</p></td></tr>
+<tr id="variable-t"><td class="name">t</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td><p>the value of the independent variable</p></td></tr>
+<tr id="variable-y"><td class="name">y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the current values of the dependent variables</p></td></tr>
+<tr id="variable-ng"><td class="name">ng</td><td class="type">integer</td><td></td><td class="attributes"></td><td><p>the number of root functions</p></td></tr>
+<tr id="variable-gout"><td class="name">gout</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>on return, the values of the root functions g(t,y)</p></td></tr>
+</tbody>
+</table>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/drchek.html">drchek</a></li></ul>
+<div class="graph"><svg width="613pt" height="150pt"
+ viewBox="0 0 613 150" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 145.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/call_ode_g.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="0" y="-81.6" width="177.7" height="21.6"/><text x="139" y="-66.1" fill="white">call_ode_g</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M7.2,-81.6H100.4V-60H7.2A7.2,7.2 0 0 1 0,-67.2V-74.4A7.2,7.2 0 0 1 7.2,-81.6Z"/><text x="50.2" y="-66.1" fill="white">odepack_class</text></a><rect fill="none" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-81.6" width="177.7" height="21.6"/><a href="../proc/drchek.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="213.7" y="-81.6" width="54" height="21.6"/><text x="240.7" y="-66.1">drchek</text></a><path d="M213.2,-70.8C205.5,-70.8 196.6,-70.8 187.1,-70.8"/><polygon fill="#8a93a5" points="187.2,-68.4 180.2,-70.8 187.2,-73.3"/><a href="../proc/dlsoda_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="306.9" y="-101.6" width="109.8" height="21.6"/><text x="361.8" y="-86.1">dlsoda_common</text></a><path d="M306.5,-81.7C296.2,-80 285.8,-78.2 276.4,-76.6"/><polygon fill="#8a93a5" points="276.8,-74.2 269.5,-75.5 276,-79"/><a href="../proc/dlsodpk_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="303.7" y="-61.6" width="116.3" height="21.6"/><text x="361.8" y="-46.1">dlsodpk_common</text></a><path d="M303.3,-60.4C294.1,-62 284.7,-63.6 276.2,-65"/><polygon fill="#8a93a5" points="276,-62.6 269.5,-66.1 276.8,-67.4"/><a href="../proc/dlsoda.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="458.6" y="-141.6" width="54" height="21.6"/><text x="485.6" y="-126.1">dlsoda</text></a><path d="M458.2,-122.1C442.6,-117 422.6,-110.5 405,-104.7"/><polygon fill="#8a93a5" points="405.9,-102.4 398.5,-102.5 404.4,-107"/><a href="../proc/dlsodar.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="457.1" y="-101.6" width="57" height="21.6"/><text x="485.6" y="-86.1">dlsodar</text></a><path d="M456.6,-90.8C447.2,-90.8 436.3,-90.8 425.4,-90.8"/><polygon fill="#8a93a5" points="425.5,-88.4 418.5,-90.8 425.5,-93.3"/><a href="../proc/dlsodkr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="457.4" y="-61.6" width="56.3" height="21.6"/><text x="485.6" y="-46.1">dlsodkr</text></a><path d="M456.9,-50.8C448.4,-50.8 438.6,-50.8 428.6,-50.8"/><polygon fill="#8a93a5" points="428.7,-48.4 421.7,-50.8 428.7,-53.3"/><a href="../proc/dlsodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="456" y="-21.6" width="59.2" height="21.6"/><text x="485.6" y="-6.1">dlsodpk</text></a><path d="M455.7,-20.3C440.6,-25.2 421.8,-31.4 405.1,-36.9"/><polygon fill="#8a93a5" points="404.4,-34.6 398.5,-39.1 406,-39.2"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="551.2" y="-141.6" width="54" height="21.6"/><text x="578.2" y="-126.1" fill="white">...</text><path stroke-dasharray="5,2" d="M551,-130.8C541.8,-130.8 531.2,-130.8 521.4,-130.8"/><polygon fill="#8a93a5" points="521.5,-128.4 514.5,-130.8 521.5,-133.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="551.2" y="-101.6" width="54" height="21.6"/><text x="578.2" y="-86.1" fill="white">...</text><path stroke-dasharray="5,2" d="M551,-90.8C542.2,-90.8 532.2,-90.8 522.8,-90.8"/><polygon fill="#8a93a5" points="522.8,-88.4 515.8,-90.8 522.8,-93.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="551.2" y="-61.6" width="54" height="21.6"/><text x="578.2" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M551,-50.8C542,-50.8 531.8,-50.8 522.2,-50.8"/><polygon fill="#8a93a5" points="522.5,-48.4 515.5,-50.8 522.5,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="551.2" y="-21.6" width="54" height="21.6"/><text x="578.2" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M551,-10.8C542.6,-10.8 533.1,-10.8 524.1,-10.8"/><polygon fill="#8a93a5" points="524.1,-8.4 517.1,-10.8 524.1,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> call_ode_g(me, neq, t, y, ng, gout)
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+    <span class="k">integer</span>                             :: neq(*) <span class="d">!! the number of equations, in neq(1) (an array: it may carry</span>
+                                                  <span class="d">!! user data)</span>
+    <span class="k">integer</span>                   :: ng      <span class="d">!! the number of root functions</span>
+    <span class="k">real</span>(wp)                  :: t       <span class="d">!! the value of the independent variable</span>
+    <span class="k">real</span>(wp)                  :: y(*)    <span class="d">!! the current values of the dependent variables</span>
+    <span class="k">real</span>(wp)                  :: gout(*) <span class="d">!! on return, the values of the root functions g(t,y)</span>
+    <span class="k">procedure</span>(ode_g), <span class="k">pointer</span> :: routine
+    routine =&gt; me%user_ode_g   <span class="c">! (gfortran: not called through the component)</span>
+    <span class="k">call</span> routine(neq, t, y, ng, gout)
+<span class="k">end</span> <span class="k">subroutine</span> call_ode_g</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

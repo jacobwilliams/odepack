@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNRM2 &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#result">Result</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_linalg.f90.html">odepack_linalg.F90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_linalg.html">odepack_linalg</a></div>
+<h1><span class="kind">function</span>DNRM2<span class="attr attr-pure" title="Has no side effects">pure</span><span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">pure</span> <span class="k">recursive</span> real(kind=wp) <span class="k">function</span> DNRM2(<span class="intent attr-in" title="intent(in)">n</span>, <span class="intent attr-in" title="intent(in)">x</span>, <span class="intent attr-in" title="intent(in)">incx</span>)</div>
+<div class="doc">
+<p>Compute the Euclidean length (L2 norm) of a vector.</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-n"><td class="name">n</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>number of elements in input vector(s)</p></td></tr>
+<tr id="variable-x"><td class="name">x</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>double precision vector with N elements,
+dimensioned to at least ( 1 + ( N - 1 )*abs( INCX ) )</p></td></tr>
+<tr id="variable-incx"><td class="name">incx</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>storage spacing between elements of DX:</p>
+<ul>
+<li>If INCX &gt; 0, X(1+(i-1)*INCX) = x(i) for 1 &lt;= i &lt;= n</li>
+<li>If INCX &lt; 0, X(1-(n-i)*INCX) = x(i) for 1 &lt;= i &lt;= n</li>
+<li>If INCX = 0, x isn&rsquo;t a vector so there is no need to call
+  this subroutine.  If you call it anyway, it will count x(1)
+  in the vector norm N times.</li>
+</ul></td></tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-dnrm2"><td class="name">DNRM2</td><td class="type">real(kind=wp)</td><td class="attributes"><span class="attr attr-private">private</span></td><td></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<h3 id="description">DESCRIPTION</h3>
+<p>Euclidean norm of the N-vector stored in DX with storage
+   increment INCX, so that</p>
+<p>
+<script type="math/tex; mode=display"> \mathrm{DNRM2} = \sqrt{x^T x} </script>
+</p>
+<p>The result is zero if N .LE. 0.</p>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dspigmr.html">dspigmr</a></li><li><a href="../proc/dspiom.html">dspiom</a></li></ul>
+<div class="graph"><svg width="503pt" height="130pt"
+ viewBox="0 0 503 130" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 125.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dnrm2.html" fill="white" stroke="none"><rect fill="#0b7285" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-61.6" width="60.6" height="21.6"/><text x="30.3" y="-46.1">DNRM2</text></a><a href="../proc/dspiom.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="98.8" y="-81.6" width="56.3" height="21.6"/><text x="126.9" y="-66.1">dspiom</text></a><path d="M98.3,-65C89.4,-63.1 79.3,-60.9 69.7,-58.9"/><polygon fill="#8a93a5" points="70.3,-56.5 62.9,-57.5 69.3,-61.3"/><a href="../proc/dspigmr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="96.6" y="-41.6" width="60.6" height="21.6"/><text x="126.9" y="-26.1">dspigmr</text></a><path d="M96.3,-37.1C87.9,-38.8 78.6,-40.8 69.8,-42.7"/><polygon fill="#8a93a5" points="69.4,-40.3 63,-44.1 70.4,-45"/><a href="../proc/dstode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="196.2" y="-101.6" width="54" height="21.6"/><text x="223.2" y="-86.1">dstode</text></a><path d="M196,-85.2C185.9,-83.1 174.2,-80.6 163.4,-78.3"/><polygon fill="#8a93a5" points="164.2,-76 156.9,-76.9 163.2,-80.8"/><path d="M204.5,-79.5C189.9,-70.2 169,-56.9 152.7,-46.6"/><polygon fill="#8a93a5" points="154.1,-44.5 146.9,-42.8 151.5,-48.7"/><a href="../proc/dstodpk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="193.3" y="-21.6" width="59.9" height="21.6"/><text x="223.2" y="-6.1">dstodpk</text></a><path d="M204.5,-22.1C189.9,-31.4 169,-44.7 152.7,-55"/><polygon fill="#8a93a5" points="151.5,-52.9 146.9,-58.8 154.1,-57.1"/><path d="M192.9,-17C184.3,-18.8 174.8,-20.9 165.7,-22.8"/><polygon fill="#8a93a5" points="165.4,-20.4 159,-24.2 166.4,-25.1"/><a href="../proc/dstoka.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="196.2" y="-61.6" width="54" height="21.6"/><text x="223.2" y="-46.1">dstoka</text></a><path d="M196,-56.4C185.9,-58.5 174.2,-61 163.4,-63.3"/><polygon fill="#8a93a5" points="163.2,-60.8 156.9,-64.7 164.2,-65.6"/><path d="M196,-45.2C186.7,-43.3 176,-41 166,-38.9"/><polygon fill="#8a93a5" points="166.6,-36.5 159.2,-37.4 165.5,-41.3"/><a href="../proc/dlsode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="320.3" y="-81.6" width="54" height="21.6"/><text x="347.3" y="-66.1">dlsode</text></a><path d="M319.8,-75.1C302,-78.1 278.3,-81.9 258.9,-85.1"/><polygon fill="#8a93a5" points="258.7,-82.7 252.2,-86.2 259.5,-87.5"/><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="289.2" y="-121.6" width="116.3" height="21.6"/><text x="347.3" y="-106.1">dlsodes_common</text></a><path d="M288.9,-101.4C278.6,-99.7 268.3,-98 258.9,-96.5"/><polygon fill="#8a93a5" points="259.5,-94.1 252.1,-95.4 258.7,-98.9"/><a href="../proc/dlsodpk_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="289.2" y="-41.6" width="116.3" height="21.6"/><text x="347.3" y="-26.1">dlsodpk_common</text></a><path d="M288.9,-21.4C279.7,-19.9 270.4,-18.4 261.8,-17"/><polygon fill="#8a93a5" points="262.3,-14.6 255,-15.8 261.5,-19.4"/><path d="M288.9,-40.2C278.6,-41.9 268.3,-43.6 258.9,-45.1"/><polygon fill="#8a93a5" points="258.7,-42.7 252.1,-46.2 259.5,-47.5"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="441.5" y="-81.6" width="54" height="21.6"/><text x="468.5" y="-66.1" fill="white">...</text><path stroke-dasharray="5,2" d="M441,-70.8C424,-70.8 401.6,-70.8 383.2,-70.8"/><polygon fill="#8a93a5" points="383.2,-68.4 376.2,-70.8 383.2,-73.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="441.5" y="-121.6" width="54" height="21.6"/><text x="468.5" y="-106.1" fill="white">...</text><path stroke-dasharray="5,2" d="M441,-110.8C433,-110.8 423.7,-110.8 414.3,-110.8"/><polygon fill="#8a93a5" points="414.4,-108.4 407.4,-110.8 414.4,-113.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="441.5" y="-41.6" width="54" height="21.6"/><text x="468.5" y="-26.1" fill="white">...</text><path stroke-dasharray="5,2" d="M441,-30.8C433,-30.8 423.7,-30.8 414.3,-30.8"/><polygon fill="#8a93a5" points="414.4,-28.4 407.4,-30.8 414.4,-33.3"/></g>
+</svg>
+</div>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

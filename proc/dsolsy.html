@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dsolsy &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_core.f90.html">odepack_core.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_core.html">odepack_core</a></div>
+<h1><span class="kind">subroutine</span>dsolsy<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dsolsy(<span class="intent attr-inout" title="intent(inout)">me</span>, <span class="intent attr-inout" title="intent(inout)">Wm</span>, <span class="intent attr-inout" title="intent(inout)">Iwm</span>, <span class="intent attr-inout" title="intent(inout)">X</span>, <span class="intent attr-in" title="intent(in)">Tem</span>)</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-wm"><td class="name">Wm</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>real work space containing the inverse diagonal matrix if
+MITER = 3 and the LU decomposition of the matrix otherwise.
+Storage of matrix elements starts at WM(3).
+WM also contains the following matrix-related data:</p>
+<div class="codehilite"><pre><code>WM(1) = SQRT(UROUND) (not used here),
+WM(2) = HL0, the previous value of h*EL0, used if MITER = 3.
+</code></pre></div></td></tr>
+<tr id="variable-iwm"><td class="name">Iwm</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>integer work space containing pivot information, starting at
+IWM(21), if MITER is 1, 2, 4, or 5.
+IWM also contains band parameters ML = IWM(1)
+and MU = IWM(2) if MITER is 4 or 5.</p></td></tr>
+<tr id="variable-x"><td class="name">X</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the right-hand side vector on input, and the solution vector
+on output, of length N.</p></td></tr>
+<tr id="variable-tem"><td class="name">Tem</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>vector of work space of length N, not used in this version.</p></td></tr>
+</tbody>
+</table>
+<div class="doc">
+<h3 id="description">DESCRIPTION</h3>
+<p>This routine manages the solution of the linear system arising from
+  a chord iteration.  It is called if MITER .ne. 0.</p>
+<p>If MITER is 1 or 2, it calls DGESL to accomplish this.</p>
+<p>If MITER = 3 it updates the coefficient h*EL0 in the diagonal
+  matrix, and then computes the solution.</p>
+<p>If MITER is 4 or 5, it calls DGBSL.</p>
+<h3 id="options">OPTIONS</h3>
+<p>Communication with DSOLSY uses the following variables:</p>
+<dl>
+<dt>IERSL</dt>
+<dd>output flag (in COMMON).  IERSL = 0 if no trouble occurred.</dd>
+</dl>
+<dl>
+<dt>IERSL</dt>
+<dd>1 if a singular matrix arose with MITER = 3.</dd>
+</dl>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../proc/dgbsl.html">dgbsl</a></li><li><a href="../proc/dgesl.html">dgesl</a></li></ul>
+<div class="graph"><svg width="242pt" height="70pt"
+ viewBox="0 0 242 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dsolsy.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">dsolsy</text></a><a href="../proc/dgbsl.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-61.6" width="54" height="21.6"/><text x="117" y="-46.1">dgbsl</text></a><path d="M54.9,-36.9C63.2,-38.8 72.6,-40.9 81.4,-42.9"/><polygon fill="#8a93a5" points="80.7,-45.3 88.1,-44.5 81.8,-40.5"/><a href="../proc/dgesl.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-21.6" width="54" height="21.6"/><text x="117" y="-6.1">dgesl</text></a><path d="M54.9,-24.7C63.2,-22.8 72.6,-20.7 81.4,-18.7"/><polygon fill="#8a93a5" points="81.8,-21.1 88.1,-17.1 80.7,-16.3"/><a href="../proc/ddot.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="180" y="-61.6" width="54" height="21.6"/><text x="207" y="-46.1">ddot</text></a><path d="M144.4,-50.8C152.8,-50.8 162.3,-50.8 171.3,-50.8"/><polygon fill="#8a93a5" points="171.1,-53.3 178.1,-50.8 171.1,-48.4"/><a href="../proc/daxpy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="180" y="-21.6" width="54" height="21.6"/><text x="207" y="-6.1">daxpy</text></a><path d="M142.5,-39.7C152.2,-35.3 163.4,-30.2 173.7,-25.5"/><polygon fill="#8a93a5" points="174.6,-27.8 179.9,-22.6 172.5,-23.3"/><path d="M142.5,-21.9C152.2,-26.3 163.4,-31.4 173.7,-36.1"/><polygon fill="#8a93a5" points="172.5,-38.3 179.9,-39 174.6,-33.8"/><path d="M144.4,-10.8C152.8,-10.8 162.3,-10.8 171.3,-10.8"/><polygon fill="#8a93a5" points="171.1,-13.3 178.1,-10.8 171.1,-8.4"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dsolsy(me,Wm,Iwm,X,Tem)
+
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me    <span class="d">!! the solver state</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout)              :: Wm(*) <span class="d">!! real work space containing the inverse diagonal matrix if</span>
+                                                 <span class="d">!! MITER = 3 and the LU decomposition of the matrix otherwise.</span>
+                                                 <span class="d">!! Storage of matrix elements starts at WM(3).</span>
+                                                 <span class="d">!! WM also contains the following matrix-related data:</span>
+                                                 <span class="d">!!</span>
+                                                 <span class="d">!!     WM(1) = SQRT(UROUND) (not used here),</span>
+                                                 <span class="d">!!     WM(2) = HL0, the previous value of h*EL0, used if MITER = 3.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: Iwm(*)  <span class="d">!! integer work space containing pivot information, starting at</span>
+                                      <span class="d">!! IWM(21), if MITER is 1, 2, 4, or 5.</span>
+                                      <span class="d">!! IWM also contains band parameters ML = IWM(1)</span>
+                                      <span class="d">!! and MU = IWM(2) if MITER is 4 or 5.</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: X(*)    <span class="d">!! the right-hand side vector on input, and the solution vector</span>
+                                      <span class="d">!! on output, of length N.</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Tem(*)    <span class="d">!! vector of work space of length N, not used in this version.</span>
+
+    <span class="k">real</span>(wp) :: di, hl0, phl0, r
+    <span class="k">integer</span>  :: i, meband, ml, mu
+
+    me%dls1%iersl = <span class="n">0</span>
+    <span class="k">select</span> <span class="k">case</span> (me%dls1%miter)
+    <span class="k">case</span> (<span class="n">3</span>)
+        phl0 = Wm(<span class="n">2</span>)
+        hl0 = me%dls1%h*me%dls1%el0
+        Wm(<span class="n">2</span>) = hl0
+        <span class="k">if</span> ( hl0/=phl0 ) <span class="k">then</span>
+            r = hl0/phl0
+            <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+                di = <span class="n">1.0_wp</span> - r*(<span class="n">1.0_wp</span>-<span class="n">1.0_wp</span>/Wm(i+<span class="n">2</span>))
+                <span class="k">if</span> ( <span class="k">abs</span>(di)==<span class="n">0.0_wp</span> ) <span class="k">then</span>
+                    me%dls1%iersl = <span class="n">1</span>
+                    <span class="k">return</span>
+                <span class="k">else</span>
+                    Wm(i+<span class="n">2</span>) = <span class="n">1.0_wp</span>/di
+                <span class="k">end</span> <span class="k">if</span>
+            <span class="k">end</span> <span class="k">do</span>
+        <span class="k">end</span> <span class="k">if</span>
+        <span class="k">do</span> i = <span class="n">1</span>, me%dls1%n
+            X(i) = Wm(i+<span class="n">2</span>)*X(i)
+        <span class="k">end</span> <span class="k">do</span>
+    <span class="k">case</span> (<span class="n">4</span>,<span class="n">5</span>)
+        ml = Iwm(<span class="n">1</span>)
+        mu = Iwm(<span class="n">2</span>)
+        meband = <span class="n">2</span>*ml + mu + <span class="n">1</span>
+        <span class="k">call</span> dgbsl(Wm(<span class="n">3</span>),meband,me%dls1%n,ml,mu,Iwm(<span class="n">21</span>),X,<span class="n">0</span>)
+    <span class="k">case</span> default
+        <span class="k">call</span> dgesl(Wm(<span class="n">3</span>),me%dls1%n,me%dls1%n,Iwm(<span class="n">21</span>),X,<span class="n">0</span>)
+    endselect
+<span class="k">end</span> <span class="k">subroutine</span> dsolsy</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dlsodis &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_dlsodis.f90.html">odepack_dlsodis.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_dlsodis.html">odepack_dlsodis</a></div>
+<h1><span class="kind">subroutine</span>dlsodis<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> dlsodis(<span class="intent attr-inout" title="intent(inout)">me</span>, Neq, Y, Ydoti, <span class="intent attr-inout" title="intent(inout)">T</span>, <span class="intent attr-in" title="intent(in)">Tout</span>, <span class="intent attr-in" title="intent(in)">Itol</span>, <span class="intent attr-in" title="intent(in)">Rtol</span>, <span class="intent attr-in" title="intent(in)">Atol</span>, <span class="intent attr-in" title="intent(in)">Itask</span>, <span class="intent attr-inout" title="intent(inout)">Istate</span>, <span class="intent attr-in" title="intent(in)">Iopt</span>, <span class="intent attr-inout" title="intent(inout)">Rwork</span>, <span class="intent attr-in" title="intent(in)">Lrw</span>, <span class="intent attr-inout" title="intent(inout)">Iwork</span>, <span class="intent attr-in" title="intent(in)">Liw</span>, <span class="intent attr-in" title="intent(in)">Mf</span>)</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">Neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the size of the system (number of first order ordinary
+differential equations or scalar algebraic equations).
+Used only for input.  NEQ may be decreased, but not
+increased, during the problem.</p></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>a real array for the vector of dependent variables, of
+length NEQ or more.  Used for both input and output on the
+first call (ISTATE = 0 or 1), and only for output on other
+calls.</p></td></tr>
+<tr id="variable-ydoti"><td class="name">Ydoti</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>a real array for the initial value of the vector dy/dt and
+for work space, of dimension at least NEQ.</p></td></tr>
+<tr id="variable-t"><td class="name">T</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the independent variable.  On input, T is used only on the
+first call, as the initial point of the integration.  On
+output, after each call, T is the value at which a computed
+solution y is evaluated (usually the same as TOUT).</p></td></tr>
+<tr id="variable-tout"><td class="name">Tout</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the next value of t at which a computed solution is
+desired.  Used only for input.</p></td></tr>
+<tr id="variable-itol"><td class="name">Itol</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>an indicator for the type of error control.  See the
+description under ATOL.  Used only for input.</p></td></tr>
+<tr id="variable-rtol"><td class="name">Rtol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>a relative error tolerance parameter, either a scalar or an
+array of length NEQ.  See the description under ATOL.
+Input only.</p></td></tr>
+<tr id="variable-atol"><td class="name">Atol</td><td class="type">real(kind=wp)</td><td><span class="attr attr-in">in</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>an absolute error tolerance parameter, either a scalar or
+an array of length NEQ.  Input only.</p></td></tr>
+<tr id="variable-itask"><td class="name">Itask</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>an index specifying the task to be performed.  Input only.</p></td></tr>
+<tr id="variable-istate"><td class="name">Istate</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>an index used for input and output to specify the state of
+the calculation.</p></td></tr>
+<tr id="variable-iopt"><td class="name">Iopt</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>an integer flag to specify whether or not any optional
+inputs are being used on this call.  Input only.</p></td></tr>
+<tr id="variable-rwork"><td class="name">Rwork</td><td class="type">real(kind=wp)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Lrw)</span></td><td><p>a work array used for a mixture of real (double precision)
+and integer work space.</p></td></tr>
+<tr id="variable-lrw"><td class="name">Lrw</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the length of the array RWORK, as declared by the user.
+(This will be checked by the solver.)</p></td></tr>
+<tr id="variable-iwork"><td class="name">Iwork</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(Liw)</span></td><td><p>an integer work array.</p></td></tr>
+<tr id="variable-liw"><td class="name">Liw</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the length of the array IWORK, as declared by the user.
+(This will be checked by the solver.)</p></td></tr>
+<tr id="variable-mf"><td class="name">Mf</td><td class="type">integer</td><td><span class="attr attr-in">in</span></td><td class="attributes"></td><td><p>the method flag.  Used only for input.  MF has three
+decimal digits&ndash; MOSS, METH, and MITER.</p></td></tr>
+</tbody>
+</table>
+<div class="doc">
+<h2 id="synopsis">Synopsis</h2>
+<p><em>DLSODIS</em> solves the initial value problem for linearly implicit
+ systems of first order ODEs,</p>
+<p>
+<script type="math/tex; mode=display"> A(t,y)\,\frac{dy}{dt} = g(t,y), </script>
+
+ where A(t,y) is a square matrix,
+ or, in component form,</p>
+<p>
+<script type="math/tex; mode=display"> \sum_{j=1}^{\mathrm{NEQ}} a_{i,j}\,\frac{dy_j}{dt} = g_i(t, y_1, y_2, \ldots, y_{\mathrm{NEQ}}), \quad i = 1, \ldots, \mathrm{NEQ}. </script>
+</p>
+<p>If A is singular, this is a differential-algebraic system.</p>
+<p>DLSODIS is a variant version of the DLSODI package, and is intended
+ for stiff problems in which the matrix A and the Jacobian matrix
+ d(g - A*s)/dy have arbitrary sparse structures.</p>
+<p>This version is in double precision.</p>
+<hr>
+<h3 id="summary-of-usage">Summary of Usage.</h3>
+<p>Communication between the user and the DLSODIS package, for normal
+ situations, is summarized here.  This summary describes only a subset
+ of the full set of options available.  See the full description for
+ details, including optional communication, nonstandard options,
+ and instructions for special situations.  See also the example
+ problem (with program and output) following this summary.</p>
+<p><strong>A.</strong> First, provide a subroutine of the form:</p>
+<div class="codehilite"><pre><code class="language-fortran">                <span class="k">SUBROUTINE</span> RES (NEQ, T, Y, S, R, IRES)
+                DOUBLE <span class="k">PRECISION</span> T, Y(*), S(*), R(*)
+</code></pre></div>
+<p>which computes the residual function
+
+<script type="math/tex; mode=display"> r = g(t,y) - A(t,y)\,s, </script>
+
+ as a function of t and the vectors y and s.  (s is an internally
+ generated approximation to dy/dt.)  The arrays Y and S are inputs
+ to the RES routine and should not be altered.  The residual
+ vector is to be stored in the array R.  The argument IRES should be
+ ignored for casual use of DLSODIS.  (For uses of IRES, see the
+ paragraph on RES in the full description below.)</p>
+<p><strong>B.</strong> DLSODIS must deal internally with the matrices A and dr/dy, where
+ r is the residual function defined above.  DLSODIS generates a linear
+ combination of these two matrices in sparse form.
+      The matrix structure is communicated by a method flag, MF:
+         MF =  21 or  22     when the user provides the structures of
+                             matrix A and dr/dy,
+         MF = 121 or 222     when the user does not provide structure
+                             information, and
+         MF = 321 or 422     when the user provides the structure
+                             of matrix A.</p>
+<p><strong>C.</strong> You must also provide a subroutine of the form:</p>
+<div class="codehilite"><pre><code class="language-fortran">       <span class="k">SUBROUTINE</span> ADDA (NEQ, T, Y, J, IAN, JAN, P)
+       DOUBLE <span class="k">PRECISION</span> T, Y(*), P(*)
+       <span class="k">INTEGER</span> IAN(*), JAN(*)
+</code></pre></div>
+<p>which adds the matrix A = A(t,y) to the contents of the array P.
+ NEQ, T, Y, and J are input arguments and should not be altered.
+ This routine should add the J-th column of matrix A to the array
+ P (of length NEQ).  I.e. add A(i,J) to P(i) for all relevant
+ values of i.  The arguments IAN and JAN should be ignored for normal
+ situations.  DLSODIS will call the ADDA routine with J = 1,2,&hellip;,NEQ.</p>
+<p><strong>D.</strong> For the sake of efficiency, you are encouraged to supply the
+ Jacobian matrix dr/dy in closed form, where r = g(t,y) - A(t,y)*s
+ (s = a fixed vector) as above.  If dr/dy is being supplied,
+ use MF = 21, 121, or 321, and provide a subroutine of the form:</p>
+<div class="codehilite"><pre><code class="language-fortran">       <span class="k">SUBROUTINE</span> JAC (NEQ, T, Y, S, J, IAN, JAN, PDJ)
+       DOUBLE <span class="k">PRECISION</span> T, Y(*), S(*), PDJ(*)
+       <span class="k">INTEGER</span> IAN(*), JAN(*)
+</code></pre></div>
+<p>which computes dr/dy as a function of t, y, and s.  Here NEQ, T, Y, S,
+ and J are input arguments, and the JAC routine is to load the array
+ PDJ (of length NEQ) with the J-th column of dr/dy.  I.e. load PDJ(i)
+ with dr(i)/dy(J) for all relevant values of i.  The arguments IAN and
+ JAN should be ignored for normal situations.  DLSODIS will call the
+ JAC routine with J = 1,2,&hellip;,NEQ.</p>
+<p>Only nonzero elements need be loaded.  A crude approximation
+ to dr/dy, possibly with fewer nonzero elememts, will suffice.
+ Note that if A is independent of y (or this dependence
+ is weak enough to be ignored) then JAC is to compute dg/dy.</p>
+<p>If it is not feasible to provide a JAC routine, use
+ MF = 22, 222, or 422 and DLSODIS will compute an approximate
+ Jacobian internally by difference quotients.</p>
+<p><strong>E</strong>. Next decide whether or not to provide the initial value of the
+ derivative vector dy/dt.  If the initial value of A(t,y) is
+ nonsingular (and not too ill-conditioned), you may let DLSODIS compute
+ this vector (ISTATE = 0).  (DLSODIS will solve the system A*s = g for
+ s, with initial values of A and g.)  If A(t,y) is initially
+ singular, then the system is a differential-algebraic system, and
+ you must make use of the particular form of the system to compute the
+ initial values of y and dy/dt.  In that case, use ISTATE = 1 and
+ load the initial value of dy/dt into the array YDOTI.</p>
+<p>The input array YDOTI and the initial Y array must be consistent with
+ the equations A*dy/dt = g.  This implies that the initial residual
+ r = g(t,y) - A(t,y)*YDOTI   must be approximately zero.</p>
+<p><strong>F.</strong> Write a main program which calls Subroutine DLSODIS once for
+ each point at which answers are desired.  This should also provide
+ for possible use of logical unit 6 for output of error messages by
+ DLSODIS.  On the first call to DLSODIS, supply arguments as follows:</p>
+<dl>
+<dt>RES</dt>
+<dd>name of user subroutine for residual function r.</dd>
+</dl>
+<dl>
+<dt>ADDA</dt>
+<dd>name of user subroutine for computing and adding A(t,y).</dd>
+</dl>
+<dl>
+<dt>JAC</dt>
+<dd>name of user subroutine for Jacobian matrix dr/dy
+(MF = 121).  If not used, pass a dummy name.
+Note: The names for the RES and ADDA routines and (if used) the</dd>
+</dl>
+<p>JAC routine must be declared External in the calling program.</p>
+<dl>
+<dt>NEQ</dt>
+<dd>number of scalar equations in the system.</dd>
+</dl>
+<dl>
+<dt>Y</dt>
+<dd>array of initial values, of length NEQ.</dd>
+</dl>
+<dl>
+<dt>YDOTI</dt>
+<dd>array of length NEQ (containing initial dy/dt if ISTATE = 1).</dd>
+</dl>
+<dl>
+<dt>T</dt>
+<dd>the initial value of the independent variable.</dd>
+</dl>
+<dl>
+<dt>TOUT</dt>
+<dd>first point where output is desired (.ne. T).</dd>
+</dl>
+<dl>
+<dt>ITOL</dt>
+<dd>1 or 2 according as ATOL (below) is a scalar or array.</dd>
+</dl>
+<dl>
+<dt>RTOL</dt>
+<dd>relative tolerance parameter (scalar).</dd>
+</dl>
+<dl>
+<dt>ATOL</dt>
+<dd>absolute tolerance parameter (scalar or array).
+The estimated local error in y(i) will be controlled so as
+to be roughly less (in magnitude) than
+
+<script type="math/tex; mode=display"> \mathrm{EWT}(i) = \begin{cases}
+\mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL} & \text{if ITOL = 1, or} \\
+\mathrm{RTOL}\,|Y(i)| + \mathrm{ATOL}(i) & \text{if ITOL = 2.}
+\end{cases} </script>
+
+Thus the local error test passes if, in each component,
+either the absolute error is less than ATOL (or ATOL(i)),
+or the relative error is less than RTOL.
+Use RTOL = 0.0 for pure absolute error control, and
+use ATOL = 0.0 (or ATOL(i) = 0.0) for pure relative error
+control.  Caution: Actual (global) errors may exceed these
+local tolerances, so choose them conservatively.</dd>
+</dl>
+<dl>
+<dt>ITASK</dt>
+<dd>1 for normal computation of output values of y at t = TOUT.</dd>
+</dl>
+<dl>
+<dt>ISTATE</dt>
+<dd>integer flag (input and output).  Set ISTATE = 1 if the
+initial dy/dt is supplied, and 0 otherwise.</dd>
+</dl>
+<dl>
+<dt>IOPT</dt>
+<dd>0 to indicate no optional inputs used.</dd>
+</dl>
+<dl>
+<dt>RWORK</dt>
+<dd>real work array of length at least:
+
+<script type="math/tex; mode=display"> 20 + \left(2 + \frac{1}{\mathrm{LENRAT}}\right)\mathrm{NNZ} + \left(11 + \frac{9}{\mathrm{LENRAT}}\right)\mathrm{NEQ} </script>
+
+where:</dd>
+</dl>
+<div class="codehilite"><pre><code class="language-text">          NNZ    = the number of nonzero elements in the sparse
+                   iteration matrix  P = A - con\*dr/dy (con = scalar)
+                   (If NNZ is unknown, use an estimate of it.)
+          LENRAT = the real to integer wordlength ratio (usually 1 in
+                   single precision and 2 in double precision).
+</code></pre></div>
+<p>In any case, the required size of RWORK cannot generally
+ be predicted in advance for any value of MF, and the
+ value above is a rough estimate of a crude lower bound.
+ Some experimentation with this size may be necessary.
+ (When known, the correct required length is an optional
+ output, available in IWORK(17).)</p>
+<dl>
+<dt>LRW</dt>
+<dd>declared length of RWORK (in user&rsquo;s dimension).</dd>
+</dl>
+<dl>
+<dt>IWORK</dt>
+<dd>integer work array of length at least 30.</dd>
+</dl>
+<dl>
+<dt>LIW</dt>
+<dd>declared length of IWORK (in user&rsquo;s dimension).</dd>
+</dl>
+<dl>
+<dt>MF</dt>
+<dd>method flag.  Standard values are:</dd>
+</dl>
+<div class="codehilite"><pre><code class="language-text">      121 for a user-supplied sparse Jacobian.
+      222 for an internally generated sparse Jacobian.
+</code></pre></div>
+<p>For other choices of MF, see the paragraph on MF in
+ the full description below.</p>
+<p>Note that the main program must declare arrays Y, YDOTI, RWORK, IWORK,
+ and possibly ATOL.</p>
+<p><strong>G.</strong> The output from the first call, or any call, is:</p>
+<dl>
+<dt>Y</dt>
+<dd>array of computed values of y(t) vector.</dd>
+</dl>
+<dl>
+<dt>T</dt>
+<dd>corresponding value of independent variable (normally TOUT).</dd>
+</dl>
+<dl>
+<dt>ISTATE</dt>
+<dd>value and their meanings:</dd>
+</dl>
+<table>
+<thead>
+<tr>
+<th>value</th>
+<th>descriptions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>if DLSODIS was successful, negative otherwise.</td>
+</tr>
+<tr>
+<td>-1</td>
+<td>means excess work done on this call (check all inputs).</td>
+</tr>
+<tr>
+<td>-2</td>
+<td>means excess accuracy requested (tolerances too small).</td>
+</tr>
+<tr>
+<td>-3</td>
+<td>means illegal input detected (see printed message).</td>
+</tr>
+<tr>
+<td>-4</td>
+<td>means repeated error test failures (check all inputs).</td>
+</tr>
+<tr>
+<td>-5</td>
+<td>means repeated convergence failures (perhaps bad Jacobian supplied or wrong choice of tolerances).</td>
+</tr>
+<tr>
+<td>-6</td>
+<td>means error weight became zero during problem. (Solution component i vanished, and ATOL or ATOL(i) = 0.)</td>
+</tr>
+<tr>
+<td>-7</td>
+<td>cannot occur in casual use.</td>
+</tr>
+<tr>
+<td>-8</td>
+<td>means DLSODIS was unable to compute the initial dy/dt. in casual use, this means A(t,y) is initially singular. Supply YDOTI and use ISTATE = 1 on the first call.</td>
+</tr>
+<tr>
+<td>-9</td>
+<td>means a fatal error return flag came from sparse solver CDRV by way of DPRJIS or DSOLSS.  Should never happen.</td>
+</tr>
+</tbody>
+</table>
+<p>A return with ISTATE = -1, -4, or -5, may result from using
+ an inappropriate sparsity structure, one that is quite
+ different from the initial structure.  Consider calling
+ DLSODIS again with ISTATE = 3 to force the structure to be
+ reevaluated.  See the full description of ISTATE below.</p>
+<p>If DLSODIS returns ISTATE = -1, -4  or -5, then the output of
+ DLSODIS also includes YDOTI = array containing residual vector
+ r = g - A * dy/dt  evaluated at the current t, y, and dy/dt.</p>
+<p><strong>H.</strong> To continue the integration after a successful return, simply
+ reset TOUT and call DLSODIS again.  No other parameters need be reset.</p>
+<hr>
+<p>Example Problem.</p>
+<p>The following is an example problem, with the coding needed
+ for its solution by DLSODIS.  The problem comes from the partial
+ differential equation (the Burgers equation)
+
+<script type="math/tex; mode=display"> \frac{\partial u}{\partial t} = -u\,\frac{\partial u}{\partial x} + \eta\,\frac{\partial^2 u}{\partial x^2}, \quad \eta = 0.05, </script>
+
+ on <script type="math/tex"> -1 \le x \le 1 </script>.  The boundary conditions are periodic:
+
+<script type="math/tex; mode=display"> u(-1,t) = u(1,t) \quad \text{and} \quad \frac{\partial u}{\partial x}(-1,t) = \frac{\partial u}{\partial x}(1,t). </script>
+
+ The initial profile is a square wave,
+
+<script type="math/tex; mode=display"> u = \begin{cases}
+   1 & \text{in } |x| < 0.5, \\
+   0.5 & \text{at } |x| = 0.5, \\
+   0 & \text{elsewhere.}
+   \end{cases} </script>
+
+ The PDE is discretized in x by a simplified Galerkin method,
+ using piecewise linear basis functions, on a grid of 40 intervals.
+ The result is a system <script type="math/tex"> A\,dy/dt = g(y) </script>, of size NEQ = 40,
+ where <script type="math/tex"> y_i </script> is the approximation to u at <script type="math/tex"> x = x_i </script>, with
+ <script type="math/tex"> x_i = -1 + (i-1)\,\mathrm{delx} </script>, <script type="math/tex"> \mathrm{delx} = 2/\mathrm{NEQ} = 0.05 </script>.
+ The individual equations in the system are (in order)
+
+<script type="math/tex; mode=display"> \tfrac16 \frac{dy_{\mathrm{NEQ}}}{dt} + \tfrac46 \frac{dy_1}{dt} + \tfrac16 \frac{dy_2}{dt}
+   = \mathrm{r4d}\,(y_{\mathrm{NEQ}}^2 - y_2^2) + \mathrm{eodsq}\,(y_2 - 2 y_1 + y_{\mathrm{NEQ}}), </script>
+
+ for <script type="math/tex"> i = 2, 3, \ldots, \mathrm{nm1} </script>,
+
+<script type="math/tex; mode=display"> \tfrac16 \frac{dy_{i-1}}{dt} + \tfrac46 \frac{dy_i}{dt} + \tfrac16 \frac{dy_{i+1}}{dt}
+   = \mathrm{r4d}\,(y_{i-1}^2 - y_{i+1}^2) + \mathrm{eodsq}\,(y_{i+1} - 2 y_i + y_{i-1}), </script>
+
+ and finally
+
+<script type="math/tex; mode=display"> \tfrac16 \frac{dy_{\mathrm{nm1}}}{dt} + \tfrac46 \frac{dy_{\mathrm{NEQ}}}{dt} + \tfrac16 \frac{dy_1}{dt}
+   = \mathrm{r4d}\,(y_{\mathrm{nm1}}^2 - y_1^2) + \mathrm{eodsq}\,(y_1 - 2 y_{\mathrm{NEQ}} + y_{\mathrm{nm1}}), </script>
+
+ where <script type="math/tex"> \mathrm{r4d} = 1/(4\,\mathrm{delx}) </script>, <script type="math/tex"> \mathrm{eodsq} = \eta/\mathrm{delx}^2 </script> and
+ <script type="math/tex"> \mathrm{nm1} = \mathrm{NEQ} - 1 </script>.
+ The following coding solves the problem with MF = 121, with output
+ of solution statistics at t = .1, .2, .3, and .4, and of the
+ solution vector at t = .4.  Optional outputs (run statistics) are
+ also printed.</p>
+<div class="codehilite"><pre><code class="language-fortran"><span class="k">module</span> c_test1
+<span class="k">implicit</span> <span class="k">none</span>
+<span class="k">integer</span>,<span class="k">parameter</span>,<span class="k">private</span> :: dp=<span class="k">kind</span>(<span class="n">0.0d0</span>)
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">public</span>      :: EODsq, R4D
+<span class="k">integer</span>,<span class="k">public</span>            :: NM1
+<span class="k">end</span> <span class="k">module</span> c_test1
+
+<span class="k">program</span> dlsodis_ex
+<span class="k">use</span> odepack_legacy
+<span class="k">use</span> c_test1
+<span class="k">implicit</span> <span class="k">none</span>
+<span class="k">integer</span>,<span class="k">parameter</span>              ::  dp=<span class="k">kind</span>(<span class="n">0.0d0</span>)
+<span class="k">external</span>                       ::  addasp
+<span class="k">external</span>                       ::  jacsp
+<span class="k">external</span>                       ::  resid
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">save</span>             ::  atol,rtol
+<span class="k">real</span>(<span class="k">kind</span>=dp)                  ::  delx,t,tout
+<span class="k">integer</span>                        ::  i,io,istate,nnzlu
+<span class="k">integer</span>,<span class="k">save</span>                   ::  iopt,itask,itol,liw,lrw,mf,neq
+<span class="k">integer</span>,<span class="k">dimension</span>(<span class="n">30</span>)          ::  iw
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">dimension</span>(<span class="n">1409</span>)  ::  rw
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">dimension</span>(<span class="n">40</span>)    ::  y,ydoti
+
+<span class="k">data</span> itol/<span class="n">1</span>/,rtol/<span class="n">1.0D-3</span>/,atol/<span class="n">1.0D-3</span>/,itask/<span class="n">1</span>/,iopt/<span class="n">0</span>/
+<span class="k">data</span> neq/<span class="n">40</span>/,lrw/<span class="n">1409</span>/,liw/<span class="n">30</span>/,mf/<span class="n">121</span>/
+
+   delx = <span class="n">2.0</span>/neq
+   R4D = <span class="n">0.25</span>/delx
+   EODsq = <span class="n">0.05</span>/delx**<span class="n">2</span>
+   NM1 = neq - <span class="n">1</span>
+   <span class="k">do</span> i = <span class="n">1</span>,neq
+      y(i) = <span class="n">0.0</span>
+   <span class="k">end</span> <span class="k">do</span>
+   y(<span class="n">11</span>) = <span class="n">0.5</span>
+   <span class="k">do</span> i = <span class="n">12</span>,<span class="n">30</span>
+      y(i) = <span class="n">1.0</span>
+   <span class="k">end</span> <span class="k">do</span>
+   y(<span class="n">31</span>) = <span class="n">0.5</span>
+   t = <span class="n">0.0</span>
+   tout = <span class="n">0.1</span>
+   istate = <span class="n">0</span>
+   <span class="k">do</span> io = <span class="n">1</span>,<span class="n">4</span>
+      <span class="k">call</span> dlsodis(resid,addasp,jacsp,[neq],y,ydoti,t,tout,itol,[rtol],    &amp;
+                 &amp; [atol],itask,istate,iopt,rw,lrw,iw,liw,mf)
+      <span class="k">write</span> (<span class="n">6</span>,<span class="n">99010</span>) t,iw(<span class="n">11</span>),rw(<span class="n">11</span>)
+   <span class="n">99010</span> <span class="k">format</span> (<span class="s">' At t ='</span>,f5<span class="n">.2</span>,<span class="s">'   No. steps ='</span>,i4,<span class="s">'    Last step ='</span>,     &amp;
+               &amp; d12<span class="n">.4</span>)
+      <span class="k">if</span> ( istate/=<span class="n">2</span> ) <span class="k">then</span>
+         <span class="k">write</span> (<span class="n">6</span>,<span class="n">99020</span>) istate
+   <span class="n">99020</span> <span class="k">format</span> (///<span class="s">' Error halt.. ISTATE ='</span>,i3)
+         <span class="k">stop</span> <span class="n">1</span>
+      <span class="k">else</span>
+         tout = tout + <span class="n">0.1</span>
+      <span class="k">end</span> <span class="k">if</span>
+   <span class="k">end</span> <span class="k">do</span>
+   <span class="k">write</span> (<span class="n">6</span>,<span class="n">99030</span>) (y(i),i=<span class="n">1</span>,neq)
+   <span class="n">99030</span> <span class="k">format</span> (/<span class="s">' Final solution values..'</span>/<span class="n">8</span>(<span class="n">5D12</span><span class="n">.4</span>/))
+   <span class="k">write</span> (<span class="n">6</span>,<span class="n">99040</span>) iw(<span class="n">17</span>),iw(<span class="n">18</span>),iw(<span class="n">11</span>),iw(<span class="n">12</span>),iw(<span class="n">13</span>)
+   <span class="n">99040</span> <span class="k">format</span> (/<span class="s">' Required RW size ='</span>,i5,<span class="s">'   IW size ='</span>,                 &amp;
+               &amp; i4/<span class="s">' No. steps ='</span>,i4,<span class="s">'   No. r-s ='</span>,i4,<span class="s">'   No. J-s ='</span>,i4)
+   nnzlu = iw(<span class="n">25</span>) + iw(<span class="n">26</span>) + neq
+   <span class="k">write</span> (<span class="n">6</span>,<span class="n">99050</span>) iw(<span class="n">19</span>),nnzlu
+   <span class="n">99050</span> <span class="k">format</span> (<span class="s">' No. of nonzeros in P matrix ='</span>,i4,                      &amp;
+                &amp;<span class="s">'   No. of nonzeros in LU ='</span>,i4)
+
+<span class="k">end</span> <span class="k">program</span> dlsodis_ex
+
+<span class="k">subroutine</span> gfun(N,T,Y,G)
+<span class="k">use</span> c_test1
+<span class="k">implicit</span> <span class="k">none</span>
+<span class="k">integer</span>,<span class="k">parameter</span>                       ::  dp=<span class="k">kind</span>(<span class="n">0.0d0</span>)
+<span class="k">integer</span>,<span class="k">intent</span>(in)                      ::  N
+<span class="k">real</span>(<span class="k">kind</span>=dp)                           ::  T
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">intent</span>(in),<span class="k">dimension</span>(N)   ::  Y
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">intent</span>(out),<span class="k">dimension</span>(N)  ::  G
+<span class="k">integer</span>                                 ::  i
+
+   G(<span class="n">1</span>) = R4D*(Y(N)**<span class="n">2</span>-Y(<span class="n">2</span>)**<span class="n">2</span>) + EODsq*(Y(<span class="n">2</span>)-<span class="n">2.0</span>*Y(<span class="n">1</span>)+Y(N))
+   <span class="k">do</span> i = <span class="n">2</span>,NM1
+      G(i) = R4D*(Y(i-<span class="n">1</span>)**<span class="n">2</span>-Y(i+<span class="n">1</span>)**<span class="n">2</span>) + EODsq*(Y(i+<span class="n">1</span>)-<span class="n">2.0</span>*Y(i)+Y(i-<span class="n">1</span>))
+   <span class="k">end</span> <span class="k">do</span>
+   G(N) = R4D*(Y(NM1)**<span class="n">2</span>-Y(<span class="n">1</span>)**<span class="n">2</span>) + EODsq*(Y(<span class="n">1</span>)-<span class="n">2.0</span>*Y(N)+Y(NM1))
+<span class="k">end</span> <span class="k">subroutine</span> gfun
+
+<span class="k">subroutine</span> resid(N,T,Y,S,R,Ires)
+<span class="k">use</span> c_test1
+<span class="k">implicit</span> <span class="k">none</span>
+<span class="k">integer</span>,<span class="k">parameter</span>                         :: dp=<span class="k">kind</span>(<span class="n">0.0d0</span>)
+<span class="k">external</span>                                  :: gfun
+
+<span class="k">integer</span>                                   :: N
+<span class="k">real</span>(<span class="k">kind</span>=dp)                             :: T
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">dimension</span>(N)                :: Y
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">intent</span>(in),<span class="k">dimension</span>(N)     :: S
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">intent</span>(inout),<span class="k">dimension</span>(N)  :: R
+<span class="k">integer</span>                                   :: Ires
+
+<span class="k">integer</span>                                   :: i
+
+   <span class="k">call</span> gfun(N,T,Y,R)
+   R(<span class="n">1</span>) = R(<span class="n">1</span>) - (S(N)+<span class="n">4.0</span>*S(<span class="n">1</span>)+S(<span class="n">2</span>))/<span class="n">6.0</span>
+   <span class="k">do</span> i = <span class="n">2</span>,NM1
+      R(i) = R(i) - (S(i-<span class="n">1</span>)+<span class="n">4.0</span>*S(i)+S(i+<span class="n">1</span>))/<span class="n">6.0</span>
+   <span class="k">end</span> <span class="k">do</span>
+   R(N) = R(N) - (S(NM1)+<span class="n">4.0</span>*S(N)+S(<span class="n">1</span>))/<span class="n">6.0</span>
+<span class="k">end</span> <span class="k">subroutine</span> resid
+
+<span class="k">subroutine</span> addasp(N,T,Y,J,Ip,Jp,P)
+<span class="k">implicit</span> <span class="k">none</span>
+<span class="k">integer</span>,<span class="k">parameter</span>                         ::  dp=<span class="k">kind</span>(<span class="n">0.0d0</span>)
+<span class="k">integer</span>,<span class="k">intent</span>(in)                        ::  N
+<span class="k">real</span>(<span class="k">kind</span>=dp)                             ::  T
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">dimension</span>(N)                ::  Y
+<span class="k">integer</span>,<span class="k">intent</span>(in)                        ::  J
+<span class="k">integer</span>,<span class="k">dimension</span>(*)                      ::  Ip
+<span class="k">integer</span>,<span class="k">dimension</span>(*)                      ::  Jp
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">intent</span>(inout),<span class="k">dimension</span>(N)  ::  P
+<span class="k">integer</span>                                   ::  jm1,jp1
+
+   jm1 = J - <span class="n">1</span>
+   jp1 = J + <span class="n">1</span>
+   <span class="k">if</span> ( J==N ) jp1 = <span class="n">1</span>
+   <span class="k">if</span> ( J==<span class="n">1</span> ) jm1 = N
+   P(J) = P(J) + (<span class="n">2.0</span>/<span class="n">3.0</span>)
+   P(jp1) = P(jp1) + (<span class="n">1.0</span>/<span class="n">6.0</span>)
+   P(jm1) = P(jm1) + (<span class="n">1.0</span>/<span class="n">6.0</span>)
+<span class="k">end</span> <span class="k">subroutine</span> addasp
+
+<span class="k">subroutine</span> jacsp(N,T,Y,S,J,Ip,Jp,Pdj)
+<span class="k">use</span> c_test1
+<span class="k">implicit</span> <span class="k">none</span>
+<span class="k">integer</span>,<span class="k">parameter</span>                       ::  dp=<span class="k">kind</span>(<span class="n">0.0d0</span>)
+
+<span class="k">integer</span>,<span class="k">intent</span>(in)                      ::  N
+<span class="k">real</span>(<span class="k">kind</span>=dp)                           ::  T
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">intent</span>(in),<span class="k">dimension</span>(N)   ::  Y
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">dimension</span>(N)              ::  S
+<span class="k">integer</span>,<span class="k">intent</span>(in)                      ::  J
+<span class="k">integer</span>,<span class="k">dimension</span>(*)                    ::  Ip
+<span class="k">integer</span>,<span class="k">dimension</span>(*)                    ::  Jp
+<span class="k">real</span>(<span class="k">kind</span>=dp),<span class="k">intent</span>(out),<span class="k">dimension</span>(N)  ::  Pdj
+
+<span class="k">integer</span>                                 ::  jm1,jp1
+
+   jm1 = J - <span class="n">1</span>
+   jp1 = J + <span class="n">1</span>
+   <span class="k">if</span> ( J==<span class="n">1</span> ) jm1 = N
+   <span class="k">if</span> ( J==N ) jp1 = <span class="n">1</span>
+   Pdj(jm1) = -<span class="n">2.0</span>*R4D*Y(J) + EODsq
+   Pdj(J) = -<span class="n">2.0</span>*EODsq
+   Pdj(jp1) = <span class="n">2.0</span>*R4D*Y(J) + EODsq
+<span class="k">end</span> <span class="k">subroutine</span> jacsp
+</code></pre></div>
+<p>The output of this program (on a CDC-7600 in single precision)
+ is as follows:</p>
+<div class="codehilite"><pre><code class="language-text"> At t = 0.10   No. steps =  15    Last step =  1.6863e-02
+ At t = 0.20   No. steps =  19    Last step =  2.4101e-02
+ At t = 0.30   No. steps =  22    Last step =  4.3143e-02
+ At t = 0.40   No. steps =  24    Last step =  5.7819e-02
+
+ Final solution values..
+  1.8371e-02  1.3578e-02  1.5864e-02  2.3805e-02  3.7245e-02
+  5.6630e-02  8.2538e-02  1.1538e-01  1.5522e-01  2.0172e-01
+  2.5414e-01  3.1150e-01  3.7259e-01  4.3608e-01  5.0060e-01
+  5.6482e-01  6.2751e-01  6.8758e-01  7.4415e-01  7.9646e-01
+  8.4363e-01  8.8462e-01  9.1853e-01  9.4500e-01  9.6433e-01
+  9.7730e-01  9.8464e-01  9.8645e-01  9.8138e-01  9.6584e-01
+  9.3336e-01  8.7497e-01  7.8213e-01  6.5315e-01  4.9997e-01
+  3.4672e-01  2.1758e-01  1.2461e-01  6.6208e-02  3.3784e-02
+
+ Required RW size = 1409   IW size =  30
+ No. steps =  24   No. r-s =  33   No. J-s =   8
+ No. of nonzeros in P matrix = 120   No. of nonzeros in LU = 194
+</code></pre></div>
+<hr>
+<h4 id="full-description-of-user-interface-to-dlsodis">Full Description of User Interface to DLSODIS.</h4>
+<p>The user interface to DLSODIS consists of the following parts.</p>
+<ol>
+<li>
+<p>The call sequence to Subroutine DLSODIS, which is a driver
+      routine for the solver.  This includes descriptions of both
+      the call sequence arguments and of user-supplied routines.
+      Following these descriptions is a description of
+      optional inputs available through the call sequence, and then
+      a description of optional outputs (in the work arrays).</p>
+</li>
+<li>
+<p>Descriptions of other routines in the DLSODIS package that may be
+      (optionally) called by the user.  These provide the ability to
+      alter error message handling, save and restore the internal
+      Common, and obtain specified derivatives of the solution y(t).</p>
+</li>
+<li>
+<p>Descriptions of Common blocks to be declared in overlay
+      or similar environments, or to be saved when doing an interrupt
+      of the problem and continued solution later.</p>
+</li>
+<li>
+<p>Description of two routines in the DLSODIS package, either of
+      which the user may replace with his/her own version, if desired.
+      These relate to the measurement of errors.</p>
+</li>
+</ol>
+<hr>
+<h3 id="part-1-call-sequence">Part 1.  Call Sequence.</h3>
+<p>The call sequence parameters used for input only are
+     RES, ADDA, JAC, NEQ, TOUT, ITOL, RTOL, ATOL, ITASK,
+     IOPT, LRW, LIW, MF,</p>
+<p>and those used for both input and output are
+     Y, T, ISTATE, YDOTI.</p>
+<p>The work arrays RWORK and IWORK are also used for conditional and
+ optional inputs and optional outputs.  (The term output here refers
+ to the return from Subroutine DLSODIS to the user&rsquo;s calling program.)</p>
+<p>The legality of input parameters will be thoroughly checked on the
+ initial call for the problem, but not checked thereafter unless a
+ change in input parameters is flagged by ISTATE = 3 on input.</p>
+<p>The descriptions of the call arguments are as follows.</p>
+<dl>
+<dt>RES</dt>
+<dd>the name of the user-supplied subroutine which supplies
+the residual vector for the ODE system, defined by
+
+<script type="math/tex; mode=display"> r = g(t,y) - A(t,y)\,s </script>
+
+as a function of the scalar t and the vectors
+s and y (s approximates dy/dt).  This subroutine
+is to have the form</dd>
+</dl>
+<div class="codehilite"><pre><code class="language-fortran">               <span class="k">SUBROUTINE</span> RES (NEQ, T, Y, S, R, IRES)
+               DOUBLE <span class="k">PRECISION</span> T, Y(*), S(*), R(*)
+</code></pre></div>
+<p>where NEQ, T, Y, S, and IRES are input, and R and
+ IRES are output.  Y, S, and R are arrays of length NEQ.</p>
+<p>On input, IRES indicates how DLSODIS will use the
+ returned array R, as follows:</p>
+<div class="codehilite"><pre><code class="language-text">             IRES = 1  means that DLSODIS needs the full residual,
+                       r = g - A\*s, exactly.
+             IRES = -1 means that DLSODIS is using R only to compute
+                       the Jacobian dr/dy by difference quotients.
+</code></pre></div>
+<p>The RES routine can ignore IRES, or it can omit some terms
+ if IRES = -1.  If A does not depend on y, then RES can
+ just return R = g when IRES = -1.  If g - A*s contains other
+ additive terms that are independent of y, these can also be
+ dropped, if done consistently, when IRES = -1.</p>
+<p>The subroutine should set the flag IRES if it
+ encounters a halt condition or illegal input.
+ Otherwise, it should not reset IRES.  On output,</p>
+<p>IRES = 1 or -1 represents a normal return, and
+ DLSODIS continues integrating the ODE.  Leave IRES
+ unchanged from its input value.</p>
+<p>IRES = 2 tells DLSODIS to immediately return control
+ to the calling program, with ISTATE = 3.  This lets
+ the calling program change parameters of the problem
+ if necessary.</p>
+<p>IRES = 3 represents an error condition (for example, an
+ illegal value of y).  DLSODIS tries to integrate the system
+ without getting IRES = 3 from RES.  If it cannot, DLSODIS
+ returns with ISTATE = -7 or -1.</p>
+<p>On a return with ISTATE = 3, -1, or -7, the values
+ of T and Y returned correspond to the last point reached
+ successfully without getting the flag IRES = 2 or 3.</p>
+<p>The flag values IRES = 2 and 3 should not be used to
+ handle switches or root-stop conditions.  This is better
+ done by calling DLSODIS in a one-step mode and checking the
+ stopping function for a sign change at each step.</p>
+<p>If quantities computed in the RES routine are needed
+ externally to DLSODIS, an extra call to RES should be made
+ for this purpose, for consistent and accurate results.
+ To get the current dy/dt for the S argument, use DINTDY.</p>
+<p>RES must be declared External in the calling
+ program.  See note below for more about RES.</p>
+<dl>
+<dt>ADDA</dt>
+<dd>the name of the user-supplied subroutine which adds the
+matrix A = A(t,y) to another matrix stored in sparse form.
+This subroutine is to have the form</dd>
+</dl>
+<div class="codehilite"><pre><code class="language-fortran">       <span class="k">SUBROUTINE</span> ADDA (NEQ, T, Y, J, IAN, JAN, P)
+       DOUBLE <span class="k">PRECISION</span> T, Y(*), P(*)
+       <span class="k">INTEGER</span> IAN(*), JAN(*)
+</code></pre></div>
+<p>where NEQ, T, Y, J, IAN, JAN, and P  are input.  This routine
+ should add the J-th column of matrix A to the array P, of
+ length NEQ.  Thus a(i,J) is to be added to P(i) for all
+ relevant values of i.  Here T and Y have the same meaning as
+ in Subroutine RES, and J is a column index (1 to NEQ).
+ IAN and JAN are undefined in calls to ADDA for structure
+ determination (MOSS .ne. 0).  Otherwise, IAN and JAN are
+ structure descriptors, as defined under optional outputs
+ below, and so can be used to determine the relevant row
+ indices i, if desired.</p>
+<p>Calls to ADDA are made with J = 1,&hellip;,NEQ, in that
+ order.  ADDA must not alter its input arguments.</p>
+<p>ADDA must be declared External in the calling program.
+ See note below for more information about ADDA.</p>
+<dl>
+<dt>JAC</dt>
+<dd>the name of the user-supplied subroutine which supplies
+the Jacobian matrix, dr/dy, where r = g - A*s.  JAC is
+required if MITER = 1, or MOSS = 1 or 3.  Otherwise a dummy
+name can be passed.  This subroutine is to have the form</dd>
+</dl>
+<div class="codehilite"><pre><code class="language-fortran">               <span class="k">SUBROUTINE</span> JAC (NEQ, T, Y, S, J, IAN, JAN, PDJ)
+               DOUBLE <span class="k">PRECISION</span> T, Y(*), S(*), PDJ(*)
+               <span class="k">INTEGER</span> IAN(*), JAN(*)
+</code></pre></div>
+<p>where NEQ, T, Y, S, J, IAN, and JAN are input.  The
+ array PDJ, of length NEQ, is to be loaded with column J
+ of the Jacobian on output.  Thus dr(i)/dy(J) is to be
+ loaded into PDJ(i) for all relevant values of i.</p>
+<p>Here T, Y, and S have the same meaning as in Subroutine RES,
+ and J is a column index (1 to NEQ).  IAN and JAN
+ are undefined in calls to JAC for structure determination
+ (MOSS .ne. 0).  Otherwise, IAN and JAN are structure
+ descriptors, as defined under optional outputs below, and
+ so can be used to determine the relevant row indices i, if
+ desired.</p>
+<p>JAC need not provide dr/dy exactly.  A crude
+ approximation (possibly with greater sparsity) will do.</p>
+<p>In any case, PDJ is preset to zero by the solver,
+ so that only the nonzero elements need be loaded by JAC.
+ Calls to JAC are made with J = 1,&hellip;,NEQ, in that order, and
+ each such set of calls is preceded by a call to RES with the
+ same arguments NEQ, T, Y, S, and IRES.  Thus to gain some
+ efficiency intermediate quantities shared by both calculations
+ may be saved in a user Common block by RES and not recomputed
+ by JAC, if desired.  JAC must not alter its input arguments.</p>
+<p>JAC must be declared External in the calling program.</p>
+<p>See note below for more about JAC.</p>
+<p>Note on RES, ADDA, and JAC:</p>
+<p>These subroutines may access user-defined quantities in
+ NEQ(2),&hellip; and/or in Y(NEQ(1)+1),&hellip; if NEQ is an array
+ (dimensioned in the subroutines) and/or Y has length
+ exceeding NEQ(1).  However, these subroutines should not
+ alter NEQ(1), Y(1),&hellip;,Y(NEQ) or any other input variables.
+ See the descriptions of NEQ and Y below.</p>
+<dl>
+<dt>NEQ</dt>
+<dd>the size of the system (number of first order ordinary
+differential equations or scalar algebraic equations).
+Used only for input.
+NEQ may be decreased, but not increased, during the problem.
+If NEQ is decreased (with ISTATE = 3 on input), the
+remaining components of Y should be left undisturbed, if
+these are to be accessed in RES, ADDA, or JAC.</dd>
+</dl>
+<p>Normally, NEQ is a scalar, and it is generally referred to
+ as a scalar in this user interface description.  However,
+ NEQ may be an array, with NEQ(1) set to the system size.
+ (The DLSODIS package accesses only NEQ(1).)  In either case,
+ this parameter is passed as the NEQ argument in all calls
+ to RES, ADDA, and JAC.  Hence, if it is an array,
+ locations NEQ(2),&hellip; may be used to store other integer data
+ and pass it to RES, ADDA, or JAC.  Each such subroutine
+ must include NEQ in a Dimension statement in that case.</p>
+<dl>
+<dt>Y</dt>
+<dd>a real array for the vector of dependent variables, of
+length NEQ or more.  Used for both input and output on the
+first call (ISTATE = 0 or 1), and only for output on other
+calls.  On the first call, Y must contain the vector of
+initial values.  On output, Y contains the computed solution
+vector, evaluated at T.  If desired, the Y array may be used
+for other purposes between calls to the solver.</dd>
+</dl>
+<p>This array is passed as the Y argument in all calls to RES,
+ ADDA, and JAC.  Hence its length may exceed NEQ,
+ and locations Y(NEQ+1),&hellip; may be used to store other real
+ data and pass it to RES, ADDA, or JAC.  (The DLSODIS
+ package accesses only Y(1),&hellip;,Y(NEQ). )</p>
+<dl>
+<dt>YDOTI</dt>
+<dd>a real array for the initial value of the vector
+dy/dt and for work space, of dimension at least NEQ.</dd>
+</dl>
+<p>On input:</p>
+<p>If ISTATE = 0 then DLSODIS will compute the initial value
+ of dy/dt, if A is nonsingular.  Thus YDOTI will
+ serve only as work space and may have any value.</p>
+<p>If ISTATE = 1 then YDOTI must contain the initial value
+ of dy/dt.</p>
+<p>If ISTATE = 2 or 3 (continuation calls) then YDOTI
+ may have any value.</p>
+<p>Note: If the initial value of A is singular, then
+ DLSODIS cannot compute the initial value of dy/dt, so
+ it must be provided in YDOTI, with ISTATE = 1.</p>
+<p>On output, when DLSODIS terminates abnormally with ISTATE =
+ -1, -4, or -5, YDOTI will contain the residual
+ r = g(t,y) - A(t,y)*(dy/dt).  If r is large, t is near
+ its initial value, and YDOTI is supplied with ISTATE = 1,
+ there may have been an incorrect input value of
+ YDOTI = dy/dt, or the problem (as given to DLSODIS)
+ may not have a solution.</p>
+<p>If desired, the YDOTI array may be used for other
+ purposes between calls to the solver.</p>
+<dl>
+<dt>T</dt>
+<dd>the independent variable.  On input, T is used only on the
+first call, as the initial point of the integration.
+On output, after each call, T is the value at which a
+computed solution y is evaluated (usually the same as TOUT).
+On an error return, T is the farthest point reached.</dd>
+</dl>
+<dl>
+<dt>TOUT</dt>
+<dd>the next value of t at which a computed solution is desired.
+Used only for input.</dd>
+</dl>
+<p>When starting the problem (ISTATE = 0 or 1), TOUT may be
+ equal to T for one call, then should .ne. T for the next
+ call.  For the initial T, an input value of TOUT .ne. T is
+ used in order to determine the direction of the integration
+ (i.e. the algebraic sign of the step sizes) and the rough
+ scale of the problem.  Integration in either direction
+ (forward or backward in t) is permitted.</p>
+<p>If ITASK = 2 or 5 (one-step modes), TOUT is ignored after
+ the first call (i.e. the first call with TOUT .ne. T).
+ Otherwise, TOUT is required on every call.</p>
+<p>If ITASK = 1, 3, or 4, the values of TOUT need not be
+ monotone, but a value of TOUT which backs up is limited
+ to the current internal T interval, whose endpoints are
+ TCUR - HU and TCUR (see optional outputs, below, for
+ TCUR and HU).</p>
+<dl>
+<dt>ITOL</dt>
+<dd>an indicator for the type of error control.  See
+description below under ATOL.  Used only for input.</dd>
+</dl>
+<dl>
+<dt>RTOL</dt>
+<dd>a relative error tolerance parameter, either a scalar or
+an array of length NEQ.  See description below under ATOL.
+Input only.</dd>
+</dl>
+<dl>
+<dt>ATOL</dt>
+<dd>an absolute error tolerance parameter, either a scalar or
+an array of length NEQ.  Input only.</dd>
+</dl>
+<p>The input parameters ITOL, RTOL, and ATOL determine
+ the error control performed by the solver.  The solver will
+ control the vector E = (E(i)) of estimated local errors
+ in y, according to an inequality of the form
+
+<script type="math/tex; mode=display"> \text{RMS-norm}\left(\frac{E(i)}{\mathrm{EWT}(i)}\right) \le 1, \quad \text{where} \quad \mathrm{EWT}(i) = \mathrm{RTOL}(i)\,|Y(i)| + \mathrm{ATOL}(i), </script>
+
+ and the RMS-norm (root-mean-square norm) here is
+
+<script type="math/tex; mode=display"> \text{RMS-norm}(v) = \sqrt{\frac{1}{\mathrm{NEQ}} \sum_{i=1}^{\mathrm{NEQ}} v_i^2} </script>
+
+ Here EWT = (EWT(i))
+ is a vector of weights which must always be positive, and
+ the values of RTOL and ATOL should all be non-negative.
+ The following table gives the types (scalar/array) of
+ RTOL and ATOL, and the corresponding form of EWT(i).</p>
+<table>
+<thead>
+<tr>
+<th>ITOL</th>
+<th>RTOL</th>
+<th>ATOL</th>
+<th>EWT(i)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>scalar</td>
+<td>scalar</td>
+<td>RTOL*ABS(Y(i)) + ATOL</td>
+</tr>
+<tr>
+<td>2</td>
+<td>scalar</td>
+<td>array</td>
+<td>RTOL*ABS(Y(i)) + ATOL(i)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>array</td>
+<td>scalar</td>
+<td>RTOL(i)*ABS(Y(i)) + ATOL</td>
+</tr>
+<tr>
+<td>4</td>
+<td>array</td>
+<td>scalar</td>
+<td>RTOL(i)*ABS(Y(i)) + ATOL(i)</td>
+</tr>
+</tbody>
+</table>
+<p>When either of these parameters is a scalar, it need not
+ be dimensioned in the user&rsquo;s calling program.</p>
+<p>If none of the above choices (with ITOL, RTOL, and ATOL
+ fixed throughout the problem) is suitable, more general
+ error controls can be obtained by substituting
+ user-supplied routines for the setting of EWT and/or for
+ the norm calculation.  See Part 4 below.</p>
+<p>If global errors are to be estimated by making a repeated
+ run on the same problem with smaller tolerances, then all
+ components of RTOL and ATOL (i.e. of EWT) should be scaled
+ down uniformly.</p>
+<dl>
+<dt>ITASK</dt>
+<dd>an index specifying the task to be performed.
+Input only.  ITASK has the following values and meanings.</dd>
+</dl>
+<table>
+<thead>
+<tr>
+<th>value</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>means normal computation of output values of y(t) at t = TOUT (by overshooting and interpolating).</td>
+</tr>
+<tr>
+<td>2</td>
+<td>means take one step only and return.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>means stop at the first internal mesh point at or beyond t = TOUT and return.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>means normal computation of output values of y(t) at t = TOUT but without overshooting t = TCRIT. TCRIT must be input as RWORK(1).  TCRIT may be equal to or beyond TOUT, but not behind it in the direction of integration.  This option is useful if the problem has a singularity at or beyond t = TCRIT.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>means take one step, without passing TCRIT, and return. TCRIT must be input as RWORK(1).</td>
+</tr>
+</tbody>
+</table>
+<p>Note:  If ITASK = 4 or 5 and the solver reaches TCRIT
+ (within roundoff), it will return T = TCRIT (exactly) to
+ indicate this (unless ITASK = 4 and TOUT comes before TCRIT,
+ in which case answers at t = TOUT are returned first).</p>
+<dl>
+<dt>ISTATE</dt>
+<dd>an index used for input and output to specify the
+state of the calculation.</dd>
+</dl>
+<p>On input, the values of ISTATE are as follows.</p>
+<table>
+<thead>
+<tr>
+<th>value</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>means this is the first call for the problem, and DLSODIS is to compute the initial value of dy/dt (while doing other initializations).  See note below.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>means this is the first call for the problem, and the initial value of dy/dt has been supplied in YDOTI (DLSODIS will do other initializations). See note below.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>means this is not the first call, and the calculation is to continue normally, with no change in any input parameters except possibly TOUT and ITASK. (If ITOL, RTOL, and/or ATOL are changed between calls with ISTATE = 2, the new values will be used but not tested for legality.)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>means this is not the first call, and the calculation is to continue normally, but with a change in input parameters other than TOUT and ITASK.  Changes are allowed in NEQ, ITOL, RTOL, ATOL, IOPT, LRW, LIW, MF, the conditional inputs IA, JA, IC, and JC, and any of the optional inputs except H0. A call with ISTATE = 3 will cause the sparsity structure of the problem to be recomputed. (Structure information is reread from IA and JA if MOSS = 0, 3, or 4 and from IC and JC if MOSS = 0).</td>
+</tr>
+</tbody>
+</table>
+<p>Note:  A preliminary call with TOUT = T is not counted
+ as a first call here, as no initialization or checking of
+ input is done.  (Such a call is sometimes useful for the
+ purpose of outputting the initial conditions.)
+ Thus the first call for which TOUT .ne. T requires
+ ISTATE = 0 or 1 on input.</p>
+<p>On output, ISTATE has the following values and meanings.</p>
+<table>
+<thead>
+<tr>
+<th>value</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 or 1</td>
+<td>means nothing was done; TOUT = T and ISTATE = 0 or 1 on input.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>means that the integration was performed successfully.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>means that the user-supplied Subroutine RES signalled DLSODIS to halt the integration and return (IRES = 2). Integration as far as T was achieved with no occurrence of IRES = 2, but this flag was set on attempting the next step.</td>
+</tr>
+<tr>
+<td>-1</td>
+<td>means an excessive amount of work (more than MXSTEP steps) was done on this call, before completing the requested task, but the integration was otherwise successful as far as T.  (MXSTEP is an optional input and is normally 500.)  To continue, the user may simply reset ISTATE to a value .gt. 1 and call again (the excess work step counter will be reset to 0). In addition, the user may increase MXSTEP to avoid this error return (see below on optional inputs).</td>
+</tr>
+<tr>
+<td>-2</td>
+<td>means too much accuracy was requested for the precision of the machine being used.  This was detected before completing the requested task, but the integration was successful as far as T.  To continue, the tolerance parameters must be reset, and ISTATE must be set to 3.  The optional output TOLSF may be used for this purpose.  (Note: If this condition is detected before taking any steps, then an illegal input return (ISTATE = -3) occurs instead.)</td>
+</tr>
+<tr>
+<td>-3</td>
+<td>means illegal input was detected, before taking any integration steps.  See written message for details. Note:  If the solver detects an infinite loop of calls to the solver with illegal input, it will cause the run to stop.</td>
+</tr>
+<tr>
+<td>-4</td>
+<td>means there were repeated error test failures on one attempted step, before completing the requested task, but the integration was successful as far as T. The problem may have a singularity, or the input may be inappropriate.</td>
+</tr>
+<tr>
+<td>-5</td>
+<td>means there were repeated convergence test failures on one attempted step, before completing the requested task, but the integration was successful as far as T. This may be caused by an inaccurate Jacobian matrix.</td>
+</tr>
+<tr>
+<td>-6</td>
+<td>means EWT(i) became zero for some i during the integration.  Pure relative error control (ATOL(i) = 0.0) was requested on a variable which has now vanished. the integration was successful as far as T.</td>
+</tr>
+<tr>
+<td>-7</td>
+<td>means that the user-supplied Subroutine RES set its error flag (IRES = 3) despite repeated tries by DLSODIS to avoid that condition.</td>
+</tr>
+<tr>
+<td>-8</td>
+<td>means that ISTATE was 0 on input but DLSODIS was unable to compute the initial value of dy/dt.  See the printed message for details.</td>
+</tr>
+<tr>
+<td>-9</td>
+<td>means a fatal error return flag came from the sparse solver CDRV by way of DPRJIS or DSOLSS (numerical factorization or backsolve).  This should never happen. The integration was successful as far as T.</td>
+</tr>
+</tbody>
+</table>
+<p>Note: An error return with ISTATE = -1, -4, or -5
+ may mean that the sparsity structure of the
+ problem has changed significantly since it was last
+ determined (or input).  In that case, one can attempt to
+ complete the integration by setting ISTATE = 3 on the next
+ call, so that a new structure determination is done.</p>
+<p>Note:  Since the normal output value of ISTATE is 2,
+ it does not need to be reset for normal continuation.
+ similarly, ISTATE (= 3) need not be reset if RES told
+ DLSODIS to return because the calling program must change
+ the parameters of the problem.
+ Also, since a negative input value of ISTATE will be
+ regarded as illegal, a negative output value requires the
+ user to change it, and possibly other inputs, before
+ calling the solver again.</p>
+<dl>
+<dt>IOPT</dt>
+<dd>an integer flag to specify whether or not any optional
+inputs are being used on this call.  Input only.
+The optional inputs are listed separately below.</dd>
+</dl>
+<div class="codehilite"><pre><code>      IOPT = 0 means no optional inputs are being used.
+               Default values will be used in all cases.
+      IOPT = 1 means one or more optional inputs are being used.
+</code></pre></div>
+<dl>
+<dt>RWORK</dt>
+<dd>a work array used for a mixture of real (double precision)
+and integer work space.</dd>
+</dl>
+<p>The length of RWORK (in real words) must be at least
+
+<script type="math/tex; mode=display"> 20 + \mathrm{NYH}\,(\mathrm{MAXORD} + 1) + 3\,\mathrm{NEQ} + \mathrm{LWM} </script>
+
+ where
+
+<script type="math/tex; mode=display"> \begin{aligned}
+   \mathrm{NYH} &= \text{the initial value of NEQ,} \\
+   \mathrm{MAXORD} &= 12 \text{ (if METH = 1) or 5 (if METH = 2), unless a smaller value is given as an optional input,} \\
+   \mathrm{LWM} &= \begin{cases} 2\,\mathrm{NNZ} + 2\,\mathrm{NEQ} + (\mathrm{NNZ} + 9\,\mathrm{NEQ})/\mathrm{LENRAT} & \text{if MITER = 1,} \\
+   2\,\mathrm{NNZ} + 2\,\mathrm{NEQ} + (\mathrm{NNZ} + 10\,\mathrm{NEQ})/\mathrm{LENRAT} & \text{if MITER = 2.} \end{cases}
+   \end{aligned} </script>
+
+ in the above formulas,</p>
+<div class="codehilite"><pre><code class="language-text">          NNZ    = number of nonzero elements in the iteration matrix
+                   P = A - con*J  (con is a constant and J is the
+                   Jacobian matrix dr/dy).
+          LENRAT = the real to integer wordlength ratio (usually 1 in
+                   single precision and 2 in double precision).
+          (See the MF description for METH and MITER.)
+</code></pre></div>
+<p>Thus if MAXORD has its default value and NEQ is constant,
+ the minimum length of RWORK is:
+
+<script type="math/tex; mode=display"> \begin{cases}
+   20 + 16\,\mathrm{NEQ} + \mathrm{LWM} & \text{for MF = 11, 111, 311, 12, 212, 412,} \\
+   20 + 9\,\mathrm{NEQ} + \mathrm{LWM} & \text{for MF = 21, 121, 321, 22, 222, 422.}
+   \end{cases} </script>
+
+ The above formula for LWM is only a crude lower bound.
+ The required length of RWORK cannot be readily predicted
+ in general, as it depends on the sparsity structure
+ of the problem.  Some experimentation may be necessary.</p>
+<p>The first 20 words of RWORK are reserved for conditional
+ and optional inputs and optional outputs.</p>
+<p>The following word in RWORK is a conditional input:</p>
+<div class="codehilite"><pre><code>    RWORK(1) = TCRIT = critical value of t which the solver
+             is not to overshoot.  Required if ITASK is
+             4 or 5, and ignored otherwise.  (See ITASK.)
+</code></pre></div>
+<dl>
+<dt>LRW</dt>
+<dd>the length of the array RWORK, as declared by the user.
+(This will be checked by the solver.)</dd>
+</dl>
+<dl>
+<dt>IWORK</dt>
+<dd>an integer work array.  The length of IWORK must be at least
+
+<script type="math/tex; mode=display"> \begin{cases}
+32 + 2\,\mathrm{NEQ} + \mathrm{NZA} + \mathrm{NZC} & \text{for MOSS = 0,} \\
+30 & \text{for MOSS = 1 or 2,} \\
+31 + \mathrm{NEQ} + \mathrm{NZA} & \text{for MOSS = 3 or 4.}
+\end{cases} </script>
+
+(NZA is the number of nonzero elements in matrix A, and
+NZC is the number of nonzero elements in dr/dy.)</dd>
+</dl>
+<p>In DLSODIS, IWORK is used for conditional and
+ optional inputs and optional outputs.</p>
+<p>The following two blocks of words in IWORK are conditional
+ inputs, required if MOSS = 0, 3, or 4, but not otherwise
+ (see the description of MF for MOSS).</p>
+<div class="codehilite"><pre><code>  IWORK(30+j) = IA(j)     (j=1,...,NEQ+1)
+  IWORK(31+NEQ+k) = JA(k) (k=1,...,NZA)
+</code></pre></div>
+<p>The two arrays IA and JA describe the sparsity structure
+ to be assumed for the matrix A.  JA contains the row
+ indices where nonzero elements occur, reading in columnwise
+ order, and IA contains the starting locations in JA of the
+ descriptions of columns 1,&hellip;,NEQ, in that order, with
+ IA(1) = 1.  Thus, for each column index j = 1,&hellip;,NEQ, the
+ values of the row index i in column j where a nonzero
+ element may occur are given by</p>
+<p>
+<script type="math/tex; mode=display"> i = \mathrm{JA}(k), \quad \text{where} \quad \mathrm{IA}(j) \le k < \mathrm{IA}(j+1). </script>
+</p>
+<p>If NZA is the total number of nonzero locations assumed,
+ then the length of the JA array is NZA, and IA(NEQ+1) must
+ be NZA + 1.  Duplicate entries are not allowed.
+ The following additional blocks of words are required
+ if MOSS = 0, but not otherwise.  If LC = 31 + NEQ + NZA, then</p>
+<div class="codehilite"><pre><code class="language-text">      IWORK(LC+j) = IC(j)       (j=1,...,NEQ+1), and
+      IWORK(LC+NEQ+1+k) = JC(k) (k=1,...,NZC)
+</code></pre></div>
+<p>The two arrays IC and JC describe the sparsity
+ structure to be assumed for the Jacobian matrix dr/dy.
+ They are used in the same manner as the above IA and JA
+ arrays.  If NZC is the number of nonzero locations
+ assumed, then the length of the JC array is NZC, and
+ IC(NEQ+1) must be NZC + 1.  Duplicate entries are not
+ allowed.</p>
+<dl>
+<dt>LIW</dt>
+<dd>the length of the array IWORK, as declared by the user.
+(This will be checked by the solver.)</dd>
+</dl>
+<p>Note:  The work arrays must not be altered between calls to DLSODIS
+ for the same problem, except possibly for the conditional and
+ optional inputs, and except for the last 3*NEQ words of RWORK.
+ The latter space is used for internal scratch space, and so is
+ available for use by the user outside DLSODIS between calls, if
+ desired (but not for use by RES, ADDA, or JAC).</p>
+<dl>
+<dt>MF</dt>
+<dd>the method flag.  Used only for input.
+MF has three decimal digits&ndash; MOSS, METH, and MITER.
+For standard options:
+
+<script type="math/tex; mode=display"> \mathrm{MF} = 100\,\mathrm{MOSS} + 10\,\mathrm{METH} + \mathrm{MITER}. </script>
+
+MOSS indicates the method to be used to obtain the sparsity
+structure of the Jacobian matrix:</dd>
+</dl>
+<table>
+<thead>
+<tr>
+<th>MOSS</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>means the user has supplied IA, JA, IC, and JC (see descriptions under IWORK above).</td>
+</tr>
+<tr>
+<td>1</td>
+<td>means the user has supplied JAC (see below) and the structure will be obtained from NEQ initial calls to JAC and NEQ initial calls to ADDA.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>means the structure will be obtained from NEQ+1 initial calls to RES and NEQ initial calls to ADDA</td>
+</tr>
+<tr>
+<td>3</td>
+<td>like MOSS = 1, except user has supplied IA and JA.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>like MOSS = 2, except user has supplied IA and JA.</td>
+</tr>
+</tbody>
+</table>
+<p>METH indicates the basic linear multistep method:</p>
+<table>
+<thead>
+<tr>
+<th>METH</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>means the implicit Adams method.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>means the method based on Backward Differentiation Formulas (BDFs).</td>
+</tr>
+</tbody>
+</table>
+<p>The BDF method is strongly preferred for stiff problems,
+  while the Adams method is preferred when the problem is
+  not stiff.  If the matrix A(t,y) is nonsingular,
+  stiffness here can be taken to mean that of the explicit
+  ODE system dy/dt = A-inverse * g.  If A is singular,
+  the concept of stiffness is not well defined.</p>
+<p>If you do not know whether the problem is stiff, we
+  recommend using METH = 2.  If it is stiff, the advantage
+  of METH = 2 over METH = 1 will be great, while if it is
+  not stiff, the advantage of METH = 1 will be slight.
+  If maximum efficiency is important, some experimentation
+  with METH may be necessary.</p>
+<p>MITER indicates the corrector iteration method:</p>
+<table>
+<thead>
+<tr>
+<th>METH</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>means chord iteration with a user-supplied sparse Jacobian, given by Subroutine JAC.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>means chord iteration with an internally generated (difference quotient) sparse Jacobian (using NGP extra calls to RES per dr/dy value, where NGP is an optional output described below.)</td>
+</tr>
+</tbody>
+</table>
+<p>If MITER = 1 or MOSS = 1 or 3 the user must supply a
+ Subroutine JAC (the name is arbitrary) as described above
+ under JAC.  Otherwise, a dummy argument can be used.</p>
+<p>The standard choices for MF are:</p>
+<table>
+<thead>
+<tr>
+<th>MF</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>21 or 22</td>
+<td>for a stiff problem with IA/JA and IC/JC supplied,</td>
+</tr>
+<tr>
+<td>121</td>
+<td>for a stiff problem with JAC supplied, but not IA/JA or IC/JC,</td>
+</tr>
+<tr>
+<td>222</td>
+<td>for a stiff problem with neither IA/JA, IC/JC/, nor JAC supplied,</td>
+</tr>
+<tr>
+<td>321</td>
+<td>for a stiff problem with IA/JA and JAC supplied, but not IC/JC,</td>
+</tr>
+<tr>
+<td>422</td>
+<td>for a stiff problem with IA/JA supplied, but not IC/JC or JAC.</td>
+</tr>
+</tbody>
+</table>
+<p>The sparseness structure can be changed during the problem
+  by making a call to DLSODIS with ISTATE = 3.</p>
+<hr>
+<p>Optional Inputs.</p>
+<p>The following is a list of the optional inputs provided for in the
+ call sequence.  (See also Part 2.)  For each such input variable,
+ this table lists its name as used in this documentation, its
+ location in the call sequence, its meaning, and the default value.
+ The use of any of these inputs requires IOPT = 1, and in that
+ case all of these inputs are examined.  A value of zero for any
+ of these optional inputs will cause the default value to be used.
+ Thus to use a subset of the optional inputs, simply preload
+ locations 5 to 10 in RWORK and IWORK to 0.0 and 0 respectively, and
+ then set those of interest to nonzero values.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Location</th>
+<th>Meaning and Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H0</td>
+<td>RWORK(5)</td>
+<td>the step size to be attempted on the first step. The default value is determined by the solver.</td>
+</tr>
+<tr>
+<td>HMAX</td>
+<td>RWORK(6)</td>
+<td>the maximum absolute step size allowed. The default value is infinite.</td>
+</tr>
+<tr>
+<td>HMIN</td>
+<td>RWORK(7)</td>
+<td>the minimum absolute step size allowed. The default value is 0.  (This lower bound is not enforced on the final step before reaching TCRIT when ITASK = 4 or 5.)</td>
+</tr>
+<tr>
+<td>MAXORD</td>
+<td>IWORK(5)</td>
+<td>the maximum order to be allowed.  The default value is 12 if METH = 1, and 5 if METH = 2. If MAXORD exceeds the default value, it will be reduced to the default value. If MAXORD is changed during the problem, it may cause the current order to be reduced.</td>
+</tr>
+<tr>
+<td>MXSTEP</td>
+<td>IWORK(6)</td>
+<td>maximum number of (internally defined) steps allowed during one call to the solver. The default value is 500.</td>
+</tr>
+<tr>
+<td>MXHNIL</td>
+<td>IWORK(7)</td>
+<td>maximum number of messages printed (per problem) warning that T + H = T on a step (H = step size). This must be positive to result in a non-default value.  The default value is 10.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="optional-outputs">Optional Outputs.</h4>
+<p>As optional additional output from DLSODIS, the variables listed
+ below are quantities related to the performance of DLSODIS
+ which are available to the user.  These are communicated by way of
+ the work arrays, but also have internal mnemonic names as shown.</p>
+<p>Except where stated otherwise, all of these outputs are defined
+ on any successful return from DLSODIS, and on any return with
+ ISTATE = -1, -2, -4, -5, -6, or -7.  On a return with -3 (illegal
+ input) or -8, they will be unchanged from their existing values
+ (if any), except possibly for TOLSF, LENRW, and LENIW.</p>
+<p>On any error return, outputs relevant to the error will be defined,
+ as noted below.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Location</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HU</td>
+<td>RWORK(11)</td>
+<td>the step size in t last used (successfully).</td>
+</tr>
+<tr>
+<td>HCUR</td>
+<td>RWORK(12)</td>
+<td>the step size to be attempted on the next step.</td>
+</tr>
+<tr>
+<td>TCUR</td>
+<td>RWORK(13)</td>
+<td>the current value of the independent variable which the solver has actually reached, i.e. the current internal mesh point in t.  On output, TCUR will always be at least as far as the argument T, but may be farther (if interpolation was done).</td>
+</tr>
+<tr>
+<td>TOLSF</td>
+<td>RWORK(14)</td>
+<td>a tolerance scale factor, greater than 1.0, computed when a request for too much accuracy was detected (ISTATE = -3 if detected at the start of the problem, ISTATE = -2 otherwise).  If ITOL is left unaltered but RTOL and ATOL are uniformly scaled up by a factor of TOLSF for the next call, then the solver is deemed likely to succeed. (The user may also ignore TOLSF and alter the tolerance parameters in any other way appropriate.)</td>
+</tr>
+<tr>
+<td>NST</td>
+<td>IWORK(11)</td>
+<td>the number of steps taken for the problem so far.</td>
+</tr>
+<tr>
+<td>NRE</td>
+<td>IWORK(12)</td>
+<td>the number of residual evaluations (RES calls) for the problem so far, excluding those for structure determination (MOSS = 2 or 4).</td>
+</tr>
+<tr>
+<td>NJE</td>
+<td>IWORK(13)</td>
+<td>the number of Jacobian evaluations (each involving an evaluation of A and dr/dy) for the problem so far, excluding those for structure determination (MOSS = 1 or 3).  This equals the number of calls to ADDA and (if MITER = 1) JAC.</td>
+</tr>
+<tr>
+<td>NQU</td>
+<td>IWORK(14)</td>
+<td>the method order last used (successfully).</td>
+</tr>
+<tr>
+<td>NQCUR</td>
+<td>IWORK(15)</td>
+<td>the order to be attempted on the next step.</td>
+</tr>
+<tr>
+<td>IMXER</td>
+<td>IWORK(16)</td>
+<td>the index of the component of largest magnitude in the weighted local error vector ( E(i)/EWT(i) ), on an error return with ISTATE = -4 or -5.</td>
+</tr>
+<tr>
+<td>LENRW</td>
+<td>IWORK(17)</td>
+<td>the length of RWORK actually required. This is defined on normal returns and on an illegal input return for insufficient storage.</td>
+</tr>
+<tr>
+<td>LENIW</td>
+<td>IWORK(18)</td>
+<td>the length of IWORK actually required. This is defined on normal returns and on an illegal input return for insufficient storage.</td>
+</tr>
+<tr>
+<td>NNZ</td>
+<td>IWORK(19)</td>
+<td>the number of nonzero elements in the iteration matrix  P = A - con*J  (con is a constant and J is the Jacobian matrix dr/dy).</td>
+</tr>
+<tr>
+<td>NGP</td>
+<td>IWORK(20)</td>
+<td>the number of groups of column indices, used in difference quotient Jacobian aproximations if MITER = 2.  This is also the number of extra RES evaluations needed for each Jacobian evaluation.</td>
+</tr>
+<tr>
+<td>NLU</td>
+<td>IWORK(21)</td>
+<td>the number of sparse LU decompositions for the problem so far. (Excludes the LU decomposition necessary when ISTATE = 0.)</td>
+</tr>
+<tr>
+<td>LYH</td>
+<td>IWORK(22)</td>
+<td>the base address in RWORK of the history array YH, described below in this list.</td>
+</tr>
+<tr>
+<td>IPIAN</td>
+<td>IWORK(23)</td>
+<td>the base address of the structure descriptor array IAN, described below in this list.</td>
+</tr>
+<tr>
+<td>IPJAN</td>
+<td>IWORK(24)</td>
+<td>the base address of the structure descriptor array JAN, described below in this list.</td>
+</tr>
+<tr>
+<td>NZL</td>
+<td>IWORK(25)</td>
+<td>the number of nonzero elements in the strict lower triangle of the LU factorization used in the chord iteration.</td>
+</tr>
+<tr>
+<td>NZU</td>
+<td>IWORK(26)</td>
+<td>the number of nonzero elements in the strict upper triangle of the LU factorization used in the chord iteration.  The total number of nonzeros in the factorization is therefore NZL + NZU + NEQ.</td>
+</tr>
+</tbody>
+</table>
+<p>The following four arrays are segments of the RWORK array which
+ may also be of interest to the user as optional outputs.
+ For each array, the table below gives its internal name,
+ its base address, and its description.</p>
+<p>For YH and ACOR, the base addresses are in RWORK (a real array).
+ The integer arrays IAN and JAN are to be obtained by declaring an
+ integer array IWK and identifying IWK(1) with RWORK(21), using either
+ an equivalence statement or a subroutine call.  Then the base
+ addresses IPIAN (of IAN) and IPJAN (of JAN) in IWK are to be obtained
+ as optional outputs IWORK(23) and IWORK(24), respectively.</p>
+<p>Thus IAN(1) is IWK(ipian), etc.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Base Address</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IAN</td>
+<td>IPIAN (in IWK)</td>
+<td>structure descriptor array of size NEQ + 1.</td>
+</tr>
+<tr>
+<td>JAN</td>
+<td>IPJAN (in IWK) (see above)</td>
+<td>structure descriptor array of size NNZ. IAN and JAN together describe the sparsity structure of the iteration matrix P = A - con*J,  as used by DLSODIS. JAN contains the row indices of the nonzero locations, reading in columnwise order, and IAN contains the starting locations in JAN of the descriptions of columns 1,&hellip;,NEQ, in that order, with IAN(1) = 1.  Thus for each j = 1,&hellip;,NEQ, the row indices i of the nonzero locations in column j are i = JAN(k),  IAN(j) .le. k .lt. IAN(j+1). Note that IAN(NEQ+1) = NNZ + 1.</td>
+</tr>
+<tr>
+<td>YH</td>
+<td>LYH (optional output)</td>
+<td>the Nordsieck history array, of size NYH by (NQCUR + 1), where NYH is the initial value of NEQ.  For j = 0,1,&hellip;,NQCUR, column j+1 of YH contains HCUR**j/factorial(j) times the j-th derivative of the interpolating polynomial currently representing the solution, evaluated at t = TCUR.  The base address LYH is another optional output, listed above.</td>
+</tr>
+<tr>
+<td>ACOR</td>
+<td>LENRW-NEQ+1</td>
+<td>array of size NEQ used for the accumulated corrections on each step, scaled on output to represent the estimated local error in y on the last step.  This is the vector E in the description of the error control. It is defined only on a return from DLSODIS with ISTATE = 2.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="part-2-other-routines-callable">Part 2.  Other Routines Callable.</h3>
+<p>The following are optional calls which the user may make to
+ gain additional capabilities in conjunction with DLSODIS.
+ (The routines XSETUN and XSETF are designed to conform to the
+ SLATEC error handling package.)</p>
+<table>
+<thead>
+<tr>
+<th>Form of Call</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CALL XSETUN(LUN)</td>
+<td>Set the logical unit number, LUN, for output of messages from DLSODIS, if The default is not desired. The default value of LUN is 6.</td>
+</tr>
+<tr>
+<td>CALL XSETF(MFLAG)</td>
+<td>Set a flag to control the printing of messages by DLSODIS. MFLAG = 0 means do not print. (Danger: This risks losing valuable information.) MFLAG = 1 means print (the default). Either of the above calls may be made at any time and will take effect immediately.</td>
+</tr>
+<tr>
+<td>CALL DSRCMS(RSAV,ISAV,JOB)</td>
+<td>saves and restores the contents of the internal Common blocks used by DLSODIS (see Part 3 below). RSAV must be a real array of length 224 or more, and ISAV must be an integer array of length 71 or more. JOB=1 means save into RSAV/ISAV. JOB=2 means restore from RSAV/ISAV. DSRCMS is useful if one is interrupting a run and restarting later, or alternating between two or more problems solved with DLSODIS.</td>
+</tr>
+<tr>
+<td>CALL DINTDY(,,,,,)</td>
+<td>Provide derivatives of y, of various</td>
+</tr>
+<tr>
+<td>(see below)</td>
+<td>orders, at a specified point t, if desired.  It may be called only after a successful return from DLSODIS.</td>
+</tr>
+</tbody>
+</table>
+<p>The detailed instructions for using DINTDY are as follows.
+ The form of the call is:</p>
+<div class="codehilite"><pre><code class="language-fortran">   LYH = IWORK(<span class="n">22</span>)
+   <span class="k">CALL</span> DINTDY (T, K, RWORK(LYH), NYH, DKY, IFLAG)
+</code></pre></div>
+<p>The input parameters are:</p>
+<dl>
+<dt>T</dt>
+<dd>value of independent variable where answers are desired
+(normally the same as the T last returned by DLSODIS).
+For valid results, T must lie between TCUR - HU and TCUR.
+(See optional outputs for TCUR and HU.)</dd>
+</dl>
+<dl>
+<dt>K</dt>
+<dd>integer order of the derivative desired.  K must satisfy
+0 .le. K .le. NQCUR, where NQCUR is the current order
+(see optional outputs).  The capability corresponding
+to K = 0, i.e. computing y(t), is already provided
+by DLSODIS directly.  Since NQCUR .ge. 1, the first
+derivative dy/dt is always available with DINTDY.</dd>
+</dl>
+<dl>
+<dt>LYH</dt>
+<dd>the base address of the history array YH, obtained
+as an optional output as shown above.</dd>
+</dl>
+<dl>
+<dt>NYH</dt>
+<dd>column length of YH, equal to the initial value of NEQ.</dd>
+</dl>
+<p>The output parameters are:</p>
+<dl>
+<dt>DKY</dt>
+<dd>a real array of length NEQ containing the computed value
+of the K-th derivative of y(t).</dd>
+</dl>
+<dl>
+<dt>IFLAG</dt>
+<dd>integer flag, returned as 0 if K and T were legal,
+-1 if K was illegal, and -2 if T was illegal.
+On an error return, a message is also written.</dd>
+</dl>
+<hr>
+<h3 id="part-3-save-and-restore-program-state">Part 3.  Save and Restore Program State</h3>
+<p>If the solution of a given problem by DLSODIS is to be interrupted
+ and then later continued, such as when restarting an interrupted run
+ or alternating between two or more problems, the user should save,
+ following the return from the last DLSODIS call prior to the
+ interruption, the contents of the call sequence variables and the
+ internal state variables, and later restore these values before the
+ next DLSODIS call for that problem.  To save and restore the program
+ state, use Subroutines DSRCMS (see Part 2 above).</p>
+<hr>
+<h3 id="part-4-optionally-replaceable-solver-routines">Part 4.  Optionally Replaceable Solver Routines.</h3>
+<p>Below are descriptions of two routines in the DLSODIS package which
+ relate to the measurement of errors.  Either routine can be
+ replaced by a user-supplied version, if desired.  However, since such
+ a replacement may have a major impact on performance, it should be
+ done only when absolutely necessary, and only with great caution.
+ (Note: The means by which the package version of a routine is
+ superseded by the user&rsquo;s version may be system-dependent.)</p>
+<h5 id="a-dewset">(a) DEWSET()</h5>
+<p>The following subroutine is called just before each internal
+ integration step, and sets the array of error weights, EWT, as
+ described under ITOL/RTOL/ATOL above:</p>
+<div class="codehilite"><pre><code class="language-fortran">     <span class="k">SUBROUTINE</span> DEWSET (NEQ, ITOL, RTOL, ATOL, YCUR, EWT)
+</code></pre></div>
+<p>where NEQ, ITOL, RTOL, and ATOL are as in the DLSODIS call sequence,
+ YCUR contains the current dependent variable vector, and
+ EWT is the array of weights set by DEWSET.</p>
+<p>If the user supplies this subroutine, it must return in EWT(i)
+ (i = 1,&hellip;,NEQ) a positive quantity suitable for comparing errors
+ in y(i) to.  The EWT array returned by DEWSET is passed to the DVNORM
+ routine (see below), and also used by DLSODIS in the computation
+ of the optional output IMXER, and the increments for difference
+ quotient Jacobians.</p>
+<p>In the user-supplied version of DEWSET, it may be desirable to use
+ the current values of derivatives of y.  Derivatives up to order NQ
+ are available from the history array YH, described above under
+ optional outputs.  In DEWSET, YH is identical to the YCUR array,
+ extended to NQ + 1 columns with a column length of NYH and scale
+ factors of H**j/factorial(j).  On the first call for the problem,
+ given by NST = 0, NQ is 1 and H is temporarily set to 1.0.
+ NYH is the initial value of NEQ.  The quantities NQ, H, and NST
+ can be obtained by including in DEWSET the statements:</p>
+<div class="codehilite"><pre><code class="language-fortran">     DOUBLE <span class="k">PRECISION</span> RLS
+     <span class="k">COMMON</span> /DLS001/ RLS(<span class="n">218</span>),ILS(<span class="n">37</span>)
+     NQ = ILS(<span class="n">33</span>)
+     NST = ILS(<span class="n">34</span>)
+     H = RLS(<span class="n">212</span>)
+</code></pre></div>
+<p>Thus, for example, the current value of dy/dt can be obtained as
+ YCUR(NYH+i)/H  (i=1,&hellip;,NEQ)  (and the division by H is
+ unnecessary when NST = 0).</p>
+<h4 id="b-dvnorm">(b) DVNORM()</h4>
+<p>The following is a real function routine which computes the weighted
+ root-mean-square norm of a vector v:</p>
+<div class="codehilite"><pre><code class="language-text">     D = DVNORM (N, V, W)
+</code></pre></div>
+<p>where:
+
+<script type="math/tex; mode=display"> \begin{aligned}
+   N &= \text{the length of the vector,} \\
+   V &= \text{real array of length N containing the vector,} \\
+   W &= \text{real array of length N containing weights,} \\
+   D &= \sqrt{\frac{1}{N} \sum_{i=1}^{N} \bigl(V(i)\,W(i)\bigr)^2}.
+   \end{aligned} </script>
+
+ DVNORM is called with N = NEQ and with W(i) = 1.0/EWT(i), where
+ EWT is as set by Subroutine DEWSET.</p>
+<p>If the user supplies this function, it should return a non-negative
+ value of DVNORM suitable for use in the error control in DLSODIS.
+ None of the arguments should be altered by DVNORM.
+ For example, a user-supplied DVNORM routine might:
+  - substitute a max-norm of (V(i)*w(I)) for the RMS-norm, or
+  - ignore some components of V in the norm, with the effect of
+    suppressing the error control on those components of y.</p>
+<hr>
+<p>References:
+ 1.  M. K. Seager and S. Balsdon,  LSODIS, A Sparse Implicit
+     ODE Solver, in Proceedings of the IMACS 10th World Congress,
+     Montreal, August 8-13, 1982.</p>
+<ol>
+<li>
+<p>Alan C. Hindmarsh,  LSODE and LSODI, Two New Initial Value
+     Ordinary Differential Equation Solvers,
+     ACM-SIGNUM Newsletter, vol. 15, no. 4 (1980), pp. 10-11.</p>
+</li>
+<li>
+<p>S. C. Eisenstat, M. C. Gursky, M. H. Schultz, and A. H. Sherman,
+     Yale Sparse Matrix Package: I. The Symmetric Codes,
+     Int. J. Num. Meth. Eng., vol. 18 (1982), pp. 1145-1151.</p>
+</li>
+<li>
+<p>S. C. Eisenstat, M. C. Gursky, M. H. Schultz, and A. H. Sherman,
+     Yale Sparse Matrix Package: II. The Nonsymmetric Codes,
+     Research Report No. 114, Dept. of Computer Sciences, Yale
+     University, 1977.</p>
+</li>
+</ol>
+<hr>
+<h3 id="pedigree">Pedigree:</h3>
+<p>DLSODIS is derived from the 18 November 2003 version of
+ Livermore Solver for Ordinary Differential Equations package ODEPACK,
+ (Implicit form) with general Sparse Jacobian matrices.</p>
+<p>Authors:       Alan C. Hindmarsh
+                Center for Applied Scientific Computing, L-561
+                Lawrence Livermore National Laboratory
+                Livermore, CA 94551
+ and
+                Sheila Balsdon
+                Zycor, Inc.
+                Austin, TX 78741</p>
+<hr>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../proc/dlsodes_common.html">dlsodes_common</a></li></ul>
+<div class="graph"><svg width="748pt" height="1145pt"
+ viewBox="0 0 748 1145" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 1140.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-419.6" width="54.9" height="21.6"/><text x="27.4" y="-404.1">dlsodis</text></a><a href="../proc/dlsodes_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90.9" y="-419.6" width="116.3" height="21.6"/><text x="149" y="-404.1">dlsodes_common</text></a><path d="M55.6,-408.8C63.7,-408.8 72.9,-408.8 82.4,-408.8"/><polygon fill="#8a93a5" points="82.2,-411.3 89.2,-408.8 82.2,-406.4"/><a href="../proc/xerrwd~2.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="246.1" y="-1136.6" width="153.8" height="21.6"/><text x="373.2" y="-1121.1" fill="white">xerrwd</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M253.3,-1136.6H346.5V-1115H253.3A7.2,7.2 0 0 1 246.1,-1122.2V-1129.4A7.2,7.2 0 0 1 253.3,-1136.6Z"/><text x="296.3" y="-1121.1" fill="white">odepack_class</text></a><path d="M149.9,-419.9C149,-500.9 147.8,-998.7 243.2,-1105.8 244.4,-1107.2 245.8,-1108.5 247.2,-1109.8"/><polygon fill="#8a93a5" points="245.5,-1111.6 252.6,-1113.7 248.4,-1107.6"/><a href="../proc/check_tolerances.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="265.2" y="-1096.6" width="115.6" height="21.6"/><text x="323" y="-1081.1">check_tolerances</text></a><path d="M150,-419.7C150.4,-496.5 156.5,-958.5 243.2,-1060.8 247.1,-1065.5 251.9,-1069.3 257.2,-1072.4"/><polygon fill="#8a93a5" points="256,-1074.5 263.3,-1075.5 258.2,-1070.1"/><a href="../proc/call_ode_f.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="457.2" y="-1098.6" width="174.1" height="21.6"/><text x="594.5" y="-1083.1" fill="white">call_ode_f</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M464.4,-1098.6H557.6V-1077H464.4A7.2,7.2 0 0 1 457.2,-1084.2V-1091.4A7.2,7.2 0 0 1 464.4,-1098.6Z"/><text x="507.4" y="-1083.1" fill="white">odepack_class</text></a><path d="M324,-1046.8C329.6,-1051.5 405.1,-1065 465.9,-1075.2"/><polygon fill="#8a93a5" points="465.2,-1077.6 472.5,-1076.3 466,-1072.7"/><a href="../proc/update_ewt.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="282.2" y="-497.6" width="81.6" height="21.6"/><text x="323" y="-482.1">update_ewt</text></a><path d="M167,-419.9C185.2,-431.5 215.4,-449.6 243.2,-461.8 252.8,-466 263.4,-469.9 273.6,-473.2"/><polygon fill="#8a93a5" points="272.8,-475.6 280.2,-475.3 274.3,-470.9"/><a href="../proc/diprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="296" y="-379.6" width="54" height="21.6"/><text x="323" y="-364.1">diprepi</text></a><path d="M198.4,-397.6C226.8,-390.9 261.9,-382.8 287.5,-376.8"/><polygon fill="#8a93a5" points="288.1,-379.2 294.3,-375.2 286.9,-374.4"/><a href="../proc/diprep.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="296" y="-419.6" width="54" height="21.6"/><text x="323" y="-404.1">diprep</text></a><path d="M207.3,-408.8C233.8,-408.8 264.4,-408.8 287.3,-408.8"/><polygon fill="#8a93a5" points="287.2,-411.3 294.2,-408.8 287.2,-406.4"/><a href="../proc/take_iwk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="511.8" y="-258.6" width="65" height="21.6"/><text x="544.3" y="-243.1">take_iwk</text></a><path d="M164,-397.6C181.5,-384.1 212.9,-361.7 243.2,-348.8 310.2,-320.2 340.8,-349.2 402.8,-310.8 424,-297.7 417.3,-280.4 438.8,-267.8 458.2,-256.4 482.7,-251.3 503.1,-249.1"/><polygon fill="#8a93a5" points="503.4,-251.6 510.1,-248.5 502.9,-246.7"/><a href="../proc/dainvgs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="293.4" y="-558.6" width="59.2" height="21.6"/><text x="323" y="-543.1">dainvgs</text></a><path d="M158.5,-419.9C173.8,-439.4 207.7,-480.1 243.2,-506.8 256.8,-517.1 273.4,-526.1 287.8,-533.1"/><polygon fill="#8a93a5" points="286.4,-535.1 293.8,-535.9 288.5,-530.7"/><a href="../proc/give_iwk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="512.1" y="-418.6" width="64.3" height="21.6"/><text x="544.3" y="-403.1">give_iwk</text></a><path d="M193.3,-420.1C208.9,-423.6 226.7,-427.1 243.2,-428.8 313.7,-436.3 332,-434.1 402.8,-428.8 437,-426.3 475.5,-420.3 503.5,-415.3"/><polygon fill="#8a93a5" points="503.9,-417.8 510.4,-414.1 503.1,-412.9"/><a href="../proc/start_counters.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="274.6" y="-301.6" width="96.8" height="21.6"/><text x="323" y="-286.1">start_counters</text></a><path d="M158.2,-397.6C173.1,-378.2 206.2,-338.2 243.2,-315.8 250.2,-311.5 258.1,-307.9 266.1,-304.8"/><polygon fill="#8a93a5" points="266.9,-307.1 272.7,-302.5 265.3,-302.5"/><a href="../proc/initial_step_size.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="269.9" y="-1018.6" width="106.2" height="21.6"/><text x="323" y="-1003.1">initial_step_size</text></a><path d="M150.2,-419.9C151.6,-492.4 163.1,-900.3 243.2,-987.8 248.3,-993.4 254.7,-997.5 261.7,-1000.5"/><polygon fill="#8a93a5" points="260.6,-1002.7 268,-1002.9 262.3,-998.1"/><a href="../proc/start_with_h0.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="277.1" y="-261.6" width="91.7" height="21.6"/><text x="323" y="-246.1">start_with_h0</text></a><path d="M154.2,-397.8C164.7,-371.5 195.2,-304.5 243.2,-270.8 250.8,-265.4 259.8,-261.5 269,-258.6"/><polygon fill="#8a93a5" points="269.5,-261 275.5,-256.7 268.1,-256.3"/><a href="../proc/zero_yh_beyond_order.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="248.9" y="-221.6" width="148.1" height="21.6"/><text x="323" y="-206.1">zero_yh_beyond_order</text></a><path d="M152.5,-397.6C160.1,-366 186,-276 243.2,-230.8 245.5,-228.9 248,-227.3 250.6,-225.7"/><polygon fill="#8a93a5" points="251.4,-228.1 256.4,-222.7 249.1,-223.8"/><a href="../proc/stop_before_step.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="265.5" y="-181.6" width="114.9" height="21.6"/><text x="323" y="-166.1">stop_before_step</text></a><path d="M151.3,-397.7C156.1,-361.9 176.2,-248.1 243.2,-190.8 247.5,-187.1 252.4,-184.1 257.6,-181.6"/><polygon fill="#8a93a5" points="258.5,-183.9 264,-178.9 256.6,-179.3"/><a href="../proc/load_y_from_yh.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="269.5" y="-101.6" width="106.9" height="21.6"/><text x="323" y="-86.1">load_y_from_yh</text></a><path d="M149.9,-397.6C150,-353.9 156.6,-192.8 243.2,-110.8 248.5,-105.7 254.9,-101.9 261.8,-99"/><polygon fill="#8a93a5" points="262.2,-101.5 268,-96.8 260.5,-96.9"/><a href="../proc/common_outputs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="265.9" y="-61.6" width="114.1" height="21.6"/><text x="323" y="-46.1">common_outputs</text></a><path d="M151.6,-397.6C159.2,-344.5 194.1,-118.8 243.2,-70.8 247.5,-66.6 252.5,-63.2 257.9,-60.5"/><polygon fill="#8a93a5" points="258.7,-62.9 264.2,-57.9 256.8,-58.4"/><a href="../proc/call_ode_res.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="450" y="-618.6" width="188.5" height="21.6"/><text x="594.5" y="-603.1" fill="white">call_ode_res</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M457.2,-618.6H550.4V-597H457.2A7.2,7.2 0 0 1 450,-604.2V-611.4A7.2,7.2 0 0 1 457.2,-618.6Z"/><text x="500.2" y="-603.1" fill="white">odepack_class</text></a><path d="M152.9,-420C161.1,-449.8 188,-531.1 243.2,-567.8 301.1,-606.3 379.3,-615.7 441.3,-615.8"/><polygon fill="#8a93a5" points="441.1,-618.2 448.1,-615.7 441.1,-613.3"/><a href="../proc/dvnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="515.4" y="-1058.6" width="57.7" height="21.6"/><text x="544.3" y="-1043.1">dvnorm</text></a><path d="M150.1,-419.7C150.6,-494.5 157.2,-934.1 243.2,-1027.8 267.5,-1054.4 294.4,-1023.6 322,-1046.8"/><path d="M324,-1046.8C350.7,-1069.3 451.9,-1060 507,-1053"/><polygon fill="#8a93a5" points="506.9,-1055.5 513.6,-1052.1 506.3,-1050.6"/><a href="../proc/dstodi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="296" y="-978.6" width="54" height="21.6"/><text x="323" y="-963.1">dstodi</text></a><path d="M150.4,-420.1C152.6,-473 166.2,-701.8 243.2,-867.8 258.3,-900.6 286.3,-932.3 304.5,-950.9"/><polygon fill="#8a93a5" points="302.5,-952.4 309.2,-955.6 306,-949"/><a href="../proc/dstode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="296" y="-858.6" width="54" height="21.6"/><text x="323" y="-843.1">dstode</text></a><path d="M154.4,-420.1C177.6,-479.3 285.2,-753.8 314.5,-828.8"/><polygon fill="#8a93a5" points="312.2,-829.5 317,-835.2 316.8,-827.8"/><a href="../proc/largest_error_component.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="243.2" y="-21.6" width="159.6" height="21.6"/><text x="323" y="-6.1">largest_error_component</text></a><path d="M151.2,-397.8C157.5,-341.5 189,-85.4 243.2,-30.8 244.7,-29.3 246.3,-27.8 248,-26.5"/><polygon fill="#8a93a5" points="249.2,-28.7 253.7,-22.8 246.5,-24.6"/><a href="../proc/stop_after_step.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="271" y="-141.6" width="104" height="21.6"/><text x="323" y="-126.1">stop_after_step</text></a><path d="M150.5,-397.8C152.8,-358 166.4,-220.4 243.2,-150.8 248.8,-145.6 255.7,-141.8 262.9,-138.9"/><polygon fill="#8a93a5" points="263.6,-141.2 269.4,-136.6 262,-136.6"/><a href="../proc/dewset.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="516.5" y="-458.6" width="55.6" height="21.6"/><text x="544.3" y="-443.1">dewset</text></a><path d="M364.2,-479.6C405.4,-472.3 468.8,-461 508.1,-454.1"/><polygon fill="#8a93a5" points="508.1,-456.5 514.6,-452.9 507.3,-451.7"/><a href="../proc/invert_ewt.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="507.4" y="-498.6" width="73.6" height="21.6"/><text x="544.3" y="-483.1">invert_ewt</text></a><path d="M364.2,-487C402.4,-487.2 459.7,-487.4 499.2,-487.6"/><polygon fill="#8a93a5" points="498.8,-490 505.8,-487.6 498.8,-485.1"/><path d="M350.4,-365.9C367.1,-362.8 388.2,-356.5 402.8,-343.8 431,-319.2 409.2,-290.7 438.8,-267.8 456.9,-253.8 481.9,-248.7 503,-247.1"/><polygon fill="#8a93a5" points="503.1,-249.5 509.9,-246.7 502.8,-244.6"/><path d="M350.4,-373.5C388.5,-380.3 459.1,-392.8 503.5,-400.7"/><polygon fill="#8a93a5" points="502.9,-403.1 510.3,-401.9 503.8,-398.3"/><a href="../proc/dprepi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="517.3" y="-298.6" width="54" height="21.6"/><text x="544.3" y="-283.1">dprepi</text></a><path d="M350.1,-363.8C366.2,-360 386.6,-353.6 402.8,-343.8 422.1,-332 418.8,-318.4 438.8,-307.8 460.3,-296.4 487.4,-291.4 508.6,-289.3"/><polygon fill="#8a93a5" points="508.7,-291.8 515.4,-288.7 508.3,-286.9"/><a href="../proc/trim_iwk.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="513.2" y="-338.6" width="62.1" height="21.6"/><text x="544.3" y="-323.1">trim_iwk</text></a><path d="M350.4,-363.9C388.8,-356.7 460.3,-343.3 504.6,-335"/><polygon fill="#8a93a5" points="504.9,-337.5 511.4,-333.8 504,-332.6"/><path d="M350.2,-408.5C367.3,-407 388.8,-402.2 402.8,-388.8 443.3,-349.9 397.2,-305.4 438.8,-267.8 456.1,-252.2 481.7,-247.1 503.3,-246"/><polygon fill="#8a93a5" points="503.2,-248.4 510.1,-245.7 503,-243.5"/><path d="M350.4,-408.7C388.5,-408.5 459.1,-408.2 503.5,-408"/><polygon fill="#8a93a5" points="503.3,-410.4 510.2,-408 503.2,-405.5"/><path d="M350.4,-406.1C366.4,-403.5 386.9,-398.5 402.8,-388.8 423.5,-376.1 417.8,-359.8 438.8,-347.8 458.8,-336.4 484.1,-331.3 504.8,-329.2"/><polygon fill="#8a93a5" points="504.8,-331.6 511.6,-328.6 504.4,-326.7"/><a href="../proc/dprep.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="517.3" y="-378.6" width="54" height="21.6"/><text x="544.3" y="-363.1">dprep</text></a><path d="M350.4,-403.9C390,-396.4 464.8,-382.5 508.7,-374.3"/><polygon fill="#8a93a5" points="509.1,-376.7 515.6,-373 508.2,-371.9"/><path d="M352.4,-559C375.4,-567.8 408.8,-579.8 438.8,-587.8 448.4,-590.4 458.5,-592.7 468.6,-594.9"/><polygon fill="#8a93a5" points="467.8,-597.2 475.1,-596.2 468.8,-592.4"/><a href="../proc/call_lsodis_adda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="438.8" y="-578.6" width="210.9" height="21.6"/><text x="594.5" y="-563.1" fill="white">call_lsodis_adda</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M446,-578.6H539.2V-557H446A7.2,7.2 0 0 1 438.8,-564.2V-571.4A7.2,7.2 0 0 1 446,-578.6Z"/><text x="489" y="-563.1" fill="white">odepack_class</text></a><path d="M352.6,-550.4C372.9,-552.3 401.5,-554.9 430.4,-557.5"/><polygon fill="#8a93a5" points="429.9,-559.9 437.1,-558.1 430.3,-555"/><a href="../proc/cdrv.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="517.3" y="-538.6" width="54" height="21.6"/><text x="544.3" y="-523.1">cdrv</text></a><path d="M352.6,-545.2C392.7,-541.5 465.4,-534.9 508.5,-531"/><polygon fill="#8a93a5" points="508.7,-533.4 515.5,-530.3 508.3,-528.5"/><path d="M376.5,-1017.4C416.7,-1024.7 471.2,-1034.7 506.8,-1041.1"/><polygon fill="#8a93a5" points="506.1,-1043.5 513.5,-1042.4 507,-1038.7"/><a href="../proc/dmnorm.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="513.2" y="-1018.6" width="62.1" height="21.6"/><text x="544.3" y="-1003.1">dmnorm</text></a><path d="M376.5,-1007.8C415.9,-1007.8 469,-1007.8 504.6,-1007.8"/><polygon fill="#8a93a5" points="504.3,-1010.3 511.3,-1007.8 504.3,-1005.4"/><a href="../proc/dintdy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="517.3" y="-161.6" width="54" height="21.6"/><text x="544.3" y="-146.1">dintdy</text></a><path d="M380.7,-165.6C421.2,-161.9 474.3,-157.1 508.6,-154"/><polygon fill="#8a93a5" points="508.7,-156.4 515.4,-153.3 508.2,-151.5"/><path d="M336.2,-956.5C354.1,-939.3 386.9,-904.5 402.8,-867.8 445.6,-768.8 364.1,-705.6 438.8,-627.8 440.2,-626.4 441.6,-625.1 443,-623.8"/><polygon fill="#8a93a5" points="444.4,-625.8 448.6,-619.7 441.5,-621.9"/><path d="M350.3,-970.6C366.4,-973.2 386.8,-978.2 402.8,-987.8 423.3,-1000.2 418,-1016 438.8,-1027.8 459.4,-1039.4 485.6,-1044.4 506.6,-1046.5"/><polygon fill="#8a93a5" points="506.3,-1049 513.5,-1047.1 506.7,-1044.1"/><path d="M350.4,-972.6C388.8,-979.6 460.3,-992.7 504.6,-1000.8"/><polygon fill="#8a93a5" points="504,-1003.1 511.4,-1002 504.9,-998.3"/><a href="../proc/dcfode.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="517.3" y="-978.6" width="54" height="21.6"/><text x="544.3" y="-963.1">dcfode</text></a><path d="M350.4,-967.8C390,-967.8 464.8,-967.8 508.7,-967.8"/><polygon fill="#8a93a5" points="508.5,-970.3 515.5,-967.8 508.5,-965.4"/><path d="M335.3,-859.1C352.2,-876.6 384.2,-912.1 402.8,-947.8 428.5,-997.2 397.5,-1030.5 438.8,-1067.8 442.1,-1070.7 445.6,-1073.3 449.4,-1075.5"/><polygon fill="#8a93a5" points="448.2,-1077.7 455.5,-1078.8 450.4,-1073.3"/><path d="M334.2,-858.8C350.2,-876.6 381.7,-913 402.8,-947.8 423,-981.1 408.2,-1003.6 438.8,-1027.8 457.9,-1042.9 484.9,-1047.7 506.7,-1048.9"/><polygon fill="#8a93a5" points="506.5,-1051.3 513.6,-1049.1 506.7,-1046.4"/><path d="M332.7,-858.9C358.3,-891.2 431.7,-983.6 438.8,-987.8 458.6,-999.6 483.9,-1004.6 504.7,-1006.7"/><polygon fill="#8a93a5" points="504.3,-1009.1 511.5,-1007.3 504.7,-1004.2"/><path d="M333.1,-858.9C351,-880 392.9,-925.5 438.8,-947.8 460.7,-958.5 487.7,-963.4 508.8,-965.8"/><polygon fill="#8a93a5" points="508.5,-968.2 515.7,-966.4 508.9,-963.3"/><a href="../proc/call_lsodkr_jac.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="444.2" y="-738.6" width="200.1" height="21.6"/><text x="594.5" y="-723.1" fill="white">call_lsodkr_jac</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M451.4,-738.6H544.6V-717H451.4A7.2,7.2 0 0 1 444.2,-724.2V-731.4A7.2,7.2 0 0 1 451.4,-738.6Z"/><text x="494.4" y="-723.1" fill="white">odepack_class</text></a><path d="M333.1,-836.7C351,-815.6 392.9,-770.1 438.8,-747.8 443.5,-745.5 448.4,-743.5 453.5,-741.7"/><polygon fill="#8a93a5" points="454.2,-744.1 460,-739.6 452.6,-739.4"/><a href="../proc/call_lsodpk_jac.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="442.8" y="-698.6" width="203" height="21.6"/><text x="594.5" y="-683.1" fill="white">call_lsodpk_jac</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M450,-698.6H543.2V-677H450A7.2,7.2 0 0 1 442.8,-684.2V-691.4A7.2,7.2 0 0 1 450,-698.6Z"/><text x="493" y="-683.1" fill="white">odepack_class</text></a><path d="M329.4,-836.9C343.5,-810 383.7,-740.6 438.8,-707.8 442.2,-705.8 445.8,-703.9 449.6,-702.3"/><polygon fill="#8a93a5" points="450.4,-704.6 455.9,-699.7 448.5,-700"/><a href="../proc/dscal.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="517.3" y="-658.6" width="54" height="21.6"/><text x="544.3" y="-643.1">dscal</text></a><path d="M327.5,-836.7C338.4,-804.6 374.4,-711.5 438.8,-667.8 459.3,-653.9 487,-649.1 508.7,-647.6"/><polygon fill="#8a93a5" points="508.7,-650.1 515.5,-647.3 508.4,-645.2"/><a href="../proc/dspigmr.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="513.9" y="-938.6" width="60.6" height="21.6"/><text x="544.3" y="-923.1">dspigmr</text></a><path d="M341.5,-859.1C363.4,-872.6 402.5,-895.1 438.8,-907.8 460.3,-915.3 485.4,-920.2 505.5,-923.3"/><polygon fill="#8a93a5" points="505.1,-925.7 512.3,-924.3 505.8,-920.9"/><a href="../proc/dpcg.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="517.3" y="-898.6" width="54" height="21.6"/><text x="544.3" y="-883.1">dpcg</text></a><path d="M350.4,-852.6C390,-859.9 464.8,-873.5 508.7,-881.5"/><polygon fill="#8a93a5" points="508.2,-883.9 515.6,-882.7 509.1,-879.1"/><a href="../proc/dpcgs.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="517.3" y="-858.6" width="54" height="21.6"/><text x="544.3" y="-843.1">dpcgs</text></a><path d="M350.4,-847.8C390,-847.8 464.8,-847.8 508.7,-847.8"/><polygon fill="#8a93a5" points="508.5,-850.3 515.5,-847.8 508.5,-845.4"/><a href="../proc/dusol.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="517.3" y="-818.6" width="54" height="21.6"/><text x="544.3" y="-803.1">dusol</text></a><path d="M350.4,-843C390,-835.7 464.8,-822.1 508.7,-814.1"/><polygon fill="#8a93a5" points="509.1,-816.5 515.6,-812.9 508.2,-811.7"/><a href="../proc/dspiom.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="516.1" y="-778.6" width="56.3" height="21.6"/><text x="544.3" y="-763.1">dspiom</text></a><path d="M341.5,-836.5C363.4,-823 402.5,-800.5 438.8,-787.8 460.9,-780.1 486.8,-775.1 507.2,-772"/><polygon fill="#8a93a5" points="507.6,-774.5 514.1,-771.1 506.9,-769.6"/><path d="M375.4,-135.5C416.4,-139.2 472.7,-144.4 508.6,-147.6"/><polygon fill="#8a93a5" points="508.1,-150.1 515.3,-148.2 508.5,-145.2"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="685.7" y="-298.6" width="54" height="21.6"/><text x="712.7" y="-283.1" fill="white">...</text><path stroke-dasharray="5,2" d="M571.6,-287.8C600.1,-287.8 645.6,-287.8 677,-287.8"/><polygon fill="#8a93a5" points="677,-290.3 684,-287.8 677,-285.4"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="685.7" y="-378.6" width="54" height="21.6"/><text x="712.7" y="-363.1" fill="white">...</text><path stroke-dasharray="5,2" d="M571.6,-367.8C600.1,-367.8 645.6,-367.8 677,-367.8"/><polygon fill="#8a93a5" points="677,-370.3 684,-367.8 677,-365.4"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="685.7" y="-538.6" width="54" height="21.6"/><text x="712.7" y="-523.1" fill="white">...</text><path stroke-dasharray="5,2" d="M571.6,-527.8C600.1,-527.8 645.6,-527.8 677,-527.8"/><polygon fill="#8a93a5" points="677,-530.3 684,-527.8 677,-525.4"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="685.7" y="-938.6" width="54" height="21.6"/><text x="712.7" y="-923.1" fill="white">...</text><path stroke-dasharray="5,2" d="M575,-927.8C603.7,-927.8 646.9,-927.8 677.1,-927.8"/><polygon fill="#8a93a5" points="676.7,-930.3 683.7,-927.8 676.7,-925.4"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="685.7" y="-898.6" width="54" height="21.6"/><text x="712.7" y="-883.1" fill="white">...</text><path stroke-dasharray="5,2" d="M571.6,-887.8C600.1,-887.8 645.6,-887.8 677,-887.8"/><polygon fill="#8a93a5" points="677,-890.3 684,-887.8 677,-885.4"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="685.7" y="-858.6" width="54" height="21.6"/><text x="712.7" y="-843.1" fill="white">...</text><path stroke-dasharray="5,2" d="M571.6,-847.8C600.1,-847.8 645.6,-847.8 677,-847.8"/><polygon fill="#8a93a5" points="677,-850.3 684,-847.8 677,-845.4"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="685.7" y="-818.6" width="54" height="21.6"/><text x="712.7" y="-803.1" fill="white">...</text><path stroke-dasharray="5,2" d="M571.6,-807.8C600.1,-807.8 645.6,-807.8 677,-807.8"/><polygon fill="#8a93a5" points="677,-810.3 684,-807.8 677,-805.4"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="685.7" y="-778.6" width="54" height="21.6"/><text x="712.7" y="-763.1" fill="white">...</text><path stroke-dasharray="5,2" d="M572.7,-767.8C601.3,-767.8 646,-767.8 676.9,-767.8"/><polygon fill="#8a93a5" points="676.8,-770.3 683.8,-767.8 676.8,-765.4"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/solver_dlsodis.html">solver_dlsodis</a></li></ul>
+<div class="graph"><svg width="392pt" height="30pt"
+ viewBox="0 0 392 30" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 25.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-21.6" width="54.9" height="21.6"/><text x="27.4" y="-6.1">dlsodis</text></a><a href="../proc/solver_dlsodis.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90.9" y="-21.6" width="202.2" height="21.6"/><text x="244.7" y="-6.1" fill="white">solver_dlsodis</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M98.1,-21.6H196.3V0H98.1A7.2,7.2 0 0 1 90.9,-7.2V-14.4A7.2,7.2 0 0 1 98.1,-21.6Z"/><text x="143.6" y="-6.1" fill="white">odepack_solver</text></a><path d="M90.8,-10.8C81.4,-10.8 72.4,-10.8 64.2,-10.8"/><polygon fill="#8a93a5" points="64.3,-8.4 57.3,-10.8 64.3,-13.3"/><a href="../proc/dlsodis~2.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="329.1" y="-21.6" width="54.9" height="21.6"/><text x="356.5" y="-6.1">dlsodis</text></a><path d="M328.7,-10.8C320.8,-10.8 311.6,-10.8 301.9,-10.8"/><polygon fill="#8a93a5" points="302.1,-8.4 295.1,-10.8 302.1,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
+
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me     <span class="d">!! the solver state</span>
+    <span class="k">integer</span>                             :: Neq(*) <span class="d">!! the size of the system (number of first order ordinary</span>
+                                                  <span class="d">!! differential equations or scalar algebraic equations).</span>
+                                                  <span class="d">!! Used only for input.  NEQ may be decreased, but not</span>
+                                                  <span class="d">!! increased, during the problem.</span>
+    <span class="k">real</span>(wp) :: Y(*)                            <span class="d">!! a real array for the vector of dependent variables, of</span>
+                                                <span class="d">!! length NEQ or more.  Used for both input and output on the</span>
+                                                <span class="d">!! first call (ISTATE = 0 or 1), and only for output on other</span>
+                                                <span class="d">!! calls.</span>
+    <span class="k">real</span>(wp) :: Ydoti(*)                        <span class="d">!! a real array for the initial value of the vector dy/dt and</span>
+                                                <span class="d">!! for work space, of dimension at least NEQ.</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: T                <span class="d">!! the independent variable.  On input, T is used only on the</span>
+                                                <span class="d">!! first call, as the initial point of the integration.  On</span>
+                                                <span class="d">!! output, after each call, T is the value at which a computed</span>
+                                                <span class="d">!! solution y is evaluated (usually the same as TOUT).</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Tout                <span class="d">!! the next value of t at which a computed solution is</span>
+                                                <span class="d">!! desired.  Used only for input.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Itol                 <span class="d">!! an indicator for the type of error control.  See the</span>
+                                                <span class="d">!! description under ATOL.  Used only for input.</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Rtol(*)             <span class="d">!! a relative error tolerance parameter, either a scalar or an</span>
+                                                <span class="d">!! array of length NEQ.  See the description under ATOL.</span>
+                                                <span class="d">!! Input only.</span>
+    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: Atol(*)             <span class="d">!! an absolute error tolerance parameter, either a scalar or</span>
+                                                <span class="d">!! an array of length NEQ.  Input only.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)    :: Itask  <span class="d">!! an index specifying the task to be performed.  Input only.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: Istate <span class="d">!! an index used for input and output to specify the state of</span>
+                                     <span class="d">!! the calculation.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Iopt                 <span class="d">!! an integer flag to specify whether or not any optional</span>
+                                                <span class="d">!! inputs are being used on this call.  Input only.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Lrw                  <span class="d">!! the length of the array RWORK, as declared by the user.</span>
+                                                <span class="d">!! (This will be checked by the solver.)</span>
+    <span class="k">real</span>(wp),<span class="k">intent</span>(inout) :: Rwork(Lrw)        <span class="d">!! a work array used for a mixture of real (double precision)</span>
+                                                <span class="d">!! and integer work space.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in) :: Liw                  <span class="d">!! the length of the array IWORK, as declared by the user.</span>
+                                                <span class="d">!! (This will be checked by the solver.)</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Iwork(Liw) <span class="d">!! an integer work array.</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(in)   :: Mf         <span class="d">!! the method flag.  Used only for input.  MF has three</span>
+                                        <span class="d">!! decimal digits-- MOSS, METH, and MITER.</span>
+
+    <span class="k">call</span> dlsodes_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf,VARIANT_DLSODIS)
+
+<span class="k">end</span> <span class="k">subroutine</span> dlsodis</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

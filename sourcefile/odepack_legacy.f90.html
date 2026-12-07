@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack_legacy.f90 &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a class="here" href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4><a href="../lists/files.html">Source Files</a></h4><ul data-list="files"></ul>
+<h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<h1><span class="kind">file</span>odepack_legacy.f90</h1>
+<h2 id="contents">Contents</h2>
+<div class="item" id="module-odepack_legacy"><h3><a href="../module/odepack_legacy.html">odepack_legacy</a><span class="attr attr-private">private</span></h3>
+<p>The ODEPACK library with its original calling sequences.</p>
+</div>
+<h2 id="files-this-one-depends-on">Files this one depends on</h2>
+<div class="graph"><svg width="1722pt" height="1371pt"
+ viewBox="0 0 1722 1371" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 1367.2)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_legacy.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="1583.9" y="-662.8" width="130" height="21.6"/><text x="1648.9" y="-647.3">odepack_legacy.f90</text></a><a href="../sourcefile/odepack_kinds.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="0" y="-674.8" width="127.1" height="21.6"/><text x="63.6" y="-659.3">odepack_kinds.F90</text></a><path d="M1139.7,-1356C1053.9,-1362.4 1031.8,-1348.2 946,-1356"/><a href="../sourcefile/odepack_callbacks.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="163.1" y="-674.8" width="145.9" height="21.6"/><text x="236.1" y="-659.3">odepack_callbacks.f90</text></a><path d="M1311.9,-1318C1236,-1333.9 1219.1,-1351.3 1141.7,-1356"/><path d="M1139.7,-1356C1139.7,-1356 577.1,-1280 577.1,-1280"/><a href="../sourcefile/odepack_linalg.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="512.6" y="-644.8" width="127.1" height="21.6"/><text x="576.1" y="-629.3">odepack_linalg.F90</text></a><path d="M1646.7,-663.7C1638,-741.6 1584.7,-1183.5 1483.2,-1261"/><path d="M1481.2,-1261C1352.5,-1359.2 966.4,-1216.9 686.5,-914 681.8,-908.8 607.9,-715 584.3,-652.9"/><polygon fill="#8a93a5" points="586.6,-652.1 581.9,-646.5 582.1,-653.9"/><a href="../sourcefile/odepack_sparse.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="686.5" y="-453.8" width="131.5" height="21.6"/><text x="752.3" y="-438.3">odepack_sparse.f90</text></a><path d="M1481.2,-60C1465.4,-49.6 1224.7,-253.9 1209.3,-265 1133.4,-319.8 1122.1,-347.9 1036.1,-385 998.5,-401.1 986.6,-398.9 946,-404"/><a href="../sourcefile/odepack_state.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="345.1" y="-674.8" width="120.6" height="21.6"/><text x="405.4" y="-659.3">odepack_state.f90</text></a><path d="M1481.2,-1261C1424.6,-1315.5 1391.4,-1305.3 1313.9,-1318"/><path d="M1311.9,-1318C1230.4,-1331.3 637.1,-1260.8 577.1,-1204"/><a href="../sourcefile/odepack_norms.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="511.8" y="-414.8" width="128.6" height="21.6"/><text x="576.1" y="-399.3">odepack_norms.f90</text></a><path d="M1646.6,-640.2C1637.9,-563.2 1584.9,-131.4 1483.2,-60"/><path d="M1481.2,-60C1439.9,-31 1429.4,-19.9 1380.4,-8 1322.1,6.2 1305.1,-2.3 1245.3,-8 1015.6,-29.6 960.2,-71.8 753.3,-174"/><path d="M751.3,-174C690.4,-209.2 688.4,-236.7 650.5,-296 630,-328.1 604.8,-364.6 589.9,-385.9"/><polygon fill="#8a93a5" points="587.9,-384.4 585.9,-391.5 592,-387.2"/><a href="../sourcefile/odepack_core.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="886.2" y="-375.8" width="117.8" height="21.6"/><text x="945" y="-360.3">odepack_core.f90</text></a><path d="M1481.2,-60C1392.8,-3 1325.1,-10.4 1245.3,-79 1192.4,-124.5 1257.7,-181.5 1209.3,-232 1187.7,-254.5 1170.1,-237.9 1141.7,-251"/><path d="M1139.7,-251C1090.6,-274.3 1083,-288.5 1036.1,-316 1015.8,-327.8 992.5,-340.5 974.6,-350"/><polygon fill="#8a93a5" points="973.7,-347.7 968.7,-353.1 976,-352"/><a href="../sourcefile/odepack_drivers.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1416.4" y="-662.8" width="131.5" height="21.6"/><text x="1482.2" y="-647.3">odepack_drivers.f90</text></a><path d="M1583.3,-652C1574.5,-652 1565.5,-652 1556.6,-652"/><polygon fill="#8a93a5" points="1556.7,-649.5 1549.7,-652 1556.7,-654.4"/><path d="M162.8,-664C153.9,-664 144.8,-664 136,-664"/><polygon fill="#8a93a5" points="136.1,-661.5 129.1,-664 136.1,-666.4"/><path d="M566.2,-622.8C532.9,-581 416.9,-436.9 406.4,-443"/><path d="M686.1,-436.7C653.1,-435.1 612.6,-435.5 577.1,-443"/><path d="M372,-652.7C330.9,-639 262.3,-618.6 237.1,-625"/><path d="M344.9,-664C336.2,-664 327,-664 317.9,-664"/><polygon fill="#8a93a5" points="318.1,-661.5 311.1,-664 318.1,-666.4"/><path d="M511.4,-409.7C478.3,-414.9 438.3,-424.6 406.4,-443"/><path d="M934,-353.7C906.8,-323.5 833,-242.3 818,-236 764.2,-213.3 742,-217.7 686.5,-236 539.5,-284.4 540.6,-365.8 406.4,-443"/><path d="M885.8,-370.7C837.3,-376.6 773,-387.2 753.3,-404"/><path d="M890.4,-376.2C878.1,-379.7 865.3,-384.3 854,-390 835.9,-399.1 835.7,-408 818,-418 811,-421.9 803.3,-425.5 795.6,-428.7"/><polygon fill="#8a93a5" points="795.1,-426.3 789.5,-431.1 796.9,-430.8"/><path d="M751.3,-366C722.9,-377.7 706.9,-367 686.5,-390 641,-441.2 693.2,-486.3 650.5,-540 604.5,-597.8 567.5,-580.4 501.7,-614 479.2,-625.5 453.8,-638.8 434.9,-648.8"/><polygon fill="#8a93a5" points="433.9,-646.6 428.9,-652 436.2,-650.9"/><path d="M935.8,-353.9C910.9,-322 833,-232.6 753.3,-250"/><a href="../sourcefile/odepack_interfaces.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="501.7" y="-530.8" width="148.8" height="21.6"/><text x="576.1" y="-515.3">odepack_interfaces.f90</text></a><path d="M885.9,-354.2C846.9,-349.6 795.2,-348.6 753.3,-366"/><path d="M751.3,-366C722.9,-377.7 708,-368 686.5,-390 652.1,-425.3 685.5,-460.1 650.5,-495 646.6,-498.9 642,-502.3 637,-505.1"/><polygon fill="#8a93a5" points="636,-502.8 630.9,-508.1 638.2,-507.2"/><a href="../sourcefile/odepack_krylov.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="689.1" y="-299.8" width="126.4" height="21.6"/><text x="752.3" y="-284.3">odepack_krylov.f90</text></a><path d="M916.6,-353.7C891.1,-343.3 852,-327.4 818,-314 809.1,-310.4 799.5,-306.7 790.4,-303.2"/><polygon fill="#8a93a5" points="791.5,-301 784.1,-300.7 789.7,-305.5"/><path d="M1480.3,-640.9C1474.2,-570.3 1438.6,-181 1380.4,-79 1361.2,-45.1 1346.1,-43.9 1313.9,-22"/><path d="M1311.9,-22C1249.4,20.6 1216.9,-30.3 1141.7,-22"/><path d="M1139.7,-22C1054.2,-12.5 1032,-26.2 946,-22"/><path d="M944,-22C777.7,-13.7 705.1,8.6 577.1,-98"/><path d="M575.1,-98C548.1,-120.4 525.5,-101.1 501.7,-127 402.4,-234.9 532.9,-368.8 406.4,-443"/><path d="M404.4,-443C309.6,-498.5 343.7,-598.5 237.1,-625"/><path d="M235.1,-625C198.4,-634.1 157.1,-643.5 124.3,-650.9"/><polygon fill="#8a93a5" points="124,-648.4 117.7,-652.3 125,-653.2"/><path d="M1480.7,-663.1C1477.3,-732.4 1455.8,-1105.9 1380.4,-1185 1305.2,-1263.9 1250.8,-1242 1141.7,-1242 1141.7,-1242 1141.7,-1242 944,-1242 780.1,-1242 737.5,-1314 577.1,-1280"/><path d="M575.1,-1280C307.4,-1210.7 248.8,-781.1 238.9,-683.6"/><polygon fill="#8a93a5" points="241.3,-683.5 238.2,-676.8 236.4,-684"/><path d="M1478.6,-662.9C1464.2,-720.2 1388.6,-986.5 1209.3,-1066 1080.9,-1122.9 689.2,-1155.7 577.1,-1071"/><path d="M1478.1,-640.8C1456.7,-566.1 1326.9,-145.7 1141.7,-251"/><a href="../sourcefile/odepack_dlsode.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1075.3" y="-71.8" width="130.8" height="21.6"/><text x="1140.7" y="-56.3">odepack_dlsode.f90</text></a><path d="M1311.9,-22C1301.5,-14.9 1232.7,-33.5 1185.8,-47.4"/><polygon fill="#8a93a5" points="1185.4,-44.9 1179.4,-49.3 1186.8,-49.6"/><a href="../sourcefile/odepack_dlsoda.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1075.3" y="-222.8" width="130.8" height="21.6"/><text x="1140.7" y="-207.3">odepack_dlsoda.f90</text></a><path d="M1480.2,-641C1474.5,-580.8 1444.4,-292.8 1380.4,-237 1334.4,-196.7 1262.6,-194.4 1209.7,-199.8"/><polygon fill="#8a93a5" points="1209.6,-197.3 1202.9,-200.5 1210.2,-202.2"/><a href="../sourcefile/odepack_dlsodar.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1245.3" y="-109.8" width="135.1" height="21.6"/><text x="1312.9" y="-94.3">odepack_dlsodar.f90</text></a><path d="M1481.3,-640.8C1481.5,-584.9 1476.9,-332.8 1380.4,-161 1370,-142.3 1352,-126.1 1337.4,-114.9"/><polygon fill="#8a93a5" points="1339.2,-113.2 1332.1,-111 1336.3,-117.2"/><a href="../sourcefile/odepack_dlsodes.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1072.1" y="-759.8" width="137.3" height="21.6"/><text x="1140.7" y="-744.3">odepack_dlsodes.f90</text></a><path d="M1311.9,-672C1254,-675.3 1194,-711.5 1163.1,-733"/><polygon fill="#8a93a5" points="1161.7,-731 1157.4,-737 1164.6,-735"/><a href="../sourcefile/odepack_dlsodi.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1077.5" y="-604.8" width="126.4" height="21.6"/><text x="1140.7" y="-589.3">odepack_dlsodi.f90</text></a><path d="M1416.2,-661.6C1385.3,-665.7 1347.8,-670 1313.9,-672"/><path d="M1311.9,-672C1252.5,-675.4 1191,-634 1160.8,-610.2"/><polygon fill="#8a93a5" points="1162.6,-608.5 1155.7,-606 1159.6,-612.3"/><a href="../sourcefile/odepack_dlsodis.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1246.4" y="-1175.8" width="132.9" height="21.6"/><text x="1312.9" y="-1160.3">odepack_dlsodis.f90</text></a><path d="M1480.3,-662.8C1475.1,-727.8 1445.4,-1064 1380.4,-1140 1377.3,-1143.7 1373.5,-1146.9 1369.3,-1149.6"/><polygon fill="#8a93a5" points="1368.3,-1147.3 1363.4,-1152.9 1370.7,-1151.6"/><a href="../sourcefile/odepack_dlsoibt.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1247.9" y="-623.8" width="130" height="21.6"/><text x="1312.9" y="-608.3">odepack_dlsoibt.f90</text></a><path d="M1432.8,-640.7C1413.3,-636.1 1390.6,-630.9 1370.4,-626.1"/><polygon fill="#8a93a5" points="1371,-623.8 1363.6,-624.6 1369.9,-628.5"/><a href="../sourcefile/odepack_dlsodkr.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1245.7" y="-872.8" width="134.4" height="21.6"/><text x="1312.9" y="-857.3">odepack_dlsodkr.f90</text></a><path d="M1472.2,-663.3C1444.7,-697.8 1361.4,-802.3 1328,-844.2"/><polygon fill="#8a93a5" points="1326.1,-842.7 1323.7,-849.7 1330,-845.7"/><a href="../sourcefile/odepack_dlsodpk.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1072.1" y="-682.8" width="137.3" height="21.6"/><text x="1140.7" y="-667.3">odepack_dlsodpk.f90</text></a><path d="M1311.9,-672C1281.2,-673.7 1247.2,-674.1 1217.8,-673.8"/><polygon fill="#8a93a5" points="1218.2,-671.4 1211.2,-673.8 1218.2,-676.3"/><path d="M559.3,-508.8C522.9,-483.8 434.5,-426.8 406.4,-443"/><path d="M539.3,-531.2C527.3,-535.2 513.8,-540 501.7,-545 413.6,-581.3 397,-602.4 309.1,-639 299.8,-642.8 289.7,-646.6 280.1,-650"/><polygon fill="#8a93a5" points="279.4,-647.6 273.6,-652.2 281,-652.2"/><path d="M528.9,-531.2C519.4,-534.7 509.9,-539.2 501.7,-545 463,-572.1 431.9,-619.3 416.7,-645.3"/><polygon fill="#8a93a5" points="414.6,-644.1 413.2,-651.4 418.8,-646.5"/><path d="M706.6,-300.1C699.2,-303.6 692.1,-308.1 686.5,-314 651.1,-351.3 688,-388.8 650.5,-424 626,-447 610.1,-436.1 577.1,-443"/><path d="M575.1,-443C501.7,-458.3 471.4,-405.6 406.4,-443"/><path d="M735,-300.2C719.9,-311.5 698.2,-330.3 686.5,-352 646.2,-426.9 685.7,-462.5 650.5,-540 636.9,-570 611.8,-599.1 594.8,-616.8"/><polygon fill="#8a93a5" points="593.1,-614.9 590,-621.6 596.6,-618.4"/><path d="M705.6,-300.2C698.5,-303.6 691.7,-308.1 686.5,-314 643.1,-363 696.1,-409.8 650.5,-457 602.7,-506.5 556,-457.6 501.7,-500 452.2,-538.6 423.5,-610.8 412.2,-645"/><polygon fill="#8a93a5" points="409.9,-644 410.1,-651.4 414.6,-645.5"/><path d="M709.5,-300.2C701.3,-303.7 693.2,-308.2 686.5,-314 661.6,-335.7 675.9,-357.8 650.5,-379 645.7,-383 640.1,-386.5 634.3,-389.3"/><polygon fill="#8a93a5" points="633.6,-387 628.2,-392.1 635.5,-391.4"/><path d="M704.7,-300.3C697.8,-303.7 691.4,-308.2 686.5,-314 633.7,-376.7 704.6,-433.3 650.5,-495 647.2,-498.7 643.4,-501.9 639.1,-504.6"/><polygon fill="#8a93a5" points="638,-502.5 633,-508 640.3,-506.8"/><path d="M1101.2,-49.7C1062.4,-39.1 1000.7,-24.7 946,-22"/><path d="M944,-212C908.7,-233.5 884.3,-207.7 854,-236 817.7,-269.9 844.8,-300 818,-342 796.6,-375.6 783.2,-377.7 753.3,-404"/><path d="M751.3,-404C728.7,-423.7 706.9,-401 686.5,-423 634.6,-478.9 695.3,-529.1 650.5,-591 641.8,-603.1 628.5,-612.3 615.6,-619.1"/><polygon fill="#8a93a5" points="614.7,-616.8 609.5,-622.1 616.8,-621.2"/><path d="M1134.8,-72.1C1121.9,-100.4 1084.7,-176.5 1036.1,-226 968.3,-294.9 918.1,-272.6 854,-345 830,-372 844.7,-393.6 818,-418 813.7,-421.9 808.6,-425.3 803.3,-428.1"/><polygon fill="#8a93a5" points="802.6,-425.8 797.3,-431 804.7,-430.2"/><path d="M1075,-68.1C920.4,-85.7 539.6,-133 501.7,-176 460.1,-223.2 478.4,-395.3 465.7,-457 451.2,-527.5 425,-609 412.8,-645.1"/><polygon fill="#8a93a5" points="410.6,-644 410.7,-651.5 415.3,-645.6"/><path d="M1127.6,-72.1C1108.6,-89.4 1070.5,-123.5 1036.1,-150 997.6,-179.6 987.5,-186.7 946,-212"/><path d="M944,-212C870.2,-256.9 830.8,-135.7 753.3,-174"/><path d="M1133.1,-72.2C1120.2,-94.5 1091.2,-146.2 1072.1,-192 1052.2,-239.4 1066.7,-260.6 1036.1,-302 1020.8,-322.5 996.8,-338.8 977.4,-349.7"/><polygon fill="#8a93a5" points="976.3,-347.5 971.3,-353 978.6,-351.8"/><path d="M944,-212C908.7,-233.5 886,-209.7 854,-236 826,-258.9 845.7,-285.7 818,-309 795.1,-328.3 777.2,-309.9 753.3,-328"/><path d="M751.3,-328C726.8,-346.5 707.1,-329.2 686.5,-352 643.3,-400 693.9,-444.9 650.5,-493 646.2,-497.8 640.9,-501.7 635.2,-505"/><polygon fill="#8a93a5" points="634.2,-502.7 629.1,-508.1 636.4,-507.1"/><a href="../sourcefile/odepack_driver_common.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="854" y="-567.8" width="182" height="21.6"/><text x="945" y="-552.3">odepack_driver_common.f90</text></a><path d="M1132.4,-72C1118.2,-93.8 1087,-144.6 1072.1,-192 1036.4,-304.9 1085.6,-348.4 1036.1,-456 1020.1,-490.6 988.2,-522 966.9,-540.2"/><polygon fill="#8a93a5" points="965.4,-538.3 961.6,-544.7 968.5,-542.1"/><path d="M1130.2,-200.8C1113.4,-182.1 1076.5,-144.7 1036.1,-129 940.8,-91.9 657.8,-35.1 577.1,-98"/><path d="M1103.4,-223.2C1093,-227 1081.9,-231.6 1072.1,-237 1054.5,-246.5 1053.3,-253.8 1036.1,-264 915.1,-335 860.2,-313.2 753.3,-404"/><path d="M1131.8,-223C1118.7,-241.4 1092,-279.8 1072.1,-314 1054.3,-344.5 1064.1,-363.4 1036.1,-385 1003.6,-409.9 986.6,-398.9 946,-404"/><path d="M944,-404C897.1,-409.9 844.4,-421 806.3,-429.8"/><polygon fill="#8a93a5" points="806.2,-427.4 799.9,-431.4 807.3,-432.1"/><path d="M1116.1,-200.9C1046.5,-169.9 837.3,-88.9 686.5,-160 569.8,-215 564.6,-271.3 501.7,-384 450.9,-475 420.8,-597.6 410.4,-644.6"/><polygon fill="#8a93a5" points="408.1,-643.8 409,-651.2 412.9,-644.9"/><path d="M1082.1,-223.2C1043.6,-230.7 991.8,-240.9 946,-250"/><path d="M944,-250C860.9,-266.5 836.1,-231.9 753.3,-250"/><path d="M751.3,-250C722,-256.3 708.1,-248.1 686.5,-269 649.6,-304.8 686.7,-342.4 650.5,-379 646.7,-382.9 642.1,-386.2 637.3,-389"/><polygon fill="#8a93a5" points="636.4,-386.7 631.3,-392 638.7,-391"/><path d="M1092.5,-223.3C1084.9,-226.7 1077.8,-231.2 1072.1,-237 1038.1,-271.6 1071.5,-306.8 1036.1,-340 1029.2,-346.4 1020.8,-351.2 1012,-354.8"/><polygon fill="#8a93a5" points="1011.3,-352.4 1005.5,-357.1 1012.9,-357"/><path d="M944,-250C904.3,-257.8 889.1,-243.7 854,-264 831.9,-276.8 839.3,-294.7 818,-309 793.1,-325.7 777.2,-309.9 753.3,-328"/><path d="M1136.4,-223C1125.6,-258.7 1088.7,-373 1036.1,-456 1015.3,-488.7 983.9,-521.2 964.2,-540.2"/><polygon fill="#8a93a5" points="962.7,-538.2 959.3,-544.8 966.1,-541.8"/><path d="M1296.5,-87.9C1267.7,-68.3 1203.3,-28.8 1141.7,-22"/><path d="M1306.4,-110.2C1292.6,-138.1 1253.9,-212.1 1209.3,-265 1143.1,-343.5 1117.8,-355.7 1036.1,-418 959.2,-476.6 912.7,-460.2 854,-537 822.5,-578.2 847.4,-605.2 818,-648 779,-704.7 642.3,-865.4 577.1,-843"/><path d="M575.1,-843C495.8,-812.7 438,-721.5 416,-682.3"/><polygon fill="#8a93a5" points="418.4,-681.4 412.9,-676.5 414.1,-683.8"/><path d="M1295,-110.2C1264.5,-130.4 1200.4,-173 1165.6,-196.1"/><polygon fill="#8a93a5" points="1164.3,-194 1159.8,-199.9 1167,-198.1"/><path d="M1136.6,-759.8C1127.2,-790.3 1096.2,-876.8 1036.1,-914 796.9,-1061.9 659.9,-854.3 406.4,-976"/><path d="M751.3,-900C723.8,-886.3 709,-896.9 686.5,-876 651.6,-843.3 601.4,-704.6 583.7,-653.2"/><polygon fill="#8a93a5" points="586,-652.5 581.4,-646.6 581.4,-654.1"/><path d="M1071.6,-743.7C1006.1,-734.9 908.9,-711.3 854,-648 800.6,-586.3 870.6,-530.4 818,-468 814.8,-464.2 811,-461 806.8,-458.2"/><polygon fill="#8a93a5" points="808.1,-456.2 800.8,-454.8 805.7,-460.4"/><path d="M751.3,-900C714.9,-881.8 615.6,-856.2 577.1,-843"/><path d="M1133.9,-760.1C1120.2,-784.9 1083.9,-845.1 1036.1,-876 1001.3,-898.4 986.8,-892.4 946,-900"/><path d="M944,-900C903.3,-907.6 886.2,-902 854,-876 726.7,-773.1 747.7,-699.8 686.5,-548 665.9,-496.7 688.9,-468.7 650.5,-429 646.7,-425 642.2,-421.7 637.4,-418.8"/><polygon fill="#8a93a5" points="638.8,-416.8 631.4,-415.8 636.5,-421.2"/><path d="M1119.5,-737.8C1103.8,-727.9 1082.9,-712 1072.1,-692 1007.9,-573 1124.1,-492.5 1036.1,-390 1029.6,-382.5 1021.2,-377.1 1012,-373.3"/><polygon fill="#8a93a5" points="1013,-371.1 1005.6,-371 1011.3,-375.7"/><path d="M944,-900C860.7,-915.5 829.1,-937.8 753.3,-900"/><path d="M751.3,-900C723.8,-886.3 705.7,-899.9 686.5,-876 613,-784.3 696.3,-722.2 650.5,-614 637.7,-583.6 612.4,-554.6 595.1,-537"/><polygon fill="#8a93a5" points="596.9,-535.4 590.2,-532.2 593.5,-538.8"/><path d="M1122.7,-737.7C1107.9,-727.2 1086.6,-710.4 1072.1,-692 1049.9,-663.9 1059.4,-647.1 1036.1,-620 1019,-600.2 994.5,-583.6 975.3,-572.4"/><polygon fill="#8a93a5" points="976.6,-570.3 969.3,-568.9 974.2,-574.5"/><path d="M1124.1,-605.1C1104.6,-618.2 1069.7,-639.4 1036.1,-648 869.9,-690 821.9,-652.6 650.5,-654 584.4,-654.5 567.3,-662.9 501.7,-654 485.3,-651.7 482.1,-646.9 465.7,-644 365.4,-626 335.9,-599.9 237.1,-625"/><path d="M944,-634C859.3,-630.3 835.8,-614.5 753.3,-634"/><path d="M1135.3,-582.7C1117.7,-540 1048.6,-391 946,-404"/><path d="M1123.3,-605.1C1108.5,-615.8 1086.8,-633.1 1072.1,-652 1050.1,-680.2 1063.9,-701.5 1036.1,-724 954.2,-790.2 677,-876.5 577.1,-843"/><path d="M1123.2,-582.8C1103.4,-569.8 1068.7,-548.8 1036.1,-537 915.7,-493.4 879.8,-501.6 753.3,-482"/><path d="M1134.2,-582.9C1113.5,-540.9 1040.3,-393.4 1036.1,-390 1029.1,-384.2 1020.8,-379.8 1012.2,-376.4"/><polygon fill="#8a93a5" points="1013.1,-374.1 1005.7,-374 1011.4,-378.7"/><path d="M1108.9,-605.2C1071,-617.9 1004.5,-636.5 946,-634"/><path d="M944,-634C903.6,-632.2 886.5,-644.2 854,-620 824.1,-597.6 845.6,-569.2 818,-544 795.4,-523.2 783.9,-521.4 753.3,-520"/><path d="M1080.8,-582.7C1059.5,-578.6 1035.3,-574 1013.3,-569.8"/><polygon fill="#8a93a5" points="1013.8,-567.4 1006.5,-568.5 1012.9,-572.2"/><path d="M1300.1,-1176.1C1256.9,-1215.8 1101.7,-1348.4 946,-1356"/><path d="M944,-1356C746.3,-1373 688.1,-1362.2 501.7,-1294 456.4,-1277.4 451.2,-1259.8 406.4,-1242"/><path d="M1246.1,-1175.7C1233.9,-1177.3 1221.3,-1178.9 1209.3,-1180 1139.3,-1186.4 629.1,-1251.3 577.1,-1204"/><path d="M575.1,-1204C530,-1161.2 525.2,-1142.5 501.7,-1085 470.7,-1009.1 423.1,-755.7 409.9,-683.4"/><polygon fill="#8a93a5" points="412.3,-683.1 408.7,-676.6 407.5,-683.9"/><path d="M1307.3,-1153.8C1284.1,-1097.1 1178.9,-839.8 1149.4,-767.8"/><polygon fill="#8a93a5" points="1151.7,-766.9 1146.8,-761.3 1147.2,-768.7"/><path d="M1285.9,-624.3C1271.7,-631.8 1255.1,-643 1245.3,-658 1196.9,-732.1 1260.1,-781.4 1209.3,-854 1158.1,-927.2 1114.1,-912.4 1036.1,-956 969,-993.4 479.9,-1264.4 406.4,-1242"/><path d="M404.4,-1242C315.4,-1208.9 315.5,-1162.6 237.1,-1109"/><path d="M944,-442C896.9,-453.8 889.3,-470.6 854,-504 800.9,-554.2 824.4,-617.2 753.3,-634"/><path d="M751.3,-634C718.1,-641.8 680.3,-642.7 648.4,-641.3"/><polygon fill="#8a93a5" points="648.6,-638.8 641.5,-640.9 648.4,-643.7"/><path d="M1305.1,-602C1284.8,-570.5 1221.3,-479.4 1141.7,-442"/><path d="M1139.7,-442C1100,-423.3 989.6,-398.5 946,-404"/><path d="M1287.6,-624.2C1273.5,-631.9 1256.3,-643.4 1245.3,-658 1214.2,-699.4 1238.4,-726 1209.3,-769 1131.5,-884.2 1085.1,-938 946,-938 946,-938 946,-938 751.3,-938 634.7,-938 589.9,-933.2 501.7,-857 446.3,-809 419.8,-721.2 410.5,-682.8"/><polygon fill="#8a93a5" points="413,-682.7 409,-676.5 408.2,-683.8"/><path d="M1139.7,-442C1061.8,-405.4 1029.5,-421 946,-442"/><path d="M944,-442C860,-463.1 838.2,-499.3 753.3,-482"/><path d="M751.3,-482C721.9,-476 712.5,-477.9 686.5,-463 667.5,-452 669.4,-440.3 650.5,-429 643.5,-424.7 635.7,-421.1 627.9,-418"/><polygon fill="#8a93a5" points="628.9,-415.8 621.5,-415.7 627.2,-420.4"/><path d="M1309.1,-601.7C1300.4,-569.2 1270.7,-474.6 1209.3,-428 1152.4,-384.7 1070,-370.6 1012.6,-366.3"/><polygon fill="#8a93a5" points="1013,-363.9 1005.9,-365.8 1012.7,-368.7"/><path d="M944,-442C855.2,-464.3 844.8,-524.2 753.3,-520"/><path d="M751.3,-520C721.3,-518.6 688.4,-518.3 659.4,-518.4"/><polygon fill="#8a93a5" points="659.4,-515.9 652.4,-518.4 659.4,-520.8"/><path d="M1247.6,-605.8C1236.1,-604.5 1224.1,-603.2 1212.5,-601.9"/><polygon fill="#8a93a5" points="1212.9,-599.4 1205.7,-601.1 1212.4,-604.3"/><path d="M1301.3,-873C1227.2,-948.3 780.4,-1380.9 406.4,-1242"/><path d="M1292.5,-873.1C1248.5,-898 1136.8,-958.3 1036.1,-990 986.7,-1005.5 618.6,-1101.9 577.1,-1071"/><path d="M575.1,-1071C443.5,-971.4 413.9,-750.4 407.8,-683.5"/><polygon fill="#8a93a5" points="410.3,-683.4 407.2,-676.6 405.4,-683.8"/><path d="M1304.6,-851C1288.8,-827.4 1249.3,-770.7 1209.3,-729 1195,-714 1177,-699 1163.2,-688.1"/><polygon fill="#8a93a5" points="1165,-686.4 1157.9,-684.1 1162,-690.3"/><path d="M751.3,-862C589.8,-862 550.4,-903 406.4,-976"/><path d="M404.4,-976C318.8,-1017.1 315.5,-1162.6 237.1,-1109"/><path d="M235.1,-1109C85.8,-1006.8 67.1,-754.5 64.9,-683.1"/><polygon fill="#8a93a5" points="67.3,-683.4 64.7,-676.5 62.4,-683.5"/><path d="M1121.5,-683.2C1106.3,-693.4 1085.1,-709.8 1072.1,-729 1043.5,-771.2 1073.2,-803 1036.1,-838 1005.9,-866.4 986.3,-852.1 946,-862"/><path d="M944,-862C865.5,-881.3 658.9,-706.3 595.8,-650.6"/><polygon fill="#8a93a5" points="597.4,-648.8 590.6,-646 594.2,-652.5"/><path d="M1088.2,-660.7C1015.3,-643.8 887.3,-610.3 854,-577 818,-540.9 853.2,-504.9 818,-468 814.4,-464.1 810.1,-460.9 805.4,-458.1"/><polygon fill="#8a93a5" points="806.6,-456 799.3,-454.9 804.3,-460.3"/><path d="M944,-862C862.4,-884.7 838.1,-862 753.3,-862"/><path d="M751.3,-862C673.4,-862 650.9,-867.8 577.1,-843"/><path d="M1071.9,-673.9C998.7,-674.6 888.1,-671.6 854,-648 823.3,-626.7 843.4,-599.4 818,-572 772.3,-522.3 733.5,-544.4 686.5,-496 663,-471.7 676.3,-450.8 650.5,-429 645.7,-424.9 640.2,-421.4 634.3,-418.5"/><polygon fill="#8a93a5" points="635.6,-416.4 628.2,-415.8 633.6,-420.9"/><path d="M1120.4,-660.8C1104.7,-650.6 1083.4,-634.2 1072.1,-614 1022.8,-526 1103.3,-465.1 1036.1,-390 1029.6,-382.7 1021.1,-377.5 1012.1,-373.7"/><polygon fill="#8a93a5" points="1013.2,-371.5 1005.7,-371.4 1011.5,-376.1"/><path d="M1110.9,-683.1C1056.3,-702.3 936.2,-734.8 854,-686 825.3,-668.9 843.3,-641.8 818,-620 770.9,-579.4 743.9,-596 686.5,-572 659,-560.4 628.2,-545.6 606.4,-534.8"/><polygon fill="#8a93a5" points="607.8,-532.7 600.4,-531.8 605.6,-537.1"/><path d="M1126.4,-660.7C1112.7,-649.1 1090.8,-630.3 1072.1,-614 1055.9,-599.9 1054.9,-592.2 1036.1,-582 1027.9,-577.5 1018.9,-573.8 1009.8,-570.7"/><polygon fill="#8a93a5" points="1010.7,-568.5 1003.3,-568.7 1009.2,-573.1"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<pre class="source"><code><a class="ln" id="ln-1" href="#ln-1"></a><span class="d">!&gt; The ODEPACK library with its original calling sequences.</span>
+<a class="ln" id="ln-2" href="#ln-2"></a><span class="d">!!</span>
+<a class="ln" id="ln-3" href="#ln-3"></a><span class="d">!! The drivers (DLSODE, ..., DLSODKR), DINTDY and the DSRC* routines here work</span>
+<a class="ln" id="ln-4" href="#ln-4"></a><span class="d">!! on one built-in solver, as the original code did with its COMMON blocks:</span>
+<a class="ln" id="ln-5" href="#ln-5"></a><span class="d">!! one integration at a time (use DSRC* to switch between problems).</span>
+<a class="ln" id="ln-6" href="#ln-6"></a><span class="d">!! For several independent integrations, use type odepack_solver, which has</span>
+<a class="ln" id="ln-7" href="#ln-7"></a><span class="d">!! the same drivers as type-bound procedures (call s%dlsode(...)).</span>
+<a class="ln" id="ln-8" href="#ln-8"></a><span class="k">module</span> odepack_legacy
+<a class="ln" id="ln-9" href="#ln-9"></a><span class="k">use</span> odepack_kinds, <span class="k">only</span>: wp
+<a class="ln" id="ln-10" href="#ln-10"></a><span class="k">use</span> odepack_callbacks, <span class="k">only</span>: ode_f, ode_jac, lsodes_jac, ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, &amp;
+<a class="ln" id="ln-11" href="#ln-11"></a>                             lsoibt_jac, lsodis_adda, lsodis_jac, ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
+<a class="ln" id="ln-12" href="#ln-12"></a><span class="k">use</span> odepack_linalg, <span class="k">only</span>: daxpy, dcopy, dgefa, dgesl, dscal
+<a class="ln" id="ln-13" href="#ln-13"></a><span class="k">use</span> odepack_sparse, <span class="k">only</span>: adjlr, cdrv, cntnzu, jgroup, odrv
+<a class="ln" id="ln-14" href="#ln-14"></a><span class="k">use</span> odepack_state, <span class="k">only</span>: odepack_class, state_dsrcom =&gt; dsrcom, state_dsrcma =&gt; dsrcma, state_dsrcar =&gt; dsrcar, &amp;
+<a class="ln" id="ln-15" href="#ln-15"></a>                         state_dsrcms =&gt; dsrcms, state_dsrcpk =&gt; dsrcpk, state_dsrckr =&gt; dsrckr
+<a class="ln" id="ln-16" href="#ln-16"></a><span class="k">use</span> odepack_norms, <span class="k">only</span>: dewset, dmnorm, dvnorm
+<a class="ln" id="ln-17" href="#ln-17"></a><span class="k">use</span> odepack_core, <span class="k">only</span>: core_dintdy =&gt; dintdy, daigbt, dainvg, dcfode, dlhin
+<a class="ln" id="ln-18" href="#ln-18"></a><span class="k">use</span> odepack_drivers, <span class="k">only</span>: odepack_solver
+<a class="ln" id="ln-19" href="#ln-19"></a><span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-20" href="#ln-20"></a><span class="k">private</span>
+<a class="ln" id="ln-21" href="#ln-21"></a>
+<a class="ln" id="ln-22" href="#ln-22"></a><span class="k">public</span> :: odepack_class, odepack_solver
+<a class="ln" id="ln-23" href="#ln-23"></a><span class="d">!&gt; the interfaces of the user routines (F, JAC, RES, ADDA, G, PSOL)</span>
+<a class="ln" id="ln-24" href="#ln-24"></a><span class="k">public</span> :: ode_f, ode_jac, lsodes_jac, ode_res, lsodi_adda, lsodi_jac, lsoibt_adda, lsoibt_jac, &amp;
+<a class="ln" id="ln-25" href="#ln-25"></a>          lsodis_adda, lsodis_jac, ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
+<a class="ln" id="ln-26" href="#ln-26"></a><span class="k">public</span> :: dlsode
+<a class="ln" id="ln-27" href="#ln-27"></a><span class="k">public</span> :: dlsoda
+<a class="ln" id="ln-28" href="#ln-28"></a><span class="k">public</span> :: dlsodar
+<a class="ln" id="ln-29" href="#ln-29"></a><span class="k">public</span> :: dlsodes
+<a class="ln" id="ln-30" href="#ln-30"></a><span class="k">public</span> :: dlsodi
+<a class="ln" id="ln-31" href="#ln-31"></a><span class="k">public</span> :: dlsoibt
+<a class="ln" id="ln-32" href="#ln-32"></a><span class="k">public</span> :: dlsodis
+<a class="ln" id="ln-33" href="#ln-33"></a><span class="k">public</span> :: dlsodpk
+<a class="ln" id="ln-34" href="#ln-34"></a><span class="k">public</span> :: dlsodkr
+<a class="ln" id="ln-35" href="#ln-35"></a><span class="k">public</span> :: dintdy
+<a class="ln" id="ln-36" href="#ln-36"></a><span class="k">public</span> :: dsrcom
+<a class="ln" id="ln-37" href="#ln-37"></a><span class="k">public</span> :: dsrcma
+<a class="ln" id="ln-38" href="#ln-38"></a><span class="k">public</span> :: dsrcar
+<a class="ln" id="ln-39" href="#ln-39"></a><span class="k">public</span> :: dsrcms
+<a class="ln" id="ln-40" href="#ln-40"></a><span class="k">public</span> :: dsrcpk
+<a class="ln" id="ln-41" href="#ln-41"></a><span class="k">public</span> :: dsrckr
+<a class="ln" id="ln-42" href="#ln-42"></a><span class="k">public</span> :: sparse_iwork
+<a class="ln" id="ln-43" href="#ln-43"></a><span class="k">public</span> :: dewset
+<a class="ln" id="ln-44" href="#ln-44"></a><span class="k">public</span> :: dvnorm
+<a class="ln" id="ln-45" href="#ln-45"></a><span class="k">public</span> :: dmnorm
+<a class="ln" id="ln-46" href="#ln-46"></a><span class="k">public</span> :: adjlr
+<a class="ln" id="ln-47" href="#ln-47"></a><span class="k">public</span> :: cdrv
+<a class="ln" id="ln-48" href="#ln-48"></a><span class="k">public</span> :: cntnzu
+<a class="ln" id="ln-49" href="#ln-49"></a><span class="k">public</span> :: daigbt
+<a class="ln" id="ln-50" href="#ln-50"></a><span class="k">public</span> :: dainvg
+<a class="ln" id="ln-51" href="#ln-51"></a><span class="k">public</span> :: dcfode
+<a class="ln" id="ln-52" href="#ln-52"></a><span class="k">public</span> :: dlhin
+<a class="ln" id="ln-53" href="#ln-53"></a><span class="k">public</span> :: jgroup
+<a class="ln" id="ln-54" href="#ln-54"></a><span class="k">public</span> :: odrv
+<a class="ln" id="ln-55" href="#ln-55"></a><span class="k">public</span> :: daxpy
+<a class="ln" id="ln-56" href="#ln-56"></a><span class="k">public</span> :: xsetun
+<a class="ln" id="ln-57" href="#ln-57"></a><span class="k">public</span> :: xsetf
+<a class="ln" id="ln-58" href="#ln-58"></a><span class="k">public</span> :: dscal
+<a class="ln" id="ln-59" href="#ln-59"></a><span class="k">public</span> :: dcopy
+<a class="ln" id="ln-60" href="#ln-60"></a><span class="k">public</span> :: xerrwd
+<a class="ln" id="ln-61" href="#ln-61"></a><span class="k">public</span> :: dgefa
+<a class="ln" id="ln-62" href="#ln-62"></a><span class="k">public</span> :: dgesl
+<a class="ln" id="ln-63" href="#ln-63"></a>
+<a class="ln" id="ln-64" href="#ln-64"></a><span class="d">!&gt; the solver used by the routines with the original calling sequences</span>
+<a class="ln" id="ln-65" href="#ln-65"></a><span class="k">type</span>(odepack_solver), <span class="k">save</span> :: legacy
+<a class="ln" id="ln-66" href="#ln-66"></a>
+<a class="ln" id="ln-67" href="#ln-67"></a><span class="k">contains</span>
+<a class="ln" id="ln-68" href="#ln-68"></a>
+<a class="ln" id="ln-69" href="#ln-69"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-70" href="#ln-70"></a><span class="d">!&gt; DLSODE with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-71" href="#ln-71"></a><span class="k">subroutine</span> dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
+<a class="ln" id="ln-72" href="#ln-72"></a>    <span class="k">procedure</span>(ode_f)   :: f   <span class="d">!! the subroutine for the right-hand side: ydot(i) = f_i(t, y)</span>
+<a class="ln" id="ln-73" href="#ln-73"></a>    <span class="k">procedure</span>(ode_jac) :: jac <span class="d">!! the subroutine for the Jacobian df/dy, full or banded</span>
+<a class="ln" id="ln-74" href="#ln-74"></a>                              <span class="d">!! (MF = 21 or 24; otherwise a dummy)</span>
+<a class="ln" id="ln-75" href="#ln-75"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol                 <span class="d">!! the kind of tolerances: 1 or 2 according as ATOL is a</span>
+<a class="ln" id="ln-76" href="#ln-76"></a>                                                <span class="d">!! scalar or an array (RTOL a scalar); 3 or 4 with RTOL an</span>
+<a class="ln" id="ln-77" href="#ln-77"></a>                                                <span class="d">!! array</span>
+<a class="ln" id="ln-78" href="#ln-78"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask                <span class="d">!! the task: 1 for normal computation of output values of y at</span>
+<a class="ln" id="ln-79" href="#ln-79"></a>                                                <span class="d">!! t = TOUT; 2 to 5 for the others (see the driver)</span>
+<a class="ln" id="ln-80" href="#ln-80"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate            <span class="d">!! the state of the calculation: on input, 1 on the first</span>
+<a class="ln" id="ln-81" href="#ln-81"></a>                                                <span class="d">!! call, 2 or 3 to continue (3 if inputs were changed); on</span>
+<a class="ln" id="ln-82" href="#ln-82"></a>                                                <span class="d">!! output, 2 on success, or a negative value for an error</span>
+<a class="ln" id="ln-83" href="#ln-83"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt                 <span class="d">!! whether optional inputs are used: 0 (none) or 1 (in RWORK</span>
+<a class="ln" id="ln-84" href="#ln-84"></a>                                                <span class="d">!! and IWORK)</span>
+<a class="ln" id="ln-85" href="#ln-85"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw    <span class="d">!! the declared length of RWORK</span>
+<a class="ln" id="ln-86" href="#ln-86"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw    <span class="d">!! the declared length of IWORK</span>
+<a class="ln" id="ln-87" href="#ln-87"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf     <span class="d">!! the method flag, 10*METH + MITER (10 to 15, 20 to 25)</span>
+<a class="ln" id="ln-88" href="#ln-88"></a>    <span class="k">integer</span>             :: neq(*) <span class="d">!! the number of equations, in the first element; it may be an array,</span>
+<a class="ln" id="ln-89" href="#ln-89"></a>                                  <span class="d">!! passed on to the user routines</span>
+<a class="ln" id="ln-90" href="#ln-90"></a>    <span class="k">integer</span> :: iwork(liw)                       <span class="d">!! the integer work array (optional inputs; optional outputs</span>
+<a class="ln" id="ln-91" href="#ln-91"></a>                                                <span class="d">!! on return)</span>
+<a class="ln" id="ln-92" href="#ln-92"></a>    <span class="k">real</span>(wp) :: y(*)                            <span class="d">!! on input (ISTATE = 1), y at t = T; on output, y at the new</span>
+<a class="ln" id="ln-93" href="#ln-93"></a>                                                <span class="d">!! t (array of length NEQ)</span>
+<a class="ln" id="ln-94" href="#ln-94"></a>    <span class="k">real</span>(wp) :: t                               <span class="d">!! the independent variable; on return, the current value of t</span>
+<a class="ln" id="ln-95" href="#ln-95"></a>                                                <span class="d">!! (normally TOUT)</span>
+<a class="ln" id="ln-96" href="#ln-96"></a>    <span class="k">real</span>(wp) :: rwork(lrw)                      <span class="d">!! the real work array (optional inputs; optional outputs on</span>
+<a class="ln" id="ln-97" href="#ln-97"></a>                                                <span class="d">!! return)</span>
+<a class="ln" id="ln-98" href="#ln-98"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout    <span class="d">!! the next point where output is desired (.NE. T)</span>
+<a class="ln" id="ln-99" href="#ln-99"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*) <span class="d">!! the relative tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-100" href="#ln-100"></a>                                    <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-101" href="#ln-101"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)             <span class="d">!! the absolute tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-102" href="#ln-102"></a>                                                <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-103" href="#ln-103"></a>    <span class="k">call</span> legacy%dlsode(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
+<a class="ln" id="ln-104" href="#ln-104"></a><span class="k">end</span> <span class="k">subroutine</span> dlsode
+<a class="ln" id="ln-105" href="#ln-105"></a>
+<a class="ln" id="ln-106" href="#ln-106"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-107" href="#ln-107"></a><span class="d">!&gt; DLSODA with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-108" href="#ln-108"></a><span class="k">subroutine</span> dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
+<a class="ln" id="ln-109" href="#ln-109"></a>    <span class="k">procedure</span>(ode_f)   :: f   <span class="d">!! the subroutine for the right-hand side: ydot(i) = f_i(t, y)</span>
+<a class="ln" id="ln-110" href="#ln-110"></a>    <span class="k">procedure</span>(ode_jac) :: jac <span class="d">!! the subroutine for the Jacobian df/dy, full or banded</span>
+<a class="ln" id="ln-111" href="#ln-111"></a>                              <span class="d">!! (JT = 1 or 4; otherwise a dummy)</span>
+<a class="ln" id="ln-112" href="#ln-112"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol                 <span class="d">!! the kind of tolerances: 1 or 2 according as ATOL is a</span>
+<a class="ln" id="ln-113" href="#ln-113"></a>                                                <span class="d">!! scalar or an array (RTOL a scalar); 3 or 4 with RTOL an</span>
+<a class="ln" id="ln-114" href="#ln-114"></a>                                                <span class="d">!! array</span>
+<a class="ln" id="ln-115" href="#ln-115"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask                <span class="d">!! the task: 1 for normal computation of output values of y at</span>
+<a class="ln" id="ln-116" href="#ln-116"></a>                                                <span class="d">!! t = TOUT; 2 to 5 for the others (see the driver)</span>
+<a class="ln" id="ln-117" href="#ln-117"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate            <span class="d">!! the state of the calculation: on input, 1 on the first</span>
+<a class="ln" id="ln-118" href="#ln-118"></a>                                                <span class="d">!! call, 2 or 3 to continue (3 if inputs were changed); on</span>
+<a class="ln" id="ln-119" href="#ln-119"></a>                                                <span class="d">!! output, 2 on success, or a negative value for an error</span>
+<a class="ln" id="ln-120" href="#ln-120"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt                 <span class="d">!! whether optional inputs are used: 0 (none) or 1 (in RWORK</span>
+<a class="ln" id="ln-121" href="#ln-121"></a>                                                <span class="d">!! and IWORK)</span>
+<a class="ln" id="ln-122" href="#ln-122"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw <span class="d">!! the declared length of RWORK</span>
+<a class="ln" id="ln-123" href="#ln-123"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw <span class="d">!! the declared length of IWORK</span>
+<a class="ln" id="ln-124" href="#ln-124"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: jt  <span class="d">!! the Jacobian type: 1 (user-supplied full), 2 (internal</span>
+<a class="ln" id="ln-125" href="#ln-125"></a>                               <span class="d">!! full), 4 (user-supplied banded) or 5 (internal banded)</span>
+<a class="ln" id="ln-126" href="#ln-126"></a>    <span class="k">integer</span> :: neq(*)                           <span class="d">!! the number of equations, in the first element; it may be an array,</span>
+<a class="ln" id="ln-127" href="#ln-127"></a>                                                <span class="d">!! passed on to the user routines</span>
+<a class="ln" id="ln-128" href="#ln-128"></a>    <span class="k">integer</span> :: iwork(liw)                       <span class="d">!! the integer work array (optional inputs; optional outputs</span>
+<a class="ln" id="ln-129" href="#ln-129"></a>                                                <span class="d">!! on return)</span>
+<a class="ln" id="ln-130" href="#ln-130"></a>    <span class="k">real</span>(wp) :: y(*)                            <span class="d">!! on input (ISTATE = 1), y at t = T; on output, y at the new</span>
+<a class="ln" id="ln-131" href="#ln-131"></a>                                                <span class="d">!! t (array of length NEQ)</span>
+<a class="ln" id="ln-132" href="#ln-132"></a>    <span class="k">real</span>(wp) :: t                               <span class="d">!! the independent variable; on return, the current value of t</span>
+<a class="ln" id="ln-133" href="#ln-133"></a>                                                <span class="d">!! (normally TOUT)</span>
+<a class="ln" id="ln-134" href="#ln-134"></a>    <span class="k">real</span>(wp) :: rwork(lrw)                      <span class="d">!! the real work array (optional inputs; optional outputs on</span>
+<a class="ln" id="ln-135" href="#ln-135"></a>                                                <span class="d">!! return)</span>
+<a class="ln" id="ln-136" href="#ln-136"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout    <span class="d">!! the next point where output is desired (.NE. T)</span>
+<a class="ln" id="ln-137" href="#ln-137"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*) <span class="d">!! the relative tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-138" href="#ln-138"></a>                                    <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-139" href="#ln-139"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)             <span class="d">!! the absolute tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-140" href="#ln-140"></a>                                                <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-141" href="#ln-141"></a>    <span class="k">call</span> legacy%dlsoda(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt)
+<a class="ln" id="ln-142" href="#ln-142"></a><span class="k">end</span> <span class="k">subroutine</span> dlsoda
+<a class="ln" id="ln-143" href="#ln-143"></a>
+<a class="ln" id="ln-144" href="#ln-144"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-145" href="#ln-145"></a><span class="d">!&gt; DLSODAR with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-146" href="#ln-146"></a><span class="k">subroutine</span> dlsodar(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt,g,ng,jroot)
+<a class="ln" id="ln-147" href="#ln-147"></a>    <span class="k">procedure</span>(ode_f)   :: f   <span class="d">!! the subroutine for the right-hand side: ydot(i) = f_i(t, y)</span>
+<a class="ln" id="ln-148" href="#ln-148"></a>    <span class="k">procedure</span>(ode_jac) :: jac <span class="d">!! the subroutine for the Jacobian df/dy, full or banded</span>
+<a class="ln" id="ln-149" href="#ln-149"></a>                              <span class="d">!! (JT = 1 or 4; otherwise a dummy)</span>
+<a class="ln" id="ln-150" href="#ln-150"></a>    <span class="k">procedure</span>(ode_g) :: g                       <span class="d">!! the subroutine for the constraint functions g(t,y), whose</span>
+<a class="ln" id="ln-151" href="#ln-151"></a>                                                <span class="d">!! roots are found</span>
+<a class="ln" id="ln-152" href="#ln-152"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol                 <span class="d">!! the kind of tolerances: 1 or 2 according as ATOL is a</span>
+<a class="ln" id="ln-153" href="#ln-153"></a>                                                <span class="d">!! scalar or an array (RTOL a scalar); 3 or 4 with RTOL an</span>
+<a class="ln" id="ln-154" href="#ln-154"></a>                                                <span class="d">!! array</span>
+<a class="ln" id="ln-155" href="#ln-155"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask                <span class="d">!! the task: 1 for normal computation of output values of y at</span>
+<a class="ln" id="ln-156" href="#ln-156"></a>                                                <span class="d">!! t = TOUT; 2 to 5 for the others (see the driver)</span>
+<a class="ln" id="ln-157" href="#ln-157"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate            <span class="d">!! the state of the calculation: on input, 1 on the first</span>
+<a class="ln" id="ln-158" href="#ln-158"></a>                                                <span class="d">!! call, 2 or 3 to continue (3 if inputs were changed); on</span>
+<a class="ln" id="ln-159" href="#ln-159"></a>                                                <span class="d">!! output, 2 on success, or a negative value for an error</span>
+<a class="ln" id="ln-160" href="#ln-160"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt                 <span class="d">!! whether optional inputs are used: 0 (none) or 1 (in RWORK</span>
+<a class="ln" id="ln-161" href="#ln-161"></a>                                                <span class="d">!! and IWORK)</span>
+<a class="ln" id="ln-162" href="#ln-162"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw <span class="d">!! the declared length of RWORK</span>
+<a class="ln" id="ln-163" href="#ln-163"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw <span class="d">!! the declared length of IWORK</span>
+<a class="ln" id="ln-164" href="#ln-164"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: jt  <span class="d">!! the Jacobian type: 1 (user-supplied full), 2 (internal</span>
+<a class="ln" id="ln-165" href="#ln-165"></a>                               <span class="d">!! full), 4 (user-supplied banded) or 5 (internal banded)</span>
+<a class="ln" id="ln-166" href="#ln-166"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: ng     <span class="d">!! the number of constraint functions g(i) (0 for none)</span>
+<a class="ln" id="ln-167" href="#ln-167"></a>    <span class="k">integer</span>             :: neq(*) <span class="d">!! the number of equations, in the first element; it may be an array,</span>
+<a class="ln" id="ln-168" href="#ln-168"></a>                                  <span class="d">!! passed on to the user routines</span>
+<a class="ln" id="ln-169" href="#ln-169"></a>    <span class="k">integer</span> :: iwork(liw)                       <span class="d">!! the integer work array (optional inputs; optional outputs</span>
+<a class="ln" id="ln-170" href="#ln-170"></a>                                                <span class="d">!! on return)</span>
+<a class="ln" id="ln-171" href="#ln-171"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: jroot(*)          <span class="d">!! on a return with ISTATE = 3, JROOT(i) = 1 if g(i) has a</span>
+<a class="ln" id="ln-172" href="#ln-172"></a>                                                <span class="d">!! root at T, and 0 otherwise</span>
+<a class="ln" id="ln-173" href="#ln-173"></a>    <span class="k">real</span>(wp) :: y(*)                            <span class="d">!! on input (ISTATE = 1), y at t = T; on output, y at the new</span>
+<a class="ln" id="ln-174" href="#ln-174"></a>                                                <span class="d">!! t (array of length NEQ)</span>
+<a class="ln" id="ln-175" href="#ln-175"></a>    <span class="k">real</span>(wp) :: t                               <span class="d">!! the independent variable; on return, the current value of t</span>
+<a class="ln" id="ln-176" href="#ln-176"></a>                                                <span class="d">!! (normally TOUT)</span>
+<a class="ln" id="ln-177" href="#ln-177"></a>    <span class="k">real</span>(wp) :: rwork(lrw)                      <span class="d">!! the real work array (optional inputs; optional outputs on</span>
+<a class="ln" id="ln-178" href="#ln-178"></a>                                                <span class="d">!! return)</span>
+<a class="ln" id="ln-179" href="#ln-179"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout    <span class="d">!! the next point where output is desired (.NE. T)</span>
+<a class="ln" id="ln-180" href="#ln-180"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*) <span class="d">!! the relative tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-181" href="#ln-181"></a>                                    <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-182" href="#ln-182"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)             <span class="d">!! the absolute tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-183" href="#ln-183"></a>                                                <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-184" href="#ln-184"></a>    <span class="k">call</span> legacy%dlsodar(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,jt,g,ng,jroot)
+<a class="ln" id="ln-185" href="#ln-185"></a><span class="k">end</span> <span class="k">subroutine</span> dlsodar
+<a class="ln" id="ln-186" href="#ln-186"></a>
+<a class="ln" id="ln-187" href="#ln-187"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-188" href="#ln-188"></a><span class="d">!&gt; DLSODES with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-189" href="#ln-189"></a><span class="k">subroutine</span> dlsodes(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
+<a class="ln" id="ln-190" href="#ln-190"></a>    <span class="k">procedure</span>(ode_f)      :: f   <span class="d">!! the subroutine for the right-hand side: ydot(i) = f_i(t, y)</span>
+<a class="ln" id="ln-191" href="#ln-191"></a>    <span class="k">procedure</span>(lsodes_jac) :: jac <span class="d">!! the subroutine for column J of the Jacobian df/dy</span>
+<a class="ln" id="ln-192" href="#ln-192"></a>                                 <span class="d">!! (MITER = 1; otherwise a dummy)</span>
+<a class="ln" id="ln-193" href="#ln-193"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol                 <span class="d">!! the kind of tolerances: 1 or 2 according as ATOL is a</span>
+<a class="ln" id="ln-194" href="#ln-194"></a>                                                <span class="d">!! scalar or an array (RTOL a scalar); 3 or 4 with RTOL an</span>
+<a class="ln" id="ln-195" href="#ln-195"></a>                                                <span class="d">!! array</span>
+<a class="ln" id="ln-196" href="#ln-196"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask                <span class="d">!! the task: 1 for normal computation of output values of y at</span>
+<a class="ln" id="ln-197" href="#ln-197"></a>                                                <span class="d">!! t = TOUT; 2 to 5 for the others (see the driver)</span>
+<a class="ln" id="ln-198" href="#ln-198"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate            <span class="d">!! the state of the calculation: on input, 1 on the first</span>
+<a class="ln" id="ln-199" href="#ln-199"></a>                                                <span class="d">!! call, 2 or 3 to continue (3 if inputs were changed); on</span>
+<a class="ln" id="ln-200" href="#ln-200"></a>                                                <span class="d">!! output, 2 on success, or a negative value for an error</span>
+<a class="ln" id="ln-201" href="#ln-201"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt                 <span class="d">!! whether optional inputs are used: 0 (none) or 1 (in RWORK</span>
+<a class="ln" id="ln-202" href="#ln-202"></a>                                                <span class="d">!! and IWORK)</span>
+<a class="ln" id="ln-203" href="#ln-203"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw    <span class="d">!! the declared length of RWORK</span>
+<a class="ln" id="ln-204" href="#ln-204"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw    <span class="d">!! the declared length of IWORK</span>
+<a class="ln" id="ln-205" href="#ln-205"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf     <span class="d">!! the method flag, 100*MOSS + 10*METH + MITER</span>
+<a class="ln" id="ln-206" href="#ln-206"></a>    <span class="k">integer</span>             :: neq(*) <span class="d">!! the number of equations, in the first element; it may be an array,</span>
+<a class="ln" id="ln-207" href="#ln-207"></a>                                  <span class="d">!! passed on to the user routines</span>
+<a class="ln" id="ln-208" href="#ln-208"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: iwork(liw)        <span class="d">!! the integer work array (optional inputs, and IA and JA if</span>
+<a class="ln" id="ln-209" href="#ln-209"></a>                                                <span class="d">!! MOSS = 0; optional outputs on return)</span>
+<a class="ln" id="ln-210" href="#ln-210"></a>    <span class="k">real</span>(wp) :: y(*)                            <span class="d">!! on input (ISTATE = 1), y at t = T; on output, y at the new</span>
+<a class="ln" id="ln-211" href="#ln-211"></a>                                                <span class="d">!! t (array of length NEQ)</span>
+<a class="ln" id="ln-212" href="#ln-212"></a>    <span class="k">real</span>(wp) :: t                               <span class="d">!! the independent variable; on return, the current value of t</span>
+<a class="ln" id="ln-213" href="#ln-213"></a>                                                <span class="d">!! (normally TOUT)</span>
+<a class="ln" id="ln-214" href="#ln-214"></a>    <span class="k">real</span>(wp) :: rwork(lrw)                      <span class="d">!! the real work array (optional inputs; optional outputs on</span>
+<a class="ln" id="ln-215" href="#ln-215"></a>                                                <span class="d">!! return)</span>
+<a class="ln" id="ln-216" href="#ln-216"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout    <span class="d">!! the next point where output is desired (.NE. T)</span>
+<a class="ln" id="ln-217" href="#ln-217"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*) <span class="d">!! the relative tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-218" href="#ln-218"></a>                                    <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-219" href="#ln-219"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)             <span class="d">!! the absolute tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-220" href="#ln-220"></a>                                                <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-221" href="#ln-221"></a>    <span class="k">call</span> legacy%dlsodes(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,mf)
+<a class="ln" id="ln-222" href="#ln-222"></a><span class="k">end</span> <span class="k">subroutine</span> dlsodes
+<a class="ln" id="ln-223" href="#ln-223"></a>
+<a class="ln" id="ln-224" href="#ln-224"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-225" href="#ln-225"></a><span class="d">!&gt; DLSODI with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-226" href="#ln-226"></a><span class="k">subroutine</span> dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+<a class="ln" id="ln-227" href="#ln-227"></a>    <span class="k">procedure</span>(ode_res)    :: res  <span class="d">!! the subroutine for the residual r = g(t,y) - A(t,y)*s</span>
+<a class="ln" id="ln-228" href="#ln-228"></a>    <span class="k">procedure</span>(lsodi_adda) :: adda <span class="d">!! the subroutine that adds the matrix A(t,y) to a full or</span>
+<a class="ln" id="ln-229" href="#ln-229"></a>                                  <span class="d">!! banded matrix P</span>
+<a class="ln" id="ln-230" href="#ln-230"></a>    <span class="k">procedure</span>(lsodi_jac) :: jac                 <span class="d">!! the subroutine for dr/dy, full or banded (MITER = 1 or 4;</span>
+<a class="ln" id="ln-231" href="#ln-231"></a>                                                <span class="d">!! otherwise a dummy)</span>
+<a class="ln" id="ln-232" href="#ln-232"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol                 <span class="d">!! the kind of tolerances: 1 or 2 according as ATOL is a</span>
+<a class="ln" id="ln-233" href="#ln-233"></a>                                                <span class="d">!! scalar or an array (RTOL a scalar); 3 or 4 with RTOL an</span>
+<a class="ln" id="ln-234" href="#ln-234"></a>                                                <span class="d">!! array</span>
+<a class="ln" id="ln-235" href="#ln-235"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask                <span class="d">!! the task: 1 for normal computation of output values of y at</span>
+<a class="ln" id="ln-236" href="#ln-236"></a>                                                <span class="d">!! t = TOUT; 2 to 5 for the others (see the driver)</span>
+<a class="ln" id="ln-237" href="#ln-237"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate            <span class="d">!! the state of the calculation: on input, 0 or 1 on the first</span>
+<a class="ln" id="ln-238" href="#ln-238"></a>                                                <span class="d">!! call (0 if YDOTI is given), 2 or 3 to continue (3 if inputs</span>
+<a class="ln" id="ln-239" href="#ln-239"></a>                                                <span class="d">!! were changed); on output, 2 on success, or a negative value</span>
+<a class="ln" id="ln-240" href="#ln-240"></a>                                                <span class="d">!! for an error</span>
+<a class="ln" id="ln-241" href="#ln-241"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt                 <span class="d">!! whether optional inputs are used: 0 (none) or 1 (in RWORK</span>
+<a class="ln" id="ln-242" href="#ln-242"></a>                                                <span class="d">!! and IWORK)</span>
+<a class="ln" id="ln-243" href="#ln-243"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw <span class="d">!! the declared length of RWORK</span>
+<a class="ln" id="ln-244" href="#ln-244"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw <span class="d">!! the declared length of IWORK</span>
+<a class="ln" id="ln-245" href="#ln-245"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf  <span class="d">!! the method flag, 10*METH + MITER (METH = 1 or 2;</span>
+<a class="ln" id="ln-246" href="#ln-246"></a>                               <span class="d">!! MITER = 1, 2, 4 or 5)</span>
+<a class="ln" id="ln-247" href="#ln-247"></a>    <span class="k">integer</span> :: neq(*)                           <span class="d">!! the number of equations, in the first element; it may be an array,</span>
+<a class="ln" id="ln-248" href="#ln-248"></a>                                                <span class="d">!! passed on to the user routines</span>
+<a class="ln" id="ln-249" href="#ln-249"></a>    <span class="k">integer</span> :: iwork(liw)                       <span class="d">!! the integer work array (optional inputs; optional outputs</span>
+<a class="ln" id="ln-250" href="#ln-250"></a>                                                <span class="d">!! on return)</span>
+<a class="ln" id="ln-251" href="#ln-251"></a>    <span class="k">real</span>(wp) :: y(*)                            <span class="d">!! on input (ISTATE = 1), y at t = T; on output, y at the new</span>
+<a class="ln" id="ln-252" href="#ln-252"></a>                                                <span class="d">!! t (array of length NEQ)</span>
+<a class="ln" id="ln-253" href="#ln-253"></a>    <span class="k">real</span>(wp) :: ydoti(*)                        <span class="d">!! the initial value of dy/dt: an input if ISTATE = 0</span>
+<a class="ln" id="ln-254" href="#ln-254"></a>                                                <span class="d">!! (otherwise computed by the solver); may be used for other</span>
+<a class="ln" id="ln-255" href="#ln-255"></a>                                                <span class="d">!! purposes between calls</span>
+<a class="ln" id="ln-256" href="#ln-256"></a>    <span class="k">real</span>(wp) :: t                               <span class="d">!! the independent variable; on return, the current value of t</span>
+<a class="ln" id="ln-257" href="#ln-257"></a>                                                <span class="d">!! (normally TOUT)</span>
+<a class="ln" id="ln-258" href="#ln-258"></a>    <span class="k">real</span>(wp) :: rwork(lrw)                      <span class="d">!! the real work array (optional inputs; optional outputs on</span>
+<a class="ln" id="ln-259" href="#ln-259"></a>                                                <span class="d">!! return)</span>
+<a class="ln" id="ln-260" href="#ln-260"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout    <span class="d">!! the next point where output is desired (.NE. T)</span>
+<a class="ln" id="ln-261" href="#ln-261"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*) <span class="d">!! the relative tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-262" href="#ln-262"></a>                                    <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-263" href="#ln-263"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)             <span class="d">!! the absolute tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-264" href="#ln-264"></a>                                                <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-265" href="#ln-265"></a>    <span class="k">call</span> legacy%dlsodi(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+<a class="ln" id="ln-266" href="#ln-266"></a><span class="k">end</span> <span class="k">subroutine</span> dlsodi
+<a class="ln" id="ln-267" href="#ln-267"></a>
+<a class="ln" id="ln-268" href="#ln-268"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-269" href="#ln-269"></a><span class="d">!&gt; DLSOIBT with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-270" href="#ln-270"></a><span class="k">subroutine</span> dlsoibt(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+<a class="ln" id="ln-271" href="#ln-271"></a>    <span class="k">procedure</span>(ode_res)     :: res  <span class="d">!! the subroutine for the residual r = g(t,y) - A(t,y)*s</span>
+<a class="ln" id="ln-272" href="#ln-272"></a>    <span class="k">procedure</span>(lsoibt_adda) :: adda <span class="d">!! the subroutine that adds the blocks of A(t,y) to the block</span>
+<a class="ln" id="ln-273" href="#ln-273"></a>                                   <span class="d">!! tridiagonal matrix P</span>
+<a class="ln" id="ln-274" href="#ln-274"></a>    <span class="k">procedure</span>(lsoibt_jac) :: jac                <span class="d">!! the subroutine for the blocks of dr/dy (MITER = 1;</span>
+<a class="ln" id="ln-275" href="#ln-275"></a>                                                <span class="d">!! otherwise a dummy)</span>
+<a class="ln" id="ln-276" href="#ln-276"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol                 <span class="d">!! the kind of tolerances: 1 or 2 according as ATOL is a</span>
+<a class="ln" id="ln-277" href="#ln-277"></a>                                                <span class="d">!! scalar or an array (RTOL a scalar); 3 or 4 with RTOL an</span>
+<a class="ln" id="ln-278" href="#ln-278"></a>                                                <span class="d">!! array</span>
+<a class="ln" id="ln-279" href="#ln-279"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask                <span class="d">!! the task: 1 for normal computation of output values of y at</span>
+<a class="ln" id="ln-280" href="#ln-280"></a>                                                <span class="d">!! t = TOUT; 2 to 5 for the others (see the driver)</span>
+<a class="ln" id="ln-281" href="#ln-281"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate            <span class="d">!! the state of the calculation: on input, 0 or 1 on the first</span>
+<a class="ln" id="ln-282" href="#ln-282"></a>                                                <span class="d">!! call (0 if YDOTI is given), 2 or 3 to continue (3 if inputs</span>
+<a class="ln" id="ln-283" href="#ln-283"></a>                                                <span class="d">!! were changed); on output, 2 on success, or a negative value</span>
+<a class="ln" id="ln-284" href="#ln-284"></a>                                                <span class="d">!! for an error</span>
+<a class="ln" id="ln-285" href="#ln-285"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt                 <span class="d">!! whether optional inputs are used: 0 (none) or 1 (in RWORK</span>
+<a class="ln" id="ln-286" href="#ln-286"></a>                                                <span class="d">!! and IWORK)</span>
+<a class="ln" id="ln-287" href="#ln-287"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw <span class="d">!! the declared length of RWORK</span>
+<a class="ln" id="ln-288" href="#ln-288"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw <span class="d">!! the declared length of IWORK</span>
+<a class="ln" id="ln-289" href="#ln-289"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf  <span class="d">!! the method flag, 10*METH + MITER (METH = 1 or 2;</span>
+<a class="ln" id="ln-290" href="#ln-290"></a>                               <span class="d">!! MITER = 1 or 2)</span>
+<a class="ln" id="ln-291" href="#ln-291"></a>    <span class="k">integer</span> :: neq(*)                           <span class="d">!! the number of equations, in the first element; it may be an array,</span>
+<a class="ln" id="ln-292" href="#ln-292"></a>                                                <span class="d">!! passed on to the user routines</span>
+<a class="ln" id="ln-293" href="#ln-293"></a>    <span class="k">integer</span> :: iwork(liw)                       <span class="d">!! the integer work array (optional inputs; optional outputs</span>
+<a class="ln" id="ln-294" href="#ln-294"></a>                                                <span class="d">!! on return)</span>
+<a class="ln" id="ln-295" href="#ln-295"></a>    <span class="k">real</span>(wp) :: y(*)                            <span class="d">!! on input (ISTATE = 1), y at t = T; on output, y at the new</span>
+<a class="ln" id="ln-296" href="#ln-296"></a>                                                <span class="d">!! t (array of length NEQ)</span>
+<a class="ln" id="ln-297" href="#ln-297"></a>    <span class="k">real</span>(wp) :: ydoti(*)                        <span class="d">!! the initial value of dy/dt: an input if ISTATE = 0</span>
+<a class="ln" id="ln-298" href="#ln-298"></a>                                                <span class="d">!! (otherwise computed by the solver); may be used for other</span>
+<a class="ln" id="ln-299" href="#ln-299"></a>                                                <span class="d">!! purposes between calls</span>
+<a class="ln" id="ln-300" href="#ln-300"></a>    <span class="k">real</span>(wp) :: t                               <span class="d">!! the independent variable; on return, the current value of t</span>
+<a class="ln" id="ln-301" href="#ln-301"></a>                                                <span class="d">!! (normally TOUT)</span>
+<a class="ln" id="ln-302" href="#ln-302"></a>    <span class="k">real</span>(wp) :: rwork(lrw)                      <span class="d">!! the real work array (optional inputs; optional outputs on</span>
+<a class="ln" id="ln-303" href="#ln-303"></a>                                                <span class="d">!! return)</span>
+<a class="ln" id="ln-304" href="#ln-304"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout    <span class="d">!! the next point where output is desired (.NE. T)</span>
+<a class="ln" id="ln-305" href="#ln-305"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*) <span class="d">!! the relative tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-306" href="#ln-306"></a>                                    <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-307" href="#ln-307"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)             <span class="d">!! the absolute tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-308" href="#ln-308"></a>                                                <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-309" href="#ln-309"></a>    <span class="k">call</span> legacy%dlsoibt(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+<a class="ln" id="ln-310" href="#ln-310"></a><span class="k">end</span> <span class="k">subroutine</span> dlsoibt
+<a class="ln" id="ln-311" href="#ln-311"></a>
+<a class="ln" id="ln-312" href="#ln-312"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-313" href="#ln-313"></a><span class="d">!&gt; DLSODIS with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-314" href="#ln-314"></a><span class="k">subroutine</span> dlsodis(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+<a class="ln" id="ln-315" href="#ln-315"></a>    <span class="k">procedure</span>(ode_res)     :: res  <span class="d">!! the subroutine for the residual r = g(t,y) - A(t,y)*s</span>
+<a class="ln" id="ln-316" href="#ln-316"></a>    <span class="k">procedure</span>(lsodis_adda) :: adda <span class="d">!! the subroutine that adds column J of the matrix A(t,y) to P</span>
+<a class="ln" id="ln-317" href="#ln-317"></a>    <span class="k">procedure</span>(lsodis_jac)  :: jac  <span class="d">!! the subroutine for column J of dr/dy (MITER = 1; otherwise</span>
+<a class="ln" id="ln-318" href="#ln-318"></a>                                   <span class="d">!! a dummy)</span>
+<a class="ln" id="ln-319" href="#ln-319"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol                 <span class="d">!! the kind of tolerances: 1 or 2 according as ATOL is a</span>
+<a class="ln" id="ln-320" href="#ln-320"></a>                                                <span class="d">!! scalar or an array (RTOL a scalar); 3 or 4 with RTOL an</span>
+<a class="ln" id="ln-321" href="#ln-321"></a>                                                <span class="d">!! array</span>
+<a class="ln" id="ln-322" href="#ln-322"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask                <span class="d">!! the task: 1 for normal computation of output values of y at</span>
+<a class="ln" id="ln-323" href="#ln-323"></a>                                                <span class="d">!! t = TOUT; 2 to 5 for the others (see the driver)</span>
+<a class="ln" id="ln-324" href="#ln-324"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate            <span class="d">!! the state of the calculation: on input, 0 or 1 on the first</span>
+<a class="ln" id="ln-325" href="#ln-325"></a>                                                <span class="d">!! call (0 if YDOTI is given), 2 or 3 to continue (3 if inputs</span>
+<a class="ln" id="ln-326" href="#ln-326"></a>                                                <span class="d">!! were changed); on output, 2 on success, or a negative value</span>
+<a class="ln" id="ln-327" href="#ln-327"></a>                                                <span class="d">!! for an error</span>
+<a class="ln" id="ln-328" href="#ln-328"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt                 <span class="d">!! whether optional inputs are used: 0 (none) or 1 (in RWORK</span>
+<a class="ln" id="ln-329" href="#ln-329"></a>                                                <span class="d">!! and IWORK)</span>
+<a class="ln" id="ln-330" href="#ln-330"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw    <span class="d">!! the declared length of RWORK</span>
+<a class="ln" id="ln-331" href="#ln-331"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw    <span class="d">!! the declared length of IWORK</span>
+<a class="ln" id="ln-332" href="#ln-332"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf     <span class="d">!! the method flag, 100*MOSS + 10*METH + MITER</span>
+<a class="ln" id="ln-333" href="#ln-333"></a>    <span class="k">integer</span>             :: neq(*) <span class="d">!! the number of equations, in the first element; it may be an array,</span>
+<a class="ln" id="ln-334" href="#ln-334"></a>                                  <span class="d">!! passed on to the user routines</span>
+<a class="ln" id="ln-335" href="#ln-335"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: iwork(liw)        <span class="d">!! the integer work array (optional inputs, and IA and JA if</span>
+<a class="ln" id="ln-336" href="#ln-336"></a>                                                <span class="d">!! MOSS = 0; optional outputs on return)</span>
+<a class="ln" id="ln-337" href="#ln-337"></a>    <span class="k">real</span>(wp) :: y(*)                            <span class="d">!! on input (ISTATE = 1), y at t = T; on output, y at the new</span>
+<a class="ln" id="ln-338" href="#ln-338"></a>                                                <span class="d">!! t (array of length NEQ)</span>
+<a class="ln" id="ln-339" href="#ln-339"></a>    <span class="k">real</span>(wp) :: ydoti(*)                        <span class="d">!! the initial value of dy/dt: an input if ISTATE = 0</span>
+<a class="ln" id="ln-340" href="#ln-340"></a>                                                <span class="d">!! (otherwise computed by the solver); may be used for other</span>
+<a class="ln" id="ln-341" href="#ln-341"></a>                                                <span class="d">!! purposes between calls</span>
+<a class="ln" id="ln-342" href="#ln-342"></a>    <span class="k">real</span>(wp) :: t                               <span class="d">!! the independent variable; on return, the current value of t</span>
+<a class="ln" id="ln-343" href="#ln-343"></a>                                                <span class="d">!! (normally TOUT)</span>
+<a class="ln" id="ln-344" href="#ln-344"></a>    <span class="k">real</span>(wp) :: rwork(lrw)                      <span class="d">!! the real work array (optional inputs; optional outputs on</span>
+<a class="ln" id="ln-345" href="#ln-345"></a>                                                <span class="d">!! return)</span>
+<a class="ln" id="ln-346" href="#ln-346"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout    <span class="d">!! the next point where output is desired (.NE. T)</span>
+<a class="ln" id="ln-347" href="#ln-347"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*) <span class="d">!! the relative tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-348" href="#ln-348"></a>                                    <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-349" href="#ln-349"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)             <span class="d">!! the absolute tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-350" href="#ln-350"></a>                                                <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-351" href="#ln-351"></a>    <span class="k">call</span> legacy%dlsodis(res,adda,jac,neq,y,ydoti,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,mf)
+<a class="ln" id="ln-352" href="#ln-352"></a><span class="k">end</span> <span class="k">subroutine</span> dlsodis
+<a class="ln" id="ln-353" href="#ln-353"></a>
+<a class="ln" id="ln-354" href="#ln-354"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-355" href="#ln-355"></a><span class="d">!&gt; DLSODPK with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-356" href="#ln-356"></a><span class="k">subroutine</span> dlsodpk(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf)
+<a class="ln" id="ln-357" href="#ln-357"></a>    <span class="k">procedure</span>(ode_f)      :: f   <span class="d">!! the subroutine for the right-hand side: ydot(i) = f_i(t, y)</span>
+<a class="ln" id="ln-358" href="#ln-358"></a>    <span class="k">procedure</span>(lsodpk_jac) :: jac <span class="d">!! the subroutine that computes and preprocesses the</span>
+<a class="ln" id="ln-359" href="#ln-359"></a>                                 <span class="d">!! preconditioner data (used if JPRE &gt; 0; otherwise a dummy)</span>
+<a class="ln" id="ln-360" href="#ln-360"></a>    <span class="k">procedure</span>(krylov_psol) :: psol              <span class="d">!! the subroutine that solves the linear systems with the</span>
+<a class="ln" id="ln-361" href="#ln-361"></a>                                                <span class="d">!! preconditioner matrices (used if JPRE &gt; 0; otherwise a</span>
+<a class="ln" id="ln-362" href="#ln-362"></a>                                                <span class="d">!! dummy)</span>
+<a class="ln" id="ln-363" href="#ln-363"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol                 <span class="d">!! the kind of tolerances: 1 or 2 according as ATOL is a</span>
+<a class="ln" id="ln-364" href="#ln-364"></a>                                                <span class="d">!! scalar or an array (RTOL a scalar); 3 or 4 with RTOL an</span>
+<a class="ln" id="ln-365" href="#ln-365"></a>                                                <span class="d">!! array</span>
+<a class="ln" id="ln-366" href="#ln-366"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask                <span class="d">!! the task: 1 for normal computation of output values of y at</span>
+<a class="ln" id="ln-367" href="#ln-367"></a>                                                <span class="d">!! t = TOUT; 2 to 5 for the others (see the driver)</span>
+<a class="ln" id="ln-368" href="#ln-368"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate            <span class="d">!! the state of the calculation: on input, 1 on the first</span>
+<a class="ln" id="ln-369" href="#ln-369"></a>                                                <span class="d">!! call, 2 or 3 to continue (3 if inputs were changed); on</span>
+<a class="ln" id="ln-370" href="#ln-370"></a>                                                <span class="d">!! output, 2 on success, or a negative value for an error</span>
+<a class="ln" id="ln-371" href="#ln-371"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt                 <span class="d">!! whether optional inputs are used: 0 (none) or 1 (in RWORK</span>
+<a class="ln" id="ln-372" href="#ln-372"></a>                                                <span class="d">!! and IWORK)</span>
+<a class="ln" id="ln-373" href="#ln-373"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw <span class="d">!! the declared length of RWORK</span>
+<a class="ln" id="ln-374" href="#ln-374"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw <span class="d">!! the declared length of IWORK</span>
+<a class="ln" id="ln-375" href="#ln-375"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf  <span class="d">!! the method flag, 10*METH + MITER (MITER = 0 to 4, or</span>
+<a class="ln" id="ln-376" href="#ln-376"></a>                               <span class="d">!! 9)</span>
+<a class="ln" id="ln-377" href="#ln-377"></a>    <span class="k">integer</span> :: neq(*)                           <span class="d">!! the number of equations, in the first element; it may be an array,</span>
+<a class="ln" id="ln-378" href="#ln-378"></a>                                                <span class="d">!! passed on to the user routines</span>
+<a class="ln" id="ln-379" href="#ln-379"></a>    <span class="k">integer</span> :: iwork(liw)                       <span class="d">!! the integer work array (optional inputs; optional outputs</span>
+<a class="ln" id="ln-380" href="#ln-380"></a>                                                <span class="d">!! on return)</span>
+<a class="ln" id="ln-381" href="#ln-381"></a>    <span class="k">real</span>(wp) :: y(*)                            <span class="d">!! on input (ISTATE = 1), y at t = T; on output, y at the new</span>
+<a class="ln" id="ln-382" href="#ln-382"></a>                                                <span class="d">!! t (array of length NEQ)</span>
+<a class="ln" id="ln-383" href="#ln-383"></a>    <span class="k">real</span>(wp) :: t                               <span class="d">!! the independent variable; on return, the current value of t</span>
+<a class="ln" id="ln-384" href="#ln-384"></a>                                                <span class="d">!! (normally TOUT)</span>
+<a class="ln" id="ln-385" href="#ln-385"></a>    <span class="k">real</span>(wp) :: rwork(lrw)                      <span class="d">!! the real work array (optional inputs; optional outputs on</span>
+<a class="ln" id="ln-386" href="#ln-386"></a>                                                <span class="d">!! return)</span>
+<a class="ln" id="ln-387" href="#ln-387"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout    <span class="d">!! the next point where output is desired (.NE. T)</span>
+<a class="ln" id="ln-388" href="#ln-388"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*) <span class="d">!! the relative tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-389" href="#ln-389"></a>                                    <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-390" href="#ln-390"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)             <span class="d">!! the absolute tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-391" href="#ln-391"></a>                                                <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-392" href="#ln-392"></a>    <span class="k">call</span> legacy%dlsodpk(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf)
+<a class="ln" id="ln-393" href="#ln-393"></a><span class="k">end</span> <span class="k">subroutine</span> dlsodpk
+<a class="ln" id="ln-394" href="#ln-394"></a>
+<a class="ln" id="ln-395" href="#ln-395"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-396" href="#ln-396"></a><span class="d">!&gt; DLSODKR with the original calling sequence, on the built-in solver.</span>
+<a class="ln" id="ln-397" href="#ln-397"></a><span class="k">subroutine</span> dlsodkr(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf,g,ng,jroot)
+<a class="ln" id="ln-398" href="#ln-398"></a>    <span class="k">procedure</span>(ode_f)      :: f   <span class="d">!! the subroutine for the right-hand side: ydot(i) = f_i(t, y)</span>
+<a class="ln" id="ln-399" href="#ln-399"></a>    <span class="k">procedure</span>(lsodkr_jac) :: jac <span class="d">!! the subroutine that computes and preprocesses the</span>
+<a class="ln" id="ln-400" href="#ln-400"></a>                                 <span class="d">!! preconditioner data, or reuses them (JOK) (used if JPRE &gt;</span>
+<a class="ln" id="ln-401" href="#ln-401"></a>                                 <span class="d">!! 0; otherwise a dummy)</span>
+<a class="ln" id="ln-402" href="#ln-402"></a>    <span class="k">procedure</span>(krylov_psol) :: psol              <span class="d">!! the subroutine that solves the linear systems with the</span>
+<a class="ln" id="ln-403" href="#ln-403"></a>                                                <span class="d">!! preconditioner matrices (used if JPRE &gt; 0; otherwise a</span>
+<a class="ln" id="ln-404" href="#ln-404"></a>                                                <span class="d">!! dummy)</span>
+<a class="ln" id="ln-405" href="#ln-405"></a>    <span class="k">procedure</span>(ode_g) :: g                       <span class="d">!! the subroutine for the constraint functions g(t,y), whose</span>
+<a class="ln" id="ln-406" href="#ln-406"></a>                                                <span class="d">!! roots are found</span>
+<a class="ln" id="ln-407" href="#ln-407"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itol                 <span class="d">!! the kind of tolerances: 1 or 2 according as ATOL is a</span>
+<a class="ln" id="ln-408" href="#ln-408"></a>                                                <span class="d">!! scalar or an array (RTOL a scalar); 3 or 4 with RTOL an</span>
+<a class="ln" id="ln-409" href="#ln-409"></a>                                                <span class="d">!! array</span>
+<a class="ln" id="ln-410" href="#ln-410"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: itask                <span class="d">!! the task: 1 for normal computation of output values of y at</span>
+<a class="ln" id="ln-411" href="#ln-411"></a>                                                <span class="d">!! t = TOUT; 2 to 5 for the others (see the driver)</span>
+<a class="ln" id="ln-412" href="#ln-412"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: istate            <span class="d">!! the state of the calculation: on input, 1 on the first</span>
+<a class="ln" id="ln-413" href="#ln-413"></a>                                                <span class="d">!! call, 2 or 3 to continue (3 if inputs were changed); on</span>
+<a class="ln" id="ln-414" href="#ln-414"></a>                                                <span class="d">!! output, 2 on success, or a negative value for an error</span>
+<a class="ln" id="ln-415" href="#ln-415"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: iopt                 <span class="d">!! whether optional inputs are used: 0 (none) or 1 (in RWORK</span>
+<a class="ln" id="ln-416" href="#ln-416"></a>                                                <span class="d">!! and IWORK)</span>
+<a class="ln" id="ln-417" href="#ln-417"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lrw <span class="d">!! the declared length of RWORK</span>
+<a class="ln" id="ln-418" href="#ln-418"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: liw <span class="d">!! the declared length of IWORK</span>
+<a class="ln" id="ln-419" href="#ln-419"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mf  <span class="d">!! the method flag, 10*METH + MITER (MITER = 0 to 4, or</span>
+<a class="ln" id="ln-420" href="#ln-420"></a>                               <span class="d">!! 9)</span>
+<a class="ln" id="ln-421" href="#ln-421"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: ng     <span class="d">!! the number of constraint functions g(i) (0 for none)</span>
+<a class="ln" id="ln-422" href="#ln-422"></a>    <span class="k">integer</span>             :: neq(*) <span class="d">!! the number of equations, in the first element; it may be an array,</span>
+<a class="ln" id="ln-423" href="#ln-423"></a>                                  <span class="d">!! passed on to the user routines</span>
+<a class="ln" id="ln-424" href="#ln-424"></a>    <span class="k">integer</span> :: iwork(liw)                       <span class="d">!! the integer work array (optional inputs; optional outputs</span>
+<a class="ln" id="ln-425" href="#ln-425"></a>                                                <span class="d">!! on return)</span>
+<a class="ln" id="ln-426" href="#ln-426"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: jroot(*)          <span class="d">!! on a return with ISTATE = 3, JROOT(i) = 1 if g(i) has a</span>
+<a class="ln" id="ln-427" href="#ln-427"></a>                                                <span class="d">!! root at T, and 0 otherwise</span>
+<a class="ln" id="ln-428" href="#ln-428"></a>    <span class="k">real</span>(wp) :: y(*)                            <span class="d">!! on input (ISTATE = 1), y at t = T; on output, y at the new</span>
+<a class="ln" id="ln-429" href="#ln-429"></a>                                                <span class="d">!! t (array of length NEQ)</span>
+<a class="ln" id="ln-430" href="#ln-430"></a>    <span class="k">real</span>(wp) :: t                               <span class="d">!! the independent variable; on return, the current value of t</span>
+<a class="ln" id="ln-431" href="#ln-431"></a>                                                <span class="d">!! (normally TOUT)</span>
+<a class="ln" id="ln-432" href="#ln-432"></a>    <span class="k">real</span>(wp) :: rwork(lrw)                      <span class="d">!! the real work array (optional inputs; optional outputs on</span>
+<a class="ln" id="ln-433" href="#ln-433"></a>                                                <span class="d">!! return)</span>
+<a class="ln" id="ln-434" href="#ln-434"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: tout    <span class="d">!! the next point where output is desired (.NE. T)</span>
+<a class="ln" id="ln-435" href="#ln-435"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: rtol(*) <span class="d">!! the relative tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-436" href="#ln-436"></a>                                    <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-437" href="#ln-437"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: atol(*)             <span class="d">!! the absolute tolerance (a scalar, or an array of length</span>
+<a class="ln" id="ln-438" href="#ln-438"></a>                                                <span class="d">!! NEQ: see ITOL)</span>
+<a class="ln" id="ln-439" href="#ln-439"></a>    <span class="k">call</span> legacy%dlsodkr(f,neq,y,t,tout,itol,rtol,atol,itask,istate,iopt,rwork,lrw,iwork,liw,jac,psol,mf,g,ng,jroot)
+<a class="ln" id="ln-440" href="#ln-440"></a><span class="k">end</span> <span class="k">subroutine</span> dlsodkr
+<a class="ln" id="ln-441" href="#ln-441"></a>
+<a class="ln" id="ln-442" href="#ln-442"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-443" href="#ln-443"></a><span class="d">!&gt; DINTDY on the built-in solver: derivatives of order K at T from YH.</span>
+<a class="ln" id="ln-444" href="#ln-444"></a><span class="k">subroutine</span> dintdy(t,k,yh,nyh,dky,iflag)
+<a class="ln" id="ln-445" href="#ln-445"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in) :: t                   <span class="d">!! the value of t at which the derivatives are wanted (within</span>
+<a class="ln" id="ln-446" href="#ln-446"></a>                                                <span class="d">!! the last step)</span>
+<a class="ln" id="ln-447" href="#ln-447"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)     :: k         <span class="d">!! the order of the derivative (0 to the current order NQCUR)</span>
+<a class="ln" id="ln-448" href="#ln-448"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)     :: nyh       <span class="d">!! the leading dimension of YH (NEQ)</span>
+<a class="ln" id="ln-449" href="#ln-449"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)    :: yh(nyh,*) <span class="d">!! the Nordsieck history array (at RWORK(21) of the driver)</span>
+<a class="ln" id="ln-450" href="#ln-450"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: dky(*)    <span class="d">!! the K-th derivative of y at T</span>
+<a class="ln" id="ln-451" href="#ln-451"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout)  :: iflag     <span class="d">!! 0 on success; -1 if K is illegal, -2 if T is illegal</span>
+<a class="ln" id="ln-452" href="#ln-452"></a>    <span class="k">call</span> core_dintdy(legacy,t,k,yh,nyh,dky,iflag)
+<a class="ln" id="ln-453" href="#ln-453"></a><span class="k">end</span> <span class="k">subroutine</span> dintdy
+<a class="ln" id="ln-454" href="#ln-454"></a>
+<a class="ln" id="ln-455" href="#ln-455"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-456" href="#ln-456"></a><span class="d">!&gt; Save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.</span>
+<a class="ln" id="ln-457" href="#ln-457"></a><span class="k">subroutine</span> dsrcom(rsav,isav,job)
+<a class="ln" id="ln-458" href="#ln-458"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: rsav(*) <span class="d">!! the real data of the saved state</span>
+<a class="ln" id="ln-459" href="#ln-459"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout)  :: isav(*) <span class="d">!! the integer data of the saved state</span>
+<a class="ln" id="ln-460" href="#ln-460"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)     :: job     <span class="d">!! 1 to save the state, 2 to restore it</span>
+<a class="ln" id="ln-461" href="#ln-461"></a>    <span class="k">call</span> state_dsrcom(legacy,rsav,isav,job)
+<a class="ln" id="ln-462" href="#ln-462"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcom
+<a class="ln" id="ln-463" href="#ln-463"></a>
+<a class="ln" id="ln-464" href="#ln-464"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-465" href="#ln-465"></a><span class="d">!&gt; Save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.</span>
+<a class="ln" id="ln-466" href="#ln-466"></a><span class="k">subroutine</span> dsrcma(rsav,isav,job)
+<a class="ln" id="ln-467" href="#ln-467"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: rsav(*) <span class="d">!! the real data of the saved state</span>
+<a class="ln" id="ln-468" href="#ln-468"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout)  :: isav(*) <span class="d">!! the integer data of the saved state</span>
+<a class="ln" id="ln-469" href="#ln-469"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)     :: job     <span class="d">!! 1 to save the state, 2 to restore it</span>
+<a class="ln" id="ln-470" href="#ln-470"></a>    <span class="k">call</span> state_dsrcma(legacy,rsav,isav,job)
+<a class="ln" id="ln-471" href="#ln-471"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcma
+<a class="ln" id="ln-472" href="#ln-472"></a>
+<a class="ln" id="ln-473" href="#ln-473"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-474" href="#ln-474"></a><span class="d">!&gt; Save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.</span>
+<a class="ln" id="ln-475" href="#ln-475"></a><span class="k">subroutine</span> dsrcar(rsav,isav,job)
+<a class="ln" id="ln-476" href="#ln-476"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: rsav(*) <span class="d">!! the real data of the saved state</span>
+<a class="ln" id="ln-477" href="#ln-477"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout)  :: isav(*) <span class="d">!! the integer data of the saved state</span>
+<a class="ln" id="ln-478" href="#ln-478"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)     :: job     <span class="d">!! 1 to save the state, 2 to restore it</span>
+<a class="ln" id="ln-479" href="#ln-479"></a>    <span class="k">call</span> state_dsrcar(legacy,rsav,isav,job)
+<a class="ln" id="ln-480" href="#ln-480"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcar
+<a class="ln" id="ln-481" href="#ln-481"></a>
+<a class="ln" id="ln-482" href="#ln-482"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-483" href="#ln-483"></a><span class="d">!&gt; Save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.</span>
+<a class="ln" id="ln-484" href="#ln-484"></a><span class="k">subroutine</span> dsrcms(rsav,isav,job)
+<a class="ln" id="ln-485" href="#ln-485"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: rsav(*) <span class="d">!! the real data of the saved state</span>
+<a class="ln" id="ln-486" href="#ln-486"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout)  :: isav(*) <span class="d">!! the integer data of the saved state</span>
+<a class="ln" id="ln-487" href="#ln-487"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)     :: job     <span class="d">!! 1 to save the state, 2 to restore it</span>
+<a class="ln" id="ln-488" href="#ln-488"></a>    <span class="k">call</span> state_dsrcms(legacy,rsav,isav,job)
+<a class="ln" id="ln-489" href="#ln-489"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcms
+<a class="ln" id="ln-490" href="#ln-490"></a>
+<a class="ln" id="ln-491" href="#ln-491"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-492" href="#ln-492"></a><span class="d">!&gt; Whether the built-in solver prints its messages (MFLAG = 1, the default)</span>
+<a class="ln" id="ln-493" href="#ln-493"></a><span class="d">!! or not (0). (Each solver object has its own setting, mesflg.)</span>
+<a class="ln" id="ln-494" href="#ln-494"></a><span class="k">subroutine</span> xsetf(mflag)
+<a class="ln" id="ln-495" href="#ln-495"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: mflag                <span class="d">!! print the messages (1, the default) or not (0)</span>
+<a class="ln" id="ln-496" href="#ln-496"></a>    <span class="k">if</span> (mflag == <span class="n">0</span> <span class="k">.or.</span> mflag == <span class="n">1</span>) legacy%mesflg = mflag
+<a class="ln" id="ln-497" href="#ln-497"></a><span class="k">end</span> <span class="k">subroutine</span> xsetf
+<a class="ln" id="ln-498" href="#ln-498"></a>
+<a class="ln" id="ln-499" href="#ln-499"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-500" href="#ln-500"></a><span class="d">!&gt; The unit the built-in solver prints its messages on (LUN &gt; 0; default:</span>
+<a class="ln" id="ln-501" href="#ln-501"></a><span class="d">!! the standard output).</span>
+<a class="ln" id="ln-502" href="#ln-502"></a><span class="k">subroutine</span> xsetun(lun)
+<a class="ln" id="ln-503" href="#ln-503"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in) :: lun                  <span class="d">!! the unit number (&gt; 0)</span>
+<a class="ln" id="ln-504" href="#ln-504"></a>    <span class="k">if</span> (lun &gt; <span class="n">0</span>) legacy%lunit = lun
+<a class="ln" id="ln-505" href="#ln-505"></a><span class="k">end</span> <span class="k">subroutine</span> xsetun
+<a class="ln" id="ln-506" href="#ln-506"></a>
+<a class="ln" id="ln-507" href="#ln-507"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-508" href="#ln-508"></a><span class="d">!&gt; Write a message, as the built-in solver writes them (it never stops the</span>
+<a class="ln" id="ln-509" href="#ln-509"></a><span class="d">!! program).</span>
+<a class="ln" id="ln-510" href="#ln-510"></a><span class="k">subroutine</span> xerrwd(msg, nmes, nerr, level, ni, i1, i2, nr, r1, r2)
+<a class="ln" id="ln-511" href="#ln-511"></a>    <span class="k">character</span>(<span class="k">len</span>=*), <span class="k">intent</span>(in) :: msg   <span class="d">!! the message</span>
+<a class="ln" id="ln-512" href="#ln-512"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)          :: nmes  <span class="d">!! (the length of the message: unused)</span>
+<a class="ln" id="ln-513" href="#ln-513"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)          :: nerr  <span class="d">!! (the error number: unused)</span>
+<a class="ln" id="ln-514" href="#ln-514"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)          :: level <span class="d">!! a warning (0), an error (1) or a fatal error (2)</span>
+<a class="ln" id="ln-515" href="#ln-515"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)          :: ni    <span class="d">!! the number of integers (0, 1, 2)</span>
+<a class="ln" id="ln-516" href="#ln-516"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)          :: i1    <span class="d">!! the first integer</span>
+<a class="ln" id="ln-517" href="#ln-517"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)          :: i2    <span class="d">!! the second integer</span>
+<a class="ln" id="ln-518" href="#ln-518"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)          :: nr    <span class="d">!! the number of reals (0, 1, 2)</span>
+<a class="ln" id="ln-519" href="#ln-519"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)         :: r1    <span class="d">!! the first real</span>
+<a class="ln" id="ln-520" href="#ln-520"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(in)         :: r2    <span class="d">!! the second real</span>
+<a class="ln" id="ln-521" href="#ln-521"></a>    <span class="k">call</span> legacy%xerrwd(msg, nmes, nerr, level, ni, i1, i2, nr, r1, r2)
+<a class="ln" id="ln-522" href="#ln-522"></a><span class="k">end</span> <span class="k">subroutine</span> xerrwd
+<a class="ln" id="ln-523" href="#ln-523"></a>
+<a class="ln" id="ln-524" href="#ln-524"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-525" href="#ln-525"></a><span class="d">!&gt; The integer work space of the built-in solver's DLSODES or DLSODIS: what</span>
+<a class="ln" id="ln-526" href="#ln-526"></a><span class="d">!! the original code kept in RWORK(21:) (LRAT integers per real), where</span>
+<a class="ln" id="ln-527" href="#ln-527"></a><span class="d">!! IWORK(23) and IWORK(24) point to the structure descriptors IAN and JAN.</span>
+<a class="ln" id="ln-528" href="#ln-528"></a><span class="k">function</span> sparse_iwork() <span class="k">result</span>(iwk)
+<a class="ln" id="ln-529" href="#ln-529"></a>    <span class="k">integer</span>, <span class="k">allocatable</span> :: iwk(:)
+<a class="ln" id="ln-530" href="#ln-530"></a>    <span class="k">if</span> (<span class="k">allocated</span>(legacy%dlss%iwk)) <span class="k">then</span>
+<a class="ln" id="ln-531" href="#ln-531"></a>        iwk = legacy%dlss%iwk
+<a class="ln" id="ln-532" href="#ln-532"></a>    <span class="k">else</span>
+<a class="ln" id="ln-533" href="#ln-533"></a>        <span class="k">allocate</span> (iwk(<span class="n">0</span>))
+<a class="ln" id="ln-534" href="#ln-534"></a>    <span class="k">end</span> <span class="k">if</span>
+<a class="ln" id="ln-535" href="#ln-535"></a><span class="k">end</span> <span class="k">function</span> sparse_iwork
+<a class="ln" id="ln-536" href="#ln-536"></a>
+<a class="ln" id="ln-537" href="#ln-537"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-538" href="#ln-538"></a><span class="d">!&gt; Save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.</span>
+<a class="ln" id="ln-539" href="#ln-539"></a><span class="k">subroutine</span> dsrcpk(rsav,isav,job)
+<a class="ln" id="ln-540" href="#ln-540"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: rsav(*) <span class="d">!! the real data of the saved state</span>
+<a class="ln" id="ln-541" href="#ln-541"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout)  :: isav(*) <span class="d">!! the integer data of the saved state</span>
+<a class="ln" id="ln-542" href="#ln-542"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)     :: job     <span class="d">!! 1 to save the state, 2 to restore it</span>
+<a class="ln" id="ln-543" href="#ln-543"></a>    <span class="k">call</span> state_dsrcpk(legacy,rsav,isav,job)
+<a class="ln" id="ln-544" href="#ln-544"></a><span class="k">end</span> <span class="k">subroutine</span> dsrcpk
+<a class="ln" id="ln-545" href="#ln-545"></a>
+<a class="ln" id="ln-546" href="#ln-546"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-547" href="#ln-547"></a><span class="d">!&gt; Save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.</span>
+<a class="ln" id="ln-548" href="#ln-548"></a><span class="k">subroutine</span> dsrckr(rsav,isav,job)
+<a class="ln" id="ln-549" href="#ln-549"></a>    <span class="k">real</span>(wp), <span class="k">intent</span>(inout) :: rsav(*) <span class="d">!! the real data of the saved state</span>
+<a class="ln" id="ln-550" href="#ln-550"></a>    <span class="k">integer</span>, <span class="k">intent</span>(inout)  :: isav(*) <span class="d">!! the integer data of the saved state</span>
+<a class="ln" id="ln-551" href="#ln-551"></a>    <span class="k">integer</span>, <span class="k">intent</span>(in)     :: job     <span class="d">!! 1 to save the state, 2 to restore it</span>
+<a class="ln" id="ln-552" href="#ln-552"></a>    <span class="k">call</span> state_dsrckr(legacy,rsav,isav,job)
+<a class="ln" id="ln-553" href="#ln-553"></a><span class="k">end</span> <span class="k">subroutine</span> dsrckr
+<a class="ln" id="ln-554" href="#ln-554"></a>
+<a class="ln" id="ln-555" href="#ln-555"></a><span class="k">end</span> <span class="k">module</span> odepack_legacy
+<a class="ln" id="ln-556" href="#ln-556"></a></code></pre>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

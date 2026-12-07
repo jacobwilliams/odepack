@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odepack_norms.f90 &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a class="here" href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4><a href="../lists/files.html">Source Files</a></h4><ul data-list="files"></ul>
+<h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<h1><span class="kind">file</span>odepack_norms.f90</h1>
+<h2 id="contents">Contents</h2>
+<div class="item" id="module-odepack_norms"><h3><a href="../module/odepack_norms.html">odepack_norms</a><span class="attr attr-private">private</span></h3>
+<p>Weighted norms and error weights.</p>
+</div>
+<h2 id="files-this-one-depends-on">Files this one depends on</h2>
+<div class="graph"><svg width="300pt" height="30pt"
+ viewBox="0 0 300 30" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 25.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_norms.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="163.1" y="-21.6" width="128.6" height="21.6"/><text x="227.4" y="-6.1">odepack_norms.f90</text></a><a href="../sourcefile/odepack_kinds.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="0" y="-21.6" width="127.1" height="21.6"/><text x="63.6" y="-6.1">odepack_kinds.F90</text></a><path d="M162.5,-10.8C153.8,-10.8 144.8,-10.8 135.9,-10.8"/><polygon fill="#8a93a5" points="136.1,-8.4 129.1,-10.8 136.1,-13.3"/></g>
+</svg>
+</div>
+<h2 id="files-that-depend-on-this-one">Files that depend on this one</h2>
+<div class="graph"><svg width="1349pt" height="379pt"
+ viewBox="0 0 1349 379" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 374.7)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../sourcefile/odepack_norms.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-317.5" width="128.6" height="21.6"/><text x="64.3" y="-302">odepack_norms.f90</text></a><a href="../sourcefile/odepack_core.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="327" y="-317.5" width="117.8" height="21.6"/><text x="385.9" y="-302">odepack_core.f90</text></a><path d="M369.2,-317.9C341.8,-336.2 283.1,-370.1 228.8,-365.7"/><path d="M226.8,-365.7C177.8,-361.8 125.1,-338.5 93.6,-322.4"/><polygon fill="#8a93a5" points="94.8,-320.3 87.5,-319.2 92.5,-324.6"/><a href="../sourcefile/odepack_krylov.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="164.6" y="-317.5" width="126.4" height="21.6"/><text x="227.8" y="-302">odepack_krylov.f90</text></a><path d="M326.7,-306.7C317.9,-306.7 308.7,-306.7 299.7,-306.7"/><polygon fill="#8a93a5" points="299.9,-304.3 292.9,-306.7 299.9,-309.2"/><a href="../sourcefile/odepack_dlsoda.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="702" y="-240.5" width="130.8" height="21.6"/><text x="767.4" y="-225">odepack_dlsoda.f90</text></a><path d="M738.2,-240.9C724.9,-247.2 709.7,-256.2 698.8,-267.7 673.7,-294.3 691,-318.5 662.8,-341.7 630.8,-368.1 613.7,-359.3 572.8,-365.7"/><path d="M570.8,-365.7C490,-378.4 468.2,-357.3 386.9,-365.7"/><path d="M748.2,-218.5C703.4,-191.1 590.4,-123.9 572.8,-131.7"/><a href="../sourcefile/odepack_driver_common.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="480.7" y="-298.5" width="182" height="21.6"/><text x="571.8" y="-283">odepack_driver_common.f90</text></a><path d="M729.1,-240.9C697.4,-250.4 652,-264 618.2,-274.1"/><polygon fill="#8a93a5" points="617.8,-271.7 611.8,-276 619.2,-276.4"/><a href="../sourcefile/odepack_dlsode.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="702" y="-338.5" width="130.8" height="21.6"/><text x="767.4" y="-323">odepack_dlsode.f90</text></a><path d="M714.8,-339C675.9,-347.2 621.2,-358.2 572.8,-365.7"/><path d="M701.8,-329.5C664.2,-330.1 615.7,-330.1 572.8,-327.7"/><path d="M712,-316.5C688.1,-311.6 660.1,-305.8 635.4,-300.7"/><polygon fill="#8a93a5" points="636,-298.3 628.6,-299.3 635,-303.1"/><a href="../sourcefile/odepack_dlsodes.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="698.8" y="-144.5" width="137.3" height="21.6"/><text x="767.4" y="-129">odepack_dlsodes.f90</text></a><path d="M722.4,-122.5C674.7,-110.7 601.3,-93.7 572.8,-93.7"/><path d="M717.6,-122.4C677.1,-115.5 618.8,-111.4 572.8,-131.7"/><path d="M752.5,-144.8C718.8,-171.6 632.8,-240 593.2,-271.5"/><polygon fill="#8a93a5" points="592,-269.3 588,-275.6 595,-273.2"/><a href="../sourcefile/odepack_dlsodi.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="704.2" y="-104.5" width="126.4" height="21.6"/><text x="767.4" y="-89">odepack_dlsodi.f90</text></a><path d="M704.1,-93.8C666.1,-93.8 616.6,-93.8 572.8,-93.7"/><path d="M704,-102.9C656.7,-110.5 595.9,-121.5 572.8,-131.7"/><path d="M714.9,-105C709.2,-107.4 703.7,-110.3 698.8,-113.7 668.3,-135.3 608.2,-229.8 583.7,-269.8"/><polygon fill="#8a93a5" points="581.9,-268 580.3,-275.3 586,-270.6"/><a href="../sourcefile/odepack_dlsodpk.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="698.8" y="-298.5" width="137.3" height="21.6"/><text x="767.4" y="-283">odepack_dlsodpk.f90</text></a><path d="M718,-299C711.3,-301.4 704.7,-304.3 698.8,-307.7 679.7,-318.7 682,-331 662.8,-341.7 626.6,-361.9 613.7,-359.3 572.8,-365.7"/><path d="M724.6,-299C676.9,-311.4 601.7,-329.3 572.8,-327.7"/><path d="M570.8,-327.7C531.7,-325.6 488.2,-320.7 453.3,-316.2"/><polygon fill="#8a93a5" points="453.9,-313.8 446.6,-315.3 453.2,-318.7"/><path d="M698.4,-287.7C689.7,-287.7 680.6,-287.7 671.4,-287.7"/><polygon fill="#8a93a5" points="671.6,-285.3 664.6,-287.7 671.6,-290.2"/><a href="../sourcefile/odepack_dlsoibt.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="874.6" y="-66.5" width="130" height="21.6"/><text x="939.6" y="-51">odepack_dlsoibt.f90</text></a><path d="M874.5,-50.9C842.5,-49.6 803.2,-49.8 768.4,-54.7"/><path d="M766.4,-54.7C679.5,-67.1 660.6,-93.8 572.8,-93.7"/><path d="M570.8,-93.7C368.7,-93.6 154.3,-240 86.9,-290.1"/><polygon fill="#8a93a5" points="85.8,-287.9 81.7,-294.1 88.7,-291.8"/><path d="M766.4,-54.7C735.5,-59.1 726,-58.3 698.8,-73.7 679.6,-84.6 682,-97 662.8,-107.7 626.6,-127.9 610.7,-115 572.8,-131.7"/><path d="M888,-67C868.8,-71.3 846.8,-76.2 826.9,-80.7"/><polygon fill="#8a93a5" points="826.6,-78.2 820.3,-82.1 827.7,-83"/><path d="M554,-298.9C522.7,-318.8 452.8,-358.9 386.9,-365.7"/><path d="M384.9,-365.7C315.9,-372.9 297.9,-371.3 228.8,-365.7"/><path d="M480.4,-297.1C471.3,-298 462.2,-298.9 453.5,-299.8"/><polygon fill="#8a93a5" points="453.4,-297.4 446.7,-300.5 453.9,-302.3"/><path d="M164.3,-306.7C155.7,-306.7 146.7,-306.7 137.9,-306.7"/><polygon fill="#8a93a5" points="137.9,-304.3 130.9,-306.7 137.9,-309.2"/><a href="../sourcefile/odepack_legacy.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1210.6" y="-251.5" width="130" height="21.6"/><text x="1275.7" y="-236">odepack_legacy.f90</text></a><path d="M766.4,-366.7C680.4,-365.3 657.8,-352.4 572.8,-365.7"/><path d="M1251.7,-251.9C1206.2,-273.4 1101,-320.5 1007.2,-342.7 903.4,-367.3 874.9,-372.2 768.4,-366.7"/><path d="M766.4,-366.7C678.6,-365.2 660.4,-332.6 572.8,-327.7"/><a href="../sourcefile/odepack_drivers.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1043.2" y="-202.5" width="131.5" height="21.6"/><text x="1108.9" y="-187">odepack_drivers.f90</text></a><path d="M1236.9,-229.5C1212.8,-222.3 1181.4,-213 1155.9,-205.4"/><polygon fill="#8a93a5" points="1156.7,-203.1 1149.3,-203.4 1155.3,-207.8"/><a href="../sourcefile/odepack.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="1233" y="-153.5" width="85.2" height="21.6"/><text x="1275.7" y="-138">odepack.f90</text></a><path d="M1254.3,-131.4C1210.7,-107.9 1104.2,-54.4 1007.2,-35.7 872.6,-9.8 815.4,31.3 698.8,-40.7 670,-58.5 689.3,-86.8 662.8,-107.7 630.3,-133.4 610.6,-114.8 572.8,-131.7"/><path d="M570.8,-131.7C491.5,-167.1 425.4,-251.6 399.1,-288.7"/><polygon fill="#8a93a5" points="397.2,-287.1 395.2,-294.2 401.2,-289.9"/><path d="M1236.9,-154C1212.8,-161.1 1181.4,-170.5 1155.9,-178.1"/><polygon fill="#8a93a5" points="1155.3,-175.7 1149.3,-180 1156.7,-180.4"/><path d="M938.6,-172.7C832.4,-160.7 804.9,-167.2 698.8,-153.7 642.4,-146.6 624.8,-108.8 572.8,-131.7"/><path d="M1086.6,-202.9C1066.7,-212.7 1035.8,-226.2 1007.2,-231.7 952.3,-242.2 889.1,-241.1 841.5,-237.7"/><polygon fill="#8a93a5" points="841.8,-235.3 834.6,-237.2 841.4,-240.2"/><path d="M938.6,-328.7C907.6,-337.6 872.1,-338.8 841.5,-337.1"/><polygon fill="#8a93a5" points="841.7,-334.7 834.5,-336.7 841.4,-339.6"/><path d="M1042.8,-184.3C1011.8,-180.8 974.3,-176.5 940.6,-172.7"/><path d="M938.6,-172.7C895.8,-167.9 848.1,-156.4 814.1,-147.1"/><polygon fill="#8a93a5" points="815.1,-144.9 807.7,-145.4 813.7,-149.6"/><path d="M1097.8,-180.5C1080.9,-162.7 1045.3,-128.6 1007.2,-113.7 953.5,-92.8 888,-88.7 839.2,-89.3"/><polygon fill="#8a93a5" points="839.4,-86.8 832.4,-89.4 839.5,-91.7"/><path d="M1101.6,-202.7C1087.8,-226.1 1052,-280.9 1007.2,-309.7 981.3,-326.4 970.2,-320.2 940.6,-328.7"/><path d="M938.6,-328.7C926.7,-332.1 860.8,-314.5 814.6,-301.3"/><polygon fill="#8a93a5" points="815.4,-299 808,-299.4 814,-303.7"/><path d="M1100.6,-180.7C1085.6,-158.7 1049.1,-109.2 1007.2,-80.7 1001.1,-76.6 994.2,-73 987.3,-70"/><polygon fill="#8a93a5" points="988.6,-67.9 981.2,-67.5 986.7,-72.4"/><a href="../sourcefile/odepack_dlsodar.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="872.1" y="-222.5" width="135.1" height="21.6"/><text x="939.6" y="-207">odepack_dlsodar.f90</text></a><path d="M1042.7,-199.5C1033.9,-200.6 1024.8,-201.7 1015.7,-202.7"/><polygon fill="#8a93a5" points="1015.7,-200.3 1009,-203.5 1016.3,-205.1"/><a href="../sourcefile/odepack_dlsodis.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="873.1" y="-144.5" width="132.9" height="21.6"/><text x="939.6" y="-129">odepack_dlsodis.f90</text></a><path d="M1075.6,-180.5C1048.7,-171.2 1010,-157.8 981,-147.7"/><polygon fill="#8a93a5" points="981.9,-145.4 974.5,-145.5 980.3,-150.1"/><a href="../sourcefile/odepack_dlsodkr.f90.html" fill="white" stroke="none"><rect fill="#5c6f2d" rx="7.2" x="872.4" y="-300.5" width="134.4" height="21.6"/><text x="939.6" y="-285">odepack_dlsodkr.f90</text></a><path d="M1095,-202.9C1076.5,-218.3 1041,-246.5 1007.2,-264.7 999.8,-268.7 991.7,-272.3 983.8,-275.4"/><polygon fill="#8a93a5" points="983,-273.1 977.3,-277.9 984.8,-277.7"/><path d="M871.8,-218.8C861.9,-219.8 851.6,-220.9 841.5,-222"/><polygon fill="#8a93a5" points="841.3,-219.6 834.6,-222.7 841.8,-224.4"/><path d="M872.8,-133.7C863.6,-133.7 854,-133.7 844.5,-133.7"/><polygon fill="#8a93a5" points="844.8,-131.3 837.8,-133.7 844.8,-136.2"/><path d="M872.3,-288.9C863.3,-288.8 854,-288.7 844.9,-288.6"/><polygon fill="#8a93a5" points="845,-286.2 838,-288.5 845,-291.1"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<pre class="source"><code><a class="ln" id="ln-1" href="#ln-1"></a><span class="d">!&gt; Weighted norms and error weights.</span>
+<a class="ln" id="ln-2" href="#ln-2"></a><span class="k">module</span> odepack_norms
+<a class="ln" id="ln-3" href="#ln-3"></a><span class="k">use</span> odepack_kinds, <span class="k">only</span>: wp
+<a class="ln" id="ln-4" href="#ln-4"></a><span class="k">implicit</span> <span class="k">none</span>
+<a class="ln" id="ln-5" href="#ln-5"></a><span class="k">private</span>
+<a class="ln" id="ln-6" href="#ln-6"></a><span class="k">public</span> :: dbnorm
+<a class="ln" id="ln-7" href="#ln-7"></a><span class="k">public</span> :: dewset
+<a class="ln" id="ln-8" href="#ln-8"></a><span class="k">public</span> :: dfnorm
+<a class="ln" id="ln-9" href="#ln-9"></a><span class="k">public</span> :: dmnorm
+<a class="ln" id="ln-10" href="#ln-10"></a><span class="k">public</span> :: dvnorm
+<a class="ln" id="ln-11" href="#ln-11"></a><span class="k">contains</span>
+<a class="ln" id="ln-12" href="#ln-12"></a>
+<a class="ln" id="ln-13" href="#ln-13"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-14" href="#ln-14"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-15" href="#ln-15"></a><span class="d">!! Weighted root-mean-square vector norm.</span>
+<a class="ln" id="ln-16" href="#ln-16"></a><span class="d">!!</span>
+<a class="ln" id="ln-17" href="#ln-17"></a><span class="d">!!### DESCRIPTION</span>
+<a class="ln" id="ln-18" href="#ln-18"></a><span class="d">!!  This function routine computes the weighted root-mean-square norm</span>
+<a class="ln" id="ln-19" href="#ln-19"></a><span class="d">!!  of the vector of length N contained in the array V, with weights</span>
+<a class="ln" id="ln-20" href="#ln-20"></a><span class="d">!!  contained in the array W of length N:</span>
+<a class="ln" id="ln-21" href="#ln-21"></a><span class="d">!!</span>
+<a class="ln" id="ln-22" href="#ln-22"></a><span class="d">!!$$ \mathrm{DVNORM} = \sqrt{\frac{1}{N} \sum_{i=1}^{N} \left( V(i)\,W(i) \right)^2} $$</span>
+<a class="ln" id="ln-23" href="#ln-23"></a><span class="d">!!</span>
+<a class="ln" id="ln-24" href="#ln-24"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-25" href="#ln-25"></a><span class="c">! ### SUBSIDIARY</span>
+<a class="ln" id="ln-26" href="#ln-26"></a><span class="c">! ### TYPE      real(kind=dp) (SVNORM-S, DVNORM-D)</span>
+<a class="ln" id="ln-27" href="#ln-27"></a><span class="c">! ### AUTHOR  Hindmarsh, Alan C., (LLNL)</span>
+<a class="ln" id="ln-28" href="#ln-28"></a><span class="c">! ### SEE ALSO  DLSODE</span>
+<a class="ln" id="ln-29" href="#ln-29"></a><span class="c">! ### ROUTINES CALLED  (NONE)</span>
+<a class="ln" id="ln-30" href="#ln-30"></a><span class="c">! ### REVISION HISTORY  (YYMMDD)</span>
+<a class="ln" id="ln-31" href="#ln-31"></a><span class="c">!     19791129  DATE WRITTEN</span>
+<a class="ln" id="ln-32" href="#ln-32"></a><span class="c">!     19890501  Modified prologue to SLATEC/LDOC format.  (FNF)</span>
+<a class="ln" id="ln-33" href="#ln-33"></a><span class="c">!     19890503  Minor cosmetic changes.  (FNF)</span>
+<a class="ln" id="ln-34" href="#ln-34"></a><span class="c">!     19930809  Renamed to allow single/real(kind=dp) versions. (ACH)</span>
+<a class="ln" id="ln-35" href="#ln-35"></a><span class="k">pure</span> <span class="k">recursive</span> <span class="k">function</span> dvnorm (n, v, w)
+<a class="ln" id="ln-36" href="#ln-36"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)  :: n    <span class="d">!! the length of the vectors</span>
+<a class="ln" id="ln-37" href="#ln-37"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: v(n) <span class="d">!! the vector</span>
+<a class="ln" id="ln-38" href="#ln-38"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: w(n) <span class="d">!! the weights</span>
+<a class="ln" id="ln-39" href="#ln-39"></a>    <span class="k">real</span>(wp)            :: dvnorm
+<a class="ln" id="ln-40" href="#ln-40"></a>
+<a class="ln" id="ln-41" href="#ln-41"></a>    <span class="k">integer</span>  :: i
+<a class="ln" id="ln-42" href="#ln-42"></a>    <span class="k">real</span>(wp) :: <span class="k">sum</span>
+<a class="ln" id="ln-43" href="#ln-43"></a>
+<a class="ln" id="ln-44" href="#ln-44"></a>    <span class="k">sum</span> = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-45" href="#ln-45"></a>    <span class="k">do</span> i = <span class="n">1</span>,n
+<a class="ln" id="ln-46" href="#ln-46"></a>        <span class="k">sum</span> = <span class="k">sum</span> + (v(i)*w(i))**<span class="n">2</span>
+<a class="ln" id="ln-47" href="#ln-47"></a>    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-48" href="#ln-48"></a>    dvnorm = <span class="k">sqrt</span>(<span class="k">sum</span>/n)
+<a class="ln" id="ln-49" href="#ln-49"></a>
+<a class="ln" id="ln-50" href="#ln-50"></a><span class="k">end</span> <span class="k">function</span> dvnorm
+<a class="ln" id="ln-51" href="#ln-51"></a>
+<a class="ln" id="ln-52" href="#ln-52"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-53" href="#ln-53"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-54" href="#ln-54"></a><span class="d">!! This function routine computes the weighted max-norm</span>
+<a class="ln" id="ln-55" href="#ln-55"></a><span class="d">!! of the vector of length N contained in the array V, with weights</span>
+<a class="ln" id="ln-56" href="#ln-56"></a><span class="d">!! contained in the array w of length N:</span>
+<a class="ln" id="ln-57" href="#ln-57"></a><span class="d">!!$$ \mathrm{DMNORM} = \max_{i=1,\ldots,N} |V(i)|\,W(i) $$</span>
+<a class="ln" id="ln-58" href="#ln-58"></a><span class="k">pure</span> <span class="k">recursive</span> <span class="k">function</span> dmnorm (n, v, w)
+<a class="ln" id="ln-59" href="#ln-59"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)  :: n    <span class="d">!! the length of the vectors</span>
+<a class="ln" id="ln-60" href="#ln-60"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: v(n) <span class="d">!! the vector</span>
+<a class="ln" id="ln-61" href="#ln-61"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: w(n) <span class="d">!! the weights</span>
+<a class="ln" id="ln-62" href="#ln-62"></a>    <span class="k">real</span>(wp)            :: dmnorm
+<a class="ln" id="ln-63" href="#ln-63"></a>
+<a class="ln" id="ln-64" href="#ln-64"></a>    <span class="k">integer</span>  :: i
+<a class="ln" id="ln-65" href="#ln-65"></a>    <span class="k">real</span>(wp) :: vm
+<a class="ln" id="ln-66" href="#ln-66"></a>
+<a class="ln" id="ln-67" href="#ln-67"></a>    vm = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-68" href="#ln-68"></a>
+<a class="ln" id="ln-69" href="#ln-69"></a>    <span class="k">do</span> i = <span class="n">1</span>,n
+<a class="ln" id="ln-70" href="#ln-70"></a>        vm = <span class="k">max</span>(vm,<span class="k">abs</span>(v(i))*w(i))
+<a class="ln" id="ln-71" href="#ln-71"></a>    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-72" href="#ln-72"></a>
+<a class="ln" id="ln-73" href="#ln-73"></a>    dmnorm = vm
+<a class="ln" id="ln-74" href="#ln-74"></a><span class="k">end</span> <span class="k">function</span> dmnorm
+<a class="ln" id="ln-75" href="#ln-75"></a>
+<a class="ln" id="ln-76" href="#ln-76"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-77" href="#ln-77"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-78" href="#ln-78"></a><span class="d">!! This function computes the norm of a full N by N matrix,</span>
+<a class="ln" id="ln-79" href="#ln-79"></a><span class="d">!! stored in the array A, that is consistent with the weighted max-norm</span>
+<a class="ln" id="ln-80" href="#ln-80"></a><span class="d">!! on vectors, with weights stored in the array W:</span>
+<a class="ln" id="ln-81" href="#ln-81"></a><span class="d">!!</span>
+<a class="ln" id="ln-82" href="#ln-82"></a><span class="d">!!$$ \mathrm{DFNORM} = \max_{i=1,\ldots,N} \left( W(i) \sum_{j=1}^{N} \frac{|a(i,j)|}{W(j)} \right) $$</span>
+<a class="ln" id="ln-83" href="#ln-83"></a><span class="k">pure</span> <span class="k">recursive</span> <span class="k">function</span> dfnorm (n, a, w)
+<a class="ln" id="ln-84" href="#ln-84"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)  :: n      <span class="d">!! the order of the matrix</span>
+<a class="ln" id="ln-85" href="#ln-85"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: a(n,n) <span class="d">!! the matrix</span>
+<a class="ln" id="ln-86" href="#ln-86"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: w(n)   <span class="d">!! the weights</span>
+<a class="ln" id="ln-87" href="#ln-87"></a>    <span class="k">real</span>(wp)            :: dfnorm
+<a class="ln" id="ln-88" href="#ln-88"></a>
+<a class="ln" id="ln-89" href="#ln-89"></a>    <span class="k">real</span>(wp) :: an, <span class="k">sum</span>
+<a class="ln" id="ln-90" href="#ln-90"></a>    <span class="k">integer</span>  :: i, j
+<a class="ln" id="ln-91" href="#ln-91"></a>
+<a class="ln" id="ln-92" href="#ln-92"></a>    an = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-93" href="#ln-93"></a>    <span class="k">do</span> i = <span class="n">1</span>,n
+<a class="ln" id="ln-94" href="#ln-94"></a>        <span class="k">sum</span> = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-95" href="#ln-95"></a>        <span class="k">do</span> j = <span class="n">1</span>,n
+<a class="ln" id="ln-96" href="#ln-96"></a>            <span class="k">sum</span> = <span class="k">sum</span> + <span class="k">abs</span>(a(i,j))/w(j)
+<a class="ln" id="ln-97" href="#ln-97"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-98" href="#ln-98"></a>        an = <span class="k">max</span>(an,<span class="k">sum</span>*w(i))
+<a class="ln" id="ln-99" href="#ln-99"></a>    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-100" href="#ln-100"></a>    dfnorm = an
+<a class="ln" id="ln-101" href="#ln-101"></a><span class="k">end</span> <span class="k">function</span> dfnorm
+<a class="ln" id="ln-102" href="#ln-102"></a>
+<a class="ln" id="ln-103" href="#ln-103"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-104" href="#ln-104"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-105" href="#ln-105"></a><span class="d">!! This function computes the norm of a banded N by N matrix,</span>
+<a class="ln" id="ln-106" href="#ln-106"></a><span class="d">!! stored in the array A, that is consistent with the weighted max-norm</span>
+<a class="ln" id="ln-107" href="#ln-107"></a><span class="d">!! on vectors, with weights stored in the array W.</span>
+<a class="ln" id="ln-108" href="#ln-108"></a><span class="d">!! In terms of the matrix elements a(i,j), the norm is given by:</span>
+<a class="ln" id="ln-109" href="#ln-109"></a><span class="d">!!</span>
+<a class="ln" id="ln-110" href="#ln-110"></a><span class="d">!!$$ \mathrm{DBNORM} = \max_{i=1,\ldots,N} \left( W(i) \sum_{j=1}^{N} \frac{|a(i,j)|}{W(j)} \right) $$</span>
+<a class="ln" id="ln-111" href="#ln-111"></a><span class="d">!!</span>
+<a class="ln" id="ln-112" href="#ln-112"></a><span class="k">pure</span> <span class="k">recursive</span> <span class="k">function</span> dbnorm (n, a, nra, ml, mu, w)
+<a class="ln" id="ln-113" href="#ln-113"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in) :: n   <span class="d">!! the order of the matrix</span>
+<a class="ln" id="ln-114" href="#ln-114"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in) :: nra <span class="d">!! the first dimension of the A array,</span>
+<a class="ln" id="ln-115" href="#ln-115"></a>                              <span class="d">!! \( \mathrm{NRA} \ge \mathrm{ML}+\mathrm{MU}+1 \)</span>
+<a class="ln" id="ln-116" href="#ln-116"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: a(nra,n) <span class="d">!! the matrix, in band form</span>
+<a class="ln" id="ln-117" href="#ln-117"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)  :: ml       <span class="d">!! the lower half-bandwidth of the matrix</span>
+<a class="ln" id="ln-118" href="#ln-118"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in)  :: mu       <span class="d">!! the upper half-bandwidth of the matrix</span>
+<a class="ln" id="ln-119" href="#ln-119"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in) :: w(n)     <span class="d">!! the weights</span>
+<a class="ln" id="ln-120" href="#ln-120"></a>    <span class="k">real</span>(wp)            :: dbnorm
+<a class="ln" id="ln-121" href="#ln-121"></a>
+<a class="ln" id="ln-122" href="#ln-122"></a>    <span class="k">integer</span>  :: i, i1, jlo, jhi, j
+<a class="ln" id="ln-123" href="#ln-123"></a>    <span class="k">real</span>(wp) :: an, <span class="k">sum</span>
+<a class="ln" id="ln-124" href="#ln-124"></a>
+<a class="ln" id="ln-125" href="#ln-125"></a>    an = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-126" href="#ln-126"></a>
+<a class="ln" id="ln-127" href="#ln-127"></a>    <span class="k">do</span> i = <span class="n">1</span>,n
+<a class="ln" id="ln-128" href="#ln-128"></a>        <span class="k">sum</span> = <span class="n">0.0_wp</span>
+<a class="ln" id="ln-129" href="#ln-129"></a>        i1 = i + mu + <span class="n">1</span>
+<a class="ln" id="ln-130" href="#ln-130"></a>        jlo = <span class="k">max</span>(i-ml,<span class="n">1</span>)
+<a class="ln" id="ln-131" href="#ln-131"></a>        jhi = <span class="k">min</span>(i+mu,n)
+<a class="ln" id="ln-132" href="#ln-132"></a>
+<a class="ln" id="ln-133" href="#ln-133"></a>        <span class="k">do</span> j = jlo,jhi
+<a class="ln" id="ln-134" href="#ln-134"></a>            <span class="k">sum</span> = <span class="k">sum</span> + <span class="k">abs</span>(a(i1-j,j))/w(j)
+<a class="ln" id="ln-135" href="#ln-135"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-136" href="#ln-136"></a>
+<a class="ln" id="ln-137" href="#ln-137"></a>        an = <span class="k">max</span>(an,<span class="k">sum</span>*w(i))
+<a class="ln" id="ln-138" href="#ln-138"></a>    <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-139" href="#ln-139"></a>
+<a class="ln" id="ln-140" href="#ln-140"></a>    dbnorm = an
+<a class="ln" id="ln-141" href="#ln-141"></a>
+<a class="ln" id="ln-142" href="#ln-142"></a><span class="k">end</span> <span class="k">function</span> dbnorm
+<a class="ln" id="ln-143" href="#ln-143"></a>
+<a class="ln" id="ln-144" href="#ln-144"></a><span class="c">!-----------------------------------------------------------------------</span>
+<a class="ln" id="ln-145" href="#ln-145"></a><span class="d">!&gt;</span>
+<a class="ln" id="ln-146" href="#ln-146"></a><span class="d">!! Set error weight vector.</span>
+<a class="ln" id="ln-147" href="#ln-147"></a><span class="d">!!</span>
+<a class="ln" id="ln-148" href="#ln-148"></a><span class="d">!!### DESCRIPTION</span>
+<a class="ln" id="ln-149" href="#ln-149"></a><span class="d">!!  This subroutine sets the error weight vector EWT according to</span>
+<a class="ln" id="ln-150" href="#ln-150"></a><span class="d">!!</span>
+<a class="ln" id="ln-151" href="#ln-151"></a><span class="d">!!$$ \mathrm{EWT}(i) = \mathrm{RTOL}(i)\,|\mathrm{YCUR}(i)| + \mathrm{ATOL}(i), \quad i = 1,\ldots,N, $$</span>
+<a class="ln" id="ln-152" href="#ln-152"></a><span class="d">!!</span>
+<a class="ln" id="ln-153" href="#ln-153"></a><span class="d">!!  with the subscript on RTOL and/or ATOL possibly replaced by 1 above,</span>
+<a class="ln" id="ln-154" href="#ln-154"></a><span class="d">!!  depending on the value of ITOL.</span>
+<a class="ln" id="ln-155" href="#ln-155"></a><span class="d">!!</span>
+<a class="ln" id="ln-156" href="#ln-156"></a><span class="c">! ### SUBSIDIARY</span>
+<a class="ln" id="ln-157" href="#ln-157"></a><span class="c">! ### PURPOSE  Set error weight vector.</span>
+<a class="ln" id="ln-158" href="#ln-158"></a><span class="c">! ### TYPE      DOUBLE PRECISION (SEWSET-S, DEWSET-D)</span>
+<a class="ln" id="ln-159" href="#ln-159"></a><span class="c">! ### AUTHOR  Hindmarsh, Alan C., (LLNL)</span>
+<a class="ln" id="ln-160" href="#ln-160"></a><span class="c">! ### DESCRIPTION</span>
+<a class="ln" id="ln-161" href="#ln-161"></a><span class="c">! ### SEE ALSO  DLSODE</span>
+<a class="ln" id="ln-162" href="#ln-162"></a><span class="c">! ### ROUTINES CALLED  (NONE)</span>
+<a class="ln" id="ln-163" href="#ln-163"></a><span class="c">! ### REVISION HISTORY  (YYMMDD)</span>
+<a class="ln" id="ln-164" href="#ln-164"></a><span class="c">!     19791129  DATE WRITTEN</span>
+<a class="ln" id="ln-165" href="#ln-165"></a><span class="c">!     19890501  Modified prologue to SLATEC/LDOC format.  (FNF)</span>
+<a class="ln" id="ln-166" href="#ln-166"></a><span class="c">!     19890503  Minor cosmetic changes.  (FNF)</span>
+<a class="ln" id="ln-167" href="#ln-167"></a><span class="c">!     19930809  Renamed to allow single/double precision versions. (ACH)</span>
+<a class="ln" id="ln-168" href="#ln-168"></a><span class="k">recursive</span> <span class="k">subroutine</span> dewset(N,Itol,Rtol,Atol,Ycur,Ewt)
+<a class="ln" id="ln-169" href="#ln-169"></a>    <span class="c">!</span>
+<a class="ln" id="ln-170" href="#ln-170"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in) :: N    <span class="d">!! the number of equations</span>
+<a class="ln" id="ln-171" href="#ln-171"></a>    <span class="k">integer</span>,<span class="k">intent</span>(in) :: Itol <span class="d">!! whether RTOL and ATOL are scalars or arrays: 1,</span>
+<a class="ln" id="ln-172" href="#ln-172"></a>                               <span class="d">!! both scalars; 2, ATOL an array; 3, RTOL an array;</span>
+<a class="ln" id="ln-173" href="#ln-173"></a>                               <span class="d">!! 4, both arrays</span>
+<a class="ln" id="ln-174" href="#ln-174"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in)  :: Rtol(*) <span class="d">!! the relative tolerance (scalar or array)</span>
+<a class="ln" id="ln-175" href="#ln-175"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in)  :: Atol(*) <span class="d">!! the absolute tolerance (scalar or array)</span>
+<a class="ln" id="ln-176" href="#ln-176"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(in)  :: Ycur(N) <span class="d">!! the current solution</span>
+<a class="ln" id="ln-177" href="#ln-177"></a>    <span class="k">real</span>(wp),<span class="k">intent</span>(out) :: Ewt(N)  <span class="d">!! the error weights</span>
+<a class="ln" id="ln-178" href="#ln-178"></a>    <span class="c">!</span>
+<a class="ln" id="ln-179" href="#ln-179"></a>    <span class="k">integer</span> :: i
+<a class="ln" id="ln-180" href="#ln-180"></a>    <span class="c">!</span>
+<a class="ln" id="ln-181" href="#ln-181"></a>    <span class="k">select</span> <span class="k">case</span> (Itol)
+<a class="ln" id="ln-182" href="#ln-182"></a>    <span class="k">case</span> (<span class="n">2</span>)
+<a class="ln" id="ln-183" href="#ln-183"></a>        <span class="k">do</span> i = <span class="n">1</span> , N
+<a class="ln" id="ln-184" href="#ln-184"></a>            Ewt(i) = Rtol(<span class="n">1</span>)*<span class="k">abs</span>(Ycur(i)) + Atol(i)
+<a class="ln" id="ln-185" href="#ln-185"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-186" href="#ln-186"></a>    <span class="k">case</span> (<span class="n">3</span>)
+<a class="ln" id="ln-187" href="#ln-187"></a>        <span class="k">do</span> i = <span class="n">1</span> , N
+<a class="ln" id="ln-188" href="#ln-188"></a>            Ewt(i) = Rtol(i)*<span class="k">abs</span>(Ycur(i)) + Atol(<span class="n">1</span>)
+<a class="ln" id="ln-189" href="#ln-189"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-190" href="#ln-190"></a>    <span class="k">case</span> (<span class="n">4</span>)
+<a class="ln" id="ln-191" href="#ln-191"></a>        <span class="k">do</span> i = <span class="n">1</span> , N
+<a class="ln" id="ln-192" href="#ln-192"></a>            Ewt(i) = Rtol(i)*<span class="k">abs</span>(Ycur(i)) + Atol(i)
+<a class="ln" id="ln-193" href="#ln-193"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-194" href="#ln-194"></a>    <span class="k">case</span> default
+<a class="ln" id="ln-195" href="#ln-195"></a>        <span class="k">do</span> i = <span class="n">1</span> , N
+<a class="ln" id="ln-196" href="#ln-196"></a>            Ewt(i) = Rtol(<span class="n">1</span>)*<span class="k">abs</span>(Ycur(i)) + Atol(<span class="n">1</span>)
+<a class="ln" id="ln-197" href="#ln-197"></a>        <span class="k">end</span> <span class="k">do</span>
+<a class="ln" id="ln-198" href="#ln-198"></a>    endselect
+<a class="ln" id="ln-199" href="#ln-199"></a><span class="k">end</span> <span class="k">subroutine</span> dewset
+<a class="ln" id="ln-200" href="#ln-200"></a>
+<a class="ln" id="ln-201" href="#ln-201"></a><span class="k">end</span> <span class="k">module</span> odepack_norms
+<a class="ln" id="ln-202" href="#ln-202"></a></code></pre>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

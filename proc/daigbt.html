@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>daigbt &ndash; odepack</title>
+<meta name="author" content="Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../css/fdoc.css">
+<link rel="stylesheet" href="../css/user.css">
+<script src="../js/fdoc.js"></script>
+<script defer src="../js/sidebar.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html">odepack</a>
+<nav><a href="../lists/files.html">Source Files</a><a href="../lists/modules.html">Modules</a><a class="here" href="../lists/procedures.html">Procedures</a><a href="../lists/absint.html">Abstract Interfaces</a><a href="../lists/types.html">Derived Types</a><a href="../lists/names.html">Index</a></nav>
+<div class="search"><input type="search" placeholder="Search (/)" aria-label="Search"><div class="results"></div></div>
+<button class="theme" title="Change theme" aria-label="Change theme">&#9680;</button>
+</header>
+<div class="layout">
+<aside class="side">
+<h4>On this page</h4><ul><li><a href="#arguments">Arguments</a></li><li><a href="#calls">Calls</a></li><li><a href="#source">Source</a></li></ul>
+<h4><a href="../lists/files.html">Source Files</a></h4><h4><a href="../lists/modules.html">Modules</a></h4><h4><a href="../lists/procedures.html">Procedures</a></h4><ul data-list="procedures"></ul>
+<h4><a href="../lists/absint.html">Abstract Interfaces</a></h4><h4><a href="../lists/types.html">Derived Types</a></h4></aside>
+<main><div class="inner">
+<div class="crumbs"><a href="../sourcefile/odepack_core.f90.html">odepack_core.f90</a> <span class="sep">&rsaquo;</span> <a href="../module/odepack_core.html">odepack_core</a></div>
+<h1><span class="kind">subroutine</span>daigbt<span class="attr attr-recursive" title="May call itself">recursive</span></h1>
+<div class="sig"><span class="k">recursive</span> <span class="k">subroutine</span> daigbt(<span class="intent attr-inout" title="intent(inout)">me</span>, Neq, T, Y, Ydot, <span class="intent attr-inout" title="intent(inout)">Mb</span>, <span class="intent attr-inout" title="intent(inout)">Nb</span>, Pw, <span class="intent attr-inout" title="intent(inout)">Ipvt</span>, <span class="intent attr-inout" title="intent(inout)">Ier</span>)</div>
+<div class="doc">
+<p>This subroutine computes the initial value
+of the vector YDOT satisfying</p>
+</div>
+<h2 id="arguments">Arguments</h2>
+<table class="arguments">
+<thead><tr><th>Name</th><th>Type</th><th>Intent</th><th>Attributes</th><th>Description</th></tr></thead>
+<tbody>
+<tr id="variable-me"><td class="name">me</td><td class="type">class(<a href="../type/odepack_class.html">odepack_class</a>)</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the solver state</p></td></tr>
+<tr id="variable-neq"><td class="name">Neq</td><td class="type">integer</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>(NEQ(1) is the number of equations)</p></td></tr>
+<tr id="variable-t"><td class="name">T</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"></td><td><p>the initial value of t</p></td></tr>
+<tr id="variable-y"><td class="name">Y</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>the initial value of y</p></td></tr>
+<tr id="variable-ydot"><td class="name">Ydot</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>on output, the initial dy/dt</p></td></tr>
+<tr id="variable-mb"><td class="name">Mb</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the block size</p></td></tr>
+<tr id="variable-nb"><td class="name">Nb</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the number of blocks</p></td></tr>
+<tr id="variable-pw"><td class="name">Pw</td><td class="type">real(kind=wp)</td><td></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>work space for the block tridiagonal matrix A and its
+LU factors (3<em>MB</em>MB*NB)</p></td></tr>
+<tr id="variable-ipvt"><td class="name">Ipvt</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"><span class="attr attr-dimension">dimension(*)</span></td><td><p>work space for the pivots (MB*NB)</p></td></tr>
+<tr id="variable-ier"><td class="name">Ier</td><td class="type">integer</td><td><span class="attr attr-inout">inout</span></td><td class="attributes"></td><td><p>the error flag DAIGBT returns:</p>
+<ul>
+<li>IER  =  0  means DAIGBT was successful.</li>
+<li>IER .ge. 2 means RES returned an error flag IRES = IER.</li>
+<li>IER .lt. 0 means the A matrix was found to have a singular
+  diagonal block (hence YDOT could not be solved for).</li>
+</ul></td></tr>
+</tbody>
+</table>
+<div class="doc">
+
+<div class="codehilite"><pre><code> A * YDOT = g(t,y)
+</code></pre></div>
+<p>when A is nonsingular.  It is called by DLSOIBT for
+initialization only, when ISTATE = 0 .</p>
+</div>
+<h2 id="calls">Calls</h2>
+<ul class="chips"><li><a href="../type/odepack_class.html#boundprocedure-call_ode_res">call_ode_res</a></li><li><a href="../type/odepack_class.html#boundprocedure-call_lsoibt_adda">call_lsoibt_adda</a></li><li>ddecbt</li><li>dsolbt</li></ul>
+<div class="graph"><svg width="398pt" height="189pt"
+ viewBox="0 0 398 189" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 184.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/daigbt.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-100.6" width="54" height="21.6"/><text x="27" y="-85.1">daigbt</text></a><a href="../proc/call_ode_res.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="99.8" y="-180.6" width="188.5" height="21.6"/><text x="244.2" y="-165.1" fill="white">call_ode_res</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M107,-180.6H200.2V-159H107A7.2,7.2 0 0 1 99.8,-166.2V-173.4A7.2,7.2 0 0 1 107,-180.6Z"/><text x="150" y="-165.1" fill="white">odepack_class</text></a><path d="M36.6,-101.6C47.5,-115.4 67.4,-138 90,-149.8 94.3,-152 98.8,-154 103.5,-155.8"/><polygon fill="#8a93a5" points="102.5,-158.1 109.9,-158.1 104.1,-153.4"/><a href="../proc/call_lsoibt_adda.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="90" y="-140.6" width="208" height="21.6"/><text x="244.2" y="-125.1" fill="white">call_lsoibt_adda</text></a><a href="../type/odepack_class.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M97.2,-140.6H190.4V-119H97.2A7.2,7.2 0 0 1 90,-126.2V-133.4A7.2,7.2 0 0 1 97.2,-140.6Z"/><text x="140.2" y="-125.1" fill="white">odepack_class</text></a><path d="M55,-99.3C65.8,-102.9 78.4,-106.8 90,-109.8 99.7,-112.3 110.1,-114.7 120.3,-116.8"/><polygon fill="#8a93a5" points="119.6,-119.2 127,-118.2 120.6,-114.4"/><a href="../proc/dgefa.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="167" y="-100.6" width="54" height="21.6"/><text x="194" y="-85.1">dgefa</text></a><path d="M54.9,-89.8C83.1,-89.8 127.6,-89.8 158.4,-89.8"/><polygon fill="#8a93a5" points="158.2,-92.3 165.2,-89.8 158.2,-87.4"/><a href="../proc/dgesl.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="167" y="-60.6" width="54" height="21.6"/><text x="194" y="-45.1">dgesl</text></a><path d="M55,-80.3C65.8,-76.7 78.4,-72.8 90,-69.8 112.5,-64 138.2,-59 158.3,-55.5"/><polygon fill="#8a93a5" points="158.6,-57.9 165.1,-54.3 157.8,-53.1"/><a href="../proc/ddot.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="335.2" y="-21.6" width="54" height="21.6"/><text x="362.2" y="-6.1">ddot</text></a><path d="M36,-78C46.6,-63.8 66.5,-40.3 90,-29.8 168.6,5.3 272.8,0 326.3,-5.9"/><polygon fill="#8a93a5" points="326,-8.3 333.2,-6.7 326.6,-3.5"/><a href="../proc/idamax.html" fill="white" stroke="none"><rect fill="#0b7285" rx="7.2" x="334" y="-141.6" width="56.3" height="21.6"/><text x="362.2" y="-126.1">idamax</text></a><path d="M221.5,-94C242.4,-97.5 272.3,-103.1 298,-109.8 307.1,-112.2 316.8,-115.2 325.7,-118.1"/><polygon fill="#8a93a5" points="324.9,-120.4 332.3,-120.3 326.5,-115.8"/><a href="../proc/dscal.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="335.2" y="-101.6" width="54" height="21.6"/><text x="362.2" y="-86.1">dscal</text></a><path d="M221.3,-90C249.7,-90.1 295,-90.4 326.3,-90.6"/><polygon fill="#8a93a5" points="326.2,-93 333.2,-90.6 326.2,-88.1"/><a href="../proc/daxpy.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="335.2" y="-61.6" width="54" height="21.6"/><text x="362.2" y="-46.1">daxpy</text></a><path d="M221.4,-85.4C242.3,-81.8 272.2,-76.2 298,-69.8 307.5,-67.5 317.6,-64.6 327,-61.8"/><polygon fill="#8a93a5" points="327.5,-64.2 333.5,-59.8 326.1,-59.5"/><path d="M221.3,-43.6C249.8,-36.9 295.3,-26.3 326.7,-18.9"/><polygon fill="#8a93a5" points="327,-21.3 333.2,-17.4 325.9,-16.6"/><path d="M221.3,-50C249.7,-50.1 295,-50.4 326.3,-50.6"/><polygon fill="#8a93a5" points="326.2,-53 333.2,-50.6 326.2,-48.1"/></g>
+</svg>
+</div>
+<h2 id="called-by">Called by</h2>
+<ul class="chips"><li><a href="../proc/dlsodi_common.html">dlsodi_common</a></li></ul>
+<div class="graph"><svg width="619pt" height="70pt"
+ viewBox="0 0 619 70" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="scale(1 1) rotate(0) translate(4 65.6)" fill="none" stroke="#8a93a5" font-family="Helvetica,sans-Serif" font-size="13" text-anchor="middle"><a href="../proc/daigbt.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="#f0a868" stroke-width="2" rx="7.2" x="0" y="-41.6" width="54" height="21.6"/><text x="27" y="-26.1">daigbt</text></a><a href="../proc/dlsodi_common.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="90" y="-41.6" width="105.4" height="21.6"/><text x="142.7" y="-26.1">dlsodi_common</text></a><path d="M89.5,-30.8C80.6,-30.8 71.5,-30.8 63.2,-30.8"/><polygon fill="#8a93a5" points="63.3,-28.4 56.3,-30.8 63.3,-33.3"/><a href="../proc/dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="231.4" y="-61.6" width="54" height="21.6"/><text x="258.4" y="-46.1">dlsodi</text></a><path d="M231.1,-46.2C222.9,-44.7 213.7,-43.1 204.2,-41.4"/><polygon fill="#8a93a5" points="204.7,-39 197.4,-40.2 203.9,-43.9"/><a href="../proc/dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" rx="7.2" x="231.4" y="-21.6" width="54" height="21.6"/><text x="258.4" y="-6.1">dlsoibt</text></a><path d="M231.1,-15.4C222.9,-16.9 213.7,-18.5 204.2,-20.2"/><polygon fill="#8a93a5" points="203.9,-17.7 197.4,-21.4 204.7,-22.6"/><a href="../proc/solver_dlsodi.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="323.3" y="-61.6" width="195.7" height="21.6"/><text x="473.8" y="-46.1" fill="white">solver_dlsodi</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M330.5,-61.6H428.7V-40H330.5A7.2,7.2 0 0 1 323.3,-47.2V-54.4A7.2,7.2 0 0 1 330.5,-61.6Z"/><text x="376" y="-46.1" fill="white">odepack_solver</text></a><path d="M322.9,-50.8C312.7,-50.8 302.9,-50.8 294.2,-50.8"/><polygon fill="#8a93a5" points="294.3,-48.4 287.3,-50.8 294.3,-53.3"/><a href="../proc/solver_dlsoibt.html" fill="white" stroke="none"><rect fill="#1d7a55" stroke="none" rx="7.2" x="321.4" y="-21.6" width="199.3" height="21.6"/><text x="473.8" y="-6.1" fill="white">solver_dlsoibt</text></a><a href="../type/odepack_solver.html" fill="white" stroke="none"><path fill="#a15c00" stroke="none" d="M328.6,-21.6H426.9V0H328.6A7.2,7.2 0 0 1 321.4,-7.2V-14.4A7.2,7.2 0 0 1 328.6,-21.6Z"/><text x="374.2" y="-6.1" fill="white">odepack_solver</text></a><path d="M321.1,-10.8C311.6,-10.8 302.5,-10.8 294.3,-10.8"/><polygon fill="#8a93a5" points="294.4,-8.4 287.4,-10.8 294.4,-13.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="556.8" y="-61.6" width="54" height="21.6"/><text x="583.8" y="-46.1" fill="white">...</text><path stroke-dasharray="5,2" d="M556.6,-50.8C548.1,-50.8 538.1,-50.8 527.4,-50.8"/><polygon fill="#8a93a5" points="527.7,-48.4 520.7,-50.8 527.7,-53.3"/><rect fill="#8a93a5" stroke="none" rx="7.2" x="556.8" y="-21.6" width="54" height="21.6"/><text x="583.8" y="-6.1" fill="white">...</text><path stroke-dasharray="5,2" d="M556.6,-10.8C548.7,-10.8 539.5,-10.8 529.6,-10.8"/><polygon fill="#8a93a5" points="529.7,-8.4 522.7,-10.8 529.7,-13.3"/></g>
+</svg>
+</div>
+<h2 id="source">Source</h2>
+<details class="source"><summary>Show the code</summary><pre><code><span class="k">recursive</span> <span class="k">subroutine</span> daigbt(me,Neq,T,Y,Ydot,Mb,Nb,Pw,Ipvt,Ier)
+    <span class="k">class</span>(odepack_class), <span class="k">intent</span>(inout) :: me   <span class="d">!! the solver state</span>
+    <span class="c">!</span>
+    <span class="k">integer</span>               :: Neq(*)  <span class="d">!! (NEQ(1) is the number of equations)</span>
+    <span class="k">real</span>(wp)              :: T       <span class="d">!! the initial value of t</span>
+    <span class="k">real</span>(wp)              :: Y(*)    <span class="d">!! the initial value of y</span>
+    <span class="k">real</span>(wp)              :: Ydot(*) <span class="d">!! on output, the initial dy/dt</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Mb      <span class="d">!! the block size</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout) :: Nb      <span class="d">!! the number of blocks</span>
+    <span class="k">real</span>(wp)              :: Pw(*)   <span class="d">!! work space for the block tridiagonal matrix A and its</span>
+                                     <span class="d">!! LU factors (3*MB*MB*NB)</span>
+    <span class="k">integer</span>, <span class="k">intent</span>(inout) :: Ipvt(*) <span class="d">!! work space for the pivots (MB*NB)</span>
+    <span class="k">integer</span>,<span class="k">intent</span>(inout)  :: Ier     <span class="d">!! the error flag DAIGBT returns:</span>
+                                      <span class="d">!!</span>
+                                      <span class="d">!! * IER  =  0  means DAIGBT was successful.</span>
+                                      <span class="d">!! * IER .ge. 2 means RES returned an error flag IRES = IER.</span>
+                                      <span class="d">!! * IER .lt. 0 means the A matrix was found to have a singular</span>
+                                      <span class="d">!!   diagonal block (hence YDOT could not be solved for).</span>
+
+    <span class="k">integer</span> :: i , lblox , lenpw , lpb , lpc
+    <span class="c">!</span>
+    lblox = Mb*Mb*Nb
+    lpb = <span class="n">1</span> + lblox
+    lpc = lpb + lblox
+    lenpw = <span class="n">3</span>*lblox
+
+    <span class="k">do</span> i = <span class="n">1</span> , lenpw
+        Pw(i) = <span class="n">0.0_wp</span>
+    <span class="k">end</span> <span class="k">do</span>
+
+    Ier = <span class="n">1</span>
+    <span class="k">call</span> me%call_ode_res(Neq,T,Y,Pw,Ydot,Ier)
+    <span class="k">if</span> ( Ier&gt;<span class="n">1</span> ) <span class="k">return</span>
+    <span class="k">call</span> me%call_lsoibt_adda(Neq,T,Y,Mb,Nb,Pw(<span class="n">1</span>),Pw(lpb),Pw(lpc))
+    <span class="k">call</span> ddecbt(Mb,Nb,Pw,Pw(lpb),Pw(lpc),Ipvt,Ier)
+    <span class="k">if</span> ( Ier==<span class="n">0</span> ) <span class="k">then</span>
+        <span class="k">call</span> dsolbt(Mb,Nb,Pw,Pw(lpb),Pw(lpc),Ydot,Ipvt)
+        <span class="k">return</span>
+    <span class="k">end</span> <span class="k">if</span>
+
+    Ier = -Ier
+<span class="k">end</span> <span class="k">subroutine</span> daigbt</code></pre></details>
+<footer>odepack was developed by Alan C. Hindmarsh as modified by John S. Urban, Jacob Williams. Generated on 2026-12-07 04:04 +0000. Documentation generated by <a href="https://github.com/jacobwilliams/fdoc">fdoc</a>.</footer>
+</div>
+</main>
+</div>
+</body>
+</html>
