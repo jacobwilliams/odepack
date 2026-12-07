@@ -1,6 +1,6 @@
 # TOML file for fpm as described at https://fpm.fortran-lang.org/en/spec/manifest.html
 name = "odepack"
-version = "0.4.0"
+version = "0.5.0"
 license = "Public Domain"
 author = "Jane Doe"
 maintainer = [ "jacobwilliams@example.com", "urbanjost@comcast.net" ]
