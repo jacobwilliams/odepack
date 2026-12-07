@@ -52,18 +52,18 @@ implicit none
 
 real(wp), parameter :: dkh = 4.0e-6_wp, vel = 0.001_wp, dkv0 = 1.0e-8_wp, halfda = 4.32e4_wp, &
                        pi = 3.1415926535898_wp, twohr = 7200.0_wp, rtol = 1.0e-5_wp, floor = 100.0_wp
-integer, parameter :: mf = 22, jpre = 1
-integer, parameter :: mx = 10, mz = 10, mm = mx*mz, neq = 2*mx*mz
+integer, parameter  :: mf = 22, jpre = 1
+integer, parameter  :: mx = 10, mz = 10, mm = mx*mz, neq = 2*mx*mz
 
 ! the problem parameters; q3 and q4 are set by fdem (and q4 by gdem), at
 ! the t of their last call
 real(wp) :: q1, q2, q3, q4, a3, a4, om, c3, dz, hdco, vdco, haco
 
 type(lsodkr_solver) :: s
-type(ode_stats) :: st
-real(wp) :: atol, avdim, c2tot, cx, cz, dx, t, tout, x, z
-real(wp) :: y(2, mx, mz), yv(neq)
-integer :: iout, jroot(1), jx, jz, istat
+type(ode_stats)     :: st
+real(wp)            :: atol, avdim, c2tot, cx, cz, dx, t, tout, x, z
+real(wp)            :: y(2, mx, mz), yv(neq)
+integer             :: iout, jroot(1), jx, jz, istat
 
 ! The problem parameters.
 q1 = 1.63e-16_wp
@@ -160,17 +160,17 @@ contains
 
 subroutine fdem(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     call fdem_blocks(t, y, ydot)
 end subroutine fdem
 
 subroutine fdem_blocks(t, y, ydot)
-    real(wp), intent(in) :: t, y(2, mm)
+    real(wp), intent(in)  :: t, y(2, mm)
     real(wp), intent(out) :: ydot(2, mm)
-    real(wp) :: c1, c1dn, c1lt, c1rt, c1up, c2, c2dn, c2lt, c2rt, c2up, czdn, czup, horad1, horad2, &
-                hord1, hord2, qq1, qq2, qq3, qq4, rkin1, rkin2, s, vertd1, vertd2, zdn, zup
-    integer :: iblok, iblok0, idn, ileft, iright, iup, jx, jz
+    real(wp)              :: c1, c1dn, c1lt, c1rt, c1up, c2, c2dn, c2lt, c2rt, c2up, czdn, czup, horad1, horad2, &
+                             hord1, hord2, qq1, qq2, qq3, qq4, rkin1, rkin2, s, vertd1, vertd2, zdn, zup
+    integer               :: iblok, iblok0, idn, ileft, iright, iup, jx, jz
     ! Set diurnal rate coefficients.
     s = sin(om*t)
     if (s > 0.0_wp) then
@@ -232,17 +232,17 @@ end subroutine fdem_blocks
 subroutine gdem(me, t, y, gout)
     !! the root function: the sum of the rates of c2
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: gout(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: gout(:)
     call gdem_blocks(t, y, gout(1))
 end subroutine gdem
 
 subroutine gdem_blocks(t, y, gout)
-    real(wp), intent(in) :: t, y(2, mm)
+    real(wp), intent(in)  :: t, y(2, mm)
     real(wp), intent(out) :: gout
-    real(wp) :: c1, c2, c2dn, c2dot, c2lt, c2rt, c2up, czdn, czup, horad2, hord2, qq1, qq2, qq4, &
-                rkin2, s, sum, vertd2, zdn, zup
-    integer :: iblok, iblok0, idn, ileft, iright, iup, jx, jz
+    real(wp)              :: c1, c2, c2dn, c2dot, c2lt, c2rt, c2up, czdn, czup, horad2, hord2, qq1, qq2, qq4, &
+                             rkin2, s, sum, vertd2, zdn, zup
+    integer               :: iblok, iblok0, idn, ileft, iright, iup, jx, jz
     ! This routine computes the rates for c2 and adds them.
     ! Set diurnal rate coefficient q4.
     s = sin(om*t)
@@ -297,26 +297,26 @@ subroutine jacbd(me, t, y, ysv, rewt, f0, f1, hl0, jok, bd, ipbd, ier)
     !! the block-diagonal preconditioner (the 2 by 2 diagonal blocks of the
     !! Jacobian); bd also keeps a copy of the blocks, reused when jok = 1
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t
-    real(wp), intent(inout) :: y(:)
-    real(wp), intent(in) :: ysv(:), rewt(:), f0(:)
-    real(wp), intent(inout) :: f1(:)
-    real(wp), intent(in) :: hl0
-    integer, intent(in) :: jok
-    real(wp), intent(inout) :: bd(:)
-    integer, intent(inout) :: ipbd(:)
-    integer, intent(out) :: ier
+    real(wp), intent(in)             :: t
+    real(wp), intent(inout)          :: y(:)
+    real(wp), intent(in)             :: ysv(:), rewt(:), f0(:)
+    real(wp), intent(inout)          :: f1(:)
+    real(wp), intent(in)             :: hl0
+    integer, intent(in)              :: jok
+    real(wp), intent(inout)          :: bd(:)
+    integer, intent(inout)           :: ipbd(:)
+    integer, intent(out)             :: ier
     call jacbd_blocks(y, hl0, jok, bd, ipbd, ier)
 end subroutine jacbd
 
 subroutine jacbd_blocks(y, hl0, jok, bd, ipbd, ier)
-    real(wp), intent(in) :: y(2, mm), hl0
-    integer, intent(in) :: jok
+    real(wp), intent(in)    :: y(2, mm), hl0
+    integer, intent(in)     :: jok
     real(wp), intent(inout) :: bd(2, 2, 2*mm)
-    integer, intent(inout) :: ipbd(2, mm)
-    integer, intent(out) :: ier
-    real(wp) :: c1, c2, czdn, czup, diag, temp, zdn, zup
-    integer :: iblok, iblok0, jx, jz, lenbd
+    integer, intent(inout)  :: ipbd(2, mm)
+    integer, intent(out)    :: ier
+    real(wp)                :: c1, c2, czdn, czup, diag, temp, zdn, zup
+    integer                 :: iblok, iblok0, jx, jz, lenbd
     lenbd = 4*mm
     ier = 0
     if (jok == 1) then
@@ -359,22 +359,22 @@ subroutine solbd(me, t, y, f0, wk, hl0, bd, ipbd, v, lr, ier)
     !! solve the block-diagonal system P x = v, with the LU factors in bd
     !! and the pivots in ipbd; x is returned in v
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), f0(:)
-    real(wp), intent(inout) :: wk(:)
-    real(wp), intent(in) :: hl0
-    real(wp), intent(inout) :: bd(:)
-    integer, intent(inout) :: ipbd(:)
-    real(wp), intent(inout) :: v(:)
-    integer, intent(in) :: lr
-    integer, intent(out) :: ier
+    real(wp), intent(in)             :: t, y(:), f0(:)
+    real(wp), intent(inout)          :: wk(:)
+    real(wp), intent(in)             :: hl0
+    real(wp), intent(inout)          :: bd(:)
+    integer, intent(inout)           :: ipbd(:)
+    real(wp), intent(inout)          :: v(:)
+    integer, intent(in)              :: lr
+    integer, intent(out)             :: ier
     ier = 0
     call solbd_blocks(bd, ipbd, v)
 end subroutine solbd
 
 subroutine solbd_blocks(bd, ipbd, v)
     real(wp), intent(inout) :: bd(2, 2, 2*mm), v(2, mm)
-    integer, intent(inout) :: ipbd(2, mm)
-    integer :: i
+    integer, intent(inout)  :: ipbd(2, mm)
+    integer                 :: i
     do i = 1, mm
         call dgesl(bd(1, 1, i), 2, 2, ipbd(1, i), v(1, i), 0)
     end do
@@ -382,10 +382,10 @@ end subroutine solbd_blocks
 
 subroutine c2sum(y, c2tot)
     !! the sum of the c2 values
-    real(wp), intent(in) :: y(2, mx, mz)
+    real(wp), intent(in)  :: y(2, mx, mz)
     real(wp), intent(out) :: c2tot
-    integer :: jx, jz
-    real(wp) :: sum
+    integer               :: jx, jz
+    real(wp)              :: sum
     sum = 0.0_wp
     do jz = 1, mz
         do jx = 1, mx

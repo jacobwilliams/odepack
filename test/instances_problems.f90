@@ -7,7 +7,7 @@ use odepack
 implicit none
 private
 integer, parameter, public :: nout = 6
-public :: start_robertson, step_robertson, start_vdp, step_vdp, start_roots, step_roots
+public                     :: start_robertson, step_robertson, start_vdp, step_vdp, start_roots, step_roots
 
 abstract interface
     subroutine hook()
@@ -20,8 +20,8 @@ contains
 
 subroutine frob(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
     ydot(3) = 3.0e7_wp*y(2)*y(2)
     ydot(2) = -ydot(1) - ydot(3)
@@ -30,9 +30,9 @@ end subroutine frob
 
 subroutine jrob(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
     pd(1, 1) = -0.04_wp
     pd(1, 2) = 1.0e4_wp*y(3)
     pd(1, 3) = 1.0e4_wp*y(2)
@@ -44,24 +44,24 @@ end subroutine jrob
 
 subroutine fvdp(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = y(2)
     ydot(2) = 20.0_wp*(1.0_wp - y(1)**2)*y(2) - y(1)
 end subroutine fvdp
 
 subroutine fosc(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = y(2)
     ydot(2) = -y(1) - 0.1_wp*y(2)
 end subroutine fosc
 
 subroutine gosc(me, t, y, gout)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: gout(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: gout(:)
     gout(1) = y(1)
     gout(2) = y(2)
 end subroutine gosc
@@ -76,9 +76,9 @@ end subroutine start_robertson
 
 subroutine step_robertson(s, k, out)
     type(lsode_solver), intent(inout) :: s
-    integer, intent(in) :: k
-    real(wp), intent(inout) :: out(:,:)    !! (4, nout): t, y
-    real(wp) :: y(3)
+    integer, intent(in)               :: k
+    real(wp), intent(inout)           :: out(:,:) !! (4, nout): t, y
+    real(wp)                          :: y(3)
     call s%integrate(0.4_wp*10.0_wp**(k - 1), y)
     out(:, k) = [s%t(), y]
 end subroutine step_robertson
@@ -94,9 +94,9 @@ end subroutine start_vdp
 
 subroutine step_vdp(s, k, out)
     type(lsoda_solver), intent(inout) :: s
-    integer, intent(in) :: k
-    real(wp), intent(inout) :: out(:,:)    !! (3, nout)
-    real(wp) :: y(2)
+    integer, intent(in)               :: k
+    real(wp), intent(inout)           :: out(:,:) !! (3, nout)
+    real(wp)                          :: y(2)
     call s%integrate(10.0_wp*k, y)
     out(:, k) = [s%t(), y]
 end subroutine step_vdp
@@ -113,9 +113,9 @@ end subroutine start_roots
 subroutine step_roots(s, k, out)
     !! (each step is the next root, or t = 100)
     type(lsodar_solver), intent(inout) :: s
-    integer, intent(in) :: k
-    real(wp), intent(inout) :: out(:,:)    !! (3, nout)
-    real(wp) :: y(2)
+    integer, intent(in)                :: k
+    real(wp), intent(inout)            :: out(:,:) !! (3, nout)
+    real(wp)                           :: y(2)
     call s%integrate(100.0_wp, y)
     out(:, k) = [s%t(), y]
 end subroutine step_roots

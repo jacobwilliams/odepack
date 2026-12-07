@@ -1336,11 +1336,11 @@ contains
 !  All the others are subroutines.
 !
 recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp), dimension(*) :: Y                 !! a real array for the vector of dependent variables, of
-                                                !! length NEQ or more.  Used for both input and output on the
-                                                !! first call (ISTATE = 0 or 1), and only for output on other
-                                                !! calls.
+    class(odepack_class), intent(inout) :: me !! the solver state
+    real(wp), dimension(*)              :: Y  !! a real array for the vector of dependent variables, of
+                                              !! length NEQ or more.  Used for both input and output on the
+                                              !! first call (ISTATE = 0 or 1), and only for output on other
+                                              !! calls.
     real(wp), dimension(*) :: Ydoti             !! a real array for the initial value of the vector dy/dt and
                                                 !! for work space, of dimension at least NEQ.
     real(wp), dimension(*), intent(in) :: Atol   !! an absolute error tolerance parameter, either a scalar or
@@ -1352,25 +1352,25 @@ recursive subroutine dlsoibt(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                                 !! inputs are being used on this call.  Input only.
     integer, intent(inout) :: Istate            !! an index used for input and output to specify the state of
                                                 !! the calculation.
-    integer, intent(in) :: Itask                !! an index specifying the task to be performed.  Input only.
-    integer, intent(in) :: Itol                 !! an indicator for the type of error control.  See the
-                                                !! description under ATOL.  Used only for input.
+    integer, intent(in) :: Itask !! an index specifying the task to be performed.  Input only.
+    integer, intent(in) :: Itol  !! an indicator for the type of error control.  See the
+                                 !! description under ATOL.  Used only for input.
     integer, intent(in) :: Liw                  !! the length of the array IWORK, as declared by the user.
                                                 !! (This will be checked by the solver.)
     integer, intent(in) :: Lrw                  !! the length of the array RWORK, as declared by the user.
                                                 !! (This will be checked by the solver.)
     integer, intent(in) :: Mf                   !! the method flag.  Used only for input.  The legal values of
                                                 !! MF are 11, 12, 21, and 22.
-    integer, intent(inout), dimension(Liw) :: Iwork   !! an integer work array.
-    integer, dimension(*) :: Neq                !! the size of the system (number of first order ordinary
-                                                !! differential equations or scalar algebraic equations).
-                                                !! Used only for input.  NEQ may be decreased, but not
-                                                !! increased, during the problem.
-    real(wp), intent(inout), dimension(Lrw) :: Rwork   !! a real working array (double precision).
-    real(wp), intent(inout) :: T                !! the independent variable.  On input, T is used only on the
-                                                !! first call, as the initial point of the integration.  On
-                                                !! output, after each call, T is the value at which a computed
-                                                !! solution y is evaluated (usually the same as TOUT).
+    integer, intent(inout), dimension(Liw) :: Iwork !! an integer work array.
+    integer, dimension(*)                  :: Neq   !! the size of the system (number of first order ordinary
+                                                    !! differential equations or scalar algebraic equations).
+                                                    !! Used only for input.  NEQ may be decreased, but not
+                                                    !! increased, during the problem.
+    real(wp), intent(inout), dimension(Lrw) :: Rwork !! a real working array (double precision).
+    real(wp), intent(inout)                 :: T     !! the independent variable.  On input, T is used only on the
+                                                     !! first call, as the initial point of the integration.  On
+                                                     !! output, after each call, T is the value at which a computed
+                                                     !! solution y is evaluated (usually the same as TOUT).
     real(wp), intent(in) :: Tout                !! the next value of t at which a computed solution is
                                                 !! desired.  Used only for input.
     call dlsodi_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf,VARIANT_DLSOIBT)

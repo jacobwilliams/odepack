@@ -16,40 +16,40 @@ module legacy_workspace_problem
 use odepack_kinds, only: wp
 implicit none
 private
-public :: wp, ffull, fdecay3, jac_dummy, resfull, adda_unit, jac_is_dummy
+public                     :: wp, ffull, fdecay3, jac_dummy, resfull, adda_unit, jac_is_dummy
 integer, parameter, public :: nfull = 60
 contains
 subroutine ffull(neq, t, y, ydot)
     !! y' = -2 y + 0.01 sum(y): a full Jacobian
-    integer :: neq(*)
+    integer  :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     ydot(1:neq(1)) = -2.0_wp*y(1:neq(1)) + 0.01_wp*sum(y(1:neq(1)))
 end subroutine ffull
 subroutine fdecay3(neq, t, y, ydot)
-    integer :: neq(*)
+    integer  :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     ydot(1:3) = -y(1:3)
 end subroutine fdecay3
 subroutine jac_dummy(neq, t, y, j, ian, jan, pdj)
-    integer :: neq(*), j, ian(*), jan(*)
+    integer  :: neq(*), j, ian(*), jan(*)
     real(wp) :: t, y(*), pdj(*)
     error stop 'jac_dummy called'
 end subroutine jac_dummy
 subroutine resfull(neq, t, y, s, r, ires)
     !! r = -2 y + 0.01 sum(y) - s (A = I): a full Jacobian
-    integer :: neq(*), ires
+    integer  :: neq(*), ires
     real(wp) :: t, y(*), s(*), r(*)
     r(1:neq(1)) = -2.0_wp*y(1:neq(1)) + 0.01_wp*sum(y(1:neq(1)))
     if (ires == -1) return
     r(1:neq(1)) = r(1:neq(1)) - s(1:neq(1))
 end subroutine resfull
 subroutine adda_unit(neq, t, y, j, ia, ja, p)
-    integer :: neq(*), j, ia(*), ja(*)
+    integer  :: neq(*), j, ia(*), ja(*)
     real(wp) :: t, y(*), p(*)
     p(j) = p(j) + 1.0_wp
 end subroutine adda_unit
 subroutine jac_is_dummy(neq, t, y, s, j, ia, ja, pdj)
-    integer :: neq(*), j, ia(*), ja(*)
+    integer  :: neq(*), j, ia(*), ja(*)
     real(wp) :: t, y(*), s(*), pdj(*)
     error stop 'jac_is_dummy called'
 end subroutine jac_is_dummy
@@ -73,13 +73,13 @@ contains
 subroutine short_rwork(solver)
     !! 1: RWORK too short for each stage of the sparse preprocessing
     character(len=*), intent(in) :: solver
-    character(len=6) :: stages(4)
-    type(odepack_solver) :: s
-    real(wp) :: y(nfull), ydoti(nfull), t, rwork(20000)
-    integer :: iwork(100), istate, lrw, k
-    integer :: first(size(stages))   !! the first LRW with each message (0: none)
-    logical :: ok(size(stages))      !! ISTATE, T and IWORK(17) as expected at each
-    logical :: found
+    character(len=6)             :: stages(4)
+    type(odepack_solver)         :: s
+    real(wp)                     :: y(nfull), ydoti(nfull), t, rwork(20000)
+    integer                      :: iwork(100), istate, lrw, k
+    integer                      :: first(size(stages)) !! the first LRW with each message (0: none)
+    logical                      :: ok(size(stages))    !! ISTATE, T and IWORK(17) as expected at each
+    logical                      :: found
     stages = [character(len=6) :: merge('DPREP ', 'DPREPI', solver == 'dlsodes'), 'JGROUP', 'ODRV', 'CDRV']
     first = 0
     ok = .true.
@@ -124,8 +124,8 @@ end subroutine short_rwork
 subroutine duplicate_entry()
     !! 2: an entry named twice in IA, JA
     type(odepack_solver) :: s
-    real(wp) :: y(3), t, rwork(500)
-    integer :: iwork(100), istate
+    real(wp)             :: y(3), t, rwork(500)
+    integer              :: iwork(100), istate
     y = 1.0_wp; t = 0.0_wp; istate = 1; rwork = 0.0_wp; iwork = 0
     ! (by columns: rows 1, 2, 1 in column 1, rows 2, 3 in columns 2 and 3)
     iwork(31:34) = [1, 4, 6, 8]
@@ -139,16 +139,16 @@ subroutine duplicate_entry()
 end subroutine duplicate_entry
 
 function str(i) result(s)
-    integer, intent(in) :: i
+    integer, intent(in)           :: i
     character(len=:), allocatable :: s
-    character(len=12) :: buf
+    character(len=12)             :: buf
     write (buf, '(I0)') i
     s = trim(buf)
 end function str
 
 subroutine expect(what, ok)
     character(len=*), intent(in) :: what
-    logical, intent(in) :: ok
+    logical, intent(in)          :: ok
     if (ok) then
         write (*, '(2A)') 'ok      ', what
     else

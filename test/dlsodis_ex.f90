@@ -5,13 +5,13 @@ program dlsodis_ex
 use odepack
 implicit none
 
-integer, parameter :: neq = 40
+integer, parameter  :: neq = 40
 type(lsodis_solver) :: s
-type(ode_stats) :: st
-real(wp) :: atol, rtol, delx, t, tout, y(neq)
-real(wp) :: eodsq, r4d   ! the problem parameters
-integer :: nm1
-integer :: i, io, nnzlu, istat
+type(ode_stats)     :: st
+real(wp)            :: atol, rtol, delx, t, tout, y(neq)
+real(wp)            :: eodsq, r4d ! the problem parameters
+integer             :: nm1
+integer             :: i, io, nnzlu, istat
 
 call reference()
 
@@ -65,10 +65,10 @@ write (6, 99050) st%nonzeros, nnzlu
 contains
 
 subroutine gfun(n, y, g)
-    integer, intent(in) :: n
-    real(wp), intent(in) :: y(n)
+    integer, intent(in)   :: n
+    real(wp), intent(in)  :: y(n)
     real(wp), intent(out) :: g(n)
-    integer :: i
+    integer               :: i
     g(1) = r4d*(y(n)**2 - y(2)**2) + eodsq*(y(2) - 2.0_wp*y(1) + y(n))
     do i = 2, nm1
         g(i) = r4d*(y(i - 1)**2 - y(i + 1)**2) + eodsq*(y(i + 1) - 2.0_wp*y(i) + y(i - 1))
@@ -78,10 +78,10 @@ end subroutine gfun
 
 subroutine resid(me, t, y, s, r, ires)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    real(wp), intent(out) :: r(:)
-    integer, intent(inout) :: ires
-    integer :: i, n
+    real(wp), intent(in)             :: t, y(:), s(:)
+    real(wp), intent(out)            :: r(:)
+    integer, intent(inout)           :: ires
+    integer                          :: i, n
     n = size(y)
     call gfun(n, y, r)
     r(1) = r(1) - (s(n) + 4.0_wp*s(1) + s(2))/6.0_wp
@@ -94,10 +94,10 @@ end subroutine resid
 subroutine addasp(me, t, y, j, p)
     !! add column j of A to p
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: j
-    real(wp), intent(inout) :: p(:)
-    integer :: jm1, jp1, n
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: j
+    real(wp), intent(inout)          :: p(:)
+    integer                          :: jm1, jp1, n
     n = size(y)
     jm1 = j - 1
     jp1 = j + 1
@@ -111,10 +111,10 @@ end subroutine addasp
 subroutine jacsp(me, t, y, s, j, pdj)
     !! column j of dr/dy
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    integer, intent(in) :: j
-    real(wp), intent(inout) :: pdj(:)
-    integer :: jm1, jp1, n
+    real(wp), intent(in)             :: t, y(:), s(:)
+    integer, intent(in)              :: j
+    real(wp), intent(inout)          :: pdj(:)
+    integer                          :: jm1, jp1, n
     n = size(y)
     jm1 = j - 1
     jp1 = j + 1
@@ -127,7 +127,7 @@ end subroutine jacsp
 
 subroutine reference()
     implicit none
-    integer :: i
+    integer                      :: i
     character(len=:),allocatable :: original(:)
     write(*,'(a)') '>PROCEDURE dlsodis'
     original = [ CHARACTER(LEN=128) :: &

@@ -5,8 +5,8 @@ module lsode_solver_problems
 use odepack, only: wp, ode_solver
 implicit none
 private
-public :: robertson, robertson_jac, heat, heat_jac, vdp
-public :: f_rob, jac_rob, f_heat, jac_heat, f_vdp
+public                     :: robertson, robertson_jac, heat, heat_jac, vdp
+public                     :: f_rob, jac_rob, f_heat, jac_heat, f_vdp
 integer, parameter, public :: nheat = 20
 contains
 
@@ -14,8 +14,8 @@ contains
 
 subroutine robertson(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
     ydot(3) = 3.0e7_wp*y(2)*y(2)
     ydot(2) = -ydot(1) - ydot(3)
@@ -23,9 +23,9 @@ end subroutine robertson
 
 subroutine robertson_jac(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
     pd(1, 1) = -0.04_wp
     pd(1, 2) = 1.0e4_wp*y(3)
     pd(1, 3) = 1.0e4_wp*y(2)
@@ -38,39 +38,39 @@ end subroutine robertson_jac
 subroutine heat(me, t, y, ydot)
     !! diffusion with a quadratic sink (banded Jacobian, ml = mu = 1)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     call heat_rhs(y, ydot)
 end subroutine heat
 
 subroutine heat_jac(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
-    real(wp) :: c
-    integer :: i
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
+    real(wp)                         :: c
+    integer                          :: i
     c = real(nheat + 1, wp)**2
     do i = 1, nheat
-        pd(mu + 1, i) = -2.0_wp*c - 2.0_wp*y(i)        ! (i,i)
-        if (i > 1) pd(mu + 2, i - 1) = c               ! (i,i-1)
-        if (i < nheat) pd(mu, i + 1) = c               ! (i,i+1)
+        pd(mu + 1, i) = -2.0_wp*c - 2.0_wp*y(i) ! (i,i)
+        if (i > 1) pd(mu + 2, i - 1) = c        ! (i,i-1)
+        if (i < nheat) pd(mu, i + 1) = c        ! (i,i+1)
     end do
 end subroutine heat_jac
 
 subroutine vdp(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = y(2)
     ydot(2) = (1.0_wp - y(1)**2)*y(2) - y(1)
 end subroutine vdp
 
 subroutine heat_rhs(y, ydot)
-    real(wp), intent(in) :: y(:)
+    real(wp), intent(in)  :: y(:)
     real(wp), intent(out) :: ydot(:)
-    real(wp) :: c, yl, yr
-    integer :: i
+    real(wp)              :: c, yl, yr
+    integer               :: i
     c = real(nheat + 1, wp)**2
     do i = 1, nheat
         yl = 0.0_wp
@@ -84,7 +84,7 @@ end subroutine heat_rhs
 ! the same, with the original interfaces
 
 subroutine f_rob(neq, t, y, ydot)
-    integer :: neq(*)
+    integer  :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     ydot(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
     ydot(3) = 3.0e7_wp*y(2)*y(2)
@@ -92,7 +92,7 @@ subroutine f_rob(neq, t, y, ydot)
 end subroutine f_rob
 
 subroutine jac_rob(neq, t, y, ml, mu, pd, nrowpd)
-    integer :: neq(*), ml, mu, nrowpd
+    integer  :: neq(*), ml, mu, nrowpd
     real(wp) :: t, y(*), pd(nrowpd,*)
     pd(1, 1) = -0.04_wp
     pd(1, 2) = 1.0e4_wp*y(3)
@@ -104,16 +104,16 @@ subroutine jac_rob(neq, t, y, ml, mu, pd, nrowpd)
 end subroutine jac_rob
 
 subroutine f_heat(neq, t, y, ydot)
-    integer :: neq(*)
+    integer  :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     call heat_rhs(y(1:nheat), ydot(1:nheat))
 end subroutine f_heat
 
 subroutine jac_heat(neq, t, y, ml, mu, pd, nrowpd)
-    integer :: neq(*), ml, mu, nrowpd
+    integer  :: neq(*), ml, mu, nrowpd
     real(wp) :: t, y(*), pd(nrowpd,*)
     real(wp) :: c
-    integer :: i
+    integer  :: i
     c = real(nheat + 1, wp)**2
     do i = 1, nheat
         pd(mu + 1, i) = -2.0_wp*c - 2.0_wp*y(i)
@@ -123,7 +123,7 @@ subroutine jac_heat(neq, t, y, ml, mu, pd, nrowpd)
 end subroutine jac_heat
 
 subroutine f_vdp(neq, t, y, ydot)
-    integer :: neq(*)
+    integer  :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     ydot(1) = y(2)
     ydot(2) = (1.0_wp - y(1)**2)*y(2) - y(1)
@@ -138,15 +138,15 @@ use odepack, only: wp, ode_solver, lsode_solver
 implicit none
 private
 type, extends(lsode_solver), public :: decay_solver
-    real(wp) :: k = 1.0_wp   !! the rate
-    integer :: calls = 0     !! calls of f
+    real(wp) :: k = 1.0_wp !! the rate
+    integer  :: calls = 0  !! calls of f
 end type decay_solver
 public :: decay
 contains
 subroutine decay(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     select type (me)
     class is (decay_solver)
         me%calls = me%calls + 1
@@ -162,7 +162,7 @@ use lsode_solver_problems
 use decay_problem
 implicit none
 
-integer :: nfail = 0
+integer             :: nfail = 0
 real(wp), parameter :: pi = acos(-1.0_wp)
 
 ! Robertson: BDF with the user's Jacobian, an internal one, a diagonal one;
@@ -194,17 +194,17 @@ write (*, '(A)') 'test_lsode_solver: all cases passed'
 contains
 
 subroutine compare(what, iprob, mf, method, jacobian, banded, tcrit, steps, options, retol, interp)
-    character(len=*), intent(in) :: what
-    integer, intent(in) :: iprob, mf, method, jacobian
+    character(len=*), intent(in)  :: what
+    integer, intent(in)           :: iprob, mf, method, jacobian
     logical, intent(in), optional :: banded, tcrit, steps, options, retol, interp
-    logical :: band, tc, st, op, rt, ip
-    type(lsode_solver) :: s
-    integer :: n, k, istat, istate, itol, iopt, lrw, liw, iflag, nout
-    real(wp), allocatable :: y0(:), y(:), yl(:), rtol(:), atol(:), rwork(:), touts(:), dky(:), dkl(:)
-    integer, allocatable :: iwork(:)
-    real(wp) :: t, tout
-    type(ode_stats) :: sts
-    logical :: same
+    logical                       :: band, tc, st, op, rt, ip
+    type(lsode_solver)            :: s
+    integer                       :: n, k, istat, istate, itol, iopt, lrw, liw, iflag, nout
+    real(wp), allocatable         :: y0(:), y(:), yl(:), rtol(:), atol(:), rwork(:), touts(:), dky(:), dkl(:)
+    integer, allocatable          :: iwork(:)
+    real(wp)                      :: t, tout
+    type(ode_stats)               :: sts
+    logical                       :: same
     band = .false.; if (present(banded)) band = banded
     tc = .false.; if (present(tcrit)) tc = tcrit
     st = .false.; if (present(steps)) st = steps
@@ -322,7 +322,7 @@ subroutine compare(what, iprob, mf, method, jacobian, banded, tcrit, steps, opti
 end subroutine compare
 
 function f_for(iprob) result(p)
-    integer, intent(in) :: iprob
+    integer, intent(in)       :: iprob
     procedure(f_rob), pointer :: p
     select case (iprob)
     case (1)
@@ -335,7 +335,7 @@ function f_for(iprob) result(p)
 end function f_for
 
 function jac_for(iprob) result(p)
-    integer, intent(in) :: iprob
+    integer, intent(in)         :: iprob
     procedure(jac_rob), pointer :: p
     select case (iprob)
     case (2)
@@ -348,9 +348,9 @@ end function jac_for
 subroutine extension()
     !! problem data in an extension of the solver type
     type(decay_solver) :: s
-    type(ode_stats) :: st
-    real(wp) :: y(2)
-    integer :: istat
+    type(ode_stats)    :: st
+    real(wp)           :: y(2)
+    integer            :: istat
     s%k = 2.0_wp
     call s%initialize(2, decay, method=ODE_ADAMS, jacobian=ODE_FUNCTIONAL_ITERATION)
     call s%set_tolerances(1.0e-10_wp, 1.0e-12_wp)
@@ -364,9 +364,9 @@ end subroutine extension
 subroutine errors()
     !! wrong use: a status and a message, nothing printed or stopped
     type(lsode_solver) :: s
-    real(wp) :: y(3)
-    integer :: istat
-    logical :: ok
+    real(wp)           :: y(3)
+    integer            :: istat
+    logical            :: ok
     call s%integrate(1.0_wp, y, istat)
     ok = istat == ODE_ILLEGAL_INPUT .and. len(s%message()) > 0
     call s%initialize(3, robertson, jacobian=ODE_USER_JACOBIAN, status=istat)
@@ -393,12 +393,12 @@ end subroutine errors
 subroutine messages()
     !! the messages of ODEPACK: recorded, not printed (unless asked), and
     !! only those of the last call
-    type(lsode_solver) :: s
-    real(wp) :: y(3)
-    integer :: istat, u, ios
-    character(len=200) :: line
+    type(lsode_solver)            :: s
+    real(wp)                      :: y(3)
+    integer                       :: istat, u, ios
+    character(len=200)            :: line
     character(len=:), allocatable :: printed
-    logical :: ok
+    logical                       :: ok
     call s%initialize(3, robertson, jac=robertson_jac)
     call s%set_tolerances(1.0e-4_wp, 1.0e-6_wp)
     call s%start(0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp])
@@ -429,7 +429,7 @@ end subroutine messages
 
 subroutine check(what, ok)
     character(len=*), intent(in) :: what
-    logical, intent(in) :: ok
+    logical, intent(in)          :: ok
     if (ok) then
         write (*, '(2A)') 'ok      ', what
     else

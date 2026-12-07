@@ -52,25 +52,25 @@ interface
     subroutine lapack_getrf(m, n, a, lda, ipiv, info)
         import :: wp
         implicit none
-        integer, intent(in) :: m                !! the number of rows of A
-        integer, intent(in) :: n                !! the number of columns of A
-        integer, intent(in) :: lda              !! the leading dimension of A
-        real(wp), intent(inout) :: a(lda,*)     !! on input, the matrix; on output, its LU factors
-        integer, intent(out) :: ipiv(*)         !! the pivot indices
-        integer, intent(out) :: info            !! zero, or K if U(K,K) is exactly zero (< 0: an illegal argument)
+        integer, intent(in)     :: m        !! the number of rows of A
+        integer, intent(in)     :: n        !! the number of columns of A
+        integer, intent(in)     :: lda      !! the leading dimension of A
+        real(wp), intent(inout) :: a(lda,*) !! on input, the matrix; on output, its LU factors
+        integer, intent(out)    :: ipiv(*)  !! the pivot indices
+        integer, intent(out)    :: info     !! zero, or K if U(K,K) is exactly zero (< 0: an illegal argument)
     end subroutine lapack_getrf
     subroutine lapack_getrs(trans, n, nrhs, a, lda, ipiv, b, ldb, info)
         import :: wp
         implicit none
-        character(len=1), intent(in) :: trans   !! 'N' to solve A*X = B, 'T' to solve TRANS(A)*X = B
-        integer, intent(in) :: n                !! the order of A
-        integer, intent(in) :: nrhs             !! the number of right-hand sides (columns of B)
-        integer, intent(in) :: lda              !! the leading dimension of A
-        real(wp), intent(in) :: a(lda,*)        !! the LU factors from getrf
-        integer, intent(in) :: ipiv(*)          !! the pivot indices from getrf
-        integer, intent(in) :: ldb              !! the leading dimension of B
-        real(wp), intent(inout) :: b(ldb,*)     !! on input, the right-hand sides; on output, the solutions
-        integer, intent(out) :: info            !! zero, or < 0 for an illegal argument
+        character(len=1), intent(in) :: trans    !! 'N' to solve A*X = B, 'T' to solve TRANS(A)*X = B
+        integer, intent(in)          :: n        !! the order of A
+        integer, intent(in)          :: nrhs     !! the number of right-hand sides (columns of B)
+        integer, intent(in)          :: lda      !! the leading dimension of A
+        real(wp), intent(in)         :: a(lda,*) !! the LU factors from getrf
+        integer, intent(in)          :: ipiv(*)  !! the pivot indices from getrf
+        integer, intent(in)          :: ldb      !! the leading dimension of B
+        real(wp), intent(inout)      :: b(ldb,*) !! on input, the right-hand sides; on output, the solutions
+        integer, intent(out)         :: info     !! zero, or < 0 for an illegal argument
     end subroutine lapack_getrs
 end interface
 #endif
@@ -111,12 +111,12 @@ contains
 
 recursive subroutine daxpy(N,Da,Dx,Incx,Dy,Incy)
     !
-    integer , intent(in)          :: N      !! number of elements in input vector(s)
-    real(wp) , intent(in)    :: Da          !! double precision scalar multiplier
-    real(wp) , intent(in)    :: Dx(*)       !! double precision vector with N elements
-    integer , intent(in)          :: Incx   !! storage spacing between elements of DX
-    real(wp) , intent(inout) :: Dy(*)       !! on input, double precision vector with N elements;
-                                            !! on output, double precision result (unchanged if N .LE. 0)
+    integer , intent(in)     :: N     !! number of elements in input vector(s)
+    real(wp) , intent(in)    :: Da    !! double precision scalar multiplier
+    real(wp) , intent(in)    :: Dx(*) !! double precision vector with N elements
+    integer , intent(in)     :: Incx  !! storage spacing between elements of DX
+    real(wp) , intent(inout) :: Dy(*) !! on input, double precision vector with N elements;
+                                      !! on output, double precision result (unchanged if N .LE. 0)
     integer , intent(in)          :: Incy   !! storage spacing between elements of DY
     !
     integer :: i , ix , iy , m , mp1 , ns
@@ -202,11 +202,11 @@ end subroutine daxpy
 ! ### END PROLOGUE  DCOPY
 recursive subroutine dcopy(N,Dx,Incx,Dy,Incy)
     !
-    integer , intent(in) :: N           !! number of elements in input vector(s)
-    real(wp) , intent(in) :: Dx(*)      !! double precision vector with N elements
-    integer , intent(in) :: Incx        !! storage spacing between elements of DX
-    real(wp) , intent(out) :: Dy(*)     !! double precision vector with N elements: on return,
-                                        !! copy of vector DX (unchanged if N .LE. 0)
+    integer , intent(in)   :: N     !! number of elements in input vector(s)
+    real(wp) , intent(in)  :: Dx(*) !! double precision vector with N elements
+    integer , intent(in)   :: Incx  !! storage spacing between elements of DX
+    real(wp) , intent(out) :: Dy(*) !! double precision vector with N elements: on return,
+                                    !! copy of vector DX (unchanged if N .LE. 0)
     integer , intent(in) :: Incy        !! storage spacing between elements of DY
     !
     integer :: i , ix , iy , m , mp1 , ns
@@ -297,11 +297,11 @@ end subroutine dcopy
 pure recursive function ddot(N,Dx,Incx,Dy,Incy)
     !
     real(wp)            :: ddot
-    integer,intent(in)       :: N       !! number of elements in input vector(s)
-    real(wp),intent(in) :: Dx(*)        !! double precision vector with N elements
-    integer,intent(in)       :: Incx    !! storage spacing between elements of DX
-    real(wp),intent(in) :: Dy(*)        !! double precision vector with N elements
-    integer, intent(in)      :: Incy    !! storage spacing between elements of DY
+    integer,intent(in)  :: N     !! number of elements in input vector(s)
+    real(wp),intent(in) :: Dx(*) !! double precision vector with N elements
+    integer,intent(in)  :: Incx  !! storage spacing between elements of DX
+    real(wp),intent(in) :: Dy(*) !! double precision vector with N elements
+    integer, intent(in) :: Incy  !! storage spacing between elements of DY
     !
     integer :: i, ix, iy, m, mp1, ns
     !
@@ -422,21 +422,21 @@ recursive subroutine dgbfa(Abd,Lda,N,Ml,Mu,Ipvt,Info)
                                             !! See the comments above (Band Storage) for details.
                                             !! On return, an upper triangular matrix in band storage and
                                             !! the multipliers which were used to obtain it.
-    integer , intent(in) :: N               !! the order of the original matrix.
-    integer , intent(in) :: Ml              !! number of diagonals below the main diagonal.
-                                            !! 0 .LE. ML <  N .
+    integer , intent(in) :: N  !! the order of the original matrix.
+    integer , intent(in) :: Ml !! number of diagonals below the main diagonal.
+                               !! 0 .LE. ML <  N .
     integer , intent(in) :: Mu              !! number of diagonals above the main diagonal.
                                             !! 0 .LE. MU <  N .
                                             !! More efficient if  ML .LE. MU .
-    integer , intent(inout) :: Ipvt(*)      !! on return, an integer vector of pivot indices.
-    integer , intent(out) :: Info           !! on return, zero (normal value), or
-                                            !! K if  U(K,K) .EQ. 0.0 .  This is not an error
-                                            !! condition for this subroutine, but it does
-                                            !! indicate that DGBSL will divide by zero if
-                                            !! called.  Use  RCOND  in DGBCO for a reliable
-                                            !! indication of singularity.
+    integer , intent(inout) :: Ipvt(*) !! on return, an integer vector of pivot indices.
+    integer , intent(out)   :: Info    !! on return, zero (normal value), or
+                                       !! K if  U(K,K) .EQ. 0.0 .  This is not an error
+                                       !! condition for this subroutine, but it does
+                                       !! indicate that DGBSL will divide by zero if
+                                       !! called.  Use  RCOND  in DGBCO for a reliable
+                                       !! indication of singularity.
     !
-    integer :: i , i0 , j , j0 , j1 , ju , jz , k , kp1 , l , lm , m , mm , nm1
+    integer  :: i , i0 , j , j0 , j1 , ju , jz , k , kp1 , l , lm , m , mm , nm1
     real(wp) :: t
     !
     m = Ml + Mu + 1
@@ -577,19 +577,19 @@ end subroutine dgbfa
 !
 recursive subroutine dgbsl(Abd,Lda,N,Ml,Mu,Ipvt,B,Job)
     !
-    integer,intent(in)          :: Lda      !! the leading dimension of the array ABD .
-    real(wp), intent(in) :: Abd(Lda,*)      !! the output from DGBCO or DGBFA.
-    integer,intent(in)          :: N        !! the order of the original matrix.
-    integer,intent(in)          :: Ml       !! number of diagonals below the main diagonal.
-    integer,intent(in)          :: Mu       !! number of diagonals above the main diagonal.
-    integer,intent(in)          :: Ipvt(*)  !! the pivot vector from DGBCO or DGBFA.
-    real(wp),intent(inout) :: B(*)          !! on entry, the right hand side vector;
-                                            !! on return, the solution vector  X .
+    integer,intent(in)     :: Lda        !! the leading dimension of the array ABD .
+    real(wp), intent(in)   :: Abd(Lda,*) !! the output from DGBCO or DGBFA.
+    integer,intent(in)     :: N          !! the order of the original matrix.
+    integer,intent(in)     :: Ml         !! number of diagonals below the main diagonal.
+    integer,intent(in)     :: Mu         !! number of diagonals above the main diagonal.
+    integer,intent(in)     :: Ipvt(*)    !! the pivot vector from DGBCO or DGBFA.
+    real(wp),intent(inout) :: B(*)       !! on entry, the right hand side vector;
+                                         !! on return, the solution vector  X .
     integer,intent(in)          :: Job      !! zero to solve  A*X = B ,
                                             !! nonzero to solve  TRANS(A)*X = B , where
                                             !! TRANS(A)  is the transpose.
     !
-    integer :: k,kb,l,la,lb,lm,m,nm1
+    integer  :: k,kb,l,la,lb,lm,m,nm1
     real(wp) :: t
     !
     m = Mu + Ml + 1
@@ -694,20 +694,20 @@ end subroutine dgbsl
 !
 recursive subroutine dgefa(A,Lda,N,Ipvt,Info)
     !
-    integer,intent(in)          :: Lda      !! the leading dimension of the array  A .
-    real(wp),intent(inout) :: A(Lda,*)      !! on input, the matrix to be factored; on return, an
-                                            !! upper triangular matrix and the multipliers
-                                            !! which were used to obtain it.
-    integer,intent(in)          :: N        !! the order of the matrix  A .
-    integer,intent(out)         :: Ipvt(*)  !! an integer vector of pivot indices.
-    integer,intent(out)         :: Info     !! zero (normal value), or
-                                            !! K if  U(K,K) .EQ. 0.0 .  This is not an error
-                                            !! condition for this subroutine, but it does
-                                            !! indicate that DGESL or DGEDI will divide by zero
-                                            !! if called.  Use  RCOND  in DGECO for a reliable
-                                            !! indication of singularity.
+    integer,intent(in)     :: Lda      !! the leading dimension of the array  A .
+    real(wp),intent(inout) :: A(Lda,*) !! on input, the matrix to be factored; on return, an
+                                       !! upper triangular matrix and the multipliers
+                                       !! which were used to obtain it.
+    integer,intent(in)  :: N       !! the order of the matrix  A .
+    integer,intent(out) :: Ipvt(*) !! an integer vector of pivot indices.
+    integer,intent(out) :: Info    !! zero (normal value), or
+                                   !! K if  U(K,K) .EQ. 0.0 .  This is not an error
+                                   !! condition for this subroutine, but it does
+                                   !! indicate that DGESL or DGEDI will divide by zero
+                                   !! if called.  Use  RCOND  in DGECO for a reliable
+                                   !! indication of singularity.
     !
-    integer :: j , k , kp1 , l , nm1
+    integer  :: j , k , kp1 , l , nm1
     real(wp) :: t
 #ifdef USE_LAPACK
     if ( N>=LAPACK_MIN_N ) then
@@ -819,17 +819,17 @@ end subroutine dgefa
 !
 recursive subroutine dgesl(A,Lda,N,Ipvt,B,Job)
     !
-    integer,intent(in)          :: Lda      !! the leading dimension of the array  A .
-    real(wp), intent(in) :: A(Lda,*)        !! the output from DGECO or DGEFA.
-    integer,intent(in)          :: N        !! the order of the matrix  A .
-    integer,intent(in)          :: Ipvt(*)  !! the pivot vector from DGECO or DGEFA.
-    real(wp),intent(inout) :: B(*)          !! on entry, the right hand side vector;
-                                            !! on return, the solution vector  X .
+    integer,intent(in)     :: Lda      !! the leading dimension of the array  A .
+    real(wp), intent(in)   :: A(Lda,*) !! the output from DGECO or DGEFA.
+    integer,intent(in)     :: N        !! the order of the matrix  A .
+    integer,intent(in)     :: Ipvt(*)  !! the pivot vector from DGECO or DGEFA.
+    real(wp),intent(inout) :: B(*)     !! on entry, the right hand side vector;
+                                       !! on return, the solution vector  X .
     integer,intent(in)          :: Job      !! zero to solve  A*X = B ,
                                             !! nonzero to solve  TRANS(A)*X = B  where
                                             !! TRANS(A)  is the transpose.
     !
-    integer :: k , kb , l , nm1
+    integer  :: k , kb , l , nm1
     real(wp) :: t
 #ifdef USE_LAPACK
     integer :: info
@@ -986,8 +986,8 @@ pure recursive function DNRM2( n, x, incx )
                                 !! dimensioned to at least ( 1 + ( N - 1 )*abs( INCX ) )
     !  ..
     !  .. Local Scalars ..
-    integer :: i, ix
-    logical :: notbig
+    integer  :: i, ix
+    logical  :: notbig
     real(wp) :: abig, amed, asml, ax, scl, sumsq, ymax, ymin
     !
     !  Quick return if possible
@@ -1098,10 +1098,10 @@ end function
 !
 recursive subroutine dscal(N,Da,Dx,Incx)
     !
-    integer,intent(in)          :: N    !! number of elements in input vector(s)
-    real(wp),intent(in)    :: Da        !! double precision scale factor
-    real(wp),intent(inout) :: Dx(*)     !! on input, double precision vector with N elements;
-                                        !! on return, double precision result (unchanged if N.LE.0)
+    integer,intent(in)     :: N     !! number of elements in input vector(s)
+    real(wp),intent(in)    :: Da    !! double precision scale factor
+    real(wp),intent(inout) :: Dx(*) !! on input, double precision vector with N elements;
+                                    !! on return, double precision result (unchanged if N.LE.0)
     integer,intent(in)          :: Incx !! storage spacing between elements of DX
     !
     integer :: i , ix , m , mp1
@@ -1174,13 +1174,13 @@ end subroutine dscal
 !
 recursive function idamax(N,Dx,Incx)
     !
-    integer                  :: idamax
-    integer,intent(in)       :: N       !! number of elements in input vector(s)
-    real(wp),intent(in) :: Dx(*)        !! double precision vector with N elements
-    integer,intent(in)       :: Incx    !! storage spacing between elements of DX
+    integer             :: idamax
+    integer,intent(in)  :: N     !! number of elements in input vector(s)
+    real(wp),intent(in) :: Dx(*) !! double precision vector with N elements
+    integer,intent(in)  :: Incx  !! storage spacing between elements of DX
     !
-    real(wp)            :: dmax , xmag
-    integer                  :: i , ix
+    real(wp) :: dmax , xmag
+    integer  :: i , ix
     !
     idamax = 0
     if (n <= 0) return

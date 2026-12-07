@@ -4,11 +4,11 @@ program dlsodes_ex
 use odepack
 implicit none
 
-integer, parameter :: neq = 12
+integer, parameter  :: neq = 12
 type(lsodes_solver) :: s
-type(ode_stats) :: st
-real(wp) :: atol, rtol, t, tout, y(neq)
-integer :: i, iout, nnzlu, istat
+type(ode_stats)     :: st
+real(wp)            :: atol, rtol, t, tout, y(neq)
+integer             :: i, iout, nnzlu, istat
 
 call reference()
 
@@ -51,13 +51,13 @@ contains
 
 subroutine fex(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
-    real(wp), parameter :: rk1 = 0.1_wp, rk2 = 10.0_wp, rk3 = 50.0_wp, rk4 = 2.5_wp, rk5 = 0.1_wp, &
-                           rk6 = 10.0_wp, rk7 = 50.0_wp, rk8 = 2.5_wp, rk9 = 50.0_wp, rk10 = 5.0_wp, &
-                           rk11 = 50.0_wp, rk12 = 50.0_wp, rk13 = 50.0_wp, rk14 = 30.0_wp, &
-                           rk15 = 100.0_wp, rk16 = 2.5_wp, rk17 = 100.0_wp
-    real(wp), parameter :: rk18 = 2.5_wp, rk19 = 50.0_wp, rk20 = 50.0_wp
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
+    real(wp), parameter              :: rk1 = 0.1_wp, rk2 = 10.0_wp, rk3 = 50.0_wp, rk4 = 2.5_wp, rk5 = 0.1_wp, &
+                                        rk6 = 10.0_wp, rk7 = 50.0_wp, rk8 = 2.5_wp, rk9 = 50.0_wp, rk10 = 5.0_wp, &
+                                        rk11 = 50.0_wp, rk12 = 50.0_wp, rk13 = 50.0_wp, rk14 = 30.0_wp, &
+                                        rk15 = 100.0_wp, rk16 = 2.5_wp, rk17 = 100.0_wp
+    real(wp), parameter              :: rk18 = 2.5_wp, rk19 = 50.0_wp, rk20 = 50.0_wp
     ydot(1) = -rk1*y(1)
     ydot(2) = rk1*y(1) + rk11*rk14*y(4) + rk19*rk14*y(5) - rk3*y(2)*y(3)    &
             & - rk15*y(2)*y(12) - rk2*y(2)
@@ -79,14 +79,14 @@ end subroutine fex
 subroutine jex(me, t, y, j, pdj)
     !! column j of the Jacobian
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: j
-    real(wp), intent(inout) :: pdj(:)
-    real(wp), parameter :: rk1 = 0.1_wp, rk2 = 10.0_wp, rk3 = 50.0_wp, rk4 = 2.5_wp, rk5 = 0.1_wp, &
-                           rk6 = 10.0_wp, rk7 = 50.0_wp, rk8 = 2.5_wp, rk9 = 50.0_wp, rk10 = 5.0_wp, &
-                           rk11 = 50.0_wp, rk12 = 50.0_wp, rk13 = 50.0_wp, rk14 = 30.0_wp, &
-                           rk15 = 100.0_wp, rk16 = 2.5_wp, rk17 = 100.0_wp
-    real(wp), parameter :: rk18 = 2.5_wp, rk19 = 50.0_wp, rk20 = 50.0_wp
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: j
+    real(wp), intent(inout)          :: pdj(:)
+    real(wp), parameter              :: rk1 = 0.1_wp, rk2 = 10.0_wp, rk3 = 50.0_wp, rk4 = 2.5_wp, rk5 = 0.1_wp, &
+                                        rk6 = 10.0_wp, rk7 = 50.0_wp, rk8 = 2.5_wp, rk9 = 50.0_wp, rk10 = 5.0_wp, &
+                                        rk11 = 50.0_wp, rk12 = 50.0_wp, rk13 = 50.0_wp, rk14 = 30.0_wp, &
+                                        rk15 = 100.0_wp, rk16 = 2.5_wp, rk17 = 100.0_wp
+    real(wp), parameter              :: rk18 = 2.5_wp, rk19 = 50.0_wp, rk20 = 50.0_wp
     select case (j)
     case (2)
         pdj(2) = -rk3*y(3) - rk15*y(12) - rk2
@@ -147,7 +147,7 @@ end subroutine jex
 
 subroutine reference()
     implicit none
-    integer :: i
+    integer                      :: i
     character(len=:),allocatable :: original(:)
     write(*,'(a)') '>PROCEDURE dlsodes'
     original = [ CHARACTER(LEN=128) :: &

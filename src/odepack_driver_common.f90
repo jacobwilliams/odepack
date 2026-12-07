@@ -29,13 +29,13 @@ public :: start_counters
 public :: start_with_h0
 
 ! what the stop tests tell the driver to do
-integer, parameter, public :: STOP_CONTINUE = 0            !! go on: take a step
-integer, parameter, public :: STOP_AT_TN = 1               !! return y(TN) (T = TCRIT if TCRIT was hit)
-integer, parameter, public :: STOP_AT_TOUT = 2             !! return y(TOUT), interpolated: Y and T are set
-integer, parameter, public :: STOP_TOUT_BEHIND_TCUR = 23   !! error: ITASK = 3 and TOUT is behind TCUR - HU
-integer, parameter, public :: STOP_TCRIT_BEHIND_TCUR = 24  !! error: ITASK = 4 or 5 and TCRIT is behind TCUR
-integer, parameter, public :: STOP_TCRIT_BEHIND_TOUT = 25  !! error: ITASK = 4 or 5 and TCRIT is behind TOUT
-integer, parameter, public :: STOP_DINTDY_FAILED = 27      !! error: DINTDY failed
+integer, parameter, public :: STOP_CONTINUE = 0           !! go on: take a step
+integer, parameter, public :: STOP_AT_TN = 1              !! return y(TN) (T = TCRIT if TCRIT was hit)
+integer, parameter, public :: STOP_AT_TOUT = 2            !! return y(TOUT), interpolated: Y and T are set
+integer, parameter, public :: STOP_TOUT_BEHIND_TCUR = 23  !! error: ITASK = 3 and TOUT is behind TCUR - HU
+integer, parameter, public :: STOP_TCRIT_BEHIND_TCUR = 24 !! error: ITASK = 4 or 5 and TCRIT is behind TCUR
+integer, parameter, public :: STOP_TCRIT_BEHIND_TOUT = 25 !! error: ITASK = 4 or 5 and TCRIT is behind TOUT
+integer, parameter, public :: STOP_DINTDY_FAILED = 27     !! error: DINTDY failed
 
 contains
 
@@ -46,19 +46,19 @@ contains
 !! `h_cut` is .true., and the driver sets JSTART as it does).
 integer function stop_before_step(me, Itask, Tout, Rwork, Y, T, tcrit, ihit, tp, h_cut, at_tn_if_itask5) &
     result(action)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer, intent(in) :: Itask               !! the task (1 to 5)
-    real(wp), intent(in) :: Tout               !! the next output point
-    real(wp), intent(in) :: Rwork(*)           !! the real work array (TCRIT in RWORK(1), YH at LYH)
-    real(wp), intent(inout) :: Y(*)            !! on output, y(TOUT) if it was interpolated
-    real(wp), intent(inout) :: T               !! on output, TOUT if y(TOUT) was interpolated
-    real(wp), intent(inout) :: tcrit           !! the critical point, from RWORK(1) with ITASK = 4 or 5
-    logical, intent(inout) :: ihit             !! whether TCRIT was hit (ITASK = 4 or 5)
-    real(wp), intent(out) :: tp                !! TCUR - HU (scaled), for the message of `STOP_TOUT_BEHIND_TCUR`
-    logical, intent(out) :: h_cut              !! H was cut so as not to pass TCRIT
-    logical, intent(in) :: at_tn_if_itask5     !! with ITASK = 5, return y(TN) unless TCRIT is behind TCUR
-                                               !! (DLSODAR and DLSODKR: y(TN) was not returned because of a root)
-    integer :: iflag
+    class(odepack_class), intent(inout) :: me              !! the solver state
+    integer, intent(in)                 :: Itask           !! the task (1 to 5)
+    real(wp), intent(in)                :: Tout            !! the next output point
+    real(wp), intent(in)                :: Rwork(*)        !! the real work array (TCRIT in RWORK(1), YH at LYH)
+    real(wp), intent(inout)             :: Y(*)            !! on output, y(TOUT) if it was interpolated
+    real(wp), intent(inout)             :: T               !! on output, TOUT if y(TOUT) was interpolated
+    real(wp), intent(inout)             :: tcrit           !! the critical point, from RWORK(1) with ITASK = 4 or 5
+    logical, intent(inout)              :: ihit            !! whether TCRIT was hit (ITASK = 4 or 5)
+    real(wp), intent(out)               :: tp              !! TCUR - HU (scaled), for the message of `STOP_TOUT_BEHIND_TCUR`
+    logical, intent(out)                :: h_cut           !! H was cut so as not to pass TCRIT
+    logical, intent(in)                 :: at_tn_if_itask5 !! with ITASK = 5, return y(TN) unless TCRIT is behind TCUR
+                                                           !! (DLSODAR and DLSODKR: y(TN) was not returned because of a root)
+    integer  :: iflag
     real(wp) :: hmx, tnext
 
     action = STOP_CONTINUE
@@ -137,16 +137,16 @@ end function stop_before_step
 !! ITASK = 4, H may have been cut so as not to pass TCRIT (and then
 !! JSTART = -2, unless it is negative).
 integer function stop_after_step(me, Itask, Tout, Rwork, Y, T, tcrit, ihit) result(action)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer, intent(in) :: Itask               !! the task (1 to 5)
-    real(wp), intent(in) :: Tout               !! the next output point
-    real(wp), intent(in) :: Rwork(*)           !! the real work array (YH at LYH)
-    real(wp), intent(inout) :: Y(*)            !! on output, y(TOUT) if it was interpolated
-    real(wp), intent(inout) :: T               !! on output, TOUT if y(TOUT) was interpolated
-    real(wp), intent(in) :: tcrit              !! the critical point (ITASK = 4 or 5)
-    logical, intent(inout) :: ihit             !! whether TCRIT was hit (ITASK = 4 or 5)
-    integer :: iflag
-    real(wp) :: hmx, tnext
+    class(odepack_class), intent(inout) :: me       !! the solver state
+    integer, intent(in)                 :: Itask    !! the task (1 to 5)
+    real(wp), intent(in)                :: Tout     !! the next output point
+    real(wp), intent(in)                :: Rwork(*) !! the real work array (YH at LYH)
+    real(wp), intent(inout)             :: Y(*)     !! on output, y(TOUT) if it was interpolated
+    real(wp), intent(inout)             :: T        !! on output, TOUT if y(TOUT) was interpolated
+    real(wp), intent(in)                :: tcrit    !! the critical point (ITASK = 4 or 5)
+    logical, intent(inout)              :: ihit     !! whether TCRIT was hit (ITASK = 4 or 5)
+    integer                             :: iflag
+    real(wp)                            :: hmx, tnext
 
     select case (Itask)
     case (2)
@@ -209,19 +209,19 @@ end function stop_after_step
 !! norm is the weighted RMS norm (the max-norm in DLSODA), with the weights
 !! EWT.  The sign of H0 is inferred from the initial values of TOUT and T.
 logical function initial_step_size(me, Itol, Rtol, Atol, Y, T, Tout, f0, ewt, max_norm, h0) result(ok)
-    class(odepack_class), intent(in) :: me     !! the solver state
-    integer, intent(in) :: Itol                !! whether RTOL and ATOL are scalars or arrays (1 to 4)
-    real(wp), intent(in) :: Rtol(*)            !! the relative tolerance (scalar or array)
-    real(wp), intent(in) :: Atol(*)            !! the absolute tolerance (scalar or array)
-    real(wp), intent(in) :: Y(*)               !! the initial values of y
-    real(wp), intent(in) :: T                  !! the initial value of t
-    real(wp), intent(in) :: Tout               !! the first output point
-    real(wp), intent(in) :: f0(*)              !! the initial value of f (or of dy/dt)
-    real(wp), intent(in) :: ewt(*)             !! the inverted error weights
-    logical, intent(in) :: max_norm            !! use the max-norm (DLSODA), not the RMS norm
-    real(wp), intent(out) :: h0                !! the initial step size (not yet bounded by HMAX)
-    integer :: i
-    real(wp) :: atoli, ayi, sum, tdist, tol, w0
+    class(odepack_class), intent(in) :: me       !! the solver state
+    integer, intent(in)              :: Itol     !! whether RTOL and ATOL are scalars or arrays (1 to 4)
+    real(wp), intent(in)             :: Rtol(*)  !! the relative tolerance (scalar or array)
+    real(wp), intent(in)             :: Atol(*)  !! the absolute tolerance (scalar or array)
+    real(wp), intent(in)             :: Y(*)     !! the initial values of y
+    real(wp), intent(in)             :: T        !! the initial value of t
+    real(wp), intent(in)             :: Tout     !! the first output point
+    real(wp), intent(in)             :: f0(*)    !! the initial value of f (or of dy/dt)
+    real(wp), intent(in)             :: ewt(*)   !! the inverted error weights
+    logical, intent(in)              :: max_norm !! use the max-norm (DLSODA), not the RMS norm
+    real(wp), intent(out)            :: h0       !! the initial step size (not yet bounded by HMAX)
+    integer                          :: i
+    real(wp)                         :: atoli, ayi, sum, tdist, tol, w0
 
     h0 = 0.0_wp
     tdist = abs(Tout-T)
@@ -260,9 +260,9 @@ end function initial_step_size
 !! first weight that is .le. 0 (the weights before it are inverted, the
 !! others not).
 integer function invert_ewt(n, ewt) result(ibad)
-    integer, intent(in) :: n                   !! the number of equations
-    real(wp), intent(inout) :: ewt(n)          !! the error weights; on output, their reciprocals
-    integer :: i
+    integer, intent(in)     :: n      !! the number of equations
+    real(wp), intent(inout) :: ewt(n) !! the error weights; on output, their reciprocals
+    integer                 :: i
     ibad = 0
     do i = 1, n
         if ( ewt(i)<=0.0_wp ) then
@@ -278,11 +278,11 @@ end function invert_ewt
 !! step, not at the start of the problem).  Returns 0, or the index of the
 !! first weight that is .le. 0.
 integer function update_ewt(me, Itol, Rtol, Atol, Rwork) result(ibad)
-    class(odepack_class), intent(in) :: me     !! the solver state
-    integer, intent(in) :: Itol                !! whether RTOL and ATOL are scalars or arrays (1 to 4)
-    real(wp), intent(in) :: Rtol(*)            !! the relative tolerance (scalar or array)
-    real(wp), intent(in) :: Atol(*)            !! the absolute tolerance (scalar or array)
-    real(wp), intent(inout) :: Rwork(*)        !! the real work array (YH at LYH, EWT at LEWT)
+    class(odepack_class), intent(in) :: me       !! the solver state
+    integer, intent(in)              :: Itol     !! whether RTOL and ATOL are scalars or arrays (1 to 4)
+    real(wp), intent(in)             :: Rtol(*)  !! the relative tolerance (scalar or array)
+    real(wp), intent(in)             :: Atol(*)  !! the absolute tolerance (scalar or array)
+    real(wp), intent(inout)          :: Rwork(*) !! the real work array (YH at LYH, EWT at LEWT)
     call dewset(me%dls1%n,Itol,Rtol,Atol,Rwork(me%dls1%lyh),Rwork(me%dls1%lewt))
     ibad = invert_ewt(me%dls1%n,Rwork(me%dls1%lewt))
 end function update_ewt
@@ -291,10 +291,10 @@ end function update_ewt
 !> The index of the component with the largest weighted local error,
 !! |ACOR(i)*EWT(i)| (the first one, if there are several).
 integer function largest_error_component(me, Rwork) result(imxer)
-    class(odepack_class), intent(in) :: me     !! the solver state
-    real(wp), intent(in) :: Rwork(*)           !! the real work array (ACOR at LACOR, EWT at LEWT)
-    integer :: i
-    real(wp) :: big, size
+    class(odepack_class), intent(in) :: me       !! the solver state
+    real(wp), intent(in)             :: Rwork(*) !! the real work array (ACOR at LACOR, EWT at LEWT)
+    integer                          :: i
+    real(wp)                         :: big, size
     big = 0.0_wp
     imxer = 1
     do i = 1, me%dls1%n
@@ -309,10 +309,10 @@ end function largest_error_component
 !*****************************************************************************
 !> Load y(TN) from the first column of YH into Y.
 subroutine load_y_from_yh(me, Rwork, Y)
-    class(odepack_class), intent(in) :: me     !! the solver state
-    real(wp), intent(in) :: Rwork(*)           !! the real work array (YH at LYH)
-    real(wp), intent(inout) :: Y(*)            !! on output, y(TN)
-    integer :: i
+    class(odepack_class), intent(in) :: me       !! the solver state
+    real(wp), intent(in)             :: Rwork(*) !! the real work array (YH at LYH)
+    real(wp), intent(inout)          :: Y(*)     !! on output, y(TN)
+    integer                          :: i
     do i = 1, me%dls1%n
         Y(i) = Rwork(i+me%dls1%lyh-1)
     end do
@@ -322,9 +322,9 @@ end subroutine load_y_from_yh
 !> With ISTATE = 3: if NEQ was reduced, zero the part of YH beyond the
 !! current order (columns L+1 to MAXORD+1), to avoid undefined references.
 subroutine zero_yh_beyond_order(me, Rwork)
-    class(odepack_class), intent(in) :: me     !! the solver state
-    real(wp), intent(inout) :: Rwork(*)        !! the real work array (YH at LYH)
-    integer :: i, i1, i2
+    class(odepack_class), intent(in) :: me       !! the solver state
+    real(wp), intent(inout)          :: Rwork(*) !! the real work array (YH at LYH)
+    integer                          :: i, i1, i2
     if ( me%dls1%n/=me%dls1%nyh ) then
         i1 = me%dls1%lyh + me%dls1%l*me%dls1%nyh
         i2 = me%dls1%lyh + (me%dls1%maxord+1)*me%dls1%nyh - 1
@@ -340,9 +340,9 @@ end subroutine zero_yh_beyond_order
 !> The optional outputs that all the drivers return: HU, HCUR, TCUR in
 !! RWORK(11:13), and NST, NFE, NJE, NQU, NQCUR in IWORK(11:15).
 subroutine common_outputs(me, Rwork, Iwork)
-    class(odepack_class), intent(in) :: me     !! the solver state
-    real(wp), intent(inout) :: Rwork(*)        !! the real work array
-    integer, intent(inout) :: Iwork(*)         !! the integer work array
+    class(odepack_class), intent(in) :: me       !! the solver state
+    real(wp), intent(inout)          :: Rwork(*) !! the real work array
+    integer, intent(inout)           :: Iwork(*) !! the integer work array
     Rwork(11) = me%dls1%hu
     Rwork(12) = me%dls1%h
     Rwork(13) = me%dls1%tn
@@ -358,13 +358,13 @@ end subroutine common_outputs
 !! Returns 0 if they are legal, 19 if RTOL(IBAD) < 0, or 20 if
 !! ATOL(IBAD) < 0 (the error numbers of the drivers' messages).
 integer function check_tolerances(n, Itol, Rtol, Atol, ibad, tolbad) result(ierr)
-    integer, intent(in) :: n                   !! the number of equations
-    integer, intent(in) :: Itol                !! whether RTOL and ATOL are scalars or arrays (1 to 4)
-    real(wp), intent(in) :: Rtol(*)            !! the relative tolerance (scalar or array)
-    real(wp), intent(in) :: Atol(*)            !! the absolute tolerance (scalar or array)
-    integer, intent(out) :: ibad               !! the index of the negative component (N+1 if none)
-    real(wp), intent(out) :: tolbad            !! the negative value (if any)
-    real(wp) :: atoli, rtoli
+    integer, intent(in)   :: n       !! the number of equations
+    integer, intent(in)   :: Itol    !! whether RTOL and ATOL are scalars or arrays (1 to 4)
+    real(wp), intent(in)  :: Rtol(*) !! the relative tolerance (scalar or array)
+    real(wp), intent(in)  :: Atol(*) !! the absolute tolerance (scalar or array)
+    integer, intent(out)  :: ibad    !! the index of the negative component (N+1 if none)
+    real(wp), intent(out) :: tolbad  !! the negative value (if any)
+    real(wp)              :: atoli, rtoli
     ierr = 0
     tolbad = 0.0_wp
     rtoli = Rtol(1)
@@ -406,11 +406,11 @@ end subroutine start_counters
 !> On the first call: bound H0 by HMAX, load H with H0, and scale
 !! YH(*,2) by H0.
 subroutine start_with_h0(me, h0, yh2)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    real(wp), intent(inout) :: h0              !! the initial step size; on output, bounded by HMAX
-    real(wp), intent(inout) :: yh2(*)          !! the second column of YH (the first derivative)
-    integer :: i
-    real(wp) :: rh
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    real(wp), intent(inout)             :: h0     !! the initial step size; on output, bounded by HMAX
+    real(wp), intent(inout)             :: yh2(*) !! the second column of YH (the first derivative)
+    integer                             :: i
+    real(wp)                            :: rh
     rh = abs(h0)*me%dls1%hmxi
     if ( rh>1.0_wp ) h0 = h0/rh
     me%dls1%h = h0

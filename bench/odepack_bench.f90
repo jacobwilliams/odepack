@@ -50,22 +50,22 @@ implicit none
 real(wp), parameter :: pi = acos(-1.0_wp)
 
 ! command line
-logical :: quick = .false.
-real(wp) :: min_time = -1.0_wp
+logical                       :: quick = .false.
+real(wp)                      :: min_time = -1.0_wp
 character(len=:), allocatable :: csv_file, filter
-integer :: csv = -1
+integer                       :: csv = -1
 
 ! problem data (seen by the user routines)
-integer :: nd = 0           !! dense: the number of equations
-real(wp), allocatable :: lam(:), cmat(:,:)   !! dense: the decay rates and the coupling
-integer :: nb = 0           !! bruss1d: the number of grid points (n = 2 nb)
-real(wp) :: cb = 0.0_wp     !! bruss1d: alpha (nb+1)^2
-integer :: m = 0            !! diff2d: the grid is m x m (n = m^2)
-real(wp) :: cd = 0.0_wp     !! diff2d: D (m+1)^2
+integer               :: nd = 0            !! dense: the number of equations
+real(wp), allocatable :: lam(:), cmat(:,:) !! dense: the decay rates and the coupling
+integer               :: nb = 0            !! bruss1d: the number of grid points (n = 2 nb)
+real(wp)              :: cb = 0.0_wp       !! bruss1d: alpha (nb+1)^2
+integer               :: m = 0             !! diff2d: the grid is m x m (n = m^2)
+real(wp)              :: cd = 0.0_wp       !! diff2d: D (m+1)^2
 
-integer :: k
-integer, parameter :: dense_sizes(5) = [50, 100, 250, 500, 1000], bruss_band(2) = [500, 5000]   ! (nd, nb)
-integer, parameter :: diff_sizes(3) = [20, 50, 100], diff_band(3) = [20, 50, 100]          ! (m)
+integer            :: k
+integer, parameter :: dense_sizes(5) = [50, 100, 250, 500, 1000], bruss_band(2) = [500, 5000] ! (nd, nb)
+integer, parameter :: diff_sizes(3) = [20, 50, 100], diff_band(3) = [20, 50, 100]             ! (m)
 integer, parameter :: lsoda_dense(3) = [50, 100, 250], lsoda_bruss(1) = [500], lsoda_diff(2) = [20, 50]
 
 call command_line()
@@ -141,7 +141,7 @@ contains
 ! the driver
 
 subroutine command_line()
-    integer :: i, n, l
+    integer                       :: i, n, l
     character(len=:), allocatable :: a
     n = command_argument_count()
     i = 1
@@ -172,9 +172,9 @@ subroutine command_line()
 end subroutine command_line
 
 function arg(i) result(a)
-    integer, intent(in) :: i
+    integer, intent(in)           :: i
     character(len=:), allocatable :: a
-    integer :: l
+    integer                       :: l
     if (i > command_argument_count()) error stop 'odepack_bench: an option needs a value'
     call get_command_argument(i, length=l)
     allocate (character(len=l) :: a)
@@ -184,21 +184,21 @@ end function arg
 subroutine bench(name, n, run)
     !! time run (one integration) until min_time has passed, and report
     character(len=*), intent(in) :: name
-    integer, intent(in) :: n
+    integer, intent(in)          :: n
     interface
         subroutine run(y, st)
-            import :: wp, ode_stats
+            import                             :: wp, ode_stats
             real(wp), allocatable, intent(out) :: y(:)
-            type(ode_stats), intent(out) :: st
+            type(ode_stats), intent(out)       :: st
         end subroutine run
     end interface
-    integer, parameter :: max_runs = 100000
+    integer, parameter    :: max_runs = 100000
     real(wp), allocatable :: times(:), y(:)
-    type(ode_stats) :: st
-    integer(int64) :: c0, c1, rate
-    real(wp) :: total, best, median, checksum
-    integer :: runs
-    character(len=32) :: label
+    type(ode_stats)       :: st
+    integer(int64)        :: c0, c1, rate
+    real(wp)              :: total, best, median, checksum
+    integer               :: runs
+    character(len=32)     :: label
     write (label, '(A,"(",I0,")")') name, n
     if (allocated(filter)) then
         if (index(label, filter) == 0) return
@@ -226,9 +226,9 @@ end subroutine bench
 
 function median_of(x) result(md)
     real(wp), intent(in) :: x(:)
-    real(wp) :: md
-    real(wp) :: s(size(x)), v
-    integer :: i, j, n
+    real(wp)             :: md
+    real(wp)             :: s(size(x)), v
+    integer              :: i, j, n
     ! (insertion sort: the run counts are small, and the timing is outside)
     n = size(x)
     s = x
@@ -251,11 +251,11 @@ end function median_of
 
 subroutine solve(s, t0, y0, tf, y, st)
     !! the common part: start at (t0, y0), integrate to tf
-    class(ode_solver), intent(inout) :: s
-    real(wp), intent(in) :: t0, y0(:), tf
+    class(ode_solver), intent(inout)   :: s
+    real(wp), intent(in)               :: t0, y0(:), tf
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    integer :: status
+    type(ode_stats), intent(out)       :: st
+    integer                            :: status
     call s%set_limits(max_steps=1000000)
     call s%start(t0, y0, status)
     if (status /= ODE_SUCCESS) error stop s%message()
@@ -270,8 +270,8 @@ end subroutine solve
 
 subroutine run_robertson(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsode_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsode_solver)                 :: s
     call s%initialize(3, f_rober, jac=jac_rober, method=ODE_BDF)
     call s%set_tolerances(1.0e-4_wp, [1.0e-6_wp, 1.0e-10_wp, 1.0e-6_wp])
     call solve(s, 0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp], 4.0e10_wp, y, st)
@@ -279,8 +279,8 @@ end subroutine run_robertson
 
 subroutine f_rober(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
     ydot(3) = 3.0e7_wp*y(2)*y(2)
     ydot(2) = -ydot(1) - ydot(3)
@@ -288,9 +288,9 @@ end subroutine f_rober
 
 subroutine jac_rober(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
     pd(1, 1) = -0.04_wp
     pd(1, 2) = 1.0e4_wp*y(3)
     pd(1, 3) = 1.0e4_wp*y(2)
@@ -306,8 +306,8 @@ end subroutine jac_rober
 
 subroutine run_hires(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsode_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsode_solver)                 :: s
     call s%initialize(8, f_hires, method=ODE_BDF, jacobian=ODE_INTERNAL_JACOBIAN)
     call s%set_tolerances(1.0e-6_wp, 1.0e-8_wp)
     call solve(s, 0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp, 0.0_wp, 0.0_wp, 0.0_wp, 0.0_wp, 0.0057_wp], 321.8122_wp, y, st)
@@ -315,8 +315,8 @@ end subroutine run_hires
 
 subroutine f_hires(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = -1.71_wp*y(1) + 0.43_wp*y(2) + 8.32_wp*y(3) + 0.0007_wp
     ydot(2) = 1.71_wp*y(1) - 8.75_wp*y(2)
     ydot(3) = -10.03_wp*y(3) + 0.43_wp*y(4) + 0.035_wp*y(5)
@@ -334,8 +334,8 @@ end subroutine f_hires
 
 subroutine run_vdp(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsoda_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsoda_solver)                 :: s
     call s%initialize(2, f_vdp)
     call s%set_tolerances(1.0e-6_wp, 1.0e-6_wp)
     call solve(s, 0.0_wp, [2.0_wp, 0.0_wp], 3000.0_wp, y, st)
@@ -343,9 +343,9 @@ end subroutine run_vdp
 
 subroutine f_vdp(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
-    real(wp), parameter :: mu = 1000.0_wp
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
+    real(wp), parameter              :: mu = 1000.0_wp
     ydot(1) = y(2)
     ydot(2) = mu*(1.0_wp - y(1)**2)*y(2) - y(1)
 end subroutine f_vdp
@@ -362,7 +362,7 @@ end subroutine f_vdp
 
 subroutine setup_dense(n)
     integer, intent(in) :: n
-    integer :: i, j
+    integer             :: i, j
     nd = n
     lam = [(10.0_wp**(4.0_wp*real(i - 1, wp)/real(n - 1, wp)), i=1, n)]
     if (allocated(cmat)) deallocate (cmat)
@@ -376,8 +376,8 @@ end subroutine setup_dense
 
 subroutine run_dense(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsode_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsode_solver)                 :: s
     call s%initialize(nd, f_dense, jac=jac_dense, method=ODE_BDF)
     call s%set_tolerances(1.0e-6_wp, 1.0e-6_wp)
     call solve(s, 0.0_wp, spread(0.0_wp, 1, nd), 10.0_wp, y, st)
@@ -385,17 +385,17 @@ end subroutine run_dense
 
 subroutine f_dense(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot = -lam*(y - 1.0_wp) + matmul(cmat, y**2/(1.0_wp + y**2))
 end subroutine f_dense
 
 subroutine jac_dense(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
-    integer :: i, j
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
+    integer                          :: i, j
     do j = 1, nd
         pd(:, j) = cmat(:, j)*2.0_wp*y(j)/(1.0_wp + y(j)**2)**2
     end do
@@ -417,8 +417,8 @@ end subroutine jac_dense
 
 subroutine run_bruss_band(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsode_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsode_solver)                 :: s
     call s%initialize(2*nb, f_bruss, jac=jac_bruss, method=ODE_BDF, ml=2, mu=2)
     call s%set_tolerances(1.0e-6_wp, 1.0e-6_wp)
     call solve(s, 0.0_wp, y0_bruss(), 10.0_wp, y, st)
@@ -426,7 +426,7 @@ end subroutine run_bruss_band
 
 function y0_bruss() result(y)
     real(wp) :: y(2*nb)
-    integer :: i
+    integer  :: i
     cb = (1.0_wp/50.0_wp)*real(nb + 1, wp)**2
     do i = 1, nb
         y(2*i - 1) = 1.0_wp + sin(2.0_wp*pi*real(i, wp)/real(nb + 1, wp))
@@ -436,10 +436,10 @@ end function y0_bruss
 
 subroutine f_bruss(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
-    integer :: i
-    real(wp) :: u, v, ul, ur, vl, vr
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
+    integer                          :: i
+    real(wp)                         :: u, v, ul, ur, vl, vr
     do i = 1, nb
         u = y(2*i - 1)
         v = y(2*i)
@@ -464,11 +464,11 @@ end subroutine f_bruss
 
 subroutine jac_bruss(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
-    integer :: i, iu, iv
-    real(wp) :: u, v
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
+    integer                          :: i, iu, iv
+    real(wp)                         :: u, v
     do i = 1, nb
         iu = 2*i - 1
         iv = 2*i
@@ -492,8 +492,8 @@ end subroutine jac_bruss
 subroutine put_bruss(pd, mu, r, c, val)
     !! df_r/dy_c = val, into the banded pd(ml+mu+1,n)
     real(wp), intent(inout) :: pd(:,:)
-    integer, intent(in) :: mu, r, c
-    real(wp), intent(in) :: val
+    integer, intent(in)     :: mu, r, c
+    real(wp), intent(in)    :: val
     pd(r - c + mu + 1, c) = val
 end subroutine put_bruss
 
@@ -509,9 +509,9 @@ end subroutine put_bruss
 
 subroutine run_diff_sparse(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsodes_solver) :: s
-    integer, allocatable :: ia(:), ja(:)
+    type(ode_stats), intent(out)       :: st
+    type(lsodes_solver)                :: s
+    integer, allocatable               :: ia(:), ja(:)
     call structure_diff(ia, ja)
     call s%initialize(m*m, f_diff, method=ODE_BDF, jacobian=ODE_INTERNAL_JACOBIAN, ia=ia, ja=ja)
     call s%set_tolerances(1.0e-6_wp, 1.0e-8_wp)
@@ -520,8 +520,8 @@ end subroutine run_diff_sparse
 
 subroutine run_diff_band(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsode_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsode_solver)                 :: s
     call s%initialize(m*m, f_diff, method=ODE_BDF, jacobian=ODE_INTERNAL_JACOBIAN, ml=m, mu=m)
     call s%set_tolerances(1.0e-6_wp, 1.0e-8_wp)
     call solve(s, 0.0_wp, y0_diff(), 10.0_wp, y, st)
@@ -529,8 +529,8 @@ end subroutine run_diff_band
 
 subroutine run_diff_krylov(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsodpk_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsodpk_solver)                :: s
     call s%initialize(m*m, f_diff, psetup=psetup_diff, psol=psol_diff, method=ODE_BDF, krylov=ODE_SPIGMR, &
                       preconditioning=ODE_LEFT_PRECONDITIONING, lwp=m*m, liwp=1)
     call s%set_tolerances(1.0e-6_wp, 1.0e-8_wp)
@@ -542,8 +542,8 @@ end subroutine run_diff_krylov
 
 subroutine run_lsoda_robertson(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsoda_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsoda_solver)                 :: s
     call s%initialize(3, f_rober, jac=jac_rober)
     call s%set_tolerances(1.0e-4_wp, [1.0e-6_wp, 1.0e-10_wp, 1.0e-6_wp])
     call solve(s, 0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp], 4.0e10_wp, y, st)
@@ -551,8 +551,8 @@ end subroutine run_lsoda_robertson
 
 subroutine run_lsoda_robertson_fd(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsoda_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsoda_solver)                 :: s
     call s%initialize(3, f_rober, jacobian=ODE_INTERNAL_JACOBIAN)
     call s%set_tolerances(1.0e-4_wp, [1.0e-6_wp, 1.0e-10_wp, 1.0e-6_wp])
     call solve(s, 0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp], 4.0e10_wp, y, st)
@@ -560,8 +560,8 @@ end subroutine run_lsoda_robertson_fd
 
 subroutine run_lsoda_hires(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsoda_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsoda_solver)                 :: s
     call s%initialize(8, f_hires, jacobian=ODE_INTERNAL_JACOBIAN)
     call s%set_tolerances(1.0e-6_wp, 1.0e-8_wp)
     call solve(s, 0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp, 0.0_wp, 0.0_wp, 0.0_wp, 0.0_wp, 0.0057_wp], 321.8122_wp, y, st)
@@ -569,8 +569,8 @@ end subroutine run_lsoda_hires
 
 subroutine run_lsoda_dense(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsoda_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsoda_solver)                 :: s
     call s%initialize(nd, f_dense, jac=jac_dense)
     call s%set_tolerances(1.0e-6_wp, 1.0e-6_wp)
     call solve(s, 0.0_wp, spread(0.0_wp, 1, nd), 10.0_wp, y, st)
@@ -578,8 +578,8 @@ end subroutine run_lsoda_dense
 
 subroutine run_lsoda_dense_fd(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsoda_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsoda_solver)                 :: s
     call s%initialize(nd, f_dense, jacobian=ODE_INTERNAL_JACOBIAN)
     call s%set_tolerances(1.0e-6_wp, 1.0e-6_wp)
     call solve(s, 0.0_wp, spread(0.0_wp, 1, nd), 10.0_wp, y, st)
@@ -587,8 +587,8 @@ end subroutine run_lsoda_dense_fd
 
 subroutine run_lsoda_bruss_band(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsoda_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsoda_solver)                 :: s
     call s%initialize(2*nb, f_bruss, jac=jac_bruss, ml=2, mu=2)
     call s%set_tolerances(1.0e-6_wp, 1.0e-6_wp)
     call solve(s, 0.0_wp, y0_bruss(), 10.0_wp, y, st)
@@ -596,8 +596,8 @@ end subroutine run_lsoda_bruss_band
 
 subroutine run_lsoda_diff_band(y, st)
     real(wp), allocatable, intent(out) :: y(:)
-    type(ode_stats), intent(out) :: st
-    type(lsoda_solver) :: s
+    type(ode_stats), intent(out)       :: st
+    type(lsoda_solver)                 :: s
     call s%initialize(m*m, f_diff, jacobian=ODE_INTERNAL_JACOBIAN, ml=m, mu=m)
     call s%set_tolerances(1.0e-6_wp, 1.0e-8_wp)
     call solve(s, 0.0_wp, y0_diff(), 10.0_wp, y, st)
@@ -605,7 +605,7 @@ end subroutine run_lsoda_diff_band
 
 function y0_diff() result(y)
     real(wp) :: y(m*m)
-    integer :: i, j
+    integer  :: i, j
     real(wp) :: h, x, z
     h = 1.0_wp/real(m + 1, wp)
     cd = 0.02_wp/h**2
@@ -621,7 +621,7 @@ end function y0_diff
 subroutine structure_diff(ia, ja)
     !! the nonzeros of df/dy, by columns (rows in increasing order)
     integer, allocatable, intent(out) :: ia(:), ja(:)
-    integer :: i, j, k, nz
+    integer                           :: i, j, k, nz
     allocate (ia(m*m + 1), ja(5*m*m))
     nz = 0
     do j = 1, m
@@ -643,17 +643,17 @@ end subroutine structure_diff
 subroutine add(ja, nz, r)
     !! (structure_diff) append row r
     integer, intent(inout) :: ja(:), nz
-    integer, intent(in) :: r
+    integer, intent(in)    :: r
     nz = nz + 1
     ja(nz) = r
 end subroutine add
 
 subroutine f_diff(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
-    integer :: i, j, k
-    real(wp) :: lap
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
+    integer                          :: i, j, k
+    real(wp)                         :: lap
     do j = 1, m
         do i = 1, m
             k = i + (j - 1)*m
@@ -670,29 +670,29 @@ end subroutine f_diff
 subroutine psetup_diff(me, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
     !! the Jacobi preconditioner: 1/(1 - hl0 J(k,k))
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t
-    real(wp), intent(inout) :: y(:)
-    real(wp), intent(in) :: ysv(:), rewt(:), fty(:)
-    real(wp), intent(inout) :: v(:)
-    real(wp), intent(in) :: hl0
-    integer, intent(in) :: jok
-    real(wp), intent(inout) :: wpre(:)
-    integer, intent(inout) :: iwp(:)
-    integer, intent(out) :: ier
+    real(wp), intent(in)             :: t
+    real(wp), intent(inout)          :: y(:)
+    real(wp), intent(in)             :: ysv(:), rewt(:), fty(:)
+    real(wp), intent(inout)          :: v(:)
+    real(wp), intent(in)             :: hl0
+    integer, intent(in)              :: jok
+    real(wp), intent(inout)          :: wpre(:)
+    integer, intent(inout)           :: iwp(:)
+    integer, intent(out)             :: ier
     wpre(1:m*m) = 1.0_wp/(1.0_wp - hl0*(-4.0_wp*cd + 1.0_wp - 2.0_wp*ysv(1:m*m)))
     ier = 0
 end subroutine psetup_diff
 
 subroutine psol_diff(me, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), fty(:)
-    real(wp), intent(inout) :: wk(:)
-    real(wp), intent(in) :: hl0
-    real(wp), intent(inout) :: wpre(:)
-    integer, intent(inout) :: iwp(:)
-    real(wp), intent(inout) :: b(:)
-    integer, intent(in) :: lr
-    integer, intent(out) :: ier
+    real(wp), intent(in)             :: t, y(:), fty(:)
+    real(wp), intent(inout)          :: wk(:)
+    real(wp), intent(in)             :: hl0
+    real(wp), intent(inout)          :: wpre(:)
+    integer, intent(inout)           :: iwp(:)
+    real(wp), intent(inout)          :: b(:)
+    integer, intent(in)              :: lr
+    integer, intent(out)             :: ier
     b(1:m*m) = b(1:m*m)*wpre(1:m*m)
     ier = 0
 end subroutine psol_diff

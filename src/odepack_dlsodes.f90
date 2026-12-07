@@ -16,8 +16,8 @@ public :: dlsodes
 public :: dlsodes_common
 public :: VARIANT_DLSODES, VARIANT_DLSODIS
 
-integer, parameter :: VARIANT_DLSODES = 1   !! `dlsodes_common` as DLSODES: dy/dt = f(t,y)
-integer, parameter :: VARIANT_DLSODIS = 2   !! `dlsodes_common` as DLSODIS: the implicit form A dy/dt = g(t,y)
+integer, parameter :: VARIANT_DLSODES = 1 !! `dlsodes_common` as DLSODES: dy/dt = f(t,y)
+integer, parameter :: VARIANT_DLSODIS = 2 !! `dlsodes_common` as DLSODIS: the implicit form A dy/dt = g(t,y)
 
 contains
 
@@ -1274,20 +1274,20 @@ recursive subroutine dlsodes(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                   !! NEQ(1); on output, the values at the new T
     real(wp), dimension(*), intent(in) :: Atol   !! the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)
     real(wp), dimension(*), intent(in) :: Rtol   !! the relative tolerance (an array of length NEQ if ITOL = 3 or 4)
-    integer, intent(in) :: Iopt   !! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)
-    integer, intent(inout) :: Istate   !! on input, 1 for the first call of a problem, 2 for a subsequent call,
-                                       !! 3 for a subsequent call with changed inputs; on output, 2 on success,
+    integer, intent(in)                :: Iopt   !! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)
+    integer, intent(inout)             :: Istate !! on input, 1 for the first call of a problem, 2 for a subsequent call,
+                                                 !! 3 for a subsequent call with changed inputs; on output, 2 on success,
                                        !! 1 if nothing was done (TOUT = T), or negative on an error (see Part 1 of the description above)
     integer, intent(in) :: Itask   !! the task: 1 for normal computation of output values of y at
                                    !! t = TOUT; 2 to 5 for the other options (see Part 1 of the description above)
     integer, intent(in) :: Itol   !! the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL
                                   !! an array (2), RTOL an array (3), or both arrays (4)
-    integer, intent(in) :: Liw   !! the declared length of IWORK
-    integer, intent(in) :: Lrw   !! the declared length of RWORK
-    integer, intent(in) :: Mf   !! the method flag, 100*MOSS + 10*METH + MITER: 10 for a nonstiff
-                                !! problem; 21 or 22 for a stiff problem with IA/JA supplied (21 if JAC
-                                !! is supplied, 22 if not); 121 for a stiff problem with JAC supplied,
-                                !! but not IA/JA; 222 with neither (see Part 1 of the description above)
+    integer, intent(in) :: Liw !! the declared length of IWORK
+    integer, intent(in) :: Lrw !! the declared length of RWORK
+    integer, intent(in) :: Mf  !! the method flag, 100*MOSS + 10*METH + MITER: 10 for a nonstiff
+                               !! problem; 21 or 22 for a stiff problem with IA/JA supplied (21 if JAC
+                               !! is supplied, 22 if not); 121 for a stiff problem with JAC supplied,
+                               !! but not IA/JA; 222 with neither (see Part 1 of the description above)
     integer, intent(inout), dimension(Liw) :: Iwork   !! the integer work array, with the optional inputs (and IA and JA if
                                                       !! MOSS = 0) and outputs; its minimum length is given in Part 1 of the
                                                       !! description above
@@ -1311,44 +1311,44 @@ end subroutine dlsodes
 !! preprocessing, the initial dy/dt, the step routine and its error
 !! returns) and in the wording of a few messages.
 recursive subroutine dlsodes_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf,variant)
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    integer, dimension(*) :: Neq   !! the number of equations, in NEQ(1); NEQ(2),... may hold other
-                                   !! integer data for the user routines
+    class(odepack_class), intent(inout) :: me  !! the solver state
+    integer, dimension(*)               :: Neq !! the number of equations, in NEQ(1); NEQ(2),... may hold other
+                                               !! integer data for the user routines
     real(wp), dimension(*) :: Y   !! on input (ISTATE = 0 or 1), the initial values of y(t) at t = T; on
                                   !! output, the values at the new T
     real(wp), dimension(*) :: Ydoti   !! DLSODIS only: the initial value of dy/dt (ISTATE = 1), and work
                                       !! space, of length NEQ (a placeholder for DLSODES)
     real(wp), intent(inout) :: T   !! on input, the value of the independent variable; on output, the
                                    !! current value of t (normally TOUT)
-    real(wp), intent(in) :: Tout   !! the next value of t at which output is desired
-    integer, intent(in) :: Itol   !! the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL
-                                  !! an array (2), RTOL an array (3), or both arrays (4)
-    real(wp), dimension(*), intent(in) :: Rtol   !! the relative tolerance (an array of length NEQ if ITOL = 3 or 4)
-    real(wp), dimension(*), intent(in) :: Atol   !! the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)
-    integer, intent(in) :: Itask   !! the task: 1 for normal computation of output values of y at
-                                   !! t = TOUT; 2 to 5 for the other options (see the drivers)
-    integer, intent(inout) :: Istate   !! the state of the calculation, as described in the drivers
-    integer, intent(in) :: Iopt   !! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)
-    integer, intent(in) :: Lrw   !! the declared length of RWORK
-    real(wp), intent(inout), dimension(Lrw) :: Rwork   !! the real work array, with the optional inputs and outputs
-    integer, intent(in) :: Liw   !! the declared length of IWORK
-    integer, intent(inout), dimension(Liw) :: Iwork   !! the integer work array, with the optional inputs (and the
+    real(wp), intent(in) :: Tout !! the next value of t at which output is desired
+    integer, intent(in)  :: Itol !! the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL
+                                 !! an array (2), RTOL an array (3), or both arrays (4)
+    real(wp), dimension(*), intent(in) :: Rtol  !! the relative tolerance (an array of length NEQ if ITOL = 3 or 4)
+    real(wp), dimension(*), intent(in) :: Atol  !! the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)
+    integer, intent(in)                :: Itask !! the task: 1 for normal computation of output values of y at
+                                                !! t = TOUT; 2 to 5 for the other options (see the drivers)
+    integer, intent(inout)                  :: Istate !! the state of the calculation, as described in the drivers
+    integer, intent(in)                     :: Iopt   !! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)
+    integer, intent(in)                     :: Lrw    !! the declared length of RWORK
+    real(wp), intent(inout), dimension(Lrw) :: Rwork  !! the real work array, with the optional inputs and outputs
+    integer, intent(in)                     :: Liw    !! the declared length of IWORK
+    integer, intent(inout), dimension(Liw)  :: Iwork  !! the integer work array, with the optional inputs (and the
                                                       !! sparsity structure, if given) and outputs
-    integer, intent(in) :: Mf   !! the method flag, 100*MOSS + 10*METH + MITER (see the drivers)
-    integer, intent(in) :: variant   !! the driver: `VARIANT_DLSODES` or `VARIANT_DLSODIS`
+    integer, intent(in) :: Mf      !! the method flag, 100*MOSS + 10*METH + MITER (see the drivers)
+    integer, intent(in) :: variant !! the driver: `VARIANT_DLSODES` or `VARIANT_DLSODIS`
 
-    logical :: first_step   !! the first step of the problem (ISTATE = 0 or 1)
-    logical :: implicit   !! DLSODIS: the implicit form A dy/dt = g(t,y)
-    logical :: ia_ja_given   !! IA and JA are given in IWORK
-    character(len=9) :: pfx   !! the start of the messages: the driver's name
-    real(wp) :: ewti, h0, hmax, tolbad, tcrit, tolsf, tp
-    integer :: i, ier, igo, imax, imul, imxer, ipflag, ipgo, irem, ires, istate_min, j, kgo, leniw, &
-             & lenrw, lenyht, lf0, lia, lic, lja, ljc, lrtem, lwtem, lyd0, lyhd, lyhn, mf1, ncolm
-    logical :: h_cut   !! H was cut so as not to pass TCRIT
-    logical :: ihit
-    integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
-    integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
-    character(60) :: msg
+    logical              :: first_step  !! the first step of the problem (ISTATE = 0 or 1)
+    logical              :: implicit    !! DLSODIS: the implicit form A dy/dt = g(t,y)
+    logical              :: ia_ja_given !! IA and JA are given in IWORK
+    character(len=9)     :: pfx         !! the start of the messages: the driver's name
+    real(wp)             :: ewti, h0, hmax, tolbad, tcrit, tolsf, tp
+    integer              :: i, ier, igo, imax, imul, imxer, ipflag, ipgo, irem, ires, istate_min, j, kgo, leniw, &
+                          & lenrw, lenyht, lf0, lia, lic, lja, ljc, lrtem, lwtem, lyd0, lyhd, lyhn, mf1, ncolm
+    logical              :: h_cut !! H was cut so as not to pass TCRIT
+    logical              :: ihit
+    integer, parameter   :: mxhnl0 = 10, mxstp0 = 500 !! default MXHNIL, MXSTEP
+    integer, parameter   :: mord(2) = [12, 5]         !! default maximum orders (Adams, BDF)
+    character(60)        :: msg
     integer, allocatable :: iwm(:)   !! the integer work space of the sparse solvers
     !
     ! -----------------------------------------------------------------------

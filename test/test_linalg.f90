@@ -24,7 +24,7 @@ contains
 subroutine level1()
     !! the vector routines with strides 2 and 3 (every 2nd and 3rd element)
     real(wp) :: x(12), y(12), y0(12), d
-    integer :: i
+    integer  :: i
     x = [(real(i, wp), i=1, 12)]
     y0 = [(real(13 - i, wp)/4.0_wp, i=1, 12)]
     ! daxpy: y(1:12:3) += 2 x(1:8:2)
@@ -75,8 +75,8 @@ end subroutine norms
 subroutine full_lu()
     !! dgefa/dgesl: A x = b and A^T x = b, with row interchanges
     integer, parameter :: n = 4
-    real(wp) :: a(n, n), lu(n, n), x(n), b(n)
-    integer :: ipvt(n), info
+    real(wp)           :: a(n, n), lu(n, n), x(n), b(n)
+    integer            :: ipvt(n), info
     a = reshape([0.1_wp, 4.0_wp, 1.0_wp, 0.5_wp, &
                  2.0_wp, 0.2_wp, 3.0_wp, 1.0_wp, &
                  1.0_wp, 1.0_wp, 0.3_wp, 5.0_wp, &
@@ -95,9 +95,9 @@ end subroutine full_lu
 subroutine large_lu()
     !! dgefa/dgesl for a larger matrix (n = 300: with -DUSE_LAPACK, beyond the
     !! default LAPACK_MIN_N, so LAPACK factors it): A x = b and A^T x = b
-    integer, parameter :: n = 300
+    integer, parameter    :: n = 300
     real(wp), allocatable :: a(:,:), lu(:,:), x(:), b(:)
-    integer :: ipvt(n), info, i, j
+    integer               :: ipvt(n), info, i, j
     allocate (a(n, n), lu(n, n), x(n), b(n))
     do j = 1, n
         do i = 1, n
@@ -120,8 +120,8 @@ subroutine banded_lu()
     !! dgbfa/dgbsl with ml = 1, mu = 2: row interchanges (a small diagonal),
     !! A x = b and A^T x = b; then a singular matrix
     integer, parameter :: n = 5, ml = 1, mu = 2, lda = 2*ml + mu + 1
-    real(wp) :: a(n, n), abd(lda, n), x(n), b(n)
-    integer :: ipvt(n), info, i, j
+    real(wp)           :: a(n, n), abd(lda, n), x(n), b(n)
+    integer            :: ipvt(n), info, i, j
     a = 0.0_wp
     do j = 1, n
         do i = max(1, j - mu), min(n, j + ml)
@@ -149,10 +149,10 @@ end subroutine banded_lu
 subroutine band(a, abd)
     !! LINPACK's band storage: a(i,j) in abd(ml+mu+1+i-j, j), rows 1 to ml
     !! free for the fill-in
-    real(wp), intent(in) :: a(:,:)
+    real(wp), intent(in)  :: a(:,:)
     real(wp), intent(out) :: abd(:,:)
-    integer, parameter :: ml = 1, mu = 2
-    integer :: i, j, n
+    integer, parameter    :: ml = 1, mu = 2
+    integer               :: i, j, n
     n = size(a, 1)
     abd = 0.0_wp
     do j = 1, n
@@ -164,9 +164,9 @@ end subroutine band
 
 logical function residual(ax, b, scale)
     !! |A x - b| small, relative to |b| (and to the order of A, scale)
-    real(wp), intent(in) :: ax(:), b(:)
+    real(wp), intent(in)          :: ax(:), b(:)
     integer, intent(in), optional :: scale
-    integer :: f
+    integer                       :: f
     f = 1
     if (present(scale)) f = scale
     residual = maxval(abs(ax - b)) <= 1000*f*epsilon(1.0_wp)*maxval(abs(b))
@@ -179,7 +179,7 @@ end function close
 
 subroutine check(what, ok)
     character(len=*), intent(in) :: what
-    logical, intent(in) :: ok
+    logical, intent(in)          :: ok
     if (ok) then
         write (*, '(2A)') 'ok      ', what
     else

@@ -9,14 +9,14 @@ real(wp), parameter :: touts(4) = [0.01_wp, 0.03_wp, 0.1_wp, 0.3_wp]
 real(wp), parameter :: rtol = 1.0e-6_wp, atol = 1.0e-8_wp
 ! tolerance for the error, relative to the size of the solution
 real(wp), parameter :: errtol = 1.0e-4_wp
-integer, parameter :: ncase = 13
-integer, parameter :: mfs(ncase) = [10, 11, 12, 13, 14, 19, 21, 21, 21, 22, 23, 24, 29]
-integer, parameter :: jpres(ncase) = [0, 1, 2, 3, 3, 1, 0, 1, 3, 2, 3, 3, 1]
+integer, parameter  :: ncase = 13
+integer, parameter  :: mfs(ncase) = [10, 11, 12, 13, 14, 19, 21, 21, 21, 22, 23, 24, 29]
+integer, parameter  :: jpres(ncase) = [0, 1, 2, 3, 3, 1, 0, 1, 3, 2, 3, 3, 1]
 
 type(lsodpk_solver) :: s
-type(ode_stats) :: st
-real(wp) :: y(n), err, errmax
-integer :: istat, k, i, nfail
+type(ode_stats)     :: st
+real(wp)            :: y(n), err, errmax
+integer             :: istat, k, i, nfail
 
 nfail = 0
 do k = 1, ncase

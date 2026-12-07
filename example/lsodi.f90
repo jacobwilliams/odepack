@@ -41,15 +41,15 @@ real(wp), parameter :: eta = 0.05_wp, a = -1.0_wp, b = 1.0_wp
 real(wp), parameter :: tinit = 0.0_wp, tlast = 0.4_wp
 real(wp), parameter :: tout(4) = [0.10_wp, 0.20_wp, 0.30_wp, 0.40_wp]
 real(wp), parameter :: rtol(2) = [1.0e-3_wp, 1.0e-6_wp], atol(2) = [1.0e-3_wp, 1.0e-6_wp]
-integer, parameter :: ml = 1, mu = 1, nout = 4
+integer, parameter  :: ml = 1, mu = 1, nout = 4
 
-type(lsodi_solver) :: s
-type(ode_stats) :: st
-real(wp) :: eodsq, r4d   ! the problem parameters
-integer :: nm1
-real(wp) :: delta, errfac, t
+type(lsodi_solver)    :: s
+type(ode_stats)       :: st
+real(wp)              :: eodsq, r4d ! the problem parameters
+integer               :: nm1
+real(wp)              :: delta, errfac, t
 real(wp), allocatable :: y(:)
-integer :: io, j, meth, mf, miter, n, nerr, npts, istat
+integer               :: io, j, meth, mf, miter, n, nerr, npts, istat
 
 nerr = 0
 ! Loop over two values of npts.
@@ -150,9 +150,9 @@ contains
 
 function initial_profile(npts) result(y)
     !! the square wave, on the interior mesh points
-    integer, intent(in) :: npts
+    integer, intent(in)   :: npts
     real(wp), allocatable :: y(:)
-    integer :: n14, n34
+    integer               :: n14, n34
     n14 = npts/4
     n34 = 3*n14
     allocate (y(npts - 1), source=0.0_wp)
@@ -164,11 +164,11 @@ end function initial_profile
 subroutine res(me, t, y, v, r, ires)
     !! r = g(y) - A v
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), v(:)
-    real(wp), intent(out) :: r(:)
-    integer, intent(inout) :: ires
-    real(wp) :: fact1, fact4
-    integer :: i, n
+    real(wp), intent(in)             :: t, y(:), v(:)
+    real(wp), intent(out)            :: r(:)
+    integer, intent(inout)           :: ires
+    real(wp)                         :: fact1, fact4
+    integer                          :: i, n
     n = size(y)
     call gfun(y, r)
     if (ires == -1) return
@@ -182,9 +182,9 @@ subroutine res(me, t, y, v, r, ires)
 end subroutine res
 
 subroutine gfun(y, g)
-    real(wp), intent(in) :: y(:)
+    real(wp), intent(in)  :: y(:)
     real(wp), intent(out) :: g(:)
-    integer :: i, n
+    integer               :: i, n
     n = size(y)
     g(1) = -r4d*y(2)**2 + eodsq*(y(2) - 2.0_wp*y(1))
     do i = 2, nm1
@@ -196,11 +196,11 @@ end subroutine gfun
 subroutine addabd(me, t, y, ml, mu, pa)
     !! add A to pa (banded)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pa(:,:)
-    real(wp) :: fact1, fact4
-    integer :: i
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pa(:,:)
+    real(wp)                         :: fact1, fact4
+    integer                          :: i
     fact1 = 1.0_wp/6.0_wp
     fact4 = 4.0_wp/6.0_wp
     do i = 1, size(y)
@@ -213,11 +213,11 @@ end subroutine addabd
 subroutine addafl(me, t, y, ml, mu, pa)
     !! add A to pa (full)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pa(:,:)
-    real(wp) :: fact1, fact4
-    integer :: i, n
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pa(:,:)
+    real(wp)                         :: fact1, fact4
+    integer                          :: i, n
     n = size(y)
     fact1 = 1.0_wp/6.0_wp
     fact4 = 4.0_wp/6.0_wp
@@ -235,11 +235,11 @@ end subroutine addafl
 subroutine jacbd(me, t, y, s, ml, mu, pa)
     !! dg/dy (banded)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pa(:,:)
-    real(wp) :: diag, r2d
-    integer :: i, n
+    real(wp), intent(in)             :: t, y(:), s(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pa(:,:)
+    real(wp)                         :: diag, r2d
+    integer                          :: i, n
     n = size(y)
     diag = -2.0_wp*eodsq
     r2d = 2.0_wp*r4d
@@ -257,11 +257,11 @@ end subroutine jacbd
 subroutine jacfl(me, t, y, s, ml, mu, pa)
     !! dg/dy (full)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pa(:,:)
-    real(wp) :: diag, r2d
-    integer :: i, n
+    real(wp), intent(in)             :: t, y(:), s(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pa(:,:)
+    real(wp)                         :: diag, r2d
+    integer                          :: i, n
     n = size(y)
     diag = -2.0_wp*eodsq
     r2d = 2.0_wp*r4d
@@ -279,12 +279,12 @@ end subroutine jacfl
 real(wp) function elkup(y, rtol, atol)
     !! the RMS norm of the error of y, weighted by the local error
     !! tolerance at the correct solution (as the solver computes it)
-    real(wp), intent(in) :: y(:), rtol, atol
-    real(wp), parameter :: y9(9) = [ &
+    real(wp), intent(in)  :: y(:), rtol, atol
+    real(wp), parameter   :: y9(9) = [ &
         1.07001457e-01_wp, 2.77432492e-01_wp, 5.02444616e-01_wp, &
         7.21037157e-01_wp, 9.01670441e-01_wp, 8.88832048e-01_wp, &
         4.96572850e-01_wp, 9.46924362e-02_wp, -6.90855199e-03_wp]
-    real(wp), parameter :: y99(99) = [ &
+    real(wp), parameter   :: y99(99) = [ &
         2.05114384e-03_wp, 4.19527452e-03_wp, 6.52533872e-03_wp, &
         9.13412751e-03_wp, 1.21140191e-02_wp, 1.55565301e-02_wp, &
         1.95516488e-02_wp, 2.41869487e-02_wp, 2.95465081e-02_wp, &
@@ -323,8 +323,8 @@ real(wp) function elkup(y, rtol, atol)
         4.53794321e-02_wp, &
         3.15789227e-02_wp, 1.98968820e-02_wp, 9.60472135e-03_wp]
     real(wp), allocatable :: ytrue(:), ewt(:)
-    real(wp) :: sum
-    integer :: i
+    real(wp)              :: sum
+    integer               :: i
     if (size(y) == 99) then
         ytrue = y99
     else

@@ -138,9 +138,9 @@ contains
 !!
 recursive subroutine adjlr(N,Isp,Ldif)
 
-    integer,intent(in)  :: N       !! the order of the matrix
-    integer,intent(in)  :: Isp(*)  !! the integer sparse matrix work space (IWK) after the symbolic LU
-                                   !! factorization (NSFC): it begins with IL, IJL, IU and IJU
+    integer,intent(in) :: N      !! the order of the matrix
+    integer,intent(in) :: Isp(*) !! the integer sparse matrix work space (IWK) after the symbolic LU
+                                 !! factorization (NSFC): it begins with IL, IJL, IU and IJU
     integer,intent(out) :: Ldif    !! the adjustment to the required integer storage space (nonnegative)
 
     integer :: ip , jlmax , jumax , lnfc , lsfc , nzlu
@@ -251,9 +251,9 @@ end subroutine adjlr
 !!
 recursive subroutine cdrv(N,R,C,Ic,Ia,Ja,A,B,Z,Nsp,Isp,Rsp,Esp,Path,Flag)
     !
-    integer, intent(in) :: N           !! number of variables/equations.
-    integer, intent(inout) :: R(*)     !! ordering of the rows of m.
-                                       !! size = n.
+    integer, intent(in)    :: N    !! number of variables/equations.
+    integer, intent(inout) :: R(*) !! ordering of the rows of m.
+                                   !! size = n.
     integer, intent(in) :: C(*)        !! ordering of the columns of m.
                                        !! size = n.
     integer, intent(in) :: Ic(*)       !! inverse of the ordering of the columns of m.  i.e.,
@@ -314,8 +314,8 @@ recursive subroutine cdrv(N,R,C,Ic,Ia,Ja,A,B,Z,Nsp,Isp,Rsp,Esp,Path,Flag)
                                        !!   11n+1   illegal path specification
                                        !! ```
     !
-    integer :: ar, d, i, ijl, iju, il, ira, irac, irl, iru, iu, j, jl, jlmax, jra, jrl, jru, ju, jumax, jutmp, l,  &
-             & lmax, max, q, row, tmp, u, umax
+    integer            :: ar, d, i, ijl, iju, il, ira, irac, irl, iru, iu, j, jl, jlmax, jra, jrl, jru, ju, jumax, jutmp, l,  &
+                        & lmax, max, q, row, tmp, u, umax
     integer, parameter :: lratio = lenrat   !! integers per real
     !
     !   set lratio equal to the ratio between the length of floating point
@@ -430,11 +430,11 @@ end subroutine cdrv
 
 recursive subroutine cntnzu(N,Ia,Ja,Nzsut)
     !
-    integer , intent(in)  :: N      !! the order of the matrix M
-    integer , intent(in)  :: Ia(*)  !! pointers to delimit the rows of M in JA (size N+1)
-    integer , intent(in)  :: Ja(*)  !! the column indices of the nonzero elements of M, by rows
-    integer , intent(out) :: Nzsut  !! the number of nonzero elements in the strict upper triangle
-                                    !! of M + M(transpose)
+    integer , intent(in)  :: N     !! the order of the matrix M
+    integer , intent(in)  :: Ia(*) !! pointers to delimit the rows of M in JA (size N+1)
+    integer , intent(in)  :: Ja(*) !! the column indices of the nonzero elements of M, by rows
+    integer , intent(out) :: Nzsut !! the number of nonzero elements in the strict upper triangle
+                                   !! of M + M(transpose)
     !
     integer :: ii , j , jj , jmax , jmin , k , kmax , kmin , num
     !
@@ -520,21 +520,21 @@ end subroutine cntnzu
 !!
 recursive subroutine md(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Flag)
 
-    integer, intent(in) :: N           !! order of the matrix
-    integer, intent(in) :: Ia(*)       !! integer one-dimensional array containing pointers to delimit
-                                       !! rows in ja and a.  dimension = n+1
+    integer, intent(in) :: N     !! order of the matrix
+    integer, intent(in) :: Ia(*) !! integer one-dimensional array containing pointers to delimit
+                                 !! rows in ja and a.  dimension = n+1
     integer, intent(in) :: Ja(*)       !! integer one-dimensional array containing the column indices
                                        !! corresponding to the elements of a.  dimension = number of
                                        !! nonzero entries in (the upper triangle of) m
     integer, intent(in) :: Max         !! declared dimension of the one-dimensional arrays v and l.
                                        !! max must be at least  n+2k,  where k is the number of
                                        !! nonzeroes in the strict upper triangle of m + m-transpose
-    integer, intent(inout) :: V(*)     !! integer one-dimensional work array.  dimension = max
-    integer, intent(inout) :: L(*)     !! integer one-dimensional work array.  dimension = max
-    integer,intent(inout) :: Head(*)   !! integer one-dimensional work array.  dimension = n
-    integer,intent(inout) :: Last(*)   !! integer one-dimensional array used to return the permutation
-                                       !! of the rows and columns of m corresponding to the minimum
-                                       !! degree ordering.  dimension = n
+    integer, intent(inout) :: V(*)    !! integer one-dimensional work array.  dimension = max
+    integer, intent(inout) :: L(*)    !! integer one-dimensional work array.  dimension = max
+    integer,intent(inout)  :: Head(*) !! integer one-dimensional work array.  dimension = n
+    integer,intent(inout)  :: Last(*) !! integer one-dimensional array used to return the permutation
+                                      !! of the rows and columns of m corresponding to the minimum
+                                      !! degree ordering.  dimension = n
     integer,intent(inout) :: Next(*)   !! integer one-dimensional array used to return the inverse of
                                        !! the permutation returned in last.  dimension = n
     integer, intent(inout) :: Mark(*)  !! integer one-dimensional work array (may be the same as v).
@@ -600,22 +600,22 @@ end subroutine md
 
 recursive subroutine mdi(N,Ia,Ja,Max,V,L,Head,Last,Next,Mark,Tag,Flag)
     !
-    integer,intent(in)    :: N        !! order of the matrix
-    integer,intent(in)    :: Ia(*)    !! integer one-dimensional array containing pointers to delimit
-                                      !! rows in ja and a.  dimension = n+1
+    integer,intent(in) :: N     !! order of the matrix
+    integer,intent(in) :: Ia(*) !! integer one-dimensional array containing pointers to delimit
+                                !! rows in ja and a.  dimension = n+1
     integer,intent(in)    :: Ja(*)    !! integer one-dimensional array containing the column indices
                                       !! corresponding to the elements of a.  dimension = number of
                                       !! nonzero entries in (the upper triangle of) m
     integer,intent(in)    :: Max      !! declared dimension of the one-dimensional arrays v and l.
                                       !! max must be at least  n+2k,  where k is the number of
                                       !! nonzeroes in the strict upper triangle of m + m-transpose
-    integer,intent(inout) :: V(*)     !! value fields of the list entries (see md)
-    integer,intent(inout) :: L(*)     !! link fields of the list entries, and the element lists (see md)
-    integer,intent(inout) :: Head(*)  !! the heads of the degree lists (see md)
-    integer,intent(out)   :: Last(*)  !! the previous vertices in the degree lists (see md)
-    integer,intent(inout) :: Next(*)  !! the next vertices in the degree lists (see md)
-    integer,intent(inout) :: Mark(*)  !! on return, the tag of each vertex (see md)
-    integer,intent(in)    :: Tag      !! the initial tag, given to every vertex in mark
+    integer,intent(inout)  :: V(*)    !! value fields of the list entries (see md)
+    integer,intent(inout)  :: L(*)    !! link fields of the list entries, and the element lists (see md)
+    integer,intent(inout)  :: Head(*) !! the heads of the degree lists (see md)
+    integer,intent(out)    :: Last(*) !! the previous vertices in the degree lists (see md)
+    integer,intent(inout)  :: Next(*) !! the next vertices in the degree lists (see md)
+    integer,intent(inout)  :: Mark(*) !! on return, the tag of each vertex (see md)
+    integer,intent(in)     :: Tag     !! the initial tag, given to every vertex in mark
     integer, intent(inout) :: Flag    !! error flag: 9n+k if the storage (max) is insufficient,
                                       !! at row k; otherwise unchanged
     !
@@ -697,13 +697,13 @@ end subroutine mdi
 !!
 recursive subroutine mdm(Vk,Tail,V,L,Last,Next,Mark)
 
-    integer,intent(in)    :: Vk       !! the vertex being eliminated (it becomes element ek)
-    integer,intent(inout) :: Tail     !! on return, the end of the list of uneliminated neighbors of vk
-    integer,intent(in)    :: V(*)     !! value fields of the list entries (see md)
-    integer,intent(inout) :: L(*)     !! link fields of the list entries (see md)
-    integer,intent(in)    :: Last(*)  !! the sizes of the active elements (see md)
-    integer,intent(in)    :: Next(*)  !! negative for eliminated vertices (see md)
-    integer,intent(inout) :: Mark(*)  !! the tags of the vertices and elements (see md)
+    integer,intent(in)    :: Vk      !! the vertex being eliminated (it becomes element ek)
+    integer,intent(inout) :: Tail    !! on return, the end of the list of uneliminated neighbors of vk
+    integer,intent(in)    :: V(*)    !! value fields of the list entries (see md)
+    integer,intent(inout) :: L(*)    !! link fields of the list entries (see md)
+    integer,intent(in)    :: Last(*) !! the sizes of the active elements (see md)
+    integer,intent(in)    :: Next(*) !! negative for eliminated vertices (see md)
+    integer,intent(inout) :: Mark(*) !! the tags of the vertices and elements (see md)
 
     integer :: b, blp, blpmax, lb, ls, s, tag, vb
     integer :: vs   !! a vertex, or the element it has become (formerly also ES, an EQUIVALENCE alias)
@@ -769,16 +769,16 @@ recursive subroutine mdp(K,Ek,Tail,V,L,Head,Last,Next,Mark)
     !
     integer,intent(inout) :: K        !! the number of vertices eliminated so far (increased by the
                                       !! mass elimination)
-    integer,intent(in)    :: Ek       !! the new element
-    integer,intent(inout) :: Tail     !! the end of the boundary list of ek
-    integer,intent(inout) :: V(*)     !! value fields of the list entries (see md)
-    integer,intent(inout) :: L(*)     !! link fields of the list entries (see md)
-    integer,intent(out)   :: Head(*)  !! the heads of the degree lists (see md)
-    integer,intent(inout) :: Last(*)  !! the previous vertices in the degree lists, and the sizes of
-                                      !! the elements (see md)
-    integer,intent(inout) :: Next(*)  !! the next vertices in the degree lists (see md)
-    integer,intent(inout) :: Mark(*)  !! the tags of the vertices, and the overlap counts of the
-                                      !! elements (see md)
+    integer,intent(in)    :: Ek      !! the new element
+    integer,intent(inout) :: Tail    !! the end of the boundary list of ek
+    integer,intent(inout) :: V(*)    !! value fields of the list entries (see md)
+    integer,intent(inout) :: L(*)    !! link fields of the list entries (see md)
+    integer,intent(out)   :: Head(*) !! the heads of the degree lists (see md)
+    integer,intent(inout) :: Last(*) !! the previous vertices in the degree lists, and the sizes of
+                                     !! the elements (see md)
+    integer,intent(inout) :: Next(*) !! the next vertices in the degree lists (see md)
+    integer,intent(inout) :: Mark(*) !! the tags of the vertices, and the overlap counts of the
+                                     !! elements (see md)
     !
     integer :: es, evi, i, ilp, ilpmax, li, ls, lvi, s, tag, vi
     integer :: free
@@ -887,16 +887,16 @@ end subroutine mdp
 !!
 recursive subroutine mdu(Ek,Dmin,V,L,Head,Last,Next,Mark)
     !
-    integer,intent(in)    :: Ek       !! the new element
-    integer,intent(inout) :: Dmin     !! the minimum degree (lowered if a vertex of ek gets a smaller one)
-    integer,intent(in)    :: V(*)     !! value fields of the list entries (see md)
-    integer,intent(in)    :: L(*)     !! link fields of the list entries (see md)
-    integer,intent(inout) :: Head(*)  !! the heads of the degree lists (see md)
-    integer,intent(inout) :: Last(*)  !! the previous vertices in the degree lists, and the sizes of
-                                      !! the elements (see md)
-    integer,intent(inout) :: Next(*)  !! the next vertices in the degree lists (see md)
-    integer,intent(inout) :: Mark(*)  !! the tags of the vertices, and the overlap counts of the
-                                      !! elements (see md)
+    integer,intent(in)    :: Ek      !! the new element
+    integer,intent(inout) :: Dmin    !! the minimum degree (lowered if a vertex of ek gets a smaller one)
+    integer,intent(in)    :: V(*)    !! value fields of the list entries (see md)
+    integer,intent(in)    :: L(*)    !! link fields of the list entries (see md)
+    integer,intent(inout) :: Head(*) !! the heads of the degree lists (see md)
+    integer,intent(inout) :: Last(*) !! the previous vertices in the degree lists, and the sizes of
+                                     !! the elements (see md)
+    integer,intent(inout) :: Next(*) !! the next vertices in the degree lists (see md)
+    integer,intent(inout) :: Mark(*) !! the tags of the vertices, and the overlap counts of the
+                                     !! elements (see md)
 
     integer :: b, blp, blpmax, dvi, evi, i, ilp, ilpmax, s, tag, vb, vi
     integer :: vs   !! a vertex, or the element it has become (formerly also ES, an EQUIVALENCE alias)
@@ -1006,9 +1006,9 @@ recursive subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju
     !
     !      real  a(*), l(*), d(*), u(*), z(*), b(*), row(*)
     !      real tmp(*), lki, sum, dk
-    integer , intent(in) :: N                       !! number of variables/equations.
-    integer , intent(in) , dimension(*) :: R        !! ordering of the rows of m.
-                                                    !! size = n.
+    integer , intent(in)                :: N !! number of variables/equations.
+    integer , intent(in) , dimension(*) :: R !! ordering of the rows of m.
+                                             !! size = n.
     integer , intent(in) , dimension(*) :: C        !! ordering of the columns of m.
                                                     !! size = n.
     integer , intent(in) , dimension(*) :: Ic       !! inverse of the ordering of the columns of m.  i.e.,
@@ -1077,7 +1077,7 @@ recursive subroutine nnfc(N,R,C,Ic,Ia,Ja,A,Z,B,Lmax,Il,Jl,Ijl,L,D,Umax,Iu,Ju,Iju
                                                     !! ```
     !
     real(wp) :: dk , lki , sum
-    integer :: i , i1 , i2 , ijlb , j , jmax , jmin , k , mu , rk
+    integer  :: i , i1 , i2 , ijlb , j , jmax , jmin , k , mu , rk
        !
        !   ******  initialize pointers and test storage  ***********************
     if ( Il(N+1)-1>Lmax ) then
@@ -1226,9 +1226,9 @@ end subroutine nnfc
 recursive subroutine nnsc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
     !
     !      real l(*), d(*), u(*), b(*), z(*), tmp(*), tmpk, sum
-    integer , intent(in) :: N                       !! number of variables/equations.
-    integer , intent(in) , dimension(*) :: R        !! ordering of the rows of m.
-                                                    !! size = n.
+    integer , intent(in)                :: N !! number of variables/equations.
+    integer , intent(in) , dimension(*) :: R !! ordering of the rows of m.
+                                             !! size = n.
     integer , intent(in) , dimension(*) :: C        !! ordering of the columns of m.
                                                     !! size = n.
     integer , intent(in) , dimension(*) :: Il       !! pointers to delimit the columns of l.
@@ -1260,7 +1260,7 @@ recursive subroutine nnsc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
     real(wp) , intent(inout) , dimension(*) :: Tmp  !! temporary vector which gets result of solving  ly = b.
                                                     !! size = n.
     !
-    integer :: i , j , jmax , jmin , k , ml , mu
+    integer  :: i , j , jmax , jmin , k , ml , mu
     real(wp) :: sum , tmpk
        !
        !   ******  set tmp to reordered b  *************************************
@@ -1311,9 +1311,9 @@ end subroutine nnsc
 recursive subroutine nntc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
     !
     !      real l(*), d(*), u(*), b(*), z(*), tmp(*), tmpk,sum
-    integer , intent(in) :: N                       !! number of variables/equations.
-    integer , intent(in) , dimension(*) :: R        !! ordering of the rows of m.
-                                                    !! size = n.
+    integer , intent(in)                :: N !! number of variables/equations.
+    integer , intent(in) , dimension(*) :: R !! ordering of the rows of m.
+                                             !! size = n.
     integer , intent(in) , dimension(*) :: C        !! ordering of the columns of m.
                                                     !! size = n.
     integer , intent(in) , dimension(*) :: Il       !! pointers to delimit the columns of l.
@@ -1345,7 +1345,7 @@ recursive subroutine nntc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
     real(wp) , intent(inout) , dimension(*) :: Tmp  !! temporary vector which gets result of solving ut y = b
                                                     !! size = n.
     !
-    integer :: i , j , jmax , jmin , k , ml , mu
+    integer  :: i , j , jmax , jmin , k , ml , mu
     real(wp) :: sum , tmpk
        !
        !   ******  set tmp to reordered b  *************************************
@@ -1387,10 +1387,10 @@ end subroutine nntc
 !!  reorders rows of a, leaving row order unchanged
 
 recursive subroutine nroc(N,Ic,Ia,Ja,A,Jar,Ar,P,Flag)
-    integer , intent(in) :: N                      !! number of variables/equations.
-    integer , intent(in) , dimension(*) :: Ic      !! inverse of the ordering of the columns of m.  i.e.,
-                                                   !! ic(c(i)) = i  for i=1,...,n.
-                                                   !! size = n.
+    integer , intent(in)                :: N  !! number of variables/equations.
+    integer , intent(in) , dimension(*) :: Ic !! inverse of the ordering of the columns of m.  i.e.,
+                                              !! ic(c(i)) = i  for i=1,...,n.
+                                              !! size = n.
     integer , intent(in) , dimension(*) :: Ia      !! pointers to delimit the rows of a.
                                                    !! size = n+1.
     integer , intent(inout) , dimension(*) :: Ja   !! column numbers corresponding to the elements of a.
@@ -1469,9 +1469,9 @@ end subroutine nroc
 !!
 recursive subroutine nsfc(N,R,Ic,Ia,Ja,Jlmax,Il,Jl,Ijl,Jumax,Iu,Ju,Iju,Q,Ira,Jra,Irac,Irl,Jrl,Iru,Jru,Flag)
     !
-    integer,intent(in)    :: N        !! number of variables/equations.
-    integer,intent(inout) :: R(*)     !! ordering of the rows of m.
-                                      !! size = n.
+    integer,intent(in)    :: N    !! number of variables/equations.
+    integer,intent(inout) :: R(*) !! ordering of the rows of m.
+                                  !! size = n.
     integer,intent(in)    :: Ic(*)    !! inverse of the ordering of the columns of m.  i.e.,
                                       !! ic(c(i)) = i  for i=1,...,n.
                                       !! size = n.
@@ -1978,9 +1978,9 @@ end subroutine nsfc
 !!
 recursive subroutine odrv(N,Ia,Ja,A,P,Ip,Nsp,Isp,Path,Flag)
 
-    integer, intent(in) :: N                            !! order of the matrix
-    integer,        dimension(*), intent(inout) :: Ia   !! integer one-dimensional array containing pointers to delimit
-                                                        !! rows in ja and a.  dimension = n+1
+    integer, intent(in)                         :: N  !! order of the matrix
+    integer,        dimension(*), intent(inout) :: Ia !! integer one-dimensional array containing pointers to delimit
+                                                      !! rows in ja and a.  dimension = n+1
     integer,        dimension(*), intent(inout) :: Ja   !! integer one-dimensional array containing the column indices
                                                         !! corresponding to the elements of a.  dimension = number of
                                                         !! nonzero entries in (the upper triangle of) m
@@ -2097,9 +2097,9 @@ end subroutine odrv
 !!    stored in row j (and thus m(i,j) is not stored).
 
 recursive subroutine sro(N,Ip,Ia,Ja,A,Q,R,Dflag)
-    integer,intent(in)          :: N      !! order of the matrix
-    integer,intent(in)          :: Ip(*)  !! the inverse of the permutation of the rows and columns of m
-                                          !! (the new ordering)  dimension = n
+    integer,intent(in) :: N     !! order of the matrix
+    integer,intent(in) :: Ip(*) !! the inverse of the permutation of the rows and columns of m
+                                !! (the new ordering)  dimension = n
     integer,intent(inout)       :: Ia(*)  !! integer one-dimensional array containing pointers to delimit
                                           !! rows in ja and a.  dimension = n+1
     integer,intent(inout)       :: Ja(*)  !! integer one-dimensional array containing the column indices
@@ -2107,14 +2107,14 @@ recursive subroutine sro(N,Ip,Ia,Ja,A,Q,R,Dflag)
                                           !! nonzero entries in (the upper triangle of) m
     real(wp),intent(inout) :: A(*)        !! real one-dimensional array containing the nonzero entries in
                                           !! the upper triangle of m, stored by rows (on return, reordered)
-    integer,intent(inout)       :: Q(*)   !! integer one-dimensional work array.  dimension = n
-    integer,intent(inout)       :: R(*)   !! integer one-dimensional work array.  dimension = number of
-                                          !! nonzero entries in the upper triangle of m
+    integer,intent(inout) :: Q(*) !! integer one-dimensional work array.  dimension = n
+    integer,intent(inout) :: R(*) !! integer one-dimensional work array.  dimension = number of
+                                  !! nonzero entries in the upper triangle of m
     logical,intent(in)          :: Dflag  !! logical variable.  if dflag = .true., then store nonzero
                                           !! diagonal elements at the beginning of the row
     !
     real(wp) :: ak
-    integer       :: i, ilast, j, jak, jdummy, jmax, jmin, k
+    integer  :: i, ilast, j, jak, jdummy, jmax, jmin, k
     !
     !--phase 1 -- find row in which to store each nonzero
     !----initialize count of nonzeroes to be stored in each row
@@ -2193,20 +2193,20 @@ end subroutine sro
 !!
 recursive subroutine jgroup(N,Ia,Ja,Maxg,Ngrp,Igp,Jgp,Incl,Jdone,Ier)
     !
-    integer , intent(in) :: N                        !! the order of the matrix.
-    integer , intent(in) , dimension(*) :: Ia        !! sparse structure descriptors of the matrix by rows
-                                                     !! (with JA): the row pointers
+    integer , intent(in)                :: N  !! the order of the matrix.
+    integer , intent(in) , dimension(*) :: Ia !! sparse structure descriptors of the matrix by rows
+                                              !! (with JA): the row pointers
     integer , intent(in) , dimension(*) :: Ja        !! sparse structure descriptors of the matrix by rows
                                                      !! (with IA): the column indices
-    integer , intent(in) :: Maxg                     !! length of available storage in the IGP array.
-    integer , intent(out) :: Ngrp                    !! number of groups.
-    integer , intent(inout) , dimension(*) :: Igp    !! pointer array of length NGRP + 1 to the locations in JGP
-                                                     !! of the beginning of each group.
-    integer , intent(out) , dimension(*) :: Jgp      !! array of length N containing the column indices by groups.
-    integer , intent(inout) , dimension(*) :: Incl   !! working array of length N.
-    integer , intent(inout) , dimension(*) :: Jdone  !! working array of length N.
-    integer , intent(out) :: Ier                     !! error indicator.  IER = 0 if no error occurred, or 1 if
-                                                     !! MAXG was insufficient.
+    integer , intent(in)                   :: Maxg !! length of available storage in the IGP array.
+    integer , intent(out)                  :: Ngrp !! number of groups.
+    integer , intent(inout) , dimension(*) :: Igp  !! pointer array of length NGRP + 1 to the locations in JGP
+                                                   !! of the beginning of each group.
+    integer , intent(out) , dimension(*)   :: Jgp   !! array of length N containing the column indices by groups.
+    integer , intent(inout) , dimension(*) :: Incl  !! working array of length N.
+    integer , intent(inout) , dimension(*) :: Jdone !! working array of length N.
+    integer , intent(out)                  :: Ier   !! error indicator.  IER = 0 if no error occurred, or 1 if
+                                                    !! MAXG was insufficient.
     !
     integer :: i , j , k , kmax , kmin , ncol , ng
     !

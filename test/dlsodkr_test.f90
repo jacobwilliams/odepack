@@ -11,13 +11,13 @@ real(wp), parameter :: rtol = 1.0e-6_wp, atol = 1.0e-8_wp
 ! tolerances for the error in the solution (relative to its size) and
 ! in the root time (relative)
 real(wp), parameter :: errtol = 1.0e-4_wp, roottol = 1.0e-4_wp
-integer, parameter :: ncase = 13
-integer, parameter :: mfs(ncase) = [10, 11, 12, 13, 14, 19, 21, 21, 21, 22, 23, 24, 29]
-integer, parameter :: jpres(ncase) = [0, 1, 2, 3, 3, 1, 0, 1, 3, 2, 3, 3, 1]
+integer, parameter  :: ncase = 13
+integer, parameter  :: mfs(ncase) = [10, 11, 12, 13, 14, 19, 21, 21, 21, 22, 23, 24, 29]
+integer, parameter  :: jpres(ncase) = [0, 1, 2, 3, 3, 1, 0, 1, 3, 2, 3, 3, 1]
 
 type(lsodkr_solver) :: s
-real(wp) :: y(n), t, err, errmax, troot
-integer :: istat, k, i, nfail, nroot
+real(wp)            :: y(n), t, err, errmax, troot
+integer             :: istat, k, i, nfail, nroot
 
 nfail = 0
 do k = 1, ncase

@@ -1449,11 +1449,11 @@ contains
 !
 recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
 
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    integer :: Neq(*)                           !! the size of the system (number of first order ordinary
-                                                !! differential equations or scalar algebraic equations).
-                                                !! Used only for input.  NEQ may be decreased, but not
-                                                !! increased, during the problem.
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: Neq(*) !! the size of the system (number of first order ordinary
+                                                  !! differential equations or scalar algebraic equations).
+                                                  !! Used only for input.  NEQ may be decreased, but not
+                                                  !! increased, during the problem.
     real(wp) :: Y(*)                            !! a real array for the vector of dependent variables, of
                                                 !! length NEQ or more.  Used for both input and output on the
                                                 !! first call (ISTATE = 0 or 1), and only for output on other
@@ -1473,9 +1473,9 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                                 !! Input only.
     real(wp), intent(in) :: Atol(*)             !! an absolute error tolerance parameter, either a scalar or
                                                 !! an array of length NEQ.  Input only.
-    integer, intent(in) :: Itask                !! an index specifying the task to be performed.  Input only.
-    integer, intent(inout) :: Istate            !! an index used for input and output to specify the state of
-                                                !! the calculation.
+    integer, intent(in)    :: Itask  !! an index specifying the task to be performed.  Input only.
+    integer, intent(inout) :: Istate !! an index used for input and output to specify the state of
+                                     !! the calculation.
     integer, intent(in) :: Iopt                 !! an integer flag to specify whether or not any optional
                                                 !! inputs are being used on this call.  Input only.
     integer, intent(in) :: Lrw                  !! the length of the array RWORK, as declared by the user.
@@ -1484,9 +1484,9 @@ recursive subroutine dlsodis(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
                                                 !! and integer work space.
     integer, intent(in) :: Liw                  !! the length of the array IWORK, as declared by the user.
                                                 !! (This will be checked by the solver.)
-    integer,intent(inout) :: Iwork(Liw)         !! an integer work array.
-    integer, intent(in) :: Mf                   !! the method flag.  Used only for input.  MF has three
-                                                !! decimal digits-- MOSS, METH, and MITER.
+    integer,intent(inout) :: Iwork(Liw) !! an integer work array.
+    integer, intent(in)   :: Mf         !! the method flag.  Used only for input.  MF has three
+                                        !! decimal digits-- MOSS, METH, and MITER.
 
     call dlsodes_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf,VARIANT_DLSODIS)
 

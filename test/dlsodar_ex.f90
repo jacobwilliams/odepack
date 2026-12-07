@@ -5,10 +5,10 @@ use odepack
 implicit none
 
 type(lsodar_solver) :: s
-type(ode_stats) :: st
-real(wp) :: rtol, t, tout, y(3)
-real(wp) :: atol(3)
-integer :: iout, istat, jroot(2)
+type(ode_stats)     :: st
+real(wp)            :: rtol, t, tout, y(3)
+real(wp)            :: atol(3)
+integer             :: iout, istat, jroot(2)
 
 call reference()
 
@@ -56,8 +56,8 @@ contains
 
 subroutine fex(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
     ydot(3) = 3.0e7_wp*y(2)*y(2)
     ydot(2) = -ydot(1) - ydot(3)
@@ -65,15 +65,15 @@ end subroutine fex
 
 subroutine gex(me, t, y, gout)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: gout(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: gout(:)
     gout(1) = y(1) - 1.0e-4_wp
     gout(2) = y(3) - 1.0e-2_wp
 end subroutine gex
 
 subroutine reference()
     implicit none
-    integer :: i
+    integer                      :: i
     character(len=:),allocatable :: original(:)
     write(*,'(a)') '>PROCEDURE dlsodar'
     original = [ CHARACTER(LEN=128) :: &

@@ -5,10 +5,10 @@ use odepack
 implicit none
 
 type(lsodi_solver) :: s
-type(ode_stats) :: st
-real(wp) :: rtol, t, tout, y(3), ydoti(3)
-real(wp) :: atol(3)
-integer :: iout, istat
+type(ode_stats)    :: st
+real(wp)           :: rtol, t, tout, y(3), ydoti(3)
+real(wp)           :: atol(3)
+integer            :: iout, istat
 
 call reference()
 
@@ -49,9 +49,9 @@ contains
 
 subroutine resid(me, t, y, s, r, ires)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    real(wp), intent(out) :: r(:)
-    integer, intent(inout) :: ires
+    real(wp), intent(in)             :: t, y(:), s(:)
+    real(wp), intent(out)            :: r(:)
+    integer, intent(inout)           :: ires
     r(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3) - s(1)
     r(2) = 0.04_wp*y(1) - 1.0e4_wp*y(2)*y(3) - 3.0e7_wp*y(2)*y(2) - s(2)
     r(3) = y(1) + y(2) + y(3) - 1.0_wp
@@ -60,9 +60,9 @@ end subroutine resid
 subroutine aplusp(me, t, y, ml, mu, p)
     !! add A to p
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: p(:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: p(:,:)
     p(1, 1) = p(1, 1) + 1.0_wp
     p(2, 2) = p(2, 2) + 1.0_wp
 end subroutine aplusp
@@ -70,9 +70,9 @@ end subroutine aplusp
 subroutine dgbydy(me, t, y, s, ml, mu, p)
     !! dr/dy (= dg/dy)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: p(:,:)
+    real(wp), intent(in)             :: t, y(:), s(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: p(:,:)
     p(1, 1) = -0.04_wp
     p(1, 2) = 1.0e4_wp*y(3)
     p(1, 3) = 1.0e4_wp*y(2)
@@ -86,7 +86,7 @@ end subroutine dgbydy
 
 subroutine reference()
     implicit none
-    integer :: i
+    integer                      :: i
     character(len=:),allocatable :: original(:)
     write(*,'(a)') '>PROCEDURE dlsodi'
     original = [ CHARACTER(LEN=128) :: &

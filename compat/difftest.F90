@@ -50,38 +50,38 @@ use odepack_legacy
 #endif
 implicit none
 
-integer, parameter :: wp = kind(1.0d0)
-integer, parameter :: nmax = 21              !! (20 + 1 for the NEQ test)
-integer, parameter :: lrwmax = 20000, liwmax = 2000
+integer, parameter          :: wp = kind(1.0d0)
+integer, parameter          :: nmax = 21     !! (20 + 1 for the NEQ test)
+integer, parameter          :: lrwmax = 20000, liwmax = 2000
 character(len=8), parameter :: drivers(9) = [character(len=8) :: &
                                              'lsode', 'lsoda', 'lsodar', 'lsodes', 'lsodi', 'lsoibt', 'lsodis', 'lsodpk', 'lsodkr']
 
 !> state of one integration: everything passed to the driver
 type :: run_t
     character(len=8) :: drv = ''
-    integer :: iprob = 1
-    integer :: n = 0
-    integer :: neq(1) = 0
-    real(wp) :: y(nmax) = 0.0_wp
-    real(wp) :: ydoti(nmax) = 0.0_wp
-    real(wp) :: t = 0.0_wp
-    real(wp) :: tout = 0.0_wp
-    integer :: itol = 1
-    real(wp) :: rtol(nmax) = 0.0_wp
-    real(wp) :: atol(nmax) = 0.0_wp
-    integer :: itask = 1
-    integer :: istate = 1
-    integer :: iopt = 0
-    integer :: lrw = lrwmax
-    integer :: liw = liwmax
-    real(wp) :: rwork(lrwmax) = 0.0_wp
-    integer :: iwork(liwmax) = 0
-    integer :: mf = 0          !! MF, or JT for DLSODA and DLSODAR
-    integer :: ng = 0
-    integer :: jroot(4) = 0
-    logical :: banded = .false.
-    integer :: jpre = 0
-    integer :: jacflg = 1
+    integer          :: iprob = 1
+    integer          :: n = 0
+    integer          :: neq(1) = 0
+    real(wp)         :: y(nmax) = 0.0_wp
+    real(wp)         :: ydoti(nmax) = 0.0_wp
+    real(wp)         :: t = 0.0_wp
+    real(wp)         :: tout = 0.0_wp
+    integer          :: itol = 1
+    real(wp)         :: rtol(nmax) = 0.0_wp
+    real(wp)         :: atol(nmax) = 0.0_wp
+    integer          :: itask = 1
+    integer          :: istate = 1
+    integer          :: iopt = 0
+    integer          :: lrw = lrwmax
+    integer          :: liw = liwmax
+    real(wp)         :: rwork(lrwmax) = 0.0_wp
+    integer          :: iwork(liwmax) = 0
+    integer          :: mf = 0 !! MF, or JT for DLSODA and DLSODAR
+    integer          :: ng = 0
+    integer          :: jroot(4) = 0
+    logical          :: banded = .false.
+    integer          :: jpre = 0
+    integer          :: jacflg = 1
 end type run_t
 
 type(run_t) :: s                !! the current integration
@@ -89,11 +89,11 @@ type(run_t) :: s                !! the current integration
 ! counters of user routine calls
 integer :: nf = 0, nj = 0, na = 0, nps = 0, ngc = 0
 ! problem settings
-real(wp) :: amass(nmax) = 0.0_wp   !! diagonal of A for the implicit drivers
-real(wp) :: groff = 0.0_wp         !! offset of the first root function
-logical :: close_roots = .false.   !! the second root function nearly equal to the first
-integer :: fail_after = -1         !! if > 0, RES, JAC or PSOL fail after so many calls
-integer :: fail_ires = 3           !! the IRES that RES returns then
+real(wp) :: amass(nmax) = 0.0_wp  !! diagonal of A for the implicit drivers
+real(wp) :: groff = 0.0_wp        !! offset of the first root function
+logical  :: close_roots = .false. !! the second root function nearly equal to the first
+integer  :: fail_after = -1       !! if > 0, RES, JAC or PSOL fail after so many calls
+integer  :: fail_ires = 3         !! the IRES that RES returns then
 
 #ifndef NEWLIB
 external :: dlsode, dlsoda, dlsodar, dlsodes, dlsodi, dlsoibt, dlsodis, dlsodpk, dlsodkr
@@ -107,8 +107,8 @@ contains
 
 subroutine wr(tag, x)
     character(len=*), intent(in) :: tag
-    real(wp), intent(in) :: x(:)
-    integer :: i
+    real(wp), intent(in)         :: x(:)
+    integer                      :: i
     do i = 1, size(x), 4
         write (*, '(A2,1X,4ES25.16E3)') tag, x(i:min(i + 3, size(x)))
     end do
@@ -116,8 +116,8 @@ end subroutine wr
 
 subroutine wi(tag, k)
     character(len=*), intent(in) :: tag
-    integer, intent(in) :: k(:)
-    integer :: i
+    integer, intent(in)          :: k(:)
+    integer                      :: i
     do i = 1, size(k), 10
         write (*, '(A2,1X,10I12)') tag, k(i:min(i + 9, size(k)))
     end do
@@ -136,11 +136,11 @@ end subroutine report
 ! the problems
 
 subroutine rhs(n, t, y, f)
-    integer, intent(in) :: n
-    real(wp), intent(in) :: t, y(*)
+    integer, intent(in)   :: n
+    real(wp), intent(in)  :: t, y(*)
     real(wp), intent(out) :: f(*)
-    real(wp) :: c, yl, yr, mu
-    integer :: i
+    real(wp)              :: c, yl, yr, mu
+    integer               :: i
     select case (s%iprob)
     case (1)
         f(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
@@ -172,11 +172,11 @@ end subroutine rhs
 
 subroutine dfdy(n, t, y, pd)
     !! the full Jacobian df/dy
-    integer, intent(in) :: n
-    real(wp), intent(in) :: t, y(*)
+    integer, intent(in)   :: n
+    real(wp), intent(in)  :: t, y(*)
     real(wp), intent(out) :: pd(nmax, nmax)
-    real(wp) :: c, mu
-    integer :: i
+    real(wp)              :: c, mu
+    integer               :: i
     pd = 0.0_wp
     select case (s%iprob)
     case (1)
@@ -227,7 +227,7 @@ end function nonzero
 ! user routines
 
 subroutine fcn(neq, t, y, ydot)
-    integer :: neq(*)
+    integer  :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     nf = nf + 1
     call rhs(neq(1), t, y, ydot)
@@ -235,10 +235,10 @@ end subroutine fcn
 
 subroutine jac(neq, t, y, ml, mu, pd, nrowpd)
     !! DLSODE, DLSODA, DLSODAR: full or banded df/dy
-    integer :: neq(*), ml, mu, nrowpd
+    integer  :: neq(*), ml, mu, nrowpd
     real(wp) :: t, y(*), pd(nrowpd, *)
     real(wp) :: j(nmax, nmax)
-    integer :: i, k, n
+    integer  :: i, k, n
     nj = nj + 1
     n = neq(1)
     call dfdy(n, t, y, j)
@@ -255,10 +255,10 @@ end subroutine jac
 
 subroutine jac_s(neq, t, y, k, ian, jan, pdj)
     !! DLSODES: column k of df/dy
-    integer :: neq(*), k, ian(*), jan(*)
+    integer  :: neq(*), k, ian(*), jan(*)
     real(wp) :: t, y(*), pdj(*)
     real(wp) :: j(nmax, nmax)
-    integer :: n
+    integer  :: n
     nj = nj + 1
     n = neq(1)
     call dfdy(n, t, y, j)
@@ -267,9 +267,9 @@ end subroutine jac_s
 
 subroutine res(neq, t, y, sv, r, ires)
     !! DLSODI, DLSOIBT, DLSODIS: r = f(t,y) - A*s
-    integer :: neq(*), ires
+    integer  :: neq(*), ires
     real(wp) :: t, y(*), sv(*), r(*)
-    integer :: n
+    integer  :: n
     nf = nf + 1
     n = neq(1)
     if (fail_after > 0 .and. nf > fail_after) then
@@ -283,9 +283,9 @@ end subroutine res
 
 subroutine adda(neq, t, y, ml, mu, p, nrowp)
     !! DLSODI: add A to P (full or banded)
-    integer :: neq(*), ml, mu, nrowp
+    integer  :: neq(*), ml, mu, nrowp
     real(wp) :: t, y(*), p(nrowp, *)
-    integer :: i
+    integer  :: i
     na = na + 1
     do i = 1, neq(1)
         if (s%banded) then
@@ -298,16 +298,16 @@ end subroutine adda
 
 subroutine jac_i(neq, t, y, sv, ml, mu, p, nrowp)
     !! DLSODI: dr/dy (= df/dy, since A is constant)
-    integer :: neq(*), ml, mu, nrowp
+    integer  :: neq(*), ml, mu, nrowp
     real(wp) :: t, y(*), sv(*), p(nrowp, *)
     call jac(neq, t, y, ml, mu, p, nrowp)
 end subroutine jac_i
 
 subroutine adda_bt(neq, t, y, mb, nb, pa, pb, pc)
     !! DLSOIBT: add A to the diagonal blocks
-    integer :: neq(*), mb, nb
+    integer  :: neq(*), mb, nb
     real(wp) :: t, y(*), pa(mb, mb, nb), pb(mb, mb, nb), pc(mb, mb, nb)
-    integer :: i, k
+    integer  :: i, k
     na = na + 1
     do k = 1, nb
         do i = 1, mb
@@ -318,10 +318,10 @@ end subroutine adda_bt
 
 subroutine jac_bt(neq, t, y, sv, mb, nb, pa, pb, pc)
     !! DLSOIBT: dr/dy in block tridiagonal form
-    integer :: neq(*), mb, nb
+    integer  :: neq(*), mb, nb
     real(wp) :: t, y(*), sv(*), pa(mb, mb, nb), pb(mb, mb, nb), pc(mb, mb, nb)
     real(wp) :: j(nmax, nmax)
-    integer :: i, k, n, kr, kc, ir, jc
+    integer  :: i, k, n, kr, kc, ir, jc
     nj = nj + 1
     n = neq(1)
     call dfdy(n, t, y, j)
@@ -345,7 +345,7 @@ end subroutine jac_bt
 
 subroutine adda_s(neq, t, y, k, ip, jp, pa)
     !! DLSODIS: add column k of A
-    integer :: neq(*), k, ip(*), jp(*)
+    integer  :: neq(*), k, ip(*), jp(*)
     real(wp) :: t, y(*), pa(*)
     na = na + 1
     pa(k) = pa(k) + amass(k)
@@ -353,16 +353,16 @@ end subroutine adda_s
 
 subroutine jac_is(neq, t, y, sv, k, ip, jp, pdj)
     !! DLSODIS: column k of dr/dy
-    integer :: neq(*), k, ip(*), jp(*)
+    integer  :: neq(*), k, ip(*), jp(*)
     real(wp) :: t, y(*), sv(*), pdj(*)
     call jac_s(neq, t, y, k, ip, jp, pdj)
 end subroutine jac_is
 
 subroutine groot(neq, t, y, ng, gout)
     !! DLSODAR, DLSODKR: root functions
-    integer :: neq(*), ng
+    integer  :: neq(*), ng
     real(wp) :: t, y(*), gout(*)
-    integer :: n
+    integer  :: n
     ngc = ngc + 1
     n = neq(1)
     select case (s%iprob)
@@ -388,10 +388,10 @@ end subroutine groot
 subroutine jac_pk(f, neq, t, y, ysv, rewt, fty, v, hl0, wp_, iwp, ier)
     !! DLSODPK: Jacobi preconditioner, 1/(1 - hl0*J(i,i)) in wp(1:n)
     external :: f
-    integer :: neq(*), iwp(*), ier
+    integer  :: neq(*), iwp(*), ier
     real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wp_(*)
     real(wp) :: j(nmax, nmax)
-    integer :: i, n
+    integer  :: i, n
     nj = nj + 1
     n = neq(1)
     ier = 0
@@ -409,10 +409,10 @@ end subroutine jac_pk
 subroutine jac_kr(f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wp_, iwp, ier)
     !! DLSODKR: as jac_pk, but reuses the saved diagonal when jok = 1
     external :: f
-    integer :: neq(*), jok, iwp(*), ier
+    integer  :: neq(*), jok, iwp(*), ier
     real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wp_(*)
     real(wp) :: j(nmax, nmax)
-    integer :: i, n
+    integer  :: i, n
     nj = nj + 1
     n = neq(1)
     ier = 0
@@ -436,10 +436,10 @@ end subroutine jac_kr
 subroutine psol(neq, t, y, fty, wk, hl0, wp_, iwp, b, lr, ier)
     !! DLSODPK, DLSODKR: apply the Jacobi preconditioner.
     !! With JPRE = 3 it is P1 (LR = 1), and P2 is the identity.
-    integer :: neq(*), iwp(*), lr, ier
+    integer  :: neq(*), iwp(*), lr, ier
     real(wp) :: t, y(*), fty(*), wk(*), hl0, wp_(*), b(*)
     real(wp) :: c
-    integer :: n
+    integer  :: n
     nps = nps + 1
     n = neq(1)
     ier = 0
@@ -505,8 +505,8 @@ end subroutine call_solver
 subroutine save_restore(job)
     !! save (job = 1) or restore (job = 2) the library's internal state
     integer, intent(in) :: job
-    real(wp), save :: rsav(300)
-    integer, save :: isav(100)
+    real(wp), save      :: rsav(300)
+    integer, save       :: isav(100)
     select case (s%drv)
     case ('lsode', 'lsodi', 'lsoibt')
         call dsrcom(rsav, isav, job)
@@ -529,10 +529,10 @@ end subroutine save_restore
 subroutine base_config(d, k, iprob, mf, kv)
     !! configuration k of driver d: problem, MF (or JT), and kv:
     !! the block size (DLSOIBT) or JPRE + 10*(1 - JACFLG) (Krylov drivers)
-    integer, intent(in) :: d, k
+    integer, intent(in)  :: d, k
     integer, intent(out) :: iprob, mf, kv
-    integer, parameter :: nc = 22
-    integer :: c(3, nc)
+    integer, parameter   :: nc = 22
+    integer              :: c(3, nc)
     c = 0
     select case (d)
     case (1)  ! lsode
@@ -568,7 +568,7 @@ end subroutine base_config
 
 integer function nconfigs(d)
     integer, intent(in) :: d
-    integer :: k, iprob, mf, kv
+    integer             :: k, iprob, mf, kv
     nconfigs = 0
     do k = 1, 22
         call base_config(d, k, iprob, mf, kv)
@@ -578,7 +578,7 @@ integer function nconfigs(d)
 end function nconfigs
 
 function touts(iprob) result(tt)
-    integer, intent(in) :: iprob
+    integer, intent(in)   :: iprob
     real(wp), allocatable :: tt(:)
     select case (iprob)
     case (1); tt = [0.4_wp, 4.0_wp, 40.0_wp, 400.0_wp, 4000.0_wp, 4.0e4_wp]
@@ -605,15 +605,15 @@ end function is_lsoda
 subroutine setup(d, k)
     !! start a new integration with configuration k of driver d
     integer, intent(in) :: d, k
-    integer :: iprob, mf, kv
+    integer             :: iprob, mf, kv
     call base_config(d, k, iprob, mf, kv)
     call setup_with(d, iprob, mf, kv)
 end subroutine setup
 
 subroutine setup_with(d, iprob, mf, kv)
     integer, intent(in) :: d, iprob, mf, kv
-    integer :: i, n
-    real(wp) :: f0(nmax)
+    integer             :: i, n
+    real(wp)            :: f0(nmax)
     real(wp), parameter :: pi = acos(-1.0_wp)
     s = run_t()
     s%drv = drivers(d)
@@ -717,7 +717,7 @@ contains
         !! column pointers at iwork(l0:l0+n), row indices after them
         integer, intent(in) :: l0
         logical, intent(in) :: dummy
-        integer :: nz
+        integer             :: nz
         nz = 0
         do j = 1, n
             s%iwork(l0 + j - 1) = nz + 1
@@ -737,9 +737,9 @@ end subroutine set_structure
 
 subroutine run_to(tlist, keep_going)
     !! integrate to each of the output times, continuing past roots
-    real(wp), intent(in) :: tlist(:)
+    real(wp), intent(in)          :: tlist(:)
     logical, intent(in), optional :: keep_going   !! continue after an error
-    integer :: k, it
+    integer                       :: k, it
     do k = 1, size(tlist)
         s%tout = tlist(k)
         do it = 1, 50
@@ -762,7 +762,7 @@ end subroutine run_to
 subroutine cont(itask, tout)
     !! one continuation call (ISTATE = 2) with this ITASK and TOUT; after
     !! an error, ISTATE is set back to 2 for the next one
-    integer, intent(in) :: itask
+    integer, intent(in)  :: itask
     real(wp), intent(in) :: tout
     s%itask = itask
     s%istate = 2
@@ -776,8 +776,8 @@ end subroutine cont
 subroutine run_steps(tend, maxsteps)
     !! ITASK = 2: one step at a time
     real(wp), intent(in) :: tend
-    integer, intent(in) :: maxsteps
-    integer :: k
+    integer, intent(in)  :: maxsteps
+    integer              :: k
     s%itask = 2
     s%tout = tend
     do k = 1, maxsteps
@@ -803,7 +803,7 @@ end subroutine set_maxord
 subroutine intdy_checks()
     !! DINTDY inside the last step, and its error returns
     real(wp) :: dky(nmax), tcur, hu, tq
-    integer :: k, iflag, lyh, nq
+    integer  :: k, iflag, lyh, nq
     lyh = 21
     if (s%drv == 'lsodes' .or. s%drv == 'lsodis') lyh = s%iwork(22)
     tcur = s%rwork(13)
@@ -829,10 +829,10 @@ end subroutine intdy_checks
 ! the scenarios
 
 subroutine run_case(d, c)
-    integer, intent(in) :: d, c
+    integer, intent(in)   :: d, c
     real(wp), allocatable :: tt(:)
-    type(run_t) :: sa
-    integer :: k, iprob, mf, kv, n0
+    type(run_t)           :: sa
+    integer               :: k, iprob, mf, kv, n0
 
     if (c <= 6 .or. c >= 71) then
         ! standard run with a configuration
@@ -1312,8 +1312,8 @@ subroutine run_case(d, c)
         end if
         call setup_with(d, 4, 2, 0)
         s%iopt = 1
-        s%iwork(5) = 1       ! (IXPR: print the method switches)
-        s%iwork(6) = 50000   ! (MXSTEP: Adams at order 1 needs many steps)
+        s%iwork(5) = 1     ! (IXPR: print the method switches)
+        s%iwork(6) = 50000 ! (MXSTEP: Adams at order 1 needs many steps)
         s%iwork(8) = 1
         call run_to(touts(4))
 
@@ -1353,7 +1353,7 @@ end subroutine run_case
 
 subroutine illegal(d, c)
     !! illegal input: one error per case
-    integer, intent(in) :: d, c
+    integer, intent(in)   :: d, c
     real(wp), allocatable :: tt(:)
     tt = touts(s%iprob)
     select case (c)
@@ -1417,7 +1417,7 @@ program difftest
 use difftest_mod
 implicit none
 character(len=32) :: arg
-integer :: id, d, c
+integer           :: id, d, c
 if (command_argument_count() < 1) then
     ! list the scenarios
     do d = 1, 9

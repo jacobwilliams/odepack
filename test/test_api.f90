@@ -7,51 +7,51 @@ module api_test_problems
 use odepack
 implicit none
 private
-public :: decay, decay_jac, robertson, rob_jac, rob_sparse_jac, gnone, res_bad, res_ok, adda_i, adda_bt, adda_s
-public :: psol_identity, decay_zero, res_fail, adda_band, g_flat
+public          :: decay, decay_jac, robertson, rob_jac, rob_sparse_jac, gnone, res_bad, res_ok, adda_i, adda_bt, adda_s
+public          :: psol_identity, decay_zero, res_fail, adda_band, g_flat
 integer, public :: nres = 0
-integer, public :: fail_at = 0       !! res_fail: the call at which ires is set (0: never)
-integer, public :: fail_ires = 2     !! res_fail: the value set
-logical, public :: fail_once = .true.   !! res_fail: only at call fail_at (or from then on)
+integer, public :: fail_at = 0        !! res_fail: the call at which ires is set (0: never)
+integer, public :: fail_ires = 2      !! res_fail: the value set
+logical, public :: fail_once = .true. !! res_fail: only at call fail_at (or from then on)
 contains
 
 subroutine decay(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot = -y
 end subroutine decay
 subroutine decay_zero(me, t, y, ydot)
     !! y1' = -y1, y2' = 0 (y2 stays exactly 0)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = -y(1)
     ydot(2) = 0.0_wp
 end subroutine decay_zero
 subroutine decay_jac(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
-    integer :: i
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
+    integer                          :: i
     do i = 1, size(y)
         pd(i, i) = -1.0_wp
     end do
 end subroutine decay_jac
 subroutine robertson(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
     ydot(3) = 3.0e7_wp*y(2)*y(2)
     ydot(2) = -ydot(1) - ydot(3)
 end subroutine robertson
 subroutine rob_jac(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
     pd(1, 1) = -0.04_wp
     pd(1, 2) = 1.0e4_wp*y(3)
     pd(1, 3) = 1.0e4_wp*y(2)
@@ -62,9 +62,9 @@ subroutine rob_jac(me, t, y, ml, mu, pd)
 end subroutine rob_jac
 subroutine rob_sparse_jac(me, t, y, j, pdj)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: j
-    real(wp), intent(inout) :: pdj(:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: j
+    real(wp), intent(inout)          :: pdj(:)
     select case (j)
     case (1)
         pdj(1) = -0.04_wp
@@ -80,31 +80,31 @@ subroutine rob_sparse_jac(me, t, y, j, pdj)
 end subroutine rob_sparse_jac
 subroutine gnone(me, t, y, gout)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: gout(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: gout(:)
     gout = 1.0_wp
 end subroutine gnone
 subroutine g_flat(me, t, y, gout)
     !! g = min(0, t - 1/2): exactly zero from t = 1/2 on, without a sign change
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: gout(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: gout(:)
     gout(1) = min(0.0_wp, t - 0.5_wp)
 end subroutine g_flat
 subroutine res_ok(me, t, y, s, r, ires)
     !! r = -y - s (dy/dt = -y, A = I)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    real(wp), intent(out) :: r(:)
-    integer, intent(inout) :: ires
+    real(wp), intent(in)             :: t, y(:), s(:)
+    real(wp), intent(out)            :: r(:)
+    integer, intent(inout)           :: ires
     r = -y - s
 end subroutine res_ok
 subroutine res_bad(me, t, y, s, r, ires)
     !! as res_ok, but from its 5th call on, an illegal y (ires = 3)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    real(wp), intent(out) :: r(:)
-    integer, intent(inout) :: ires
+    real(wp), intent(in)             :: t, y(:), s(:)
+    real(wp), intent(out)            :: r(:)
+    integer, intent(inout)           :: ires
     nres = nres + 1
     r = -y - s
     if (nres >= 5) ires = 3
@@ -112,36 +112,36 @@ end subroutine res_bad
 subroutine res_fail(me, t, y, s, r, ires)
     !! as res_ok, but sets ires = fail_ires at call fail_at (or from then on)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    real(wp), intent(out) :: r(:)
-    integer, intent(inout) :: ires
+    real(wp), intent(in)             :: t, y(:), s(:)
+    real(wp), intent(out)            :: r(:)
+    integer, intent(inout)           :: ires
     nres = nres + 1
     r = -y - s
     if (nres == fail_at .or. (.not. fail_once .and. fail_at > 0 .and. nres >= fail_at)) ires = fail_ires
 end subroutine res_fail
 subroutine adda_band(me, t, y, ml, mu, p)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: p(:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: p(:,:)
     p(mu+1, :) = p(mu+1, :) + 1.0_wp
 end subroutine adda_band
 subroutine adda_i(me, t, y, ml, mu, p)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: p(:,:)
-    integer :: i
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: p(:,:)
+    integer                          :: i
     do i = 1, size(y)
         p(i, i) = p(i, i) + 1.0_wp
     end do
 end subroutine adda_i
 subroutine adda_bt(me, t, y, mb, nb, pa, pb, pc)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: mb, nb
-    real(wp), intent(inout) :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
-    integer :: k, i
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: mb, nb
+    real(wp), intent(inout)          :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
+    integer                          :: k, i
     do k = 1, nb
         do i = 1, mb
             pa(i, i, k) = pa(i, i, k) + 1.0_wp
@@ -150,21 +150,21 @@ subroutine adda_bt(me, t, y, mb, nb, pa, pb, pc)
 end subroutine adda_bt
 subroutine adda_s(me, t, y, j, p)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: j
-    real(wp), intent(inout) :: p(:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: j
+    real(wp), intent(inout)          :: p(:)
     p(j) = p(j) + 1.0_wp
 end subroutine adda_s
 subroutine psol_identity(me, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), fty(:)
-    real(wp), intent(inout) :: wk(:)
-    real(wp), intent(in) :: hl0
-    real(wp), intent(inout) :: wpre(:)
-    integer, intent(inout) :: iwp(:)
-    real(wp), intent(inout) :: b(:)
-    integer, intent(in) :: lr
-    integer, intent(out) :: ier
+    real(wp), intent(in)             :: t, y(:), fty(:)
+    real(wp), intent(inout)          :: wk(:)
+    real(wp), intent(in)             :: hl0
+    real(wp), intent(inout)          :: wpre(:)
+    integer, intent(inout)           :: iwp(:)
+    real(wp), intent(inout)          :: b(:)
+    integer, intent(in)              :: lr
+    integer, intent(out)             :: ier
     ier = 0
 end subroutine psol_identity
 
@@ -175,7 +175,7 @@ use odepack
 use api_test_problems
 implicit none
 
-integer :: nfail = 0
+integer                       :: nfail = 0
 character(len=:), allocatable :: last_messages   !! the messages of the last call of go
 
 call before_start()
@@ -195,14 +195,14 @@ contains
 
 subroutine before_start()
     !! a solver that was never initialized: nothing to give, no crash
-    type(lsode_solver) :: s
-    type(lsodar_solver) :: sr
-    type(lsodes_solver) :: ss
-    type(lsodis_solver) :: sis
-    type(ode_stats) :: st
+    type(lsode_solver)   :: s
+    type(lsodar_solver)  :: sr
+    type(lsodes_solver)  :: ss
+    type(lsodis_solver)  :: sis
+    type(ode_stats)      :: st
     integer, allocatable :: ian(:), jan(:)
-    integer :: istat
-    real(wp) :: y(3), dky(3)
+    integer              :: istat
+    real(wp)             :: y(3), dky(3)
     st = s%stats()
     call check('before start: empty results', size(s%y()) == 0 .and. st%steps == 0 .and. &
                s%status() == ODE_SUCCESS .and. len(s%message()) == 0 .and. len(s%messages()) == 0 .and. &
@@ -221,15 +221,15 @@ end subroutine before_start
 
 subroutine initialize_errors()
     !! the checks of each initialize
-    type(lsode_solver) :: s1
-    type(lsoda_solver) :: s2
+    type(lsode_solver)  :: s1
+    type(lsoda_solver)  :: s2
     type(lsodes_solver) :: s3
-    type(lsodi_solver) :: s4
+    type(lsodi_solver)  :: s4
     type(lsoibt_solver) :: s5
     type(lsodis_solver) :: s6
     type(lsodpk_solver) :: s7
-    integer :: istat
-    logical :: ok
+    integer             :: istat
+    logical             :: ok
     ! n < 1
     call s1%initialize(0, decay, status=istat); ok = istat == ODE_ILLEGAL_INPUT
     call s2%initialize(0, decay, status=istat); ok = ok .and. istat == ODE_ILLEGAL_INPUT
@@ -290,8 +290,8 @@ subroutine structures()
     !! the checks of the sparsity structures (ia, ja)
     type(lsodes_solver) :: s
     type(lsodis_solver) :: si
-    integer :: istat
-    logical :: ok
+    integer             :: istat
+    logical             :: ok
     ! valid: the diagonal of a 2 by 2 matrix
     call s%initialize(2, decay, ia=[1, 2, 3], ja=[1, 2], status=istat); ok = istat == ODE_SUCCESS
     ! ia of the wrong size, not starting at 1, decreasing; ja too short, out of range, duplicated
@@ -314,9 +314,9 @@ subroutine order_errors()
     !! calls in the wrong order, or with wrong sizes
     type(lsode_solver) :: s
     type(lsodi_solver) :: si
-    real(wp) :: y(2), dky(3)
-    integer :: istat
-    logical :: ok
+    real(wp)           :: y(2), dky(3)
+    integer            :: istat
+    logical            :: ok
     call s%initialize(2, decay)
     call s%start(0.0_wp, [1.0_wp, 1.0_wp], istat)
     ok = istat == ODE_ILLEGAL_INPUT    ! (no tolerances)
@@ -347,13 +347,13 @@ end subroutine order_errors
 subroutine accessors()
     !! tcrit, the outputs after an integration, roots without root functions,
     !! sparsity() without a structure
-    type(lsode_solver) :: s
-    type(lsodar_solver) :: sr
-    type(lsodes_solver) :: ss
-    real(wp) :: y(2), y3(3)
-    integer :: istat
+    type(lsode_solver)   :: s
+    type(lsodar_solver)  :: sr
+    type(lsodes_solver)  :: ss
+    real(wp)             :: y(2), y3(3)
+    integer              :: istat
     integer, allocatable :: ian(:), jan(:)
-    logical :: ok
+    logical              :: ok
     call s%initialize(2, decay)
     call s%set_tolerances(1.0e-6_wp, 1.0e-8_wp)
     call s%set_tcrit(0.5_wp)
@@ -387,8 +387,8 @@ subroutine runtime_errors()
     !! the error statuses of the integration, with their messages
     type(lsode_solver) :: s
     type(lsodi_solver) :: si
-    real(wp) :: y(2), y3(3)
-    integer :: istat
+    real(wp)           :: y(2), y3(3)
+    integer            :: istat
     ! too much accuracy, during the integration (the tolerances changed)
     call s%initialize(3, robertson, rob_jac)
     call s%set_tolerances(1.0e-4_wp, 1.0e-8_wp)
@@ -435,8 +435,8 @@ subroutine flat_root()
     !! at the end of a step (with no sign change), and the next call, which
     !! finds g still zero just after it, reports the root again (DRCHEK)
     type(lsodar_solver) :: s
-    real(wp) :: y(2), t1
-    integer :: istat
+    real(wp)            :: y(2), t1
+    integer             :: istat
     call s%initialize(2, decay)
     call s%set_tolerances(1.0e-6_wp, 1.0e-8_wp)
     call s%set_roots(1, g_flat)
@@ -457,13 +457,13 @@ subroutine residual_errors()
     !! the final output), for each implicit solver. An error in the
     !! sparsity structure (lsodis_solver) is ODE_ILLEGAL_INPUT, as in
     !! DLSODIS.
-    integer, parameter :: ncase = 5, kmax = 120
+    integer, parameter          :: ncase = 5, kmax = 120
     character(len=*), parameter :: names(ncase) = [character(len=21) :: 'lsodi, full', 'lsodi, banded', &
                                                    'lsodi, user ydot', 'lsoibt', 'lsodis']
-    integer :: c, k, mode, istat, istat2, istat_final, ncalls
-    real(wp) :: y(5)
-    integer :: seen(-9:2, 3)   !! the statuses seen, for each mode
-    logical :: ok(3)
+    integer                     :: c, k, mode, istat, istat2, istat_final, ncalls
+    real(wp)                    :: y(5)
+    integer                     :: seen(-9:2, 3) !! the statuses seen, for each mode
+    logical                     :: ok(3)
     do c = 1, ncase
         ! the number of res calls without a failure
         fail_at = 0
@@ -531,13 +531,13 @@ end subroutine residual_errors
 subroutine run(c, istat, istat2, y, max_steps)
     !! residual_errors: case c, y' = -y, y(0) = 1, to t = 1 (istat2: after a
     !! second call, if the first stopped with ODE_RES_STOP)
-    integer, intent(in) :: c
-    integer, intent(out) :: istat, istat2
-    real(wp), intent(out) :: y(5)
+    integer, intent(in)           :: c
+    integer, intent(out)          :: istat, istat2
+    real(wp), intent(out)         :: y(5)
     integer, intent(in), optional :: max_steps   !! (set_limits)
-    type(lsodi_solver) :: si
-    type(lsoibt_solver) :: sb
-    type(lsodis_solver) :: ss
+    type(lsodi_solver)            :: si
+    type(lsoibt_solver)           :: sb
+    type(lsodis_solver)           :: ss
     nres = 0
     y = 0.0_wp
     istat2 = -99
@@ -559,10 +559,10 @@ end subroutine run
 
 subroutine go(s, istat, istat2, y, ydot_given, max_steps)
     class(ode_solver), intent(inout) :: s
-    integer, intent(out) :: istat, istat2
-    real(wp), intent(out) :: y(5)
-    logical, intent(in), optional :: ydot_given   !! give dy/dt at the start (lsodi_solver)
-    integer, intent(in), optional :: max_steps    !! (set_limits)
+    integer, intent(out)             :: istat, istat2
+    real(wp), intent(out)            :: y(5)
+    logical, intent(in), optional    :: ydot_given !! give dy/dt at the start (lsodi_solver)
+    integer, intent(in), optional    :: max_steps  !! (set_limits)
     call s%set_tolerances(1.0e-8_wp, 1.0e-10_wp)
     if (present(max_steps)) call s%set_limits(max_steps=max_steps)
     call s%start(0.0_wp, [1.0_wp, 1.0_wp, 1.0_wp, 1.0_wp, 1.0_wp])
@@ -585,9 +585,9 @@ logical function accurate(y)
 end function accurate
 
 function str(i) result(s)
-    integer, intent(in) :: i
+    integer, intent(in)           :: i
     character(len=:), allocatable :: s
-    character(len=12) :: buf
+    character(len=12)             :: buf
     write (buf, '(I0)') i
     s = trim(buf)
 end function str
@@ -595,8 +595,8 @@ end function str
 subroutine lsoda_switches()
     !! lsoda_solver: the method switches are reported (IXPR), as messages
     type(lsoda_solver) :: s
-    real(wp) :: y(3)
-    integer :: istat
+    real(wp)           :: y(3)
+    integer            :: istat
     call s%initialize(3, robertson)
     call s%set_tolerances(1.0e-4_wp, 1.0e-8_wp)
     call s%set_print_switches(.true.)
@@ -608,7 +608,7 @@ end subroutine lsoda_switches
 
 subroutine check(what, ok)
     character(len=*), intent(in) :: what
-    logical, intent(in) :: ok
+    logical, intent(in)          :: ok
     if (ok) then
         write (*, '(2A)') 'ok      ', what
     else

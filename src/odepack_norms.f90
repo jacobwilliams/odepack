@@ -33,13 +33,13 @@ contains
 !     19890503  Minor cosmetic changes.  (FNF)
 !     19930809  Renamed to allow single/real(kind=dp) versions. (ACH)
 pure recursive function dvnorm (n, v, w)
-    integer,intent(in)       :: n     !! the length of the vectors
-    real(wp),intent(in) :: v(n)  !! the vector
-    real(wp),intent(in) :: w(n)  !! the weights
+    integer,intent(in)  :: n    !! the length of the vectors
+    real(wp),intent(in) :: v(n) !! the vector
+    real(wp),intent(in) :: w(n) !! the weights
     real(wp)            :: dvnorm
 
-    integer                  :: i
-    real(wp)            :: sum
+    integer  :: i
+    real(wp) :: sum
 
     sum = 0.0_wp
     do i = 1,n
@@ -56,12 +56,12 @@ end function dvnorm
 !! contained in the array w of length N:
 !!$$ \mathrm{DMNORM} = \max_{i=1,\ldots,N} |V(i)|\,W(i) $$
 pure recursive function dmnorm (n, v, w)
-    integer,intent(in)       :: n     !! the length of the vectors
-    real(wp),intent(in) :: v(n)  !! the vector
-    real(wp),intent(in) :: w(n)  !! the weights
-    real(wp) :: dmnorm
+    integer,intent(in)  :: n    !! the length of the vectors
+    real(wp),intent(in) :: v(n) !! the vector
+    real(wp),intent(in) :: w(n) !! the weights
+    real(wp)            :: dmnorm
 
-    integer       :: i
+    integer  :: i
     real(wp) :: vm
 
     vm = 0.0_wp
@@ -81,13 +81,13 @@ end function dmnorm
 !!
 !!$$ \mathrm{DFNORM} = \max_{i=1,\ldots,N} \left( W(i) \sum_{j=1}^{N} \frac{|a(i,j)|}{W(j)} \right) $$
 pure recursive function dfnorm (n, a, w)
-    integer,intent(in)       :: n       !! the order of the matrix
-    real(wp),intent(in) :: a(n,n)  !! the matrix
-    real(wp),intent(in) :: w(n)    !! the weights
+    integer,intent(in)  :: n      !! the order of the matrix
+    real(wp),intent(in) :: a(n,n) !! the matrix
+    real(wp),intent(in) :: w(n)   !! the weights
     real(wp)            :: dfnorm
 
-    real(wp) an, sum
-    integer i, j
+    real(wp) :: an, sum
+    integer  :: i, j
 
     an = 0.0_wp
     do i = 1,n
@@ -110,16 +110,16 @@ end function dfnorm
 !!$$ \mathrm{DBNORM} = \max_{i=1,\ldots,N} \left( W(i) \sum_{j=1}^{N} \frac{|a(i,j)|}{W(j)} \right) $$
 !!
 pure recursive function dbnorm (n, a, nra, ml, mu, w)
-    integer,intent(in)       :: n         !! the order of the matrix
-    integer,intent(in)       :: nra       !! the first dimension of the A array,
-                                          !! \( \mathrm{NRA} \ge \mathrm{ML}+\mathrm{MU}+1 \)
-    real(wp),intent(in) :: a(nra,n)  !! the matrix, in band form
-    integer,intent(in)       :: ml        !! the lower half-bandwidth of the matrix
-    integer,intent(in)       :: mu        !! the upper half-bandwidth of the matrix
-    real(wp),intent(in) :: w(n)      !! the weights
+    integer,intent(in) :: n   !! the order of the matrix
+    integer,intent(in) :: nra !! the first dimension of the A array,
+                              !! \( \mathrm{NRA} \ge \mathrm{ML}+\mathrm{MU}+1 \)
+    real(wp),intent(in) :: a(nra,n) !! the matrix, in band form
+    integer,intent(in)  :: ml       !! the lower half-bandwidth of the matrix
+    integer,intent(in)  :: mu       !! the upper half-bandwidth of the matrix
+    real(wp),intent(in) :: w(n)     !! the weights
     real(wp)            :: dbnorm
 
-    integer :: i, i1, jlo, jhi, j
+    integer  :: i, i1, jlo, jhi, j
     real(wp) :: an, sum
 
     an = 0.0_wp
@@ -167,14 +167,14 @@ end function dbnorm
 !     19930809  Renamed to allow single/double precision versions. (ACH)
 recursive subroutine dewset(N,Itol,Rtol,Atol,Ycur,Ewt)
     !
-    integer,intent(in)        :: N        !! the number of equations
-    integer,intent(in)        :: Itol     !! whether RTOL and ATOL are scalars or arrays: 1,
-                                          !! both scalars; 2, ATOL an array; 3, RTOL an array;
-                                          !! 4, both arrays
-    real(wp),intent(in)  :: Rtol(*)  !! the relative tolerance (scalar or array)
-    real(wp),intent(in)  :: Atol(*)  !! the absolute tolerance (scalar or array)
-    real(wp),intent(in)  :: Ycur(N)  !! the current solution
-    real(wp),intent(out) :: Ewt(N)   !! the error weights
+    integer,intent(in) :: N    !! the number of equations
+    integer,intent(in) :: Itol !! whether RTOL and ATOL are scalars or arrays: 1,
+                               !! both scalars; 2, ATOL an array; 3, RTOL an array;
+                               !! 4, both arrays
+    real(wp),intent(in)  :: Rtol(*) !! the relative tolerance (scalar or array)
+    real(wp),intent(in)  :: Atol(*) !! the absolute tolerance (scalar or array)
+    real(wp),intent(in)  :: Ycur(N) !! the current solution
+    real(wp),intent(out) :: Ewt(N)  !! the error weights
     !
     integer :: i
     !

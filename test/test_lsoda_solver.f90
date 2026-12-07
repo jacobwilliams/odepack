@@ -5,106 +5,106 @@ module lsoda_test_problems
 use odepack, only: wp, ode_solver
 implicit none
 private
-public :: rob, rob_jac, vdp, heat, heat_jac, osc, rob_g, osc_g
-public :: f_rob, j_rob, f_vdp, f_heat, j_heat, f_osc, g_rob, g_osc
+public                     :: rob, rob_jac, vdp, heat, heat_jac, osc, rob_g, osc_g
+public                     :: f_rob, j_rob, f_vdp, f_heat, j_heat, f_osc, g_rob, g_osc
 integer, parameter, public :: nheat = 20
 contains
 
 ! new interfaces
 subroutine rob(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     call rob_rhs(y, ydot)
 end subroutine rob
 subroutine rob_jac(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
     call rob_jacobian(y, pd)
 end subroutine rob_jac
 subroutine vdp(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     call vdp_rhs(y, ydot)
 end subroutine vdp
 subroutine heat(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     call heat_rhs(y, ydot)
 end subroutine heat
 subroutine heat_jac(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
     call heat_band(y, mu, pd)
 end subroutine heat_jac
 subroutine osc(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = y(2)
     ydot(2) = -y(1) - 0.1_wp*y(2)
 end subroutine osc
 subroutine rob_g(me, t, y, gout)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: gout(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: gout(:)
     gout(1) = y(1) - 1.0e-4_wp
     gout(2) = y(3) - 1.0e-2_wp
 end subroutine rob_g
 subroutine osc_g(me, t, y, gout)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: gout(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: gout(:)
     gout(1) = y(1)
     gout(2) = y(2)
 end subroutine osc_g
 
 ! the original interfaces
 subroutine f_rob(neq, t, y, ydot)
-    integer :: neq(*)
+    integer  :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     call rob_rhs(y(1:3), ydot(1:3))
 end subroutine f_rob
 subroutine j_rob(neq, t, y, ml, mu, pd, nrowpd)
-    integer :: neq(*), ml, mu, nrowpd
+    integer  :: neq(*), ml, mu, nrowpd
     real(wp) :: t, y(*), pd(nrowpd,*)
     call rob_jacobian(y(1:3), pd(1:3, 1:3))
 end subroutine j_rob
 subroutine f_vdp(neq, t, y, ydot)
-    integer :: neq(*)
+    integer  :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     call vdp_rhs(y(1:2), ydot(1:2))
 end subroutine f_vdp
 subroutine f_heat(neq, t, y, ydot)
-    integer :: neq(*)
+    integer  :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     call heat_rhs(y(1:nheat), ydot(1:nheat))
 end subroutine f_heat
 subroutine j_heat(neq, t, y, ml, mu, pd, nrowpd)
-    integer :: neq(*), ml, mu, nrowpd
+    integer  :: neq(*), ml, mu, nrowpd
     real(wp) :: t, y(*), pd(nrowpd,*)
     call heat_band(y(1:nheat), mu, pd(1:ml + mu + 1, 1:nheat))
 end subroutine j_heat
 subroutine f_osc(neq, t, y, ydot)
-    integer :: neq(*)
+    integer  :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     ydot(1) = y(2)
     ydot(2) = -y(1) - 0.1_wp*y(2)
 end subroutine f_osc
 subroutine g_rob(neq, t, y, ng, gout)
-    integer :: neq(*), ng
+    integer  :: neq(*), ng
     real(wp) :: t, y(*), gout(*)
     gout(1) = y(1) - 1.0e-4_wp
     gout(2) = y(3) - 1.0e-2_wp
 end subroutine g_rob
 subroutine g_osc(neq, t, y, ng, gout)
-    integer :: neq(*), ng
+    integer  :: neq(*), ng
     real(wp) :: t, y(*), gout(*)
     gout(1) = y(1)
     gout(2) = y(2)
@@ -112,14 +112,14 @@ end subroutine g_osc
 
 ! the problems
 subroutine rob_rhs(y, ydot)
-    real(wp), intent(in) :: y(:)
+    real(wp), intent(in)  :: y(:)
     real(wp), intent(out) :: ydot(:)
     ydot(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
     ydot(3) = 3.0e7_wp*y(2)*y(2)
     ydot(2) = -ydot(1) - ydot(3)
 end subroutine rob_rhs
 subroutine rob_jacobian(y, pd)
-    real(wp), intent(in) :: y(:)
+    real(wp), intent(in)    :: y(:)
     real(wp), intent(inout) :: pd(:,:)
     pd(1, 1) = -0.04_wp
     pd(1, 2) = 1.0e4_wp*y(3)
@@ -131,16 +131,16 @@ subroutine rob_jacobian(y, pd)
 end subroutine rob_jacobian
 subroutine vdp_rhs(y, ydot)
     !! van der Pol, mu = 100: stiff in parts, so DLSODA switches methods
-    real(wp), intent(in) :: y(:)
+    real(wp), intent(in)  :: y(:)
     real(wp), intent(out) :: ydot(:)
     ydot(1) = y(2)
     ydot(2) = 100.0_wp*(1.0_wp - y(1)**2)*y(2) - y(1)
 end subroutine vdp_rhs
 subroutine heat_rhs(y, ydot)
-    real(wp), intent(in) :: y(:)
+    real(wp), intent(in)  :: y(:)
     real(wp), intent(out) :: ydot(:)
-    real(wp) :: c, yl, yr
-    integer :: i
+    real(wp)              :: c, yl, yr
+    integer               :: i
     c = real(nheat + 1, wp)**2
     do i = 1, nheat
         yl = 0.0_wp
@@ -151,11 +151,11 @@ subroutine heat_rhs(y, ydot)
     end do
 end subroutine heat_rhs
 subroutine heat_band(y, mu, pd)
-    real(wp), intent(in) :: y(:)
-    integer, intent(in) :: mu
+    real(wp), intent(in)    :: y(:)
+    integer, intent(in)     :: mu
     real(wp), intent(inout) :: pd(:,:)
-    real(wp) :: c
-    integer :: i
+    real(wp)                :: c
+    integer                 :: i
     c = real(nheat + 1, wp)**2
     do i = 1, nheat
         pd(mu + 1, i) = -2.0_wp*c - 2.0_wp*y(i)
@@ -192,19 +192,19 @@ write (*, '(A)') 'test_lsoda_solver: all cases passed'
 contains
 
 subroutine compare(what, iprob, jt, orders, tcrit, steps, roots)
-    character(len=*), intent(in) :: what
-    integer, intent(in) :: iprob, jt
+    character(len=*), intent(in)  :: what
+    integer, intent(in)           :: iprob, jt
     logical, intent(in), optional :: orders, tcrit, steps, roots
-    logical :: od, tc, st, rt
-    type(lsoda_solver), target :: sa
-    type(lsodar_solver), target :: sr
-    class(lsoda_solver), pointer :: s
-    integer :: n, k, istat, istate, itol, iopt, lrw, liw, nout, jroot(2), kind, nsteps, itask, nroots
-    real(wp), allocatable :: y0(:), y(:), yl(:), rtol(:), atol(:), rwork(:), touts(:)
-    integer, allocatable :: iwork(:)
-    real(wp) :: t, tout
-    type(ode_stats) :: sts
-    logical :: same
+    logical                       :: od, tc, st, rt
+    type(lsoda_solver), target    :: sa
+    type(lsodar_solver), target   :: sr
+    class(lsoda_solver), pointer  :: s
+    integer                       :: n, k, istat, istate, itol, iopt, lrw, liw, nout, jroot(2), kind, nsteps, itask, nroots
+    real(wp), allocatable         :: y0(:), y(:), yl(:), rtol(:), atol(:), rwork(:), touts(:)
+    integer, allocatable          :: iwork(:)
+    real(wp)                      :: t, tout
+    type(ode_stats)               :: sts
+    logical                       :: same
     od = .false.; if (present(orders)) od = orders
     tc = .false.; if (present(tcrit)) tc = tcrit
     st = .false.; if (present(steps)) st = steps
@@ -360,7 +360,7 @@ end subroutine compare
 
 subroutine check(what, ok)
     character(len=*), intent(in) :: what
-    logical, intent(in) :: ok
+    logical, intent(in)          :: ok
     if (ok) then
         write (*, '(2A)') 'ok      ', what
     else

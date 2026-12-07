@@ -9,9 +9,9 @@ use instances_problems
 implicit none
 
 integer, parameter :: ntask = 64
-real(wp) :: rob_ref(4, nout), vdp_ref(3, nout), osc_ref(3, nout)
-real(wp) :: rob(4, nout, ntask), vdp(3, nout, ntask), osc(3, nout, ntask)
-integer :: i, nbad
+real(wp)           :: rob_ref(4, nout), vdp_ref(3, nout), osc_ref(3, nout)
+real(wp)           :: rob(4, nout, ntask), vdp(3, nout, ntask), osc(3, nout, ntask)
+integer            :: i, nbad
 
 call run_all(rob_ref, vdp_ref, osc_ref)
 
@@ -35,10 +35,10 @@ contains
 subroutine run_all(rob, vdp, osc)
     !! the three problems, each with its own solver
     real(wp), intent(out) :: rob(4, nout), vdp(3, nout), osc(3, nout)
-    type(lsode_solver) :: s1
-    type(lsoda_solver) :: s2
-    type(lsodar_solver) :: s3
-    integer :: k
+    type(lsode_solver)    :: s1
+    type(lsoda_solver)    :: s2
+    type(lsodar_solver)   :: s3
+    integer               :: k
     call start_robertson(s1)
     call start_vdp(s2)
     call start_roots(s3)

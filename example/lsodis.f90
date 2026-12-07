@@ -53,18 +53,18 @@ program lsodis
 use odepack
 implicit none
 
-integer, parameter :: npts = 12, n = npts, nout = 4
+integer, parameter  :: npts = 12, n = npts, nout = 4
 real(wp), parameter :: eta = 0.05_wp, a = -1.0_wp, b = 1.0_wp
 real(wp), parameter :: tinit = 0.0_wp, tlast = 0.4_wp
 real(wp), parameter :: tout(nout) = [0.10_wp, 0.20_wp, 0.30_wp, 0.40_wp]
 real(wp), parameter :: rtol(2) = [1.0e-3_wp, 1.0e-6_wp], atol(2) = [1.0e-3_wp, 1.0e-6_wp]
 
 type(lsodis_solver) :: s
-type(ode_stats) :: st
-real(wp) :: eodsq, r4d   ! the problem parameters
-real(wp) :: delta, errfac, t, y(n)
-integer :: io, j, meth, mf, miter, moss, nerr, istat
-integer :: ia(n + 1), ja(3*n), ic(n + 1), jc(3*n)
+type(ode_stats)     :: st
+real(wp)            :: eodsq, r4d ! the problem parameters
+real(wp)            :: delta, errfac, t, y(n)
+integer             :: io, j, meth, mf, miter, moss, nerr, istat
+integer             :: ia(n + 1), ja(3*n), ic(n + 1), jc(3*n)
 
 nerr = 0
 ! The mesh width delta and other parameters.
@@ -169,7 +169,7 @@ contains
 function initial_profile() result(y)
     !! the square wave
     real(wp) :: y(n)
-    integer :: n14, n34
+    integer  :: n14, n34
     n14 = npts/4 + 1
     n34 = 3*(npts/4) + 1
     y = 0.0_wp
@@ -182,7 +182,7 @@ subroutine struct(ia, ja, ic, jc)
     !! the (periodic tridiagonal) structures of A (ia, ja) and of the
     !! Jacobian (ic, jc), by columns
     integer, intent(out) :: ia(:), ja(:), ic(:), jc(:)
-    integer :: k, l, m
+    integer              :: k, l, m
     write (*, 99001)
 99001 format('Initial sparse data structures'/)
     k = 0
@@ -214,11 +214,11 @@ end subroutine struct
 subroutine res(me, t, y, v, r, ires)
     !! r = g(y) - A v
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), v(:)
-    real(wp), intent(out) :: r(:)
-    integer, intent(inout) :: ires
-    real(wp) :: fact1, fact4
-    integer :: i
+    real(wp), intent(in)             :: t, y(:), v(:)
+    real(wp), intent(out)            :: r(:)
+    integer, intent(inout)           :: ires
+    real(wp)                         :: fact1, fact4
+    integer                          :: i
     call gfun(y, r)
     if (ires == -1) return
     fact1 = 1.0_wp/6.0_wp
@@ -231,9 +231,9 @@ subroutine res(me, t, y, v, r, ires)
 end subroutine res
 
 subroutine gfun(y, g)
-    real(wp), intent(in) :: y(:)
+    real(wp), intent(in)  :: y(:)
     real(wp), intent(out) :: g(:)
-    integer :: i
+    integer               :: i
     g(1) = r4d*(y(n)**2 - y(2)**2) + eodsq*(y(2) - 2.0_wp*y(1) + y(n))
     do i = 2, n - 1
         g(i) = r4d*(y(i - 1)**2 - y(i + 1)**2) + eodsq*(y(i + 1) - 2.0_wp*y(i) + y(i - 1))
@@ -244,11 +244,11 @@ end subroutine gfun
 subroutine addasp(me, t, y, j, pa)
     !! add column j of A to pa
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: j
-    real(wp), intent(inout) :: pa(:)
-    real(wp) :: fact1, fact4
-    integer :: jm1, jp1
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: j
+    real(wp), intent(inout)          :: pa(:)
+    real(wp)                         :: fact1, fact4
+    integer                          :: jm1, jp1
     fact1 = 1.0_wp/6.0_wp
     fact4 = 4.0_wp/6.0_wp
     jm1 = j - 1
@@ -263,11 +263,11 @@ end subroutine addasp
 subroutine jacsp(me, t, y, s, j, pdj)
     !! column j of dr/dy (= dg/dy)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    integer, intent(in) :: j
-    real(wp), intent(inout) :: pdj(:)
-    real(wp) :: diag, r2d
-    integer :: jm1, jp1
+    real(wp), intent(in)             :: t, y(:), s(:)
+    integer, intent(in)              :: j
+    real(wp), intent(inout)          :: pdj(:)
+    real(wp)                         :: diag, r2d
+    integer                          :: jm1, jp1
     diag = -2.0_wp*eodsq
     r2d = 2.0_wp*r4d
     jm1 = j - 1
@@ -283,13 +283,13 @@ real(wp) function elkup(y, rtol, atol)
     !! the RMS norm of the error of y, weighted by the local error
     !! tolerance at the correct solution (as the solver computes it)
     real(wp), intent(in) :: y(:), rtol, atol
-    real(wp), parameter :: y12(12) = [ &
+    real(wp), parameter  :: y12(12) = [ &
         1.60581860e-02_wp, 3.23063251e-02_wp, 1.21903380e-01_wp, &
         2.70943828e-01_wp, 4.60951522e-01_wp, 6.57571216e-01_wp, &
         8.25154453e-01_wp, 9.35644796e-01_wp, 9.90167557e-01_wp, &
         9.22421221e-01_wp, 5.85764902e-01_wp, 1.81112615e-01_wp]
-    real(wp) :: ewt(12), sum
-    integer :: i
+    real(wp)             :: ewt(12), sum
+    integer              :: i
     ewt = 1.0_wp/(rtol*abs(y12) + atol)
     sum = 0.0_wp
     do i = 1, 12

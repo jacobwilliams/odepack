@@ -16,10 +16,10 @@ program lsodar
 use odepack
 implicit none
 
-type(lsodar_solver) :: s
-type(ode_stats) :: st
-real(wp) :: er, ero, errt, rtol, t, tout, tzero, yt, atol(2), y(2)
-integer :: iout, jt, kroot, neq, nerr, nfea, istat
+type(lsodar_solver)  :: s
+type(ode_stats)      :: st
+real(wp)             :: er, ero, errt, rtol, t, tout, tzero, yt, atol(2), y(2)
+integer              :: iout, jt, kroot, neq, nerr, nfea, istat
 integer, allocatable :: jroot(:)
 
 nerr = 0
@@ -178,32 +178,32 @@ contains
 
 subroutine f1(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = ((2.0_wp*log(y(1)) + 8.0_wp)/t - 5.0_wp)*y(1)
 end subroutine f1
 
 subroutine gr1(me, t, y, groot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: groot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: groot(:)
     groot(1) = ((2.0_wp*log(y(1)) + 8.0_wp)/t - 5.0_wp)*y(1)
     groot(2) = log(y(1)) - 2.2491_wp
 end subroutine gr1
 
 subroutine f2(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = y(2)
     ydot(2) = 100.0_wp*(1.0_wp - y(1)*y(1))*y(2) - y(1)
 end subroutine f2
 
 subroutine jac2(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
     pd(1, 1) = 0.0_wp
     pd(1, 2) = 1.0_wp
     pd(2, 1) = -200.0_wp*y(1)*y(2) - 1.0_wp
@@ -212,8 +212,8 @@ end subroutine jac2
 
 subroutine gr2(me, t, y, groot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: groot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: groot(:)
     groot(1) = y(1)
 end subroutine gr2
 

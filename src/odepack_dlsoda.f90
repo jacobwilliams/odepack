@@ -16,8 +16,8 @@ public :: dlsoda
 public :: dlsoda_common
 public :: VARIANT_DLSODA, VARIANT_DLSODAR
 
-integer, parameter :: VARIANT_DLSODA = 1   !! the driver DLSODA
-integer, parameter :: VARIANT_DLSODAR = 2  !! the driver DLSODAR (DLSODA with root finding)
+integer, parameter :: VARIANT_DLSODA = 1  !! the driver DLSODA
+integer, parameter :: VARIANT_DLSODAR = 2 !! the driver DLSODAR (DLSODA with root finding)
 
 contains
 
@@ -1070,31 +1070,31 @@ contains
 ! -----------------------------------------------------------------------
 recursive subroutine dlsoda(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Jt)
     !
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    integer                     :: Neq(*)   !! the number of first-order ODEs, in NEQ(1); NEQ(2),... may hold
-                                            !! other integer data for F and JAC
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: Neq(*) !! the number of first-order ODEs, in NEQ(1); NEQ(2),... may hold
+                                                  !! other integer data for F and JAC
     real(wp)               :: Y(*)   !! on input (ISTATE = 1), the initial values of y(t) at t = T, of length
                                      !! NEQ(1); on output, the values at the new T
     real(wp),intent(inout) :: T   !! on input, the value of the independent variable; on output, the
                                   !! current value of t (normally TOUT)
-    real(wp),intent(in) :: Tout   !! the next value of t at which output is desired
-    integer, intent(in) :: Itol   !! the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL
-                                  !! an array (2), RTOL an array (3), or both arrays (4)
-    real(wp), intent(in) :: Rtol(*)   !! the relative tolerance (an array of length NEQ if ITOL = 3 or 4)
-    real(wp), intent(in) :: Atol(*)   !! the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)
-    integer, intent(in) :: Itask   !! the task: 1 for normal computation of output values of y at
-                                   !! t = TOUT; 2 to 5 for the other options (see Part 1 of the description above)
+    real(wp),intent(in) :: Tout !! the next value of t at which output is desired
+    integer, intent(in) :: Itol !! the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL
+                                !! an array (2), RTOL an array (3), or both arrays (4)
+    real(wp), intent(in) :: Rtol(*) !! the relative tolerance (an array of length NEQ if ITOL = 3 or 4)
+    real(wp), intent(in) :: Atol(*) !! the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)
+    integer, intent(in)  :: Itask   !! the task: 1 for normal computation of output values of y at
+                                    !! t = TOUT; 2 to 5 for the other options (see Part 1 of the description above)
     integer, intent(inout) :: Istate   !! on input, 1 for the first call of a problem, 2 for a subsequent call,
                                        !! 3 for a subsequent call with changed inputs; on output, 2 on success,
                                        !! 1 if nothing was done (TOUT = T), or negative on an error (see Part 1 of the description above)
-    integer, intent(in) :: Iopt   !! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)
-    integer, intent(in) :: Lrw   !! the declared length of RWORK
-    real(wp),intent(inout) :: Rwork(Lrw)   !! the real work array, with the optional inputs and outputs; its
-                                           !! minimum length is given in Part 1 of the description above
-    integer, intent(in) :: Liw   !! the declared length of IWORK
-    integer,intent(inout)       :: Iwork(Liw)   !! the integer work array, with the optional inputs (such as ML and MU)
-                                                !! and outputs; its minimum length is given in Part 1 of the
-                                                !! description above
+    integer, intent(in)    :: Iopt       !! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)
+    integer, intent(in)    :: Lrw        !! the declared length of RWORK
+    real(wp),intent(inout) :: Rwork(Lrw) !! the real work array, with the optional inputs and outputs; its
+                                         !! minimum length is given in Part 1 of the description above
+    integer, intent(in)   :: Liw        !! the declared length of IWORK
+    integer,intent(inout) :: Iwork(Liw) !! the integer work array, with the optional inputs (such as ML and MU)
+                                        !! and outputs; its minimum length is given in Part 1 of the
+                                        !! description above
     integer, intent(in) :: Jt   !! the Jacobian type: a user-supplied (1) or internally generated (2)
                                 !! full Jacobian, or a user-supplied (4) or internally generated (5)
                                 !! banded one
@@ -1112,51 +1112,51 @@ end subroutine dlsoda
 !! driver that was called.
 recursive subroutine dlsoda_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Jt,Ng,Jroot,variant)
     !
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    logical :: first_step   !! the first step of the problem (ISTATE = 1)
-    integer                     :: Neq(*)   !! the number of first-order ODEs, in NEQ(1); NEQ(2),... may hold
-                                            !! other integer data for F, JAC and G
+    class(odepack_class), intent(inout) :: me         !! the solver state
+    logical                             :: first_step !! the first step of the problem (ISTATE = 1)
+    integer                             :: Neq(*)     !! the number of first-order ODEs, in NEQ(1); NEQ(2),... may hold
+                                                      !! other integer data for F, JAC and G
     real(wp)               :: Y(*)   !! on input (ISTATE = 1), the initial values of y(t) at t = T, of length
                                      !! NEQ(1); on output, the values at the new T
     real(wp),intent(inout) :: T   !! on input, the value of the independent variable; on output, the
                                   !! current value of t (normally TOUT, or the root location if ISTATE = 3)
-    real(wp),intent(in) :: Tout   !! the next value of t at which output is desired
-    integer, intent(in) :: Itol   !! the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL
-                                  !! an array (2), RTOL an array (3), or both arrays (4)
-    real(wp), intent(in) :: Rtol(*)   !! the relative tolerance (an array of length NEQ if ITOL = 3 or 4)
-    real(wp), intent(in) :: Atol(*)   !! the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)
-    integer, intent(in) :: Itask   !! the task: 1 for normal computation of output values of y at
-                                   !! t = TOUT; 2 to 5 for the other options (see Part 1 of the description of DLSODA)
+    real(wp),intent(in) :: Tout !! the next value of t at which output is desired
+    integer, intent(in) :: Itol !! the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL
+                                !! an array (2), RTOL an array (3), or both arrays (4)
+    real(wp), intent(in) :: Rtol(*) !! the relative tolerance (an array of length NEQ if ITOL = 3 or 4)
+    real(wp), intent(in) :: Atol(*) !! the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)
+    integer, intent(in)  :: Itask   !! the task: 1 for normal computation of output values of y at
+                                    !! t = TOUT; 2 to 5 for the other options (see Part 1 of the description of DLSODA)
     integer, intent(inout) :: Istate   !! on input, 1 for the first call of a problem, 2 for a subsequent call,
                                        !! 3 for a subsequent call with changed inputs; on output, 2 on success,
                                        !! 3 if a root of g was found (DLSODAR, see JROOT), 1 if nothing was done
                                        !! (TOUT = T), or negative on an error (see Part 1 of the description of DLSODA)
-    integer, intent(in) :: Iopt   !! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)
-    integer, intent(in) :: Lrw   !! the declared length of RWORK
-    real(wp),intent(inout) :: Rwork(Lrw)   !! the real work array, with the optional inputs and outputs; its
-                                           !! minimum length is given in Part 1 of the description of DLSODA
-    integer, intent(in) :: Liw   !! the declared length of IWORK
-    integer,intent(inout)       :: Iwork(Liw)   !! the integer work array, with the optional inputs (such as ML and MU)
-                                                !! and outputs; its minimum length is given in Part 1 of the
-                                                !! description of DLSODA
+    integer, intent(in)    :: Iopt       !! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)
+    integer, intent(in)    :: Lrw        !! the declared length of RWORK
+    real(wp),intent(inout) :: Rwork(Lrw) !! the real work array, with the optional inputs and outputs; its
+                                         !! minimum length is given in Part 1 of the description of DLSODA
+    integer, intent(in)   :: Liw        !! the declared length of IWORK
+    integer,intent(inout) :: Iwork(Liw) !! the integer work array, with the optional inputs (such as ML and MU)
+                                        !! and outputs; its minimum length is given in Part 1 of the
+                                        !! description of DLSODA
     integer, intent(in) :: Jt   !! the Jacobian type: a user-supplied (1) or internally generated (2)
                                 !! full Jacobian, or a user-supplied (4) or internally generated (5)
                                 !! banded one
-    integer, intent(in) :: Ng   !! the number of constraint functions g(i) (0 if there are none; 0 for DLSODA)
-    integer, intent(inout) :: Jroot(Ng)   !! on a return with ISTATE = 3, JROOT(i) = 1 if g(i) has a root at T,
-                                          !! or 0 otherwise (DLSODAR)
+    integer, intent(in)    :: Ng        !! the number of constraint functions g(i) (0 if there are none; 0 for DLSODA)
+    integer, intent(inout) :: Jroot(Ng) !! on a return with ISTATE = 3, JROOT(i) = 1 if g(i) has a root at T,
+                                        !! or 0 otherwise (DLSODAR)
     integer, intent(in) :: variant   !! the driver: `VARIANT_DLSODA` or `VARIANT_DLSODAR`
 
-    real(wp) :: ewti, h0, hmax, tolbad, &
-              & tcrit, tolsf, tp
-    integer :: i, imxer, irfp, irt, kgo, len1, len1c, len1n, len1s, &
-             & len2, leniw, leniwc, lenrw, lenrwc, lenwm, lenyh, lf0, lyhnew, ml, mu
-    logical :: h_cut   !! H was cut so as not to pass TCRIT
-    logical :: ihit
+    real(wp)           :: ewti, h0, hmax, tolbad, &
+                        & tcrit, tolsf, tp
+    integer            :: i, imxer, irfp, irt, kgo, len1, len1c, len1n, len1s, &
+                        & len2, leniw, leniwc, lenrw, lenrwc, lenwm, lenyh, lf0, lyhnew, ml, mu
+    logical            :: h_cut !! H was cut so as not to pass TCRIT
+    logical            :: ihit
     integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
-    character(60) :: msg
-    character(8) :: name   !! the name of the driver, for the messages
-    integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
+    character(60)      :: msg
+    character(8)       :: name                      !! the name of the driver, for the messages
+    integer, parameter :: mxhnl0 = 10, mxstp0 = 500 !! default MXHNIL, MXSTEP
     !
     ! -----------------------------------------------------------------------
     !  The following internal Common blocks contain

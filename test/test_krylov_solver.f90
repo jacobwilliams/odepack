@@ -12,8 +12,8 @@ implicit none
 integer, parameter :: ncase = 13
 integer, parameter :: mfs(ncase) = [10, 11, 12, 13, 14, 19, 21, 21, 21, 22, 23, 24, 29]
 integer, parameter :: jpres(ncase) = [0, 1, 2, 3, 3, 1, 0, 1, 3, 2, 3, 3, 1]
-integer :: nfail = 0, k
-character(len=40) :: label
+integer            :: nfail = 0, k
+character(len=40)  :: label
 
 do k = 1, ncase
     write (label, '(A,I0,A,I0)') 'mf = ', mfs(k), ', jpre = ', jpres(k)
@@ -34,18 +34,18 @@ write (*, '(A)') 'test_krylov_solver: all cases passed'
 contains
 
 subroutine compare(what, mf, jp, kr, nojac, opts, steps, roots)
-    character(len=*), intent(in) :: what
-    integer, intent(in) :: mf, jp
+    character(len=*), intent(in)  :: what
+    integer, intent(in)           :: mf, jp
     logical, intent(in), optional :: kr, nojac, opts, steps, roots
-    logical :: ukr, nj, op, st, rt, same
-    type(lsodpk_solver), target :: spk
-    type(lsodkr_solver), target :: skr
+    logical                       :: ukr, nj, op, st, rt, same
+    type(lsodpk_solver), target   :: spk
+    type(lsodkr_solver), target   :: skr
     class(lsodpk_solver), pointer :: s
-    integer, parameter :: lrw = 2000, liw = 200
-    real(wp), parameter :: touts(4) = [0.01_wp, 0.03_wp, 0.1_wp, 0.3_wp]
-    real(wp) :: y(n), yl(n), t, tout, rwork(lrw)
-    integer :: iwork(liw), istate, istat, iopt, ng, jroot(1), nsteps, k, itask, nroots
-    type(ode_stats) :: sts
+    integer, parameter            :: lrw = 2000, liw = 200
+    real(wp), parameter           :: touts(4) = [0.01_wp, 0.03_wp, 0.1_wp, 0.3_wp]
+    real(wp)                      :: y(n), yl(n), t, tout, rwork(lrw)
+    integer                       :: iwork(liw), istate, istat, iopt, ng, jroot(1), nsteps, k, itask, nroots
+    type(ode_stats)               :: sts
     ukr = .false.; if (present(kr)) ukr = kr
     nj = .false.; if (present(nojac)) nj = nojac
     op = .false.; if (present(opts)) op = opts
@@ -156,7 +156,7 @@ end subroutine compare
 
 subroutine check(what, ok)
     character(len=*), intent(in) :: what
-    logical, intent(in) :: ok
+    logical, intent(in)          :: ok
     if (ok) then
         write (*, '(2A)') 'ok      ', what
     else

@@ -40,14 +40,14 @@ program lsodes
 use odepack
 implicit none
 
-integer, parameter :: igrid = 3, neq = igrid**2
+integer, parameter  :: igrid = 3, neq = igrid**2
 real(wp), parameter :: rtol = 0.0_wp, atol = 1.0e-5_wp
 
-type(lsodes_solver) :: s
-type(ode_stats) :: st
-real(wp) :: erm, ero, t, tout, y(neq)
-integer :: i, iout, irun, j, k, l, m, meth, mf, miter, moss, nerr, nfea, nout, lrw, liw, istat
-integer :: ia(neq + 1), ja(50)
+type(lsodes_solver)  :: s
+type(ode_stats)      :: st
+real(wp)             :: erm, ero, t, tout, y(neq)
+integer              :: i, iout, irun, j, k, l, m, meth, mf, miter, moss, nerr, nfea, nout, lrw, liw, istat
+integer              :: ia(neq + 1), ja(50)
 integer, allocatable :: ian(:), jan(:)
 
 write (*, "(/,'Demonstration problem for the DLSODES package',/,/)")
@@ -175,9 +175,9 @@ contains
 
 subroutine fdem(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
-    integer :: j, l, m
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
+    integer                          :: j, l, m
     ydot = 0.0_wp
     do m = 1, igrid
         do l = 1, igrid
@@ -193,10 +193,10 @@ end subroutine fdem
 subroutine jdem(me, t, y, j, pdj)
     !! column j of the Jacobian
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: j
-    real(wp), intent(inout) :: pdj(:)
-    integer :: l, m
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: j
+    real(wp), intent(inout)          :: pdj(:)
+    integer                          :: l, m
     m = (j - 1)/igrid + 1
     l = j - (m - 1)*igrid
     pdj(j) = -4.0_wp
@@ -207,10 +207,10 @@ end subroutine jdem
 
 subroutine edit(y, iout, erm)
     !! the maximum error of y at t = iout
-    real(wp), intent(in) :: y(:)
-    integer, intent(in) :: iout
+    real(wp), intent(in)  :: y(:)
+    integer, intent(in)   :: iout
     real(wp), intent(out) :: erm
-    real(wp), parameter :: yex(9, 3) = reshape([ &
+    real(wp), parameter   :: yex(9, 3) = reshape([ &
         6.687279e-01_wp, 9.901910e-01_wp, 7.603061e-01_wp, &
         8.077979e-01_wp, 1.170226e+00_wp, 8.810605e-01_wp, 5.013331e-01_wp, &
         7.201389e-01_wp, 5.379644e-01_wp, 1.340488e-01_wp, 1.917157e-01_wp, &

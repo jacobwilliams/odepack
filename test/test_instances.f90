@@ -14,8 +14,8 @@ implicit none
 
 real(wp) :: rob_ref(4, nout), vdp_ref(3, nout), osc_ref(3, nout)
 real(wp) :: rob(4, nout), vdp(3, nout), osc(3, nout)
-integer :: nfail = 0
-logical :: inner_done = .false.
+integer  :: nfail = 0
+logical  :: inner_done = .false.
 
 ! the reference: each problem alone
 call alone_robertson(rob_ref)
@@ -33,8 +33,8 @@ contains
 
 subroutine alone_robertson(out)
     real(wp), intent(out) :: out(4, nout)
-    type(lsode_solver) :: s
-    integer :: k
+    type(lsode_solver)    :: s
+    integer               :: k
     call start_robertson(s)
     do k = 1, nout
         call step_robertson(s, k, out)
@@ -43,8 +43,8 @@ end subroutine alone_robertson
 
 subroutine alone_vdp(out)
     real(wp), intent(out) :: out(3, nout)
-    type(lsoda_solver) :: s
-    integer :: k
+    type(lsoda_solver)    :: s
+    integer               :: k
     call start_vdp(s)
     do k = 1, nout
         call step_vdp(s, k, out)
@@ -53,8 +53,8 @@ end subroutine alone_vdp
 
 subroutine alone_roots(out)
     real(wp), intent(out) :: out(3, nout)
-    type(lsodar_solver) :: s
-    integer :: k
+    type(lsodar_solver)   :: s
+    integer               :: k
     call start_roots(s)
     do k = 1, nout
         call step_roots(s, k, out)
@@ -62,10 +62,10 @@ subroutine alone_roots(out)
 end subroutine alone_roots
 
 subroutine interleaved()
-    type(lsode_solver) :: s1
-    type(lsoda_solver) :: s2
+    type(lsode_solver)  :: s1
+    type(lsoda_solver)  :: s2
     type(lsodar_solver) :: s3
-    integer :: k
+    integer             :: k
     call start_robertson(s1)
     call start_vdp(s2)
     call start_roots(s3)
@@ -97,8 +97,8 @@ end subroutine run_inside
 
 subroutine copied()
     type(lsode_solver) :: s1, s2
-    real(wp) :: out2(4, nout)
-    integer :: k
+    real(wp)           :: out2(4, nout)
+    integer            :: k
     call start_robertson(s1)
     do k = 1, 3
         call step_robertson(s1, k, rob)
@@ -115,7 +115,7 @@ end subroutine copied
 
 subroutine check(what, ok)
     character(len=*), intent(in) :: what
-    logical, intent(in) :: ok
+    logical, intent(in)          :: ok
     if (ok) then
         write (*, '(2A)') 'ok      ', what
     else

@@ -16,8 +16,8 @@ test-real128 = { cmd = "fpm test --profile release --flag -DREAL128", descriptio
 # from the environment's LAPACK and BLAS (OpenBLAS)
 test-lapack = { cmd = 'fpm test --profile release --flag "-DUSE_LAPACK -DLAPACK_MIN_N=1" --link-flag "-llapack -lblas"', description = "Run the tests with every dense LU done by LAPACK (-DUSE_LAPACK -DLAPACK_MIN_N=1)" }
 bench-lapack = { cmd = 'mkdir -p build/bench && fpm run --example odepack_bench --profile release --flag -DUSE_LAPACK --link-flag "-llapack -lblas" -- --csv build/bench/results-lapack.csv', description = "Run the benchmarks with -DUSE_LAPACK (results in build/bench/results-lapack.csv)" }
-format = "fformat src test example bench compat/difftest.F90"
-format-check = "fformat --check src test example bench compat/difftest.F90"
+format = "fformat --align-declarations --align-comments --relational symbols --double-colon src test example bench compat/difftest.F90"
+format-check = "fformat --check --align-declarations --align-comments --relational symbols --double-colon src test example bench compat/difftest.F90"
 # the benchmarks (bench/odepack_bench.f90); compare two result files with
 # python bench/compare.py BASE.csv NEW.csv
 bench = { cmd = "mkdir -p build/bench && fpm run --example odepack_bench --profile release -- --csv build/bench/results.csv", description = "Run the benchmarks (release build); results also in build/bench/results.csv" }

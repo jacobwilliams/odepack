@@ -49,18 +49,18 @@ program lsoibt
 use odepack
 implicit none
 
-integer, parameter :: nint = 100, ncomp = 3, nip = nint - 1, nm1 = nip - 1, neq = ncomp*nip
-integer, parameter :: nout = 4
+integer, parameter  :: nint = 100, ncomp = 3, nip = nint - 1, nm1 = nip - 1, neq = ncomp*nip
+integer, parameter  :: nout = 4
 real(wp), parameter :: eta(ncomp) = [0.1_wp, 0.02_wp, 0.01_wp]
 real(wp), parameter :: tinit = 0.0_wp, tlast = 0.4_wp
 real(wp), parameter :: tout(nout) = [0.10_wp, 0.20_wp, 0.30_wp, 0.40_wp]
 real(wp), parameter :: tols(2) = [1.0e-3_wp, 1.0e-6_wp]
 
 type(lsoibt_solver) :: s
-type(ode_stats) :: st
-real(wp) :: eodsq(ncomp), r6d   ! the problem parameters
-real(wp) :: abermx, atol, dx, errfac, rtol, t, y(neq)
-integer :: i, io, jtol, meth, mf, miter, nerr, istat
+type(ode_stats)     :: st
+real(wp)            :: eodsq(ncomp), r6d ! the problem parameters
+real(wp)            :: abermx, atol, dx, errfac, rtol, t, y(neq)
+integer             :: i, io, jtol, meth, mf, miter, nerr, istat
 
 ! The mesh parameters.
 dx = 2.0_wp/nint
@@ -154,8 +154,8 @@ contains
 subroutine setic(y)
     !! the initial profiles: square waves
     real(wp), intent(out) :: y(ncomp, nip)
-    real(wp), parameter :: amp(ncomp) = [0.2_wp, 0.3_wp, 0.5_wp]
-    integer :: k, n14, n34
+    real(wp), parameter   :: amp(ncomp) = [0.2_wp, 0.3_wp, 0.5_wp]
+    integer               :: k, n14, n34
     n14 = nint/4
     n34 = 3*n14
     do k = 1, nip
@@ -172,19 +172,19 @@ end subroutine setic
 subroutine res(me, t, y, v, r, ires)
     !! r = g(y) - A v
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), v(:)
-    real(wp), intent(out) :: r(:)
-    integer, intent(inout) :: ires
+    real(wp), intent(in)             :: t, y(:), v(:)
+    real(wp), intent(out)            :: r(:)
+    integer, intent(inout)           :: ires
     call gfun(y, r)
     if (ires == -1) return
     call subav(r, v)
 end subroutine res
 
 subroutine gfun(y, g)
-    real(wp), intent(in) :: y(ncomp, nip)
+    real(wp), intent(in)  :: y(ncomp, nip)
     real(wp), intent(out) :: g(ncomp, nip)
-    real(wp) :: cc, cl, cr, dli, dri
-    integer :: i, k
+    real(wp)              :: cc, cl, cr, dli, dri
+    integer               :: i, k
     ! left-most interior point (k = 1)
     cc = y(1, 1) + y(2, 1) + y(3, 1)
     cr = y(1, 2) + y(2, 2) + y(3, 2)
@@ -215,9 +215,9 @@ end subroutine gfun
 subroutine subav(r, v)
     !! r = r - A v
     real(wp), intent(inout) :: r(ncomp, nip)
-    real(wp), intent(in) :: v(ncomp, nip)
-    real(wp) :: aa1, aa4
-    integer :: i, k
+    real(wp), intent(in)    :: v(ncomp, nip)
+    real(wp)                :: aa1, aa4
+    integer                 :: i, k
     aa1 = 1.0_wp/6.0_wp
     aa4 = 4.0_wp/6.0_wp
     do i = 1, ncomp
@@ -236,11 +236,11 @@ end subroutine subav
 subroutine addabt(me, t, y, mb, nb, pa, pb, pc)
     !! add the blocks of A
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: mb, nb
-    real(wp), intent(inout) :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
-    real(wp) :: aa1, aa4
-    integer :: i, k
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: mb, nb
+    real(wp), intent(inout)          :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
+    real(wp)                         :: aa1, aa4
+    integer                          :: i, k
     aa1 = 1.0_wp/6.0_wp
     aa4 = 4.0_wp/6.0_wp
     do k = 1, nb
@@ -263,12 +263,12 @@ end subroutine addabt
 subroutine jacbt(me, t, y, s, mb, nb, pa, pb, pc)
     !! the blocks of dr/dy (= dg/dy)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    integer, intent(in) :: mb, nb
-    real(wp), intent(inout) :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
-    real(wp) :: yb(ncomp, nip)
-    real(wp) :: cc, cl, cr, dlj, drj, paij, pbij, pcij, terma, termb, termc
-    integer :: i, j, k
+    real(wp), intent(in)             :: t, y(:), s(:)
+    integer, intent(in)              :: mb, nb
+    real(wp), intent(inout)          :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
+    real(wp)                         :: yb(ncomp, nip)
+    real(wp)                         :: cc, cl, cr, dlj, drj, paij, pbij, pcij, terma, termb, termc
+    integer                          :: i, j, k
     yb = reshape(y, [ncomp, nip])
     ! left-most interior point (k = 1)
     cc = yb(1, 1) + yb(2, 1) + yb(3, 1)
@@ -330,7 +330,7 @@ end subroutine jacbt
 
 subroutine edit(y)
     real(wp), intent(in) :: y(ncomp, nip)
-    integer :: i
+    integer              :: i
     do i = 1, ncomp
         write (*, 99001) i, y(i, :)
 99001   format(' Values of PDE component i =', i3/15(7d12.4/))
@@ -339,9 +339,9 @@ end subroutine edit
 
 subroutine maxerr(y, abermx)
     !! the maximum error, against the correct solution at t = 0.4
-    real(wp), intent(in) :: y(ncomp, nip)
+    real(wp), intent(in)  :: y(ncomp, nip)
     real(wp), intent(out) :: abermx
-    real(wp), parameter :: u1(99) = [ &
+    real(wp), parameter   :: u1(99) = [ &
         1.70956682e-03_wp, 3.43398445e-03_wp, 5.18783349e-03_wp, 6.98515842e-03_wp,&
         8.83921016e-03_wp, 1.07622016e-02_wp, 1.27650806e-02_wp, 1.48573251e-02_wp,&
         1.70467655e-02_wp, 1.93394396e-02_wp, 2.17394852e-02_wp, 2.42490773e-02_wp,&
@@ -367,7 +367,7 @@ subroutine maxerr(y, abermx)
         6.21244732e-02_wp, 5.41994827e-02_wp, 4.68848207e-02_wp, 4.01465202e-02_wp,&
         3.39357642e-02_wp, 2.81954415e-02_wp, 2.28635569e-02_wp, 1.78750916e-02_wp,&
         1.31630892e-02_wp, 8.65933391e-03_wp, 4.29480447e-03_wp]
-    real(wp), parameter :: u2(99) = [ &
+    real(wp), parameter   :: u2(99) = [ &
         7.17416019e-06_wp, 1.70782645e-05_wp, 3.31245126e-05_wp, 6.01588363e-05_wp,&
         1.05339286e-04_wp, 1.79174771e-04_wp, 2.96719122e-04_wp, 4.78862606e-04_wp,&
         7.53598916e-04_wp, 1.15707860e-03_wp, 1.73420412e-03_wp, 2.53849668e-03_wp,&
@@ -393,7 +393,7 @@ subroutine maxerr(y, abermx)
         3.06080023e-02_wp, 1.85165524e-02_wp, 1.09104125e-02_wp, 6.27726960e-03_wp,&
         3.53002680e-03_wp, 1.94049735e-03_wp, 1.04218859e-03_wp, 5.45964314e-04_wp,&
         2.77379128e-04_wp, 1.33343739e-04_wp, 5.32660444e-05_wp]
-    real(wp), parameter :: u3(99) = [ &
+    real(wp), parameter   :: u3(99) = [ &
         1.86765383e-10_wp, 1.96772458e-09_wp, 1.19111389e-08_wp, 5.54964761e-08_wp,&
         2.18340713e-07_wp, 7.55899524e-07_wp, 2.35604385e-06_wp, 6.70801745e-06_wp,&
         1.76224112e-05_wp, 4.30351929e-05_wp, 9.82592148e-05_wp, 2.10736217e-04_wp,&
@@ -419,8 +419,8 @@ subroutine maxerr(y, abermx)
         1.38686441e-02_wp, 5.05765688e-03_wp, 1.71052539e-03_wp, 5.38966324e-04_wp,&
         1.57923694e-04_wp, 4.27352191e-05_wp, 1.05512005e-05_wp, 2.33068621e-06_wp,&
         4.45404604e-07_wp, 6.88336884e-08_wp, 7.23875975e-09_wp]
-    real(wp) :: ae1, ae2, ae3
-    integer :: k
+    real(wp)              :: ae1, ae2, ae3
+    integer               :: k
     abermx = 0.0_wp
     do k = 1, nip
         ae1 = abs(y(1, k) - u1(k))

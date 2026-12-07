@@ -4,11 +4,11 @@ program dlsoibt_ex
 use odepack
 implicit none
 
-integer, parameter :: neq = 41
+integer, parameter  :: neq = 41
 type(lsoibt_solver) :: s
-type(ode_stats) :: st
-real(wp) :: atol, rtol, t, tout, y(neq)
-integer :: i, io, istat
+type(ode_stats)     :: st
+real(wp)            :: atol, rtol, t, tout, y(neq)
+integer             :: i, io, istat
 
 call reference()
 
@@ -49,12 +49,12 @@ contains
 
 subroutine resid(me, t, y, s, r, ires)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    real(wp), intent(out) :: r(:)
-    integer, intent(inout) :: ires
-    real(wp), parameter :: eta = 0.05_wp, delx = 0.05_wp
-    real(wp) :: eodsq
-    integer :: i, n, nm1
+    real(wp), intent(in)             :: t, y(:), s(:)
+    real(wp), intent(out)            :: r(:)
+    integer, intent(inout)           :: ires
+    real(wp), parameter              :: eta = 0.05_wp, delx = 0.05_wp
+    real(wp)                         :: eodsq
+    integer                          :: i, n, nm1
     n = size(y)
     eodsq = eta/delx**2
     r(1) = eodsq*(y(3) - 2.0_wp*y(2) + y(1)) - s(1)
@@ -70,10 +70,10 @@ end subroutine resid
 subroutine addabt(me, t, y, mb, nb, pa, pb, pc)
     !! add the blocks of A
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: mb, nb
-    real(wp), intent(inout) :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
-    integer :: k, n, nm1
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: mb, nb
+    real(wp), intent(inout)          :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
+    integer                          :: k, n, nm1
     n = size(y)
     pa(1, 1, 1) = pa(1, 1, 1) + 1.0_wp
     nm1 = n - 1
@@ -88,12 +88,12 @@ end subroutine addabt
 subroutine jacbt(me, t, y, s, mb, nb, pa, pb, pc)
     !! the blocks of dr/dy
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    integer, intent(in) :: mb, nb
-    real(wp), intent(inout) :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
-    real(wp), parameter :: delx = 0.05_wp, eta = 0.05_wp
-    real(wp) :: eodsq
-    integer :: k, n
+    real(wp), intent(in)             :: t, y(:), s(:)
+    integer, intent(in)              :: mb, nb
+    real(wp), intent(inout)          :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
+    real(wp), parameter              :: delx = 0.05_wp, eta = 0.05_wp
+    real(wp)                         :: eodsq
+    integer                          :: k, n
     n = size(y)
     eodsq = eta/delx**2
     pa(1, 1, 1) = eodsq
@@ -111,7 +111,7 @@ end subroutine jacbt
 
 subroutine reference()
     implicit none
-    integer :: i
+    integer                      :: i
     character(len=:),allocatable :: original(:)
     write(*,'(a)') '>PROCEDURE dlsoibt'
     original = [ CHARACTER(LEN=128) :: &

@@ -33,26 +33,26 @@ use odepack_kinds, only: wp
 use odepack_callbacks, only: ode_f
 implicit none
 private
-public :: wp
+public                      :: wp
 real(wp), parameter, public :: troot = log(2.0_wp)
-public :: fdecay, gdecay, gdecay2, jac_dummy, jac_pk_dummy, jac_kr_dummy, psol_dummy, fdecay_n
-public :: res_count, adda_unit, jac_is_dummy, frob, jac_es_dummy
-integer, public :: nres = 0          !! calls of res_count
-integer, public :: res_fail_at = -1  !! res_count returns IRES = 2 at this call
+public                      :: fdecay, gdecay, gdecay2, jac_dummy, jac_pk_dummy, jac_kr_dummy, psol_dummy, fdecay_n
+public                      :: res_count, adda_unit, jac_is_dummy, frob, jac_es_dummy
+integer, public             :: nres = 0         !! calls of res_count
+integer, public             :: res_fail_at = -1 !! res_count returns IRES = 2 at this call
 contains
 subroutine fdecay(neq, t, y, ydot)
-    integer :: neq(*)
+    integer  :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     ydot(1) = -y(1)
 end subroutine fdecay
 subroutine fdecay_n(neq, t, y, ydot)
-    integer :: neq(*)
+    integer  :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     ydot(1:neq(1)) = -y(1:neq(1))
 end subroutine fdecay_n
 subroutine res_count(neq, t, y, s, r, ires)
     !! r = -y - s (A = I), counting the calls
-    integer :: neq(*), ires
+    integer  :: neq(*), ires
     real(wp) :: t, y(*), s(*), r(*)
     nres = nres + 1
     if (nres == res_fail_at) then
@@ -64,57 +64,57 @@ subroutine res_count(neq, t, y, s, r, ires)
     r(1:neq(1)) = r(1:neq(1)) - s(1:neq(1))
 end subroutine res_count
 subroutine adda_unit(neq, t, y, j, ia, ja, p)
-    integer :: neq(*), j, ia(*), ja(*)
+    integer  :: neq(*), j, ia(*), ja(*)
     real(wp) :: t, y(*), p(*)
     p(j) = p(j) + 1.0_wp
 end subroutine adda_unit
 subroutine jac_is_dummy(neq, t, y, s, j, ia, ja, pdj)
-    integer :: neq(*), j, ia(*), ja(*)
+    integer  :: neq(*), j, ia(*), ja(*)
     real(wp) :: t, y(*), s(*), pdj(*)
 end subroutine jac_is_dummy
 subroutine frob(neq, t, y, ydot)
-    integer :: neq(*)
+    integer  :: neq(*)
     real(wp) :: t, y(*), ydot(*)
     ydot(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
     ydot(3) = 3.0e7_wp*y(2)*y(2)
     ydot(2) = -ydot(1) - ydot(3)
 end subroutine frob
 subroutine jac_es_dummy(neq, t, y, j, ian, jan, pdj)
-    integer :: neq(*), j, ian(*), jan(*)
+    integer  :: neq(*), j, ian(*), jan(*)
     real(wp) :: t, y(*), pdj(*)
     error stop 'jac_es_dummy called'
 end subroutine jac_es_dummy
 subroutine gdecay(neq, t, y, ng, gout)
-    integer :: neq(*), ng
+    integer  :: neq(*), ng
     real(wp) :: t, y(*), gout(*)
     gout(1) = y(1) - 0.5_wp
 end subroutine gdecay
 subroutine gdecay2(neq, t, y, ng, gout)
     !! NG = 1 or 2: roots at y = 0.5 and y = 0.25
-    integer :: neq(*), ng
+    integer  :: neq(*), ng
     real(wp) :: t, y(*), gout(*)
     gout(1) = y(1) - 0.5_wp
     if (ng > 1) gout(2) = y(1) - 0.25_wp
 end subroutine gdecay2
 subroutine jac_dummy(neq, t, y, ml, mu, pd, nrowpd)
-    integer :: neq(*), ml, mu, nrowpd
+    integer  :: neq(*), ml, mu, nrowpd
     real(wp) :: t, y(*), pd(nrowpd, *)
     pd(1, 1) = -1.0_wp
 end subroutine jac_dummy
 subroutine jac_kr_dummy(f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wp_, iwp, ier)
     procedure(ode_f) :: f
-    integer :: neq(*), jok, iwp(*), ier
-    real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wp_(*)
+    integer          :: neq(*), jok, iwp(*), ier
+    real(wp)         :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wp_(*)
     ier = 0
 end subroutine jac_kr_dummy
 subroutine jac_pk_dummy(f, neq, t, y, ysv, rewt, fty, v, hl0, wp_, iwp, ier)
     procedure(ode_f) :: f
-    integer :: neq(*), iwp(*), ier
-    real(wp) :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wp_(*)
+    integer          :: neq(*), iwp(*), ier
+    real(wp)         :: t, y(*), ysv(*), rewt(*), fty(*), v(*), hl0, wp_(*)
     ier = 0
 end subroutine jac_pk_dummy
 subroutine psol_dummy(neq, t, y, fty, wk, hl0, wp_, iwp, b, lr, ier)
-    integer :: neq(*), iwp(*), lr, ier
+    integer  :: neq(*), iwp(*), lr, ier
     real(wp) :: t, y(*), fty(*), wk(*), hl0, wp_(*), b(*)
     ier = 0
 end subroutine psol_dummy
@@ -142,11 +142,11 @@ contains
 
 subroutine integrate(solver, itask, tout, y, t, istate, rwork, iwork, jroot)
     character(len=*), intent(in) :: solver
-    integer, intent(in) :: itask
-    real(wp), intent(inout) :: tout, y(1), t
-    integer, intent(inout) :: istate, iwork(:), jroot(1)
-    real(wp), intent(inout) :: rwork(:)
-    real(wp), parameter :: rtol = 1.0e-10_wp, atol = 1.0e-12_wp
+    integer, intent(in)          :: itask
+    real(wp), intent(inout)      :: tout, y(1), t
+    integer, intent(inout)       :: istate, iwork(:), jroot(1)
+    real(wp), intent(inout)      :: rwork(:)
+    real(wp), parameter          :: rtol = 1.0e-10_wp, atol = 1.0e-12_wp
     select case (solver)
     case ('dlsodar')
         call dlsodar(fdecay, [1], y, t, tout, 1, [rtol], [atol], itask, istate, 0, &
@@ -162,8 +162,8 @@ end subroutine integrate
 subroutine check_dprepi_res_error()
     !! bug 3: RES failing in DPREPI's structure loop (MOSS = 2)
     integer, parameter :: n = 3
-    real(wp) :: y(n), ydoti(n), t, tout, rwork(2000)
-    integer :: iwork(500), istate
+    real(wp)           :: y(n), ydoti(n), t, tout, rwork(2000)
+    integer            :: iwork(500), istate
     y = 1.0_wp; ydoti = -1.0_wp; t = 0.0_wp; tout = 1.0_wp
     istate = 1; rwork = 0.0_wp; iwork = 0
     nres = 0
@@ -178,7 +178,7 @@ end subroutine check_dprepi_res_error
 subroutine check_dlsodes_istate3()
     !! bug 4: after ISTATE = 3, DLSODES must not reuse the saved matrix P
     real(wp) :: y1(3), y2(3)
-    integer :: n1(3), n2(3)
+    integer  :: n1(3), n2(3)
     call run(5000, y1, n1)
     call run(120, y2, n2)
     call expect('dlsodes: ISTATE = 3, the results do not depend on LRW', &
@@ -186,12 +186,12 @@ subroutine check_dlsodes_istate3()
 end subroutine check_dlsodes_istate3
 
 subroutine run(lrw, y, counts)
-    integer, intent(in) :: lrw
+    integer, intent(in)   :: lrw
     real(wp), intent(out) :: y(3)
-    integer, intent(out) :: counts(3)   !! NST, NJE, ISTATE
-    real(wp) :: rwork(lrw), t, tout
-    integer :: iwork(30), istate, iopt, k
-    real(wp), parameter :: touts(5) = [0.4_wp, 4.0_wp, 40.0_wp, 400.0_wp, 4000.0_wp]
+    integer, intent(out)  :: counts(3)  !! NST, NJE, ISTATE
+    real(wp)              :: rwork(lrw), t, tout
+    integer               :: iwork(30), istate, iopt, k
+    real(wp), parameter   :: touts(5) = [0.4_wp, 4.0_wp, 40.0_wp, 400.0_wp, 4000.0_wp]
     rwork = 0.0_wp; iwork = 0; iopt = 0
     y = [1.0_wp, 0.0_wp, 0.0_wp]; t = 0.0_wp; istate = 1
     do k = 1, size(touts)
@@ -208,9 +208,9 @@ end subroutine run
 subroutine check_ng_increase(solver)
     !! bug 5: ISTATE = 3 with NG increased moves YH
     character(len=*), intent(in) :: solver
-    real(wp) :: y(1), t, tout, rwork(200)
-    integer :: iwork(100), istate, jroot(2), ng, k
-    real(wp), parameter :: rtol = 1.0e-10_wp, atol = 1.0e-12_wp
+    real(wp)                     :: y(1), t, tout, rwork(200)
+    integer                      :: iwork(100), istate, jroot(2), ng, k
+    real(wp), parameter          :: rtol = 1.0e-10_wp, atol = 1.0e-12_wp
     y = 1.0_wp; t = 0.0_wp; istate = 1; rwork = 0.0_wp; iwork = 0
     tout = 1.0_wp
     do k = 1, 2
@@ -233,11 +233,11 @@ end subroutine check_ng_increase
 subroutine check_sqrtn(solver)
     !! SQRTN and RSQRTN in double precision (bug 2)
     character(len=*), intent(in) :: solver
-    integer, parameter :: n = 20
-    type(odepack_solver) :: s
-    real(wp) :: y(n), t, tout, rwork(500)
-    integer :: iwork(100), istate, jroot(1)
-    real(wp), parameter :: rtol = 1.0e-6_wp, atol = 1.0e-8_wp
+    integer, parameter           :: n = 20
+    type(odepack_solver)         :: s
+    real(wp)                     :: y(n), t, tout, rwork(500)
+    integer                      :: iwork(100), istate, jroot(1)
+    real(wp), parameter          :: rtol = 1.0e-6_wp, atol = 1.0e-8_wp
     y = 1.0_wp; t = 0.0_wp; tout = 0.1_wp; istate = 1; rwork = 0.0_wp; iwork = 0
     select case (solver)
     case ('dlsodpk')
@@ -255,9 +255,9 @@ end subroutine check_sqrtn
 
 subroutine check(solver)
     character(len=*), intent(in) :: solver
-    real(wp) :: y(1), t, tout, rwork(200)
-    integer :: iwork(100), istate, jroot(1), k, nroot
-    real(wp) :: tfound
+    real(wp)                     :: y(1), t, tout, rwork(200)
+    integer                      :: iwork(100), istate, jroot(1), k, nroot
+    real(wp)                     :: tfound
 
     ! (a) ITASK = 1, with TOUT just before the root: TOUT must be
     !     returned first (ISTATE = 2), and then the root.
@@ -292,7 +292,7 @@ end subroutine check
 
 subroutine expect(what, ok)
     character(len=*), intent(in) :: what
-    logical, intent(in) :: ok
+    logical, intent(in)          :: ok
     if (ok) then
         write (*, '(2A)') 'ok      ', what
     else

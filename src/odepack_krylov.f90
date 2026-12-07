@@ -26,20 +26,20 @@ contains
 !
 recursive subroutine datp(me,Neq,Y,Savf,P,Wght,Hl0,Wk,W)
 
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    integer :: Neq(*)  !! problem size, passed to F and PSOL (NEQ(1) = N).
-    real(wp) :: Y(*)  !! array containing current dependent variable vector.
-    real(wp),intent(in) :: Savf(*)  !! array containing current value of f(t,y).
-    real(wp), intent(in) :: P(*)  !! real array of length N.
-    real(wp), intent(in) :: Wght(*)  !! array of length N containing scale factors.
-                                     !! 1/WGHT(i) are the diagonal elements of the matrix D.
-    real(wp),intent(in) :: Hl0  !! current value of (step size h) * (coefficient l0).
-    real(wp) :: Wk(*)  !! work array of length N.
+    class(odepack_class), intent(inout) :: me      !! the solver state
+    integer                             :: Neq(*)  !! problem size, passed to F and PSOL (NEQ(1) = N).
+    real(wp)                            :: Y(*)    !! array containing current dependent variable vector.
+    real(wp),intent(in)                 :: Savf(*) !! array containing current value of f(t,y).
+    real(wp), intent(in)                :: P(*)    !! real array of length N.
+    real(wp), intent(in)                :: Wght(*) !! array of length N containing scale factors.
+                                                   !! 1/WGHT(i) are the diagonal elements of the matrix D.
+    real(wp),intent(in)    :: Hl0   !! current value of (step size h) * (coefficient l0).
+    real(wp)               :: Wk(*) !! work array of length N.
     real(wp),intent(inout) :: W(*)  !! on return, array of length N containing desired
                                     !! matrix-vector product.
 
     real(wp) :: fac, pnrm, rpnrm
-    integer :: i
+    integer  :: i
 
     pnrm = dvnorm(me%dls1%n,P,Wght)
     rpnrm = 1.0_wp/pnrm
@@ -79,26 +79,26 @@ end subroutine datp
 !! In addition, this routine uses the Common variables TN, N, NFE.
 recursive subroutine datv(me,Neq,Y,Savf,V,Wght,Ftem,Z,Vtem,wpre,Iwp,Hl0,Jpre,Ier,Npsl)
 
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    integer :: Neq(*)  !! problem size, passed to F and PSOL (NEQ(1) = N).
-    real(wp) :: Y(*)  !! array containing current dependent variable vector.
-    real(wp) :: Savf(*)  !! array containing current value of f(t,y).
-    real(wp),intent(in) :: V(*)  !! real array of length N (can be the same array as Z).
-    real(wp),intent(in) :: Wght(*)  !! array of length N containing scale factors. 1/WGHT(i) are the diagonal
-                                    !! elements of the matrix D.
-    real(wp) :: Ftem(*)  !! work array of length N.
-    real(wp),intent(inout) :: Z(*)  !! on return, array of length N containing desired scaled matrix-vector
-                                    !! product.
-    real(wp),intent(inout) :: Vtem(*)  !! work array of length N used to store the unscaled version of V.
-    real(wp),intent(inout) :: wpre(*)  !! real work array used by preconditioner PSOL.
-    integer :: Iwp(*)  !! integer work array used by preconditioner PSOL.
-    real(wp) :: Hl0  !! current value of (step size h) * (coefficient l0).
-    integer, intent(inout) :: Jpre  !! preconditioner type flag.
-    integer, intent(inout) :: Ier  !! on return, error flag from PSOL.
-    integer, intent(inout) :: Npsl  !! on return, the number of calls to PSOL.
+    class(odepack_class), intent(inout) :: me      !! the solver state
+    integer                             :: Neq(*)  !! problem size, passed to F and PSOL (NEQ(1) = N).
+    real(wp)                            :: Y(*)    !! array containing current dependent variable vector.
+    real(wp)                            :: Savf(*) !! array containing current value of f(t,y).
+    real(wp),intent(in)                 :: V(*)    !! real array of length N (can be the same array as Z).
+    real(wp),intent(in)                 :: Wght(*) !! array of length N containing scale factors. 1/WGHT(i) are the diagonal
+                                                   !! elements of the matrix D.
+    real(wp)               :: Ftem(*) !! work array of length N.
+    real(wp),intent(inout) :: Z(*)    !! on return, array of length N containing desired scaled matrix-vector
+                                      !! product.
+    real(wp),intent(inout) :: Vtem(*) !! work array of length N used to store the unscaled version of V.
+    real(wp),intent(inout) :: wpre(*) !! real work array used by preconditioner PSOL.
+    integer                :: Iwp(*)  !! integer work array used by preconditioner PSOL.
+    real(wp)               :: Hl0     !! current value of (step size h) * (coefficient l0).
+    integer, intent(inout) :: Jpre    !! preconditioner type flag.
+    integer, intent(inout) :: Ier     !! on return, error flag from PSOL.
+    integer, intent(inout) :: Npsl    !! on return, the number of calls to PSOL.
 
     real(wp) :: fac, rnorm, tempn
-    integer :: i
+    integer  :: i
 
     !  Set VTEM = D * V.
     do i = 1, me%dls1%n
@@ -186,21 +186,21 @@ recursive subroutine dorthog(Vnew,V,Hes,N,Ll,Ldhes,Kmp,Snormw)
                                         !! the vector V(*,LL).
                                         !! On return, the new vector orthogonal to V(*,i0) to V(*,LL), where \( i_0
                                         !! = \max(1, \mathrm{LL}-\mathrm{KMP}+1) \).
-    integer, intent(in) :: N  !! the order of the matrix A, and the length of VNEW.
-    real(wp), intent(in) :: V(N,*)  !! the N x l array containing the previous LL orthogonal vectors v(*,1) to
-                                    !! v(*,LL).
-    integer,intent(in) :: Ldhes  !! the leading dimension of the HES array.
-    real(wp),intent(inout) :: Hes(Ldhes,*)  !! an LL x LL upper Hessenberg matrix containing, in HES(i,k), k.lt.LL,
-                                            !! scaled inner products of A*V(*,k) and V(*,i).
-                                            !! On return, upper Hessenberg matrix with column LL filled in with scaled
-                                            !! inner products of A*V(*,LL) and V(*,i).
+    integer, intent(in)  :: N      !! the order of the matrix A, and the length of VNEW.
+    real(wp), intent(in) :: V(N,*) !! the N x l array containing the previous LL orthogonal vectors v(*,1) to
+                                   !! v(*,LL).
+    integer,intent(in)     :: Ldhes        !! the leading dimension of the HES array.
+    real(wp),intent(inout) :: Hes(Ldhes,*) !! an LL x LL upper Hessenberg matrix containing, in HES(i,k), k.lt.LL,
+                                           !! scaled inner products of A*V(*,k) and V(*,i).
+                                           !! On return, upper Hessenberg matrix with column LL filled in with scaled
+                                           !! inner products of A*V(*,LL) and V(*,i).
     integer,intent(in) :: Ll  !! the current order of the matrix HES.
-    integer,intent(in) :: Kmp  !! the number of previous vectors the new vector VNEW must be made
-                               !! orthogonal to (KMP .le. MAXL).
+    integer,intent(in) :: Kmp !! the number of previous vectors the new vector VNEW must be made
+                              !! orthogonal to (KMP .le. MAXL).
     real(wp),intent(inout) :: Snormw  !! on return, L-2 norm of VNEW.
 
     real(wp) :: arg, sumdsq, tem, vnrm
-    integer       :: i, i0
+    integer  :: i, i0
 
     !  Get norm of unaltered VNEW for later use. ----------------------------
     vnrm = dnrm2(N,Vnew,1)
@@ -259,22 +259,22 @@ end subroutine dorthog
 !      BLAS called: DAXPY, IDAMAX
 recursive subroutine dhefa(A,Lda,N,Ipvt,Info,Job)
     !
-    integer , intent(in) :: Lda  !! the leading dimension of the array  A .
-    real(wp) , intent(inout) :: A(Lda,*)  !! the matrix to be factored.
-                                          !! On return, an upper triangular matrix and the multipliers which were
-                                          !! used to obtain it.
-                                          !!
-                                          !! The factorization can be written  A = L*U  where L is a product of
-                                          !! permutation and unit lower triangular matrices and U is upper
-                                          !! triangular.
-    integer , intent(in) :: N  !! the order of the matrix  A .
-    integer , intent(inout) :: Ipvt(*)  !! on return, an integer vector of pivot indices.
-    integer , intent(out) :: Info  !! on return,
-                                   !!
-                                   !!         = 0  normal value.
-                                   !!         = k  if  U(k,k) .eq. 0.0 .  This is not an error
-                                   !!              condition for this subroutine, but it does
-                                   !!              indicate that DHESL will divide by zero if called.
+    integer , intent(in)     :: Lda      !! the leading dimension of the array  A .
+    real(wp) , intent(inout) :: A(Lda,*) !! the matrix to be factored.
+                                         !! On return, an upper triangular matrix and the multipliers which were
+                                         !! used to obtain it.
+                                         !!
+                                         !! The factorization can be written  A = L*U  where L is a product of
+                                         !! permutation and unit lower triangular matrices and U is upper
+                                         !! triangular.
+    integer , intent(in)    :: N       !! the order of the matrix  A .
+    integer , intent(inout) :: Ipvt(*) !! on return, an integer vector of pivot indices.
+    integer , intent(out)   :: Info    !! on return,
+                                       !!
+                                       !!         = 0  normal value.
+                                       !!         = k  if  U(k,k) .eq. 0.0 .  This is not an error
+                                       !!              condition for this subroutine, but it does
+                                       !!              indicate that DHESL will divide by zero if called.
     integer , intent(in) :: Job  !! the kind of factorization:
                                  !!
                                  !!     1    means that a fresh factorization of the
@@ -283,7 +283,7 @@ recursive subroutine dhefa(A,Lda,N,Ipvt,Info,Job)
                                  !!                will be updated by the addition of a row
                                  !!                and a column.
     !
-    integer :: j , k , km1 , kp1 , l , nm1
+    integer  :: j , k , km1 , kp1 , l , nm1
     real(wp) :: t
     !
     if ( Job>1 ) then
@@ -421,14 +421,14 @@ end subroutine dhefa
 !    BLAS called: DAXPY
 recursive subroutine dhesl(A,Lda,N,Ipvt,B)
     !
-    integer,intent(in) :: Lda  !! the leading dimension of the array  A .
-    real(wp), intent(in) :: A(Lda,*)  !! the output from DHEFA.
-    integer,intent(in) :: N  !! the order of the matrix  A .
-    integer,intent(in) :: Ipvt(*)  !! the pivot vector from DHEFA.
-    real(wp),intent(inout) :: B(*)  !! the right hand side vector.
-                                    !! On return, the solution vector  x .
+    integer,intent(in)     :: Lda      !! the leading dimension of the array  A .
+    real(wp), intent(in)   :: A(Lda,*) !! the output from DHEFA.
+    integer,intent(in)     :: N        !! the order of the matrix  A .
+    integer,intent(in)     :: Ipvt(*)  !! the pivot vector from DHEFA.
+    real(wp),intent(inout) :: B(*)     !! the right hand side vector.
+                                       !! On return, the solution vector  x .
     !
-    integer :: k , kb , l , nm1
+    integer  :: k , kb , l , nm1
     real(wp) :: t
     !
     !
@@ -476,14 +476,14 @@ end subroutine dhesl
 !    Written 1/13/86.  This version dated 6/20/01.
 recursive subroutine dheqr(A,Lda,N,Q,Info,Ijob)
     !
-    integer,intent(in) :: Lda  !! the leading dimension of the array  A .
-    real(wp),intent(inout) :: A(Lda,*)  !! the matrix to be decomposed.
-                                        !! On return, the upper triangular matrix R. The factorization can be
-                                        !! written Q*A = R, where Q is a product of Givens rotations and R is upper
-                                        !! triangular.
-    integer,intent(in) :: N  !! A is an (N+1) by N Hessenberg matrix.
-    real(wp),intent(inout) :: Q(*)  !! on return, the factors c and s of each Givens rotation used in
-                                    !! decomposing A.
+    integer,intent(in)     :: Lda      !! the leading dimension of the array  A .
+    real(wp),intent(inout) :: A(Lda,*) !! the matrix to be decomposed.
+                                       !! On return, the upper triangular matrix R. The factorization can be
+                                       !! written Q*A = R, where Q is a product of Givens rotations and R is upper
+                                       !! triangular.
+    integer,intent(in)     :: N    !! A is an (N+1) by N Hessenberg matrix.
+    real(wp),intent(inout) :: Q(*) !! on return, the factors c and s of each Givens rotation used in
+                                   !! decomposing A.
     integer,intent(out) :: Info  !! on return,
                                  !!
                                  !!         = 0  normal value.
@@ -500,7 +500,7 @@ recursive subroutine dheqr(A,Lda,N,Q,Info,Ijob)
                                 !!             and a column.
     !
     real(wp) :: c , s , t , t1 , t2
-    integer :: i , iq , j , k , km1 , kp1 , nm1
+    integer  :: i , iq , j , k , km1 , kp1 , nm1
     !
     if ( Ijob>1 ) then
         !
@@ -617,17 +617,17 @@ end subroutine dheqr
 
 recursive subroutine dhels(A,Lda,N,Q,B)
     !
-    integer,intent(in) :: Lda  !! the leading dimension of the array  A .
-    real(wp), intent(in) :: A(Lda,*)  !! the output from DHEQR which contains the upper triangular factor R in
-                                      !! the QR decomposition of A.
-    integer,intent(in) :: N  !! A is originally an (N+1) by N matrix.
-    real(wp),intent(in) :: Q(*)  !! the coefficients of the N givens rotations used in the QR factorization
-                                 !! of A.
+    integer,intent(in)   :: Lda      !! the leading dimension of the array  A .
+    real(wp), intent(in) :: A(Lda,*) !! the output from DHEQR which contains the upper triangular factor R in
+                                     !! the QR decomposition of A.
+    integer,intent(in)  :: N    !! A is originally an (N+1) by N matrix.
+    real(wp),intent(in) :: Q(*) !! the coefficients of the N givens rotations used in the QR factorization
+                                !! of A.
     real(wp),intent(inout) :: B(*)  !! the right hand side vector.
                                     !! On return, the solution vector  x .
     !
     real(wp) :: c , s , t , t1 , t2
-    integer :: iq , k , kb , kp1
+    integer  :: iq , k , kb , kp1
     !
     !         Minimize (b-A*x, b-A*x)
     !         First form Q*b.
@@ -661,31 +661,31 @@ end subroutine dhels
 !!
 recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mnewt,Npsl,X,V,Hes,Ipvt,Liom,wpre,Iwp,Wk,Iflag)
     !
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    integer , dimension(*) :: Neq  !! problem size, passed to F and PSOL (NEQ(1) = N).
-    real(wp) :: Tn  !! current value of t.
-    real(wp) , dimension(*) :: Y  !! array containing current dependent variable vector.
-    real(wp) , dimension(*) :: Savf  !! array containing current value of f(t,y).
-    real(wp) , intent(inout) , dimension(*) :: B  !! the right hand side of the system A*x = b. B is also used as work space
-                                                  !! when computing the final approximation. (B is the same as V(*,MAXL+1) in
-                                                  !! the call to DSPIOM.)
+    class(odepack_class), intent(inout)     :: me   !! the solver state
+    integer , dimension(*)                  :: Neq  !! problem size, passed to F and PSOL (NEQ(1) = N).
+    real(wp)                                :: Tn   !! current value of t.
+    real(wp) , dimension(*)                 :: Y    !! array containing current dependent variable vector.
+    real(wp) , dimension(*)                 :: Savf !! array containing current value of f(t,y).
+    real(wp) , intent(inout) , dimension(*) :: B    !! the right hand side of the system A*x = b. B is also used as work space
+                                                    !! when computing the final approximation. (B is the same as V(*,MAXL+1) in
+                                                    !! the call to DSPIOM.)
     real(wp) , dimension(*), intent(in) :: Wght  !! array of length N containing scale factors. 1/WGHT(i) are the diagonal
                                                  !! elements of the diagonal scaling matrix D.
     integer, intent(in) :: N  !! the order of the matrix A, and the lengths of the vectors Y, SAVF, B,
                               !! WGHT, and X.
-    integer, intent(in) :: Maxl  !! the maximum allowable order of the matrix HES.
+    integer, intent(in) :: Maxl !! the maximum allowable order of the matrix HES.
     integer, intent(in) :: Kmp  !! the number of previous vectors the new vector VNEW must be made
                                 !! orthogonal to.  KMP .le. MAXL.
-    real(wp) , intent(inout) :: Delta  !! tolerance on residuals b - A*x in weighted RMS-norm.
-    real(wp) :: Hl0  !! current value of (step size h) * (coefficient l0).
-    integer, intent(inout) :: Jpre  !! preconditioner type flag.
-    integer , intent(in) :: Mnewt  !! Newton iteration counter (.ge. 0).
+    real(wp) , intent(inout) :: Delta !! tolerance on residuals b - A*x in weighted RMS-norm.
+    real(wp)                 :: Hl0   !! current value of (step size h) * (coefficient l0).
+    integer, intent(inout)   :: Jpre  !! preconditioner type flag.
+    integer , intent(in)     :: Mnewt !! Newton iteration counter (.ge. 0).
     !
-    real(wp) :: bnrm , bnrm0 , prod , rho , snormw , tem
+    real(wp)                                        :: bnrm , bnrm0 , prod , rho , snormw , tem
     real(wp) , intent(inout) , dimension(Maxl,Maxl) :: Hes  !! on return, the LU factorization of the LIOM by LIOM upper Hessenberg
                                                             !! matrix whose entries are the scaled inner products of A*V(*,k) and
                                                             !! V(*,i).
-    integer :: i , ier , info , j , k , ll , lm1
+    integer               :: i , ier , info , j , k , ll , lm1
     integer , intent(out) :: Iflag  !! on return, integer error flag:
                                     !!
                                     !!      0 means convergence in LIOM iterations, LIOM.le.MAXL.
@@ -699,16 +699,16 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
                                     !!     -1 means there was a nonrecoverable error in PSOL.
     integer , intent(out) :: Liom   !! on return, the number of iterations performed, and current order of the
                                     !! upper Hessenberg matrix HES.
-    integer , intent(out) :: Npsl   !! on return, the number of calls to PSOL.
-    integer , dimension(*) :: Iwp  !! integer work array used by preconditioner PSOL.
-    integer , dimension(*), intent(inout) :: Ipvt  !! on return, an integer array containg pivoting information. It is loaded
-                                                   !! in DHEFA and used in DHESL.
+    integer , intent(out)                 :: Npsl !! on return, the number of calls to PSOL.
+    integer , dimension(*)                :: Iwp  !! integer work array used by preconditioner PSOL.
+    integer , dimension(*), intent(inout) :: Ipvt !! on return, an integer array containg pivoting information. It is loaded
+                                                  !! in DHEFA and used in DHESL.
     real(wp) , dimension(N,*) :: V  !! on return, the N by (LIOM+1) array containing the LIOM orthogonal
                                     !! vectors V(*,1) to V(*,LIOM).
-    real(wp) , dimension(*) :: Wk    !! real work array of length N used by DATV and PSOL.
-    real(wp) , dimension(*) :: wpre  !! real work array used by preconditioner PSOL.
-    real(wp) , dimension(*) :: X     !! on return, the final computed approximation to the solution of the
-                                     !! system A*x = b.
+    real(wp) , dimension(*) :: Wk   !! real work array of length N used by DATV and PSOL.
+    real(wp) , dimension(*) :: wpre !! real work array used by preconditioner PSOL.
+    real(wp) , dimension(*) :: X    !! on return, the final computed approximation to the solution of the
+                                    !! system A*x = b.
        !
     Iflag = 0
     Liom = 0
@@ -875,27 +875,27 @@ end subroutine dspiom
 recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0,Jpre,Mnewt,Npsl,X,V,Hes,Q,Lgmr,wpre,Iwp, &
                              Wk,Dl,Iflag)
     !
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    integer :: Neq(*)  !! problem size, passed to F and PSOL (NEQ(1) = N).
-    real(wp) :: Tn  !! current value of t.
-    real(wp) :: Y(*)  !! array containing current dependent variable vector.
-    real(wp) :: Savf(*)  !! array containing current value of f(t,y).
-    real(wp),intent(inout) :: B(*)  !! the right hand side of the system A*x = b.
-                                    !!
-                                    !! B is also used as work space when computing the final approximation. (B
-                                    !! is the same as V(*,MAXL+1) in the call to DSPIGMR.)
+    class(odepack_class), intent(inout) :: me      !! the solver state
+    integer                             :: Neq(*)  !! problem size, passed to F and PSOL (NEQ(1) = N).
+    real(wp)                            :: Tn      !! current value of t.
+    real(wp)                            :: Y(*)    !! array containing current dependent variable vector.
+    real(wp)                            :: Savf(*) !! array containing current value of f(t,y).
+    real(wp),intent(inout)              :: B(*)    !! the right hand side of the system A*x = b.
+                                                   !!
+                                                   !! B is also used as work space when computing the final approximation. (B
+                                                   !! is the same as V(*,MAXL+1) in the call to DSPIGMR.)
     real(wp), intent(in) :: Wght(*)  !! the vector of length N containing the nonzero elements of the diagonal
                                      !! scaling matrix.
-    integer, intent(in) :: N  !! the order of the matrix A, and the lengths of the vectors WGHT, B and X.
-    integer,intent(in) :: Maxl  !! the maximum allowable order of the matrix HES.
-    integer, intent(in) :: Maxlp1  !! MAXL + 1, used for dynamic dimensioning of HES.
-    integer, intent(in) :: Kmp  !! the number of previous vectors the new vector VNEW must be made
-                                !! orthogonal to.  KMP .le. MAXL.
-    real(wp),intent(inout) :: Delta  !! tolerance on residuals b - A*x in weighted RMS-norm.
-    real(wp) :: Hl0  !! current value of (step size h) * (coefficient l0).
+    integer, intent(in) :: N      !! the order of the matrix A, and the lengths of the vectors WGHT, B and X.
+    integer,intent(in)  :: Maxl   !! the maximum allowable order of the matrix HES.
+    integer, intent(in) :: Maxlp1 !! MAXL + 1, used for dynamic dimensioning of HES.
+    integer, intent(in) :: Kmp    !! the number of previous vectors the new vector VNEW must be made
+                                  !! orthogonal to.  KMP .le. MAXL.
+    real(wp),intent(inout) :: Delta !! tolerance on residuals b - A*x in weighted RMS-norm.
+    real(wp)               :: Hl0   !! current value of (step size h) * (coefficient l0).
     integer, intent(inout) :: Jpre  !! preconditioner type flag.
-    integer,intent(in) :: Mnewt  !! Newton iteration counter (.ge. 0).
-    integer,intent(out) :: Npsl  !! on return, the number of calls to PSOL.
+    integer,intent(in)     :: Mnewt !! Newton iteration counter (.ge. 0).
+    integer,intent(out)    :: Npsl  !! on return, the number of calls to PSOL.
     real(wp),intent(inout) :: X(*)  !! on return, the final computed approximation to the solution of the
                                     !! system A*x = b.
     real(wp),intent(inout) :: V(N,*)  !! on return, the N by (LGMR+1) array containing the LGMR orthogonal
@@ -908,12 +908,12 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
                                     !! DHEQR and used in DHELS.
     integer,intent(out) :: Lgmr  !! on return, the number of iterations performed and the current order of
                                  !! the upper Hessenberg matrix HES.
-    real(wp),intent(inout) :: wpre(*)  !! real work array used by preconditioner PSOL.
-    integer :: Iwp(*)  !! integer work array used by preconditioner PSOL.
-    real(wp),intent(inout) :: Wk(*)  !! real work array used by routine DATV and PSOL.
-    real(wp),intent(inout) :: Dl(*)  !! real work array used for calculation of the residual norm RHO when the
-                                     !! method is incomplete (KMP .lt. MAXL). Not needed or referenced in
-                                     !! complete case (KMP = MAXL).
+    real(wp),intent(inout) :: wpre(*) !! real work array used by preconditioner PSOL.
+    integer                :: Iwp(*)  !! integer work array used by preconditioner PSOL.
+    real(wp),intent(inout) :: Wk(*)   !! real work array used by routine DATV and PSOL.
+    real(wp),intent(inout) :: Dl(*)   !! real work array used for calculation of the residual norm RHO when the
+                                      !! method is incomplete (KMP .lt. MAXL). Not needed or referenced in
+                                      !! complete case (KMP = MAXL).
     integer,intent(out) :: Iflag  !! on return, integer error flag:
                                   !!
                                   !! value | description
@@ -925,7 +925,7 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
                                   !! -1 | means there was a nonrecoverable error in PSOL.
     !
     real(wp) :: bnrm , bnrm0 , c , dlnrm , prod , rho , s , snormw , tem
-    integer :: i , i2 , ier , info , ip1 , j , k , ll , llp1
+    integer  :: i , i2 , ier , info , ip1 , j , k , ll , llp1
     !
     Iflag = 0
     Lgmr = 0
@@ -1116,49 +1116,49 @@ end subroutine dspigmr
 !!
 recursive subroutine dpcg(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,Npsl,X,P,W,Z,Lpcg,wpre,Iwp,Wk,Iflag)
     !
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    integer :: Neq(*)  !! problem size, passed to F and PSOL (NEQ(1) = N).
-    real(wp) :: Tn  !! current value of t.
-    real(wp) :: Y(*)  !! array containing current dependent variable vector.
-    real(wp) :: Savf(*)  !! array containing current value of f(t,y).
-    real(wp), intent(inout) :: R(*)  !! the right hand side of the system A*x = b.
-    real(wp), intent(in) :: Wght(*)  !! array of length N containing scale factors. 1/WGHT(i) are the diagonal
-                                     !! elements of the diagonal scaling matrix D.
+    class(odepack_class), intent(inout) :: me      !! the solver state
+    integer                             :: Neq(*)  !! problem size, passed to F and PSOL (NEQ(1) = N).
+    real(wp)                            :: Tn      !! current value of t.
+    real(wp)                            :: Y(*)    !! array containing current dependent variable vector.
+    real(wp)                            :: Savf(*) !! array containing current value of f(t,y).
+    real(wp), intent(inout)             :: R(*)    !! the right hand side of the system A*x = b.
+    real(wp), intent(in)                :: Wght(*) !! array of length N containing scale factors. 1/WGHT(i) are the diagonal
+                                                   !! elements of the diagonal scaling matrix D.
     integer, intent(in) :: N  !! the order of the matrix A, and the lengths of the vectors Y, SAVF, R,
                               !! WGHT, P, W, Z, WK, and X.
-    integer,intent(in) :: Maxl  !! the maximum allowable number of iterates.
-    real(wp),intent(in) :: Delta  !! tolerance on residuals b - A*x in weighted RMS-norm.
-    real(wp) :: Hl0  !! current value of (step size h) * (coefficient l0).
-    integer,intent(in) :: Jpre  !! preconditioner type flag.
-    integer,intent(in) :: Mnewt  !! Newton iteration counter (.ge. 0).
-    integer,intent(out) :: Npsl  !! on return, the number of calls to PSOL.
+    integer,intent(in)     :: Maxl  !! the maximum allowable number of iterates.
+    real(wp),intent(in)    :: Delta !! tolerance on residuals b - A*x in weighted RMS-norm.
+    real(wp)               :: Hl0   !! current value of (step size h) * (coefficient l0).
+    integer,intent(in)     :: Jpre  !! preconditioner type flag.
+    integer,intent(in)     :: Mnewt !! Newton iteration counter (.ge. 0).
+    integer,intent(out)    :: Npsl  !! on return, the number of calls to PSOL.
     real(wp),intent(inout) :: X(*)  !! on return, the final computed approximation to the solution of the
                                     !! system A*x = b.
-    real(wp),intent(inout) :: P(*)  !! work array of length N: the search direction
-    real(wp),intent(inout) :: W(*)  !! work array of length N: A times the search direction (from DATP)
-    real(wp),intent(inout) :: Z(*)  !! work array of length N: the preconditioned residual (from PSOL)
-    integer,intent(out) :: Lpcg  !! on return, the number of iterations performed, and current order of the
-                                 !! upper Hessenberg matrix HES.
-    real(wp),intent(inout) :: wpre(*)  !! real work array used by preconditioner PSOL.
-    integer :: Iwp(*)  !! integer work array used by preconditioner PSOL.
-    real(wp),intent(inout) :: Wk(*)  !! real work array used by routine DATP.
-    integer,intent(out) :: Iflag  !! on return, integer error flag:
-                                  !!
-                                  !!      0 means convergence in LPCG iterations, LPCG .le. MAXL.
-                                  !!      1 means the convergence test did not pass in MAXL
-                                  !!        iterations, but the residual norm is .lt. 1,
-                                  !!        or .lt. norm(b) if MNEWT = 0, and so X is computed.
-                                  !!      2 means the convergence test did not pass in MAXL
-                                  !!        iterations, residual .gt. 1, and X is undefined.
-                                  !!      3 means there was a recoverable error in PSOL
-                                  !!        caused by the preconditioner being out of date.
-                                  !!      4 means there was a zero denominator in the algorithm.
-                                  !!        The system matrix or preconditioner matrix is not
-                                  !!        sufficiently close to being symmetric pos. definite.
-                                  !!     -1 means there was a nonrecoverable error in PSOL.
+    real(wp),intent(inout) :: P(*) !! work array of length N: the search direction
+    real(wp),intent(inout) :: W(*) !! work array of length N: A times the search direction (from DATP)
+    real(wp),intent(inout) :: Z(*) !! work array of length N: the preconditioned residual (from PSOL)
+    integer,intent(out)    :: Lpcg !! on return, the number of iterations performed, and current order of the
+                                   !! upper Hessenberg matrix HES.
+    real(wp),intent(inout) :: wpre(*) !! real work array used by preconditioner PSOL.
+    integer                :: Iwp(*)  !! integer work array used by preconditioner PSOL.
+    real(wp),intent(inout) :: Wk(*)   !! real work array used by routine DATP.
+    integer,intent(out)    :: Iflag   !! on return, integer error flag:
+                                      !!
+                                      !!      0 means convergence in LPCG iterations, LPCG .le. MAXL.
+                                      !!      1 means the convergence test did not pass in MAXL
+                                      !!        iterations, but the residual norm is .lt. 1,
+                                      !!        or .lt. norm(b) if MNEWT = 0, and so X is computed.
+                                      !!      2 means the convergence test did not pass in MAXL
+                                      !!        iterations, residual .gt. 1, and X is undefined.
+                                      !!      3 means there was a recoverable error in PSOL
+                                      !!        caused by the preconditioner being out of date.
+                                      !!      4 means there was a zero denominator in the algorithm.
+                                      !!        The system matrix or preconditioner matrix is not
+                                      !!        sufficiently close to being symmetric pos. definite.
+                                      !!     -1 means there was a nonrecoverable error in PSOL.
     !
     real(wp) :: alpha , beta , bnrm , ptw , rnrm , ztr , ztr0
-    integer :: i , ier
+    integer  :: i , ier
        !
     Iflag = 0
     Npsl = 0
@@ -1248,24 +1248,24 @@ end subroutine dpcg
 !!
 recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,Npsl,X,P,W,Z,Lpcg,wpre,Iwp,Wk,Iflag)
     !
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    integer , dimension(*) :: Neq  !! problem size, passed to F and PSOL (NEQ(1) = N).
-    real(wp) :: Tn  !! current value of t.
-    real(wp) , dimension(*) :: Y  !! array containing current dependent variable vector.
-    real(wp) , dimension(*) :: Savf  !! array containing current value of f(t,y).
-    real(wp) , dimension(*), intent(inout) :: R  !! the right hand side of the system A*x = b.
-    real(wp) , dimension(*), intent(in) :: Wght  !! array of length N containing scale factors. 1/WGHT(i) are the diagonal
-                                                 !! elements of the diagonal scaling matrix D.
+    class(odepack_class), intent(inout)    :: me   !! the solver state
+    integer , dimension(*)                 :: Neq  !! problem size, passed to F and PSOL (NEQ(1) = N).
+    real(wp)                               :: Tn   !! current value of t.
+    real(wp) , dimension(*)                :: Y    !! array containing current dependent variable vector.
+    real(wp) , dimension(*)                :: Savf !! array containing current value of f(t,y).
+    real(wp) , dimension(*), intent(inout) :: R    !! the right hand side of the system A*x = b.
+    real(wp) , dimension(*), intent(in)    :: Wght !! array of length N containing scale factors. 1/WGHT(i) are the diagonal
+                                                   !! elements of the diagonal scaling matrix D.
     integer, intent(in) :: N  !! the order of the matrix A, and the lengths of the vectors Y, SAVF, R,
                               !! WGHT, P, W, Z, WK, and X.
-    integer , intent(in) :: Maxl  !! the maximum allowable number of iterates.
-    real(wp) , intent(in) :: Delta  !! tolerance on residuals b - A*x in weighted RMS-norm.
-    real(wp) :: Hl0  !! current value of (step size h) * (coefficient l0).
-    integer , intent(in) :: Jpre  !! preconditioner type flag.
-    integer , intent(in) :: Mnewt  !! Newton iteration counter (.ge. 0).
+    integer , intent(in)  :: Maxl  !! the maximum allowable number of iterates.
+    real(wp) , intent(in) :: Delta !! tolerance on residuals b - A*x in weighted RMS-norm.
+    real(wp)              :: Hl0   !! current value of (step size h) * (coefficient l0).
+    integer , intent(in)  :: Jpre  !! preconditioner type flag.
+    integer , intent(in)  :: Mnewt !! Newton iteration counter (.ge. 0).
     !
-    real(wp) :: alpha , beta , bnrm , ptw , rnrm , ztr , ztr0
-    integer :: i , ier
+    real(wp)              :: alpha , beta , bnrm , ptw , rnrm , ztr , ztr0
+    integer               :: i , ier
     integer , intent(out) :: Iflag  !! on return, integer error flag:
                                     !!
                                     !!      0 means convergence in LPCG iterations, LPCG .le. MAXL.
@@ -1282,14 +1282,14 @@ recursive subroutine dpcgs(me,Neq,Tn,Y,Savf,R,Wght,N,Maxl,Delta,Hl0,Jpre,Mnewt,N
                                     !!     -1 means there was a nonrecoverable error in PSOL.
     integer , intent(out) :: Lpcg   !! on return, the number of iterations performed, and current order of the
                                     !! upper Hessenberg matrix HES.
-    integer , intent(out) :: Npsl   !! on return, the number of calls to PSOL.
-    integer , dimension(*) :: Iwp  !! integer work array used by preconditioner PSOL.
-    real(wp) , intent(inout) , dimension(*) :: P     !! work array of length N: the search direction
-    real(wp) , intent(inout) , dimension(*) :: W     !! work array of length N: A times the search direction (from DATP)
-    real(wp) , intent(inout) , dimension(*) :: Wk    !! real work array used by routine DATP.
-    real(wp) , intent(inout) , dimension(*) :: wpre  !! real work array used by preconditioner PSOL.
-    real(wp) , intent(inout) , dimension(*) :: X     !! on return, the final computed approximation to the solution of the
-                                                     !! system A*x = b.
+    integer , intent(out)                   :: Npsl !! on return, the number of calls to PSOL.
+    integer , dimension(*)                  :: Iwp  !! integer work array used by preconditioner PSOL.
+    real(wp) , intent(inout) , dimension(*) :: P    !! work array of length N: the search direction
+    real(wp) , intent(inout) , dimension(*) :: W    !! work array of length N: A times the search direction (from DATP)
+    real(wp) , intent(inout) , dimension(*) :: Wk   !! real work array used by routine DATP.
+    real(wp) , intent(inout) , dimension(*) :: wpre !! real work array used by preconditioner PSOL.
+    real(wp) , intent(inout) , dimension(*) :: X    !! on return, the final computed approximation to the solution of the
+                                                    !! system A*x = b.
     real(wp) , intent(inout) , dimension(*) :: Z     !! work array of length N: the preconditioned residual (from PSOL)
     !
        !
@@ -1390,32 +1390,32 @@ end subroutine dpcgs
 recursive subroutine dusol(me,Neq,Tn,Y,Savf,B,Wght,N,Delta,Hl0,Mnewt,Npsl,X,wpre,Iwp,Wk,Iflag)
     class(odepack_class), intent(inout) :: me   !! the solver state
     !
-    integer , dimension(*) :: Neq  !! problem size, passed to F and PSOL (NEQ(1) = N).
-    real(wp) :: Tn  !! current value of t.
-    real(wp) , dimension(*) :: Y  !! array containing current dependent variable vector.
-    real(wp) , dimension(*) :: Savf  !! array containing current value of f(t,y).
-    real(wp) , dimension(*) :: B  !! the right hand side of the system A*x = b.
-    real(wp) , dimension(*), intent(in) :: Wght  !! the vector of length N containing the nonzero elements of the diagonal
-                                                 !! scaling matrix.
-    integer, intent(in) :: N  !! the order of the matrix A, and the lengths of the vectors WGHT, B and X.
-    real(wp) , intent(in) :: Delta  !! tolerance on residuals b - A*x in weighted RMS-norm.
-    real(wp) :: Hl0  !! current value of (step size h) * (coefficient l0).
-    integer , intent(in) :: Mnewt  !! Newton iteration counter (.ge. 0).
+    integer , dimension(*)              :: Neq  !! problem size, passed to F and PSOL (NEQ(1) = N).
+    real(wp)                            :: Tn   !! current value of t.
+    real(wp) , dimension(*)             :: Y    !! array containing current dependent variable vector.
+    real(wp) , dimension(*)             :: Savf !! array containing current value of f(t,y).
+    real(wp) , dimension(*)             :: B    !! the right hand side of the system A*x = b.
+    real(wp) , dimension(*), intent(in) :: Wght !! the vector of length N containing the nonzero elements of the diagonal
+                                                !! scaling matrix.
+    integer, intent(in)   :: N     !! the order of the matrix A, and the lengths of the vectors WGHT, B and X.
+    real(wp) , intent(in) :: Delta !! tolerance on residuals b - A*x in weighted RMS-norm.
+    real(wp)              :: Hl0   !! current value of (step size h) * (coefficient l0).
+    integer , intent(in)  :: Mnewt !! Newton iteration counter (.ge. 0).
     !
-    real(wp) :: bnrm
-    integer :: i , ier
+    real(wp)              :: bnrm
+    integer               :: i , ier
     integer , intent(out) :: Iflag  !! on return, integer error flag:
                                     !!
                                     !!      0 means no trouble occurred.
                                     !!      3 means there was a recoverable error in PSOL
                                     !!        caused by the preconditioner being out of date.
                                     !!     -1 means there was a nonrecoverable error in PSOL.
-    integer , intent(out) :: Npsl   !! on return, the number of calls to PSOL.
-    integer , dimension(*) :: Iwp  !! integer work array used by preconditioner PSOL.
-    real(wp) , dimension(*) :: Wk    !! real work array used by PSOL.
-    real(wp) , dimension(*) :: wpre  !! real work array used by preconditioner PSOL.
-    real(wp) , dimension(*), intent(inout) :: X  !! on return, the final computed approximation to the solution of the
-                                                 !! system A*x = b.
+    integer , intent(out)                  :: Npsl !! on return, the number of calls to PSOL.
+    integer , dimension(*)                 :: Iwp  !! integer work array used by preconditioner PSOL.
+    real(wp) , dimension(*)                :: Wk   !! real work array used by PSOL.
+    real(wp) , dimension(*)                :: wpre !! real work array used by preconditioner PSOL.
+    real(wp) , dimension(*), intent(inout) :: X    !! on return, the final computed approximation to the solution of the
+                                                   !! system A*x = b.
        !
     Iflag = 0
     Npsl = 0

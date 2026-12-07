@@ -1200,16 +1200,16 @@ contains
 !
 recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Jt,Ng,Jroot)
     !
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp), dimension(*) :: Y   !! on input (ISTATE = 1), the initial values of y(t) at t = T, of length
-                                  !! NEQ(1); on output, the values at the new T
+    class(odepack_class), intent(inout) :: me !! the solver state
+    real(wp), dimension(*)              :: Y  !! on input (ISTATE = 1), the initial values of y(t) at t = T, of length
+                                              !! NEQ(1); on output, the values at the new T
     real(wp), dimension(*), intent(in) :: Atol   !! the absolute tolerance (an array of length NEQ if ITOL = 2 or 4)
     real(wp), dimension(*), intent(in) :: Rtol   !! the relative tolerance (an array of length NEQ if ITOL = 3 or 4)
-    integer, intent(in) :: Iopt   !! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)
-    integer, intent(inout) :: Istate   !! on input, 1 for the first call of a problem, 2 for a subsequent call,
-                                       !! 3 for a subsequent call with changed inputs; on output, 2 on success,
-                                       !! 3 if a root of g was found (see JROOT), 1 if nothing was done
-                                       !! (TOUT = T), or negative on an error (see Part 1 of the description above)
+    integer, intent(in)                :: Iopt   !! 0 if no optional inputs are used, 1 if they are (in RWORK and IWORK)
+    integer, intent(inout)             :: Istate !! on input, 1 for the first call of a problem, 2 for a subsequent call,
+                                                 !! 3 for a subsequent call with changed inputs; on output, 2 on success,
+                                                 !! 3 if a root of g was found (see JROOT), 1 if nothing was done
+                                                 !! (TOUT = T), or negative on an error (see Part 1 of the description above)
     integer, intent(in) :: Itask   !! the task: 1 for normal computation of output values of y at
                                    !! t = TOUT; 2 to 5 for the other options (see Part 1 of the description above)
     integer, intent(in) :: Itol   !! the type of error control, 1 to 4: RTOL and ATOL scalars (1), ATOL
@@ -1217,12 +1217,12 @@ recursive subroutine dlsodar(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
     integer, intent(in) :: Jt   !! the Jacobian type: a user-supplied (1) or internally generated (2)
                                 !! full Jacobian, or a user-supplied (4) or internally generated (5)
                                 !! banded one
-    integer, intent(in) :: Liw   !! the declared length of IWORK
-    integer, intent(in) :: Lrw   !! the declared length of RWORK
-    integer, intent(in) :: Ng   !! the number of constraint functions g(i) (0 if there are none)
-    integer, intent(inout), dimension(Liw) :: Iwork   !! the integer work array, with the optional inputs (such as ML and MU)
-                                                      !! and outputs; its minimum length is given in Part 1 of the
-                                                      !! description above
+    integer, intent(in)                    :: Liw   !! the declared length of IWORK
+    integer, intent(in)                    :: Lrw   !! the declared length of RWORK
+    integer, intent(in)                    :: Ng    !! the number of constraint functions g(i) (0 if there are none)
+    integer, intent(inout), dimension(Liw) :: Iwork !! the integer work array, with the optional inputs (such as ML and MU)
+                                                    !! and outputs; its minimum length is given in Part 1 of the
+                                                    !! description above
     integer, dimension(Ng), intent(inout) :: Jroot   !! on a return with ISTATE = 3, JROOT(i) = 1 if g(i) has a root at T,
                                                      !! or 0 otherwise
     integer, dimension(*) :: Neq   !! the number of first-order ODEs, in NEQ(1); NEQ(2),... may hold

@@ -90,20 +90,20 @@ implicit none
 real(wp) :: aa, ee, gg, bb, dprey, dpred, alph
 real(wp) :: ax, ay, dx, dy
 real(wp) :: acoef(20, 20), bcoef(20), cox(20), coy(20), diff(20)
-integer :: ns, mx, my, mxns
+integer  :: ns, mx, my, mxns
 ! the preconditioner parameters
-real(wp) :: uround, srur
-integer :: mp, mq, mpsq, itmax
-integer :: meshx, meshy, ngx, ngy, ngrp, mxmp
-integer :: jgx(21), jgy(21), jigx(50), jigy(50), jxr(20), jyr(20)
+real(wp)              :: uround, srur
+integer               :: mp, mq, mpsq, itmax
+integer               :: meshx, meshy, ngx, ngy, ngrp, mxmp
+integer               :: jgx(21), jgy(21), jigx(50), jigy(50), jxr(20), jyr(20)
 real(wp), allocatable :: rates(:)   ! the interaction rates, from the last call of fweb
 
-type(lsodpk_solver) :: s
-type(ode_stats) :: st
-real(wp) :: atol, avdim, rcfl, rcfn, rtol, t, tout
+type(lsodpk_solver)   :: s
+type(ode_stats)       :: st
+real(wp)              :: atol, avdim, rcfl, rcfn, rtol, t, tout
 real(wp), allocatable :: cc(:)
-integer :: i, iout, jpre, k, mf, neq, nfldif, nfndif, nli, nlidif, nni, nnidif, nout, nsdif, nst, ncfn, ncfl, istat
-integer, parameter :: mfs(6) = [10, 21, 22, 23, 24, 29]
+integer               :: i, iout, jpre, k, mf, neq, nfldif, nfndif, nli, nlidif, nni, nnidif, nout, nsdif, nst, ncfn, ncfl, istat
+integer, parameter    :: mfs(6) = [10, 21, 22, 23, 24, 29]
 
 open (unit=8, file='ccout', status='replace')
 
@@ -270,9 +270,9 @@ end subroutine setpar
 
 subroutine gset(m, ng, jg, jig, jr)
     !! the block groups along one axis
-    integer, intent(in) :: m, ng
+    integer, intent(in)  :: m, ng
     integer, intent(out) :: jg(:), jig(:), jr(:)
-    integer :: ig, j, len1, mper, ngm1
+    integer              :: ig, j, len1, mper, ngm1
     mper = m/ng
     do ig = 1, ng
         jg(ig) = 1 + (ig - 1)*mper
@@ -295,8 +295,8 @@ end subroutine gset
 
 subroutine cinit(cc)
     real(wp), intent(out) :: cc(:)
-    real(wp) :: argx, argy, x, y
-    integer :: i, ioff, iyoff, jx, jy
+    real(wp)              :: argx, argy, x, y
+    integer               :: i, ioff, iyoff, jx, jy
     do jy = 1, my
         y = (jy - 1)*dy
         argy = 16.0_wp*y*y*(ay - y)*(ay - y)
@@ -314,9 +314,9 @@ end subroutine cinit
 
 subroutine outweb(t, c, ns, mx, my, lun)
     real(wp), intent(in) :: t
-    integer, intent(in) :: ns, mx, my, lun
+    integer, intent(in)  :: ns, mx, my, lun
     real(wp), intent(in) :: c(ns, mx, my)
-    integer :: i, jx, jy
+    integer              :: i, jx, jy
     write (lun, 99001) t
 99001 format(/80('-')/30x, 'At time t = ', d16.8/80('-'))
     do i = 1, ns
@@ -334,10 +334,10 @@ end subroutine outweb
 subroutine fweb(me, t, cc, cdot)
     !! the right-hand side; also saves the interaction rates
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, cc(:)
-    real(wp), intent(out) :: cdot(:)
-    real(wp) :: dcxli, dcxui, dcyli, dcyui, x, y
-    integer :: i, ic, ici, idxl, idxu, idyl, idyu, iyoff, jx, jy
+    real(wp), intent(in)             :: t, cc(:)
+    real(wp), intent(out)            :: cdot(:)
+    real(wp)                         :: dcxli, dcxui, dcyli, dcyui, x, y
+    integer                          :: i, ic, ici, idxl, idxu, idyl, idyu, iyoff, jx, jy
     do jy = 1, my
         y = (jy - 1)*dy
         iyoff = mxns*(jy - 1)
@@ -371,10 +371,10 @@ end subroutine fweb
 
 subroutine webr(x, y, c, rate)
     !! the interaction rates at one point
-    real(wp), intent(in) :: x, y, c(:)
+    real(wp), intent(in)  :: x, y, c(:)
     real(wp), intent(out) :: rate(:)
-    real(wp) :: fac
-    integer :: i
+    real(wp)              :: fac
+    integer               :: i
     rate = 0.0_wp
     do i = 1, ns
         call daxpy(ns, c(i), acoef(:, i), 1, rate, 1)
@@ -390,17 +390,17 @@ subroutine jacbg(me, t, cc, ccsv, rewt, f0, f1, hl0, jok, bd, ipbd, ier)
     !! interaction rates, at one point per block group, then LU
     !! decompositions of the blocks
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t
-    real(wp), intent(inout) :: cc(:)
-    real(wp), intent(in) :: ccsv(:), rewt(:), f0(:)
-    real(wp), intent(inout) :: f1(:)
-    real(wp), intent(in) :: hl0
-    integer, intent(in) :: jok
-    real(wp), intent(inout) :: bd(:)
-    integer, intent(inout) :: ipbd(:)
-    integer, intent(out) :: ier
-    real(wp) :: fac, r, r0
-    integer :: i, ibd, idiag, if0, if00, ig, igx, igy, iip, j, jj, jx, jy, n
+    real(wp), intent(in)             :: t
+    real(wp), intent(inout)          :: cc(:)
+    real(wp), intent(in)             :: ccsv(:), rewt(:), f0(:)
+    real(wp), intent(inout)          :: f1(:)
+    real(wp), intent(in)             :: hl0
+    integer, intent(in)              :: jok
+    real(wp), intent(inout)          :: bd(:)
+    integer, intent(inout)           :: ipbd(:)
+    integer, intent(out)             :: ier
+    real(wp)                         :: fac, r, r0
+    integer                          :: i, ibd, idiag, if0, if00, ig, igx, igy, iip, j, jj, jx, jy, n
     n = size(cc)
     ier = 0
     ! Make mp calls to fbg to approximate each diagonal block of the
@@ -448,11 +448,11 @@ end subroutine jacbg
 
 subroutine fbg(cc, jx, jy, cdot)
     !! the interaction rates at the point (jx,jy)
-    real(wp), intent(in) :: cc(:)
-    integer, intent(in) :: jx, jy
+    real(wp), intent(in)    :: cc(:)
+    integer, intent(in)     :: jx, jy
     real(wp), intent(inout) :: cdot(:)
-    integer :: iblok, ic
-    real(wp) :: x, y
+    integer                 :: iblok, ic
+    real(wp)                :: x, y
     iblok = jx + (jy - 1)*mx
     y = (jy - 1)*dy
     x = (jx - 1)*dx
@@ -464,15 +464,15 @@ subroutine solsbg(me, t, cc, f0, wk, hl0, bd, ipbd, v, lr, ier)
     !! solve with the preconditioners: Gauss-Seidel iterations (left), the
     !! block-diagonal matrix (right), or both
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, cc(:), f0(:)
-    real(wp), intent(inout) :: wk(:)
-    real(wp), intent(in) :: hl0
-    real(wp), intent(inout) :: bd(:)
-    integer, intent(inout) :: ipbd(:)
-    real(wp), intent(inout) :: v(:)
-    integer, intent(in) :: lr
-    integer, intent(out) :: ier
-    integer :: ibd, ig0, igm1, igx, igy, iip, iv, jx, jy
+    real(wp), intent(in)             :: t, cc(:), f0(:)
+    real(wp), intent(inout)          :: wk(:)
+    real(wp), intent(in)             :: hl0
+    real(wp), intent(inout)          :: bd(:)
+    integer, intent(inout)           :: ipbd(:)
+    real(wp), intent(inout)          :: v(:)
+    integer, intent(in)              :: lr
+    integer, intent(out)             :: ier
+    integer                          :: ibd, ig0, igm1, igx, igy, iip, iv, jx, jy
     ier = 0
     if (lr == 0 .or. lr == 1 .or. lr == 3) call gs(size(v), hl0, v, wk)
     if (lr == 0 .or. lr == 2 .or. lr == 3) then
@@ -495,12 +495,12 @@ end subroutine solsbg
 subroutine gs(n, hl0, z, x)
     !! itmax Gauss-Seidel iterations for the diffusion terms: z is the
     !! right-hand side, then the solution; x is work space
-    integer, intent(in) :: n
-    real(wp), intent(in) :: hl0
+    integer, intent(in)     :: n
+    real(wp), intent(in)    :: hl0
     real(wp), intent(inout) :: z(n), x(n)
-    real(wp) :: beta(20), beta2(20), cof1(20), gamma(20), gamma2(20)
-    real(wp) :: elamda
-    integer :: i, ic, ici, iter, iyoff, jx, jy
+    real(wp)                :: beta(20), beta2(20), cof1(20), gamma(20), gamma2(20)
+    real(wp)                :: elamda
+    integer                 :: i, ic, ici, iter, iyoff, jx, jy
     !-----------------------------------------------------------------------
     ! Write matrix as P = D - L - U.
     ! Load local arrays beta, beta2, gamma, gamma2, and cof1.

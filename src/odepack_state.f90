@@ -8,15 +8,15 @@ implicit none
 private
 type dls002
     real(wp) :: stifr = 0.0_wp
-    integer       :: newt = 0, nsfi = 0, nslj = 0, njev = 0
+    integer  :: newt = 0, nsfi = 0, nslj = 0, njev = 0
 end type dls002
 
 type dlss01
     real(wp) :: con0 = 0.0_wp, conmin = 0.0_wp, ccmxj = 0.0_wp, psmall = 0.0_wp, rbig = 0.0_wp, seth = 0.0_wp
-    integer       :: iplost = 0, iesp = 0, istatc = 0, iys = 0, iba = 0, ibian = 0, ibjan = 0, ibjgp = 0, ipian = 0, ipjan = 0, &
-                     ipjgp = 0, ipigp = 0, ipr = 0, ipc = 0, ipic = 0, ipisp = 0, iprsp = 0
-    integer       :: ipa = 0, lenyh = 0, lenyhm = 0, lenwk = 0, lreq = 0, lrat = 0, lrest = 0, lwmin = 0, moss = 0, msbj = 0, &
-                     nslj = 0, ngp = 0, nlu = 0, nnz = 0, nsp = 0, nzl = 0, nzu = 0
+    integer  :: iplost = 0, iesp = 0, istatc = 0, iys = 0, iba = 0, ibian = 0, ibjan = 0, ibjgp = 0, ipian = 0, ipjan = 0, &
+                ipjgp = 0, ipigp = 0, ipr = 0, ipc = 0, ipic = 0, ipisp = 0, iprsp = 0
+    integer  :: ipa = 0, lenyh = 0, lenyhm = 0, lenwk = 0, lreq = 0, lrat = 0, lrest = 0, lwmin = 0, moss = 0, msbj = 0, &
+                nslj = 0, ngp = 0, nlu = 0, nnz = 0, nsp = 0, nzl = 0, nzu = 0
     !> The integer work space of the sparse solvers (DLSODES, DLSODIS): their
     !! IWK, which the original code kept in RWORK(LWM:) (LRAT integers per
     !! real). It has the same layout: integer k of the original's view of
@@ -27,18 +27,18 @@ end type dlss01
 
 type dlsa01
     real(wp) :: tsw = 0.0_wp, cm1(12) = 0.0_wp, cm2(5) = 0.0_wp, pdest = 0.0_wp, pdlast = 0.0_wp, ratio = 0.0_wp, pdnorm = 0.0_wp
-    integer       :: insufr = 0, insufi = 0, ixpr = 0, icount = 0, irflag = 0, jtyp = 0, mused = 0, mxordn = 0, mxords = 0
+    integer  :: insufr = 0, insufi = 0, ixpr = 0, icount = 0, irflag = 0, jtyp = 0, mused = 0, mxordn = 0, mxords = 0
 end type dlsa01
 
 type dlsr01
     real(wp) :: alpha = 0.0_wp, x2 = 0.0_wp, t0 = 0.0_wp, tlast = 0.0_wp, toutc = 0.0_wp
-    integer       :: lg0 = 0, lg1 = 0, lgx = 0, imax = 0, last = 0, irfnd = 0, itaskc = 0, ngc = 0, nge = 0
+    integer  :: lg0 = 0, lg1 = 0, lgx = 0, imax = 0, last = 0, irfnd = 0, itaskc = 0, ngc = 0, nge = 0
 end type dlsr01
 
 type dlpk01
     real(wp) :: delt = 0.0_wp, epcon = 0.0_wp, sqrtn = 0.0_wp, rsqrtn = 0.0_wp
-    integer       :: jpre = 0, jacflg = 0, locwp = 0, lociwp = 0, lsavx = 0, kmp = 0, maxl = 0, mnewt = 0, nni = 0, nli = 0, &
-                     nps = 0, ncfn = 0, ncfl = 0
+    integer  :: jpre = 0, jacflg = 0, locwp = 0, lociwp = 0, lsavx = 0, kmp = 0, maxl = 0, mnewt = 0, nni = 0, nli = 0, &
+                nps = 0, ncfn = 0, ncfl = 0
 end type dlpk01
 
 type dls001
@@ -46,44 +46,44 @@ type dls001
                                                                                                                            12) = &
                 0.0_wp, ccmax = 0.0_wp, el0 = 0.0_wp, h = 0.0_wp, hmin = 0.0_wp, hmxi = 0.0_wp, hu = 0.0_wp, rc = 0.0_wp, &
                 tn = 0.0_wp, uround = 0.0_wp
-    integer       :: init = 0, mxstep = 0, mxhnil = 0, nhnil = 0, nslast = 0, nyh = 0, ialth = 0, ipup = 0, lmax = 0, meo = 0
-    integer       :: nqnyh = 0, nslp = 0, icf = 0, ierpj = 0, iersl = 0, jcur = 0, jstart = 0, kflag = 0, l = 0, lyh = 0
-    integer       :: lewt = 0, lacor = 0, lsavf = 0, lwm = 0, liwm = 0, meth = 0, miter = 0, maxord = 0, maxcor = 0, msbp = 0
-    integer       :: mxncf = 0, n = 0, nq = 0, nst = 0, nfe = 0, nje = 0, nqu = 0
+    integer  :: init = 0, mxstep = 0, mxhnil = 0, nhnil = 0, nslast = 0, nyh = 0, ialth = 0, ipup = 0, lmax = 0, meo = 0
+    integer  :: nqnyh = 0, nslp = 0, icf = 0, ierpj = 0, iersl = 0, jcur = 0, jstart = 0, kflag = 0, l = 0, lyh = 0
+    integer  :: lewt = 0, lacor = 0, lsavf = 0, lwm = 0, liwm = 0, meth = 0, miter = 0, maxord = 0, maxcor = 0, msbp = 0
+    integer  :: mxncf = 0, n = 0, nq = 0, nst = 0, nfe = 0, nje = 0, nqu = 0
 end type dls001
 
 
 !> The state of one integration: the former COMMON blocks, default-initialized
 !! to zero (as the static COMMON storage was). Each solver has its own.
 type, public :: odepack_class
-    type(dls001) :: dls1   !! common to all solvers (DLS001)
-    type(dls002) :: dls    !! DLSODKR (DLS002)
-    type(dlss01) :: dlss   !! sparse solvers (DLSS01)
-    type(dlsa01) :: dlsa   !! method switching (DLSA01)
-    type(dlsr01) :: dlsr   !! root finding (DLSR01)
-    type(dlpk01) :: dlpk   !! Krylov solvers (DLPK01)
+    type(dls001) :: dls1 !! common to all solvers (DLS001)
+    type(dls002) :: dls  !! DLSODKR (DLS002)
+    type(dlss01) :: dlss !! sparse solvers (DLSS01)
+    type(dlsa01) :: dlsa !! method switching (DLSA01)
+    type(dlsr01) :: dlsr !! root finding (DLSR01)
+    type(dlpk01) :: dlpk !! Krylov solvers (DLPK01)
     ! The messages (formerly printed by XERRWD, with the global settings of
     ! XSETF and XSETUN, in IXSAV):
-    integer :: mesflg = 1             !! print the messages (1) or not (0)
-    integer :: lunit = output_unit    !! the unit they are printed on
-    character(len=:), allocatable :: message_log   !! the messages since clear_messages
+    integer                       :: mesflg = 1          !! print the messages (1) or not (0)
+    integer                       :: lunit = output_unit !! the unit they are printed on
+    character(len=:), allocatable :: message_log         !! the messages since clear_messages
         ! The user routines with the original interfaces (stored by the
         ! original calling sequences, odepack_legacy), called by the call_<interface>
         ! procedures below; the solver types of the odepack module override
         ! those, to call their own routines.
-    procedure(ode_f), pointer, nopass :: user_ode_f => null()
-    procedure(ode_jac), pointer, nopass :: user_ode_jac => null()
-    procedure(lsodes_jac), pointer, nopass :: user_lsodes_jac => null()
-    procedure(ode_res), pointer, nopass :: user_ode_res => null()
-    procedure(lsodi_adda), pointer, nopass :: user_lsodi_adda => null()
-    procedure(lsodi_jac), pointer, nopass :: user_lsodi_jac => null()
+    procedure(ode_f), pointer, nopass       :: user_ode_f => null()
+    procedure(ode_jac), pointer, nopass     :: user_ode_jac => null()
+    procedure(lsodes_jac), pointer, nopass  :: user_lsodes_jac => null()
+    procedure(ode_res), pointer, nopass     :: user_ode_res => null()
+    procedure(lsodi_adda), pointer, nopass  :: user_lsodi_adda => null()
+    procedure(lsodi_jac), pointer, nopass   :: user_lsodi_jac => null()
     procedure(lsoibt_adda), pointer, nopass :: user_lsoibt_adda => null()
-    procedure(lsoibt_jac), pointer, nopass :: user_lsoibt_jac => null()
+    procedure(lsoibt_jac), pointer, nopass  :: user_lsoibt_jac => null()
     procedure(lsodis_adda), pointer, nopass :: user_lsodis_adda => null()
-    procedure(lsodis_jac), pointer, nopass :: user_lsodis_jac => null()
-    procedure(ode_g), pointer, nopass :: user_ode_g => null()
-    procedure(lsodpk_jac), pointer, nopass :: user_lsodpk_jac => null()
-    procedure(lsodkr_jac), pointer, nopass :: user_lsodkr_jac => null()
+    procedure(lsodis_jac), pointer, nopass  :: user_lsodis_jac => null()
+    procedure(ode_g), pointer, nopass       :: user_ode_g => null()
+    procedure(lsodpk_jac), pointer, nopass  :: user_lsodpk_jac => null()
+    procedure(lsodkr_jac), pointer, nopass  :: user_lsodkr_jac => null()
     procedure(krylov_psol), pointer, nopass :: user_krylov_psol => null()
 contains
     procedure :: xerrwd
@@ -123,7 +123,7 @@ public :: take_iwk, give_iwk, trim_iwk
 contains
 recursive function return_dls1_real(me)
     class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp),allocatable :: return_dls1_real(:)
+    real(wp),allocatable                :: return_dls1_real(:)
 
     return_dls1_real = [ me%dls1%conit, me%dls1%crate, me%dls1%el(:), me%dls1%elco(:,:), me%dls1%hold, &
                        & me%dls1%rmax, me%dls1%tesco(:,:), me%dls1%ccmax, me%dls1%el0, me%dls1%h, me%dls1%hmin, &
@@ -133,7 +133,7 @@ end function return_dls1_real
 
 recursive function return_dls1_int(me)
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer,allocatable :: return_dls1_int(:)
+    integer,allocatable                 :: return_dls1_int(:)
 
     return_dls1_int = [ me%dls1%init, me%dls1%mxstep, me%dls1%mxhnil, me%dls1%nhnil, me%dls1%nslast, me%dls1%nyh, me%dls1%ialth, &
                       & me%dls1%ipup, me%dls1%lmax, me%dls1%meo, me%dls1%nqnyh, me%dls1%nslp, me%dls1%icf, me%dls1%ierpj, &
@@ -145,8 +145,8 @@ recursive function return_dls1_int(me)
 end function return_dls1_int
 
 recursive subroutine set_dls1_real(me,r)
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp),intent(in) :: r(218)  !! the real variables of DLS001, as return_dls1_real gives them
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    real(wp),intent(in)                 :: r(218) !! the real variables of DLS001, as return_dls1_real gives them
     me%dls1%conit        =  r(1)
     me%dls1%crate        =  r(2)
     me%dls1%el           =  r(3:15)
@@ -167,8 +167,8 @@ recursive subroutine set_dls1_real(me,r)
 end subroutine set_dls1_real
 
 recursive subroutine set_dls1_int(me,int)
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    integer,intent(in) :: int(37)  !! the integer variables of DLS001, as return_dls1_int gives them
+    class(odepack_class), intent(inout) :: me      !! the solver state
+    integer,intent(in)                  :: int(37) !! the integer variables of DLS001, as return_dls1_int gives them
     me%dls1%init    =  int(1)
     me%dls1%mxstep  =  int(2)
     me%dls1%mxhnil  =  int(3)
@@ -218,16 +218,16 @@ end subroutine set_dls1_int
 recursive subroutine dsrcar(me,Rsav,Isav,Job)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer,parameter  ::  LENRLS = 218, LENILS = 37
+    integer,parameter                   ::  LENRLS = 218, LENILS = 37
     !
-    real(wp),intent(inout) :: Rsav(*)  !! real array of length 245 or more.
-    integer,intent(inout)       :: Isav(*)  !! integer array of length 55 or more.
-    integer,intent(in)          :: Job  !! flag indicating to save or restore the Common blocks:
-                                        !!
-                                        !!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)
-                                        !!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)
-                                        !!
-                                        !! A call with JOB = 2 presumes a prior call with JOB = 1.
+    real(wp),intent(inout) :: Rsav(*) !! real array of length 245 or more.
+    integer,intent(inout)  :: Isav(*) !! integer array of length 55 or more.
+    integer,intent(in)     :: Job     !! flag indicating to save or restore the Common blocks:
+                                      !!
+                                      !!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)
+                                      !!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)
+                                      !!
+                                      !! A call with JOB = 2 presumes a prior call with JOB = 1.
     !
     integer :: ioff
     !
@@ -334,16 +334,16 @@ end subroutine dsrcar
 recursive subroutine dsrckr(me,Rsav,Isav,Job)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer, parameter  ::  LENRLS = 218, LENILS = 37
+    integer, parameter                  ::  LENRLS = 218, LENILS = 37
     !
-    real(wp),intent(inout) :: Rsav(*)  !! real array of length 228 or more.
-    integer,intent(inout)       :: Isav(*)  !! integer array of length 63 or more.
-    integer,intent(in)          :: Job  !! flag indicating to save or restore the Common blocks:
-                                        !!
-                                        !!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)
-                                        !!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)
-                                        !!
-                                        !! A call with JOB = 2 presumes a prior call with JOB = 1.
+    real(wp),intent(inout) :: Rsav(*) !! real array of length 228 or more.
+    integer,intent(inout)  :: Isav(*) !! integer array of length 63 or more.
+    integer,intent(in)     :: Job     !! flag indicating to save or restore the Common blocks:
+                                      !!
+                                      !!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)
+                                      !!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)
+                                      !!
+                                      !! A call with JOB = 2 presumes a prior call with JOB = 1.
     !
     integer :: ioff
     !
@@ -467,16 +467,16 @@ end subroutine dsrckr
 recursive subroutine dsrcma(me,Rsav,Isav,Job)
     !
     class(odepack_class), intent(inout) :: me   !! the solver state
-    integer,parameter  ::  LENRLS = 218 , LENILS = 37
+    integer,parameter                   ::  LENRLS = 218 , LENILS = 37
     !
-    real(wp),intent(inout) :: Rsav(*)  !! real array of length 240 or more.
-    integer,intent(inout)       :: Isav(*)  !! integer array of length 46 or more.
-    integer,intent(in)          :: Job  !! flag indicating to save or restore the Common blocks:
-                                        !!
-                                        !!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)
-                                        !!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)
-                                        !!
-                                        !! A call with JOB = 2 presumes a prior call with JOB = 1.
+    real(wp),intent(inout) :: Rsav(*) !! real array of length 240 or more.
+    integer,intent(inout)  :: Isav(*) !! integer array of length 46 or more.
+    integer,intent(in)     :: Job     !! flag indicating to save or restore the Common blocks:
+                                      !!
+                                      !!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)
+                                      !!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)
+                                      !!
+                                      !! A call with JOB = 2 presumes a prior call with JOB = 1.
     !
     select case (Job)
     case (1)
@@ -543,15 +543,15 @@ end subroutine dsrcma
 !! internally by one or more ODEPACK solvers.
 !!
 recursive subroutine dsrcms (me,rsav, isav, job)
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp),intent(inout) :: Rsav(*)  !! real array of length 224 or more.
-    integer,intent(inout)       :: Isav(*)  !! integer array of length 71 or more.
-    integer,intent(in)          :: Job  !! flag indicating to save or restore the Common blocks:
-                                        !!
-                                        !!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)
-                                        !!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)
-                                        !!
-                                        !! A call with JOB = 2 presumes a prior call with JOB = 1.
+    class(odepack_class), intent(inout) :: me      !! the solver state
+    real(wp),intent(inout)              :: Rsav(*) !! real array of length 224 or more.
+    integer,intent(inout)               :: Isav(*) !! integer array of length 71 or more.
+    integer,intent(in)                  :: Job     !! flag indicating to save or restore the Common blocks:
+                                                   !!
+                                                   !!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)
+                                                   !!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)
+                                                   !!
+                                                   !! A call with JOB = 2 presumes a prior call with JOB = 1.
 
     integer,parameter ::  lenils = 37, lenrls = 218
 
@@ -702,15 +702,15 @@ end subroutine dsrcms
 !     20031112  Added SAVE statement for data-loaded constants.
 ! ### END PROLOGUE  DSRCOM
 recursive subroutine dsrcom (me,rsav, isav, job)
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp), intent(inout) :: Rsav(*)  !! real array of length 218 or more.
-    integer, intent(inout) :: Isav(*)  !! integer array of length 37 or more.
-    integer,intent(in) :: Job  !! flag indicating to save or restore the COMMON blocks:
-                               !!
-                               !!        JOB  = 1 if COMMON is to be saved (written to RSAV/ISAV)
-                               !!        JOB  = 2 if COMMON is to be restored (read from RSAV/ISAV)
-                               !!
-                               !! A call with JOB = 2 presumes a prior call with JOB = 1.
+    class(odepack_class), intent(inout) :: me      !! the solver state
+    real(wp), intent(inout)             :: Rsav(*) !! real array of length 218 or more.
+    integer, intent(inout)              :: Isav(*) !! integer array of length 37 or more.
+    integer,intent(in)                  :: Job     !! flag indicating to save or restore the COMMON blocks:
+                                                   !!
+                                                   !!        JOB  = 1 if COMMON is to be saved (written to RSAV/ISAV)
+                                                   !!        JOB  = 2 if COMMON is to be restored (read from RSAV/ISAV)
+                                                   !!
+                                                   !! A call with JOB = 2 presumes a prior call with JOB = 1.
 
     integer,parameter :: lenils = 37, lenrls = 218
 
@@ -741,15 +741,15 @@ end subroutine dsrcom
 !!
 recursive subroutine dsrcpk (me,rsav, isav, job)
 
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp), intent(inout) :: Rsav(*)  !! real array of length 222 or more.
-    integer, intent(inout) :: Isav(*)  !! integer array of length 50 or more.
-    integer,intent(in) :: Job  !! flag indicating to save or restore the Common blocks:
-                               !!
-                               !!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)
-                               !!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)
-                               !!
-                               !! A call with JOB = 2 presumes a prior call with JOB = 1.
+    class(odepack_class), intent(inout) :: me      !! the solver state
+    real(wp), intent(inout)             :: Rsav(*) !! real array of length 222 or more.
+    integer, intent(inout)              :: Isav(*) !! integer array of length 50 or more.
+    integer,intent(in)                  :: Job     !! flag indicating to save or restore the Common blocks:
+                                                   !!
+                                                   !!        JOB  = 1 if Common is to be saved (written to RSAV/ISAV)
+                                                   !!        JOB  = 2 if Common is to be restored (read from RSAV/ISAV)
+                                                   !!
+                                                   !! A call with JOB = 2 presumes a prior call with JOB = 1.
 
     integer,parameter :: lenils = 37, lenrls = 218
 
@@ -817,12 +817,12 @@ end subroutine dsrcpk
 !-----------------------------------------------------------------------
 !> Call the user routine with interface ode_f (by default: the stored routine, user_<interface>).
 recursive subroutine call_ode_f(me, neq, t, y, ydot)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: ydot(*)                        !! on return, dy/dt = f(t,y)
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
+    real(wp)                  :: t       !! the value of the independent variable
+    real(wp)                  :: y(*)    !! the current values of the dependent variables
+    real(wp)                  :: ydot(*) !! on return, dy/dt = f(t,y)
     procedure(ode_f), pointer :: routine
     routine => me%user_ode_f   ! (gfortran: not called through the component)
     call routine(neq, t, y, ydot)
@@ -831,16 +831,16 @@ end subroutine call_ode_f
 !-----------------------------------------------------------------------
 !> Call the user routine with interface ode_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_ode_jac(me, neq, t, y, ml, mu, pd, nrowpd)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
-    integer :: ml                              !! the lower half-bandwidth (a banded matrix)
-    integer :: mu                              !! the upper half-bandwidth (a banded matrix)
-    integer :: nrowpd                          !! the leading dimension of pd
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: pd(nrowpd,*)                   !! on return, the Jacobian df/dy, full or banded (it is zero on
-                                               !! entry)
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
+    integer  :: ml           !! the lower half-bandwidth (a banded matrix)
+    integer  :: mu           !! the upper half-bandwidth (a banded matrix)
+    integer  :: nrowpd       !! the leading dimension of pd
+    real(wp) :: t            !! the value of the independent variable
+    real(wp) :: y(*)         !! the current values of the dependent variables
+    real(wp) :: pd(nrowpd,*) !! on return, the Jacobian df/dy, full or banded (it is zero on
+                             !! entry)
     procedure(ode_jac), pointer :: routine
     routine => me%user_ode_jac   ! (gfortran: not called through the component)
     call routine(neq, t, y, ml, mu, pd, nrowpd)
@@ -849,15 +849,15 @@ end subroutine call_ode_jac
 !-----------------------------------------------------------------------
 !> Call the user routine with interface lsodes_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodes_jac(me, neq, t, y, j, ian, jan, pdj)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
-    integer :: j                               !! the column of df/dy wanted
-    integer :: ian(*)                          !! the structure of df/dy: the start of each column in jan
-    integer :: jan(*)                          !! the structure of df/dy: the row indices of the nonzeros
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: pdj(*)                         !! on return, column j of df/dy (it is zero on entry)
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
+    integer                        :: j      !! the column of df/dy wanted
+    integer                        :: ian(*) !! the structure of df/dy: the start of each column in jan
+    integer                        :: jan(*) !! the structure of df/dy: the row indices of the nonzeros
+    real(wp)                       :: t      !! the value of the independent variable
+    real(wp)                       :: y(*)   !! the current values of the dependent variables
+    real(wp)                       :: pdj(*) !! on return, column j of df/dy (it is zero on entry)
     procedure(lsodes_jac), pointer :: routine
     routine => me%user_lsodes_jac   ! (gfortran: not called through the component)
     call routine(neq, t, y, j, ian, jan, pdj)
@@ -866,16 +866,16 @@ end subroutine call_lsodes_jac
 !-----------------------------------------------------------------------
 !> Call the user routine with interface ode_res (by default: the stored routine, user_<interface>).
 recursive subroutine call_ode_res(me, neq, t, y, s, r, ires)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
     integer :: ires                            !! on input, 1 (the full residual is needed) or -1 (only for
                                                !! dr/dy); on output, unchanged, or 2 (return now) or 3 (an
                                                !! error, such as an illegal y: a smaller step is tried)
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: s(*)                           !! the vector s in r = g(t,y) - A(t,y)*s
-    real(wp) :: r(*)                           !! on return, the residual r = g(t,y) - A(t,y)*s
+    real(wp)                    :: t    !! the value of the independent variable
+    real(wp)                    :: y(*) !! the current values of the dependent variables
+    real(wp)                    :: s(*) !! the vector s in r = g(t,y) - A(t,y)*s
+    real(wp)                    :: r(*) !! on return, the residual r = g(t,y) - A(t,y)*s
     procedure(ode_res), pointer :: routine
     routine => me%user_ode_res   ! (gfortran: not called through the component)
     call routine(neq, t, y, s, r, ires)
@@ -884,15 +884,15 @@ end subroutine call_ode_res
 !-----------------------------------------------------------------------
 !> Call the user routine with interface lsodi_adda (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodi_adda(me, neq, t, y, ml, mu, p, nrowp)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
-    integer :: ml                              !! the lower half-bandwidth (a banded matrix)
-    integer :: mu                              !! the upper half-bandwidth (a banded matrix)
-    integer :: nrowp                           !! the leading dimension of p
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: p(nrowp,*)                     !! the matrix, full or banded, to which A(t,y) is added
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
+    integer                        :: ml         !! the lower half-bandwidth (a banded matrix)
+    integer                        :: mu         !! the upper half-bandwidth (a banded matrix)
+    integer                        :: nrowp      !! the leading dimension of p
+    real(wp)                       :: t          !! the value of the independent variable
+    real(wp)                       :: y(*)       !! the current values of the dependent variables
+    real(wp)                       :: p(nrowp,*) !! the matrix, full or banded, to which A(t,y) is added
     procedure(lsodi_adda), pointer :: routine
     routine => me%user_lsodi_adda   ! (gfortran: not called through the component)
     call routine(neq, t, y, ml, mu, p, nrowp)
@@ -901,16 +901,16 @@ end subroutine call_lsodi_adda
 !-----------------------------------------------------------------------
 !> Call the user routine with interface lsodi_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodi_jac(me, neq, t, y, s, ml, mu, p, nrowp)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
-    integer :: ml                              !! the lower half-bandwidth (a banded matrix)
-    integer :: mu                              !! the upper half-bandwidth (a banded matrix)
-    integer :: nrowp                           !! the leading dimension of p
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: s(*)                           !! the vector s in r = g(t,y) - A(t,y)*s
-    real(wp) :: p(nrowp,*)                     !! on return, dr/dy, full or banded (it is zero on entry)
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
+    integer                       :: ml         !! the lower half-bandwidth (a banded matrix)
+    integer                       :: mu         !! the upper half-bandwidth (a banded matrix)
+    integer                       :: nrowp      !! the leading dimension of p
+    real(wp)                      :: t          !! the value of the independent variable
+    real(wp)                      :: y(*)       !! the current values of the dependent variables
+    real(wp)                      :: s(*)       !! the vector s in r = g(t,y) - A(t,y)*s
+    real(wp)                      :: p(nrowp,*) !! on return, dr/dy, full or banded (it is zero on entry)
     procedure(lsodi_jac), pointer :: routine
     routine => me%user_lsodi_jac   ! (gfortran: not called through the component)
     call routine(neq, t, y, s, ml, mu, p, nrowp)
@@ -919,16 +919,16 @@ end subroutine call_lsodi_jac
 !-----------------------------------------------------------------------
 !> Call the user routine with interface lsoibt_adda (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsoibt_adda(me, neq, t, y, mb, nb, pa, pb, pc)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
-    integer :: mb                              !! the order of the blocks
-    integer :: nb                              !! the number of block rows
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: pa(*)                          !! the diagonal blocks, to which those of A(t,y) are added
-    real(wp) :: pb(*)                          !! the superdiagonal blocks, to which those of A(t,y) are added
-    real(wp) :: pc(*)                          !! the subdiagonal blocks, to which those of A(t,y) are added
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
+    integer                         :: mb    !! the order of the blocks
+    integer                         :: nb    !! the number of block rows
+    real(wp)                        :: t     !! the value of the independent variable
+    real(wp)                        :: y(*)  !! the current values of the dependent variables
+    real(wp)                        :: pa(*) !! the diagonal blocks, to which those of A(t,y) are added
+    real(wp)                        :: pb(*) !! the superdiagonal blocks, to which those of A(t,y) are added
+    real(wp)                        :: pc(*) !! the subdiagonal blocks, to which those of A(t,y) are added
     procedure(lsoibt_adda), pointer :: routine
     routine => me%user_lsoibt_adda   ! (gfortran: not called through the component)
     call routine(neq, t, y, mb, nb, pa, pb, pc)
@@ -937,17 +937,17 @@ end subroutine call_lsoibt_adda
 !-----------------------------------------------------------------------
 !> Call the user routine with interface lsoibt_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsoibt_jac(me, neq, t, y, s, mb, nb, pa, pb, pc)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
-    integer :: mb                              !! the order of the blocks
-    integer :: nb                              !! the number of block rows
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: s(*)                           !! the vector s in r = g(t,y) - A(t,y)*s
-    real(wp) :: pa(*)                          !! on return, the diagonal blocks of dr/dy (zero on entry)
-    real(wp) :: pb(*)                          !! on return, the superdiagonal blocks of dr/dy (zero on entry)
-    real(wp) :: pc(*)                          !! on return, the subdiagonal blocks of dr/dy (zero on entry)
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
+    integer                        :: mb    !! the order of the blocks
+    integer                        :: nb    !! the number of block rows
+    real(wp)                       :: t     !! the value of the independent variable
+    real(wp)                       :: y(*)  !! the current values of the dependent variables
+    real(wp)                       :: s(*)  !! the vector s in r = g(t,y) - A(t,y)*s
+    real(wp)                       :: pa(*) !! on return, the diagonal blocks of dr/dy (zero on entry)
+    real(wp)                       :: pb(*) !! on return, the superdiagonal blocks of dr/dy (zero on entry)
+    real(wp)                       :: pc(*) !! on return, the subdiagonal blocks of dr/dy (zero on entry)
     procedure(lsoibt_jac), pointer :: routine
     routine => me%user_lsoibt_jac   ! (gfortran: not called through the component)
     call routine(neq, t, y, s, mb, nb, pa, pb, pc)
@@ -956,15 +956,15 @@ end subroutine call_lsoibt_jac
 !-----------------------------------------------------------------------
 !> Call the user routine with interface lsodis_adda (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodis_adda(me, neq, t, y, j, ia, ja, p)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
-    integer :: j                               !! the column of A wanted
-    integer :: ia(*)                           !! the structure of the matrix: the start of each column in ja
-    integer :: ja(*)                           !! the structure of the matrix: the row indices of the nonzeros
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: p(*)                           !! column j of the matrix, to which column j of A(t,y) is added
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
+    integer                         :: j     !! the column of A wanted
+    integer                         :: ia(*) !! the structure of the matrix: the start of each column in ja
+    integer                         :: ja(*) !! the structure of the matrix: the row indices of the nonzeros
+    real(wp)                        :: t     !! the value of the independent variable
+    real(wp)                        :: y(*)  !! the current values of the dependent variables
+    real(wp)                        :: p(*)  !! column j of the matrix, to which column j of A(t,y) is added
     procedure(lsodis_adda), pointer :: routine
     routine => me%user_lsodis_adda   ! (gfortran: not called through the component)
     call routine(neq, t, y, j, ia, ja, p)
@@ -973,16 +973,16 @@ end subroutine call_lsodis_adda
 !-----------------------------------------------------------------------
 !> Call the user routine with interface lsodis_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodis_jac(me, neq, t, y, s, j, ia, ja, pdj)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
-    integer :: j                               !! the column of dr/dy wanted
-    integer :: ia(*)                           !! the structure of the matrix: the start of each column in ja
-    integer :: ja(*)                           !! the structure of the matrix: the row indices of the nonzeros
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: s(*)                           !! the vector s in r = g(t,y) - A(t,y)*s
-    real(wp) :: pdj(*)                         !! on return, column j of dr/dy (it is zero on entry)
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
+    integer                        :: j      !! the column of dr/dy wanted
+    integer                        :: ia(*)  !! the structure of the matrix: the start of each column in ja
+    integer                        :: ja(*)  !! the structure of the matrix: the row indices of the nonzeros
+    real(wp)                       :: t      !! the value of the independent variable
+    real(wp)                       :: y(*)   !! the current values of the dependent variables
+    real(wp)                       :: s(*)   !! the vector s in r = g(t,y) - A(t,y)*s
+    real(wp)                       :: pdj(*) !! on return, column j of dr/dy (it is zero on entry)
     procedure(lsodis_jac), pointer :: routine
     routine => me%user_lsodis_jac   ! (gfortran: not called through the component)
     call routine(neq, t, y, s, j, ia, ja, pdj)
@@ -991,13 +991,13 @@ end subroutine call_lsodis_jac
 !-----------------------------------------------------------------------
 !> Call the user routine with interface ode_g (by default: the stored routine, user_<interface>).
 recursive subroutine call_ode_g(me, neq, t, y, ng, gout)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
-    integer :: ng                              !! the number of root functions
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: gout(*)                        !! on return, the values of the root functions g(t,y)
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
+    integer                   :: ng      !! the number of root functions
+    real(wp)                  :: t       !! the value of the independent variable
+    real(wp)                  :: y(*)    !! the current values of the dependent variables
+    real(wp)                  :: gout(*) !! on return, the values of the root functions g(t,y)
     procedure(ode_g), pointer :: routine
     routine => me%user_ode_g   ! (gfortran: not called through the component)
     call routine(neq, t, y, ng, gout)
@@ -1006,20 +1006,20 @@ end subroutine call_ode_g
 !-----------------------------------------------------------------------
 !> Call the user routine with interface lsodpk_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodpk_jac(me, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
-    integer :: iwp(*)                          !! the integer work space of the preconditioner
-    integer :: ier                             !! on return, 0 if successful, nonzero if not (a smaller step is
-                                               !! then tried)
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: ysv(*)                         !! also the current value of y
-    real(wp) :: rewt(*)                        !! the reciprocal error weights
-    real(wp) :: fty(*)                         !! the current value of f(t,y)
-    real(wp) :: v(*)                           !! work space of length NEQ
-    real(wp) :: hl0                            !! the current value of the scalar in identity - HL0 * (df/dy)
-    real(wp) :: wpre(*)                        !! the real work space of the preconditioner (WP)
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
+    integer :: iwp(*) !! the integer work space of the preconditioner
+    integer :: ier    !! on return, 0 if successful, nonzero if not (a smaller step is
+                      !! then tried)
+    real(wp)                       :: t       !! the value of the independent variable
+    real(wp)                       :: y(*)    !! the current values of the dependent variables
+    real(wp)                       :: ysv(*)  !! also the current value of y
+    real(wp)                       :: rewt(*) !! the reciprocal error weights
+    real(wp)                       :: fty(*)  !! the current value of f(t,y)
+    real(wp)                       :: v(*)    !! work space of length NEQ
+    real(wp)                       :: hl0     !! the current value of the scalar in identity - HL0 * (df/dy)
+    real(wp)                       :: wpre(*) !! the real work space of the preconditioner (WP)
     procedure(lsodpk_jac), pointer :: routine
     routine => me%user_lsodpk_jac   ! (gfortran: not called through the component)
     call routine(me%user_ode_f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
@@ -1028,22 +1028,22 @@ end subroutine call_lsodpk_jac
 !-----------------------------------------------------------------------
 !> Call the user routine with interface lsodkr_jac (by default: the stored routine, user_<interface>).
 recursive subroutine call_lsodkr_jac(me, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
     integer :: jok                             !! 1, the saved Jacobian data may be used; -1, they
                                                !! must be evaluated again
-    integer :: iwp(*)                          !! the integer work space of the preconditioner
-    integer :: ier                             !! on return, 0 if successful, nonzero if not (a smaller step is
-                                               !! then tried)
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: ysv(*)                         !! also the current value of y
-    real(wp) :: rewt(*)                        !! the reciprocal error weights
-    real(wp) :: fty(*)                         !! the current value of f(t,y)
-    real(wp) :: v(*)                           !! work space of length NEQ
-    real(wp) :: hl0                            !! the current value of the scalar in identity - HL0 * (df/dy)
-    real(wp) :: wpre(*)                        !! the real work space of the preconditioner (WP)
+    integer :: iwp(*) !! the integer work space of the preconditioner
+    integer :: ier    !! on return, 0 if successful, nonzero if not (a smaller step is
+                      !! then tried)
+    real(wp)                       :: t       !! the value of the independent variable
+    real(wp)                       :: y(*)    !! the current values of the dependent variables
+    real(wp)                       :: ysv(*)  !! also the current value of y
+    real(wp)                       :: rewt(*) !! the reciprocal error weights
+    real(wp)                       :: fty(*)  !! the current value of f(t,y)
+    real(wp)                       :: v(*)    !! work space of length NEQ
+    real(wp)                       :: hl0     !! the current value of the scalar in identity - HL0 * (df/dy)
+    real(wp)                       :: wpre(*) !! the real work space of the preconditioner (WP)
     procedure(lsodkr_jac), pointer :: routine
     routine => me%user_lsodkr_jac   ! (gfortran: not called through the component)
     call routine(me%user_ode_f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
@@ -1052,23 +1052,23 @@ end subroutine call_lsodkr_jac
 !-----------------------------------------------------------------------
 !> Call the user routine with interface krylov_psol (by default: the stored routine, user_<interface>).
 recursive subroutine call_krylov_psol(me, neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
-    class(odepack_class), intent(inout) :: me  !! the solver state
-    integer :: neq(*)                          !! the number of equations, in neq(1) (an array: it may carry
-                                               !! user data)
-    integer :: iwp(*)                          !! the integer work space of the preconditioner
-    integer :: lr                              !! which preconditioner: P1 (1), P2 (2), P (3: PCG and PCGS),
-                                               !! or none (0: no Krylov iteration)
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer                             :: neq(*) !! the number of equations, in neq(1) (an array: it may carry
+                                                  !! user data)
+    integer :: iwp(*) !! the integer work space of the preconditioner
+    integer :: lr     !! which preconditioner: P1 (1), P2 (2), P (3: PCG and PCGS),
+                      !! or none (0: no Krylov iteration)
     integer :: ier                             !! on return, 0 if successful, > 0 for a recoverable error (the
                                                !! step is retried), < 0 for an unrecoverable one (the
                                                !! integration stops)
-    real(wp) :: t                              !! the value of the independent variable
-    real(wp) :: y(*)                           !! the current values of the dependent variables
-    real(wp) :: fty(*)                         !! the current value of f(t,y)
-    real(wp) :: wk(*)                          !! work space of length NEQ
-    real(wp) :: hl0                            !! the current value of the scalar in identity - HL0 * (df/dy)
-    real(wp) :: wpre(*)                        !! the real work space of the preconditioner (WP)
-    real(wp) :: b(*)                           !! on input, the right-hand side vector; on return, the solution
-                                               !! of P x = b
+    real(wp) :: t       !! the value of the independent variable
+    real(wp) :: y(*)    !! the current values of the dependent variables
+    real(wp) :: fty(*)  !! the current value of f(t,y)
+    real(wp) :: wk(*)   !! work space of length NEQ
+    real(wp) :: hl0     !! the current value of the scalar in identity - HL0 * (df/dy)
+    real(wp) :: wpre(*) !! the real work space of the preconditioner (WP)
+    real(wp) :: b(*)    !! on input, the right-hand side vector; on return, the solution
+                        !! of P x = b
     procedure(krylov_psol), pointer :: routine
     routine => me%user_krylov_psol   ! (gfortran: not called through the component)
     call routine(neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
@@ -1081,9 +1081,9 @@ end subroutine call_krylov_psol
 !! it back.
 subroutine take_iwk(me, n, iwk)
     class(odepack_class), intent(inout) :: me     !! the solver state
-    integer, intent(in) :: n                      !! the least number of elements
-    integer, allocatable, intent(out) :: iwk(:)   !! the integer work space
-    integer, allocatable :: tmp(:)
+    integer, intent(in)                 :: n      !! the least number of elements
+    integer, allocatable, intent(out)   :: iwk(:) !! the integer work space
+    integer, allocatable                :: tmp(:)
     if (.not. allocated(me%dlss%iwk)) allocate (me%dlss%iwk(0))
     if (size(me%dlss%iwk) < n) then
         allocate (tmp(n), source=0)
@@ -1098,9 +1098,9 @@ end subroutine take_iwk
 !! which needs all the space there is, the rest of the solution needs only
 !! LRAT*LENWK).
 subroutine trim_iwk(me, n)
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    integer, intent(in) :: n                    !! the number of elements to keep
-    integer, allocatable :: tmp(:)
+    class(odepack_class), intent(inout) :: me !! the solver state
+    integer, intent(in)                 :: n  !! the number of elements to keep
+    integer, allocatable                :: tmp(:)
     if (.not. allocated(me%dlss%iwk)) return
     if (size(me%dlss%iwk) <= n) return
     tmp = me%dlss%iwk(1:n)
@@ -1110,8 +1110,8 @@ end subroutine trim_iwk
 !-----------------------------------------------------------------------
 !> Put the integer work space back (after take_iwk).
 subroutine give_iwk(me, iwk)
-    class(odepack_class), intent(inout) :: me       !! the solver state
-    integer, allocatable, intent(inout) :: iwk(:)   !! the integer work space (deallocated on return)
+    class(odepack_class), intent(inout) :: me     !! the solver state
+    integer, allocatable, intent(inout) :: iwk(:) !! the integer work space (deallocated on return)
     call move_alloc(iwk, me%dlss%iwk)
 end subroutine give_iwk
 
@@ -1121,18 +1121,18 @@ end subroutine give_iwk
 !! R2 (Nr of them), as XERRWD printed them. (The program is never stopped:
 !! with Level = 2, XERRWD stopped it.)
 recursive subroutine xerrwd(me, Msg, Nmes, Nerr, Level, Ni, I1, I2, Nr, R1, R2)
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    character(len=*), intent(in) :: Msg   !! the message
-    integer, intent(in) :: Nmes           !! (the length of the message: unused)
-    integer, intent(in) :: Nerr           !! (the error number: unused)
-    integer, intent(in) :: Level          !! 0, a warning; 1, an error; 2, a fatal error
-    integer, intent(in) :: Ni             !! the number of integers (0, 1, 2)
-    integer, intent(in) :: I1             !! the first integer value
-    integer, intent(in) :: I2             !! the second integer value
-    integer, intent(in) :: Nr             !! the number of reals (0, 1, 2)
-    real(wp), intent(in) :: R1            !! the first real value
-    real(wp), intent(in) :: R2            !! the second real value
-    character(len=100) :: line
+    class(odepack_class), intent(inout) :: me    !! the solver state
+    character(len=*), intent(in)        :: Msg   !! the message
+    integer, intent(in)                 :: Nmes  !! (the length of the message: unused)
+    integer, intent(in)                 :: Nerr  !! (the error number: unused)
+    integer, intent(in)                 :: Level !! 0, a warning; 1, an error; 2, a fatal error
+    integer, intent(in)                 :: Ni    !! the number of integers (0, 1, 2)
+    integer, intent(in)                 :: I1    !! the first integer value
+    integer, intent(in)                 :: I2    !! the second integer value
+    integer, intent(in)                 :: Nr    !! the number of reals (0, 1, 2)
+    real(wp), intent(in)                :: R1    !! the first real value
+    real(wp), intent(in)                :: R2    !! the second real value
+    character(len=100)                  :: line
     call add(' '//Msg)
     if (Ni == 1) then
         write (line, "(6x,'In above message,  I1 =',i10)") I1

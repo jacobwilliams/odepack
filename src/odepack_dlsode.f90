@@ -1032,15 +1032,15 @@ contains
 !
 recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
     !
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp), dimension(*) :: Y   !! array of values of the y(t) vector, of length NEQ.
-                                  !!
-                                  !! Input:  For the first call, Y should contain the
-                                  !!         values of y(t) at t = T. (Y is an input
-                                  !!         variable only if ISTATE = 1.)
-                                  !!
-                                  !! Output: On return, Y will contain the values at the
-                                  !!         new t-value.
+    class(odepack_class), intent(inout) :: me !! the solver state
+    real(wp), dimension(*)              :: Y  !! array of values of the y(t) vector, of length NEQ.
+                                              !!
+                                              !! Input:  For the first call, Y should contain the
+                                              !!         values of y(t) at t = T. (Y is an input
+                                              !!         variable only if ISTATE = 1.)
+                                              !!
+                                              !! Output: On return, Y will contain the values at the
+                                              !!         new t-value.
     real(wp), dimension(*), intent(in) :: Atol   !! absolute tolerance parameter (scalar or array).
                                                  !! ```text
                                                  !!    If ITOL = 1, ATOL need not be dimensioned.
@@ -1057,17 +1057,17 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                                  !! Thus the local error test passes if, in each
                                                  !! component, either the absolute error is less than
     real(wp), dimension(*), intent(in) :: Rtol   !! relative tolerance parameter (scalar).
-    real(wp) :: ewti, h0, hmax, tolbad, tcrit, tolsf, tp
-    integer :: i, imxer, kgo, leniw, lenrw, lenwm, lf0, ml, mu
-    logical :: ihit
-    logical :: h_cut   !! H was cut so as not to pass TCRIT
-    logical :: first_step   !! the first step of the problem (ISTATE = 1)
-    integer, intent(in) :: Iopt   !! flag indicating whether optional inputs are used:
-                                  !!
-                                  !!  value | description
-                                  !!  ----- | -----------
-                                  !! 0 | No.
-                                  !! 1 | Yes.  (See "Optional inputs" under "Long Description," Part 1.)
+    real(wp)                           :: ewti, h0, hmax, tolbad, tcrit, tolsf, tp
+    integer                            :: i, imxer, kgo, leniw, lenrw, lenwm, lf0, ml, mu
+    logical                            :: ihit
+    logical                            :: h_cut      !! H was cut so as not to pass TCRIT
+    logical                            :: first_step !! the first step of the problem (ISTATE = 1)
+    integer, intent(in)                :: Iopt       !! flag indicating whether optional inputs are used:
+                                                     !!
+                                                     !!  value | description
+                                                     !!  ----- | -----------
+                                                     !! 0 | No.
+                                                     !! 1 | Yes.  (See "Optional inputs" under "Long Description," Part 1.)
     integer, intent(inout) :: Istate   !! index used for input and output to specify the state
                                        !! of the calculation.
                                        !!
@@ -1128,13 +1128,13 @@ recursive subroutine dlsode(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwo
                                                       !! NQU | IWORK(14) | Method order last used (successfully).
                                                       !! LENRW | IWORK(17) | Length of RWORK actually required.  This is defined on normal returns and on an illegal input return for insufficient storage.
                                                       !! LENIW | IWORK(18) | Length of IWORK actually required.  This is defined on normal returns and on an illegal input return for insufficient storage.
-    integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
-    character(80) :: msg
-    integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
-    integer, dimension(*) :: Neq   !! number of first-order ODE's.
-    real(wp), intent(inout), dimension(Lrw) :: Rwork   !! real work array of length at least:
-                                                       !! $$ \begin{cases}
-                                                       !!   20 + 16\,\mathrm{NEQ} & \text{for MF = 10,} \\
+    integer, parameter                      :: mord(2) = [12, 5] !! default maximum orders (Adams, BDF)
+    character(80)                           :: msg
+    integer, parameter                      :: mxhnl0 = 10, mxstp0 = 500 !! default MXHNIL, MXSTEP
+    integer, dimension(*)                   :: Neq                       !! number of first-order ODE's.
+    real(wp), intent(inout), dimension(Lrw) :: Rwork                     !! real work array of length at least:
+                                                                         !! $$ \begin{cases}
+                                                                         !!   20 + 16\,\mathrm{NEQ} & \text{for MF = 10,} \\
                                                        !!   22 + 9\,\mathrm{NEQ} + \mathrm{NEQ}^2 & \text{for MF = 21 or 22,} \\
                                                        !!   22 + 10\,\mathrm{NEQ} + (2\,\mathrm{ML} + \mathrm{MU})\,\mathrm{NEQ} & \text{for MF = 24 or 25.}
                                                        !!   \end{cases} $$

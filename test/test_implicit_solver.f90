@@ -11,19 +11,19 @@ use odepack, only: wp, ode_solver
 implicit none
 private
 integer, parameter, public :: n = 20, mb = 2, nb = 10
-integer, public :: amode = 1         !! the kind of A
-logical, public :: banded = .false.  !! DLSODI: banded matrices (ml = mu = 1)
-integer, public :: side = 1          !! 1: the new interface is calling, 2: the original one
-integer, public :: nres(2) = 0       !! the calls of res, by side
-integer, public :: stop_at = -1      !! res sets ires = 2 at this call (of each side)
-public :: y0, ydot0
-public :: res, adda_i, jac_i, adda_bt, jac_bt, adda_s, jac_s
-public :: res_l, adda_i_l, jac_i_l, adda_bt_l, jac_bt_l, adda_s_l, jac_s_l
+integer, public            :: amode = 1        !! the kind of A
+logical, public            :: banded = .false. !! DLSODI: banded matrices (ml = mu = 1)
+integer, public            :: side = 1         !! 1: the new interface is calling, 2: the original one
+integer, public            :: nres(2) = 0      !! the calls of res, by side
+integer, public            :: stop_at = -1     !! res sets ires = 2 at this call (of each side)
+public                     :: y0, ydot0
+public                     :: res, adda_i, jac_i, adda_bt, jac_bt, adda_s, jac_s
+public                     :: res_l, adda_i_l, jac_i_l, adda_bt_l, jac_bt_l, adda_s_l, jac_s_l
 contains
 
 function y0()
     real(wp) :: y0(n)
-    integer :: i
+    integer  :: i
     y0 = [(sin(acos(-1.0_wp)*real(i, wp)/real(n + 1, wp)), i=1, n)]
 end function y0
 
@@ -37,9 +37,9 @@ end function ydot0
 
 function g(y)
     real(wp), intent(in) :: y(:)
-    real(wp) :: g(n)
-    real(wp) :: c
-    integer :: i
+    real(wp)             :: g(n)
+    real(wp)             :: c
+    integer              :: i
     c = real(n + 1, wp)**2
     do i = 1, n
         g(i) = -2.0_wp*y(i)
@@ -51,8 +51,8 @@ end function g
 
 function amat(y) result(a)
     real(wp), intent(in) :: y(:)
-    real(wp) :: a(n, n)
-    integer :: i
+    real(wp)             :: a(n, n)
+    integer              :: i
     a = 0.0_wp
     select case (amode)
     case (1)
@@ -71,9 +71,9 @@ end function amat
 function jmat(y, s) result(p)
     !! dr/dy = dg/dy - d(A(y) s)/dy
     real(wp), intent(in) :: y(:), s(:)
-    real(wp) :: p(n, n)
-    real(wp) :: c
-    integer :: i
+    real(wp)             :: p(n, n)
+    real(wp)             :: c
+    integer              :: i
     c = real(n + 1, wp)**2
     p = 0.0_wp
     do i = 1, n
@@ -85,8 +85,8 @@ function jmat(y, s) result(p)
 end function jmat
 
 subroutine residual(y, s, r, ires)
-    real(wp), intent(in) :: y(:), s(:)
-    real(wp), intent(out) :: r(:)
+    real(wp), intent(in)   :: y(:), s(:)
+    real(wp), intent(out)  :: r(:)
     integer, intent(inout) :: ires
     nres(side) = nres(side) + 1
     r = g(y) - matmul(amat(y), s)
@@ -95,10 +95,10 @@ end subroutine residual
 
 ! the storage forms
 subroutine add_full_or_band(a, ml, mu, p)
-    real(wp), intent(in) :: a(n, n)
-    integer, intent(in) :: ml, mu
+    real(wp), intent(in)    :: a(n, n)
+    integer, intent(in)     :: ml, mu
     real(wp), intent(inout) :: p(:,:)
-    integer :: i, j
+    integer                 :: i, j
     if (banded) then
         do j = 1, n
             do i = max(1, j - mu), min(n, j + ml)
@@ -110,9 +110,9 @@ subroutine add_full_or_band(a, ml, mu, p)
     end if
 end subroutine add_full_or_band
 subroutine add_blocks(a, pa, pb, pc)
-    real(wp), intent(in) :: a(n, n)
+    real(wp), intent(in)    :: a(n, n)
     real(wp), intent(inout) :: pa(mb, mb, nb), pb(mb, mb, nb), pc(mb, mb, nb)
-    integer :: k, r0
+    integer                 :: k, r0
     do k = 1, nb
         r0 = (k - 1)*mb
         pa(:, :, k) = pa(:, :, k) + a(r0 + 1:r0 + mb, r0 + 1:r0 + mb)
@@ -124,66 +124,66 @@ end subroutine add_blocks
 ! new interfaces
 subroutine res(me, t, y, s, r, ires)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    real(wp), intent(out) :: r(:)
-    integer, intent(inout) :: ires
+    real(wp), intent(in)             :: t, y(:), s(:)
+    real(wp), intent(out)            :: r(:)
+    integer, intent(inout)           :: ires
     call residual(y, s, r, ires)
 end subroutine res
 subroutine adda_i(me, t, y, ml, mu, p)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: p(:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: p(:,:)
     call add_full_or_band(amat(y), ml, mu, p)
 end subroutine adda_i
 subroutine jac_i(me, t, y, s, ml, mu, p)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: p(:,:)
+    real(wp), intent(in)             :: t, y(:), s(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: p(:,:)
     call add_full_or_band(jmat(y, s), ml, mu, p)
 end subroutine jac_i
 subroutine adda_bt(me, t, y, mb_, nb_, pa, pb, pc)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: mb_, nb_
-    real(wp), intent(inout) :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: mb_, nb_
+    real(wp), intent(inout)          :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
     call add_blocks(amat(y), pa, pb, pc)
 end subroutine adda_bt
 subroutine jac_bt(me, t, y, s, mb_, nb_, pa, pb, pc)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    integer, intent(in) :: mb_, nb_
-    real(wp), intent(inout) :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
+    real(wp), intent(in)             :: t, y(:), s(:)
+    integer, intent(in)              :: mb_, nb_
+    real(wp), intent(inout)          :: pa(:,:,:), pb(:,:,:), pc(:,:,:)
     call add_blocks(jmat(y, s), pa, pb, pc)
 end subroutine jac_bt
 subroutine adda_s(me, t, y, j, p)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: j
-    real(wp), intent(inout) :: p(:)
-    real(wp) :: a(n, n)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: j
+    real(wp), intent(inout)          :: p(:)
+    real(wp)                         :: a(n, n)
     a = amat(y)
     p = p + a(:, j)
 end subroutine adda_s
 subroutine jac_s(me, t, y, s, j, pdj)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:), s(:)
-    integer, intent(in) :: j
-    real(wp), intent(inout) :: pdj(:)
-    real(wp) :: p(n, n)
+    real(wp), intent(in)             :: t, y(:), s(:)
+    integer, intent(in)              :: j
+    real(wp), intent(inout)          :: pdj(:)
+    real(wp)                         :: p(n, n)
     p = jmat(y, s)
     pdj = pdj + p(:, j)
 end subroutine jac_s
 
 ! the original interfaces
 subroutine res_l(neq, t, y, s, r, ires)
-    integer :: neq(*), ires
+    integer  :: neq(*), ires
     real(wp) :: t, y(*), s(*), r(*)
     call residual(y(1:n), s(1:n), r(1:n), ires)
 end subroutine res_l
 subroutine adda_i_l(neq, t, y, ml, mu, p, nrowp)
-    integer :: neq(*), ml, mu, nrowp
+    integer  :: neq(*), ml, mu, nrowp
     real(wp) :: t, y(*), p(nrowp, *)
     if (banded) then
         call add_full_or_band(amat(y(1:n)), ml, mu, p(1:ml + mu + 1, 1:n))
@@ -192,7 +192,7 @@ subroutine adda_i_l(neq, t, y, ml, mu, p, nrowp)
     end if
 end subroutine adda_i_l
 subroutine jac_i_l(neq, t, y, s, ml, mu, p, nrowp)
-    integer :: neq(*), ml, mu, nrowp
+    integer  :: neq(*), ml, mu, nrowp
     real(wp) :: t, y(*), s(*), p(nrowp, *)
     if (banded) then
         call add_full_or_band(jmat(y(1:n), s(1:n)), ml, mu, p(1:ml + mu + 1, 1:n))
@@ -201,24 +201,24 @@ subroutine jac_i_l(neq, t, y, s, ml, mu, p, nrowp)
     end if
 end subroutine jac_i_l
 subroutine adda_bt_l(neq, t, y, mb_, nb_, pa, pb, pc)
-    integer :: neq(*), mb_, nb_
+    integer  :: neq(*), mb_, nb_
     real(wp) :: t, y(*), pa(mb, mb, nb), pb(mb, mb, nb), pc(mb, mb, nb)
     call add_blocks(amat(y(1:n)), pa, pb, pc)
 end subroutine adda_bt_l
 subroutine jac_bt_l(neq, t, y, s, mb_, nb_, pa, pb, pc)
-    integer :: neq(*), mb_, nb_
+    integer  :: neq(*), mb_, nb_
     real(wp) :: t, y(*), s(*), pa(mb, mb, nb), pb(mb, mb, nb), pc(mb, mb, nb)
     call add_blocks(jmat(y(1:n), s(1:n)), pa, pb, pc)
 end subroutine jac_bt_l
 subroutine adda_s_l(neq, t, y, j, ia, ja, p)
-    integer :: neq(*), j, ia(*), ja(*)
+    integer  :: neq(*), j, ia(*), ja(*)
     real(wp) :: t, y(*), p(*)
     real(wp) :: a(n, n)
     a = amat(y(1:n))
     p(1:n) = p(1:n) + a(:, j)
 end subroutine adda_s_l
 subroutine jac_s_l(neq, t, y, s, j, ia, ja, pdj)
-    integer :: neq(*), j, ia(*), ja(*)
+    integer  :: neq(*), j, ia(*), ja(*)
     real(wp) :: t, y(*), s(*), pdj(*)
     real(wp) :: p(n, n)
     p = jmat(y(1:n), s(1:n))
@@ -234,7 +234,7 @@ use implicit_test_problems
 implicit none
 
 integer, parameter :: LSODI = 1, LSOIBT = 2, LSODIS = 3
-integer :: nfail = 0
+integer            :: nfail = 0
 
 call compare('dlsodi: full, user Jacobian', LSODI, 21)
 call compare('dlsodi: full, internal Jacobian', LSODI, 22)
@@ -276,21 +276,21 @@ write (*, '(A)') 'test_implicit_solver: all cases passed'
 contains
 
 subroutine compare(what, family, mf, am, ydot, steps, stop, small, change)
-    character(len=*), intent(in) :: what
-    integer, intent(in) :: family, mf
-    integer, intent(in), optional :: am, stop
-    logical, intent(in), optional :: ydot, steps, small, change
-    logical :: yd, st, sm, ch, same
-    type(lsodi_solver), target :: si
-    type(lsoibt_solver), target :: sb
-    type(lsodis_solver), target :: ss
+    character(len=*), intent(in)    :: what
+    integer, intent(in)             :: family, mf
+    integer, intent(in), optional   :: am, stop
+    logical, intent(in), optional   :: ydot, steps, small, change
+    logical                         :: yd, st, sm, ch, same
+    type(lsodi_solver), target      :: si
+    type(lsoibt_solver), target     :: sb
+    type(lsodis_solver), target     :: ss
     class(implicit_solver), pointer :: s
-    integer, parameter :: lrw = 20000, liw = 400
-    real(wp), parameter :: touts(4) = [0.01_wp, 0.03_wp, 0.1_wp, 0.3_wp]
-    real(wp) :: y(n), yl(n), ydoti(n), t, tout, rwork(lrw)
-    integer :: iwork(liw), istate, istat, k, nsteps, itask, meth, miter, moss, nout, nstops, lc, iopt
-    integer, allocatable :: ia(:), ja(:)
-    type(ode_stats) :: sts
+    integer, parameter              :: lrw = 20000, liw = 400
+    real(wp), parameter             :: touts(4) = [0.01_wp, 0.03_wp, 0.1_wp, 0.3_wp]
+    real(wp)                        :: y(n), yl(n), ydoti(n), t, tout, rwork(lrw)
+    integer                         :: iwork(liw), istate, istat, k, nsteps, itask, meth, miter, moss, nout, nstops, lc, iopt
+    integer, allocatable            :: ia(:), ja(:)
+    type(ode_stats)                 :: sts
     amode = 1; if (present(am)) amode = am
     yd = .false.; if (present(ydot)) yd = ydot
     st = .false.; if (present(steps)) st = steps
@@ -453,7 +453,7 @@ end subroutine compare
 subroutine tridiagonal(ia, ja)
     !! the tridiagonal structure, by columns
     integer, allocatable, intent(out) :: ia(:), ja(:)
-    integer :: j, i
+    integer                           :: j, i
     allocate (ia(n + 1), ja(0))
     ia(1) = 1
     do j = 1, n
@@ -466,7 +466,7 @@ end subroutine tridiagonal
 
 subroutine check(what, ok)
     character(len=*), intent(in) :: what
-    logical, intent(in) :: ok
+    logical, intent(in)          :: ok
     if (ok) then
         write (*, '(2A)') 'ok      ', what
     else

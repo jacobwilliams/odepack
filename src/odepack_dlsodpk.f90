@@ -15,8 +15,8 @@ private
 public :: dlsodpk, dlsodpk_common
 public :: VARIANT_DLSODPK, VARIANT_DLSODKR
 
-integer, parameter :: VARIANT_DLSODPK = 1  !! `dlsodpk_common` as DLSODPK
-integer, parameter :: VARIANT_DLSODKR = 2  !! `dlsodpk_common` as DLSODKR (with root finding)
+integer, parameter :: VARIANT_DLSODPK = 1 !! `dlsodpk_common` as DLSODPK
+integer, parameter :: VARIANT_DLSODKR = 2 !! `dlsodpk_common` as DLSODKR (with root finding)
 
 contains
 
@@ -1126,11 +1126,11 @@ contains
 !
 recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf)
 
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    real(wp), dimension(*) :: Y                 !! a real array for the vector of dependent variables, of
-                                                !! length NEQ or more.  Used for both input and output on the
-                                                !! first call (ISTATE = 1), and only for output on other
-                                                !! calls.
+    class(odepack_class), intent(inout) :: me !! the solver state
+    real(wp), dimension(*)              :: Y  !! a real array for the vector of dependent variables, of
+                                              !! length NEQ or more.  Used for both input and output on the
+                                              !! first call (ISTATE = 1), and only for output on other
+                                              !! calls.
     real(wp), dimension(*), intent(in) :: Atol   !! an absolute error tolerance parameter, either a scalar or
                                                  !! an array of length NEQ.  Input only.
     real(wp), dimension(*), intent(in) :: Rtol   !! a relative error tolerance parameter, either a scalar or
@@ -1140,24 +1140,24 @@ recursive subroutine dlsodpk(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rw
                                                 !! inputs are being used on this call.  Input only.
     integer, intent(inout) :: Istate            !! an index used for input and output to specify the state of
                                                 !! the calculation.
-    integer, intent(in) :: Itask                !! an index specifying the task to be performed.  Input only.
-    integer, intent(in) :: Itol                 !! an indicator for the type of error control.  See the
-                                                !! description under ATOL.  Used only for input.
+    integer, intent(in) :: Itask !! an index specifying the task to be performed.  Input only.
+    integer, intent(in) :: Itol  !! an indicator for the type of error control.  See the
+                                 !! description under ATOL.  Used only for input.
     integer, intent(in) :: Liw                  !! the length of the array IWORK, as declared by the user.
                                                 !! (This will be checked by the solver.)
     integer, intent(in) :: Lrw                  !! the length of the array RWORK, as declared by the user.
                                                 !! (This will be checked by the solver.)
     integer, intent(in) :: Mf                   !! the method flag.  Used only for input.  The legal values of
                                                 !! MF are 10, 11, 12, 13, 14, 19, 20, 21, 22, 23, 24, and 29.
-    integer, intent(inout), dimension(Liw) :: Iwork   !! an integer work array.
-    integer, dimension(*) :: Neq                !! the size of the ODE system (number of first order ordinary
-                                                !! differential equations).  Used only for input.  NEQ may be
-                                                !! decreased, but not increased, during the problem.
-    real(wp), intent(inout), dimension(Lrw) :: Rwork   !! a real working array (double precision).
-    real(wp), intent(inout) :: T                !! the independent variable.  On input, T is used only on the
-                                                !! first call, as the initial point of the integration.  On
-                                                !! output, after each call, T is the value at which a computed
-                                                !! solution y is evaluated (usually the same as TOUT).
+    integer, intent(inout), dimension(Liw) :: Iwork !! an integer work array.
+    integer, dimension(*)                  :: Neq   !! the size of the ODE system (number of first order ordinary
+                                                    !! differential equations).  Used only for input.  NEQ may be
+                                                    !! decreased, but not increased, during the problem.
+    real(wp), intent(inout), dimension(Lrw) :: Rwork !! a real working array (double precision).
+    real(wp), intent(inout)                 :: T     !! the independent variable.  On input, T is used only on the
+                                                     !! first call, as the initial point of the integration.  On
+                                                     !! output, after each call, T is the value at which a computed
+                                                     !! solution y is evaluated (usually the same as TOUT).
     real(wp), intent(in) :: Tout                !! the next value of t at which a computed solution is
                                                 !! desired.  Used only for input.
     integer :: jroot(1)   !! (no root finding: a placeholder for JROOT)
@@ -1173,32 +1173,32 @@ end subroutine dlsodpk
 !! size, and returns the counts NSFI, NJEV and NGE too.
 recursive subroutine dlsodpk_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,Iopt,Rwork,Lrw,Iwork,Liw,Mf,Ng,Jroot,variant)
 
-    class(odepack_class), intent(inout) :: me   !! the solver state
-    integer, intent(in) :: variant              !! the driver: `VARIANT_DLSODPK` or `VARIANT_DLSODKR`
-    logical :: first_step   !! the first step of the problem (ISTATE = 1)
-    real(wp), dimension(*) :: Y                 !! a real array for the vector of dependent variables, of
-                                                !! length NEQ or more.  Used for both input and output on the
-                                                !! first call (ISTATE = 1), and only for output on other
-                                                !! calls.
+    class(odepack_class), intent(inout) :: me         !! the solver state
+    integer, intent(in)                 :: variant    !! the driver: `VARIANT_DLSODPK` or `VARIANT_DLSODKR`
+    logical                             :: first_step !! the first step of the problem (ISTATE = 1)
+    real(wp), dimension(*)              :: Y          !! a real array for the vector of dependent variables, of
+                                                      !! length NEQ or more.  Used for both input and output on the
+                                                      !! first call (ISTATE = 1), and only for output on other
+                                                      !! calls.
     real(wp), dimension(*), intent(in) :: Atol   !! an absolute error tolerance parameter, either a scalar or
                                                  !! an array of length NEQ.  Input only.
     real(wp), dimension(*), intent(in) :: Rtol   !! a relative error tolerance parameter, either a scalar or
                                                  !! an array of length NEQ.  See the description under ATOL.
                                                  !! Input only.
-    real(wp) :: avdim, ewti, h0, hmax, rcfl, rcfn, tolbad, tcrit, &
-              & tolsf, tp
-    integer :: i, ier, imxer, irfp, irt, kgo, leniw, leniwk, lenrw, lenwk, lenwm, lenyh, lf0, liwp, &
-             & lwp, lyhnew, ncfl0, ncfn0, niter, nli0, nni0, nnid, nstd, nwarn
-    integer :: psol_error   !! the error number of the message for an error return from PSOL
-    logical :: h_cut   !! H was cut so as not to pass TCRIT
-    logical :: ihit, lavd, lcfl, lcfn, lwarn
+    real(wp)            :: avdim, ewti, h0, hmax, rcfl, rcfn, tolbad, tcrit, &
+                         & tolsf, tp
+    integer             :: i, ier, imxer, irfp, irt, kgo, leniw, leniwk, lenrw, lenwk, lenwm, lenyh, lf0, liwp, &
+                         & lwp, lyhnew, ncfl0, ncfn0, niter, nli0, nni0, nnid, nstd, nwarn
+    integer             :: psol_error !! the error number of the message for an error return from PSOL
+    logical             :: h_cut      !! H was cut so as not to pass TCRIT
+    logical             :: ihit, lavd, lcfl, lcfn, lwarn
     integer, intent(in) :: Iopt                 !! an integer flag to specify whether or not any optional
                                                 !! inputs are being used on this call.  Input only.
     integer, intent(inout) :: Istate            !! an index used for input and output to specify the state of
                                                 !! the calculation.
-    integer, intent(in) :: Itask                !! an index specifying the task to be performed.  Input only.
-    integer, intent(in) :: Itol                 !! an indicator for the type of error control.  See the
-                                                !! description under ATOL.  Used only for input.
+    integer, intent(in) :: Itask !! an index specifying the task to be performed.  Input only.
+    integer, intent(in) :: Itol  !! an indicator for the type of error control.  See the
+                                 !! description under ATOL.  Used only for input.
     integer, intent(in) :: Liw                  !! the length of the array IWORK, as declared by the user.
                                                 !! (This will be checked by the solver.)
     integer, intent(in) :: Lrw                  !! the length of the array RWORK, as declared by the user.
@@ -1207,23 +1207,23 @@ recursive subroutine dlsodpk_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,
                                                 !! MF are 10, 11, 12, 13, 14, 19, 20, 21, 22, 23, 24, and 29.
     integer, intent(in) :: Ng                   !! number of constraint functions g(i) (DLSODKR; 0 for
                                                 !! DLSODPK).
-    integer, intent(inout), dimension(Liw) :: Iwork   !! an integer work array.
-    integer, dimension(*) :: Neq                !! the size of the ODE system (number of first order ordinary
-                                                !! differential equations).  Used only for input.  NEQ may be
-                                                !! decreased, but not increased, during the problem.
+    integer, intent(inout), dimension(Liw) :: Iwork !! an integer work array.
+    integer, dimension(*)                  :: Neq   !! the size of the ODE system (number of first order ordinary
+                                                    !! differential equations).  Used only for input.  NEQ may be
+                                                    !! decreased, but not increased, during the problem.
     integer, intent(inout) :: Jroot(*)          !! integer array of length NG (DLSODKR).  Used only for
                                                 !! output.  On a return with ISTATE = 3 (one or more roots
                                                 !! found), JROOT(i) = 1 if g(i) has a root at t, or
                                                 !! JROOT(i) = 0 if not.
-    integer, parameter :: mord(2) = [12, 5]   !! default maximum orders (Adams, BDF)
-    character(60) :: msg
-    character(7) :: name   !! the name of the driver, for the messages
-    integer, parameter :: mxhnl0 = 10, mxstp0 = 500   !! default MXHNIL, MXSTEP
-    real(wp), intent(inout), dimension(Lrw) :: Rwork   !! a real working array (double precision).
-    real(wp), intent(inout) :: T                !! the independent variable.  On input, T is used only on the
-                                                !! first call, as the initial point of the integration.  On
-                                                !! output, after each call, T is the value at which a computed
-                                                !! solution y is evaluated (usually the same as TOUT).
+    integer, parameter                      :: mord(2) = [12, 5] !! default maximum orders (Adams, BDF)
+    character(60)                           :: msg
+    character(7)                            :: name                      !! the name of the driver, for the messages
+    integer, parameter                      :: mxhnl0 = 10, mxstp0 = 500 !! default MXHNIL, MXSTEP
+    real(wp), intent(inout), dimension(Lrw) :: Rwork                     !! a real working array (double precision).
+    real(wp), intent(inout)                 :: T                         !! the independent variable.  On input, T is used only on the
+                                                                         !! first call, as the initial point of the integration.  On
+                                                 !! output, after each call, T is the value at which a computed
+                                                 !! solution y is evaluated (usually the same as TOUT).
     real(wp), intent(in) :: Tout                !! the next value of t at which a computed solution is
                                                 !! desired.  Used only for input.
     !
@@ -1259,7 +1259,7 @@ recursive subroutine dlsodpk_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,
     !  If ISTATE = 1 and TOUT = T, return immediately.
     ! -----------------------------------------------------------------------
     if ( variant==VARIANT_DLSODKR ) then
-        if (ng.ne.0) jroot(:ng) = 0
+        if (ng/=0) jroot(:ng) = 0
     end if
 
     first_step = .false.

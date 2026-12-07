@@ -10,9 +10,9 @@ use odepack
 implicit none
 
 type(lsode_solver) :: s
-type(ode_stats) :: st
-real(wp) :: y(3), tout
-integer :: k, status
+type(ode_stats)    :: st
+real(wp)           :: y(3), tout
+integer            :: k, status
 
 call s%initialize(3, f, jac=jac, method=ODE_BDF)
 call s%set_tolerances(1.0e-4_wp, [1.0e-6_wp, 1.0e-10_wp, 1.0e-6_wp])
@@ -34,8 +34,8 @@ contains
 
 subroutine f(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
     ydot(3) = 3.0e7_wp*y(2)*y(2)
     ydot(2) = -ydot(1) - ydot(3)
@@ -43,9 +43,9 @@ end subroutine f
 
 subroutine jac(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
     pd(1, 1) = -0.04_wp
     pd(1, 2) = 1.0e4_wp*y(3)
     pd(1, 3) = 1.0e4_wp*y(2)

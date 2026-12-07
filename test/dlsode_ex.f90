@@ -5,10 +5,10 @@ use odepack
 implicit none
 
 type(lsode_solver) :: s
-type(ode_stats) :: st
-real(wp) :: rtol, t, tout, y(3)
-real(wp) :: atol(3)
-integer :: iout, istat
+type(ode_stats)    :: st
+real(wp)           :: rtol, t, tout, y(3)
+real(wp)           :: atol(3)
+integer            :: iout, istat
 
 call reference()
 
@@ -41,8 +41,8 @@ contains
 
 subroutine fex(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = -0.04_wp*y(1) + 1.0e4_wp*y(2)*y(3)
     ydot(3) = 3.0e7_wp*y(2)*y(2)
     ydot(2) = -ydot(1) - ydot(3)
@@ -50,9 +50,9 @@ end subroutine fex
 
 subroutine jex(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
     pd(1, 1) = -0.04_wp
     pd(1, 2) = 1.0e4_wp*y(3)
     pd(1, 3) = 1.0e4_wp*y(2)
@@ -64,7 +64,7 @@ end subroutine jex
 
 subroutine reference()
     implicit none
-    integer :: i
+    integer                      :: i
     character(len=:),allocatable :: original(:)
     write(*,'(a)') '>PROCEDURE dlsode'
     original = [ CHARACTER(LEN=128) :: &

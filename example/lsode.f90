@@ -20,15 +20,15 @@ implicit none
 real(wp), parameter :: rtol = 0.0_wp, atol = 1.0e-6_wp
 real(wp), parameter :: tout1 = 1.39283880203_wp, dtout = 2.214773875_wp
 real(wp), parameter :: alph1 = 1.0_wp, alph2 = 1.0_wp
-integer, parameter :: ng = 5
-integer, parameter :: itol = 1
+integer, parameter  :: ng = 5
+integer, parameter  :: itol = 1
 
-type(lsode_solver) :: s
-type(ode_stats) :: st
-real(wp) :: er, erm, ero, t, tout
+type(lsode_solver)    :: s
+type(ode_stats)       :: st
+real(wp)              :: er, erm, ero, t, tout
 real(wp), allocatable :: y(:)
-integer :: iout, meth, miter, mf, neq, nerr, nfea, nout, mband, istat
-integer, parameter :: ml = 5, mu = 0
+integer               :: iout, meth, miter, mf, neq, nerr, nfea, nout, mband, istat
+integer, parameter    :: ml = 5, mu = 0
 
 nerr = 0
 
@@ -149,17 +149,17 @@ contains
 
 subroutine f1(me, t, y, ydot)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
     ydot(1) = y(2)
     ydot(2) = 3.0_wp*(1.0_wp - y(1)*y(1))*y(2) - y(1)
 end subroutine f1
 
 subroutine jac1(me, t, y, ml, mu, pd)
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
     pd(1, 1) = 0.0_wp
     pd(1, 2) = 1.0_wp
     pd(2, 1) = -6.0_wp*y(1)*y(2) - 1.0_wp
@@ -169,10 +169,10 @@ end subroutine jac1
 subroutine f2(me, t, y, ydot)
     !! ydot = A y, A from a 2-D advection PDE on an ng by ng grid
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    real(wp), intent(out) :: ydot(:)
-    real(wp) :: d
-    integer :: i, j, k
+    real(wp), intent(in)             :: t, y(:)
+    real(wp), intent(out)            :: ydot(:)
+    real(wp)                         :: d
+    integer                          :: i, j, k
     do j = 1, ng
         do i = 1, ng
             k = i + (j - 1)*ng
@@ -187,10 +187,10 @@ end subroutine f2
 subroutine jac2(me, t, y, ml, mu, pd)
     !! the banded Jacobian: pd(i-j+mu+1, j) = df_i/dy_j
     class(ode_solver), intent(inout) :: me
-    real(wp), intent(in) :: t, y(:)
-    integer, intent(in) :: ml, mu
-    real(wp), intent(inout) :: pd(:,:)
-    integer :: j, mband, mu1, mu2
+    real(wp), intent(in)             :: t, y(:)
+    integer, intent(in)              :: ml, mu
+    real(wp), intent(inout)          :: pd(:,:)
+    integer                          :: j, mband, mu1, mu2
     mband = ml + mu + 1
     mu1 = mu + 1
     mu2 = mu + 2
@@ -206,10 +206,10 @@ end subroutine jac2
 
 subroutine edit2(y, t, erm)
     !! the maximum error of y at t
-    real(wp), intent(in) :: y(:), t
+    real(wp), intent(in)  :: y(:), t
     real(wp), intent(out) :: erm
-    real(wp) :: a1, a2, er, ex, yt
-    integer :: i, j, k
+    real(wp)              :: a1, a2, er, ex, yt
+    integer               :: i, j, k
     erm = 0.0_wp
     if (t == 0.0_wp) return
     ex = 0.0_wp
