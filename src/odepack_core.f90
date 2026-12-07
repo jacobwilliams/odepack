@@ -939,26 +939,8 @@ recursive subroutine diprep(me,Neq,Y,Rwork,Lrw,Ia,Ja,Ipflag)
 
     integer :: i, imax, lewtn, lyhd, lyhn
 
-    !integer :: Iwork2(size(Rwork)*2) !SCRATCH SPACE
-
     Ipflag = 0
-    ! ===============================================
-    ! subroutine dprep (neq, y, yh, savf, ewt, ftem, ia, ja, wk, iwk, ipper, f, jac)
-    ! integer          :: neq(*)
-    ! double precision :: y(*)
-    ! double precision :: yh(*)
-    ! double precision :: savf(*)
-    ! double precision :: ewt(*)
-    ! double precision :: ftem(*)
-    ! integer          :: ia(*)
-    ! integer          :: ja(*)
-    ! double precision :: wk(*)
-    ! integer          :: iwk(*)
-    ! integer          :: ipper
-    ! external         :: f
-    ! external         :: jac
-    ! ===============================================
-    !  Call DPREP to do matrix preprocessing operations. --------------------
+    !  Call DPREP to do matrix preprocessing operations.
     call take_iwk(me, me%dlss%lrat*(Lrw-me%dls1%lwm+1), iwm)
     call dprep(me,Neq,Y, &
              & Rwork(me%dls1%lyh),Rwork(me%dls1%lsavf),Rwork(me%dls1%lewt), Rwork(me%dls1%lacor), &
@@ -971,7 +953,7 @@ recursive subroutine diprep(me,Neq,Y,Rwork,Lrw,Ia,Ja,Ipflag)
     me%dlss%lenwk = max(me%dlss%lreq,me%dlss%lwmin)
     if ( Ipflag<0 ) return
     call trim_iwk(me, me%dlss%lrat*me%dlss%lenwk)
-    !  If DPREP was successful, move YH to end of required space for WM. ----
+    !  If DPREP was successful, move YH to end of required space for WM.
     lyhn = me%dls1%lwm + me%dlss%lenwk
     if ( lyhn>me%dls1%lyh ) return
     lyhd = me%dls1%lyh - lyhn
@@ -982,12 +964,12 @@ recursive subroutine diprep(me,Neq,Y,Rwork,Lrw,Ia,Ja,Ipflag)
         end do
         me%dls1%lyh = lyhn
     end if
-    !  Reset pointers for SAVF, EWT, and ACOR. ------------------------------
+    !  Reset pointers for SAVF, EWT, and ACOR.
     me%dls1%lsavf = me%dls1%lyh + me%dlss%lenyh
     lewtn = me%dls1%lsavf + me%dls1%n
     me%dls1%lacor = lewtn + me%dls1%n
     if ( me%dlss%istatc/=3 ) then
-        !  If ISTATE = 1, move EWT (left) to its new position. ------------------
+        !  If ISTATE = 1, move EWT (left) to its new position.
         if ( lewtn>me%dls1%lewt ) return
         do i = 1 , me%dls1%n
             Rwork(i+lewtn-1) = Rwork(i+me%dls1%lewt-1)
