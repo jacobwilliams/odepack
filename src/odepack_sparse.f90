@@ -1383,9 +1383,7 @@ recursive subroutine nntc(N,R,C,Il,Jl,Ijl,L,D,Iu,Ju,Iju,U,Z,B,Tmp)
 end subroutine nntc
 
 !-----------------------------------------------------------------------
-!!>
-!!  reorders rows of a, leaving row order unchanged
-
+!> Reorders the rows of A, leaving the row order unchanged.
 recursive subroutine nroc(N,Ic,Ia,Ja,A,Jar,Ar,P,Flag)
     integer , intent(in)                :: N  !! number of variables/equations.
     integer , intent(in) , dimension(*) :: Ic !! inverse of the ordering of the columns of m.  i.e.,

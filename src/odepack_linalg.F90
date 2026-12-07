@@ -50,6 +50,7 @@ interface
     ! the LAPACK routines (LU factorization with partial pivoting, and the
     ! solves with the factors), of the real kind wp
     subroutine lapack_getrf(m, n, a, lda, ipiv, info)
+        !! LU factorization with partial pivoting (LAPACK: DGETRF, or SGETRF in single precision).
         import :: wp
         implicit none
         integer, intent(in)     :: m        !! the number of rows of A
@@ -60,6 +61,7 @@ interface
         integer, intent(out)    :: info     !! zero, or K if U(K,K) is exactly zero (< 0: an illegal argument)
     end subroutine lapack_getrf
     subroutine lapack_getrs(trans, n, nrhs, a, lda, ipiv, b, ldb, info)
+        !! Solution of A*X = B or TRANS(A)*X = B with the LU factors (LAPACK: DGETRS, or SGETRS in single precision).
         import :: wp
         implicit none
         character(len=1), intent(in) :: trans    !! 'N' to solve A*X = B, 'T' to solve TRANS(A)*X = B

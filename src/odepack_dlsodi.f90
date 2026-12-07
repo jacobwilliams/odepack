@@ -1946,6 +1946,7 @@ recursive subroutine dlsodi_common(me,Neq,Y,Ydoti,T,Tout,Itol,Rtol,Atol,Itask,Is
 contains
 
     subroutine return_at_tn()   ! (label 300)
+        !! A successful return at TN (or at TCRIT, if it was hit), with Y loaded from YH.
         call load_y_from_yh(me,Rwork,Y)
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
@@ -1955,12 +1956,14 @@ contains
     end subroutine return_at_tn
 
     subroutine return_ok()   ! (label 400)
+        !! A successful return: ISTATE = 2 (3 if RES asked to stop), and the optional outputs.
         Istate = 2
         if ( me%dls1%kflag==-3 ) Istate = 3
         call common_outputs(me,Rwork,Iwork)
     end subroutine return_ok
 
     subroutine compute_imxer()   ! (label 500)
+        !! After repeated error test or convergence failures: IMXER (the component with the largest weighted local error), then the error return.
         imxer = largest_error_component(me,Rwork)
         Iwork(16) = imxer
         ! Compute residual if relevant. ----------------------------------------
@@ -1968,6 +1971,7 @@ contains
     end subroutine compute_imxer
 
     subroutine error_return_with_ydoti()   ! (label 600)
+        !! An error return with the residual: Y loaded from YH, and YDOTI from one more call of RES (with a message if RES sets IRES .gt. 1).
         integer :: i
         lyd0 = me%dls1%lyh + me%dls1%nyh
         do i = 1, me%dls1%n
@@ -1987,40 +1991,47 @@ contains
     end subroutine error_return_with_ydoti
 
     subroutine error_return()   ! (label 700)
+        !! An error return without a call of RES: Y loaded from YH, and the optional outputs.
         call load_y_from_yh(me,Rwork,Y)
         call error_outputs()
     end subroutine error_return
 
     subroutine error_outputs()   ! (label 800)
+        !! The end of an error return: T = TN, and the optional outputs.
         T = me%dls1%tn
         call common_outputs(me,Rwork,Iwork)
     end subroutine error_outputs
 
     subroutine mf_illegal()   ! (label 900)
+        !! An illegal MF: an error message, and ISTATE = -3.
         msg = pfx//'MF (=I1) illegal.    '
         call me%xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine mf_illegal
 
     subroutine mb_nb_illegal()
+        !! An illegal MB or NB (DLSOIBT): an error message, and ISTATE = -3.
         msg = 'DLSOIBT- MB (=I1) or NB (=I2) illegal.  '
         call me%xerrwd(msg,40,9,0,2,mb,nb,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine mb_nb_illegal
 
     subroutine tcrit_behind_tcur()   ! (label 1000)
+        !! With ITASK = 4 or 5, TCRIT behind TCUR: an error message, and ISTATE = -3.
         msg = pfx//'ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
         call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         call illegal_input()
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()   ! (label 1100)
+        !! With ITASK = 4 or 5, TCRIT behind TOUT: an error message, and ISTATE = -3.
         msg = pfx//'ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
         call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         call illegal_input()
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()   ! (label 1200)
+        !! DINTDY could not interpolate at TOUT: an error message, and ISTATE = -3.
         msg = pfx//'Trouble in DINTDY.  ITASK = I1, TOUT = R1'
         call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         !
@@ -2028,6 +2039,7 @@ contains
     end subroutine trouble_in_dintdy
 
     subroutine illegal_input()   ! (label 1300)
+        !! The return for illegal input (ISTATE = -3).
         Istate = -3
     end subroutine illegal_input
 

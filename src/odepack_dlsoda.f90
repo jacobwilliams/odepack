@@ -1857,6 +1857,7 @@ recursive subroutine dlsoda_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,I
 contains
 
     subroutine return_at_tn()   ! (label 400)
+        !! A successful return at TN (or at TCRIT, if it was hit), with Y loaded from YH.
         call load_y_from_yh(me,Rwork,Y)
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
@@ -1866,12 +1867,13 @@ contains
     end subroutine return_at_tn
 
     subroutine return_ok()   ! (label 500)
+        !! A successful return (ISTATE = 2), with the optional outputs.
         Istate = 2
         call optional_outputs()
     end subroutine return_ok
 
     subroutine return_at_root()
-        !! DLSODAR: a root was found (by DRCHEK): ISTATE = 3, at T = T0
+        !! A root was found by DRCHEK (DLSODAR): ISTATE = 3, at T = T0.
         me%dlsr%irfnd = 1
         Istate = 3
         T = me%dlsr%t0
@@ -1892,6 +1894,7 @@ contains
     end subroutine optional_outputs
 
     subroutine rwork_too_small()   ! (label 600)
+        !! The stiff method needs a longer RWORK than LRW: an error message, and ISTATE = -7.
         if ( variant==VARIANT_DLSODAR ) then
             msg = 'DLSODAR- At current T(=R1), RWORK length too small'
         else
@@ -1905,6 +1908,7 @@ contains
     end subroutine rwork_too_small
 
     subroutine iwork_too_small()   ! (label 700)
+        !! The stiff method needs a longer IWORK than LIW: an error message, and ISTATE = -7.
         if ( variant==VARIANT_DLSODAR ) then
             msg = 'DLSODAR- At current T(=R1), IWORK length too small'
         else
@@ -1918,6 +1922,7 @@ contains
     end subroutine iwork_too_small
 
     subroutine compute_imxer()   ! (label 800)
+        !! After repeated error test or convergence failures: IMXER (the component with the largest weighted local error), then the error return.
         imxer = largest_error_component(me,Rwork)
         Iwork(16) = imxer
         !  Set Y vector, T, and optional outputs. -------------------------------
@@ -1925,24 +1930,28 @@ contains
     end subroutine compute_imxer
 
     subroutine error_return()   ! (label 900)
+        !! An error return: Y loaded from YH, T = TN, and the optional outputs.
         call load_y_from_yh(me,Rwork,Y)
         T = me%dls1%tn
         call optional_outputs()
     end subroutine error_return
 
     subroutine tcrit_behind_tcur()
+        !! With ITASK = 4 or 5, TCRIT behind TCUR: an error message, and ISTATE = -3.
         msg = trim(name)//'  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)'
         call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         Istate = -3
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()
+        !! With ITASK = 4 or 5, TCRIT behind TOUT: an error message, and ISTATE = -3.
         msg = trim(name)//'  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)'
         call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         Istate = -3
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()
+        !! DINTDY could not interpolate at TOUT: an error message, and ISTATE = -3.
         if ( variant==VARIANT_DLSODAR ) then
             msg = 'DLSODAR-  Trouble in DINTDY. ITASK = I1, TOUT = R1'
         else

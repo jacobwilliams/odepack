@@ -613,7 +613,7 @@ subroutine set_tolerances_ss(me, rtol, atol, status)
     call store_tolerances(me, [rtol], [atol], .false., .false., status)
 end subroutine set_tolerances_ss
 
-!> set_tolerances: scalar rtol, one atol per equation
+!> The tolerances, with a scalar rtol and one atol per equation.
 subroutine set_tolerances_sv(me, rtol, atol, status)
     class(ode_solver), intent(inout) :: me      !! the solver
     real(wp), intent(in)             :: rtol    !! relative tolerance
@@ -622,7 +622,7 @@ subroutine set_tolerances_sv(me, rtol, atol, status)
     call store_tolerances(me, [rtol], atol, .false., .true., status)
 end subroutine set_tolerances_sv
 
-!> set_tolerances: one rtol per equation, scalar atol
+!> The tolerances, with one rtol per equation and a scalar atol.
 subroutine set_tolerances_vs(me, rtol, atol, status)
     class(ode_solver), intent(inout) :: me      !! the solver
     real(wp), intent(in)             :: rtol(:) !! relative tolerances
@@ -631,7 +631,7 @@ subroutine set_tolerances_vs(me, rtol, atol, status)
     call store_tolerances(me, rtol, [atol], .true., .false., status)
 end subroutine set_tolerances_vs
 
-!> set_tolerances: one rtol and one atol per equation
+!> The tolerances, with one rtol and one atol per equation.
 subroutine set_tolerances_vv(me, rtol, atol, status)
     class(ode_solver), intent(inout) :: me      !! the solver
     real(wp), intent(in)             :: rtol(:) !! relative tolerances
@@ -1260,6 +1260,8 @@ subroutine lsoda_sizes(me, ng, lrw, liw)
     liw = 20 + me%n
 end subroutine lsoda_sizes
 
+!-----------------------------------------------------------------------
+!> The lengths of the work arrays (DLSODA's formulas).
 subroutine lsoda_work_sizes(me, lrw, liw)
     class(lsoda_solver), intent(in) :: me  !! the solver
     integer, intent(out)            :: lrw !! the length of the real work array
@@ -1334,6 +1336,8 @@ pure function roots(me) result(jroot)
     jroot = root_set_roots(me%r)
 end function roots
 
+!-----------------------------------------------------------------------
+!> Store the root functions and their number, and clear the roots found.
 subroutine root_set_init(r, ng, g)
     type(root_set), intent(inout)  :: r  !! the root functions
     integer, intent(in)            :: ng !! the number of functions
@@ -1345,6 +1349,8 @@ subroutine root_set_init(r, ng, g)
     allocate (r%jroot(r%ng), source=0)
 end subroutine root_set_init
 
+!-----------------------------------------------------------------------
+!> The roots found on the last call (JROOT: 1 for each function with a root), or an empty array.
 pure function root_set_roots(r) result(jroot)
     type(root_set), intent(in) :: r   !! the root functions
     integer, allocatable       :: jroot(:)
@@ -1355,6 +1361,8 @@ pure function root_set_roots(r) result(jroot)
     end if
 end function root_set_roots
 
+!-----------------------------------------------------------------------
+!> The lengths of the work arrays (DLSODAR's formulas, with the root functions).
 subroutine lsodar_work_sizes(me, lrw, liw)
     class(lsodar_solver), intent(in) :: me  !! the solver
     integer, intent(out)             :: lrw !! the length of the real work array
@@ -2006,6 +2014,7 @@ recursive subroutine lsoibt_call_lsoibt_adda(me, neq, t, y, mb, nb, pa, pb, pc)
     call blocks(pa, pb, pc)
 contains
     subroutine blocks(pa3, pb3, pc3)
+        !! Pass P to the user's adda as rank-3 arrays of blocks (mb by mb by nb).
         real(wp) :: pa3(mb, mb, nb) !! the diagonal blocks (mb by mb by nb)
         real(wp) :: pb3(mb, mb, nb) !! the superdiagonal blocks (mb by mb by nb)
         real(wp) :: pc3(mb, mb, nb) !! the subdiagonal blocks (mb by mb by nb)
@@ -2029,6 +2038,7 @@ recursive subroutine lsoibt_call_lsoibt_jac(me, neq, t, y, s, mb, nb, pa, pb, pc
     call blocks(pa, pb, pc)
 contains
     subroutine blocks(pa3, pb3, pc3)
+        !! Pass dr/dy to the user's jac as rank-3 arrays of blocks (mb by mb by nb).
         real(wp) :: pa3(mb, mb, nb) !! the diagonal blocks of dr/dy (mb by mb by nb)
         real(wp) :: pb3(mb, mb, nb) !! the superdiagonal blocks of dr/dy (mb by mb by nb)
         real(wp) :: pc3(mb, mb, nb) !! the subdiagonal blocks of dr/dy (mb by mb by nb)
@@ -2366,6 +2376,8 @@ subroutine krylov_sizes(me, ng, lrw, liw)
     liw = max(liw, 31)
 end subroutine krylov_sizes
 
+!-----------------------------------------------------------------------
+!> The lengths of the work arrays (DLSODPK's formulas).
 subroutine lsodpk_work_sizes(me, lrw, liw)
     class(lsodpk_solver), intent(in) :: me  !! the solver
     integer, intent(out)             :: lrw !! the length of the real work array
@@ -2508,6 +2520,8 @@ pure function lsodkr_roots(me) result(jroot)
     jroot = root_set_roots(me%r)
 end function lsodkr_roots
 
+!-----------------------------------------------------------------------
+!> The lengths of the work arrays (DLSODKR's formulas, with the root functions).
 subroutine lsodkr_work_sizes(me, lrw, liw)
     class(lsodkr_solver), intent(in) :: me  !! the solver
     integer, intent(out)             :: lrw !! the length of the real work array

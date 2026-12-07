@@ -121,6 +121,7 @@ public :: dsrcom
 public :: dsrcpk
 public :: take_iwk, give_iwk, trim_iwk
 contains
+!> The real variables of DLS001, in one array (for DSRCOM and the others).
 recursive function return_dls1_real(me)
     class(odepack_class), intent(inout) :: me   !! the solver state
     real(wp),allocatable                :: return_dls1_real(:)
@@ -131,6 +132,7 @@ recursive function return_dls1_real(me)
 
 end function return_dls1_real
 
+!> The integer variables of DLS001, in one array (for DSRCOM and the others).
 recursive function return_dls1_int(me)
     class(odepack_class), intent(inout) :: me   !! the solver state
     integer,allocatable                 :: return_dls1_int(:)
@@ -144,6 +146,7 @@ recursive function return_dls1_int(me)
 
 end function return_dls1_int
 
+!> Restore the real variables of DLS001 from one array.
 recursive subroutine set_dls1_real(me,r)
     class(odepack_class), intent(inout) :: me     !! the solver state
     real(wp),intent(in)                 :: r(218) !! the real variables of DLS001, as return_dls1_real gives them
@@ -166,6 +169,7 @@ recursive subroutine set_dls1_real(me,r)
 
 end subroutine set_dls1_real
 
+!> Restore the integer variables of DLS001 from one array.
 recursive subroutine set_dls1_int(me,int)
     class(odepack_class), intent(inout) :: me      !! the solver state
     integer,intent(in)                  :: int(37) !! the integer variables of DLS001, as return_dls1_int gives them
@@ -1152,6 +1156,7 @@ recursive subroutine xerrwd(me, Msg, Nmes, Nerr, Level, Ni, I1, I2, Nr, R1, R2)
     end if
 contains
     subroutine add(text)
+        !! Record one line of a message (and print it, if MESFLG .ne. 0).
         character(len=*), intent(in) :: text   !! a line of the message
         if (me%mesflg /= 0) write (me%lunit, '(a)') text
         if (allocated(me%message_log)) then

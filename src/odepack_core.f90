@@ -81,8 +81,8 @@ pure subroutine pascal(nyh, nq, nqnyh, sgn, yh1)
 end subroutine pascal
 
 !*****************************************************************************
-!> Predict: multiply YH by the Pascal triangle matrix (sgn = +1), or undo
-!! the prediction (sgn = -1).
+!> The prediction: multiply YH by the Pascal triangle matrix (sgn = +1),
+!! or undo the prediction (sgn = -1).
 subroutine predict(me, Yh, Nyh, sgn)
     class(odepack_class), intent(in) :: me        !! the solver state
     integer, intent(in)              :: Nyh       !! the leading dimension of YH
@@ -1723,23 +1723,27 @@ contains
     end function structure_from_columns
 
     recursive subroutine wrapup400()
+        !! Not enough work space for the sparsity structure: IPPER = -1, with the length needed in LREQ.
         Ipper = -1
         me%dlss%lreq = 2 + (2*me%dls1%n+1)/me%dlss%lrat
         me%dlss%lreq = max(me%dlss%lenwk+1,me%dlss%lreq)
     end subroutine wrapup400
 
     recursive subroutine wrapup500()
+        !! Not enough work space for JGROUP (the column grouping): IPPER = -2, with the length needed in LREQ.
         Ipper = -2
         me%dlss%lreq = (me%dlss%lreq-1)/me%dlss%lrat + 1
     end subroutine wrapup500
 
     recursive subroutine wrapup600()
+        !! Not enough work space for ODRV (the ordering): IPPER = -3, with the length needed in LREQ.
         Ipper = -3
         call cntnzu(me%dls1%n,Iwk(me%dlss%ipian),Iwk(me%dlss%ipjan),nzsut)
         me%dlss%lreq = me%dlss%lenwk - me%dlss%iesp + (3*me%dls1%n+4*nzsut-1)/me%dlss%lrat + 1
     end subroutine wrapup600
 
     recursive subroutine wrapup700()
+        !! Not enough work space for CDRV (the symbolic factorization): IPPER = -5.
         Ipper = -5
     end subroutine wrapup700
 
@@ -2468,6 +2472,7 @@ recursive subroutine prepare_jacobian(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wm,Iwm,lsoda
 contains
 
     recursive subroutine wrapup()
+        !! The end of the banded case: (for LSODA, the norm of the matrix,) the identity added, and P factored (DGBFA).
         if ( lsoda ) me%dlsa%pdnorm = dbnorm(me%dls1%n,Wm(ml+3),meband,ml,mu,Ewt)/abs(hl0)
         !  Add identity matrix. -------------------------------------------------
         ii = mband + 2
@@ -2702,6 +2707,7 @@ recursive subroutine dprepji(me,Neq,Y,Yh,Nyh,Ewt,Rtem,Savr,S,Wm,Iwm)
 contains
 
     recursive subroutine wrapup()
+        !! The end of the banded case: A added (ADDA), and P factored (DGBFA).
         !  Add matrix A. --------------------------------------------------------
         call me%call_lsodi_adda(Neq,me%dls1%tn,Y,ml,mu,Wm(ml3),meband)
         !  Do LU decomposition of P. --------------------------------------------
@@ -3134,6 +3140,7 @@ recursive subroutine dprjs(me,Neq,Y,Yh,Nyh,Ewt,Ftem,Savf,Wk,Iwk)
 contains
 
     recursive subroutine wrapup()
+        !! The numerical factorization of P (CDRV), with IERPJ set from its error flag.
         !
         !  Do numerical factorization of P matrix. ------------------------------
         me%dlss%nlu = me%dlss%nlu + 1

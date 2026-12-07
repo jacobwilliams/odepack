@@ -15,7 +15,7 @@ public :: ode_g, lsodpk_jac, lsodkr_jac, krylov_psol
 
 abstract interface
 
-    !> F: dy/dt = f(t,y) (DLSODE, DLSODA, DLSODAR, DLSODES, DLSODPK, DLSODKR)
+    !> The derivatives F, dy/dt = f(t,y) (DLSODE, DLSODA, DLSODAR, DLSODES, DLSODPK, DLSODKR)
     subroutine ode_f(neq, t, y, ydot)
         import :: wp
         implicit none
@@ -25,7 +25,7 @@ abstract interface
         real(wp) :: ydot(*) !! the derivatives f(t,y) (length NEQ)
     end subroutine ode_f
 
-    !> JAC: full or banded df/dy (DLSODE, DLSODA, DLSODAR)
+    !> The Jacobian JAC, full or banded df/dy (DLSODE, DLSODA, DLSODAR)
     subroutine ode_jac(neq, t, y, ml, mu, pd, nrowpd)
         import :: wp
         implicit none
@@ -39,7 +39,7 @@ abstract interface
         integer :: nrowpd           !! the leading dimension of PD
     end subroutine ode_jac
 
-    !> JAC: column j of df/dy (DLSODES)
+    !> The Jacobian JAC, column j of df/dy (DLSODES)
     subroutine lsodes_jac(neq, t, y, j, ian, jan, pdj)
         import :: wp
         implicit none
@@ -52,7 +52,7 @@ abstract interface
         real(wp) :: pdj(*) !! column J of df/dy: pdj(i) = df(i)/dy(j) (zero on entry)
     end subroutine lsodes_jac
 
-    !> RES: r = g(t,y) - A(t,y)*s (DLSODI, DLSOIBT, DLSODIS)
+    !> The residual RES, r = g(t,y) - A(t,y)*s (DLSODI, DLSOIBT, DLSODIS)
     subroutine ode_res(neq, t, y, s, r, ires)
         import :: wp
         implicit none
@@ -67,7 +67,7 @@ abstract interface
                            !! error condition, such as an illegal y)
     end subroutine ode_res
 
-    !> ADDA: add A to the full or banded matrix P (DLSODI)
+    !> The routine ADDA, which adds A to the full or banded matrix P (DLSODI)
     subroutine lsodi_adda(neq, t, y, ml, mu, p, nrowp)
         import :: wp
         implicit none
@@ -81,7 +81,7 @@ abstract interface
         integer :: nrowp        !! the leading dimension of P
     end subroutine lsodi_adda
 
-    !> JAC: full or banded dr/dy (DLSODI)
+    !> The Jacobian JAC, full or banded dr/dy (DLSODI)
     subroutine lsodi_jac(neq, t, y, s, ml, mu, p, nrowp)
         import :: wp
         implicit none
@@ -95,7 +95,7 @@ abstract interface
         integer  :: nrowp      !! the leading dimension of P
     end subroutine lsodi_jac
 
-    !> ADDA: add A to the block tridiagonal matrix P (DLSOIBT)
+    !> The routine ADDA, which adds A to the block tridiagonal matrix P (DLSOIBT)
     subroutine lsoibt_adda(neq, t, y, mb, nb, pa, pb, pc)
         import :: wp
         implicit none
@@ -109,7 +109,7 @@ abstract interface
         real(wp) :: pc(mb,mb,nb) !! the subdiagonal blocks, to which those of A are added
     end subroutine lsoibt_adda
 
-    !> JAC: block tridiagonal dr/dy (DLSOIBT)
+    !> The Jacobian JAC, block tridiagonal dr/dy (DLSOIBT)
     subroutine lsoibt_jac(neq, t, y, s, mb, nb, pa, pb, pc)
         import :: wp
         implicit none
@@ -124,7 +124,7 @@ abstract interface
         real(wp) :: pc(mb,mb,nb) !! the subdiagonal blocks of dr/dy (zero on entry)
     end subroutine lsoibt_jac
 
-    !> ADDA: add column j of A (DLSODIS)
+    !> The routine ADDA, which adds column j of A (DLSODIS)
     subroutine lsodis_adda(neq, t, y, j, ia, ja, p)
         import :: wp
         implicit none
@@ -138,7 +138,7 @@ abstract interface
                            !! p(i) + a(i,j)
     end subroutine lsodis_adda
 
-    !> JAC: column j of dr/dy (DLSODIS)
+    !> The Jacobian JAC, column j of dr/dy (DLSODIS)
     subroutine lsodis_jac(neq, t, y, s, j, ia, ja, pdj)
         import :: wp
         implicit none
@@ -152,7 +152,7 @@ abstract interface
         real(wp) :: pdj(*) !! column J of dr/dy: pdj(i) = dr(i)/dy(j) (zero on entry)
     end subroutine lsodis_jac
 
-    !> G: root functions (DLSODAR, DLSODKR)
+    !> The root functions G (DLSODAR, DLSODKR)
     subroutine ode_g(neq, t, y, ng, gout)
         import :: wp
         implicit none
@@ -163,7 +163,7 @@ abstract interface
         real(wp) :: gout(*) !! the values of the functions g(i)(t,y) (length NG)
     end subroutine ode_g
 
-    !> JAC: preconditioner setup (DLSODPK)
+    !> The preconditioner setup JAC (DLSODPK)
     subroutine lsodpk_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, wpre, iwp, ier)
         import :: wp, ode_f
         implicit none
@@ -181,7 +181,7 @@ abstract interface
         integer          :: ier     !! 0 if successful; nonzero if not (a smaller step is tried)
     end subroutine lsodpk_jac
 
-    !> JAC: preconditioner setup, with the JOK flag (DLSODKR)
+    !> The preconditioner setup JAC, with the JOK flag (DLSODKR)
     subroutine lsodkr_jac(f, neq, t, y, ysv, rewt, fty, v, hl0, jok, wpre, iwp, ier)
         import :: wp, ode_f
         implicit none
@@ -202,7 +202,7 @@ abstract interface
         integer  :: ier     !! 0 if successful; nonzero if not (a smaller step is tried)
     end subroutine lsodkr_jac
 
-    !> PSOL: preconditioner solve (DLSODPK, DLSODKR)
+    !> The preconditioner solve PSOL (DLSODPK, DLSODKR)
     subroutine krylov_psol(neq, t, y, fty, wk, hl0, wpre, iwp, b, lr, ier)
         import :: wp
         implicit none

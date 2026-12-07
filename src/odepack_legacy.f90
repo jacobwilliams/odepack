@@ -453,7 +453,7 @@ subroutine dintdy(t,k,yh,nyh,dky,iflag)
 end subroutine dintdy
 
 !-----------------------------------------------------------------------
-!> DSRCOM: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
+!> Save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcom(rsav,isav,job)
     real(wp), intent(inout) :: rsav(*) !! the real data of the saved state
     integer, intent(inout)  :: isav(*) !! the integer data of the saved state
@@ -462,7 +462,7 @@ subroutine dsrcom(rsav,isav,job)
 end subroutine dsrcom
 
 !-----------------------------------------------------------------------
-!> DSRCMA: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
+!> Save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcma(rsav,isav,job)
     real(wp), intent(inout) :: rsav(*) !! the real data of the saved state
     integer, intent(inout)  :: isav(*) !! the integer data of the saved state
@@ -471,7 +471,7 @@ subroutine dsrcma(rsav,isav,job)
 end subroutine dsrcma
 
 !-----------------------------------------------------------------------
-!> DSRCAR: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
+!> Save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcar(rsav,isav,job)
     real(wp), intent(inout) :: rsav(*) !! the real data of the saved state
     integer, intent(inout)  :: isav(*) !! the integer data of the saved state
@@ -480,7 +480,7 @@ subroutine dsrcar(rsav,isav,job)
 end subroutine dsrcar
 
 !-----------------------------------------------------------------------
-!> DSRCMS: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
+!> Save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcms(rsav,isav,job)
     real(wp), intent(inout) :: rsav(*) !! the real data of the saved state
     integer, intent(inout)  :: isav(*) !! the integer data of the saved state
@@ -535,7 +535,7 @@ function sparse_iwork() result(iwk)
 end function sparse_iwork
 
 !-----------------------------------------------------------------------
-!> DSRCPK: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
+!> Save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrcpk(rsav,isav,job)
     real(wp), intent(inout) :: rsav(*) !! the real data of the saved state
     integer, intent(inout)  :: isav(*) !! the integer data of the saved state
@@ -544,7 +544,7 @@ subroutine dsrcpk(rsav,isav,job)
 end subroutine dsrcpk
 
 !-----------------------------------------------------------------------
-!> DSRCKR: save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
+!> Save (JOB = 1) or restore (JOB = 2) the state of the built-in solver.
 subroutine dsrckr(rsav,isav,job)
     real(wp), intent(inout) :: rsav(*) !! the real data of the saved state
     integer, intent(inout)  :: isav(*) !! the integer data of the saved state

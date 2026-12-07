@@ -2167,6 +2167,7 @@ contains
     end subroutine preprocessing_error
 
     subroutine return_at_tn()   ! (label 300)
+        !! A successful return at TN (or at TCRIT, if it was hit), with Y loaded from YH.
         call load_y_from_yh(me,Rwork,Y)
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
@@ -2176,6 +2177,7 @@ contains
     end subroutine return_at_tn
 
     subroutine return_ok()   ! (label 400)
+        !! A successful return: ISTATE = 2 (3 if RES asked to stop, DLSODIS), and the optional outputs.
         Istate = 2
         if ( implicit ) then
             if ( me%dls1%kflag==-3 ) Istate = 3
@@ -2189,6 +2191,7 @@ contains
     end subroutine return_ok
 
     subroutine compute_imxer()   ! (label 500)
+        !! After repeated error test or convergence failures: IMXER (the component with the largest weighted local error), then the error return.
         imxer = largest_error_component(me,Rwork)
         Iwork(16) = imxer
         !  Set Y vector, T, and optional outputs (DLSODIS: compute the residual
@@ -2222,11 +2225,13 @@ contains
     end subroutine error_return_with_ydoti
 
     subroutine error_return()   ! (label 700)
+        !! An error return without a call of RES: Y loaded from YH, and the optional outputs.
         call load_y_from_yh(me,Rwork,Y)
         call error_outputs()
     end subroutine error_return
 
     subroutine error_outputs()   ! (label 800)
+        !! The end of an error return: T = TN, and the optional outputs.
         T = me%dls1%tn
         call common_outputs(me,Rwork,Iwork)
         Iwork(19) = me%dlss%nnz
@@ -2237,12 +2242,14 @@ contains
     end subroutine error_outputs
 
     subroutine mf_illegal()   ! (label 900)
+        !! An illegal MF: an error message, and ISTATE = -3.
         msg = pfx//'MF (=I1) illegal.    '
         call me%xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine mf_illegal
 
     subroutine rwork_insufficient()   ! (label 1000)
+        !! RWORK shorter than the length needed (LENRW): an error message, and ISTATE = -3.
         msg = pfx//'RWORK length is insufficient to proceed. '
         call me%xerrwd(msg,50,17,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
@@ -2251,6 +2258,7 @@ contains
     end subroutine rwork_insufficient
 
     subroutine iwork_insufficient()   ! (label 1100)
+        !! IWORK shorter than the length needed (LENIW): an error message, and ISTATE = -3.
         msg = pfx//'IWORK length is insufficient to proceed. '
         call me%xerrwd(msg,50,18,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENIW (=I1), exceeds LIW (=I2)'
@@ -2259,6 +2267,7 @@ contains
     end subroutine iwork_insufficient
 
     subroutine ewt_not_positive()   ! (label 1200)
+        !! An error weight EWT(I) .le. 0: an error message, and ISTATE = -3.
         ewti = Rwork(me%dls1%lewt+i-1)
         msg = pfx//'EWT(I1) is R1 .le. 0.0         '
         call me%xerrwd(msg,40,21,0,1,i,0,1,ewti,0.0_wp)
@@ -2266,24 +2275,28 @@ contains
     end subroutine ewt_not_positive
 
     subroutine tcrit_behind_tcur()   ! (label 1300)
+        !! With ITASK = 4 or 5, TCRIT behind TCUR: an error message, and ISTATE = -3.
         msg = pfx//'ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)   '
         call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         call illegal_input()
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()   ! (label 1400)
+        !! With ITASK = 4 or 5, TCRIT behind TOUT: an error message, and ISTATE = -3.
         msg = pfx//'ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
         call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         call illegal_input()
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()   ! (label 1500)
+        !! DINTDY could not interpolate at TOUT: an error message, and ISTATE = -3.
         msg = pfx//'Trouble in DINTDY.  ITASK = I1, TOUT = R1'
         call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         call illegal_input()
     end subroutine trouble_in_dintdy
 
     subroutine rwork_insufficient_for_dprep()   ! (label 1600)
+        !! Not enough RWORK for DPREP (DPREPI): an error message, and ISTATE = -3 (with the length needed so far).
         if ( implicit ) then
             msg = 'DLSODIS- RWORK length insufficient (for Subroutine DPREPI). '
         else
@@ -2296,6 +2309,7 @@ contains
     end subroutine rwork_insufficient_for_dprep
 
     subroutine rwork_insufficient_for_jgroup()   ! (label 1700)
+        !! Not enough RWORK for JGROUP (the column grouping): an error message, and ISTATE = -3 (with the length needed so far).
         msg = pfx//'RWORK length insufficient (for Subroutine JGROUP). '
         call me%xerrwd(msg,60,29,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
@@ -2304,6 +2318,7 @@ contains
     end subroutine rwork_insufficient_for_jgroup
 
     subroutine rwork_insufficient_for_odrv()   ! (label 1800)
+        !! Not enough RWORK for ODRV (the ordering): an error message, and ISTATE = -3 (with the length needed so far).
         msg = pfx//'RWORK length insufficient (for Subroutine ODRV).   '
         call me%xerrwd(msg,60,30,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
@@ -2312,6 +2327,7 @@ contains
     end subroutine rwork_insufficient_for_odrv
 
     subroutine odrv_error()   ! (label 1900)
+        !! An error flag from ODRV (the ordering): an error message, and ISTATE = -3.
         msg = pfx//'Error from ODRV in Yale Sparse Matrix Package.     '
         call me%xerrwd(msg,60,31,0,0,0,0,0,0.0_wp,0.0_wp)
         imul = (me%dlss%iys-1)/me%dls1%n
@@ -2322,6 +2338,7 @@ contains
     end subroutine odrv_error
 
     subroutine rwork_insufficient_for_cdrv()   ! (label 2000)
+        !! Not enough RWORK for CDRV (the symbolic factorization): an error message, and ISTATE = -3 (with the length needed so far).
         msg = pfx//'RWORK length insufficient (for Subroutine CDRV).   '
         call me%xerrwd(msg,60,32,0,0,0,0,0,0.0_wp,0.0_wp)
         msg = '        Length needed is .ge. LENRW (=I1), exceeds LRW (=I2)'
@@ -2330,6 +2347,7 @@ contains
     end subroutine rwork_insufficient_for_cdrv
 
     subroutine cdrv_error()   ! (label 2100)
+        !! An error flag from CDRV in the preprocessing: an error message, and ISTATE = -3.
         msg = pfx//'Error from CDRV in Yale Sparse Matrix Package.     '
         call me%xerrwd(msg,60,33,0,0,0,0,0,0.0_wp,0.0_wp)
         imul = (me%dlss%iys-1)/me%dls1%n
@@ -2349,6 +2367,7 @@ contains
     end subroutine cdrv_error
 
     subroutine ires_error_in_dprepi()   ! (label 2200)
+        !! An error flag from RES in the preprocessing (DPREPI, DLSODIS): an error message, and ISTATE = -3.
         msg = 'DLSODIS- At T (=R1) residual routine (called by DPREPI)     '
         call me%xerrwd(msg,60,34,0,0,0,0,0,0.0_wp,0.0_wp)
         ier = -ipflag - 5
@@ -2359,6 +2378,7 @@ contains
     end subroutine ires_error_in_dprepi
 
     subroutine illegal_input()   ! (label 2300)
+        !! The return for illegal input (ISTATE = -3).
         Istate = -3
     end subroutine illegal_input
 

@@ -1947,6 +1947,7 @@ recursive subroutine dlsodpk_common(me,Neq,Y,T,Tout,Itol,Rtol,Atol,Itask,Istate,
 contains
 
     subroutine return_at_tn()   ! (label 300)
+        !! A successful return at TN (or at TCRIT, if it was hit), with Y loaded from YH.
         call load_y_from_yh(me,Rwork,Y)
         T = me%dls1%tn
         if ( Itask==4 .or. Itask==5 ) then
@@ -1956,6 +1957,7 @@ contains
     end subroutine return_at_tn
 
     subroutine return_ok()   ! (label 400)
+        !! A successful return (ISTATE = 2), with the optional outputs.
         Istate = 2
         call return_outputs()
     end subroutine return_ok
@@ -1978,6 +1980,7 @@ contains
     end subroutine return_outputs
 
     subroutine compute_imxer()   ! (label 500)
+        !! After repeated error test or convergence failures: IMXER (the component with the largest weighted local error), then the error return.
         imxer = largest_error_component(me,Rwork)
         Iwork(16) = imxer
         !  Set Y vector, T, and optional outputs. -------------------------------
@@ -1985,30 +1988,35 @@ contains
     end subroutine compute_imxer
 
     subroutine error_return()   ! (label 600)
+        !! An error return: Y loaded from YH, T = TN, and the optional outputs.
         call load_y_from_yh(me,Rwork,Y)
         T = me%dls1%tn
         call return_outputs()
     end subroutine error_return
 
     subroutine mf_illegal()   ! (label 700)
+        !! An illegal MF: an error message, and ISTATE = -3.
         msg = name//'-  MF (=I1) illegal.   '
         call me%xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
         call illegal_input()
     end subroutine mf_illegal
 
     subroutine tcrit_behind_tcur()   ! (label 800)
+        !! With ITASK = 4 or 5, TCRIT behind TCUR: an error message, and ISTATE = -3.
         msg = name//'-  ITASK = 4 or 5 and TCRIT (=R1) behind TCUR (=R2)  '
         call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         call illegal_input()
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()   ! (label 900)
+        !! With ITASK = 4 or 5, TCRIT behind TOUT: an error message, and ISTATE = -3.
         msg = name//'-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)  '
         call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         call illegal_input()
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()   ! (label 1000)
+        !! DINTDY could not interpolate at TOUT: an error message, and ISTATE = -3.
         msg = name//'-  Trouble in DINTDY. ITASK = I1, TOUT = R1'
         call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         !
@@ -2016,6 +2024,7 @@ contains
     end subroutine trouble_in_dintdy
 
     subroutine illegal_input()   ! (label 1100)
+        !! The return for illegal input (ISTATE = -3).
         Istate = -3
     end subroutine illegal_input
 

@@ -831,6 +831,7 @@ recursive subroutine dspiom(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Kmp,Delta,Hl0,Jpre,Mn
 contains
 
     recursive subroutine approximate()
+        !! The approximate solution of the linear system, from the Krylov basis.
         !-----------------------------------------------------------------------
         !  Compute the approximation x(l) to the solution.
         !  Since the vector X was used as work space, and the initial guess
@@ -1070,6 +1071,7 @@ recursive subroutine dspigmr(me,Neq,Tn,Y,Savf,B,Wght,N,Maxl,Maxlp1,Kmp,Delta,Hl0
 contains
 
     recursive subroutine approximate
+        !! The approximate solution of the linear system, from the Krylov basis.
         !-----------------------------------------------------------------------
         !  Compute the approximation xl to the solution.
         !  Since the vector X was used as work space, and the initial guess

@@ -1650,28 +1650,33 @@ contains
     end subroutine error_return
 
     subroutine optional_outputs()
+        !! The optional outputs in RWORK and IWORK.
         call common_outputs(me,Rwork,Iwork)
     end subroutine optional_outputs
 
     subroutine mf_illegal()
+        !! An illegal MF: an error message, and ISTATE = -3.
         msg = 'DLSODE-  MF (=I1) illegal     '
         call me%xerrwd(msg,30,8,0,1,Mf,0,0,0.0_wp,0.0_wp)
         Istate = -3
     end subroutine mf_illegal
 
     subroutine tcrit_behind_tcur()
+        !! With ITASK = 4 or 5, TCRIT behind TCUR: an error message, and ISTATE = -3.
         msg = 'DLSODE-  ITASK = 4 OR 5 and TCRIT (=R1) behind TCUR (=R2)   '
         call me%xerrwd(msg,60,24,0,0,0,0,2,tcrit,me%dls1%tn)
         Istate = -3
     end subroutine tcrit_behind_tcur
 
     subroutine tcrit_behind_tout()
+        !! With ITASK = 4 or 5, TCRIT behind TOUT: an error message, and ISTATE = -3.
         msg = 'DLSODE-  ITASK = 4 or 5 and TCRIT (=R1) behind TOUT (=R2)   '
         call me%xerrwd(msg,60,25,0,0,0,0,2,tcrit,Tout)
         Istate = -3
     end subroutine tcrit_behind_tout
 
     subroutine trouble_in_dintdy()
+        !! DINTDY could not interpolate at TOUT: an error message, and ISTATE = -3.
         msg = 'DLSODE-  Trouble in DINTDY.  ITASK = I1, TOUT = R1'
         call me%xerrwd(msg,50,27,0,1,Itask,0,1,Tout,0.0_wp)
         Istate = -3
