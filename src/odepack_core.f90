@@ -913,6 +913,7 @@ end subroutine dintdy
 !>
 !! This routine serves as an interface between the driver and
 !! Subroutine DPREP.  It is called only if MITER is 1 or 2.
+!!
 !! Tasks performed here are:
 !!
 !!  * call DPREP,
@@ -998,7 +999,9 @@ end subroutine diprep
 !-----------------------------------------------------------------------
 !>
 !! This routine serves as an interface between the driver and
-!! Subroutine DPREPI.  Tasks performed here are:
+!! Subroutine DPREPI.
+!!
+!! Tasks performed here are:
 !!
 !!  * call DPREPI,
 !!  * reset the required WM segment length LENWK,
