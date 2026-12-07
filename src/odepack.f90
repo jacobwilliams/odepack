@@ -933,8 +933,12 @@ recursive subroutine run(me, tout, itask)
     call move_alloc(iw, me%iwork)
     me%tv = t
     if (istate == 2 .or. istate == 3) then
-        me%changed = .false.
-        me%istate = 2
+        ! (if no step was taken yet, as when res stops the first step with
+        ! ires = 2, the next call starts again)
+        if (me%dls1%init /= 0) then
+            me%changed = .false.
+            me%istate = 2
+        end if
         if (istate == 3) me%istat = me%interrupt_status()
     else if (istate < 0) then
         me%istat = istate

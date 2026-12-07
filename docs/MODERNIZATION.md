@@ -55,7 +55,7 @@ An earlier conversion (with plusFORT/SPAG and by hand) produced the code in
 |---|---|---|
 | 1 | Builds with fpm and gfortran 16 (pixi), debug and release profiles, with `implicit-typing` and `implicit-external` allowed for now. | done |
 | 2 | Compatibility harness: netlib sources in `compat/odepack`, the nine demos at full precision, `pixi run compat` in CI. | done |
-| 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 672) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
+| 3 | Scenario harness `compat/difftest.F90` (519 scenarios, now 681) for the driver logic and error paths; tests for LSODKR and LSODPK in `test/`. Found and fixed one bug from the earlier conversion. | done |
 | 4 | Real modules instead of `include` files; explicit interfaces for every procedure argument that the library calls; no `-std=legacy`, no implicit typing (Phase 1). | done |
 | 5 | All state in a derived type: `odepack_class`, with `odepack_solver` binding the drivers; all routines `recursive`; tested with interleaved, nested, copied and parallel (OpenMP) solvers (Phase 2). | done |
 | 6 | Modern code: `real(wp)`, no EQUIVALENCE, `implicit none` and intents, structured control flow (Phase 3). Done: `real(wp)` and `_wp` literals; no EQUIVALENCE; no GO TO (nor any statement label) in the library; intents; no shared real/integer storage (step 4e). | done |
@@ -75,8 +75,8 @@ Done.
 - The demos alone covered the numerical core well, but only about 35% of
   each driver. For example, a change to DSTODE's handling of new parameters
   on an `ISTATE = 3` call went unnoticed.
-- So `compat/difftest.F90`, like divalib's, runs 519 scenarios (672 since
-  Phase 3c): for each of
+- So `compat/difftest.F90`, like divalib's, runs 519 scenarios (672 after
+  Phase 3c, now 681): for each of
   the nine drivers, 6 base configurations plus 3 to 14 more method flags,
   and the same 49 cases:
   - `ITOL = 3, 4`; `ITASK = 2..5` with `TCRIT`; the optional inputs
@@ -653,7 +653,7 @@ Step 4d:
   late times in components below their tolerances.
 - `dlsodpk_test`, `dlsodkr_test`, `test_instances` and `test_threads` use
   the solver types; `heat_problem` gives the heat equation with both
-  interfaces. Only the comparison tests, `test_legacy_errors` and
+  interfaces. Only the comparison tests, `test_legacy_workspace` and
   `test_regressions` use the original calling sequences.
 - `fpm.toml`: `implicit-external = false`. Nothing in the project calls a
   procedure without an explicit interface.

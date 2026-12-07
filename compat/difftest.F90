@@ -25,8 +25,9 @@
 !          (DLSODIS); too little work space for each configuration
 !   62-66  continuation calls answered from the last step, and stop-condition
 !          errors; MU or MF illegal; abort on ISTATE < 0; NEQ reduced
-!   67-68  DLSODA(R): work space too small for the stiff method; root
-!          drivers: two roots in one step
+!   67-69  DLSODA(R): work space too small for the stiff method; root
+!          drivers: two roots in one step; DLSODES: ISTATE = 3 from a
+!          sparse Jacobian to the diagonal one (YH moves down)
 !   71-    standard runs with further method flags (per driver)
 !
 ! Problems: 1 Robertson chemical kinetics (stiff, 3 equations)
@@ -1324,6 +1325,27 @@ subroutine run_case(d, c)
         call setup_with(d, 6, mf, kv)
         call run_to(touts(6))
 
+    case (69)  ! DLSODES: ISTATE = 3 from a sparse Jacobian (MITER = 1 or 2)
+               ! to the diagonal one (MITER = 3), which needs less work
+               ! space: YH moves down in RWORK
+        if (s%drv /= 'lsodes') then
+            write (*, '(A)') 'NA'
+            return
+        end if
+        do kv = 1, nconfigs(d)
+            call base_config(d, kv, iprob, mf, n0)
+            if (mod(mf, 10) /= 1 .and. mod(mf, 10) /= 2) cycle
+            call setup(d, kv)
+            tt = touts(s%iprob)
+            write (*, '(A2,1X,I4)') 'MF', mf
+            call run_to(tt(1:2))
+            call wi('LY', s%iwork(22:22))
+            s%mf = 10*mod(mf/10, 10) + 3
+            s%istate = 3
+            call run_to(tt(3:))
+            call wi('LY', s%iwork(22:22))
+        end do
+
     case default
         write (*, '(A)') 'NA'
     end select
@@ -1402,7 +1424,7 @@ if (command_argument_count() < 1) then
         do c = 1, 29
             write (*, '(I0)') 100*d + c
         end do
-        do c = 30, 68
+        do c = 30, 69
             write (*, '(I0)') 100*d + c
         end do
         do c = 71, 64 + nconfigs(d)

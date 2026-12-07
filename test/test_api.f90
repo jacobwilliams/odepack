@@ -1,14 +1,18 @@
 !> The odepack module's interface beyond the comparison tests: wrong use of
 !! each solver type (a status and a message, nothing printed or stopped), the
-!! accessors before and after an integration, and the run-time error
-!! statuses.
+!! accessors before and after an integration, the run-time error
+!! statuses, res setting ires = 2 or 3 at each of its calls in turn, and a
+!! g that becomes exactly zero.
 module api_test_problems
 use odepack
 implicit none
 private
 public :: decay, decay_jac, robertson, rob_jac, rob_sparse_jac, gnone, res_bad, res_ok, adda_i, adda_bt, adda_s
-public :: psol_identity, decay_zero
+public :: psol_identity, decay_zero, res_fail, adda_band, g_flat
 integer, public :: nres = 0
+integer, public :: fail_at = 0       !! res_fail: the call at which ires is set (0: never)
+integer, public :: fail_ires = 2     !! res_fail: the value set
+logical, public :: fail_once = .true.   !! res_fail: only at call fail_at (or from then on)
 contains
 
 subroutine decay(me, t, y, ydot)
@@ -80,6 +84,13 @@ subroutine gnone(me, t, y, gout)
     real(wp), intent(out) :: gout(:)
     gout = 1.0_wp
 end subroutine gnone
+subroutine g_flat(me, t, y, gout)
+    !! g = min(0, t - 1/2): exactly zero from t = 1/2 on, without a sign change
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    real(wp), intent(out) :: gout(:)
+    gout(1) = min(0.0_wp, t - 0.5_wp)
+end subroutine g_flat
 subroutine res_ok(me, t, y, s, r, ires)
     !! r = -y - s (dy/dt = -y, A = I)
     class(ode_solver), intent(inout) :: me
@@ -98,6 +109,23 @@ subroutine res_bad(me, t, y, s, r, ires)
     r = -y - s
     if (nres >= 5) ires = 3
 end subroutine res_bad
+subroutine res_fail(me, t, y, s, r, ires)
+    !! as res_ok, but sets ires = fail_ires at call fail_at (or from then on)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:), s(:)
+    real(wp), intent(out) :: r(:)
+    integer, intent(inout) :: ires
+    nres = nres + 1
+    r = -y - s
+    if (nres == fail_at .or. (.not. fail_once .and. fail_at > 0 .and. nres >= fail_at)) ires = fail_ires
+end subroutine res_fail
+subroutine adda_band(me, t, y, ml, mu, p)
+    class(ode_solver), intent(inout) :: me
+    real(wp), intent(in) :: t, y(:)
+    integer, intent(in) :: ml, mu
+    real(wp), intent(inout) :: p(:,:)
+    p(mu+1, :) = p(mu+1, :) + 1.0_wp
+end subroutine adda_band
 subroutine adda_i(me, t, y, ml, mu, p)
     class(ode_solver), intent(inout) :: me
     real(wp), intent(in) :: t, y(:)
@@ -148,6 +176,7 @@ use api_test_problems
 implicit none
 
 integer :: nfail = 0
+character(len=:), allocatable :: last_messages   !! the messages of the last call of go
 
 call before_start()
 call initialize_errors()
@@ -156,6 +185,8 @@ call order_errors()
 call accessors()
 call runtime_errors()
 call lsoda_switches()
+call residual_errors()
+call flat_root()
 
 if (nfail > 0) error stop 'test_api: FAILED'
 write (*, '(A)') 'test_api: all cases passed'
@@ -398,6 +429,168 @@ subroutine runtime_errors()
     call si%integrate(1.0_wp, y, istat)
     call check('res keeps setting ires = 3', istat == ODE_RES_ERROR .and. len(si%message()) > 0)
 end subroutine runtime_errors
+
+subroutine flat_root()
+    !! a g that becomes exactly zero and stays zero: DROOTS finds the zero
+    !! at the end of a step (with no sign change), and the next call, which
+    !! finds g still zero just after it, reports the root again (DRCHEK)
+    type(lsodar_solver) :: s
+    real(wp) :: y(2), t1
+    integer :: istat
+    call s%initialize(2, decay)
+    call s%set_tolerances(1.0e-6_wp, 1.0e-8_wp)
+    call s%set_roots(1, g_flat)
+    call s%start(0.0_wp, [1.0_wp, 1.0_wp])
+    call s%integrate(1.0_wp, y, istat)
+    t1 = s%t()
+    call check('a flat zero of g: found at the end of a step', &
+               istat == ODE_ROOT .and. all(s%roots() == [1]) .and. t1 >= 0.5_wp .and. t1 < 1.0_wp)
+    call s%integrate(1.0_wp, y, istat)
+    call check('a flat zero of g: reported again just after it', &
+               istat == ODE_ROOT .and. all(s%roots() == [1]) .and. s%t() > t1 .and. &
+               s%t() - t1 < 1.0e3_wp*epsilon(1.0_wp))
+end subroutine flat_root
+
+subroutine residual_errors()
+    !! res setting ires = 2 or 3 at each of its calls in turn (in the
+    !! initial dy/dt, the sparsity structure, the Jacobian, the corrector,
+    !! the final output), for each implicit solver. An error in the
+    !! sparsity structure (lsodis_solver) is ODE_ILLEGAL_INPUT, as in
+    !! DLSODIS.
+    integer, parameter :: ncase = 5, kmax = 120
+    character(len=*), parameter :: names(ncase) = [character(len=21) :: 'lsodi, full', 'lsodi, banded', &
+                                                   'lsodi, user ydot', 'lsoibt', 'lsodis']
+    integer :: c, k, mode, istat, istat2, istat_final, ncalls
+    real(wp) :: y(5)
+    integer :: seen(-9:2, 3)   !! the statuses seen, for each mode
+    logical :: ok(3)
+    do c = 1, ncase
+        ! the number of res calls without a failure
+        fail_at = 0
+        call run(c, istat, istat2, y)
+        ncalls = nres
+        seen = 0
+        ok = .true.
+        do k = 1, min(ncalls, kmax)
+            do mode = 1, 3
+                fail_at = k
+                fail_ires = merge(2, 3, mode == 1)
+                fail_once = mode /= 3
+                call run(c, istat, istat2, y)
+                seen(istat, mode) = seen(istat, mode) + 1
+                select case (mode)
+                case (1)   ! ires = 2 once: stops (ODE_RES_STOP), and goes on when called again
+                    ! (an error in the initial dy/dt, and with lsodis_solver, in the
+                    ! sparsity structure)
+                    if (istat == ODE_RES_STOP) then
+                        ok(1) = ok(1) .and. istat2 == ODE_SUCCESS .and. accurate(y)
+                    else
+                        ok(1) = ok(1) .and. any(istat == [ODE_INITIAL_YDOT_FAILED, ODE_ILLEGAL_INPUT])
+                        ok(1) = ok(1) .and. (istat /= ODE_ILLEGAL_INPUT .or. c == 5)
+                    end if
+                case (2)   ! ires = 3 once: recovers (a smaller step)
+                    if (istat == ODE_SUCCESS) then
+                        ok(2) = ok(2) .and. accurate(y)
+                    else
+                        ok(2) = ok(2) .and. any(istat == [ODE_INITIAL_YDOT_FAILED, ODE_ILLEGAL_INPUT])
+                        ok(2) = ok(2) .and. (istat /= ODE_ILLEGAL_INPUT .or. c == 5)
+                    end if
+                case (3)   ! ires = 3 from then on: fails
+                    ok(3) = ok(3) .and. any(istat == [ODE_RES_ERROR, ODE_INITIAL_YDOT_FAILED, ODE_ILLEGAL_INPUT])
+                    ok(3) = ok(3) .and. (istat /= ODE_ILLEGAL_INPUT .or. c == 5)
+                end select
+            end do
+        end do
+        fail_at = 0
+        call check(trim(names(c))//': ires = 2 at any call stops it, and it goes on ('//str(ncalls)//' calls)', &
+                   ok(1) .and. seen(ODE_RES_STOP, 1) > 0)
+        call check(trim(names(c))//': ires = 3 once at any call is recovered from', &
+                   ok(2) .and. seen(ODE_SUCCESS, 2) > 0)
+        call check(trim(names(c))//': ires = 3 from any call on is an error', &
+                   ok(3) .and. seen(ODE_RES_ERROR, 3) > 0)
+        ! ires set in the call of res for the final output of an error
+        ! return (too much work: 3 steps)
+        fail_at = 0
+        call run(c, istat, istat2, y, max_steps=3)
+        ncalls = nres
+        fail_at = ncalls
+        fail_ires = 3
+        fail_once = .true.
+        call run(c, istat_final, istat2, y, max_steps=3)
+        call check(trim(names(c))//': ires = 3 in the final output of an error return is reported', &
+                   istat == ODE_TOO_MUCH_WORK .and. istat_final == ODE_TOO_MUCH_WORK .and. &
+                   index(last_messages, 'when called for final output') > 0)
+        if (.not. all(ok)) then
+            do mode = 1, 3
+                write (*, '(A,I0,A,*(1X,I0))') '        mode ', mode, ', statuses -9..2:', seen(:, mode)
+            end do
+        end if
+    end do
+end subroutine residual_errors
+
+subroutine run(c, istat, istat2, y, max_steps)
+    !! residual_errors: case c, y' = -y, y(0) = 1, to t = 1 (istat2: after a
+    !! second call, if the first stopped with ODE_RES_STOP)
+    integer, intent(in) :: c
+    integer, intent(out) :: istat, istat2
+    real(wp), intent(out) :: y(5)
+    integer, intent(in), optional :: max_steps   !! (set_limits)
+    type(lsodi_solver) :: si
+    type(lsoibt_solver) :: sb
+    type(lsodis_solver) :: ss
+    nres = 0
+    y = 0.0_wp
+    istat2 = -99
+    select case (c)
+    case (1, 3)
+        call si%initialize(5, res_fail, adda_i, jacobian=ODE_INTERNAL_JACOBIAN)
+        call go(si, istat, istat2, y, c == 3, max_steps)
+    case (2)
+        call si%initialize(5, res_fail, adda_band, jacobian=ODE_INTERNAL_JACOBIAN, ml=1, mu=1)
+        call go(si, istat, istat2, y, max_steps=max_steps)
+    case (4)
+        call sb%initialize(1, 5, res_fail, adda_bt, jacobian=ODE_INTERNAL_JACOBIAN)
+        call go(sb, istat, istat2, y, max_steps=max_steps)
+    case (5)
+        call ss%initialize(5, res_fail, adda_s, jacobian=ODE_INTERNAL_JACOBIAN, sparsity=ODE_SPARSITY_FROM_RES)
+        call go(ss, istat, istat2, y, max_steps=max_steps)
+    end select
+end subroutine run
+
+subroutine go(s, istat, istat2, y, ydot_given, max_steps)
+    class(ode_solver), intent(inout) :: s
+    integer, intent(out) :: istat, istat2
+    real(wp), intent(out) :: y(5)
+    logical, intent(in), optional :: ydot_given   !! give dy/dt at the start (lsodi_solver)
+    integer, intent(in), optional :: max_steps    !! (set_limits)
+    call s%set_tolerances(1.0e-8_wp, 1.0e-10_wp)
+    if (present(max_steps)) call s%set_limits(max_steps=max_steps)
+    call s%start(0.0_wp, [1.0_wp, 1.0_wp, 1.0_wp, 1.0_wp, 1.0_wp])
+    if (present(ydot_given)) then
+        if (ydot_given) then
+            select type (s)
+            class is (lsodi_solver)
+                call s%set_initial_derivative([-1.0_wp, -1.0_wp, -1.0_wp, -1.0_wp, -1.0_wp])
+            end select
+        end if
+    end if
+    call s%integrate(1.0_wp, y, istat)
+    if (istat == ODE_RES_STOP) call s%integrate(1.0_wp, y, istat2)
+    last_messages = s%messages()
+end subroutine go
+
+logical function accurate(y)
+    real(wp), intent(in) :: y(:)
+    accurate = all(abs(y - exp(-1.0_wp)) < 1.0e-6_wp)
+end function accurate
+
+function str(i) result(s)
+    integer, intent(in) :: i
+    character(len=:), allocatable :: s
+    character(len=12) :: buf
+    write (buf, '(I0)') i
+    s = trim(buf)
+end function str
 
 subroutine lsoda_switches()
     !! lsoda_solver: the method switches are reported (IXPR), as messages

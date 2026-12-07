@@ -24,17 +24,20 @@ Tests that check their results:
    (`pixi run test-threads`; without OpenMP it runs serially).
  + test_api.f90: the odepack module beyond the comparisons: wrong use of each
    solver type (statuses and messages), the accessors before and after an
-   integration, and the run-time error statuses.
+   integration, the run-time error statuses, res setting ires = 2 or 3 at
+   each of its calls in turn (every implicit solver), and a g that becomes
+   exactly zero.
  + test_linalg.f90: the bundled BLAS/LINPACK subset in the ways ODEPACK does
    not use it (strides, transposed solves, banded pivoting, a singular
    matrix, the scaling of DNRM2).
- + test_legacy_errors.f90: error returns of the original calling sequences
-   that the odepack module cannot reach (it sizes the work arrays itself):
-   DLSODES with RWORK too short for each stage of the sparse
-   preprocessing, and with a duplicate entry in IA, JA.
+ + test_legacy_workspace.f90: the work arrays and sparsity structures of the
+   original calling sequences, in the ways the odepack module does not use
+   them (it sizes the work arrays itself): DLSODES and DLSODIS with RWORK
+   too short for each stage of the sparse preprocessing, and a duplicate
+   entry in IA, JA.
  + test_regressions.f90: regression tests for the bugs listed in
    ../docs/MODERNIZATION.md (with the original calling sequences, where the bugs
    were).
 
-Only the comparison tests, test_legacy_errors and test_regressions use the
+Only the comparison tests, test_legacy_workspace and test_regressions use the
 original calling sequences (the internal module odepack_legacy).
