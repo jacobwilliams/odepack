@@ -396,7 +396,10 @@ that, so that problem data can be carried by extending the solver type.
 - **Formatting.** The library, the tests and `compat/difftest.F90` are
   formatted with fformat (in the
   pixi environment), with its defaults (4-space indentation, procedure
-  bodies indented): `pixi run format`; CI runs `pixi run format-check`.
+  bodies indented) and `--align-declarations --align-comments
+  --relational symbols --double-colon` (the `::` and the end-of-line
+  comments of consecutive lines lined up, `<` rather than `.lt.`, `::` in
+  every declaration): `pixi run format`; CI runs `pixi run format-check`.
   `example/` (to be rewritten in Phase 4) and the frozen `compat/demos/` are
   left as they are.
 
